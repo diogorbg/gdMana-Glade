@@ -1,0 +1,297 @@
+# LANGUAGE translation for NPCs_TMW for the following files:
+# res://lib/npc.gd
+# res://npcs/narrator.gd
+# res://npcs/elmoSailors.gd
+# res://npcs/sailors.gd
+# res://db/gen_items.gd
+#
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: NPCs_TMW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8-bit\n"
+
+#: lib/npc.gd
+msgid "ERROR - %s.%s: %s state %s in %s"
+msgstr ""
+
+#: lib/npc.gd
+msgid "Please contact the staff for technical support."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Look, we finally meet."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "I think that you already understood, you are asleep."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "The ship, La Johanne, has left Drasil Island, finally."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Nard and his crew are taking us to the city of Artis."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "There are a lot of things you must be wondering about."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "So, search for answers."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "..."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Ah, seagulls. We are arriving."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Wake-up!"
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Oh, hello again!"
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "I hope you still remember me."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Now, this ship is not the most comfortable, don't you agree?"
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Well, hopefully it won't be too long until you reach your destination."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Argaes, in the ancient continent of Ancea..."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "What could be waiting for you there?"
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Maybe you already have been on that continent before."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Also, don't you think this ship vaguely... familiar?"
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Well, not like you would be able to remember. Even if you wanted."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Ah, sorry. I make too many rhetorical questions, don't I?"
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "I probably should let you rest, it must have been tiring!"
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "But before that, one last question..."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Actually... Wouldn't now be a good time to wake up?"
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "After a tiring, yet fast travel by ship, you arrive at %s."
+msgstr ""
+
+#: npcs/narrator.gd
+msgid "Woodlands"
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "Elmo"
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "Magic Arpan"
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "Poor thing. Fortunately we were more attentive than the sharks in these waters. I wonder where this tragic journey started. By the way, did you see the logo on that raft?"
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "Yeye, it's the logo of the Legion of Aemil in Esperia! I wonder what this yoiis was doing so far away from the coast."
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "I wonder too..."
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "Did you hear about all those missing people last month? Maybe this is the yoiis from Esperia who got a secret diplomatic mission from the Legion of Aemil!"
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "Makes sense. Do you think we should inform the capt'n about it?"
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "Yeye."
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "Alright, I'm going to his room. Keep watch, not that our new friend turns out to be a foe after all..."
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "I will yaying do."
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "Oh, and give our friend - or foe - some clothes, that shabby rags are in even worse condition than ours."
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "Yayayaya, it's the first time someone is dressed worse than us!"
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "Hehe... Ok, I'm going to inform the capt'n up there."
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "I'll bring everything that is needed, don't worry."
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "Oh, look who is waking up!"
+msgstr ""
+
+#: npcs/elmoSailors.gd
+msgid "(Click on us to continue the introduction.)"
+msgstr ""
+
+#: npcs/elmoSailors.gd
+#: npcs/sailors.gd
+msgid "Click on the NPCs (Non-Player Characters) around you to continue the introduction."
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "Narrator"
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "You are on a raft, adrift in the sea."
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "With hunger, thirst, and sleep as your only companions, you have the disturbing realization that you can't remember anything of your former life or identity."
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "All of a sudden, you hear voices from above."
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "Your body aches, even your hair hurts, and the bright daylight is painful."
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "But still, you open your eyes and see a large ship before you!"
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "Aboard stand sailors trying to communicate with you."
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "Kralog Voice"
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "Hey Frenchy!"
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "Human Voice"
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "Nah, clearly from the East..."
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "Tritan Voice"
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "What are you guys saying ? It's a Yoiis!"
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "Raijin Voice"
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "From the East? As in... Ancea?"
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "Hey you! Can you hear us? Are you okay?"
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "Oh, still alive? What a relive!"
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "This castaway needs help, on to the rescue!"
+msgstr ""
+
+#: npcs/sailors.gd
+msgid "The sailors take you aboard their ship."
+msgstr ""
+
+#: db/gen_items.gd
+msgid "Gold"
+msgstr ""
+
+#: db/gen_items.gd
+msgid "Accepted in all stores... or almost all! Don't spend it all on sweets!"
+msgstr ""
+
+#: db/gen_items.gd
+msgid "Crystallized Nectar"
+msgstr ""
+
+#: db/gen_items.gd
+msgid "So solid and crystalline that it looks more like a drop of glass."
+msgstr ""
+
+#: db/gen_items.gd
+msgid "Slime Soap"
+msgstr ""
+
+#: db/gen_items.gd
+msgid "It's kind of... slimy. But what if I told you it's great for your skin?"
+msgstr ""
+
+#: db/gen_items.gd
+msgid "La Johanne's Key"
+msgstr ""
+
+#: db/gen_items.gd
+msgid "An iron key to open La Johanne's entrance door."
+msgstr ""
