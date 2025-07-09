@@ -15,7 +15,7 @@ func _exit_tree():
 	remove_tool_menu_item(nameMenuItem2)
 	#TranslationServer.remove_translation(load("res://locale/pt_BR.po"))
 
-func listItems(): dbData.listItems()
+func listItems(): db.listItems()
 
 func gen_trItems():
 	var file_path = "res://db/gen_items.gd"
@@ -28,8 +28,8 @@ func gen_trItems():
 	file.store_line('# gerado automaticamente em: Projeto > Ferramentas > Localization/Gerar Chaves de Item')
 	file.store_line('')
 	file.store_line('func items():')
-	for id in dbData.ItemData:
-		var item = dbData.ItemData.get(id) as ItemRes
+	for id in db.ItemData:
+		var item = db.ItemData.get(id) as ItemRes
 		if item == null:
 			continue # Pula para o próximo item
 		file.store_line('\ttr("%s")' % item.name)

@@ -8,4 +8,4 @@ func printKeys() -> String:
 	return "'%s': '%s'" % [name, desc]
 
 func _to_string() -> String:
-	return "'%s': '%s'" % [tr(name), tr(desc)]
+	return "{name: '%s': desc: '%s'}" % [tr(name), tr(desc)]

@@ -16,7 +16,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-dbData="*res://npcs/dbData.gd"
+db="*res://npcs/db.gd"
 
 [editor_plugins]
 

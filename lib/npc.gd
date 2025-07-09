@@ -1,4 +1,4 @@
-extends DB
+extends Const
 class_name Npc
 
 var flag_data = []
@@ -108,6 +108,8 @@ func mesqErro(quest: Quest, context: String):
 		tr('Please contact the staff for technical support.'),
 	)
 	printerr('%s.%s: %s state %s in %s' % [name, get_parent().name, qName, qValue, context])
+
+func getItem(item: Const.Item) -> ItemRes: return db.ItemData.get(item)
 
 func itemIdKey(item: Item): return '[%d.%s]' % [item, Item.find_key(item)]
 

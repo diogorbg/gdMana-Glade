@@ -10,12 +10,13 @@ script/source = "extends Node2D
 
 func _ready() -> void:
 	if not visible: return
-	dbData.listItems()
+	db.listItems()
 "
 
 [node name="maps" type="Node"]
 
 [node name="listItems" type="Node2D" parent="."]
+visible = false
 script = SubResource("GDScript_ly2tq")
 
 [node name="000-0" type="Node" parent="."]
@@ -35,6 +36,5 @@ script = ExtResource("2_ponp6")
 [node name="000-0-1" type="Node" parent="."]
 
 [node name="Narrator" type="Node2D" parent="000-0-1"]
-visible = false
 position = Vector2(25, 28)
 script = ExtResource("1_gq2pd")
