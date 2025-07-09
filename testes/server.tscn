@@ -1,0 +1,51 @@
+[gd_scene load_steps=7 format=3 uid="uid://dh0f0vah2gyfn"]
+
+[ext_resource type="Script" uid="uid://t3s8bhq2mmwt" path="res://lib/server.gd" id="1_kknfj"]
+[ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/player.gd" id="1_lcgsk"]
+[ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://npcs/sailors.gd" id="2_kknfj"]
+[ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://npcs/elmoSailors.gd" id="3_tx7nl"]
+[ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://npcs/narrator.gd" id="4_jcdnj"]
+
+[sub_resource type="GDScript" id="GDScript_ly2tq"]
+resource_name = "Debug"
+script/source = "extends Node2D
+
+func _ready() -> void:
+	if not visible: return
+	db.listItems()
+"
+
+[node name="server" type="Node2D"]
+script = ExtResource("1_kknfj")
+metadata/_custom_type_script = "uid://t3s8bhq2mmwt"
+
+[node name="listItems" type="Node2D" parent="."]
+visible = false
+script = SubResource("GDScript_ly2tq")
+
+[node name="player" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+script = ExtResource("1_lcgsk")
+metadata/_custom_type_script = "uid://b4x8f3n1d254v"
+
+[node name="000-0" type="Node" parent="."]
+
+[node name="Sailors" type="Node2D" parent="000-0"]
+visible = false
+position = Vector2(23, 20)
+script = ExtResource("2_kknfj")
+
+[node name="000-0-0" type="Node" parent="."]
+
+[node name="Elmo_sailors" type="Node2D" parent="000-0-0"]
+visible = false
+position = Vector2(26, 23)
+script = ExtResource("3_tx7nl")
+
+[node name="000-0-1" type="Node" parent="."]
+
+[node name="Narrator" type="Node2D" parent="000-0-1"]
+visible = false
+position = Vector2(25, 28)
+script = ExtResource("4_jcdnj")
