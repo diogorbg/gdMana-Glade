@@ -9,10 +9,10 @@ var flag_data = []
 var quest_data = {}
 
 var itens_data = {
-	Item.gold: 50,
-	Item.slimeSoap: 5,
-	Item.crystallizedNectar: 1,
-	#Item.johanneKey: 3,
+	TItem.gold: 50,
+	TItem.slimeSoap: 5,
+	TItem.crystallizedNectar: 1,
+	#TItem.johanneKey: 3,
 }
 
 enum Host {
@@ -66,38 +66,38 @@ func talk(_player: PlayerServer):
 	add_child(_npc)
 	_npc.onTalk()
 
-func getFlag(flag: Flag) -> bool:
-	debugVar('%s -> %s' % [Flag.find_key(flag), Flag.find_key(flag) in flag_data])
-	return Flag.find_key(flag) in flag_data
+func getFlag(flag: TFlag) -> bool:
+	debugVar('%s -> %s' % [TFlag.find_key(flag), TFlag.find_key(flag) in flag_data])
+	return TFlag.find_key(flag) in flag_data
 
-func setFlag(flag: Flag):
-	if Flag.find_key(flag) not in flag_data:
-		debugVar('set %s: true' % Flag.find_key(flag))
-		flag_data.push_back(Flag.find_key(flag))
+func setFlag(flag: TFlag):
+	if TFlag.find_key(flag) not in flag_data:
+		debugVar('set %s: true' % TFlag.find_key(flag))
+		flag_data.push_back(TFlag.find_key(flag))
 
-func hasq(quest: Quest) -> bool:
-	var qName = Quest.find_key(quest)
+func hasq(quest: TQuest) -> bool:
+	var qName = TQuest.find_key(quest)
 	var bSet = qName in quest_data
 	if bSet: debugVar('%s is set' % qName)
 	else: debugVar('%s ... ?' % qName)
 	return bSet
 
-func getq(quest: Quest, def=0):
-	var qName = Quest.find_key(quest)
+func getq(quest: TQuest, def=0):
+	var qName = TQuest.find_key(quest)
 	if qName in quest_data:
 		debugVar('%s -> %s' % [qName, quest_data[qName]])
 		return quest_data[qName]
 	debugVar('%s -> def %s' % [qName, def])
 	return def
 
-func setq(quest: Quest, value):
-	var qName = Quest.find_key(quest)
+func setq(quest: TQuest, value):
+	var qName = TQuest.find_key(quest)
 	quest_data[qName] = value
 	debugVar('set %s: %s' % [qName, value])
 	return value
 
-func delq(quest: Quest):
-	var qName = Quest.find_key(quest)
+func delq(quest: TQuest):
+	var qName = TQuest.find_key(quest)
 	if quest_data.erase(qName):
 		debugVar('%s deleted' % qName)
 	else:
@@ -129,8 +129,8 @@ func narrator(a,b=null,c=null,d=null,e=null,f=null,g=null,h=null,i=null,j=null):
 func npcTalk3(a): debugText(a)
 func displayBottom(a): debugText(a)
 
-func mesqErro(quest: Quest, context: String):
-	var qName = Quest.find_key(quest)
+func mesqErro(quest: TQuest, context: String):
+	var qName = TQuest.find_key(quest)
 	var qValue = getq(quest)
 	mesq(
 		tr('ERROR - %s.%s: %s state %s in %s') % [name, get_parent().name, qName, qValue, context],
@@ -138,17 +138,17 @@ func mesqErro(quest: Quest, context: String):
 	)
 	printerr('%s.%s: %s state %s in %s' % [name, get_parent().name, qName, qValue, context])
 
-func getItem(item: Const.Item) -> ItemRes: return db.ItemData.get(item)
+func getItem(item: Const.TItem) -> ItemRes: return db.ItemData.get(item)
 
-func itemIdKey(item: Item): return '[%d.%s]' % [item, Item.find_key(item)]
+func itemIdKey(item: TItem): return '[%d.%s]' % [item, TItem.find_key(item)]
 
-func itemCount(item: Item) -> int:
+func itemCount(item: TItem) -> int:
 	var idKey = itemIdKey(item)
 	var qtd = itens_data.get(item, 0)
 	debugVar("%s -> %d" % [idKey, qtd])
 	return qtd
 
-func itemAdd(item: Item, qtd: int) -> bool:
+func itemAdd(item: TItem, qtd: int) -> bool:
 	var idKey = itemIdKey(item)
 	if qtd > 0:
 		itens_data[item] = itens_data.get(item, 0) + qtd
@@ -157,7 +157,7 @@ func itemAdd(item: Item, qtd: int) -> bool:
 	printerr("Quantidade a adicionar deve ser positiva. %s += '%d'" % [idKey, qtd])
 	return false
 
-func itemDel(item: Item, qtd: int) -> bool:
+func itemDel(item: TItem, qtd: int) -> bool:
 	var idKey = itemIdKey(item)
 	# Verifica se o item existe no inventário e se a quantidade a remover é positiva
 	var hasItem = itens_data.has(item)
@@ -182,7 +182,7 @@ func itemDel(item: Item, qtd: int) -> bool:
 		return false
 	else: return false
 
-func itemDelAll(item: Item):
+func itemDelAll(item: TItem):
 	var idKey = itemIdKey(item)
 	itens_data.erase(item)
 	debugVar('%s -> 0' % idKey)

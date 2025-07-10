@@ -5,9 +5,9 @@ class_name PlayerServer
 @export var hp: int = 100
 @export var maxHp: int = 100
 
-@export var items_data: Dictionary[Item, int] = {
-	Item.gold: 500,
-	Item.slimeSoap: 3,
+@export var items_data: Dictionary[TItem, int] = {
+	TItem.gold: 500,
+	TItem.slimeSoap: 3,
 }
 
 func _ready() -> void:

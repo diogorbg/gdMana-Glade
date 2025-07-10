@@ -16,17 +16,17 @@ extends Npc
 #    1    PC arrived Artis.
 #    2    PC arrived in Argaes.
 
-@export var item: Item = Item.gold
+@export var item: TItem = TItem.gold
 
 func _ready() -> void:
 	if not visible: return
 	printHead()
 
-	match getq(Quest.generalNarrator):
+	match getq(TQuest.generalNarrator):
 		0: travelToArtis()
 		1: travelToArgaes()
 		_:
-			mesqErro(Quest.generalNarrator, '_ready')
+			mesqErro(TQuest.generalNarrator, '_ready')
 			closeclientdialog()
 	close()
 	
@@ -63,9 +63,9 @@ func travelToArtis(): # Quest state: 0
 
 @rpc("call_remote")
 func setQuest_1():
-	itemDelAll(Item.johanneKey) # jogadores não podem possuir a chave neste momento
-	setq(Quest.generalNarrator, 1)
-	setq(Quest.shipQuests_nard, 6)
+	itemDelAll(TItem.johanneKey) # jogadores não podem possuir a chave neste momento
+	setq(TQuest.generalNarrator, 1)
+	setq(TQuest.shipQuests_nard, 6)
 	savepoint("001-2-22", 50, 38)
 	warp("SavePoint", 0, 0)
 
@@ -100,9 +100,9 @@ func travelToArgaes():
 
 @rpc("call_remote")
 func setQuest_2():
-	if getq(Quest.generalNarrator) == 1:
-		setq(Quest.generalNarrator, 2)
+	if getq(TQuest.generalNarrator) == 1:
+		setq(TQuest.generalNarrator, 2)
 		savepoint('008-1-1', 33, 63)
 		warp('SavePoint', 0, 0)
 		displayBottom(tr('After a tiring, yet fast travel by ship, you arrive at %s.') % tr('Woodlands'))
-	else: mesqErro(Quest.generalNarrator, 'setQuest_2')
+	else: mesqErro(TQuest.generalNarrator, 'setQuest_2')

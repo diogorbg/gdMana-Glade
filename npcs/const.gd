@@ -1,17 +1,21 @@
 extends Node2D
 class_name Const
 
-enum Flag {
+enum TFlag {
 	intro = 1,
 }
 
-enum Quest {
+enum TQuest {
 	referalProg = 1,
 	generalNarrator = 2,
 	shipQuests_nard = 3,
 }
 
-enum Item {
+enum TNpc {
+	npcTestes = 1,
+}
+
+enum TItem {
 	gold = 1,
 	crystallizedNectar = 2,
 	

@@ -68,7 +68,7 @@ func onTalk() -> void:
 
 	#restorecam()
 	#adddefaultskills()
-	delq(Quest.generalNarrator)
+	delq(TQuest.generalNarrator)
 	#addtimer(45000,"Magic Arpan::OnSlow")
 	warp( "000-2-1", 50, 38)
 	savepoint ("000-2-1", 50, 38)
