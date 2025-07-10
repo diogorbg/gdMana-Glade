@@ -1,3 +1,37 @@
-[gd_scene format=3 uid="uid://bshrddopgese8"]
+[gd_scene load_steps=4 format=3 uid="uid://bshrddopgese8"]
+
+[ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/player.gd" id="1_hqwu2"]
+[ext_resource type="Script" uid="uid://cfpp2kpdsr46f" path="res://npcs/npcTestes.gd" id="2_e70ju"]
+
+[sub_resource type="GDScript" id="GDScript_e70ju"]
+resource_name = "Teste"
+script/source = "extends Node2D
+
+@onready var p1: PlayerServer = $p1
+@onready var p2: PlayerServer = $p2
+
+@onready var npc: NpcTestes = $\"Npc Testes\"
+
+func _ready() -> void:
+	p1.talkNpc(npc)
+	p2.talkNpc(npc)
+"
 
 [node name="teste" type="Node2D"]
+script = SubResource("GDScript_e70ju")
+
+[node name="p1" type="Node2D" parent="."]
+script = ExtResource("1_hqwu2")
+playerName = "Jogador 1"
+metadata/_custom_type_script = "uid://b4x8f3n1d254v"
+
+[node name="p2" type="Node2D" parent="."]
+script = ExtResource("1_hqwu2")
+playerName = "Jogador 2"
+hp = 50
+maxHp = 230
+metadata/_custom_type_script = "uid://b4x8f3n1d254v"
+
+[node name="Npc Testes" type="Node2D" parent="."]
+script = ExtResource("2_e70ju")
+metadata/_custom_type_script = "uid://bomfdxdmouvb3"

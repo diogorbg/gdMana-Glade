@@ -1,6 +1,10 @@
 extends Const
 class_name Npc
 
+var npcName
+var player: PlayerServer
+var npc: Npc = self
+
 var flag_data = []
 var quest_data = {}
 
@@ -9,10 +13,6 @@ var itens_data = {
 	Item.slimeSoap: 5,
 	Item.crystallizedNectar: 1,
 	#Item.johanneKey: 3,
-}
-
-const player = {
-	name = 'RBG',
 }
 
 enum Host {
@@ -30,12 +30,41 @@ func debugFunc2(s): if debugFuncs: print_rich('[color=#a3a3f5]%s[/color]' % s)
 func debugText(s): print_rich('[color=#ffeda1]%s[/color]' % s)
 func debugDebug(s): print_rich('[color=#ff8ccc]%s[/color]' % s)
 
+func _init() -> void: pass
+func _ready() -> void:
+	if (not npcName): npcName = name
+	if (get_parent() is not Npc):
+		onStart()
+
 func isDebug() -> bool:
 	debugDebug('isDebug() -> true')
 	return true
 
 func printHead():
 	print('\n=== %s,%d,%d,0 %s ===\n' % [get_parent().name, position.x, position.y, name])
+
+func getName():
+	if (player):
+		return player.playerName
+	printerr('player não existe neste contexto.')
+	return null
+
+func setName(_name: String):
+	if (player):
+		player.playerName = _name
+	printerr('player não existe neste contexto.')
+
+func onStart(): pass
+func onTalk(): pass
+
+func talk(_player: PlayerServer):
+	var _npc = NpcTestes.new()
+	_npc.npc = self
+	_npc.player = _player
+	_npc.name = 'id#'+_player.name
+	_npc.npcName = npcName
+	add_child(_npc)
+	_npc.onTalk()
 
 func getFlag(flag: Flag) -> bool:
 	debugVar('%s -> %s' % [Flag.find_key(flag), Flag.find_key(flag) in flag_data])
