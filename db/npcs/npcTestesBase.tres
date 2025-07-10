@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="NpcTestesBase" load_steps=2 format=3 uid="uid://437osr63mj5g"]
+
+[ext_resource type="Script" uid="uid://bgin40j5sdq7g" path="res://npcs/npcTestesBase.gd" id="1_66bfp"]
+
+[resource]
+script = ExtResource("1_66bfp")
+name = "Npc Testes Base"
+desc = "Um npc de testes. Só para saber se as coisas funcionam"
+metadata/_custom_type_script = "uid://bgin40j5sdq7g"

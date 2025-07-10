@@ -1,11 +1,13 @@
-[gd_scene load_steps=4 format=3 uid="uid://bshrddopgese8"]
+[gd_scene load_steps=6 format=3 uid="uid://bshrddopgese8"]
 
 [ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/player.gd" id="1_hqwu2"]
 [ext_resource type="Script" uid="uid://cfpp2kpdsr46f" path="res://npcs/npcTestes.gd" id="2_e70ju"]
+[ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://lib/npcMap.gd" id="3_g1ouu"]
+[ext_resource type="Script" uid="uid://bgin40j5sdq7g" path="res://npcs/npcTestesBase.gd" id="4_kx6iv"]
 
 [sub_resource type="GDScript" id="GDScript_e70ju"]
 resource_name = "Teste"
-script/source = "extends Node2D
+script/source = "extends Map
 
 @onready var p1: PlayerServer = $p1
 @onready var p2: PlayerServer = $p2
@@ -13,12 +15,26 @@ script/source = "extends Node2D
 @onready var npc: NpcTestes = $\"Npc Testes\"
 
 func _ready() -> void:
-	p1.talkNpc(npc)
-	p2.talkNpc(npc)
+	var _npc = NpcTestesBase.new()
+	_npc.name = 'Npc 1'
+	npcs.get_or_add('npc1', _npc)
+	_npc._onInit()
+	_npc.talk(p1)
+
+	var _npc2 = NpcTestesBase.new()
+	_npc2.name = 'Npc 2'
+	npcs.get_or_add('npc2', _npc2)
+	_npc._onInit()
+	_npc2.talk(p1)
+	_npc2.talk(p2)
+	
+	print()
+	listNpcs()
 "
 
-[node name="teste" type="Node2D"]
+[node name="teste" type="Node"]
 script = SubResource("GDScript_e70ju")
+metadata/_custom_type_script = "uid://b1vvhfty5ojhy"
 
 [node name="p1" type="Node2D" parent="."]
 script = ExtResource("1_hqwu2")
@@ -35,3 +51,8 @@ metadata/_custom_type_script = "uid://b4x8f3n1d254v"
 [node name="Npc Testes" type="Node2D" parent="."]
 script = ExtResource("2_e70ju")
 metadata/_custom_type_script = "uid://bomfdxdmouvb3"
+
+[node name="Npc Testes Base" type="Node2D" parent="."]
+script = ExtResource("3_g1ouu")
+npc = ExtResource("4_kx6iv")
+metadata/_custom_type_script = "uid://bs1tse6yspicf"
