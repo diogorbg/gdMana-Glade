@@ -10,5 +10,5 @@ func onTalk():
 	mesName(npcName)
 	var _player = getName()
 	mesq('Olá %s == %s' % [_player, getName()], '...')
-	await get_tree().create_timer(1).timeout
+	await map.get_tree().create_timer(1).timeout
 	mesq('Ainda etá aí %s == %s?' % [_player, getName()])

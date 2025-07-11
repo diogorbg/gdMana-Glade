@@ -1,4 +1,4 @@
-extends Resource
+extends Const
 class_name  NpcRes
 
 var map: Map
@@ -14,6 +14,8 @@ func _onInit(): print('%s._onInit()' % name)
 func _onStart(): print('%s._onStart()' % name)
 func _onTalk(): print('%s._onTalk()' % name)
 
+func debugFunc(s): print_rich('[color=#a3a3f5]%s[/color]' % s)
+func debugDebug(s): print_rich('[color=#ff8ccc]%s[/color]' % s)
 func debugCmd(s): print_rich('[color=#66e5ff]%s[/color]' % s)
 func debugText(s): print_rich('[color=#ffeda1]%s[/color]' % s)
 
@@ -54,6 +56,9 @@ func dialog(_dialog):
 		if _o == NEXT: next()
 		elif _o is String:
 			var _s = _o.format(dialogVars).split(': ', true, 1)
+			if _s.size() < 2:
+				debugText(_s[0])
+				continue
 			if _s[0] != _name:
 				_name = _s[0]
 				debugText('### %s ###' % _name)
@@ -83,7 +88,12 @@ func response(ops: Array):
 		if (_op.key is Callable):
 			print('%s() ...' % _op.key)
 			_op.key.call()
-	return null
+	#return null
+
+func hasq(quest: TQuest) -> bool: return player.hasq(quest)
+func getq(quest: TQuest, def=0): return player.getq(quest, def)
+func setq(quest: TQuest, value): return player.setq(quest, value)
+func delq(quest: TQuest): player.delq(quest)
 
 func next():
 	debugCmd('[next]\n')

@@ -1,12 +1,10 @@
 extends Const
 class_name Npc
 
+var map: Map
 var npcName
 var player: PlayerServer
 var npc: Npc = self
-
-var flag_data = []
-var quest_data = {}
 
 var itens_data = {
 	TItem.gold: 50,
@@ -24,24 +22,20 @@ enum Host {
 @export var debugVars: bool = true
 @export var debugFuncs: bool = true
 
-func debugVar(s): if debugVars: print_rich('[color=#a1ffe0]%s[/color]' % s)
-func debugFunc(s): print_rich('[color=#66e5ff]%s[/color]' % s)
-func debugFunc2(s): if debugFuncs: print_rich('[color=#a3a3f5]%s[/color]' % s)
-func debugText(s): print_rich('[color=#ffeda1]%s[/color]' % s)
-func debugDebug(s): print_rich('[color=#ff8ccc]%s[/color]' % s)
-
 func _init() -> void: pass
-func _ready() -> void:
-	if (not npcName): npcName = name
-	if (get_parent() is not Npc):
-		onStart()
+#func _ready() -> void:
+	#if (not npcName): npcName = name
+	#if (get_parent() is not Npc):
+		#onStart()
 
 func isDebug() -> bool:
 	debugDebug('isDebug() -> true')
 	return true
 
 func printHead():
-	print('\n=== %s,%d,%d,0 %s ===\n' % [get_parent().name, position.x, position.y, name])
+	pass
+	## fixme mudei umas coisas aqui... fazer funcionar
+	#print('\n=== %s,%d,%d,0 %s ===\n' % [get_parent().name, position.x, position.y, name])
 
 func getName():
 	if (player):
@@ -63,7 +57,7 @@ func talk(_player: PlayerServer):
 	_npc.player = _player
 	_npc.name = 'id#'+_player.name
 	_npc.npcName = npcName
-	add_child(_npc)
+	#add_child(_npc) ## fixme mudei a lógica aqui
 	_npc.onTalk()
 
 func getFlag(flag: TFlag) -> bool:
@@ -74,34 +68,6 @@ func setFlag(flag: TFlag):
 	if TFlag.find_key(flag) not in flag_data:
 		debugVar('set %s: true' % TFlag.find_key(flag))
 		flag_data.push_back(TFlag.find_key(flag))
-
-func hasq(quest: TQuest) -> bool:
-	var qName = TQuest.find_key(quest)
-	var bSet = qName in quest_data
-	if bSet: debugVar('%s is set' % qName)
-	else: debugVar('%s ... ?' % qName)
-	return bSet
-
-func getq(quest: TQuest, def=0):
-	var qName = TQuest.find_key(quest)
-	if qName in quest_data:
-		debugVar('%s -> %s' % [qName, quest_data[qName]])
-		return quest_data[qName]
-	debugVar('%s -> def %s' % [qName, def])
-	return def
-
-func setq(quest: TQuest, value):
-	var qName = TQuest.find_key(quest)
-	quest_data[qName] = value
-	debugVar('set %s: %s' % [qName, value])
-	return value
-
-func delq(quest: TQuest):
-	var qName = TQuest.find_key(quest)
-	if quest_data.erase(qName):
-		debugVar('%s deleted' % qName)
-	else:
-		debugVar('del %s ... ?' % qName)
 
 #func addq(quest: Quest) -> bool: return false
 
@@ -143,10 +109,11 @@ func mesqErro(quest: TQuest, context: String):
 	var qName = TQuest.find_key(quest)
 	var qValue = getq(quest)
 	mesq(
-		tr('ERROR - %s.%s: %s state %s in %s') % [name, get_parent().name, qName, qValue, context],
+		## fixme bugado aki
+		#tr('ERROR - %s.%s: %s state %s in %s') % [name, get_parent().name, qName, qValue, context],
 		tr('Please contact the staff for technical support.'),
 	)
-	printerr('%s.%s: %s state %s in %s' % [name, get_parent().name, qName, qValue, context])
+	#printerr('%s.%s: %s state %s in %s' % [name, get_parent().name, qName, qValue, context])
 
 func getItem(item: Const.TItem) -> ItemRes: return db.ItemData.get(item)
 

@@ -1,4 +1,5 @@
-extends Npc
+extends NpcRes
+class_name NPC_Sailors
 
 # Evol scripts.
 # Authors:
@@ -12,54 +13,40 @@ extends Npc
 # Descrição:
 #    Script inicial do Evol Online.
 
-func _ready() -> void:
-	if not visible: return
-	printHead()
-	
-	# debug
-	onTouch()
-
-func onTouch():
+func _onTalk():
 	#checkclientversion;
 	#.@lang = requestlang();
 	#if (.@lang >= 0 && .@lang <= MAX_LANG) Lang = .@lang;
-	TranslationServer.set_locale('pt_BR')
+	#TranslationServer.set_locale('pt_BR')
 
-	mesName(tr("Narrator"))
-	mesColor( 9,
+	dialog([
 		# Você está em uma jangada, à deriva no mar.
-		tr("You are on a raft, adrift in the sea."),
+		tr("[Narrator]: You are on a raft, adrift in the sea."),
 		# Com fome, sede e sono como seus únicos companheiros, você tem a perturbadora percepção de que não consegue se lembrar de nada de sua vida ou identidade passadas.
-		tr("With hunger, thirst, and sleep as your only companions, you have the disturbing realization that you can't remember anything of your former life or identity."),
-		tr("All of a sudden, you hear voices from above."),
-		tr("Your body aches, even your hair hurts, and the bright daylight is painful."),
-		tr("But still, you open your eyes and see a large ship before you!"),
-		tr("Aboard stand sailors trying to communicate with you."),
-	)
-	next()
+		tr("[Narrator]: With hunger, thirst, and sleep as your only companions, you have the disturbing realization that you can't remember anything of your former life or identity."),
+		tr("[Narrator]: All of a sudden, you hear voices from above."),
+		tr("[Narrator]: Your body aches, even your hair hurts, and the bright daylight is painful."),
+		tr("[Narrator]: But still, you open your eyes and see a large ship before you!"),
+		tr("[Narrator]: Aboard stand sailors trying to communicate with you."),
+	])
 
 	#setcamnpc("Sailors", -64, -32)
-	mesName(tr("Kralog Voice"))
-	mesq(tr("Hey Frenchy!"))
-	next()
-
+	setDialogVar('KralogVoice', tr("Kralog Voice"))
+	dialog(tr("{KralogVoice}: Hey Frenchy!"))
 	#setcamnpc("Sailors", 0, -32)
-	mesName(tr("Human Voice"))
-	mesq(tr("Nah, clearly from the East..."))
-	next()
-
+	setDialogVar('HumanVoice', tr("Human Voice"))
+	dialog(tr("{HumanVoice}: Nah, clearly from the East..."))
 	#setcamnpc("Sailors", 144, -80)
-	mesName(tr("Tritan Voice"))
-	mesq(tr("What are you guys saying ? It's a Yoiis!"))
-	next()
-
+	setDialogVar('TritanVoice', tr("Tritan Voice"))
+	dialog(tr("{TritanVoice}: What are you guys saying ? It's a Yoiis!"))
 	#setcamnpc()
-	mesName(tr("Raijin Voice"))
-	mesq(
-		tr("From the East? As in... Ancea?"),
-		tr("Hey you! Can you hear us? Are you okay?"),
-	)
-	next()
+	setDialogVar('RaijinVoice', tr("Raijin Voice"))
+	dialog([
+		tr("{RaijinVoice}: From the East? As in... Ancea?"),
+		tr("{RaijinVoice}: Hey you! Can you hear us? Are you okay?"),
+	])
+
+	await next()
 	#restorecam()
 
 	#asklanguage(LANG_ON_SEA)
@@ -76,23 +63,20 @@ func onTouch():
 	#}
 
 	#setcamnpc()
-	#mes "";
-	mesName()
 	# Ah, ainda vivo? Que alívio!
-	mesq(tr("Oh, still alive? What a relive!"))
-	next()
+	dialog(tr("Oh, still alive? What a relive!"))
 	#setcamnpc("Sailors", 144, -80)
-	mesq(tr("This castaway needs help, on to the rescue!"))
-	next()
+	dialog(tr("This castaway needs help, on to the rescue!"))
 	#restorecam()
 
-	mesName(tr("Narrator"))
-	mesColor( 9,
+	#dialogSetColor(9)
+	tr('Narrator')
+	dialog([
 		# Os marinheiros o levam a bordo de seu navio.
-		tr("The sailors take you aboard their ship."),
-		tr("Click on the NPCs (Non-Player Characters) around you to continue the introduction.")
-	)
+		tr("[Narrator]: The sailors take you aboard their ship."),
+		tr("[Narrator]: Click on the NPCs (Non-Player Characters) around you to continue the introduction.")
+	])
 	await close()
 #
 	#addtimer(15000,"Elmo#sailors::OnSlow")
-	warp("000-0-0", 26, 28)
+	#warp("000-0-0", 26, 28)

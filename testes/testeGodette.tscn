@@ -1,0 +1,94 @@
+[gd_scene load_steps=9 format=3 uid="uid://bshrddopgese8"]
+
+[ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/player.gd" id="1_25dbc"]
+[ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://lib/npcMap.gd" id="2_5dcop"]
+[ext_resource type="Resource" uid="uid://437osr63mj5g" path="res://db/npcs/godette.tres" id="3_y8v1q"]
+[ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://npcs/sailors.gd" id="4_niolm"]
+[ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://npcs/narrator.gd" id="5_5dcop"]
+
+[sub_resource type="GDScript" id="GDScript_kx6iv"]
+resource_name = "Debug"
+script/source = "extends Map
+
+@onready var p1: PlayerServer = $p1
+@onready var p2: PlayerServer = $p2
+@onready var npc_godette: NpcMap = $npcGodette
+@onready var npc_sailors: NpcMap = $npcSailors
+@onready var npc_narrator: NpcMap = $npcNarrator
+
+func _ready() -> void:
+	super._ready()
+	
+	listNpcs()
+	print()
+	
+	if npc_godette.visible:
+		npcGodette()
+	if npc_sailors.visible:
+		npcSailors()
+	if npc_narrator.visible:
+		npcNarrator()
+
+	await createTimer(1.1).timeout
+	listNpcs()
+
+func npcGodette():
+	var npcName = npc_godette.name
+	if (p1.visible):
+		p1.talkNpc(npcName)
+	if (p2.visible):
+		p2.talkNpc(npcName)
+		p2.talkNpc(npcName)
+		p2.talkNpc(npcName)
+
+func npcSailors():
+	if (p1.visible): p1.talkNpc(npc_sailors.name)
+
+func npcNarrator():
+	if (p1.visible): p1.talkNpc(npc_narrator.name)
+"
+
+[sub_resource type="Resource" id="Resource_25dbc"]
+script = ExtResource("4_niolm")
+name = "Sailors"
+desc = "..."
+metadata/_custom_type_script = "uid://dllcr5d5cgerv"
+
+[sub_resource type="Resource" id="Resource_5dcop"]
+script = ExtResource("5_5dcop")
+name = "Npc Narrator"
+desc = "Narrator explain to the player that he is dreaming."
+metadata/_custom_type_script = "uid://md3fgw6nu7oo"
+
+[node name="testeGodette" type="Node"]
+script = SubResource("GDScript_kx6iv")
+metadata/_custom_type_script = "uid://b1vvhfty5ojhy"
+
+[node name="p1" type="Node2D" parent="."]
+script = ExtResource("1_25dbc")
+playerName = "Jogador 1"
+metadata/_custom_type_script = "uid://b4x8f3n1d254v"
+
+[node name="p2" type="Node2D" parent="."]
+script = ExtResource("1_25dbc")
+playerName = "Jogador 2"
+hp = 50
+maxHp = 230
+metadata/_custom_type_script = "uid://b4x8f3n1d254v"
+
+[node name="npcGodette" type="Node2D" parent="."]
+visible = false
+script = ExtResource("2_5dcop")
+npc = ExtResource("3_y8v1q")
+metadata/_custom_type_script = "uid://bs1tse6yspicf"
+
+[node name="npcSailors" type="Node2D" parent="."]
+visible = false
+script = ExtResource("2_5dcop")
+npc = SubResource("Resource_25dbc")
+metadata/_custom_type_script = "uid://bs1tse6yspicf"
+
+[node name="npcNarrator" type="Node2D" parent="."]
+script = ExtResource("2_5dcop")
+npc = SubResource("Resource_5dcop")
+metadata/_custom_type_script = "uid://bs1tse6yspicf"

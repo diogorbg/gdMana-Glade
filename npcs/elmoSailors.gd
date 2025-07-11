@@ -1,4 +1,4 @@
-extends Npc
+extends NpcRes
 
 # Evol scripts.
 # Authors:
@@ -11,14 +11,14 @@ extends Npc
 #    Cena de introdução onde dois marinheiros conversam sobre como o jogador foi encontrado em sua jangada.
 #    Elmo cuidará dos diálogos entre os dois NPCs.
 
-func onTalk() -> void:
+func _onTalk() -> void:
 	#deltimer("Elmo#sailors::OnSlow")
 	#setcamnpc()
-	var vars = {
+	setDialogVars({
 		'Elmo': tr('Elmo'),
 		'MagicArpan': tr('Magic Arpan')
-	}
-	dialog(vars,
+	})
+	dialog([
 		# {Elmo}: Coitadinho. Felizmente, fomos mais atentos que os tubarões nestas águas. Onde será que esta trágica jornada começou? Aliás, você viu o logotipo naquela jangada?
 		tr("{Elmo}: Poor thing. Fortunately we were more attentive than the sharks in these waters. I wonder where this tragic journey started. By the way, did you see the logo on that raft?"),
 		tr("{MagicArpan}: Yeye, it's the logo of the Legion of Aemil in Esperia! I wonder what this yoiis was doing so far away from the coast."),
@@ -33,18 +33,18 @@ func onTalk() -> void:
 		tr("{Elmo}: Hehe... Ok, I'm going to inform the capt'n up there."),
 		tr("{MagicArpan}: I'll bring everything that is needed, don't worry."),
 		tr("{Elmo}: Oh, look who is waking up!"),
-	)
+	])
 	await close()
 	#restorecam()
 	#adddefaultskills()
-	delq(TQuest.generalNarrator)
+	#delq(TQuest.generalNarrator)
 	#addtimer(45000,"Magic Arpan::OnSlow")
-	warp( "000-2-1", 50, 38)
-	savepoint ("000-2-1", 50, 38)
+	#warp( "000-2-1", 50, 38)
+	#savepoint ("000-2-1", 50, 38)
 	#percentheatr(100, 100)
 
 func onSlow():
-	npcTalk3(tr("(Click on us to continue the introduction.)"))
-	displayBottom(tr("Click on the NPCs (Non-Player Characters) around you to continue the introduction."))
+	#npcTalk3(tr("(Click on us to continue the introduction.)"))
+	#displayBottom(tr("Click on the NPCs (Non-Player Characters) around you to continue the introduction."))
 	#addtimer(60000,"Elmo#sailors::OnSlow")
 	close()
