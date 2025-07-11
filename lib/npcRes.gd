@@ -37,7 +37,7 @@ func talk(_player: PlayerServer):
 	_npc._onTalk()
 
 func dialog(a,b=null,c=null,d=null,e=null,f=null,g=null,h=null,i=null,j=null,k=null,l=null,m=null,n=null,o=null,p=null,q=null,r=null,s=null,t=null,u=null,v=null,w=null,x=null,y=null,z=null):
-	var _name
+	var _name = null
 	var vars: Dictionary
 	for _o in [a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z]:
 		if _o is Dictionary:
@@ -48,6 +48,30 @@ func dialog(a,b=null,c=null,d=null,e=null,f=null,g=null,h=null,i=null,j=null,k=n
 				_name = _s[0]
 				debugText('### %s ###' % _name)
 			debugText(_s[1])
+
+func op(_op: String, _dialog=null, _key=null) -> Dictionary:
+	if (_dialog is Array):
+		return {'key': _key, 'option': _op, 'dialogs': _dialog}
+	return {'key': _key, 'option': _op, 'dialogs': [_dialog] }
+
+func opif(active: bool, _op: String, _dialog=null, _key=null) -> Dictionary:
+	if (not active):
+		return {'active': false}
+	if (_dialog is Array):
+		return {'key': _key, 'option': _op, 'dialogs': _dialog}
+	return {'key': _key, 'option': _op, 'dialogs': [_dialog] }
+
+func response(ops: Array):
+	for _op in ops:
+		if (_op.get('active', true) == false):
+			continue
+		prints('-', _op.option)
+		for d in _op.dialogs:
+			dialog(d)
+		if (_op.key is Callable):
+			print('%s.call()' % _op.key)
+			_op.key.call()
+	return null
 
 func next():
 	debugCmd('[next]\n')
