@@ -11,7 +11,7 @@ var ItemData = {
 }
 
 var NpcData = {
-	TNpc.npcTestes: preload("res://db/npcs/npcTestesBase.tres"),
+	TNpc.npcTestes: preload("res://db/npcs/godette.tres"),
 }
 
 func listItems():

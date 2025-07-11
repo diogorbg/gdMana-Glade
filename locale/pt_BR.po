@@ -161,91 +161,95 @@ msgstr "Mago Arpan"
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
 msgid ""
-"Poor thing. Fortunately we were more attentive than the sharks in these "
-"waters. I wonder where this tragic journey started. By the way, did you see "
-"the logo on that raft?"
+"{Elmo}: Poor thing. Fortunately we were more attentive than the sharks in "
+"these waters. I wonder where this tragic journey started. By the way, did "
+"you see the logo on that raft?"
 msgstr ""
-"Coitadinho. Felizmente, fomos mais atentos que os tubarões nestas águas. "
-"Onde será que esta trágica jornada começou? Aliás, você viu o logotipo "
-"naquela jangada?"
+"{Elmo}: Coitadinho. Felizmente, fomos mais atentos que os tubarões nestas "
+"águas. Onde será que esta trágica jornada começou? Aliás, você viu o "
+"logotipo naquela jangada?"
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
 msgid ""
-"Yeye, it's the logo of the Legion of Aemil in Esperia! I wonder what this "
-"yoiis was doing so far away from the coast."
+"{MagicArpan}: Yeye, it's the logo of the Legion of Aemil in Esperia! I "
+"wonder what this yoiis was doing so far away from the coast."
 msgstr ""
-"Yeye, é o logotipo da Legião de Aemil em Esperia! Eu me pergunto o que esse "
-"yoiis estava fazendo tão longe da costa."
+"{MagicArpan}: Yeye, é o logotipo da Legião de Aemil em Esperia! Eu me "
+"pergunto o que esse yoiis estava fazendo tão longe da costa."
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
-msgid "I wonder too..."
-msgstr "Eu também me pergunto..."
+msgid "{Elmo}: I wonder too..."
+msgstr "{Elmo}: Eu também me pergunto..."
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
 msgid ""
-"Did you hear about all those missing people last month? Maybe this is the "
-"yoiis from Esperia who got a secret diplomatic mission from the Legion of "
-"Aemil!"
+"{MagicArpan}: Did you hear about all those missing people last month? Maybe "
+"this is the yoiis from Esperia who got a secret diplomatic mission from the "
+"Legion of Aemil!"
 msgstr ""
-"Você ouviu falar de todas aquelas pessoas desaparecidas no mês passado? "
-"Talvez este seja o yoiis de Esperia que recebeu uma missão diplomática "
-"secreta da Legião de Aemil!"
+"{MagicArpan}: Você ouviu falar de todas aquelas pessoas desaparecidas no mês "
+"passado? Talvez este seja o yoiis de Esperia que recebeu uma missão "
+"diplomática secreta da Legião de Aemil!"
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
-msgid "Makes sense. Do you think we should inform the capt'n about it?"
-msgstr "Faz sentido. Você acha que deveríamos informar o capitão sobre isso?"
+msgid "{Elmo}: Makes sense. Do you think we should inform the capt'n about it?"
+msgstr ""
+"{Elmo}: Faz sentido. Você acha que deveríamos informar o capitão sobre isso?"
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
-msgid "Yeye."
-msgstr "Yeye."
+msgid "{MagicArpan}: Yeye."
+msgstr "{MagicArpan}: Mago Arpan"
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
 msgid ""
-"Alright, I'm going to his room. Keep watch, not that our new friend turns "
-"out to be a foe after all..."
+"{Elmo}: Alright, I'm going to his room. Keep watch, not that our new friend "
+"turns out to be a foe after all..."
 msgstr ""
-"Certo, vou para o quarto dele. Fique de olho, não que nosso novo amigo acabe "
-"se tornando um inimigo..."
+"{Elmo}: Certo, vou para o quarto dele. Fique de olho, não que nosso novo "
+"amigo acabe se tornando um inimigo..."
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
-msgid "I will yaying do."
-msgstr "Eu voyo fazer isso."
+msgid "{MagicArpan}: I will yaying do."
+msgstr "{MagicArpan}: Eu voyo fazer isso."
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
 msgid ""
-"Oh, and give our friend - or foe - some clothes, that shabby rags are in "
-"even worse condition than ours."
+"{Elmo}: Oh, and give our friend - or foe - some clothes, that shabby rags "
+"are in even worse condition than ours."
 msgstr ""
-"Ah, e dê ao nosso amigo - ou inimigo - algumas roupas, porque esses trapos "
-"surrados estão em condições ainda piores que os nossos."
+"{Elmo}: Ah, e dê ao nosso amigo - ou inimigo - algumas roupas, porque esses "
+"trapos surrados estão em condições ainda piores que os nossos."
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
-msgid "Yayayaya, it's the first time someone is dressed worse than us!"
-msgstr "Yayayaya, é a primeira vez que alguém está pior vestido que a gente!"
+msgid ""
+"{MagicArpan}: Yayayaya, it's the first time someone is dressed worse than us!"
+msgstr ""
+"{MagicArpan}: Yayayaya, é a primeira vez que alguém está pior vestido que a "
+"gente!"
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
-msgid "Hehe... Ok, I'm going to inform the capt'n up there."
-msgstr "Hehe... Ok, vou informar o capitão lá em cima."
+msgid "{Elmo}: Hehe... Ok, I'm going to inform the capt'n up there."
+msgstr "{Elmo}: Hehe... Ok, vou informar o capitão lá em cima."
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
-msgid "I'll bring everything that is needed, don't worry."
-msgstr "Trarei tudo o que for necessário, não se preocupe."
+msgid "{MagicArpan}: I'll bring everything that is needed, don't worry."
+msgstr "{MagicArpan}: Trarei tudo o que for necessário, não se preocupe."
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
-msgid "Oh, look who is waking up!"
-msgstr "Ah, olha quem está acordando!"
+msgid "{Elmo}: Oh, look who is waking up!"
+msgstr "{Elmo}: Ah, olha quem está acordando!"
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
@@ -383,6 +387,14 @@ msgstr "Néctar Cristalizado"
 msgid "So solid and crystalline that it looks more like a drop of glass."
 msgstr "Tão sólido e cristalino que mais se parece uma gota de vidro."
 
+#: db/gen_items.gd
+msgid "La Johanne's Key"
+msgstr "Chave de La Johanne"
+
+#: db/gen_items.gd
+msgid "An iron key to open La Johanne's entrance door."
+msgstr "Uma chave de ferro para abrir a porta de entrada do La Johanne."
+
 # db/gen_items.gd
 #: db/gen_items.gd
 msgid "Slime Soap"
@@ -393,13 +405,9 @@ msgstr "Sabão de Geleca"
 msgid "It's kind of... slimy. But what if I told you it's great for your skin?"
 msgstr "É meio... gosmento. Mas e se eu te disser que é ótimo para a pele?"
 
-#: db/gen_items.gd
-msgid "La Johanne's Key"
-msgstr "Chave de La Johanne"
-
-#: db/gen_items.gd
-msgid "An iron key to open La Johanne's entrance door."
-msgstr "Uma chave de ferro para abrir a porta de entrada do La Johanne."
+# npcs/sailors.gd
+#~ msgid "Yeye."
+#~ msgstr "Yeye."
 
 # lib/npc.gd
 #~ msgid "Error message: %s.%s Invalid Quest State"

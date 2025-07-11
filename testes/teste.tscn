@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3 uid="uid://bshrddopgese8"]
+[gd_scene load_steps=6 format=3 uid="uid://bshrddopgese8"]
 
 [ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/player.gd" id="1_hqwu2"]
 [ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://lib/npcMap.gd" id="3_g1ouu"]
-[ext_resource type="Resource" uid="uid://437osr63mj5g" path="res://db/npcs/npcTestesBase.tres" id="5_kgqed"]
+[ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://npcs/elmoSailors.gd" id="4_kx6iv"]
+[ext_resource type="Resource" uid="uid://437osr63mj5g" path="res://db/npcs/godette.tres" id="5_kgqed"]
 
 [sub_resource type="GDScript" id="GDScript_kx6iv"]
 resource_name = "Debug"
@@ -10,7 +11,13 @@ script/source = "extends Map
 
 @onready var p1: PlayerServer = $p1
 @onready var p2: PlayerServer = $p2
-@onready var npc: NpcMap = $npcTestesRes
+@onready var npc: NpcMap = $npcGodette
+
+@onready var npc2: Node2D = $Npc
+
+#func _ready() -> void:
+	#p1.talkNpc(npc2)
+	#p2.talkNpc(npc2)
 
 func _ready() -> void:
 	super._ready()
@@ -44,7 +51,10 @@ hp = 50
 maxHp = 230
 metadata/_custom_type_script = "uid://b4x8f3n1d254v"
 
-[node name="npcTestesRes" type="Node2D" parent="."]
+[node name="npcGodette" type="Node2D" parent="."]
 script = ExtResource("3_g1ouu")
 npc = ExtResource("5_kgqed")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
+
+[node name="Npc" type="Node2D" parent="."]
+script = ExtResource("4_kx6iv")

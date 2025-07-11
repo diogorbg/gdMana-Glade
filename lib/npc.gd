@@ -107,6 +107,16 @@ func delq(quest: TQuest):
 
 func mesName(_name = ''): debugText('### %s ###' % _name)
 
+func dialog(a,b=null,c=null,d=null,e=null,f=null,g=null,h=null,i=null,j=null,k=null,l=null,m=null,n=null,o=null,p=null,q=null,r=null,s=null,t=null,u=null,v=null,w=null,x=null,y=null,z=null):
+	var vars: Dictionary
+	for _o in [a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z]:
+		if _o is Dictionary:
+			vars = _o
+		if _o is String:
+			var _s = _o.format(vars).split(': ', true, 1)
+			debugText('\n### %s ###' % _s[0])
+			debugText(_s[1])
+
 func mesq(a,b=null,c=null,d=null,e=null,f=null,g=null,h=null,i=null,j=null):
 	for o in [a,b,c,d,e,f,g,h,i,j]:
 		if o is Dictionary: continue

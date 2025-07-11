@@ -13,6 +13,9 @@ func _onInit(): print('%s._onInit()' % name)
 func _onStart(): print('%s._onStart()' % name)
 func _onTalk(): print('%s._onTalk()' % name)
 
+func debugCmd(s): print_rich('[color=#66e5ff]%s[/color]' % s)
+func debugText(s): print_rich('[color=#ffeda1]%s[/color]' % s)
+
 func getNpc(key: String) -> NpcRes:
 	if key in npcs:
 		return npcs.get(key)
@@ -32,3 +35,23 @@ func talk(_player: PlayerServer):
 		_npc.player = _player
 		_npc._onStart()
 	_npc._onTalk()
+
+func dialog(a,b=null,c=null,d=null,e=null,f=null,g=null,h=null,i=null,j=null,k=null,l=null,m=null,n=null,o=null,p=null,q=null,r=null,s=null,t=null,u=null,v=null,w=null,x=null,y=null,z=null):
+	var _name
+	var vars: Dictionary
+	for _o in [a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z]:
+		if _o is Dictionary:
+			vars = _o
+		if _o is String:
+			var _s = _o.format(vars).split(': ', true, 1)
+			if _s[0] != _name:
+				_name = _s[0]
+				debugText('### %s ###' % _name)
+			debugText(_s[1])
+
+func next():
+	debugCmd('[next]\n')
+	#await get_tree().create_timer(1).timeout
+
+func close():
+	debugCmd('[close]\n')

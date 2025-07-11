@@ -1,4 +1,4 @@
-# LANGUAGE translation for NPCs_TMW for the following files:
+# LANGUAGE translation for TMW Godot for the following files:
 # res://lib/npc.gd
 # res://npcs/narrator.gd
 # res://npcs/elmoSailors.gd
@@ -10,7 +10,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: NPCs_TMW\n"
+"Project-Id-Version: TMW Godot\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
@@ -128,55 +128,55 @@ msgid "Magic Arpan"
 msgstr ""
 
 #: npcs/elmoSailors.gd
-msgid "Poor thing. Fortunately we were more attentive than the sharks in these waters. I wonder where this tragic journey started. By the way, did you see the logo on that raft?"
+msgid "{Elmo}: Poor thing. Fortunately we were more attentive than the sharks in these waters. I wonder where this tragic journey started. By the way, did you see the logo on that raft?"
 msgstr ""
 
 #: npcs/elmoSailors.gd
-msgid "Yeye, it's the logo of the Legion of Aemil in Esperia! I wonder what this yoiis was doing so far away from the coast."
+msgid "{MagicArpan}: Yeye, it's the logo of the Legion of Aemil in Esperia! I wonder what this yoiis was doing so far away from the coast."
 msgstr ""
 
 #: npcs/elmoSailors.gd
-msgid "I wonder too..."
+msgid "{Elmo}: I wonder too..."
 msgstr ""
 
 #: npcs/elmoSailors.gd
-msgid "Did you hear about all those missing people last month? Maybe this is the yoiis from Esperia who got a secret diplomatic mission from the Legion of Aemil!"
+msgid "{MagicArpan}: Did you hear about all those missing people last month? Maybe this is the yoiis from Esperia who got a secret diplomatic mission from the Legion of Aemil!"
 msgstr ""
 
 #: npcs/elmoSailors.gd
-msgid "Makes sense. Do you think we should inform the capt'n about it?"
+msgid "{Elmo}: Makes sense. Do you think we should inform the capt'n about it?"
 msgstr ""
 
 #: npcs/elmoSailors.gd
-msgid "Yeye."
+msgid "{MagicArpan}: Yeye."
 msgstr ""
 
 #: npcs/elmoSailors.gd
-msgid "Alright, I'm going to his room. Keep watch, not that our new friend turns out to be a foe after all..."
+msgid "{Elmo}: Alright, I'm going to his room. Keep watch, not that our new friend turns out to be a foe after all..."
 msgstr ""
 
 #: npcs/elmoSailors.gd
-msgid "I will yaying do."
+msgid "{MagicArpan}: I will yaying do."
 msgstr ""
 
 #: npcs/elmoSailors.gd
-msgid "Oh, and give our friend - or foe - some clothes, that shabby rags are in even worse condition than ours."
+msgid "{Elmo}: Oh, and give our friend - or foe - some clothes, that shabby rags are in even worse condition than ours."
 msgstr ""
 
 #: npcs/elmoSailors.gd
-msgid "Yayayaya, it's the first time someone is dressed worse than us!"
+msgid "{MagicArpan}: Yayayaya, it's the first time someone is dressed worse than us!"
 msgstr ""
 
 #: npcs/elmoSailors.gd
-msgid "Hehe... Ok, I'm going to inform the capt'n up there."
+msgid "{Elmo}: Hehe... Ok, I'm going to inform the capt'n up there."
 msgstr ""
 
 #: npcs/elmoSailors.gd
-msgid "I'll bring everything that is needed, don't worry."
+msgid "{MagicArpan}: I'll bring everything that is needed, don't worry."
 msgstr ""
 
 #: npcs/elmoSailors.gd
-msgid "Oh, look who is waking up!"
+msgid "{Elmo}: Oh, look who is waking up!"
 msgstr ""
 
 #: npcs/elmoSailors.gd
@@ -281,17 +281,17 @@ msgid "So solid and crystalline that it looks more like a drop of glass."
 msgstr ""
 
 #: db/gen_items.gd
-msgid "Slime Soap"
-msgstr ""
-
-#: db/gen_items.gd
-msgid "It's kind of... slimy. But what if I told you it's great for your skin?"
-msgstr ""
-
-#: db/gen_items.gd
 msgid "La Johanne's Key"
 msgstr ""
 
 #: db/gen_items.gd
 msgid "An iron key to open La Johanne's entrance door."
+msgstr ""
+
+#: db/gen_items.gd
+msgid "Slime Soap"
+msgstr ""
+
+#: db/gen_items.gd
+msgid "It's kind of... slimy. But what if I told you it's great for your skin?"
 msgstr ""
