@@ -5,6 +5,7 @@ var map: Map
 var npcMap: NpcRes = self
 var player: PlayerServer
 var npcs: Dictionary[String, NpcRes]
+var dialogVars: Dictionary
 
 @export var name: String
 @export_multiline var desc: String
@@ -29,21 +30,30 @@ func listNpcs():
 	for key in npcs.keys():
 		print("| '%s' '%s'" % [key, npcs[key].name])
 
+func setDialogVar(key: String, value):
+	dialogVars.set(key, value)
+
+func setDialogVars(vars: Dictionary):
+	for key in vars.keys():
+		dialogVars.set(key, vars[key])
+
 func talk(_player: PlayerServer):
 	var _npc = getNpc(_player.name)
 	if not _npc.player:
 		_npc.player = _player
+		_npc.setDialogVar('player', _player.playerName)
 		_npc._onStart()
 	_npc._onTalk()
 
-func dialog(a,b=null,c=null,d=null,e=null,f=null,g=null,h=null,i=null,j=null,k=null,l=null,m=null,n=null,o=null,p=null,q=null,r=null,s=null,t=null,u=null,v=null,w=null,x=null,y=null,z=null):
+const NEXT = '[next]'
+
+func dialog(_dialog):
 	var _name = null
-	var vars: Dictionary
-	for _o in [a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z]:
-		if _o is Dictionary:
-			vars = _o
-		if _o is String:
-			var _s = _o.format(vars).split(': ', true, 1)
+	if (_dialog is String): _dialog = [_dialog]
+	for _o in _dialog:
+		if _o == NEXT: next()
+		elif _o is String:
+			var _s = _o.format(dialogVars).split(': ', true, 1)
 			if _s[0] != _name:
 				_name = _s[0]
 				debugText('### %s ###' % _name)
@@ -63,13 +73,15 @@ func opif(active: bool, _op: String, _dialog=null, _key=null) -> Dictionary:
 
 func response(ops: Array):
 	for _op in ops:
+		if (_op is String):
+			prints('-', _op.format(dialogVars))
+			continue
 		if (_op.get('active', true) == false):
 			continue
-		prints('-', _op.option)
-		for d in _op.dialogs:
-			dialog(d)
+		prints('-', _op.option.format(dialogVars))
+		dialog(_op.dialogs)
 		if (_op.key is Callable):
-			print('%s.call()' % _op.key)
+			print('%s() ...' % _op.key)
 			_op.key.call()
 	return null
 
