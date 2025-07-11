@@ -12,4 +12,3 @@ func items():
 
 	tr("Slime Soap")
 	tr("It's kind of... slimy. But what if I told you it's great for your skin?")
-
