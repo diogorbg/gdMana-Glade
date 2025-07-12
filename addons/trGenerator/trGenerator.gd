@@ -28,8 +28,8 @@ func gen_trItems():
 	file.store_line('# gerado automaticamente em: Projeto > Ferramentas > Localization/Gerar Chaves de Item')
 	file.store_line('')
 	file.store_line('func items():')
-	for id in db.ItemData:
-		var item = db.ItemData.get(id) as ItemRes
+	for id in DataBase.ItemData:
+		var item = DataBase.ItemData.get(id) as ItemRes
 		if item == null:
 			continue # Pula para o próximo item
 		file.store_line('\ttr("%s")' % item.name)

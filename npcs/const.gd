@@ -1,21 +1,21 @@
 extends Resource
 class_name Const
 
-enum TFlag {
+enum Flag {
 	intro = 1,
 }
 
-enum TQuest {
+enum Quest {
 	referalProg = 1,
 	generalNarrator = 2,
 	shipQuests_nard = 3,
 }
 
-enum TNpc {
+enum Npc {
 	npcTestes = 1,
 }
 
-enum TItem {
+enum Item {
 	gold = 1,
 	crystallizedNectar = 2,
 	

@@ -90,13 +90,13 @@ func response(ops: Array):
 			_op.key.call()
 	#return null
 
-func hasq(quest: TQuest) -> bool: return player.hasq(quest)
-func getq(quest: TQuest, def=0): return player.getq(quest, def)
-func setq(quest: TQuest, value): return player.setq(quest, value)
-func delq(quest: TQuest): player.delq(quest)
+func hasq(quest: Quest) -> bool: return player.hasq(quest)
+func getq(quest: Quest, def=0): return player.getq(quest, def)
+func setq(quest: Quest, value): return player.setq(quest, value)
+func delq(quest: Quest): player.delq(quest)
 
-func mesqErro(quest: TQuest, context: String):
-	var qName = TQuest.find_key(quest)
+func mesqErro(quest: Quest, context: String):
+	var qName = Quest.find_key(quest)
 	var qValue = getq(quest)
 	dialog([
 		## fixme bugado aki

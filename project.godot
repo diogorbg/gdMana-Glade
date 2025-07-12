@@ -16,7 +16,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-db="*res://npcs/db.gd"
+db="*res://lib/dbGlobal.gd"
 server="res://testes/server.tscn"
 
 [editor_plugins]

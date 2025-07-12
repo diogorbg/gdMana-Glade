@@ -21,6 +21,11 @@ func _ready() -> void:
 	
 	listNpcs()
 	print()
+	db.listItems([
+		Const.Item.gold,
+		Const.Item.johanneKey,
+	])
+	print()
 	
 	if npc_godette.visible:
 		npcGodette()
@@ -33,6 +38,7 @@ func _ready() -> void:
 	listNpcs()
 
 func npcGodette():
+	#\"res://npcs/npcGodette.gd\"
 	var npcName = npc_godette.name
 	if (p1.visible):
 		p1.talkNpc(npcName)
@@ -42,9 +48,11 @@ func npcGodette():
 		p2.talkNpc(npcName)
 
 func npcSailors():
+	#\"res://npcs/elmoSailors.gd\"
 	if (p1.visible): p1.talkNpc(npc_sailors.name)
 
 func npcNarrator():
+	#\"res://npcs/narrator.gd\"
 	if (p1.visible): p1.talkNpc(npc_narrator.name)
 "
 
@@ -77,7 +85,6 @@ maxHp = 230
 metadata/_custom_type_script = "uid://b4x8f3n1d254v"
 
 [node name="npcGodette" type="Node2D" parent="."]
-visible = false
 script = ExtResource("2_5dcop")
 npc = ExtResource("3_y8v1q")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
@@ -89,6 +96,7 @@ npc = SubResource("Resource_25dbc")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
 [node name="npcNarrator" type="Node2D" parent="."]
+visible = false
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_5dcop")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
