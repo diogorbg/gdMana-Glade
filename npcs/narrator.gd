@@ -34,9 +34,9 @@ func _onTalk() -> void:
 		#bindatcmd("force-referral", "%s::referralSystem" % player.name)
 		#bindatcmd("force-artis", "%s::travelToArtis" % player.name)
 
-	#if isDebug():
-		#travelToArgaes()
-		#debugDebug('end debug ........')
+	debugDebug('start debug ......')
+	travelToArgaes()
+	debugDebug('end debug ........')
 
 func travelToArtis(): # Quest state: 0
 	dialog([
@@ -79,7 +79,7 @@ func travelToArgaes():
 	])
 	next()
 	# Special dialog for Legacy accounts # To relate to Doomsday event
-	if islegacyaccount():
+	if isLegacyAccount():
 		dialog([
 			# Talvez você já tenha estado naquele continente antes.
 			tr("[Narrator]: Maybe you already have been on that continent before."),
@@ -102,7 +102,10 @@ func setQuest_2():
 		setq(TQuest.generalNarrator, 2)
 		#savepoint('008-1-1', 33, 63)
 		#warp('SavePoint', 0, 0)
-		#displayBottom(tr('After a tiring, yet fast travel by ship, you arrive at %s.') % tr('Woodlands'))
+		setDialogVar('Woodlands', tr('Woodlands'))
+		displayBottom(tr('After a tiring, yet fast travel by ship, you arrive at {Woodlands}.'))
 	#else: mesqErro(TQuest.generalNarrator, 'setQuest_2')
 
-func islegacyaccount(): true
+# descobrir o comportamento destas funções
+func displayBottom(mes): dialog(mes)
+func isLegacyAccount(): true

@@ -70,7 +70,6 @@ func _onTalk():
 	#restorecam()
 
 	#dialogSetColor(9)
-	tr('Narrator')
 	dialog([
 		# Os marinheiros o levam a bordo de seu navio.
 		tr("[Narrator]: The sailors take you aboard their ship."),

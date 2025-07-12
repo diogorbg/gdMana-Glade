@@ -95,6 +95,16 @@ func getq(quest: TQuest, def=0): return player.getq(quest, def)
 func setq(quest: TQuest, value): return player.setq(quest, value)
 func delq(quest: TQuest): player.delq(quest)
 
+func mesqErro(quest: TQuest, context: String):
+	var qName = TQuest.find_key(quest)
+	var qValue = getq(quest)
+	dialog([
+		## fixme bugado aki
+		tr("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context],
+		tr('Please contact the staff for technical support.'),
+	])
+	printerr("%s.'%s': %s state %s in %s" % [map.name, name, qName, qValue, context])
+
 func next():
 	debugCmd('[next]\n')
 	#await get_tree().create_timer(1).timeout
