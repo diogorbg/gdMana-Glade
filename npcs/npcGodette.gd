@@ -1,5 +1,5 @@
 extends NpcRes
-class_name  NpcGodette
+class_name NPC_Godette
 
 var num = 0
 
@@ -52,25 +52,6 @@ func opcoes():
 		])
 	])
 	print(resp1)
-	next()
-	var resp = await response([
-		op('Quem é você?', [
-			'{Godette}: Eu sou a {Godette} e estou aqui para te ajudar!'
-		], naoConhece),
-		opif(false, 'Não perguntar isso.'),
-		op('De onde você veio?', [
-			'{Godette}: Eu vim direto da comuninade Godot.'
-		], naoConhece),
-		opif(true, 'Porque está aqui?', [
-			'{Godette}: Assim como você, eu gosto muito de jogos.'
-		], naoConhece),
-		op('Espere aí, eu te conheço...', [
-			'[player]: Espere aí, eu te conheço! Você é a {Godette} da Comunidade Godot. Certo?!',
-			'{Godette}: Exato! Sou eu mesma! E estou aqui para te ajudar.'
-		], conhece),
-		op('Bom dia {Godette}!', null, conhece),
-	])
-	prints('resp:', resp)
 
 func funcResp():
 	num += 1
@@ -79,12 +60,4 @@ func funcResp():
 		'{Godette}: Nossa variável agora vale %d.' % num
 	])
 	# posso retornar qualquer valor para o response... ele se torna a key
-	return true
-
-func naoConhece():
-	dialog('{Godette}: Não nos conhecemos ainda... mas seremos melhores amigos!')
-	return false
-
-func conhece():
-	dialog('{Godette}: Agora sim! Tenho certeza que seremos melhores amigos!')
 	return true

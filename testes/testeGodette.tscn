@@ -1,10 +1,11 @@
-[gd_scene load_steps=9 format=3 uid="uid://bshrddopgese8"]
+[gd_scene load_steps=11 format=3 uid="uid://bshrddopgese8"]
 
 [ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/player.gd" id="1_25dbc"]
 [ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://lib/npcMap.gd" id="2_5dcop"]
 [ext_resource type="Resource" uid="uid://437osr63mj5g" path="res://db/npcs/godette.tres" id="3_y8v1q"]
 [ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://npcs/sailors.gd" id="4_niolm"]
 [ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://npcs/narrator.gd" id="5_5dcop"]
+[ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://npcs/elmoSailors.gd" id="6_y8v1q"]
 
 [sub_resource type="GDScript" id="GDScript_kx6iv"]
 resource_name = "Debug"
@@ -15,6 +16,7 @@ script/source = "extends Map
 @onready var npc_godette: NpcMap = $npcGodette
 @onready var npc_sailors: NpcMap = $npcSailors
 @onready var npc_narrator: NpcMap = $npcNarrator
+@onready var npc_elmo: NpcMap = $npcElmo
 
 func _ready() -> void:
 	super._ready()
@@ -28,32 +30,19 @@ func _ready() -> void:
 	print()
 	
 	if npc_godette.visible:
-		npcGodette()
-	if npc_sailors.visible:
-		npcSailors()
-	if npc_narrator.visible:
-		npcNarrator()
+		var npcName = npc_godette.name
+		if (p1.visible):
+			p1.talkNpc(npcName)
+		if (p2.visible):
+			p2.talkNpc(npcName)
+			p2.talkNpc(npcName)
+			p2.talkNpc(npcName)
+	if npc_sailors.visible: p1.talkNpc(npc_sailors.name)
+	if npc_narrator.visible: p1.talkNpc(npc_narrator.name)
+	if npc_elmo.visible: p1.talkNpc(npc_elmo.name)
 
 	await createTimer(1.1).timeout
 	listNpcs()
-
-func npcGodette():
-	#\"res://npcs/npcGodette.gd\"
-	var npcName = npc_godette.name
-	if (p1.visible):
-		p1.talkNpc(npcName)
-	if (p2.visible):
-		p2.talkNpc(npcName)
-		p2.talkNpc(npcName)
-		p2.talkNpc(npcName)
-
-func npcSailors():
-	#\"res://npcs/elmoSailors.gd\"
-	if (p1.visible): p1.talkNpc(npc_sailors.name)
-
-func npcNarrator():
-	#\"res://npcs/narrator.gd\"
-	if (p1.visible): p1.talkNpc(npc_narrator.name)
 "
 
 [sub_resource type="Resource" id="Resource_25dbc"]
@@ -67,6 +56,12 @@ script = ExtResource("5_5dcop")
 name = "Npc Narrator"
 desc = "Narrator explain to the player that he is dreaming."
 metadata/_custom_type_script = "uid://md3fgw6nu7oo"
+
+[sub_resource type="Resource" id="Resource_y8v1q"]
+script = ExtResource("6_y8v1q")
+name = "Elmo 5"
+desc = "..."
+metadata/_custom_type_script = "uid://chopgeomfr6b"
 
 [node name="testeGodette" type="Node"]
 script = SubResource("GDScript_kx6iv")
@@ -99,4 +94,10 @@ metadata/_custom_type_script = "uid://bs1tse6yspicf"
 visible = false
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_5dcop")
+metadata/_custom_type_script = "uid://bs1tse6yspicf"
+
+[node name="npcElmo" type="Node2D" parent="."]
+visible = false
+script = ExtResource("2_5dcop")
+npc = SubResource("Resource_y8v1q")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"

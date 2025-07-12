@@ -1,6 +1,7 @@
 extends NpcRes
 class_name NPC_Narrator
 
+# "res://npcs/narrator.txt"
 # Evol scripts.
 # Moubootaur Legends scripts.
 # Author:

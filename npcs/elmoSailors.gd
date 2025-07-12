@@ -1,5 +1,7 @@
 extends NpcRes
+class_name NPC_Elmo
 
+# "res://npcs/elmoSailors.gd"
 # Evol scripts.
 # Authors:
 #    Ablu

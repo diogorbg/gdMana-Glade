@@ -1,6 +1,7 @@
 extends NpcRes
 class_name NPC_Sailors
 
+# "res://npcs/sailors.txt"
 # Evol scripts.
 # Authors:
 #    4144
