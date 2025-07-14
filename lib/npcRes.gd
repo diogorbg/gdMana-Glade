@@ -39,13 +39,16 @@ func setDialogVars(vars: Dictionary):
 	for key in vars.keys():
 		dialogVars.set(key, vars[key])
 
-func talk(_player: PlayerServer):
+func _newResource(_player: PlayerServer):
 	var _npc = getNpc(_player.name)
 	if not _npc.player:
 		_npc.player = _player
 		_npc.setDialogVar('player', _player.playerName)
 		_npc._onStart()
-	_npc._onTalk()
+	return _npc
+
+func talk(_player: PlayerServer): _newResource(_player)._onTalk()
+func use(_player: PlayerServer): _newResource(_player)._onUse()
 
 const NEXT = '[next]'
 
@@ -64,19 +67,26 @@ func dialog(_dialog):
 				debugText('### %s ###' % _name)
 			debugText(_s[1])
 
-func op(_op: String, _dialog=null, _key=null) -> Dictionary:
-	if (_dialog is Array):
-		return {'key': _key, 'option': _op, 'dialogs': _dialog}
-	return {'key': _key, 'option': _op, 'dialogs': [_dialog] }
+func op(_op: String, _keyOrDialog = null, _dialogs: Array = []) -> Dictionary:
+	if (_keyOrDialog is Array):
+		_dialogs = _keyOrDialog
+		_keyOrDialog = null
+	if (_dialogs is Array):
+		return {'key': _keyOrDialog, 'option': _op, 'dialogs': _dialogs}
+	return {'key': _keyOrDialog, 'option': _op, 'dialogs': [_dialogs] }
 
-func opif(active: bool, _op: String, _dialog=null, _key=null) -> Dictionary:
+func opif(active: bool, _op: String, _keyOrDialog = null, _dialogs: Array = []) -> Dictionary:
 	if (not active):
 		return {'active': false}
-	if (_dialog is Array):
-		return {'key': _key, 'option': _op, 'dialogs': _dialog}
-	return {'key': _key, 'option': _op, 'dialogs': [_dialog] }
+	if (_keyOrDialog is Array):
+		_dialogs = _keyOrDialog
+		_keyOrDialog = null
+	if (_dialogs is Array):
+		return {'key': _keyOrDialog, 'option': _op, 'dialogs': _dialogs}
+	return {'key': _keyOrDialog, 'option': _op, 'dialogs': [_dialogs] }
 
 func response(ops: Array):
+	var _resp = 0
 	for _op in ops:
 		if (_op is String):
 			prints('-', _op.format(dialogVars))
@@ -87,8 +97,9 @@ func response(ops: Array):
 		dialog(_op.dialogs)
 		if (_op.key is Callable):
 			print('%s() ...' % _op.key)
-			_op.key.call()
-	#return null
+			_resp = await _op.key.call()
+	await map.createTimer(0.1).timeout # simulando com await.timeout
+	return _resp
 
 func hasq(quest: Quest) -> bool: return player.hasq(quest)
 func getq(quest: Quest, def=0): return player.getq(quest, def)

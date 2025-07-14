@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ItemRes" load_steps=2 format=3 uid="uid://bkhu8vdudul8c"]
+
+[ext_resource type="Script" uid="uid://dmi0ay6a2pti0" path="res://lib/itemRes.gd" id="1_plj4w"]
+
+[resource]
+script = ExtResource("1_plj4w")
+name = "Croco"
+desc = "A casca é muito dura, mas pode ser aberto."
+metadata/_custom_type_script = "uid://dmi0ay6a2pti0"

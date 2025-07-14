@@ -17,8 +17,12 @@ func _ready() -> void:
 	if not playerName: playerName = name
 #
 func talkNpc(npcName: String):
-	var _npc2 = (get_parent() as Map).getNpc(npcName)
-	_npc2.talk(self)
+	var _npc = (get_parent() as Map).getNpc(npcName)
+	_npc.talk(self)
+
+func useItem(itemName: String):
+	var _npc = (get_parent() as Map).getNpc(itemName)
+	_npc.use(self)
 
 func debugVar(s): print_rich('[color=#a1ffe0]%s[/color]' % s)
 

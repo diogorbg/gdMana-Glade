@@ -19,6 +19,8 @@ enum Item {
 	gold = 1,
 	crystallizedNectar = 2,
 	
-	johanneKey = 10,
 	slimeSoap = 11,
+	johanneKey = 12,
+	croconut = 13,
+	halfCroconut = 14,
 }

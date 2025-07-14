@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://bshrddopgese8"]
+[gd_scene load_steps=13 format=3 uid="uid://bshrddopgese8"]
 
 [ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/player.gd" id="1_25dbc"]
 [ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://lib/npcMap.gd" id="2_5dcop"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://npcs/sailors.gd" id="4_niolm"]
 [ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://npcs/narrator.gd" id="5_5dcop"]
 [ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://npcs/elmoSailors.gd" id="6_y8v1q"]
+[ext_resource type="Script" uid="uid://bc20blj87gar7" path="res://npcs/items/croconut.gd" id="7_niolm"]
 
 [sub_resource type="GDScript" id="GDScript_kx6iv"]
 resource_name = "Debug"
@@ -17,6 +18,7 @@ script/source = "extends Map
 @onready var npc_sailors: NpcMap = $npcSailors
 @onready var npc_narrator: NpcMap = $npcNarrator
 @onready var npc_elmo: NpcMap = $npcElmo
+@onready var item_croconut: NpcMap = $itemCroconut
 
 func _ready() -> void:
 	super._ready()
@@ -40,6 +42,7 @@ func _ready() -> void:
 	if npc_sailors.visible: p1.talkNpc(npc_sailors.name)
 	if npc_narrator.visible: p1.talkNpc(npc_narrator.name)
 	if npc_elmo.visible: p1.talkNpc(npc_elmo.name)
+	if item_croconut.visible: p1.useItem(item_croconut.name)
 
 	await createTimer(1.1).timeout
 	listNpcs()
@@ -63,6 +66,12 @@ name = "Elmo 5"
 desc = "..."
 metadata/_custom_type_script = "uid://chopgeomfr6b"
 
+[sub_resource type="Resource" id="Resource_77tjt"]
+script = ExtResource("7_niolm")
+name = "Croco"
+desc = "A casca é muito dura, mas pode ser aberto."
+metadata/_custom_type_script = "uid://bc20blj87gar7"
+
 [node name="testeGodette" type="Node"]
 script = SubResource("GDScript_kx6iv")
 metadata/_custom_type_script = "uid://b1vvhfty5ojhy"
@@ -80,6 +89,7 @@ maxHp = 230
 metadata/_custom_type_script = "uid://b4x8f3n1d254v"
 
 [node name="npcGodette" type="Node2D" parent="."]
+visible = false
 script = ExtResource("2_5dcop")
 npc = ExtResource("3_y8v1q")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
@@ -100,4 +110,9 @@ metadata/_custom_type_script = "uid://bs1tse6yspicf"
 visible = false
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_y8v1q")
+metadata/_custom_type_script = "uid://bs1tse6yspicf"
+
+[node name="itemCroconut" type="Node2D" parent="."]
+script = ExtResource("2_5dcop")
+npc = SubResource("Resource_77tjt")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"

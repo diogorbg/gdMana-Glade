@@ -109,4 +109,6 @@ func setQuest_2():
 
 # descobrir o comportamento destas funções
 func displayBottom(mes): dialog(mes)
-func isLegacyAccount(): true
+func isLegacyAccount():
+	var _true = true
+	return _true

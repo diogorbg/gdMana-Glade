@@ -30,7 +30,9 @@ func opcoes():
 	var resp1 = await response([
 		'Uma opçao', #resp 0
 		'Outra opção', #resp 1
-		op('Com resposta', '{Godette}: Já posso responder aqui.'), #resp 2
+		op('Com resposta', [ #resp 2
+			'{Godette}: Já posso responder aqui.'
+		]),
 		op('Com várias respostas', [ #resp 3
 			'{Godette}: Posso responder com esta linha.',
 			'{Godette}: E mais esta outra.'
@@ -41,8 +43,8 @@ func opcoes():
 		op('Opção id: 5', [ # resp 5
 			'{Godette}: Esta é a resposta id 5. Mesmo que a opção id 4 não exista.',
 		]),
-		op('Esta opção usa uma key customizada de retorno.', null, 'minhaKey'), # resp 'minhaKey'
-		op('Esta opção executa uma função.', null, funcResp), #resp funcResp()
+		op('Esta opção usa uma key customizada de retorno.', '_minhaKey'), # resp '_minhaKey'
+		op('Esta opção executa uma função.', funcResp), #resp funcResp()
 		op('A última opção. Toquem os tambores. \\o/', [ # resp 7
 			'{Godette}: Agora vou mostrar uma pausa dramática!', NEXT,
 			'{Godette}: ...', NEXT,

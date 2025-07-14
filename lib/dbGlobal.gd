@@ -23,3 +23,7 @@ func getItem(item: Const.Item) -> ItemRes:
 
 func getItemId(item: ItemRes) -> Const.Item:
 	return DataBase.ItemData.find_key(item)
+
+func getItemTag(item: Const.Item) -> String:
+	var iName = Const.Item.find_key(item)
+	return '[item=%d.%s]' % [item, iName]
