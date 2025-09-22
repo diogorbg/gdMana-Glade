@@ -1,5 +1,4 @@
-extends NpcRes
-class_name ITEM_Croconut
+class_name ITEM_Croconut extends NpcRes
 
 # Evol scripts.
 # Authors:

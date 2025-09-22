@@ -1,5 +1,4 @@
-extends Node2D
-class_name PlayerServer
+class_name PlayerServer extends Node2D
 
 @export var playerName: String
 @export var hp: int = 100

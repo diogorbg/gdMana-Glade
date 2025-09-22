@@ -1,4 +1,4 @@
-class_name Const extends Resource
+@abstract class_name Const extends Resource
 
 enum Flag {
 	intro = 1,

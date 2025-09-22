@@ -1,5 +1,4 @@
-extends Const
-class_name  NpcRes
+@abstract class_name NpcRes extends Const
 
 var map: Map
 var npcMap: NpcRes = self

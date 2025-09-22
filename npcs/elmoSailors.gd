@@ -1,5 +1,4 @@
-extends NpcRes
-class_name NPC_Elmo
+class_name NPC_Elmo extends NpcRes
 
 # "res://npcs/elmoSailors.gd"
 # Evol scripts.
