@@ -1,5 +1,4 @@
-extends NpcRes
-class_name NPC_Godette
+class_name NPC_Godette extends NpcRes
 
 var num = 0
 

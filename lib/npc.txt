@@ -1,5 +1,4 @@
-extends Const
-class_name Npc
+class_name Npc extends Const
 
 var map: Map
 var npcName
