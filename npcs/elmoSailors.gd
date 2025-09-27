@@ -19,7 +19,7 @@ func _onTalk() -> void:
 		'Elmo': tr('Elmo'),
 		'MagicArpan': tr('Magic Arpan')
 	})
-	dialog([
+	dialog(
 		# {Elmo}: Coitadinho. Felizmente, fomos mais atentos que os tubarões nestas águas. Onde será que esta trágica jornada começou? Aliás, você viu o logotipo naquela jangada?
 		tr("{Elmo}: Poor thing. Fortunately we were more attentive than the sharks in these waters. I wonder where this tragic journey started. By the way, did you see the logo on that raft?"),
 		tr("{MagicArpan}: Yeye, it's the logo of the Legion of Aemil in Esperia! I wonder what this yoiis was doing so far away from the coast."),
@@ -34,7 +34,7 @@ func _onTalk() -> void:
 		tr("{Elmo}: Hehe... Ok, I'm going to inform the capt'n up there."),
 		tr("{MagicArpan}: I'll bring everything that is needed, don't worry."),
 		tr("{Elmo}: Oh, look who is waking up!"),
-	])
+	)
 	await close()
 	#restorecam()
 	#adddefaultskills()

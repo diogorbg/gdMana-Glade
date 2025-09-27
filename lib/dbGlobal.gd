@@ -1,6 +1,5 @@
 @tool
-extends Node
-class_name DB_Global
+class_name DB_Global extends Node
 
 func listItems(items: Array[Const.Item] = []):
 	#print(TranslationServer.get_tool_locale())

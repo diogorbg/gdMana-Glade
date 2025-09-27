@@ -39,14 +39,14 @@ func _onTalk() -> void:
 	debugDebug('end debug ........')
 
 func travelToArtis(): # Quest state: 0
-	dialog([
+	dialog(
 		# Veja, finalmente nos encontramos.
 		tr('[Narrator]: Look, we finally meet.'),
 		tr('[Narrator]: I think that you already understood, you are asleep.'),
 		tr('[Narrator]: The ship, La Johanne, has left Drasil Island, finally.'),
 		tr('[Narrator]: Nard and his crew are taking us to the city of Artis.'),
-	])
-	dialog([
+	)
+	dialog(
 		# Há muitas coisas sobre as quais você deve estar se perguntando.
 		tr('[Narrator]: There are a lot of things you must be wondering about.'),
 		tr('[Narrator]: So, search for answers.'),
@@ -54,7 +54,7 @@ func travelToArtis(): # Quest state: 0
 		tr('[Narrator]: Ah, seagulls. We are arriving.'),
 		tr('[Narrator]: ...'),
 		tr('[Narrator]: Wake-up!')
-	])
+	)
 	await close()
 	#rpc('setQuest_1')
 	setQuest_1()
@@ -68,7 +68,7 @@ func setQuest_1():
 	#warp("SavePoint", 0, 0)
 
 func travelToArgaes():
-	dialog([
+	dialog(
 		# Olá de novo!
 		tr("[Narrator]: Oh, hello again!"),
 		tr("[Narrator]: I hope you still remember me."),
@@ -76,11 +76,11 @@ func travelToArgaes():
 		tr("[Narrator]: Well, hopefully it won't be too long until you reach your destination."),
 		tr("[Narrator]: Argaes, in the ancient continent of Ancea..."),
 		tr("[Narrator]: What could be waiting for you there?")
-	])
+	)
 	next()
 	# Special dialog for Legacy accounts # To relate to Doomsday event
 	if isLegacyAccount():
-		dialog([
+		dialog(
 			# Talvez você já tenha estado naquele continente antes.
 			tr("[Narrator]: Maybe you already have been on that continent before."),
 			tr("[Narrator]: Also, don't you think this ship vaguely... familiar?"),
@@ -88,7 +88,7 @@ func travelToArgaes():
 			tr("[Narrator]: Ah, sorry. I make too many rhetorical questions, don't I?"),
 			tr("[Narrator]: I probably should let you rest, it must have been tiring!"),
 			tr("[Narrator]: But before that, one last question...")
-		])
+		)
 		next()
 	# Na verdade... Não seria uma boa hora para acordar?
 	dialog(tr("[Narrator]: Actually... Wouldn't now be a good time to wake up?"))

@@ -51,10 +51,11 @@ func use(_player: PlayerServer): _newResource(_player)._onUse()
 
 const NEXT = '[next]'
 
-func dialog(_dialog):
+func dialog(..._dialogs): dialogArray(_dialogs)
+
+func dialogArray(_dialogs: Array):
 	var _name = null
-	if (_dialog is String): _dialog = [_dialog]
-	for _o in _dialog:
+	for _o in _dialogs:
 		if _o == NEXT: next()
 		elif _o is String:
 			var _s = _o.format(dialogVars).split(': ', true, 1)
@@ -93,7 +94,7 @@ func response(ops: Array):
 		if (_op.get('active', true) == false):
 			continue
 		prints('-', _op.option.format(dialogVars))
-		dialog(_op.dialogs)
+		dialogArray(_op.dialogs)
 		if (_op.key is Callable):
 			print('%s() ...' % _op.key)
 			_resp = await _op.key.call()
@@ -108,11 +109,11 @@ func delq(quest: Quest): player.delq(quest)
 func mesqErro(quest: Quest, context: String):
 	var qName = Quest.find_key(quest)
 	var qValue = getq(quest)
-	dialog([
+	dialog(
 		## fixme bugado aki
 		tr("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context],
 		tr('Please contact the staff for technical support.'),
-	])
+	)
 	printerr("%s.'%s': %s state %s in %s" % [map.name, name, qName, qValue, context])
 
 func next():

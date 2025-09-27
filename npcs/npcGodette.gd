@@ -12,10 +12,10 @@ func _onTalk():
 	num += 1
 	var _player = player.playerName
 	setDialogVar('Godette', name)
-	dialog([
+	dialog(
 		"{Godette}: Olá '{player}' == '%s' == '%s'." % [_player, player.playerName],
 		'{Godette}: Você clicou %dx... e o npcMap.num continua %dx.' % [num, npcMap.num],
-	])
+	)
 	if (player.name == 'p1'):
 		next()
 		opcoes()
@@ -56,9 +56,9 @@ func opcoes():
 
 func funcResp():
 	num += 1
-	dialog([
+	dialog(
 		'{Godette}: A função funcResp() é executada quando o jogador escolher esta opção',
 		'{Godette}: Nossa variável agora vale %d.' % num
-	])
+	)
 	# posso retornar qualquer valor para o response... ele se torna a key
 	return true

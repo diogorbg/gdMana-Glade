@@ -19,7 +19,7 @@ func _onTalk():
 	#if (.@lang >= 0 && .@lang <= MAX_LANG) Lang = .@lang;
 	#TranslationServer.set_locale('pt_BR')
 
-	dialog([
+	dialog(
 		# Você está em uma jangada, à deriva no mar.
 		tr("[Narrator]: You are on a raft, adrift in the sea."),
 		# Com fome, sede e sono como seus únicos companheiros, você tem a perturbadora percepção de que não consegue se lembrar de nada de sua vida ou identidade passadas.
@@ -28,7 +28,7 @@ func _onTalk():
 		tr("[Narrator]: Your body aches, even your hair hurts, and the bright daylight is painful."),
 		tr("[Narrator]: But still, you open your eyes and see a large ship before you!"),
 		tr("[Narrator]: Aboard stand sailors trying to communicate with you."),
-	])
+	)
 
 	#setcamnpc("Sailors", -64, -32)
 	setDialogVar('KralogVoice', tr("Kralog Voice"))
@@ -41,10 +41,10 @@ func _onTalk():
 	dialog(tr("{TritanVoice}: What are you guys saying ? It's a Yoiis!"))
 	#setcamnpc()
 	setDialogVar('RaijinVoice', tr("Raijin Voice"))
-	dialog([
+	dialog(
 		tr("{RaijinVoice}: From the East? As in... Ancea?"),
 		tr("{RaijinVoice}: Hey you! Can you hear us? Are you okay?"),
-	])
+	)
 
 	await next()
 	#restorecam()
@@ -70,11 +70,11 @@ func _onTalk():
 	#restorecam()
 
 	#dialogSetColor(9)
-	dialog([
+	dialog(
 		# Os marinheiros o levam a bordo de seu navio.
 		tr("[Narrator]: The sailors take you aboard their ship."),
 		tr("[Narrator]: Click on the NPCs (Non-Player Characters) around you to continue the introduction.")
-	])
+	)
 	await close()
 #
 	#addtimer(15000,"Elmo#sailors::OnSlow")
