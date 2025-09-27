@@ -85,7 +85,9 @@ func opif(active: bool, _op: String, _keyOrDialog = null, _dialogs: Array = []) 
 		return {'key': _keyOrDialog, 'option': _op, 'dialogs': _dialogs}
 	return {'key': _keyOrDialog, 'option': _op, 'dialogs': [_dialogs] }
 
-func response(ops: Array):
+func response(...ops): responseArray(ops)
+
+func responseArray(ops: Array):
 	var _resp = 0
 	for _op in ops:
 		if (_op is String):

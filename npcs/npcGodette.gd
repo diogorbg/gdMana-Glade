@@ -26,7 +26,7 @@ func _onTalk():
 	close()
 
 func opcoes():
-	var resp1 = await response([
+	var resp1 = await response(
 		'Uma opçao', #resp 0
 		'Outra opção', #resp 1
 		op('Com resposta', [ #resp 2
@@ -51,7 +51,7 @@ func opcoes():
 			'{Godette}: ......................... !!!', NEXT,
 			'{Godette}: MUITO dramática... não acha?'
 		])
-	])
+	)
 	print(resp1)
 
 func funcResp():

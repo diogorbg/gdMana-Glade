@@ -17,22 +17,22 @@ func _onUse():
 	#setDialogVar('croconut', db.getItemTag(Item.croconut))
 	setDialogVar('croconut', db.getItem(Item.croconut).name)
 	dialog(tr("[Narrator]: Do you want to cut this {croconut}?"))
-	var resp1 = await response([
+	var resp1 = await response(
 		op(tr('Yes.'), _weapon),
 		tr('No.')
-	])
+	)
 	print('resp1: ', resp1)
 
 func _weapon():
 	dialog(tr("[Narrator]: Which of your weapons do you want to use in order to cut this {croconut}?"))
-	var resp2 = await response([
+	var resp2 = await response(
 		opif(hasItem('knife'), tr('Knife'), _weak),
 		opif(hasItem('piouSlayer'), tr('Piou Slayer'), _weak),
 		opif(hasItem('trainingGladius'), tr('Training Gladius'), _good),
 		opif(hasItem('woodenSword'), tr('Wooden Sword'), _weak),
 		opif(hasItem('artisBacksword'), tr('Artis Backsword'), _good),
 		op(tr('Bare Hands'), _hands)
-	])
+	)
 	print('resp2: ', resp2)
 	return true
 
