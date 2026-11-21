@@ -4,7 +4,7 @@ Guia para agentes trabalhando neste repositório. Comunique-se em **pt-BR**.
 
 ## Visão geral
 
-Protótipo de **The Mana World (TMW)** na **Godot 4.7.2** (renderer Forward Plus, GDScript). O `project.godot` ainda registra `4.6` em `config/features` até ser salvo pelo editor 4.7. É um projeto experimental, com duas frentes independentes:
+Protótipo de **The Mana World (TMW)** na **Godot 4.6** (renderer Forward Plus, GDScript). É um projeto experimental, com duas frentes independentes:
 
 1. **Sistema de NPCs/scripts** — porte dos scripts eAthena/Hercules do Evol Online / Moubootaur Legends (`.txt`) para GDScript. Roda só no console (saída via `print_rich`), sem UI.
 2. **Experimentos de renderização 2.5D** — sprites pixel art (billboard) em câmera perspectiva, mapas 3D pintados, shaders de profundidade/máscara e navegação por NavMesh.
