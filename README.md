@@ -1,2 +1,63 @@
 # tmw-godot
-TMW feito na Godot
+
+Protótipo de **The Mana World (TMW)** feito na **Godot 4.6**.
+
+O projeto é experimental e explora duas frentes:
+
+- **Sistema de NPCs em GDScript** — porte dos scripts de NPC do Evol Online / Moubootaur Legends (formato eAthena) para GDScript, com diálogos, opções de resposta, estados de quest, itens e tradução.
+- **Visual 2.5D** — sprites em pixel art (billboard) sobre cenários 3D em câmera perspectiva, shaders de máscara/profundidade e movimentação por NavMesh.
+
+## Requisitos
+
+- [Godot 4.6](https://godotengine.org/) (renderer Forward Plus)
+
+## Como rodar
+
+1. Abra o `project.godot` na Godot.
+2. Não há cena principal definida: abra a cena desejada e execute com **F6** (*Executar cena atual*).
+
+| Cena | O que demonstra |
+|---|---|
+| `testes/testeGodette.tscn` | Sistema de NPCs. Os diálogos aparecem no painel **Saída**. Ative/desative NPCs e players pela visibilidade dos nós. |
+| `teste_3d/ilhaPirata_3D.tscn` | Mapa 3D da ilha pirata com shader de máscara de textura e player andando sobre NavMesh (WASD / setas / controle). |
+| `perspectiva/perspectiva.tscn` | Sprites billboard em câmera perspectiva com escala de pixel exata (3x). |
+| `teste_depth/teste_depth.tscn`, `testes/shader_depth.tscn` | Testes de profundidade com shaders. |
+
+## Estrutura
+
+```
+lib/          núcleo: NpcRes, Map, NpcMap, PlayerServer, ItemRes, DB_Global
+npcs/         enums (Const), registro (DataBase) e NPCs portados (.gd + .txt original)
+db/           recursos de itens e NPCs (.tres)
+locale/       traduções (pt_BR.po, pot.pot)
+addons/       plugin trGenerator (gera chaves de tradução dos itens)
+perspectiva/  teste_3d/  teste_depth/  sprites/  testes/   experimentos visuais e shaders
+```
+
+## Exemplo de NPC
+
+```gdscript
+class_name NPC_Exemplo extends NpcRes
+
+func _onTalk():
+	setDialogVar('Npc', name)
+	dialog(
+		tr("{Npc}: Hello, {player}!"),
+		tr("{Npc}: Do you need anything?"),
+	)
+	var resp = await response(
+		op(tr('Yes.'), [tr("{Npc}: Let's see...")]),
+		tr('No.'),
+	)
+	close()
+```
+
+Veja `npcs/npcGodette.gd` para um exemplo completo das opções de `response`, `op`, `opif` e `NEXT`.
+
+## Tradução
+
+Os textos são escritos em inglês dentro de `tr()` e traduzidos em `locale/pt_BR.po`. Os nomes e descrições de itens ficam em recursos `.tres`; para extraí-los, use **Projeto > Ferramentas > Localization/Gerar Chaves de Item**, que regera `db/gen_items.gd`.
+
+## Créditos
+
+Os diálogos e a lógica dos NPCs são baseados nos scripts do **Evol Online** e do **Moubootaur Legends**, cujos autores originais estão listados no cabeçalho de cada arquivo em `npcs/`.
