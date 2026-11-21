@@ -4,7 +4,7 @@ Guia para agentes trabalhando neste repositório. Comunique-se em **pt-BR**.
 
 ## Visão geral
 
-Protótipo de **The Mana World (TMW)** na **Godot 4.6** (renderer Forward Plus, GDScript). É um projeto experimental, com duas frentes independentes:
+Protótipo de **The Mana World (TMW)** na **Godot 4.7.2** (renderer Forward Plus, GDScript). O `project.godot` ainda registra `4.6` em `config/features` até ser salvo pelo editor 4.7. É um projeto experimental, com duas frentes independentes:
 
 1. **Sistema de NPCs/scripts** — porte dos scripts eAthena/Hercules do Evol Online / Moubootaur Legends (`.txt`) para GDScript. Roda só no console (saída via `print_rich`), sem UI.
 2. **Experimentos de renderização 2.5D** — sprites pixel art (billboard) em câmera perspectiva, mapas 3D pintados, shaders de profundidade/máscara e navegação por NavMesh.
@@ -41,7 +41,8 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
   - `dialog("Nome: texto", ...)` — divide em `": "` para extrair o falante; strings passam por `.format(dialogVars)`.
   - `setDialogVar`/`setDialogVars` — variáveis `{chave}`; `{player}` é definida automaticamente.
   - `NEXT` (constante `'[next]'`) dentro de listas de diálogo, `next()`, `close()`.
-  - `await response(...)` com `op(texto, chaveOuDialogos, dialogos)` e `opif(condição, ...)`. Retorna o índice da opção, a chave customizada ou o retorno do `Callable`. **Sempre use `await`.**
+  - `await response(...)` com `op(texto, chaveOuDialogos, dialogos)` e `opif(condição, ...)`. **Sempre use `await`.** A intenção é retornar o índice da opção, a chave customizada ou o retorno do `Callable`, mas **hoje é uma simulação**: não há escolha do jogador, todas as opções ativas são impressas e todos os `Callable` executados, e o retorno é o do último `Callable` (ou `0`).
+  - `next()` e `close()` só imprimem; ainda não pausam nada (o `await` neles retorna na hora). Não existe UI de diálogo.
 - **Quests:** `getq/setq/hasq/delq` delegam para `PlayerServer.quest_data`, indexado pelo **nome** do enum `Quest`.
 - `lib/npc.txt` é a classe `Npc` antiga (usa `TItem`/`TFlag`, que não existem mais). Está como `.txt` de propósito para não compilar — serve de referência para funções de inventário (`itemAdd`, `itemDel`, `itemChange`...) ainda não portadas.
 
