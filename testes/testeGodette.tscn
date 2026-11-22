@@ -67,8 +67,8 @@ metadata/_custom_type_script = "uid://chopgeomfr6b"
 
 [sub_resource type="Resource" id="Resource_77tjt"]
 script = ExtResource("7_niolm")
-name = "Croco"
-desc = "A casca é muito dura, mas pode ser aberto."
+name = "Croconut"
+desc = "The shell is very hard, but it can be opened."
 metadata/_custom_type_script = "uid://bc20blj87gar7"
 
 [node name="testeGodette" type="Node"]

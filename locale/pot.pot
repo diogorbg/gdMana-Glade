@@ -296,6 +296,22 @@ msgstr ""
 msgid "It's kind of... slimy. But what if I told you it's great for your skin?"
 msgstr ""
 
+#: db/gen_items.gd
+msgid "Croconut"
+msgstr ""
+
+#: db/gen_items.gd
+msgid "The shell is very hard, but it can be opened."
+msgstr ""
+
+#: db/gen_items.gd
+msgid "Half Croconut"
+msgstr ""
+
+#: db/gen_items.gd
+msgid "Half of a croconut. The pulp is edible and refreshing."
+msgstr ""
+
 #: npcs/items/croconut.gd
 msgid "[Narrator]: Do you want to cut this {croconut}?"
 msgstr ""

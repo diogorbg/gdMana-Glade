@@ -8,6 +8,7 @@ const ItemData = {
 	Item.slimeSoap: preload("res://db/slimeSoap.tres"),
 	Item.johanneKey: preload("res://db/johanneKey.tres"),
 	Item.croconut: preload("res://db/croconut.tres"),
+	Item.halfCroconut: preload("res://db/halfCroconut.tres"),
 }
 
 const NpcData = {

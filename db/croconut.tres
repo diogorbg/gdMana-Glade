@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_plj4w")
-name = "Croco"
-desc = "A casca é muito dura, mas pode ser aberto."
+name = "Croconut"
+desc = "The shell is very hard, but it can be opened."
 metadata/_custom_type_script = "uid://dmi0ay6a2pti0"

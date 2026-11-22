@@ -51,10 +51,8 @@ func travelToArtis(): # Quest state: 0
 		tr('[Narrator]: Wake-up!')
 	)
 	await close()
-	#rpc('setQuest_1')
 	setQuest_1()
 
-@rpc("call_remote")
 func setQuest_1():
 	#itemDelAll(TItem.johanneKey) # jogadores não podem possuir a chave neste momento
 	setQuest(Quest.generalNarrator, 1)
@@ -88,10 +86,8 @@ func travelToArgaes():
 	# Na verdade... Não seria uma boa hora para acordar?
 	dialog(tr("[Narrator]: Actually... Wouldn't now be a good time to wake up?"))
 	await close()
-	#rpc('setQuest_2')
 	setQuest_2()
 
-@rpc("call_remote")
 func setQuest_2():
 	if getQuest(Quest.generalNarrator) == 1:
 		setQuest(Quest.generalNarrator, 2)

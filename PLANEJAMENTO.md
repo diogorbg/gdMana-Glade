@@ -136,9 +136,9 @@ Pequenas, independentes, boas para "reaquecer" no código.
 - [x] `npcs/narrator.gd`: no caso `_` do `match`, trocar `print('error')` por `mesqErro(Quest.generalNarrator, '_onTalk')`.
 - [x] `lib/npcRes.gd` → `mesqErro`: a mensagem `"ERROR - %s.'%s': %s ..."` contém `": "`, então o `dialog()` toma tudo antes disso como "nome de quem fala". Provável causa do comentário "bugado aki". Agora o `mesqErro` usa `_exibirFalas()`, que mostra as falas sem separar o falante.
 - [x] `lib/npcRes.gd`: declarar `_onUse()` na base (feito na Fase 1).
-- [ ] Registrar `Item.halfCroconut` em `DataBase.ItemData` (criar `db/halfCroconut.tres`).
-- [ ] `db/croconut.tres` e o Croconut embutido em `testeGodette.tscn` estão com nome e descrição **em português** ("Croco"). Passar para inglês (`Croconut`) e regerar `db/gen_items.gd`, onde ele ainda não aparece.
-- [ ] Remover `@rpc` de `narrator.gd` (sem efeito em Resource; ver Fase 8).
+- [x] Registrar `Item.halfCroconut` em `DataBase.ItemData` (criar `db/halfCroconut.tres`).
+- [x] `db/croconut.tres` e o Croconut embutido em `testeGodette.tscn` estão com nome e descrição **em português** ("Croco"). Passar para inglês (`Croconut`) e regerar `db/gen_items.gd`, onde ele ainda não aparece.
+- [x] Remover `@rpc` de `narrator.gd` (sem efeito em Resource; ver Fase 8).
 - [ ] Decidir o destino de `npcs/npcTestes.gd` (vazio) e de `Npc.npcTestes` / `DataBase.NpcData`, que hoje não são usados por ninguém.
 
 ### Fase 1: a conversa acontecer de verdade ⭐ ✅
