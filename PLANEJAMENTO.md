@@ -14,7 +14,7 @@ Este documento tem três partes:
 2. [Conceitos de GDScript](#2-conceitos-de-gdscript): glossário curto.
 3. [O que falta fazer](#3-o-que-falta-fazer): tarefas em fases, da mais importante para a menos.
 
-Versão atual: **Godot 4.6**. Itens que dependem de versão mais nova estão marcados.
+Versão atual: **Godot 4.7.2**. Itens que dependem de versão mais nova estão marcados.
 
 ---
 
@@ -129,9 +129,9 @@ A resposta pode vir na hora ou depois (frame seguinte, clique, RPC). Resposta fo
 
 - Não dá para interromper uma corrotina no GDScript, mas a Godot cancela os `await` pendentes de um objeto quando ele é liberado. Por isso `player.cancelarConversa()` **descarta a cópia do NPC daquele jogador** (`npcMap.npcs.erase(player.name)`). A próxima conversa começa com uma cópia nova (e roda `_onStart` de novo).
 - Todas as corrotinas da conversa pertencem à cópia (`NpcRes.conversar()`), e o `PlayerServer` não guarda referência a ela.
-- **Bug da Godot 4.6.1 contornado** com `canal.segurarEsperas()`: sem isso, cada nível de `await` vaza um objeto ao liberar a cópia. Não mude a ordem em `cancelarConversa`.
-- **Limitações:** um `await` em outra coisa que não o canal (ex.: `map.createTimer(1).timeout`) para do mesmo jeito, mas vaza ~1 objeto por nível. Se algo segurar a cópia (ex.: um lambda guardado), ela não é liberada: aparece um aviso e o script fica preso no próximo `next`/`close`/`response`.
-- **Furo no contorno (achado na Fase 2):** quando uma função da cadeia já deu um `await` antes (ex.: `_onTalk` faz `await next()` e depois `await opcoes()`), a Godot liga o chamador ao sinal `completed` do **primeiro** estado da função, que o script não alcança. O `segurarEsperas()` para ali e vaza ~1 objeto por cancelamento. Cancelar no primeiro `await` de cada função não vaza. Não dá para fechar só com GDScript (o `first_state` não é exposto). Ver a Fase 8.
+- Um `await` em outra coisa que não o canal (ex.: `map.createTimer(1).timeout`) também para quando a cópia é liberada.
+- **Limitação:** se algo segurar a cópia (ex.: um lambda guardado), ela não é liberada. Aparece um aviso e o script fica preso no próximo `next`/`close`/`response`.
+- **Vazamento da 4.6.x, corrigido na 4.7** (godotengine/godot#117053). Na 4.6, liberar a cópia vazava 1 objeto (`GDScriptFunctionState`) por nível de `await`. O contorno `canal.segurarEsperas()` resolvia só em parte: ainda vazava quando a função já tinha dado um `await` antes (ex.: `await next()` e depois `await response()`) e nos `await` em timers. Medido na 4.7.2, nenhum desses casos vaza, nem sem o contorno. O `segurarEsperas()` continua no código, mas não faz mais diferença e pode ser removido.
 
 ### 1.7 Jogador simulado
 
@@ -203,12 +203,12 @@ Legenda: ⭐ = destrava outras tarefas · 🧩 = melhora a escrita de NPCs · �
 
 - [ ] **Erro com arquivo e linha:** o `mesqErro` mostraria onde o problema aconteceu, usando `get_stack()` (só em debug) ou `Engine.capture_script_backtraces()` (Godot 4.5+).
 - [ ] **Listagens de depuração** já existem (`listNpcs`, `db.listItems`). Somar `listQuests(player)` e `listItems(player)`.
-- [ ] Usar os **snapshots do ObjectDB** (debugger, Godot 4.6) para confirmar o vazamento de memória da Fase 8.
+- [ ] Usar os **snapshots do ObjectDB** (debugger, desde a Godot 4.6) para acompanhar vazamentos, como o dicionário `npcs` que só cresce (Fase 8).
 - [ ] (Se fizer falta) Verificador próprio de `await` esquecido, só para as chamadas dinâmicas que o analisador da Godot não pega.
 
 ### Fase 6: tradução 🧩
 
-- [ ] **Extrair textos de item sem arquivo gerado:** um `EditorTranslationParserPlugin` ensina a Godot a ler os `.tres` de `db/` na geração do POT. Isso substituiria o `db/gen_items.gd` e o passo manual "Gerar Chaves de Item". (A assinatura desse plugin mudou durante a 4.x; conferir na documentação da 4.6 antes de implementar.)
+- [ ] **Extrair textos de item sem arquivo gerado:** um `EditorTranslationParserPlugin` ensina a Godot a ler os `.tres` de `db/` na geração do POT. Isso substituiria o `db/gen_items.gd` e o passo manual "Gerar Chaves de Item". (A assinatura desse plugin mudou durante a 4.x; conferir na documentação da 4.7 antes de implementar.)
 - [ ] **Registrar automaticamente** os scripts de `npcs/` em `translations_pot_files`. Hoje cada NPC novo precisa ser adicionado à mão no `project.godot`, e é fácil esquecer.
 - [ ] **Gênero** (o `lg()` do eAthena): `tr("texto", "female")` usa o segundo parâmetro (contexto) para ter uma tradução por gênero.
 - [ ] **Plural:** `tr_n("%d item", "%d items", qtd)`.
@@ -223,7 +223,7 @@ A UI só precisa implementar o `CanalDialogo`: receber `mostrarFalas`/`mostrarOp
 - [ ] A tag `[item=13.croconut]` (já gerada por `db.getItemTag`) vira um link clicável (`[url]` + `meta_clicked`) que mostra o item.
 - [ ] Efeito de máquina de escrever (`visible_ratio` + `Tween`).
 - [ ] Botões de opção a partir das opções ativas; clique chama `escolher(indice)`.
-- [ ] *(Godot 4.7+)* `Tween.tween_await()` pausa um Tween até um signal. Útil para cutscenes (`setcamnpc`, movimentos) esperando o jogador.
+- [ ] `Tween.tween_await()` (novo na 4.7) pausa um Tween até um signal. Útil para cutscenes (`setcamnpc`, movimentos) esperando o jogador.
 
 ### Fase 8: servidor e rede 🧩
 
@@ -244,8 +244,8 @@ Seguir o modelo do próprio eAthena: **o script roda no servidor, o cliente só 
   O cliente só devolve "avançou" ou um índice, e o servidor confere se o índice está entre as opções ativas. Isso evita trapaça, porque o cliente não decide nada. As RPCs não levam objetos nem `Callable`, só textos e números.
 - [ ] **Desconexão e AFK:** ao desconectar (`multiplayer.peer_disconnected`) ou sair do mapa, chamar `player.cancelarConversa()` (já existe). Falta o **tempo limite** para diálogo aberto (ex.: um timer no `CanalRede` que chama `cancelarConversa`).
 - [ ] **Liberar a cópia do NPC** quando o jogador sai do mapa ou desconecta. Hoje o dicionário `npcs` de cada NPC só cresce (vazamento de memória).
-- [ ] **Vazamento ao cancelar depois de um 2º `await`** (ver 1.5). Caminhos possíveis: reportar à Godot, ou cancelar sem liberar a cópia (a conversa como objeto próprio, item abaixo).
-- [ ] *(Pode ficar para depois.)* **Separar definição e conversa:** cada jogador ainda ganha um `duplicate()` do Resource, que dura entre conversas (o Godette conta os cliques). Alternativa: o `.tres`/script é a definição, e cada conversa é um objeto próprio (`RefCounted`) com `player`, `canal`, `dialogVars` e as variáveis do script. Também resolveria o vazamento acima.
+- [ ] **Remover o contorno `segurarEsperas()`** (`CanalDialogo` e `PlayerServer.cancelarConversa`): o vazamento que ele contornava foi corrigido na 4.7 (ver 1.5).
+- [ ] *(Pode ficar para depois.)* **Separar definição e conversa:** cada jogador ainda ganha um `duplicate()` do Resource, que dura entre conversas (o Godette conta os cliques). Alternativa: o `.tres`/script é a definição, e cada conversa é um objeto próprio (`RefCounted`) com `player`, `canal`, `dialogVars` e as variáveis do script.
 - [ ] Conversa pausada **não é salva**: se o servidor reiniciar, ela se perde (como no eAthena). O que persiste são quests, flags e itens (Fase 4).
 - [ ] O que mais a rede da Godot oferece: transporte ENet (ou WebSocket/WebRTC para cliente web), `MultiplayerSpawner`/`MultiplayerSynchronizer` para posição e animação de players e NPCs, e o mesmo projeto exportado como cliente e como servidor dedicado headless.
 - [ ] **Limites a ter em mente (sem decidir agora):** há uma `SceneTree` por processo. Vários mapas no mesmo servidor exigem controlar o que cada peer vê (visibilidade do `MultiplayerSynchronizer`), ou rodar um processo por mapa. A API de alto nível foi pensada para sessões com dezenas de jogadores. Para escala maior, dá para manter o ENet e trocar só o `CanalRede` por um protocolo próprio, sem mexer nos NPCs.

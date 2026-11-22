@@ -1,6 +1,6 @@
 # tmw-godot
 
-Protótipo de **The Mana World (TMW)** feito na **Godot 4.6**.
+Protótipo de **The Mana World (TMW)** feito na **Godot 4.7**.
 
 O projeto é experimental e explora duas frentes:
 
@@ -9,7 +9,7 @@ O projeto é experimental e explora duas frentes:
 
 ## Requisitos
 
-- [Godot 4.6](https://godotengine.org/) (renderer Forward Plus)
+- [Godot 4.7](https://godotengine.org/) (renderer Forward Plus). O projeto usa a 4.7.2; outra versão reimporta os assets.
 
 ## Como rodar
 
