@@ -13,7 +13,11 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 ## Executando
 
-- A Godot roda no Windows; **não há binário `godot` no PATH do WSL**. Não tente rodar/validar via CLI — peça ao usuário para testar no editor quando necessário.
+- O editor roda no Windows, mas há um binário Linux **4.6.1 headless** no WSL (`godot` → `~/.local/opt/godot/`). Use-o para validar código; o visual (renderização 2.5D, shaders) só o usuário consegue conferir no editor.
+  - Rodar a cena de NPCs: `godot --headless --path . res://testes/testeGodette.tscn --quit-after 60` (a saída do `print_rich` vem com códigos ANSI).
+  - Checar um script: `godot --headless --path . --check-only --script res://<arquivo>.gd`.
+  - O aviso `ObjectDB instances leaked` e o erro `resources still in use at exit` aparecem ao sair e são esperados.
+  - Mantenha exatamente a mesma versão do editor (4.6.1), senão os assets são reimportados. Confira o `git status` depois de rodar.
 - Cena de teste do sistema de NPCs: `testes/testeGodette.tscn` (o script embutido, que estende `Map`, dispara as conversas; liga/desliga NPCs e players pela visibilidade dos nós).
 - Cenas de renderização: `teste_3d/ilhaPirata_3D.tscn` (mais recente), `perspectiva/perspectiva.tscn`, `teste_depth/teste_depth.tscn`, `testes/viewport_teste.tscn`, `testes/shader_depth.tscn`.
 
