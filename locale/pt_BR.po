@@ -20,7 +20,7 @@ msgstr ""
 # lib/npc.gd
 #: lib/npcRes.gd
 msgid "ERROR - %s.'%s': %s state %s in %s"
-msgstr "ERRO - %s.'%s': %s estado %s in %s"
+msgstr "ERRO - %s.'%s': %s estado %s em %s"
 
 # lib/npc.gd
 #: lib/npcRes.gd

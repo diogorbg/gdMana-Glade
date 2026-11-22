@@ -86,6 +86,11 @@ func _mostrar(_dialogs: Array) -> void:
 		var _s = _o.format(dialogVars).split(': ', true, 1)
 		if _s.size() < 2: falas.append({'nome': '', 'texto': _s[0]})
 		else: falas.append({'nome': _s[0], 'texto': _s[1]})
+	_exibirFalas(falas)
+
+## Exibe falas já separadas ({'nome', 'texto'}), sem procurar ": " nem aplicar
+## dialogVars. Útil para textos que não têm falante (ex.: mesqErro).
+func _exibirFalas(falas: Array[Dictionary]) -> void:
 	if falas.is_empty(): return
 	if canal:
 		if not canal.cancelou: canal.mostrarFalas(falas)
@@ -178,11 +183,11 @@ func delQuest(quest: Quest): player.delQuest(quest)
 func mesqErro(quest: Quest, context: String):
 	var qName = Quest.find_key(quest)
 	var qValue = getQuest(quest)
-	dialog(
-		## fixme bugado aki
-		tr("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context],
-		tr('Please contact the staff for technical support.'),
-	)
+	# Não passa por dialog(): a mensagem contém ": " e viraria "nome de quem fala".
+	_exibirFalas([
+		{'nome': '', 'texto': tr("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context]},
+		{'nome': '', 'texto': tr('Please contact the staff for technical support.')},
+	])
 	printerr("%s.'%s': %s state %s in %s" % [map.name, name, qName, qValue, context])
 
 ## Pausa até o jogador clicar em "próximo" (next; do eAthena).
