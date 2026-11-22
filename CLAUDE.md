@@ -4,7 +4,7 @@ Guia para agentes trabalhando neste repositório. Comunique-se em **pt-BR**.
 
 ## Visão geral
 
-Protótipo de **The Mana World (TMW)** na **Godot 4.6** (renderer Forward Plus, GDScript). É um projeto experimental, com duas frentes independentes:
+Protótipo de **The Mana World (TMW)** na **Godot 4.7** (renderer Forward Plus, GDScript). É um projeto experimental, com duas frentes independentes:
 
 1. **Sistema de NPCs/scripts** — porte dos scripts eAthena/Hercules do Evol Online / Moubootaur Legends (`.txt`) para GDScript. Roda só no console (saída via `print_rich`), sem UI.
 2. **Experimentos de renderização 2.5D** — sprites pixel art (billboard) em câmera perspectiva, mapas 3D pintados, shaders de profundidade/máscara e navegação por NavMesh.
@@ -13,16 +13,16 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 ## Executando
 
-- O editor roda no Windows, mas há um binário Linux **4.6.1 headless** no WSL (`godot` → `~/.local/opt/godot/`). Use-o para validar código; o visual (renderização 2.5D, shaders) só o usuário consegue conferir no editor.
+- O editor roda no Windows, mas há um binário Linux **4.7.2 headless** no WSL (`godot` → `~/.local/opt/godot-4.7.2/`). Há também 4.6.1 (`~/.local/opt/godot/`), 4.6.3 e 4.8-beta4 em `~/.local/opt/godot-<versão>/`, só para comparar comportamento numa **cópia** do projeto. Use-o para validar código; o visual (renderização 2.5D, shaders) só o usuário consegue conferir no editor.
   - Rodar a cena de NPCs: `godot --headless --path . res://testes/testeGodette.tscn --quit-after 60` (a saída do `print_rich` vem com códigos ANSI).
   - Checar um script: `godot --headless --path . --check-only --script res://<arquivo>.gd`.
   - O aviso `ObjectDB instances leaked` e o erro `resources still in use at exit` aparecem ao sair e são esperados.
   - Depois de criar um script com `class_name`, rode `godot --headless --path . --import` para registrar a classe (e gerar o `.uid`), senão ela não é encontrada.
   - Em `--script`/`--check-only` o autoload `db` não existe na compilação: scripts que o usam (ex.: `croconut.gd`) dão `Identifier not found: db` ali, mas funcionam rodando a cena. Em testes avulsos, carregue esses scripts com `load()` em tempo de execução.
-  - Mantenha exatamente a mesma versão do editor (4.6.1), senão os assets são reimportados. Confira o `git status` depois de rodar.
-- **Referência da Godot 4.6.1** (fora do repo, só leitura; consulte antes de responder de memória sobre a API/engine):
-  - Código-fonte na tag `4.6.1-stable`: `~/.local/src/godot-4.6.1/`. A referência de classes fica em `doc/classes/*.xml` (e `modules/*/doc_classes/`), e o GDScript em `modules/gdscript/`.
-  - Documentação (branch `4.6`): `~/.local/src/godot-docs-4.6/` (`.rst`). Tutoriais em `tutorials/`, guia do GDScript em `tutorials/scripting/gdscript/`.
+  - Mantenha exatamente a mesma versão do editor (4.7.2, `ed1daf0bf`), senão os assets são reimportados. Confira o `git status` depois de rodar.
+- **Referência da Godot 4.7.2** (fora do repo, só leitura; consulte antes de responder de memória sobre a API/engine):
+  - Código-fonte na tag `4.7.2-stable`: `~/.local/src/godot-4.7.2/`. A referência de classes fica em `doc/classes/*.xml` (e `modules/*/doc_classes/`), e o GDScript em `modules/gdscript/`.
+  - Documentação (branch `4.7`): `~/.local/src/godot-docs-4.7/` (`.rst`). Tutoriais em `tutorials/`, guia do GDScript em `tutorials/scripting/gdscript/`.
 - Cena de teste do sistema de NPCs: `testes/testeGodette.tscn`. O script embutido (estende `Map`) roda **cenários de simulação** nomeados (`cenarios()`) e termina com um resumo `N cenário(s) ok` ou a lista das falhas. `SO` filtra pelo nome; cenários com player ou NPC invisível são pulados. Use `--quit-after 3000` (o Godette espera um timer de 1 s).
 - Cenas de renderização: `teste_3d/ilhaPirata_3D.tscn` (mais recente), `perspectiva/perspectiva.tscn`, `teste_depth/teste_depth.tscn`, `testes/viewport_teste.tscn`, `testes/shader_depth.tscn`.
 
@@ -49,7 +49,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 - **Ciclo de vida:** `_onInit()` (mapa pronto, sem jogador) → `_onStart()` (primeira interação do player) → `_onTalk()` (via `await player.talkNpc`) / `_onUse()` (via `await player.useItem`). Quem roda a conversa é `NpcRes.conversar()` na cópia do jogador.
 - **Canal de diálogo:** o NPC não imprime nem desenha; fala com `player.canal` (`CanalDialogo`, `lib/canalDialogo.gd`). A implementação sobrescreve `mostrarFalas/mostrarNext/mostrarClose/mostrarOpcoes/fechar` e responde com `avancar()`/`escolher(i)`. Existem o `CanalConsole` (imprime, avança sozinho no frame seguinte, escolhe `escolhaPadrao` = 0) e o `CanalSimulado` (`lib/canalSimulado.gd`).
 - **Jogador simulado:** `await player.simular(npcName, escolhas, usar, atraso)` troca o canal pelo `CanalSimulado` durante uma conversa e devolve o canal com `ok`, `erro` e `caminho` (texto puro, inclui `[quest] nome: antes → depois` via o sinal `PlayerServer.questMudou`). As escolhas são índices entre as opções **mostradas**. Escolhas que acabam, índice inválido ou escolhas sobrando = falha (as duas primeiras cancelam a conversa).
-- **Uma conversa por vez:** `talkNpc` devolve `false` se o player já está conversando. `player.cancelarConversa()` encerra sem rodar o resto do script: descarta a cópia do NPC (a Godot cancela os awaits dela). Há um contorno de vazamento da Godot 4.6.1 em `CanalDialogo.segurarEsperas()`, então não mude a ordem em `cancelarConversa`. O contorno tem um furo conhecido: cancelar numa função que já deu um `await` antes vaza ~1 objeto (ver `PLANEJAMENTO.md` 1.5).
+- **Uma conversa por vez:** `talkNpc` devolve `false` se o player já está conversando. `player.cancelarConversa()` encerra sem rodar o resto do script: descarta a cópia do NPC (a Godot cancela os awaits dela). Há um contorno de vazamento da Godot 4.6.x em `CanalDialogo.segurarEsperas()` (ver `PLANEJAMENTO.md` 1.5). Na 4.7 o bug foi corrigido (godotengine/godot#117053): medido sem o contorno, nenhum caso vaza, nem o "furo" do 2º `await` nem os timers. O contorno ainda está no código, mas é inofensivo.
 - **API de diálogo** (em `lib/npcRes.gd`):
   - `dialog("Nome: texto", ...)` — **não pausa** (como `mes`); divide em `": "` para extrair o falante; strings passam por `.format(dialogVars)`.
   - `setDialogVar`/`setDialogVars` — variáveis `{chave}`; `{player}` é definida automaticamente.
