@@ -2,6 +2,12 @@
 
 Objetivo: escrever NPCs em GDScript **com a mesma cara de um script eAthena** (diálogo linear, `next`, `select`, quests), mas **sem as dores do eAthena** (rótulos e `goto`, variáveis soltas, reiniciar o servidor para testar, erros sem pista de onde vieram).
 
+**Decisão de arquitetura:** _escrever_ como eAthena, _executar_ como Godot.
+
+- A **API de escrita** (`dialog`, `next`, `select`/`response`, `getq`/`setq`) imita o eAthena. É o que torna o porte dos `.txt` quase mecânico. Isso combina com a Godot: o script eAthena é uma corrotina (`next;` e `select` pausam até o cliente responder), e o `await` do GDScript faz o mesmo.
+- O **motor** segue a Godot. O NPC não imprime, não desenha e não usa rede. Ele só conversa com um **canal de diálogo** (Fase 1), e console, simulador, UI e rede são implementações desse canal.
+- Assim como no eAthena, **o script roda no servidor e o cliente só mostra**. A rede da Godot entra no nó da sessão do jogador, e nenhum NPC portado precisa mudar.
+
 Este documento tem três partes:
 
 1. [Como funciona hoje](#1-como-funciona-hoje): para relembrar.
@@ -111,6 +117,8 @@ Ou seja: a **sintaxe** de escrever NPC está pronta e boa. Falta o **motor** que
   - `Resource` é **dado** (aparece no inspetor e pode ser salvo em `.tres`). Seus NPCs são Resources.
   - `Node` está **na árvore da cena**: tem timers, `_process` e RPC de rede. `Map` e `PlayerServer` são Nodes.
   - Por isso o NPC precisa de `map.createTimer()`, e o `@rpc` dentro dele não faz nada.
+- **`RefCounted`:** objeto leve, fora da árvore e sem inspetor, liberado sozinho quando ninguém mais o referencia. Bom para coisas temporárias, como uma conversa em andamento ou um canal de diálogo.
+- **Corrotina:** função pausada num `await`. Fica viva na memória até o sinal chegar. Se o sinal nunca chegar (ex.: o jogador desconectou), ela fica pendurada para sempre.
 - **`duplicate()`:** copia um Resource. As variáveis com `@export` são copiadas; as outras voltam ao valor inicial. É assim que cada jogador ganha sua cópia "zerada" do NPC.
 
 ---
@@ -129,25 +137,41 @@ Pequenas, independentes, boas para "reaquecer" no código.
 - [ ] `lib/npcRes.gd`: declarar `func _onUse(): pass` na base. Hoje `use()` num NPC sem `_onUse` gera erro.
 - [ ] Registrar `Item.halfCroconut` em `DataBase.ItemData` (criar `db/halfCroconut.tres`).
 - [ ] `db/croconut.tres` e o Croconut embutido em `testeGodette.tscn` estão com nome e descrição **em português** ("Croco"). Passar para inglês (`Croconut`) e regerar `db/gen_items.gd`, onde ele ainda não aparece.
-- [ ] Remover `@rpc` de `narrator.gd` (sem efeito em Resource; ver Fase 6).
+- [ ] Remover `@rpc` de `narrator.gd` (sem efeito em Resource; ver Fase 8).
 - [ ] Decidir o destino de `npcs/npcTestes.gd` (vazio) e de `Npc.npcTestes` / `DataBase.NpcData`, que hoje não são usados por ninguém.
 
 ### Fase 1: a conversa acontecer de verdade ⭐
 
 **O mais importante.** Sem isso, todo o resto é teste no escuro.
 
-- [ ] **Signals no jogador** (`lib/player.gd`):
+- [ ] **Canal de diálogo** (`lib/canalDialogo.gd`): o contrato entre o NPC e quem mostra a conversa. O NPC só conhece esta classe:
   ```gdscript
+  class_name CanalDialogo extends RefCounted
   signal avancou                 # jogador clicou "próximo"
   signal escolheu(indice: int)   # jogador escolheu uma opção
+  signal cancelado               # desconectou, saiu do mapa, AFK...
+  func mostrarFalas(falas: Array) -> void: pass
+  func mostrarNext() -> void: pass
+  func mostrarOpcoes(opcoes: Array) -> void: pass
+  func fechar() -> void: pass
   ```
+  Implementações, uma por fase:
+
+  | Canal | Fase | O que faz |
+  |---|---|---|
+  | `CanalConsole` | 1 | O `print_rich` de hoje. Avança sozinho, para não travar o teste. |
+  | `CanalSimulado` | 2 | Responde a partir de uma lista de escolhas. |
+  | `CanalUI` | 7 | Caixa de diálogo de verdade. |
+  | `CanalRede` | 8 | Envia por RPC e espera a resposta do cliente. |
+
+  O `PlayerServer` guarda o seu canal (`player.canal`). Os `debugText` e `debugCmd` de `dialogArray`, `next` e `close` passam a ir para o `CanalConsole`.
 - [ ] **`next()` espera de verdade:**
   ```gdscript
   func next():
-  	player.mostrarNext()          # UI ou simulador
-  	await player.avancou
+  	player.canal.mostrarNext()
+  	await player.canal.avancou
   ```
-- [ ] **`close()`** avisa o jogador que a conversa acabou (e libera o jogador para outra conversa).
+- [ ] **`close()`** chama `canal.fechar()` e libera o jogador para outra conversa.
 - [ ] **`NEXT` dentro de `dialog()`** passa a esperar também, então `dialog()` vira uma função com `await`.
 - [ ] **`response()` corrigida:** mostra só as opções ativas, **espera a escolha**, executa **só** a opção escolhida e devolve:
   - o índice original da opção (contando as escondidas pelo `opif`, como o comentário do Godette já pressupõe);
@@ -160,15 +184,17 @@ Pequenas, independentes, boas para "reaquecer" no código.
   	1: pass
   ```
 - [ ] **Uma conversa por vez:** se o jogador já está conversando, ignorar um novo `talk()`.
+- [ ] **Conversa cancelada:** se o canal emitir `cancelado` durante um `await`, a conversa termina sem executar o resto do script (ex.: `await` num helper que espera `avancou` **ou** `cancelado` e, no cancelamento, marca a conversa como encerrada; `dialog`/`response` seguintes viram no-op).
+- [ ] *(Pode ficar para depois.)* **Separar definição e conversa:** hoje cada jogador ganha um `duplicate()` do Resource, mas o `duplicate()` só copia as `@export` e mistura "o NPC" com "a conversa em andamento". Alternativa: o `.tres`/script é a definição, e cada conversa é um objeto próprio (`RefCounted`) com `player`, `canal`, `dialogVars` e as variáveis do script. Também resolve o vazamento da Fase 8.
 - [ ] Atualizar Godette, Narrator, Sailors, Elmo e Croconut para usar `await` onde for preciso.
 
-> ⚠️ **Armadilha principal:** `next()`, `dialog()` com `NEXT`, `response()` e `select()` passam a exigir `await`. Esquecer o `await` faz o script "atropelar" a conversa sem nenhum erro. A Fase 4 propõe uma ferramenta para detectar isso.
+> ⚠️ **Armadilha principal:** `next()`, `dialog()` com `NEXT`, `response()` e `select()` passam a exigir `await`. Esquecer o `await` faz o script "atropelar" a conversa sem nenhum erro. É o preço do estilo eAthena em GDScript. A Fase 5 propõe uma ferramenta para detectar isso.
 
 ### Fase 2: jogador simulado para testar 🛠️ ⭐
 
 Responde a um dos piores pontos do eAthena (reiniciar o servidor para testar um diálogo).
 
-- [ ] Criar um **jogador simulado** que, em vez de UI, responde sozinho a partir de uma lista:
+- [ ] Criar o **`CanalSimulado`** (jogador simulado) que, em vez de UI, responde sozinho a partir de uma lista:
   ```gdscript
   simular(npcNarrator, [0, 2, 1])   # escolhe a opção 0, depois a 2, depois a 1
   ```
@@ -207,7 +233,7 @@ Responde a um dos piores pontos do eAthena (reiniciar o servidor para testar um 
 - [ ] **Erro com arquivo e linha:** o `mesqErro` mostraria onde o problema aconteceu, usando `get_stack()` (só em debug) ou `Engine.capture_script_backtraces()` (Godot 4.5+).
 - [ ] **Verificador de `await` esquecido:** um `EditorPlugin` (ou um `EditorScript` rodado à mão) que procura linhas com `next()`, `response(`, `select(` **sem** `await` antes, nos arquivos de `npcs/`. É a proteção contra a armadilha da Fase 1.
 - [ ] **Listagens de depuração** já existem (`listNpcs`, `db.listItems`). Somar `listQuests(player)` e `listItems(player)`.
-- [ ] Usar os **snapshots do ObjectDB** (debugger, Godot 4.6) para confirmar o vazamento de memória da Fase 6.
+- [ ] Usar os **snapshots do ObjectDB** (debugger, Godot 4.6) para confirmar o vazamento de memória da Fase 8.
 
 ### Fase 6: tradução 🧩
 
@@ -219,8 +245,9 @@ Responde a um dos piores pontos do eAthena (reiniciar o servidor para testar um 
 
 ### Fase 7: interface de diálogo 🧩
 
-Depois da Fase 1, porque a UI só precisa escutar e emitir os signals.
+Depois da Fase 1, porque a UI só precisa implementar o `CanalDialogo`: receber `mostrarFalas`/`mostrarOpcoes` e emitir `avancou`/`escolheu`.
 
+- [ ] Criar o **`CanalUI`**, ligado a uma cena de caixa de diálogo.
 - [ ] Caixa de diálogo com `RichTextLabel`: BBCode substitui as cores do `mesc` do eAthena.
 - [ ] A tag `[item=13.croconut]` (já gerada por `db.getItemTag`) vira um link clicável (`[url]` + `meta_clicked`) que mostra o item.
 - [ ] Efeito de máquina de escrever (`visible_ratio` + `Tween`).
@@ -232,8 +259,23 @@ Depois da Fase 1, porque a UI só precisa escutar e emitir os signals.
 Seguir o modelo do próprio eAthena: **o script roda no servidor, o cliente só mostra.**
 
 - [ ] Scripts de NPC rodam **só no servidor**. O cliente nunca executa `NpcRes`.
-- [ ] A rede fica nos **Nodes** (`PlayerServer`), não nos NPCs: o servidor envia "mostrar falas/opções" por RPC e o cliente devolve só "avançou" ou o índice escolhido. Isso evita trapaça, porque o cliente não decide nada.
-- [ ] **Liberar a cópia do NPC** quando o jogador sai do mapa ou desconecta. Hoje o dicionário `npcs` de cada NPC só cresce (vazamento de memória).
+- [ ] Criar o **`CanalRede`**. A rede fica nos **Nodes** (`PlayerServer`), não nos NPCs: `@rpc` só funciona em Node, e o nó precisa ter o **mesmo `NodePath`** no cliente e no servidor (a Godot confere um checksum de todas as RPCs do script). O protocolo é pequeno, como os pacotes do eAthena:
+
+  | Direção | RPC | eAthena |
+  |---|---|---|
+  | servidor → cliente | `mostrarFalas(falas)` | `mes` |
+  | servidor → cliente | `mostrarNext()` | `next` |
+  | servidor → cliente | `mostrarOpcoes(textos)` | `select` |
+  | servidor → cliente | `fechar()` | `close` |
+  | cliente → servidor | `avancou()` | resposta do `next` |
+  | cliente → servidor | `escolheu(indice)` | resposta do `select` |
+
+  O cliente só devolve "avançou" ou um índice, e o servidor confere se o índice está entre as opções ativas. Isso evita trapaça, porque o cliente não decide nada. As RPCs não levam objetos nem `Callable`, só textos e números.
+- [ ] **Desconexão e AFK:** ao desconectar (`multiplayer.peer_disconnected`) ou sair do mapa, o canal emite `cancelado`. Também vale ter um **tempo limite** para diálogo aberto. Sem isso, a corrotina do NPC fica pendurada para sempre no `await`.
+- [ ] **Liberar a cópia do NPC** (ou a conversa, se a Fase 1 separar) quando o jogador sai do mapa ou desconecta. Hoje o dicionário `npcs` de cada NPC só cresce (vazamento de memória).
+- [ ] Conversa pausada **não é salva**: se o servidor reiniciar, ela se perde (como no eAthena). O que persiste são quests, flags e itens (Fase 4).
+- [ ] O que mais a rede da Godot oferece: transporte ENet (ou WebSocket/WebRTC para cliente web), `MultiplayerSpawner`/`MultiplayerSynchronizer` para posição e animação de players e NPCs, e o mesmo projeto exportado como cliente e como servidor dedicado headless.
+- [ ] **Limites a ter em mente (sem decidir agora):** há uma `SceneTree` por processo. Vários mapas no mesmo servidor exigem controlar o que cada peer vê (visibilidade do `MultiplayerSynchronizer`), ou rodar um processo por mapa. A API de alto nível foi pensada para sessões com dezenas de jogadores. Para escala maior, dá para manter o ENet e trocar só o `CanalRede` por um protocolo próprio, sem mexer nos NPCs.
 - [ ] Rever o autoload `server` (`testes/server.tscn`): hoje é um esqueleto carregado em **todas** as cenas, inclusive as 3D.
 
 ---
