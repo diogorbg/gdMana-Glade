@@ -1,5 +1,8 @@
 class_name PlayerServer extends Node2D
 
+## Fim de uma conversa, normal ou cancelada.
+signal conversaTerminou(npc: NpcRes, cancelada: bool)
+
 @export var playerName: String
 @export var hp: int = 100
 @export var maxHp: int = 100
@@ -12,16 +15,72 @@ var items_data: Dictionary[Const.Item, int] = {
 	Const.Item.slimeSoap: 3,
 }
 
+## Por onde passam as conversas deste jogador (console, simulador, UI, rede).
+var canal: CanalDialogo = CanalConsole.new()
+## NPC (recurso do mapa) com quem está conversando. null = livre.
+var npcAtual: NpcRes
+
 func _ready() -> void:
 	if not playerName: playerName = name
-#
-func talkNpc(npcName: String):
-	var _npc = (get_parent() as Map).getNpc(npcName)
-	_npc.talk(self)
 
-func useItem(itemName: String):
-	var _npc = (get_parent() as Map).getNpc(itemName)
-	_npc.use(self)
+## Conversa com um NPC do mapa e espera ela terminar.
+## Devolve false se a conversa nem começou (já conversando, NPC inexistente).
+func talkNpc(npcName: String) -> bool:
+	return await _conversar(npcName, false)
+
+func useItem(itemName: String) -> bool:
+	return await _conversar(itemName, true)
+
+## Encerra a conversa atual sem rodar o resto do script do NPC
+## (desconexão, saída do mapa, AFK...).
+## Descarta a cópia do NPC deste jogador: ao liberar um objeto, a Godot
+## cancela os awaits pendentes dele sem retomá-los. As variáveis dessa cópia
+## se perdem, e a próxima conversa começa com uma cópia nova (_onStart de novo).
+func cancelarConversa() -> void:
+	if not npcAtual: return
+	var _npc := npcAtual
+	var idCopia := _idDaCopia(_npc)
+	var estados := canal.segurarEsperas() # contorno de vazamento, ver CanalDialogo
+	_npc.npcs.erase(String(name)) # libera a cópia: a Godot cancela os awaits dela
+	canal.cancelar() # termina os pedidos pendentes do próprio canal
+	estados.clear()
+	if is_instance_id_valid(idCopia):
+		# algo (ex.: um lambda guardado) segura a cópia: o script dela acorda,
+		# mas fica preso em _pararSeCancelada() sem rodar mais nada
+		push_warning("%s: a cópia de '%s' ainda está referenciada e não foi liberada." % [name, _npc.name])
+	terminarConversa(_npc, true)
+
+func _conversar(npcName: String, usar: bool) -> bool:
+	var _npc = (get_parent() as Map).getNpc(npcName)
+	if not _npc:
+		push_error("%s: NPC '%s' não existe no mapa." % [name, npcName])
+		return false
+	if npcAtual:
+		debugVar("%s já está conversando com '%s': '%s' ignorado." % [playerName, npcAtual.name, _npc.name])
+		return false
+	npcAtual = _npc
+	canal.reiniciar()
+	canal.abrir()
+	_iniciar(_npc, usar)
+	if npcAtual == _npc:
+		await conversaTerminou
+	return true
+
+## Funções separadas e sem await: assim nenhuma corrotina do jogador segura a
+## cópia do NPC, e cancelarConversa consegue liberá-la.
+func _iniciar(_npc: NpcRes, usar: bool) -> void:
+	@warning_ignore("missing_await") # termina chamando terminarConversa()
+	_npc.getNpc(name).conversar(self, usar)
+
+func _idDaCopia(_npc: NpcRes) -> int:
+	return _npc.npcs[String(name)].get_instance_id() if String(name) in _npc.npcs else 0
+
+## Chamado pela cópia do NPC quando a conversa acaba (ou por cancelarConversa).
+func terminarConversa(_npc: NpcRes, cancelada := false) -> void:
+	if npcAtual != _npc: return
+	npcAtual = null
+	canal.fechar()
+	conversaTerminou.emit(_npc, cancelada)
 
 func debugVar(s): print_rich('[color=#a1ffe0]%s[/color]' % s)
 

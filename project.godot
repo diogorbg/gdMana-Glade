@@ -23,6 +23,10 @@ config/icon="res://icon.svg"
 db="*res://lib/dbGlobal.gd"
 server="res://testes/server.tscn"
 
+[debug]
+
+gdscript/warnings/missing_await=2
+
 [display]
 
 window/size/viewport_width=1280

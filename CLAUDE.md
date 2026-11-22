@@ -17,6 +17,8 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
   - Rodar a cena de NPCs: `godot --headless --path . res://testes/testeGodette.tscn --quit-after 60` (a saída do `print_rich` vem com códigos ANSI).
   - Checar um script: `godot --headless --path . --check-only --script res://<arquivo>.gd`.
   - O aviso `ObjectDB instances leaked` e o erro `resources still in use at exit` aparecem ao sair e são esperados.
+  - Depois de criar um script com `class_name`, rode `godot --headless --path . --import` para registrar a classe (e gerar o `.uid`), senão ela não é encontrada.
+  - Em `--script`/`--check-only` o autoload `db` não existe na compilação: scripts que o usam (ex.: `croconut.gd`) dão `Identifier not found: db` ali, mas funcionam rodando a cena. Em testes avulsos, carregue esses scripts com `load()` em tempo de execução.
   - Mantenha exatamente a mesma versão do editor (4.6.1), senão os assets são reimportados. Confira o `git status` depois de rodar.
 - **Referência da Godot 4.6.1** (fora do repo, só leitura; consulte antes de responder de memória sobre a API/engine):
   - Código-fonte na tag `4.6.1-stable`: `~/.local/src/godot-4.6.1/`. A referência de classes fica em `doc/classes/*.xml` (e `modules/*/doc_classes/`), e o GDScript em `modules/gdscript/`.
@@ -43,13 +45,15 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 - **Autoloads:** `db` = `lib/dbGlobal.gd` (`DB_Global`: `getItem`, `getItemId`, `getItemTag`, `listItems`) e `server` = `testes/server.tscn`.
 - **Mapa:** `Map` (`lib/map.gd`) percorre os filhos `NpcMap` no `_ready`, registra o `NpcRes` de cada um pelo nome do nó e chama `_onInit()` dos visíveis.
 - **Instância por jogador:** `NpcRes.getNpc(player.name)` faz `duplicate()` do recurso, então cada player tem seu próprio estado. `npcMap` aponta para o recurso original compartilhado (útil para estado global do NPC).
-- **Ciclo de vida:** `_onInit()` (mapa pronto) → `_onStart()` (primeira interação do player) → `_onTalk()` (via `player.talkNpc`) / `_onUse()` (via `player.useItem`). `_onUse` não está declarado na base — só existe nas classes de item.
+- **Ciclo de vida:** `_onInit()` (mapa pronto, sem jogador) → `_onStart()` (primeira interação do player) → `_onTalk()` (via `await player.talkNpc`) / `_onUse()` (via `await player.useItem`). Quem roda a conversa é `NpcRes.conversar()` na cópia do jogador.
+- **Canal de diálogo:** o NPC não imprime nem desenha; fala com `player.canal` (`CanalDialogo`, `lib/canalDialogo.gd`). A implementação sobrescreve `mostrarFalas/mostrarNext/mostrarClose/mostrarOpcoes/fechar` e responde com `avancar()`/`escolher(i)`. Hoje só existe o `CanalConsole` (imprime, avança sozinho no frame seguinte, escolhe `escolhaPadrao` = 0).
+- **Uma conversa por vez:** `talkNpc` devolve `false` se o player já está conversando. `player.cancelarConversa()` encerra sem rodar o resto do script: descarta a cópia do NPC (a Godot cancela os awaits dela). Há um contorno de vazamento da Godot 4.6.1 em `CanalDialogo.segurarEsperas()`, então não mude a ordem em `cancelarConversa`.
 - **API de diálogo** (em `lib/npcRes.gd`):
-  - `dialog("Nome: texto", ...)` — divide em `": "` para extrair o falante; strings passam por `.format(dialogVars)`.
+  - `dialog("Nome: texto", ...)` — **não pausa** (como `mes`); divide em `": "` para extrair o falante; strings passam por `.format(dialogVars)`.
   - `setDialogVar`/`setDialogVars` — variáveis `{chave}`; `{player}` é definida automaticamente.
-  - `NEXT` (constante `'[next]'`) dentro de listas de diálogo, `next()`, `close()`.
-  - `await response(...)` com `op(texto, chaveOuDialogos, dialogos)` e `opif(condição, ...)`. **Sempre use `await`.** A intenção é retornar o índice da opção, a chave customizada ou o retorno do `Callable`, mas **hoje é uma simulação**: não há escolha do jogador, todas as opções ativas são impressas e todos os `Callable` executados, e o retorno é o do último `Callable` (ou `0`).
-  - `next()` e `close()` só imprimem; ainda não pausam nada (o `await` neles retorna na hora). Não existe UI de diálogo.
+  - Pausas, todas com `await`: `next()`, `close()` (o script continua depois, como `close2;`), `select('A', 'B')` (índice a partir de 0, `''` esconde) e `response(...)` com `op(texto, chaveOuDialogos, dialogos)` / `opif(condição, ...)`. `response` executa só a opção escolhida e devolve o retorno do `Callable` (se não for null), senão a chave customizada, senão o índice original (contando as escondidas).
+  - `NEXT` (constante `'[next]'`) só pausa **dentro das falas de `op()`**; em `dialog()` gera erro.
+  - `debug/gdscript/warnings/missing_await` está como **Error** no `project.godot`: chamar corrotina sem `await` não compila. Para disparar sem esperar, use `@warning_ignore("missing_await")`. Chamadas dinâmicas (`Callable.call()`, variáveis sem tipo, `_onTalk()` sobrescrito) não são checadas.
 - **Quests:** `getq/setq/hasq/delq` delegam para `PlayerServer.quest_data`, indexado pelo **nome** do enum `Quest`.
 - `lib/npc.txt` é a classe `Npc` antiga (usa `TItem`/`TFlag`, que não existem mais). Está como `.txt` de propósito para não compilar — serve de referência para funções de inventário (`itemAdd`, `itemDel`, `itemChange`...) ainda não portadas.
 

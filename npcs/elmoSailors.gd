@@ -48,7 +48,7 @@ func onSlow():
 	npcTalk3(tr("(Click on us to continue the introduction.)"))
 	displayBottom(tr("Click on the NPCs (Non-Player Characters) around you to continue the introduction."))
 	#addtimer(60000,"Elmo#sailors::OnSlow")
-	close()
+	await close()
 
 # descobrir o comportamento destas funções
 func npcTalk3(msg): dialog(msg)

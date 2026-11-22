@@ -6,7 +6,6 @@ func _onInit():
 	num += 1
 	setDialogVar('Godette', name)
 	dialog('{Godette}: Olá mundo... %d' % num)
-	close()
 
 func _onTalk():
 	num += 1
@@ -17,13 +16,13 @@ func _onTalk():
 		'{Godette}: Você clicou %dx... e o npcMap.num continua %dx.' % [num, npcMap.num],
 	)
 	if (player.name == 'p1'):
-		next()
-		opcoes()
+		await next()
+		await opcoes()
 	if (num < 2):
-		next()
+		await next()
 		await map.createTimer(1).timeout
 		dialog("{Godette}: Ainda está aí '{player}' == %s' == '%s'?" % [_player, player.playerName])
-	close()
+	await close()
 
 func opcoes():
 	var resp1 = await response(
@@ -44,7 +43,7 @@ func opcoes():
 		]),
 		op('Esta opção usa uma key customizada de retorno.', '_minhaKey'), # resp '_minhaKey'
 		op('Esta opção executa uma função.', funcResp), #resp funcResp()
-		op('A última opção. Toquem os tambores. \\o/', [ # resp 7
+		op('A última opção. Toquem os tambores. \\o/', [ # resp 8
 			'{Godette}: Agora vou mostrar uma pausa dramática!', NEXT,
 			'{Godette}: ...', NEXT,
 			'{Godette}: ..........', NEXT,

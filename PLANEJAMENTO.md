@@ -46,14 +46,15 @@ Map._ready()
       registra npcs["npcGodette"] = recurso NPC_Godette
       se o nó estiver visível → chama _onInit()          ← como o OnInit: do eAthena
 
-script da cena: p1.talkNpc("npcGodette")
+script da cena: await p1.talkNpc("npcGodette")
+ └─ já está conversando? → devolve false
  └─ map.getNpc("npcGodette")        → recurso original
-     └─ .talk(p1)
-         └─ _newResource(p1)
-              ├─ getNpc("p1") → DUPLICA o recurso (uma cópia por jogador)
+     └─ getNpc("p1") → DUPLICA o recurso (uma cópia por jogador)
+         └─ cópia.conversar(p1)
               ├─ na 1ª vez: guarda o player, define {player}, chama _onStart()
-              └─ devolve a cópia
-         └─ cópia._onTalk()                               ← o "corpo" do NPC
+              ├─ _onTalk()                                ← o "corpo" do NPC
+              │    └─ dialog / await next / await response → p1.canal
+              └─ p1.terminarConversa()  → sinal conversaTerminou, talkNpc devolve true
 ```
 
 O que você precisa lembrar:
@@ -69,9 +70,11 @@ O que você precisa lembrar:
 | `dialog("Nome: texto", "Nome: texto", ...)` | Mostra falas. O que vem antes de `": "` é quem fala. | `mes`, `mesn`, `mesq`, `narrator` |
 | `setDialogVar('Elmo', tr('Elmo'))` | Cria a variável `{Elmo}` para usar nos textos. | `.@nome$` + `sprintf` |
 | `{player}` | Nome do jogador, já definido automaticamente. | `strcharinfo(0)` |
-| `NEXT` (dentro do `dialog`) / `next()` | Marca uma pausa. | `next;` |
-| `close()` | Fecha a conversa. | `close;` |
-| `await response(...)` | Mostra opções. | `select(...)` / `menu` |
+| `await next()` | Pausa até o jogador clicar em "próximo". | `next;` |
+| `NEXT` (dentro das falas de `op()`) | Pausa no meio da resposta de uma opção. | `next;` |
+| `await close()` | Mostra "fechar" e espera o clique. O script continua depois. | `close2;` |
+| `await select('A', 'B')` | Opções só de texto; devolve o índice (a partir de 0). `''` esconde. | `select(...)` |
+| `await response(...)` | Opções com falas, chaves e funções (ver `op`/`opif`). | `select(...)` / `menu` |
 | `op('texto', [falas])` | Opção que responde com falas. | case do `switch` |
 | `op('texto', minhaFuncao)` | Opção que executa uma função. | `goto L_Label` |
 | `opif(condicao, 'texto', ...)` | Opção que só aparece se a condição for verdadeira. | `rif(...)` |
@@ -84,26 +87,24 @@ Exemplo real, de `npcs/npcGodette.gd`:
 func _onTalk():
 	setDialogVar('Godette', name)
 	dialog("{Godette}: Olá '{player}'.")
-	next()
+	await next()
 	var resp = await response(
 		'Uma opção',                                   # só texto
 		op('Com resposta', ['{Godette}: Já posso responder aqui.']),
 		opif(false, 'Nem mostro esta opção', [...]),   # escondida
 		op('Esta opção executa uma função.', funcResp),
 	)
-	close()
+	await close()
 ```
 
-### 1.4 O que é "de mentira" hoje (importante)
+### 1.4 O que ainda é "de mentira" (importante)
 
-Tudo roda **no console**, e nada espera o jogador:
+A conversa já pausa e espera o jogador de verdade (Fase 1), mas:
 
-- **`dialog`** só imprime (`print_rich`). Não existe tela de diálogo.
-- **`next()` e `close()`** só imprimem `[next]` e `[close]`. Não param a execução.
-- **`response()`** não pergunta nada: **imprime todas as opções e executa todas elas**, uma atrás da outra. O valor devolvido é o da última função chamada, ou `0`. No Croconut isso faz rodar faca, espada **e** mãos de uma vez.
+- **Não existe tela de diálogo.** O `CanalConsole` imprime no console, avança sozinho e escolhe sempre a opção 0 (`player.canal.escolhaPadrao`).
 - **Inventário** não existe no sistema novo. As funções antigas (`itemAdd`, `itemDel`, `itemChange`) estão em `lib/npc.txt`, que é a classe velha guardada como texto. Ela usa nomes antigos (`TItem`, `TFlag`), por isso não compila.
 
-Ou seja: a **sintaxe** de escrever NPC está pronta e boa. Falta o **motor** que faz a conversa acontecer de verdade.
+Ou seja: a **sintaxe** e o **motor** da conversa estão prontos. Falta quem responda de verdade (simulador, UI, rede) e os dados do jogador.
 
 ---
 
@@ -134,61 +135,67 @@ Pequenas, independentes, boas para "reaquecer" no código.
 - [ ] `npcs/narrator.gd`: remover a chamada de debug a `travelToArgaes()` depois do `match`, que hoje executa sempre.
 - [ ] `npcs/narrator.gd`: no caso `_` do `match`, trocar `print('error')` por `mesqErro(Quest.generalNarrator, '_onTalk')`.
 - [ ] `lib/npcRes.gd` → `mesqErro`: a mensagem `"ERROR - %s.'%s': %s ..."` contém `": "`, então o `dialog()` toma tudo antes disso como "nome de quem fala". Provável causa do comentário "bugado aki". Trocar o separador ou mostrar o erro sem passar pela separação de falante.
-- [ ] `lib/npcRes.gd`: declarar `func _onUse(): pass` na base. Hoje `use()` num NPC sem `_onUse` gera erro.
+- [x] `lib/npcRes.gd`: declarar `_onUse()` na base (feito na Fase 1).
 - [ ] Registrar `Item.halfCroconut` em `DataBase.ItemData` (criar `db/halfCroconut.tres`).
 - [ ] `db/croconut.tres` e o Croconut embutido em `testeGodette.tscn` estão com nome e descrição **em português** ("Croco"). Passar para inglês (`Croconut`) e regerar `db/gen_items.gd`, onde ele ainda não aparece.
 - [ ] Remover `@rpc` de `narrator.gd` (sem efeito em Resource; ver Fase 8).
 - [ ] Decidir o destino de `npcs/npcTestes.gd` (vazio) e de `Npc.npcTestes` / `DataBase.NpcData`, que hoje não são usados por ninguém.
 
-### Fase 1: a conversa acontecer de verdade ⭐
+### Fase 1: a conversa acontecer de verdade ⭐ ✅
 
-**O mais importante.** Sem isso, todo o resto é teste no escuro.
+**Feita.** Arquivos: `lib/canalDialogo.gd`, `lib/canalConsole.gd`, `lib/npcRes.gd`, `lib/player.gd`.
 
-- [ ] **Canal de diálogo** (`lib/canalDialogo.gd`): o contrato entre o NPC e quem mostra a conversa. O NPC só conhece esta classe:
+- [x] **Canal de diálogo** (`CanalDialogo`): o contrato entre o NPC e quem mostra a conversa. A implementação sobrescreve os `mostrar...` e, quando o jogador responde, chama `avancar()`, `escolher(indice)` ou `cancelar()`. Os sinais `avancou`, `escolheu` e `cancelado` existem para quem quiser observar.
   ```gdscript
-  class_name CanalDialogo extends RefCounted
-  signal avancou                 # jogador clicou "próximo"
-  signal escolheu(indice: int)   # jogador escolheu uma opção
-  signal cancelado               # desconectou, saiu do mapa, AFK...
-  func mostrarFalas(falas: Array) -> void: pass
-  func mostrarNext() -> void: pass
-  func mostrarOpcoes(opcoes: Array) -> void: pass
-  func fechar() -> void: pass
+  func abrir() -> void                              # começo da conversa
+  func mostrarFalas(falas: Array[Dictionary]) -> void   # [{nome, texto}]
+  func mostrarNext() -> void                        # responda com avancar()
+  func mostrarClose() -> void                       # responda com avancar()
+  func mostrarOpcoes(opcoes: PackedStringArray) -> void # responda com escolher(i)
+  func fechar() -> void                             # fim (normal ou cancelada)
   ```
-  Implementações, uma por fase:
+  A resposta pode vir **na hora** (dentro do `mostrar...`) ou **depois** (frame seguinte, clique, RPC). Os dois casos funcionam, sem perder uma resposta que chegue antes do `await`. Uma resposta fora de hora ou com índice inválido é ignorada (proteção para a rede).
 
   | Canal | Fase | O que faz |
   |---|---|---|
-  | `CanalConsole` | 1 | O `print_rich` de hoje. Avança sozinho, para não travar o teste. |
+  | `CanalConsole` ✅ | 1 | O `print_rich` de antes. Avança sozinho no frame seguinte e escolhe sempre `escolhaPadrao` (0). |
   | `CanalSimulado` | 2 | Responde a partir de uma lista de escolhas. |
   | `CanalUI` | 7 | Caixa de diálogo de verdade. |
   | `CanalRede` | 8 | Envia por RPC e espera a resposta do cliente. |
 
-  O `PlayerServer` guarda o seu canal (`player.canal`). Os `debugText` e `debugCmd` de `dialogArray`, `next` e `close` passam a ir para o `CanalConsole`.
-- [ ] **`next()` espera de verdade:**
-  ```gdscript
-  func next():
-  	player.canal.mostrarNext()
-  	await player.canal.avancou
-  ```
-- [ ] **`close()`** chama `canal.fechar()` e libera o jogador para outra conversa.
-- [ ] **`NEXT` dentro de `dialog()`** passa a esperar também, então `dialog()` vira uma função com `await`.
-- [ ] **`response()` corrigida:** mostra só as opções ativas, **espera a escolha**, executa **só** a opção escolhida e devolve:
-  - o índice original da opção (contando as escondidas pelo `opif`, como o comentário do Godette já pressupõe);
-  - ou a chave customizada (`op('...', '_minhaKey')` devolve `'_minhaKey'`, coisa que hoje não acontece);
-  - ou o retorno da função (`Callable`).
-- [ ] **`select(...)` no estilo eAthena** (opcional, convivendo com `response`). Para quem prefere `match`:
-  ```gdscript
-  match await select(tr("Who are you?"), tr("Bye.")):
-  	0: dialog(tr("{Nard}: I'm the captain."))
-  	1: pass
-  ```
-- [ ] **Uma conversa por vez:** se o jogador já está conversando, ignorar um novo `talk()`.
-- [ ] **Conversa cancelada:** se o canal emitir `cancelado` durante um `await`, a conversa termina sem executar o resto do script (ex.: `await` num helper que espera `avancou` **ou** `cancelado` e, no cancelamento, marca a conversa como encerrada; `dialog`/`response` seguintes viram no-op).
-- [ ] *(Pode ficar para depois.)* **Separar definição e conversa:** hoje cada jogador ganha um `duplicate()` do Resource, mas o `duplicate()` só copia as `@export` e mistura "o NPC" com "a conversa em andamento". Alternativa: o `.tres`/script é a definição, e cada conversa é um objeto próprio (`RefCounted`) com `player`, `canal`, `dialogVars` e as variáveis do script. Também resolve o vazamento da Fase 8.
-- [ ] Atualizar Godette, Narrator, Sailors, Elmo e Croconut para usar `await` onde for preciso.
+  Cada `PlayerServer` tem o seu (`player.canal`, padrão `CanalConsole`).
+- [x] **`await next()`** pausa até o jogador avançar.
+- [x] **`await close()`** mostra o botão "fechar" e espera o clique. O script continua depois, como o `close2;` do eAthena. A conversa termina quando a função do NPC acaba.
+- [x] **`response()` corrigida:** mostra só as opções ativas, espera a escolha, executa só a escolhida (mostrando as falas dela, com `NEXT` pausando de verdade) e devolve, nesta ordem:
+  - o retorno do `Callable`, se não for `null`;
+  - a chave customizada (`'_minhaKey'`);
+  - o índice original, contando as escondidas.
 
-> ⚠️ **Armadilha principal:** `next()`, `dialog()` com `NEXT`, `response()` e `select()` passam a exigir `await`. Esquecer o `await` faz o script "atropelar" a conversa sem nenhum erro. É o preço do estilo eAthena em GDScript. A Fase 5 propõe uma ferramenta para detectar isso.
+  Uma `String` vazia também fica escondida sem mudar os índices.
+- [x] **`await select(...)`** no estilo eAthena: só textos, devolve o índice a partir de 0 (o eAthena começa em 1), e texto vazio esconde a opção, como o `rif()`.
+- [x] **Uma conversa por vez:** `talkNpc()`/`useItem()` devolvem `false` se o jogador já está conversando. Com `await`, eles esperam a conversa terminar e devolvem `true`. O sinal `player.conversaTerminou(npc, cancelada)` avisa o fim.
+- [x] **Conversa cancelada:** `player.cancelarConversa()` encerra sem rodar o resto do script (ver "Como o cancelamento funciona" abaixo).
+- [x] `_onUse()` declarado na base (era da Fase 0).
+- [x] Godette, Narrator, Sailors, Elmo e Croconut atualizados com `await`. A cena de teste agora usa `await p1.talkNpc(...)`.
+- [x] **`await` esquecido vira erro de compilação** (era da Fase 5): ativado `debug/gdscript/warnings/missing_await = Error` no `project.godot`. O analisador da Godot sabe quais funções são corrotinas, e chamar uma sem `await` passa a ser erro no editor. Para chamar de propósito sem esperar, use `@warning_ignore("missing_await")` na linha anterior.
+
+**Mudanças em relação ao plano original:**
+
+- **`dialog()` não pausa** e não precisa de `await`, como o `mes` do eAthena. As pausas ficam só em `next`, `close`, `response` e `select`, que são os pontos onde o eAthena também pausa. Se `dialog()` pausasse no `NEXT`, viraria corrotina, e com o aviso acima ligado **todo** `dialog()` exigiria `await`. `NEXT` continua funcionando **dentro das falas de `op()`**. Dentro de `dialog()` direto, ele gera um erro avisando para usar `await next()`.
+- **`_onInit()` não tem jogador**, então `dialog()` lá só imprime, e `next`/`close`/`response` dão erro. Por isso tirei o `close()` do `_onInit` do Godette.
+
+**Como o cancelamento funciona** (para não esquecer):
+
+- Não dá para "interromper" uma corrotina no GDScript, mas a Godot cancela os `await` pendentes de um objeto quando ele é liberado, sem retomá-los. Por isso `cancelarConversa()` **descarta a cópia do NPC daquele jogador** (`npcMap.npcs.erase(player.name)`). As variáveis dessa cópia se perdem, e a próxima conversa começa com uma cópia nova (e roda `_onStart` de novo).
+- Para isso funcionar, todas as corrotinas da conversa pertencem à cópia (`NpcRes.conversar()`), e o `PlayerServer` não guarda referência a ela.
+- **Bug da Godot 4.6.1 contornado:** ao liberar um objeto com awaits encadeados, a Godot pode destruir um estado (`GDScriptFunctionState`) antes de limpar a pilha dele, e a corrotina guardada ali vaza (1 objeto por nível de `await`). O contorno é `canal.segurarEsperas()`, que segura os estados enquanto a cópia é liberada. Medido: 200 cancelamentos, 0 objetos a mais.
+- **Limitações:**
+  - Se o NPC estiver esperando outra coisa que não o canal (ex.: `await map.createTimer(1).timeout`), ele para do mesmo jeito, mas o contorno não alcança esses estados, e vaza cerca de 1 objeto por nível de `await`.
+  - Se algo segurar a cópia (ex.: um lambda guardado numa variável), ela não é liberada. Aparece um aviso, e o script fica preso no próximo `next`/`close`/`response` sem rodar mais nada.
+
+- [ ] *(Pode ficar para depois.)* **Separar definição e conversa:** cada jogador ainda ganha um `duplicate()` do Resource, que dura entre conversas (o Godette conta os cliques). Alternativa: o `.tres`/script é a definição, e cada conversa é um objeto próprio (`RefCounted`) com `player`, `canal`, `dialogVars` e as variáveis do script. Também resolve o vazamento da Fase 8.
+
+> ⚠️ **Armadilha principal:** `next()`, `close()`, `response()` e `select()` exigem `await`, e também qualquer função sua que os chame. Agora isso é erro de compilação quando a Godot consegue saber o tipo. **Ela não consegue** em chamadas dinâmicas: `Callable.call()`, variáveis sem tipo (`var npc = ...`) e métodos sobrescritos como `_onTalk()`. Nesses casos, continue usando `await` por conta própria.
 
 ### Fase 2: jogador simulado para testar 🛠️ ⭐
 
@@ -231,7 +238,7 @@ Responde a um dos piores pontos do eAthena (reiniciar o servidor para testar um 
 ### Fase 5: ferramentas e erros 🛠️
 
 - [ ] **Erro com arquivo e linha:** o `mesqErro` mostraria onde o problema aconteceu, usando `get_stack()` (só em debug) ou `Engine.capture_script_backtraces()` (Godot 4.5+).
-- [ ] **Verificador de `await` esquecido:** um `EditorPlugin` (ou um `EditorScript` rodado à mão) que procura linhas com `next()`, `response(`, `select(` **sem** `await` antes, nos arquivos de `npcs/`. É a proteção contra a armadilha da Fase 1.
+- [x] **Verificador de `await` esquecido:** resolvido pela própria Godot com `debug/gdscript/warnings/missing_await = Error` (Fase 1). Só valeria um verificador próprio para os casos que o analisador não pega (chamadas dinâmicas).
 - [ ] **Listagens de depuração** já existem (`listNpcs`, `db.listItems`). Somar `listQuests(player)` e `listItems(player)`.
 - [ ] Usar os **snapshots do ObjectDB** (debugger, Godot 4.6) para confirmar o vazamento de memória da Fase 8.
 
@@ -271,7 +278,7 @@ Seguir o modelo do próprio eAthena: **o script roda no servidor, o cliente só 
   | cliente → servidor | `escolheu(indice)` | resposta do `select` |
 
   O cliente só devolve "avançou" ou um índice, e o servidor confere se o índice está entre as opções ativas. Isso evita trapaça, porque o cliente não decide nada. As RPCs não levam objetos nem `Callable`, só textos e números.
-- [ ] **Desconexão e AFK:** ao desconectar (`multiplayer.peer_disconnected`) ou sair do mapa, o canal emite `cancelado`. Também vale ter um **tempo limite** para diálogo aberto. Sem isso, a corrotina do NPC fica pendurada para sempre no `await`.
+- [ ] **Desconexão e AFK:** ao desconectar (`multiplayer.peer_disconnected`) ou sair do mapa, chamar `player.cancelarConversa()` (já existe, Fase 1). Falta o **tempo limite** para diálogo aberto (ex.: um timer no `CanalRede` que chama `cancelarConversa`).
 - [ ] **Liberar a cópia do NPC** (ou a conversa, se a Fase 1 separar) quando o jogador sai do mapa ou desconecta. Hoje o dicionário `npcs` de cada NPC só cresce (vazamento de memória).
 - [ ] Conversa pausada **não é salva**: se o servidor reiniciar, ela se perde (como no eAthena). O que persiste são quests, flags e itens (Fase 4).
 - [ ] O que mais a rede da Godot oferece: transporte ENet (ou WebSocket/WebRTC para cliente web), `MultiplayerSpawner`/`MultiplayerSynchronizer` para posição e animação de players e NPCs, e o mesmo projeto exportado como cliente e como servidor dedicado headless.

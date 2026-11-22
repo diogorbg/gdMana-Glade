@@ -34,17 +34,16 @@ func _ready() -> void:
 	if npc_godette.visible:
 		var npcName = npc_godette.name
 		if (p1.visible):
-			p1.talkNpc(npcName)
+			await p1.talkNpc(npcName)
 		if (p2.visible):
-			p2.talkNpc(npcName)
-			p2.talkNpc(npcName)
-			p2.talkNpc(npcName)
-	if npc_sailors.visible: p1.talkNpc(npc_sailors.name)
-	if npc_narrator.visible: p1.talkNpc(npc_narrator.name)
-	if npc_elmo.visible: p1.talkNpc(npc_elmo.name)
-	if item_croconut.visible: p1.useItem(item_croconut.name)
+			await p2.talkNpc(npcName)
+			await p2.talkNpc(npcName)
+			await p2.talkNpc(npcName)
+	if npc_sailors.visible: await p1.talkNpc(npc_sailors.name)
+	if npc_narrator.visible: await p1.talkNpc(npc_narrator.name)
+	if npc_elmo.visible: await p1.talkNpc(npc_elmo.name)
+	if item_croconut.visible: await p1.useItem(item_croconut.name)
 
-	await createTimer(1.1).timeout
 	listNpcs()
 "
 

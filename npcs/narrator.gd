@@ -21,13 +21,13 @@ func _onTalk() -> void:
 	#printHead()
 
 	match getq(Quest.generalNarrator):
-		0: travelToArtis()
-		1: travelToArgaes()
+		0: await travelToArtis()
+		1: await travelToArgaes()
 		_:
 			print('error')
 			#mesqErro(TQuest.generalNarrator, '_ready')
 			#closeclientdialog()
-	close()
+	await close()
 	
 	#if isDebug():
 		# debug commands to skip the tutorial
@@ -35,7 +35,7 @@ func _onTalk() -> void:
 		#bindatcmd("force-artis", "%s::travelToArtis" % player.name)
 
 	debugDebug('start debug ......')
-	travelToArgaes()
+	await travelToArgaes()
 	debugDebug('end debug ........')
 
 func travelToArtis(): # Quest state: 0
@@ -77,7 +77,7 @@ func travelToArgaes():
 		tr("[Narrator]: Argaes, in the ancient continent of Ancea..."),
 		tr("[Narrator]: What could be waiting for you there?")
 	)
-	next()
+	await next()
 	# Special dialog for Legacy accounts # To relate to Doomsday event
 	if isLegacyAccount():
 		dialog(
@@ -89,7 +89,7 @@ func travelToArgaes():
 			tr("[Narrator]: I probably should let you rest, it must have been tiring!"),
 			tr("[Narrator]: But before that, one last question...")
 		)
-		next()
+		await next()
 	# Na verdade... Não seria uma boa hora para acordar?
 	dialog(tr("[Narrator]: Actually... Wouldn't now be a good time to wake up?"))
 	await close()
