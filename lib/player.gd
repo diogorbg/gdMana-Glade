@@ -9,8 +9,9 @@ signal questMudou(nome: String, antes: Variant, depois: Variant)
 @export var hp: int = 100
 @export var maxHp: int = 100
 
-var flag_data = []
-var quest_data: Dictionary = {}
+var flag_data: Array = []
+## Valor de cada quest, pelo nome do enum Const.Quest.
+var quest_data: Dictionary[String, int] = {}
 
 var items_data: Dictionary[Const.Item, int] = {
 	Const.Item.gold: 500,
@@ -71,7 +72,7 @@ func cancelarConversa() -> void:
 	terminarConversa(_npc, true)
 
 func _conversar(npcName: String, usar: bool) -> bool:
-	var _npc = (get_parent() as Map).getNpc(npcName)
+	var _npc := (get_parent() as Map).getNpc(npcName)
 	if not _npc:
 		push_error("%s: NPC '%s' não existe no mapa." % [name, npcName])
 		return false
@@ -102,34 +103,34 @@ func terminarConversa(_npc: NpcRes, cancelada := false) -> void:
 	canal.fechar()
 	conversaTerminou.emit(_npc, cancelada)
 
-func debugVar(s): print_rich('[color=#a1ffe0]%s[/color]' % s)
+func debugVar(s: Variant) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
 
 func hasQuest(quest: Const.Quest) -> bool:
-	var qName = Const.Quest.find_key(quest)
-	var bSet = qName in quest_data
+	var qName: String = Const.Quest.find_key(quest)
+	var bSet := qName in quest_data
 	if bSet: debugVar('%s is set' % qName)
 	else: debugVar('%s ... ?' % qName)
 	return bSet
 
-func getQuest(quest: Const.Quest, def=0):
-	var qName = Const.Quest.find_key(quest)
+func getQuest(quest: Const.Quest, def := 0) -> int:
+	var qName: String = Const.Quest.find_key(quest)
 	if qName in quest_data:
 		debugVar('%s -> %s' % [qName, quest_data[qName]])
 		return quest_data[qName]
 	debugVar('%s -> def %s' % [qName, def])
 	return def
 
-func setQuest(quest: Const.Quest, value):
-	var qName = Const.Quest.find_key(quest)
-	var antes = quest_data.get(qName)
+func setQuest(quest: Const.Quest, value: int) -> int:
+	var qName: String = Const.Quest.find_key(quest)
+	var antes: Variant = quest_data.get(qName)
 	quest_data[qName] = value
 	debugVar('set %s: %s' % [qName, value])
 	questMudou.emit(qName, antes, value)
 	return value
 
-func delQuest(quest: Const.Quest):
-	var qName = Const.Quest.find_key(quest)
-	var antes = quest_data.get(qName)
+func delQuest(quest: Const.Quest) -> void:
+	var qName: String = Const.Quest.find_key(quest)
+	var antes: Variant = quest_data.get(qName)
 	if quest_data.erase(qName):
 		debugVar('%s deleted' % qName)
 		questMudou.emit(qName, antes, null)

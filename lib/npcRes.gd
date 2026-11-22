@@ -13,33 +13,33 @@ var canal: CanalDialogo:
 @export var name: String
 @export_multiline var desc: String
 
-func _onInit(): print('%s._onInit()' % name)
-func _onStart(): print('%s._onStart()' % name)
-func _onTalk(): print('%s._onTalk()' % name)
-func _onUse(): print('%s._onUse()' % name)
+func _onInit() -> void: print('%s._onInit()' % name)
+func _onStart() -> void: print('%s._onStart()' % name)
+func _onTalk() -> void: print('%s._onTalk()' % name)
+func _onUse() -> void: print('%s._onUse()' % name)
 
-func debugFunc(s): print_rich('[color=#a3a3f5]%s[/color]' % s)
-func debugDebug(s): print_rich('[color=#ff8ccc]%s[/color]' % s)
-func debugCmd(s): print_rich('[color=#66e5ff]%s[/color]' % s)
-func debugText(s): print_rich('[color=#ffeda1]%s[/color]' % s)
+func debugFunc(s: Variant) -> void: print_rich('[color=#a3a3f5]%s[/color]' % s)
+func debugDebug(s: Variant) -> void: print_rich('[color=#ff8ccc]%s[/color]' % s)
+func debugCmd(s: Variant) -> void: print_rich('[color=#66e5ff]%s[/color]' % s)
+func debugText(s: Variant) -> void: print_rich('[color=#ffeda1]%s[/color]' % s)
 
 func getNpc(key: String) -> NpcRes:
 	if key in npcs:
 		return npcs.get(key)
-	var _npc = self.duplicate()
+	var _npc := self.duplicate() as NpcRes
 	npcs.get_or_add(key, _npc)
 	_npc.map = map
 	_npc.npcMap = self
 	return _npc
 
-func listNpcs():
+func listNpcs() -> void:
 	for key in npcs.keys():
 		print("| '%s' '%s'" % [key, npcs[key].name])
 
-func setDialogVar(key: String, value):
+func setDialogVar(key: String, value: Variant) -> void:
 	dialogVars.set(key, value)
 
-func setDialogVars(vars: Dictionary):
+func setDialogVars(vars: Dictionary) -> void:
 	for key in vars.keys():
 		dialogVars.set(key, vars[key])
 
@@ -72,7 +72,7 @@ const NEXT = '[next]'
 
 ## Mostra falas ("Nome: texto"). Não pausa, como o `mes` do eAthena.
 ## Para pausar use `await next()`. NEXT só pausa dentro das falas de op().
-func dialog(..._dialogs) -> void: dialogArray(_dialogs)
+func dialog(..._dialogs: Array) -> void: dialogArray(_dialogs)
 
 func dialogArray(_dialogs: Array) -> void:
 	if NEXT in _dialogs:
@@ -83,7 +83,7 @@ func _mostrar(_dialogs: Array) -> void:
 	var falas: Array[Dictionary] = []
 	for _o in _dialogs:
 		if _o is not String or _o == NEXT: continue
-		var _s = _o.format(dialogVars).split(': ', true, 1)
+		var _s := (_o as String).format(dialogVars).split(': ', true, 1)
 		if _s.size() < 2: falas.append({'nome': '', 'texto': _s[0]})
 		else: falas.append({'nome': _s[0], 'texto': _s[1]})
 	_exibirFalas(falas)
@@ -129,7 +129,7 @@ func opif(active: bool, _op: String, _keyOrDialog = null, _dialogs: Array = []) 
 ##   - o retorno do Callable da opção, se não for null;
 ##   - a chave customizada (op('...', '_minhaKey') → '_minhaKey');
 ##   - o índice original da opção, contando as escondidas.
-func response(...ops) -> Variant: return await responseArray(ops)
+func response(...ops: Array) -> Variant: return await responseArray(ops)
 
 func responseArray(ops: Array) -> Variant:
 	if not _temConversa('response'): return null
@@ -163,7 +163,7 @@ func responseArray(ops: Array) -> Variant:
 ## Estilo eAthena: devolve o índice da opção, a partir de 0 (o eAthena começa
 ## em 1). Texto vazio esconde a opção sem mudar os índices, como o rif().
 ##   match await select(tr("Who are you?"), tr("Bye.")): ...
-func select(...opcoes) -> int:
+func select(...opcoes: Array) -> int:
 	for _o in opcoes:
 		if _o is not String:
 			push_error('%s: select() só aceita textos. Para op()/opif(), use response().' % name)
@@ -172,13 +172,13 @@ func select(...opcoes) -> int:
 	return -1 if _ret == null else _ret
 
 func hasQuest(quest: Quest) -> bool: return player.hasQuest(quest)
-func getQuest(quest: Quest, def=0): return player.getQuest(quest, def)
-func setQuest(quest: Quest, value): return player.setQuest(quest, value)
-func delQuest(quest: Quest): player.delQuest(quest)
+func getQuest(quest: Quest, def := 0) -> int: return player.getQuest(quest, def)
+func setQuest(quest: Quest, value: int) -> int: return player.setQuest(quest, value)
+func delQuest(quest: Quest) -> void: player.delQuest(quest)
 
-func mesqErro(quest: Quest, context: String):
-	var qName = Quest.find_key(quest)
-	var qValue = getQuest(quest)
+func mesqErro(quest: Quest, context: String) -> void:
+	var qName: String = Quest.find_key(quest)
+	var qValue := getQuest(quest)
 	# Não passa por dialog(): a mensagem contém ": " e viraria "nome de quem fala".
 	_exibirFalas([
 		{'nome': '', 'texto': tr("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context]},

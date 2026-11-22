@@ -36,7 +36,7 @@ func anotar(texto: String, cor := 'a3a3f5') -> void:
 	if imprimir: print_rich('[color=#%s]%s[/color]' % [cor, texto])
 
 ## Ligado ao PlayerServer.questMudou.
-func anotarQuest(nome: String, antes, depois) -> void:
+func anotarQuest(nome: String, antes: Variant, depois: Variant) -> void:
 	anotar('[quest] %s: %s → %s' % [nome, '—' if antes == null else str(antes), '—' if depois == null else str(depois)], 'a1ffe0')
 
 ## Chamado por PlayerServer.simular() ao fim da conversa.

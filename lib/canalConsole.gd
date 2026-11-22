@@ -8,8 +8,8 @@ class_name CanalConsole extends CanalDialogo
 var escolhaPadrao := 0
 var _ultimoNome := ''
 
-func debugCmd(s): print_rich('[color=#66e5ff]%s[/color]' % s)
-func debugText(s): print_rich('[color=#ffeda1]%s[/color]' % s)
+func debugCmd(s: Variant) -> void: print_rich('[color=#66e5ff]%s[/color]' % s)
+func debugText(s: Variant) -> void: print_rich('[color=#ffeda1]%s[/color]' % s)
 
 func abrir() -> void:
 	_ultimoNome = ''

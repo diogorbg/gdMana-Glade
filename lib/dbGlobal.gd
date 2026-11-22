@@ -1,7 +1,7 @@
 @tool
 class_name DB_Global extends Node
 
-func listItems(items: Array[Const.Item] = []):
+func listItems(items: Array[Const.Item] = []) -> void:
 	#print(TranslationServer.get_tool_locale())
 	#print(tr('Gold'))
 	if (not items.is_empty()):
