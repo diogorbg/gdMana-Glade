@@ -10,10 +10,6 @@ enum Quest {
 	shipQuests_nard = 3,
 }
 
-enum Npc {
-	npcTestes = 1,
-}
-
 enum Item {
 	gold = 1,
 	crystallizedNectar = 2,

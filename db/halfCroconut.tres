@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ItemRes" load_steps=2 format=3 uid="uid://bdeagodd3hsdr"]
+[gd_resource type="Resource" script_class="ItemRes" format=3 uid="uid://bdeagodd3hsdr"]
 
 [ext_resource type="Script" uid="uid://dmi0ay6a2pti0" path="res://lib/itemRes.gd" id="1_h4lfc"]
 

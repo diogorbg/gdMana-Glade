@@ -31,7 +31,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 | Pasta | Conteúdo |
 |---|---|
 | `lib/` | Núcleo: `NpcRes`, `Map`, `NpcMap`, `PlayerServer`, `ItemRes`, `DB_Global`, `Server` |
-| `npcs/` | `Const` (enums), `DataBase` (registro de recursos), NPCs portados (`.gd` + `.txt` original) |
+| `npcs/` | `Const` (enums), `DataBase` (registro de itens), NPCs portados (`.gd` + `.txt` original) |
 | `npcs/items/` | Scripts de uso de item (ex.: `croconut.gd`), que também estendem `NpcRes` |
 | `db/` | Recursos `.tres` de itens (`ItemRes`) e NPCs; `gen_items.gd` é **gerado** |
 | `locale/` | `pt_BR.po` e `pot.pot` |
@@ -41,7 +41,8 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 ## Arquitetura do sistema de NPCs
 
-- **Hierarquia:** `Const` (`@abstract`, `Resource` com os enums `Flag`, `Quest`, `Npc`, `Item`) → `NpcRes` (`@abstract`) → `NPC_*` / `ITEM_*`. `DataBase extends Const` guarda `ItemData`/`NpcData` como `const` com `preload`.
+- **Hierarquia:** `Const` (`@abstract`, `Resource` com os enums `Flag`, `Quest`, `Item`) → `NpcRes` (`@abstract`) → `NPC_*` / `ITEM_*`. `DataBase extends Const` guarda `ItemData` como `const` com `preload`.
+- **Plano e detalhes** (cancelamento, canais, próximas fases): `PLANEJAMENTO.md`.
 - **Autoloads:** `db` = `lib/dbGlobal.gd` (`DB_Global`: `getItem`, `getItemId`, `getItemTag`, `listItems`) e `server` = `testes/server.tscn`.
 - **Mapa:** `Map` (`lib/map.gd`) percorre os filhos `NpcMap` no `_ready`, registra o `NpcRes` de cada um pelo nome do nó e chama `_onInit()` dos visíveis.
 - **Instância por jogador:** `NpcRes.getNpc(player.name)` faz `duplicate()` do recurso, então cada player tem seu próprio estado. `npcMap` aponta para o recurso original compartilhado (útil para estado global do NPC).
@@ -74,4 +75,4 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 - Não edite `.godot/`, `*.import`, `*.res` binários nem os `.glb`. Mantenha os arquivos `.uid` junto dos scripts ao mover/renomear (prefira mover pelo editor).
 - `.tscn`/`.tres` podem ser editados como texto, mas preserve `uid`, `ExtResource` ids e `load_steps`. Algumas cenas têm scripts embutidos (`sub_resource type="GDScript"`).
-- Pendências conhecidas: `croconut.gd` tem stubs (`addItem`, `confirm_useItem`, `hasItem`); `mesqErro` está marcado como bugado.
+- Pendências conhecidas: `croconut.gd` tem stubs (`addItem`, `confirm_useItem`, `hasItem`) até o inventário existir (Fase 4).

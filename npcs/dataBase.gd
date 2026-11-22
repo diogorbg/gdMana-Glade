@@ -10,7 +10,3 @@ const ItemData = {
 	Item.croconut: preload("res://db/croconut.tres"),
 	Item.halfCroconut: preload("res://db/halfCroconut.tres"),
 }
-
-const NpcData = {
-	Npc.npcTestes: preload("res://db/npcs/godette.tres"),
-}

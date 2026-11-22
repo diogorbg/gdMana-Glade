@@ -18,7 +18,7 @@ O projeto é experimental e explora duas frentes:
 
 | Cena | O que demonstra |
 |---|---|
-| `testes/testeGodette.tscn` | Sistema de NPCs. Os diálogos aparecem no painel **Saída**. Ative/desative NPCs e players pela visibilidade dos nós. |
+| `testes/testeGodette.tscn` | Sistema de NPCs. Os diálogos aparecem no painel **Saída** (o console avança sozinho e escolhe sempre a primeira opção). Ative/desative NPCs e players pela visibilidade dos nós. |
 | `teste_3d/ilhaPirata_3D.tscn` | Mapa 3D da ilha pirata com shader de máscara de textura e player andando sobre NavMesh (WASD / setas / controle). |
 | `perspectiva/perspectiva.tscn` | Sprites billboard em câmera perspectiva com escala de pixel exata (3x). |
 | `teste_depth/teste_depth.tscn`, `testes/shader_depth.tscn` | Testes de profundidade com shaders. |
@@ -26,8 +26,8 @@ O projeto é experimental e explora duas frentes:
 ## Estrutura
 
 ```
-lib/          núcleo: NpcRes, Map, NpcMap, PlayerServer, ItemRes, DB_Global
-npcs/         enums (Const), registro (DataBase) e NPCs portados (.gd + .txt original)
+lib/          núcleo: NpcRes, CanalDialogo, Map, NpcMap, PlayerServer, ItemRes, DB_Global
+npcs/         enums (Const), registro de itens (DataBase) e NPCs portados (.gd + .txt original)
 db/           recursos de itens e NPCs (.tres)
 locale/       traduções (pt_BR.po, pot.pot)
 addons/       plugin trGenerator (gera chaves de tradução dos itens)
@@ -49,10 +49,10 @@ func _onTalk():
 		op(tr('Yes.'), [tr("{Npc}: Let's see...")]),
 		tr('No.'),
 	)
-	close()
+	await close()
 ```
 
-Veja `npcs/npcGodette.gd` para um exemplo completo das opções de `response`, `op`, `opif` e `NEXT`.
+`dialog()` não pausa; `next()`, `close()`, `select()` e `response()` pausam e exigem `await`. Veja `npcs/npcGodette.gd` para um exemplo completo e o [PLANEJAMENTO.md](PLANEJAMENTO.md) para o funcionamento e as próximas fases.
 
 ## Tradução
 
