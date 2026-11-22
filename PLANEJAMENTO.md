@@ -30,13 +30,14 @@ Versão atual: **Godot 4.6**. Itens que dependem de versão mais nova estão mar
 | `lib/npcRes.gd` | **Classe base de todo NPC.** Contém `dialog`, `response`, `op`, `getQuest`, `setQuest` etc. | os comandos do script (`mes`, `select`...) |
 | `lib/canalDialogo.gd` | Contrato entre o NPC e quem mostra a conversa. | o cliente |
 | `lib/canalConsole.gd` | Canal que imprime no console e responde sozinho. | — |
+| `lib/canalSimulado.gd` | Jogador simulado: responde a partir de uma lista de escolhas e registra o caminho. | — |
 | `npcs/*.gd` | Os NPCs em si (`NPC_Narrator`, `NPC_Sailors`, `NPC_Elmo`, `NPC_Godette`). | os `.txt` de NPC |
 | `npcs/items/croconut.gd` | Script de **usar** um item. Também é um "NPC". | script de item (`callfunc`) |
 | `lib/npcMap.gd` | Nó que coloca um NPC no mapa. Só guarda o recurso `npc`. | a linha `000-0-1,25,28,0 script ...` |
 | `lib/map.gd` | O mapa. Ao iniciar, procura os `NpcMap` filhos e registra os NPCs pelo nome do nó. | o mapa no servidor |
-| `lib/player.gd` | O jogador (`PlayerServer`). Guarda quests (`quest_data`), itens (`items_data`) e o `canal`. | o personagem |
+| `lib/player.gd` | O jogador (`PlayerServer`). Guarda quests (`quest_data`), itens (`items_data`) e o `canal`. `simular()` roda uma conversa com o jogador simulado. | o personagem |
 | `lib/dbGlobal.gd` | Autoload `db`: `db.getItem(...)`, `db.listItems()`. | funções globais |
-| `testes/testeGodette.tscn` | **Cena de teste.** Tem `p1`, `p2` e os NPCs. O script dela manda os players falarem com os NPCs visíveis. | — |
+| `testes/testeGodette.tscn` | **Cena de teste.** Tem `p1`, `p2` e os NPCs. O script dela roda **cenários de simulação** nomeados e mostra um resumo no fim. | — |
 
 ### 1.2 O caminho de uma conversa
 
@@ -120,7 +121,7 @@ A resposta pode vir na hora ou depois (frame seguinte, clique, RPC). Resposta fo
 | Canal | Fase | O que faz |
 |---|---|---|
 | `CanalConsole` ✅ | — | Imprime, avança sozinho no frame seguinte e escolhe sempre `escolhaPadrao` (0). |
-| `CanalSimulado` | 2 | Responde a partir de uma lista de escolhas. |
+| `CanalSimulado` ✅ | 2 | Responde a partir de uma lista de escolhas e registra o caminho (ver 1.7). |
 | `CanalUI` | 7 | Caixa de diálogo de verdade. |
 | `CanalRede` | 8 | Envia por RPC e espera a resposta do cliente. |
 
@@ -130,10 +131,23 @@ A resposta pode vir na hora ou depois (frame seguinte, clique, RPC). Resposta fo
 - Todas as corrotinas da conversa pertencem à cópia (`NpcRes.conversar()`), e o `PlayerServer` não guarda referência a ela.
 - **Bug da Godot 4.6.1 contornado** com `canal.segurarEsperas()`: sem isso, cada nível de `await` vaza um objeto ao liberar a cópia. Não mude a ordem em `cancelarConversa`.
 - **Limitações:** um `await` em outra coisa que não o canal (ex.: `map.createTimer(1).timeout`) para do mesmo jeito, mas vaza ~1 objeto por nível. Se algo segurar a cópia (ex.: um lambda guardado), ela não é liberada: aparece um aviso e o script fica preso no próximo `next`/`close`/`response`.
+- **Furo no contorno (achado na Fase 2):** quando uma função da cadeia já deu um `await` antes (ex.: `_onTalk` faz `await next()` e depois `await opcoes()`), a Godot liga o chamador ao sinal `completed` do **primeiro** estado da função, que o script não alcança. O `segurarEsperas()` para ali e vaza ~1 objeto por cancelamento. Cancelar no primeiro `await` de cada função não vaza. Não dá para fechar só com GDScript (o `first_state` não é exposto). Ver a Fase 8.
+
+### 1.7 Jogador simulado
+
+```gdscript
+var sim := await p1.simular('npcNarrator', [0, 2, 1])   # usar = true para itens
+print(sim.ok, sim.erro, sim.caminho)
+```
+
+- Cada escolha é o índice entre as opções **mostradas**, na ordem. `next`/`close` avançam sozinhos no frame seguinte (ou após `atraso` segundos).
+- O caminho (falas, `[next]`, `[close]`, opções, `→` escolhida, `[quest] nome: antes → depois`, `[fim]`/`[cancelado]`) é impresso e guardado em `sim.caminho`, em texto puro.
+- **Falha** (e cancela a conversa) se as escolhas acabarem ou o índice não existir. Sobrar escolha no fim também é falha, porque indica que o caminho do NPC mudou.
+- Na `testeGodette.tscn`, cada cenário é um `Dictionary` (`nome`, `player`, `npc`, `usar`, `quests`, `escolhas`). As quests do jogador são zeradas antes de cada um. A constante `SO` filtra pelo nome, e cenários com player ou NPC invisível são pulados.
 
 ### 1.6 O que ainda é "de mentira"
 
-- **Não existe tela de diálogo.** Só o `CanalConsole`.
+- **Não existe tela de diálogo.** Só o `CanalConsole` e o `CanalSimulado`.
 - **Inventário e flags** não existem no sistema novo. As funções antigas (`itemAdd`, `itemDel`, `itemChange`) estão em `lib/npc.txt`, a classe velha guardada como texto (usa `TItem`/`TFlag`, por isso não compila). O Croconut ainda usa stubs (`hasItem`, `addItem`, `confirm_useItem`).
 
 ---
@@ -154,20 +168,11 @@ A resposta pode vir na hora ou depois (frame seguinte, clique, RPC). Resposta fo
 
 Legenda: ⭐ = destrava outras tarefas · 🧩 = melhora a escrita de NPCs · 🛠️ = ferramenta/teste
 
-**Já feito:** Fase 0 (correções rápidas) e Fase 1 (a conversa pausa e espera o jogador: canal de diálogo, `next`/`close`/`select`/`response` com `await`, uma conversa por vez, cancelamento, `missing_await` como erro). Detalhes no histórico do git.
+**Já feito:** Fase 0 (correções rápidas), Fase 1 (a conversa pausa e espera o jogador: canal de diálogo, `next`/`close`/`select`/`response` com `await`, uma conversa por vez, cancelamento, `missing_await` como erro) e Fase 2 sem os opcionais (`CanalSimulado`, `player.simular()`, cenários na `testeGodette.tscn`, ver 1.7). Detalhes no histórico do git.
 
-### Fase 2: jogador simulado para testar 🛠️ ⭐
+### Fase 2: opcionais pendentes 🛠️
 
-Responde a um dos piores pontos do eAthena (reiniciar o servidor para testar um diálogo).
-
-- [ ] Criar o **`CanalSimulado`** (jogador simulado) que, em vez de UI, responde sozinho a partir de uma lista:
-  ```gdscript
-  simular(npcNarrator, [0, 2, 1])   # escolhe a opção 0, depois a 2, depois a 1
-  ```
-  Cada `next()` avança sozinho (ou após um pequeno atraso, para ler no console).
-- [ ] O simulador imprime o **caminho completo** da conversa: falas, opções mostradas, opção escolhida, quests alteradas.
-- [ ] Trocar o script embutido de `testes/testeGodette.tscn` por cenários de simulação nomeados (ex.: "Narrator, quest 0", "Narrator, quest 1", "Croconut com faca").
-- [ ] (Opcional) **Testes automáticos** com GUT ou gdUnit4: simular e comparar com a saída esperada, para saber se uma mudança no motor quebrou algum NPC.
+- [ ] (Opcional) **Testes automáticos** com GUT ou gdUnit4: simular e comparar `sim.caminho` com a saída esperada, para saber se uma mudança no motor quebrou algum NPC.
 - [ ] (Opcional) **Botão "Testar conversa" no inspetor** do `NpcMap` com `@export_tool_button` (Godot 4.4+). Exige `@tool` e cuidado para não executar NPC dentro do editor sem querer.
 
 ### Fase 3: escrever NPC com mais conforto 🧩
@@ -239,6 +244,7 @@ Seguir o modelo do próprio eAthena: **o script roda no servidor, o cliente só 
   O cliente só devolve "avançou" ou um índice, e o servidor confere se o índice está entre as opções ativas. Isso evita trapaça, porque o cliente não decide nada. As RPCs não levam objetos nem `Callable`, só textos e números.
 - [ ] **Desconexão e AFK:** ao desconectar (`multiplayer.peer_disconnected`) ou sair do mapa, chamar `player.cancelarConversa()` (já existe). Falta o **tempo limite** para diálogo aberto (ex.: um timer no `CanalRede` que chama `cancelarConversa`).
 - [ ] **Liberar a cópia do NPC** quando o jogador sai do mapa ou desconecta. Hoje o dicionário `npcs` de cada NPC só cresce (vazamento de memória).
+- [ ] **Vazamento ao cancelar depois de um 2º `await`** (ver 1.5). Caminhos possíveis: reportar à Godot, ou cancelar sem liberar a cópia (a conversa como objeto próprio, item abaixo).
 - [ ] *(Pode ficar para depois.)* **Separar definição e conversa:** cada jogador ainda ganha um `duplicate()` do Resource, que dura entre conversas (o Godette conta os cliques). Alternativa: o `.tres`/script é a definição, e cada conversa é um objeto próprio (`RefCounted`) com `player`, `canal`, `dialogVars` e as variáveis do script. Também resolveria o vazamento acima.
 - [ ] Conversa pausada **não é salva**: se o servidor reiniciar, ela se perde (como no eAthena). O que persiste são quests, flags e itens (Fase 4).
 - [ ] O que mais a rede da Godot oferece: transporte ENet (ou WebSocket/WebRTC para cliente web), `MultiplayerSpawner`/`MultiplayerSynchronizer` para posição e animação de players e NPCs, e o mesmo projeto exportado como cliente e como servidor dedicado headless.
@@ -249,7 +255,6 @@ Seguir o modelo do próprio eAthena: **o script roda no servidor, o cliente só 
 
 ## Ordem sugerida
 
-1. **Fase 2**: jogador simulado, para ver e testar as conversas.
-2. **Fase 4**: inventário e flags, para o Croconut funcionar de verdade.
-3. **Fases 3 e 5**: conforto e ferramentas, conforme o incômodo aparecer ao portar mais NPCs.
-4. **Fases 6, 7 e 8**: quando o sistema for sair do console.
+1. **Fase 4**: inventário e flags, para o Croconut funcionar de verdade (os cenários do Croconut ganham itens).
+2. **Fases 3 e 5**: conforto e ferramentas, conforme o incômodo aparecer ao portar mais NPCs.
+3. **Fases 6, 7 e 8**: quando o sistema for sair do console.

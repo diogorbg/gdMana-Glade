@@ -18,7 +18,7 @@ O projeto é experimental e explora duas frentes:
 
 | Cena | O que demonstra |
 |---|---|
-| `testes/testeGodette.tscn` | Sistema de NPCs. Os diálogos aparecem no painel **Saída** (o console avança sozinho e escolhe sempre a primeira opção). Ative/desative NPCs e players pela visibilidade dos nós. |
+| `testes/testeGodette.tscn` | Sistema de NPCs. Roda cenários de simulação (ex.: "Narrator, quest 1", "Croconut com faca"): um jogador simulado responde sozinho e o caminho de cada conversa aparece no painel **Saída**, com um resumo no fim. |
 | `teste_3d/ilhaPirata_3D.tscn` | Mapa 3D da ilha pirata com shader de máscara de textura e player andando sobre NavMesh (WASD / setas / controle). |
 | `perspectiva/perspectiva.tscn` | Sprites billboard em câmera perspectiva com escala de pixel exata (3x). |
 | `teste_depth/teste_depth.tscn`, `testes/shader_depth.tscn` | Testes de profundidade com shaders. |
@@ -26,7 +26,7 @@ O projeto é experimental e explora duas frentes:
 ## Estrutura
 
 ```
-lib/          núcleo: NpcRes, CanalDialogo, Map, NpcMap, PlayerServer, ItemRes, DB_Global
+lib/          núcleo: NpcRes, CanalDialogo (Console, Simulado), Map, NpcMap, PlayerServer, ItemRes, DB_Global
 npcs/         enums (Const), registro de itens (DataBase) e NPCs portados (.gd + .txt original)
 db/           recursos de itens e NPCs (.tres)
 locale/       traduções (pt_BR.po, pot.pot)

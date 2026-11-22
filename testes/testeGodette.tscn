@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://bshrddopgese8"]
+[gd_scene format=3 uid="uid://bshrddopgese8"]
 
 [ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/player.gd" id="1_25dbc"]
 [ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://lib/npcMap.gd" id="2_5dcop"]
@@ -12,38 +12,70 @@
 resource_name = "Debug"
 script/source = "extends Map
 
+## Cenários de simulação: cada um roda uma conversa com um jogador simulado
+## (CanalSimulado) e imprime o caminho no painel Saída.
+##   nome      título (e filtro do SO)
+##   player    quem conversa
+##   npc       nome do nó NpcMap
+##   usar      true = useItem (itens); padrão: talkNpc
+##   quests    estado inicial das quests do jogador ({Const.Quest.x: valor})
+##   escolhas  índices das opções mostradas, em ordem
+## Cenários com o player ou o NPC invisível são pulados.
+
+## Parte do nome para rodar só alguns cenários ('' = todos).
+const SO := ''
+## Segundos entre as respostas do jogador simulado (0 = sem espera).
+const ATRASO := 0.0
+
 @onready var p1: PlayerServer = $p1
 @onready var p2: PlayerServer = $p2
-@onready var npc_godette: NpcMap = $npcGodette
-@onready var npc_sailors: NpcMap = $npcSailors
-@onready var npc_narrator: NpcMap = $npcNarrator
-@onready var npc_elmo: NpcMap = $npcElmo
-@onready var item_croconut: NpcMap = $itemCroconut
+
+func cenarios() -> Array[Dictionary]:
+	var Q := Const.Quest
+	return [
+		{nome = 'Godette, p1 pausa dramática', player = p1, npc = 'npcGodette', escolhas = [7]},
+		{nome = 'Godette, p1 de novo, executa função', player = p1, npc = 'npcGodette', escolhas = [6]},
+		{nome = 'Godette, p2', player = p2, npc = 'npcGodette'},
+		{nome = 'Godette, p2 de novo', player = p2, npc = 'npcGodette'},
+		{nome = 'Sailors', player = p1, npc = 'npcSailors'},
+		{nome = 'Elmo', player = p1, npc = 'npcElmo'},
+		{nome = 'Narrator, quest 0', player = p1, npc = 'npcNarrator'},
+		{nome = 'Narrator, quest 1', player = p1, npc = 'npcNarrator', quests = {Q.generalNarrator: 1}},
+		{nome = 'Narrator, quest inválida', player = p1, npc = 'npcNarrator', quests = {Q.generalNarrator: 9}},
+		# o inventário ainda é stub (Fase 4): toda arma aparece
+		{nome = 'Croconut com faca', player = p1, npc = 'itemCroconut', usar = true, escolhas = [0, 0]},
+		{nome = 'Croconut com Training Gladius', player = p1, npc = 'itemCroconut', usar = true, escolhas = [0, 2]},
+		{nome = 'Croconut, desiste', player = p1, npc = 'itemCroconut', usar = true, escolhas = [1]},
+	]
 
 func _ready() -> void:
 	super._ready()
-	
 	listNpcs()
 	print()
-	db.listItems([
-		Const.Item.gold,
-		Const.Item.johanneKey,
-	])
-	print()
-	
-	if npc_godette.visible:
-		var npcName = npc_godette.name
-		if (p1.visible):
-			await p1.talkNpc(npcName)
-		if (p2.visible):
-			await p2.talkNpc(npcName)
-			await p2.talkNpc(npcName)
-			await p2.talkNpc(npcName)
-	if npc_sailors.visible: await p1.talkNpc(npc_sailors.name)
-	if npc_narrator.visible: await p1.talkNpc(npc_narrator.name)
-	if npc_elmo.visible: await p1.talkNpc(npc_elmo.name)
-	if item_croconut.visible: await p1.useItem(item_croconut.name)
 
+	var falhas := PackedStringArray()
+	var total := 0
+	for c in cenarios():
+		if SO and not String(c.nome).containsn(SO): continue
+		var player: PlayerServer = c.player
+		var npcNode := get_node(String(c.npc)) as NpcMap
+		if not player.visible or not npcNode.visible: continue
+		player.quest_data.clear()
+		var quests: Dictionary = c.get('quests', {})
+		for q in quests: player.quest_data[Const.Quest.find_key(q)] = quests[q]
+
+		print_rich('[b]=== %s (%s → %s) ===[/b]' % [c.nome, player.name, c.npc])
+		var sim := await player.simular(c.npc, c.get('escolhas', []), c.get('usar', false), ATRASO)
+		total += 1
+		if not sim.ok: falhas.append('%s: %s' % [c.nome, sim.erro])
+		print()
+
+	if falhas.is_empty():
+		print_rich('[color=#a1ffe0][b]%d cenário(s) ok[/b][/color]' % total)
+	else:
+		print_rich('[color=#ff6b6b][b]%d de %d cenário(s) falharam:[/b][/color]' % [falhas.size(), total])
+		for f in falhas: print_rich('[color=#ff6b6b]- %s[/color]' % f)
+	print()
 	listNpcs()
 "
 
@@ -71,47 +103,43 @@ name = "Croconut"
 desc = "The shell is very hard, but it can be opened."
 metadata/_custom_type_script = "uid://bc20blj87gar7"
 
-[node name="testeGodette" type="Node"]
+[node name="testeGodette" type="Node" unique_id=1078234003]
 script = SubResource("GDScript_kx6iv")
 metadata/_custom_type_script = "uid://b1vvhfty5ojhy"
 
-[node name="p1" type="Node2D" parent="."]
+[node name="p1" type="Node2D" parent="." unique_id=1100746743]
 script = ExtResource("1_25dbc")
 playerName = "Jogador 1"
 metadata/_custom_type_script = "uid://b4x8f3n1d254v"
 
-[node name="p2" type="Node2D" parent="."]
+[node name="p2" type="Node2D" parent="." unique_id=1861080413]
 script = ExtResource("1_25dbc")
 playerName = "Jogador 2"
 hp = 50
 maxHp = 230
 metadata/_custom_type_script = "uid://b4x8f3n1d254v"
 
-[node name="npcGodette" type="Node2D" parent="."]
+[node name="npcGodette" type="Node2D" parent="." unique_id=960913009]
 script = ExtResource("2_5dcop")
 npc = ExtResource("3_y8v1q")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
-[node name="npcSailors" type="Node2D" parent="."]
-visible = false
+[node name="npcSailors" type="Node2D" parent="." unique_id=318314719]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_25dbc")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
-[node name="npcNarrator" type="Node2D" parent="."]
-visible = false
+[node name="npcNarrator" type="Node2D" parent="." unique_id=540919253]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_5dcop")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
-[node name="npcElmo" type="Node2D" parent="."]
-visible = false
+[node name="npcElmo" type="Node2D" parent="." unique_id=1651612062]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_y8v1q")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
-[node name="itemCroconut" type="Node2D" parent="."]
-visible = false
+[node name="itemCroconut" type="Node2D" parent="." unique_id=2071294865]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_77tjt")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"

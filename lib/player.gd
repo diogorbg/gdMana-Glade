@@ -2,6 +2,8 @@ class_name PlayerServer extends Node2D
 
 ## Fim de uma conversa, normal ou cancelada.
 signal conversaTerminou(npc: NpcRes, cancelada: bool)
+## Quest alterada por setQuest/delQuest (null = não existia / apagada).
+signal questMudou(nome: String, antes: Variant, depois: Variant)
 
 @export var playerName: String
 @export var hp: int = 100
@@ -30,6 +32,26 @@ func talkNpc(npcName: String) -> bool:
 
 func useItem(itemName: String) -> bool:
 	return await _conversar(itemName, true)
+
+## Roda uma conversa com um jogador simulado, que responde sozinho a partir
+## de `escolhas` (índices das opções mostradas, em ordem), e espera ela
+## terminar. Devolve o canal, com `caminho`, `ok` e `erro`.
+##   var sim := await p1.simular('npcNarrator', [0, 2, 1])
+func simular(npcName: String, escolhas: Array = [], usar := false, atraso := 0.0) -> CanalSimulado:
+	var sim := CanalSimulado.new(escolhas)
+	sim.atraso = atraso
+	if npcAtual: # trocar o canal no meio de uma conversa a quebraria
+		sim.terminar(false)
+		return sim
+	var anterior := canal
+	canal = sim
+	questMudou.connect(sim.anotarQuest)
+	sim.falhou.connect(cancelarConversa)
+	var comecou := await _conversar(npcName, usar)
+	questMudou.disconnect(sim.anotarQuest)
+	canal = anterior
+	sim.terminar(comecou)
+	return sim
 
 ## Encerra a conversa atual sem rodar o resto do script do NPC
 ## (desconexão, saída do mapa, AFK...).
@@ -101,13 +123,17 @@ func getQuest(quest: Const.Quest, def=0):
 
 func setQuest(quest: Const.Quest, value):
 	var qName = Const.Quest.find_key(quest)
+	var antes = quest_data.get(qName)
 	quest_data[qName] = value
 	debugVar('set %s: %s' % [qName, value])
+	questMudou.emit(qName, antes, value)
 	return value
 
 func delQuest(quest: Const.Quest):
 	var qName = Const.Quest.find_key(quest)
+	var antes = quest_data.get(qName)
 	if quest_data.erase(qName):
 		debugVar('%s deleted' % qName)
+		questMudou.emit(qName, antes, null)
 	else:
 		debugVar('del %s ... ?' % qName)
