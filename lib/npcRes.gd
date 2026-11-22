@@ -109,23 +109,19 @@ func _mostrarComNext(_dialogs: Array) -> void:
 			bloco.append(_o)
 	_mostrar(bloco)
 
+## Opção de response(): op(texto), op(texto, falas), op(texto, chave) ou
+## op(texto, chave, falas). A chave pode ser um Callable.
 func op(_op: String, _keyOrDialog = null, _dialogs: Array = []) -> Dictionary:
-	if (_keyOrDialog is Array):
-		_dialogs = _keyOrDialog
-		_keyOrDialog = null
-	if (_dialogs is Array):
-		return {'key': _keyOrDialog, 'option': _op, 'dialogs': _dialogs}
-	return {'key': _keyOrDialog, 'option': _op, 'dialogs': [_dialogs] }
+	return opif(true, _op, _keyOrDialog, _dialogs)
 
+## Como op(), mas a opção só aparece se active for verdadeiro (rif do eAthena).
 func opif(active: bool, _op: String, _keyOrDialog = null, _dialogs: Array = []) -> Dictionary:
-	if (not active):
+	if not active:
 		return {'active': false}
-	if (_keyOrDialog is Array):
+	if _keyOrDialog is Array:
 		_dialogs = _keyOrDialog
 		_keyOrDialog = null
-	if (_dialogs is Array):
-		return {'key': _keyOrDialog, 'option': _op, 'dialogs': _dialogs}
-	return {'key': _keyOrDialog, 'option': _op, 'dialogs': [_dialogs] }
+	return {'key': _keyOrDialog, 'option': _op, 'dialogs': _dialogs}
 
 ## Mostra as opções ativas, espera a escolha e executa só a escolhida.
 ## Opções: String (texto vazio fica escondido), op() ou opif().

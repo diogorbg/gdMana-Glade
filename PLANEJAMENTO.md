@@ -186,7 +186,7 @@ Legenda: ⭐ = destrava outras tarefas · 🧩 = melhora a escrita de NPCs · �
   ```
   Funções nomeadas continuam valendo quando o bloco é grande ou reaproveitado.
 - [ ] **Classe `Opcao`** (um `RefCounted` com `texto`, `ativa`, `chave`, `falas`) no lugar do `Dictionary` que `op()` e `opif()` devolvem. Ganha autocomplete e erros mostrados já no editor. `op()` e `opif()` continuam com a mesma cara para quem escreve.
-- [ ] **Unificar `op` e `opif`:** hoje são quase cópias. `op()` pode virar `opif(true, ...)`.
+- [x] **Unificar `op` e `opif`:** hoje são quase cópias. `op()` pode virar `opif(true, ...)`.
 - [ ] **Tipagem** nas funções da base (`func dialog(...falas: Array) -> void`, `-> int`...) para o editor avisar erros antes de rodar.
 - [ ] **Comandos de eAthena que faltam**, criados aos poucos conforme os NPCs portados pedirem: `warp`, `savepoint`, `setcamnpc`/`restorecam`, `addtimer`/`deltimer` (o `onSlow` do Elmo depende disso), `isLegacyAccount` (hoje sempre `true`), `displayBottom`, `npcTalk3`. Primeiro como "stubs" que só imprimem, depois de verdade.
 - [ ] **Decidir o formato de fala:** hoje `"[Narrator]: ..."` e `"{Elmo}: ..."` convivem. Escolher um padrão (ex.: `narrator(...)` como função própria, igual ao eAthena).
