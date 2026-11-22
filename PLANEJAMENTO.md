@@ -131,7 +131,7 @@ A resposta pode vir na hora ou depois (frame seguinte, clique, RPC). Resposta fo
 - Todas as corrotinas da conversa pertencem à cópia (`NpcRes.conversar()`), e o `PlayerServer` não guarda referência a ela.
 - Um `await` em outra coisa que não o canal (ex.: `map.createTimer(1).timeout`) também para quando a cópia é liberada.
 - **Limitação:** se algo segurar a cópia (ex.: um lambda guardado), ela não é liberada. Aparece um aviso e o script fica preso no próximo `next`/`close`/`response`.
-- **Vazamento da 4.6.x, corrigido na 4.7** (godotengine/godot#117053). Na 4.6, liberar a cópia vazava 1 objeto (`GDScriptFunctionState`) por nível de `await`. O contorno `canal.segurarEsperas()` resolvia só em parte: ainda vazava quando a função já tinha dado um `await` antes (ex.: `await next()` e depois `await response()`) e nos `await` em timers. Medido na 4.7.2, nenhum desses casos vaza, nem sem o contorno. O `segurarEsperas()` continua no código, mas não faz mais diferença e pode ser removido.
+- **Vazamento da 4.6.x, corrigido na 4.7** (godotengine/godot#117053). Na 4.6, liberar a cópia vazava 1 objeto (`GDScriptFunctionState`) por nível de `await`. O contorno `canal.segurarEsperas()` resolvia só em parte: ainda vazava quando a função já tinha dado um `await` antes (ex.: `await next()` e depois `await response()`) e nos `await` em timers. Medido na 4.7.2, nenhum desses casos vaza sem o contorno, que foi removido.
 
 ### 1.7 Jogador simulado
 
@@ -244,7 +244,6 @@ Seguir o modelo do próprio eAthena: **o script roda no servidor, o cliente só 
   O cliente só devolve "avançou" ou um índice, e o servidor confere se o índice está entre as opções ativas. Isso evita trapaça, porque o cliente não decide nada. As RPCs não levam objetos nem `Callable`, só textos e números.
 - [ ] **Desconexão e AFK:** ao desconectar (`multiplayer.peer_disconnected`) ou sair do mapa, chamar `player.cancelarConversa()` (já existe). Falta o **tempo limite** para diálogo aberto (ex.: um timer no `CanalRede` que chama `cancelarConversa`).
 - [ ] **Liberar a cópia do NPC** quando o jogador sai do mapa ou desconecta. Hoje o dicionário `npcs` de cada NPC só cresce (vazamento de memória).
-- [ ] **Remover o contorno `segurarEsperas()`** (`CanalDialogo` e `PlayerServer.cancelarConversa`): o vazamento que ele contornava foi corrigido na 4.7 (ver 1.5).
 - [ ] *(Pode ficar para depois.)* **Separar definição e conversa:** cada jogador ainda ganha um `duplicate()` do Resource, que dura entre conversas (o Godette conta os cliques). Alternativa: o `.tres`/script é a definição, e cada conversa é um objeto próprio (`RefCounted`) com `player`, `canal`, `dialogVars` e as variáveis do script.
 - [ ] Conversa pausada **não é salva**: se o servidor reiniciar, ela se perde (como no eAthena). O que persiste são quests, flags e itens (Fase 4).
 - [ ] O que mais a rede da Godot oferece: transporte ENet (ou WebSocket/WebRTC para cliente web), `MultiplayerSpawner`/`MultiplayerSynchronizer` para posição e animação de players e NPCs, e o mesmo projeto exportado como cliente e como servidor dedicado headless.

@@ -62,10 +62,8 @@ func cancelarConversa() -> void:
 	if not npcAtual: return
 	var _npc := npcAtual
 	var idCopia := _idDaCopia(_npc)
-	var estados := canal.segurarEsperas() # contorno de vazamento, ver CanalDialogo
 	_npc.npcs.erase(String(name)) # libera a cópia: a Godot cancela os awaits dela
-	canal.cancelar() # termina os pedidos pendentes do próprio canal
-	estados.clear()
+	canal.cancelar() # depois de liberar: o resto do script do NPC não roda
 	if is_instance_id_valid(idCopia):
 		# algo (ex.: um lambda guardado) segura a cópia: o script dela acorda,
 		# mas fica preso em _pararSeCancelada() sem rodar mais nada

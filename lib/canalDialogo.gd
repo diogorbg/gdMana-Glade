@@ -97,24 +97,3 @@ func pedirEscolha(opcoes: PackedStringArray) -> int:
 func _aguardar() -> void:
 	if _espera != Espera.NADA: # se a implementação já respondeu, não espera
 		await _respondeu
-
-## Referências às corrotinas que esperam este canal e a quem espera por elas
-## (a cadeia de `await` até o NPC). Usado por PlayerServer.cancelarConversa().
-##
-## Contorno de um vazamento da Godot 4.6.1: ao liberar um objeto com awaits
-## pendentes, a Godot desconecta cada estado (GDScriptFunctionState) e depois
-## limpa a pilha dele. Se desconectar já destruir o estado, a pilha nunca é
-## limpa e a corrotina guardada nela vaza (1 objeto por nível de await).
-## Segurando os estados enquanto a cópia do NPC é liberada, todas as pilhas
-## são limpas.
-func segurarEsperas() -> Array[Object]:
-	var estados: Array[Object] = []
-	_coletarEstados(_respondeu, estados)
-	return estados
-
-static func _coletarEstados(sinal: Signal, estados: Array[Object]) -> void:
-	for c in sinal.get_connections():
-		for arg in c.callable.get_bound_arguments():
-			if arg is Object and arg.is_class('GDScriptFunctionState') and arg not in estados:
-				estados.append(arg)
-				_coletarEstados(Signal(arg, 'completed'), estados)
