@@ -20,7 +20,7 @@ class_name NPC_Narrator extends NpcRes
 func _onTalk() -> void:
 	#printHead()
 
-	match getq(Quest.generalNarrator):
+	match getQuest(Quest.generalNarrator):
 		0: await travelToArtis()
 		1: await travelToArgaes()
 		_:
@@ -62,8 +62,8 @@ func travelToArtis(): # Quest state: 0
 @rpc("call_remote")
 func setQuest_1():
 	#itemDelAll(TItem.johanneKey) # jogadores não podem possuir a chave neste momento
-	setq(Quest.generalNarrator, 1)
-	setq(Quest.shipQuests_nard, 6)
+	setQuest(Quest.generalNarrator, 1)
+	setQuest(Quest.shipQuests_nard, 6)
 	#savepoint("001-2-22", 50, 38)
 	#warp("SavePoint", 0, 0)
 
@@ -98,8 +98,8 @@ func travelToArgaes():
 
 @rpc("call_remote")
 func setQuest_2():
-	if getq(Quest.generalNarrator) == 1:
-		setq(Quest.generalNarrator, 2)
+	if getQuest(Quest.generalNarrator) == 1:
+		setQuest(Quest.generalNarrator, 2)
 		#savepoint('008-1-1', 33, 63)
 		#warp('SavePoint', 0, 0)
 		setDialogVar('Woodlands', tr('Woodlands'))

@@ -54,7 +54,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
   - Pausas, todas com `await`: `next()`, `close()` (o script continua depois, como `close2;`), `select('A', 'B')` (índice a partir de 0, `''` esconde) e `response(...)` com `op(texto, chaveOuDialogos, dialogos)` / `opif(condição, ...)`. `response` executa só a opção escolhida e devolve o retorno do `Callable` (se não for null), senão a chave customizada, senão o índice original (contando as escondidas).
   - `NEXT` (constante `'[next]'`) só pausa **dentro das falas de `op()`**; em `dialog()` gera erro.
   - `debug/gdscript/warnings/missing_await` está como **Error** no `project.godot`: chamar corrotina sem `await` não compila. Para disparar sem esperar, use `@warning_ignore("missing_await")`. Chamadas dinâmicas (`Callable.call()`, variáveis sem tipo, `_onTalk()` sobrescrito) não são checadas.
-- **Quests:** `getq/setq/hasq/delq` delegam para `PlayerServer.quest_data`, indexado pelo **nome** do enum `Quest`.
+- **Quests:** `getQuest/setQuest/hasQuest/delQuest` (equivalentes a `getq/setq` do eAthena) delegam para `PlayerServer.quest_data`, indexado pelo **nome** do enum `Quest`.
 - `lib/npc.txt` é a classe `Npc` antiga (usa `TItem`/`TFlag`, que não existem mais). Está como `.txt` de propósito para não compilar — serve de referência para funções de inventário (`itemAdd`, `itemDel`, `itemChange`...) ainda não portadas.
 
 ## Convenções

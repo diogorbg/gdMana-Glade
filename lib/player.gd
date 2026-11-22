@@ -84,14 +84,14 @@ func terminarConversa(_npc: NpcRes, cancelada := false) -> void:
 
 func debugVar(s): print_rich('[color=#a1ffe0]%s[/color]' % s)
 
-func hasq(quest: Const.Quest) -> bool:
+func hasQuest(quest: Const.Quest) -> bool:
 	var qName = Const.Quest.find_key(quest)
 	var bSet = qName in quest_data
 	if bSet: debugVar('%s is set' % qName)
 	else: debugVar('%s ... ?' % qName)
 	return bSet
 
-func getq(quest: Const.Quest, def=0):
+func getQuest(quest: Const.Quest, def=0):
 	var qName = Const.Quest.find_key(quest)
 	if qName in quest_data:
 		debugVar('%s -> %s' % [qName, quest_data[qName]])
@@ -99,13 +99,13 @@ func getq(quest: Const.Quest, def=0):
 	debugVar('%s -> def %s' % [qName, def])
 	return def
 
-func setq(quest: Const.Quest, value):
+func setQuest(quest: Const.Quest, value):
 	var qName = Const.Quest.find_key(quest)
 	quest_data[qName] = value
 	debugVar('set %s: %s' % [qName, value])
 	return value
 
-func delq(quest: Const.Quest):
+func delQuest(quest: Const.Quest):
 	var qName = Const.Quest.find_key(quest)
 	if quest_data.erase(qName):
 		debugVar('%s deleted' % qName)

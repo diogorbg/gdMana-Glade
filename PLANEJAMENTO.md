@@ -4,7 +4,7 @@ Objetivo: escrever NPCs em GDScript **com a mesma cara de um script eAthena** (d
 
 **Decisão de arquitetura:** _escrever_ como eAthena, _executar_ como Godot.
 
-- A **API de escrita** (`dialog`, `next`, `select`/`response`, `getq`/`setq`) imita o eAthena. É o que torna o porte dos `.txt` quase mecânico. Isso combina com a Godot: o script eAthena é uma corrotina (`next;` e `select` pausam até o cliente responder), e o `await` do GDScript faz o mesmo.
+- A **API de escrita** (`dialog`, `next`, `select`/`response`, `getQuest`/`setQuest`) imita o eAthena. É o que torna o porte dos `.txt` quase mecânico. Isso combina com a Godot: o script eAthena é uma corrotina (`next;` e `select` pausam até o cliente responder), e o `await` do GDScript faz o mesmo.
 - O **motor** segue a Godot. O NPC não imprime, não desenha e não usa rede. Ele só conversa com um **canal de diálogo** (Fase 1), e console, simulador, UI e rede são implementações desse canal.
 - Assim como no eAthena, **o script roda no servidor e o cliente só mostra**. A rede da Godot entra no nó da sessão do jogador, e nenhum NPC portado precisa mudar.
 
@@ -27,7 +27,7 @@ Versão atual: **Godot 4.6**. Itens que dependem de versão mais nova estão mar
 | `npcs/const.gd` | Enums `Quest`, `Flag`, `Item`, `Npc`. Base de tudo, para todo NPC enxergar os nomes. | `constants.conf`, `#define` |
 | `npcs/dataBase.gd` | Liga cada `Item` ao seu `.tres` (nome e descrição). | `item_db` |
 | `lib/itemRes.gd` | Formato de um item: `name` e `desc`. | linha do `item_db` |
-| `lib/npcRes.gd` | **Classe base de todo NPC.** Contém `dialog`, `response`, `op`, `getq`, `setq` etc. | os comandos do script (`mes`, `select`...) |
+| `lib/npcRes.gd` | **Classe base de todo NPC.** Contém `dialog`, `response`, `op`, `getQuest`, `setQuest` etc. | os comandos do script (`mes`, `select`...) |
 | `npcs/*.gd` | Os NPCs em si (`NPC_Narrator`, `NPC_Sailors`, `NPC_Elmo`, `NPC_Godette`). | os `.txt` de NPC |
 | `npcs/items/croconut.gd` | Script de **usar** um item. Também é um "NPC". | script de item (`callfunc`) |
 | `lib/npcMap.gd` | Nó que coloca um NPC no mapa. Só guarda o recurso `npc`. | a linha `000-0-1,25,28,0 script ...` |
@@ -78,7 +78,7 @@ O que você precisa lembrar:
 | `op('texto', [falas])` | Opção que responde com falas. | case do `switch` |
 | `op('texto', minhaFuncao)` | Opção que executa uma função. | `goto L_Label` |
 | `opif(condicao, 'texto', ...)` | Opção que só aparece se a condição for verdadeira. | `rif(...)` |
-| `getq(Quest.x)` / `setq(Quest.x, v)` / `hasq` / `delq` | Estado de quest do jogador. | `getq` / `setq` |
+| `getQuest(Quest.x)` / `setQuest(Quest.x, v)` / `hasQuest` / `delQuest` | Estado de quest do jogador. | `getq` / `setq` |
 | `tr("texto em inglês")` | Texto traduzível (`locale/pt_BR.po`). | `l("...")` |
 
 Exemplo real, de `npcs/npcGodette.gd`:
@@ -230,7 +230,7 @@ Responde a um dos piores pontos do eAthena (reiniciar o servidor para testar um 
 ### Fase 4: dados do jogador 🧩
 
 - [ ] **Inventário** em `PlayerServer`, trazendo de `lib/npc.txt` e atualizando os nomes (`TItem` → `Const.Item`): `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems` (troca atômica: só remove e adiciona se tudo for possível).
-- [ ] Atalhos no `NpcRes` (`countitem(Item.x)`, `getitem(Item.x, 2)`...), como já existe com `getq`/`setq`.
+- [ ] Atalhos no `NpcRes` (`countitem(Item.x)`, `getitem(Item.x, 2)`...), como já existe com `getQuest`/`setQuest`.
 - [ ] Trocar os stubs do Croconut (`addItem`, `hasItem`, `confirm_useItem`) pelas funções reais. `hasItem('knife')` passa a usar o enum `Item`.
 - [ ] **Flags** (`Flag.intro` existe no enum, mas não há `getFlag`/`setFlag`). Trazer de `npc.txt`.
 - [ ] **Salvar e carregar** quests, flags e itens do jogador (JSON ou `ConfigFile`). As quests já são guardadas pelo **nome** do enum, o que é bom: renumerar o enum não estraga um save.

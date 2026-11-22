@@ -170,14 +170,14 @@ func select(...opcoes) -> int:
 	var _ret = await responseArray(opcoes)
 	return -1 if _ret == null else _ret
 
-func hasq(quest: Quest) -> bool: return player.hasq(quest)
-func getq(quest: Quest, def=0): return player.getq(quest, def)
-func setq(quest: Quest, value): return player.setq(quest, value)
-func delq(quest: Quest): player.delq(quest)
+func hasQuest(quest: Quest) -> bool: return player.hasQuest(quest)
+func getQuest(quest: Quest, def=0): return player.getQuest(quest, def)
+func setQuest(quest: Quest, value): return player.setQuest(quest, value)
+func delQuest(quest: Quest): player.delQuest(quest)
 
 func mesqErro(quest: Quest, context: String):
 	var qName = Quest.find_key(quest)
-	var qValue = getq(quest)
+	var qValue = getQuest(quest)
 	dialog(
 		## fixme bugado aki
 		tr("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context],
