@@ -18,6 +18,9 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
   - Checar um script: `godot --headless --path . --check-only --script res://<arquivo>.gd`.
   - O aviso `ObjectDB instances leaked` e o erro `resources still in use at exit` aparecem ao sair e são esperados.
   - Mantenha exatamente a mesma versão do editor (4.6.1), senão os assets são reimportados. Confira o `git status` depois de rodar.
+- **Referência da Godot 4.6.1** (fora do repo, só leitura; consulte antes de responder de memória sobre a API/engine):
+  - Código-fonte na tag `4.6.1-stable`: `~/.local/src/godot-4.6.1/`. A referência de classes fica em `doc/classes/*.xml` (e `modules/*/doc_classes/`), e o GDScript em `modules/gdscript/`.
+  - Documentação (branch `4.6`): `~/.local/src/godot-docs-4.6/` (`.rst`). Tutoriais em `tutorials/`, guia do GDScript em `tutorials/scripting/gdscript/`.
 - Cena de teste do sistema de NPCs: `testes/testeGodette.tscn` (o script embutido, que estende `Map`, dispara as conversas; liga/desliga NPCs e players pela visibilidade dos nós).
 - Cenas de renderização: `teste_3d/ilhaPirata_3D.tscn` (mais recente), `perspectiva/perspectiva.tscn`, `teste_depth/teste_depth.tscn`, `testes/viewport_teste.tscn`, `testes/shader_depth.tscn`.
 
