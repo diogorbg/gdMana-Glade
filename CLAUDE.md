@@ -74,4 +74,4 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 - Não edite `.godot/`, `*.import`, `*.res` binários nem os `.glb`. Mantenha os arquivos `.uid` junto dos scripts ao mover/renomear (prefira mover pelo editor).
 - `.tscn`/`.tres` podem ser editados como texto, mas preserve `uid`, `ExtResource` ids e `load_steps`. Algumas cenas têm scripts embutidos (`sub_resource type="GDScript"`).
-- Pendências conhecidas: `croconut.gd` tem stubs (`addItem`, `confirm_useItem`, `hasItem`) e `halfCroconut` não está em `ItemData`; `narrator.gd` chama `travelToArgaes()` de debug após o `match`; `mesqErro` está marcado como bugado.
+- Pendências conhecidas: `croconut.gd` tem stubs (`addItem`, `confirm_useItem`, `hasItem`) e `halfCroconut` não está em `ItemData`; `mesqErro` está marcado como bugado.

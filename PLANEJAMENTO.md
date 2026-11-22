@@ -132,8 +132,8 @@ Legenda: ⭐ = destrava outras tarefas · 🧩 = melhora a escrita de NPCs · �
 
 Pequenas, independentes, boas para "reaquecer" no código.
 
-- [ ] `npcs/narrator.gd`: remover a chamada de debug a `travelToArgaes()` depois do `match`, que hoje executa sempre.
-- [ ] `npcs/narrator.gd`: no caso `_` do `match`, trocar `print('error')` por `mesqErro(Quest.generalNarrator, '_onTalk')`.
+- [x] `npcs/narrator.gd`: remover a chamada de debug a `travelToArgaes()` depois do `match`, que hoje executa sempre.
+- [x] `npcs/narrator.gd`: no caso `_` do `match`, trocar `print('error')` por `mesqErro(Quest.generalNarrator, '_onTalk')`.
 - [ ] `lib/npcRes.gd` → `mesqErro`: a mensagem `"ERROR - %s.'%s': %s ..."` contém `": "`, então o `dialog()` toma tudo antes disso como "nome de quem fala". Provável causa do comentário "bugado aki". Trocar o separador ou mostrar o erro sem passar pela separação de falante.
 - [x] `lib/npcRes.gd`: declarar `_onUse()` na base (feito na Fase 1).
 - [ ] Registrar `Item.halfCroconut` em `DataBase.ItemData` (criar `db/halfCroconut.tres`).

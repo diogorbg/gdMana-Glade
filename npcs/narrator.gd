@@ -24,19 +24,14 @@ func _onTalk() -> void:
 		0: await travelToArtis()
 		1: await travelToArgaes()
 		_:
-			print('error')
-			#mesqErro(TQuest.generalNarrator, '_ready')
+			mesqErro(Quest.generalNarrator, '_onTalk')
 			#closeclientdialog()
 	await close()
-	
+
 	#if isDebug():
 		# debug commands to skip the tutorial
 		#bindatcmd("force-referral", "%s::referralSystem" % player.name)
 		#bindatcmd("force-artis", "%s::travelToArtis" % player.name)
-
-	debugDebug('start debug ......')
-	await travelToArgaes()
-	debugDebug('end debug ........')
 
 func travelToArtis(): # Quest state: 0
 	dialog(
