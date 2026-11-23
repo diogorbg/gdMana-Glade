@@ -135,6 +135,7 @@ npc = SubResource("Resource_25dbc")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
 [node name="npcNarrator" type="Node2D" parent="." unique_id=540919253]
+visible = false
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_5dcop")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
