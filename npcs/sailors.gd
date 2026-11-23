@@ -19,33 +19,35 @@ func _onTalk():
 	#if (.@lang >= 0 && .@lang <= MAX_LANG) Lang = .@lang;
 	#TranslationServer.set_locale('pt_BR')
 
-	dialog(
+	await narrator(
 		# Você está em uma jangada, à deriva no mar.
-		tr("[Narrator]: You are on a raft, adrift in the sea."),
+		tr("You are on a raft, adrift in the sea."),
 		# Com fome, sede e sono como seus únicos companheiros, você tem a perturbadora percepção de que não consegue se lembrar de nada de sua vida ou identidade passadas.
-		tr("[Narrator]: With hunger, thirst, and sleep as your only companions, you have the disturbing realization that you can't remember anything of your former life or identity."),
-		tr("[Narrator]: All of a sudden, you hear voices from above."),
-		tr("[Narrator]: Your body aches, even your hair hurts, and the bright daylight is painful."),
-		tr("[Narrator]: But still, you open your eyes and see a large ship before you!"),
-		tr("[Narrator]: Aboard stand sailors trying to communicate with you."),
+		tr("With hunger, thirst, and sleep as your only companions, you have the disturbing realization that you can't remember anything of your former life or identity."),
+		tr("All of a sudden, you hear voices from above."),
+		tr("Your body aches, even your hair hurts, and the bright daylight is painful."),
+		tr("But still, you open your eyes and see a large ship before you!"),
+		tr("Aboard stand sailors trying to communicate with you."),
 	)
+	await next()
 
 	#setcamnpc("Sailors", -64, -32)
 	setDialogVar('KralogVoice', tr("Kralog Voice"))
 	dialog(tr("{KralogVoice}: Hey Frenchy!"))
+	await next()
 	#setcamnpc("Sailors", 0, -32)
 	setDialogVar('HumanVoice', tr("Human Voice"))
 	dialog(tr("{HumanVoice}: Nah, clearly from the East..."))
+	await next()
 	#setcamnpc("Sailors", 144, -80)
 	setDialogVar('TritanVoice', tr("Tritan Voice"))
 	dialog(tr("{TritanVoice}: What are you guys saying ? It's a Yoiis!"))
+	await next()
 	#setcamnpc()
 	setDialogVar('RaijinVoice', tr("Raijin Voice"))
-	dialog(
-		tr("{RaijinVoice}: From the East? As in... Ancea?"),
-		tr("{RaijinVoice}: Hey you! Can you hear us? Are you okay?"),
-	)
-
+	dialog(tr("{RaijinVoice}: From the East? As in... Ancea?"))
+	await next()
+	dialog(tr("{RaijinVoice}: Hey you! Can you hear us? Are you okay?"))
 	await next()
 	#restorecam()
 
@@ -63,19 +65,21 @@ func _onTalk():
 	#}
 
 	#setcamnpc()
+	setDialogVar('Sailors', name) # mesn; sem nome = nome do próprio NPC
 	# Ah, ainda vivo? Que alívio!
-	dialog(tr("Oh, still alive? What a relive!"))
+	dialog(tr("{Sailors}: Oh, still alive? What a relive!"))
+	await next()
 	#setcamnpc("Sailors", 144, -80)
-	dialog(tr("This castaway needs help, on to the rescue!"))
+	dialog(tr("{Sailors}: This castaway needs help, on to the rescue!"))
+	await next()
 	#restorecam()
 
-	#dialogSetColor(9)
-	dialog(
+	await narrator(
 		# Os marinheiros o levam a bordo de seu navio.
-		tr("[Narrator]: The sailors take you aboard their ship."),
-		tr("[Narrator]: Click on the NPCs (Non-Player Characters) around you to continue the introduction.")
+		tr("The sailors take you aboard their ship."),
+		tr("Click on the NPCs (Non-Player Characters) around you to continue the introduction."),
 	)
 	await close()
-#
+
 	#addtimer(15000,"Elmo#sailors::OnSlow")
 	#warp("000-0-0", 26, 28)

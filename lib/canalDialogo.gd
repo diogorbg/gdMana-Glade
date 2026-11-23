@@ -18,6 +18,10 @@ signal _respondeu
 
 enum Espera { NADA, AVANCO, ESCOLHA }
 
+## Como uma fala é apresentada. FALA = alguém falando (janela de diálogo);
+## NARRACAO = narrador, sem falante (no Evol aparecia como legenda).
+enum Estilo { FALA, NARRACAO }
+
 var cancelou := false
 var _espera := Espera.NADA
 var _numOpcoes := 0
@@ -27,7 +31,9 @@ var _escolha := -1
 
 ## Começo de uma conversa.
 func abrir() -> void: pass
-## Falas no formato [{'nome': String, 'texto': String}]. 'nome' vazio = sem falante.
+## Falas no formato [{'nome': String, 'texto': String, 'estilo': Estilo}].
+## 'nome' vazio = sem falante. 'estilo' é opcional (padrão FALA): use
+## f.get('estilo', Estilo.FALA).
 func mostrarFalas(_falas: Array[Dictionary]) -> void: pass
 ## Botão "próximo". Responda com avancar().
 func mostrarNext() -> void: pass

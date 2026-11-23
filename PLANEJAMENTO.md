@@ -71,7 +71,8 @@ O que você precisa lembrar:
 
 | Comando | O que faz | eAthena |
 |---|---|---|
-| `dialog("Nome: texto", "Nome: texto", ...)` | Mostra falas. **Não pausa.** O que vem antes de `": "` é quem fala. | `mes`, `mesn`, `mesq`, `narrator` |
+| `dialog("{Nome}: texto", "{Nome}: texto", ...)` | Mostra falas. **Não pausa.** O que vem antes de `": "` é quem fala. | `mes`, `mesn`, `mesq` |
+| `await narrator("texto", "texto", ...)` | Narração, sem falante (o canal mostra como legenda). Pausa **entre** as linhas, não depois da última: termine com `await next()` ou `await close()`. | `narrator(S_LAST_NEXT/S_LAST_CLOSE, ...)`, `mesn l("Narrator")` + `mesc(..., 9)` |
 | `setDialogVar('Elmo', tr('Elmo'))` | Cria a variável `{Elmo}` para usar nos textos. | `.@nome$` + `sprintf` |
 | `{player}` | Nome do jogador, já definido automaticamente. | `strcharinfo(0)` |
 | `await next()` | Pausa até o jogador clicar em "próximo". | `next;` |
@@ -189,7 +190,8 @@ Legenda: ⭐ = destrava outras tarefas · 🧩 = melhora a escrita de NPCs · �
 - [x] **Unificar `op` e `opif`:** hoje são quase cópias. `op()` pode virar `opif(true, ...)`.
 - [x] **Tipagem** nas funções da base (`func dialog(...falas: Array) -> void`, `-> int`...) para o editor avisar erros antes de rodar. Quests agora são `int` (`quest_data: Dictionary[String, int]`). Os `_on*()` são `-> void`, e o override sem tipo herda isso.
 - [ ] **Comandos de eAthena que faltam**, criados aos poucos conforme os NPCs portados pedirem: `warp`, `savepoint`, `setcamnpc`/`restorecam`, `addtimer`/`deltimer` (o `onSlow` do Elmo depende disso), `isLegacyAccount` (hoje sempre `true`), `displayBottom`, `npcTalk3`. Primeiro como "stubs" que só imprimem, depois de verdade.
-- [ ] **Decidir o formato de fala:** hoje `"[Narrator]: ..."` e `"{Elmo}: ..."` convivem. Escolher um padrão (ex.: `narrator(...)` como função própria, igual ao eAthena).
+- [x] **Formato de fala:** falas de personagem usam `dialog("{Elmo}: ...")` (nome traduzido uma vez via `setDialogVar`). Narração usa `await narrator(...)`, que manda as falas com `estilo = CanalDialogo.Estilo.NARRACAO` e sem falante: o canal decide como mostrar (legenda na UI, itálico no console, `[narração]` no simulado). O `"[Narrator]: ..."` saiu dos textos e do `.po`. Sailors e Narrator ganharam os `next` do original, e o `close()` duplicado do Narrator saiu.
+- [ ] **`next` entre as falas do Elmo:** o `elmoSailors.txt` pausa a cada fala, o porte mostra todas de uma vez (mesmo problema que o Sailors tinha).
 
 ### Fase 4: dados do jogador 🧩
 

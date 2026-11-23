@@ -25,8 +25,8 @@ func _onTalk() -> void:
 		1: await travelToArgaes()
 		_:
 			mesqErro(Quest.generalNarrator, '_onTalk')
-			#closeclientdialog()
-	await close()
+			await close() # as viagens já terminam com close() (S_LAST_CLOSE)
+	#closeclientdialog()
 
 	#if isDebug():
 		# debug commands to skip the tutorial
@@ -34,21 +34,28 @@ func _onTalk() -> void:
 		#bindatcmd("force-artis", "%s::travelToArtis" % player.name)
 
 func travelToArtis(): # Quest state: 0
-	dialog(
+	await narrator(
 		# Veja, finalmente nos encontramos.
-		tr('[Narrator]: Look, we finally meet.'),
-		tr('[Narrator]: I think that you already understood, you are asleep.'),
-		tr('[Narrator]: The ship, La Johanne, has left Drasil Island, finally.'),
-		tr('[Narrator]: Nard and his crew are taking us to the city of Artis.'),
+		tr('Look, we finally meet.'),
+		tr('I think that you already understood, you are asleep.'),
+		tr('The ship, La Johanne, has left Drasil Island, finally.'),
+		tr('Nard and his crew are taking us to the city of Artis.'),
 	)
-	dialog(
+	await next()
+
+	# Legacy accounts are excluded
+	# Only one referral per vault account
+	#.@refVault = bitwise_get(getvaultvar(REFERRAL_PROG), 0x00FFFFFF, 0);
+	#if (!islegacyaccount() && .@refVault < 1) referralSystem()
+
+	await narrator(
 		# Há muitas coisas sobre as quais você deve estar se perguntando.
-		tr('[Narrator]: There are a lot of things you must be wondering about.'),
-		tr('[Narrator]: So, search for answers.'),
-		tr('[Narrator]: ...'),
-		tr('[Narrator]: Ah, seagulls. We are arriving.'),
-		tr('[Narrator]: ...'),
-		tr('[Narrator]: Wake-up!')
+		tr('There are a lot of things you must be wondering about.'),
+		tr('So, search for answers.'),
+		tr('...'),
+		tr('Ah, seagulls. We are arriving.'),
+		tr('...'),
+		tr('Wake-up!')
 	)
 	await close()
 	setQuest_1()
@@ -61,30 +68,30 @@ func setQuest_1():
 	#warp("SavePoint", 0, 0)
 
 func travelToArgaes():
-	dialog(
+	await narrator(
 		# Olá de novo!
-		tr("[Narrator]: Oh, hello again!"),
-		tr("[Narrator]: I hope you still remember me."),
-		tr("[Narrator]: Now, this ship is not the most comfortable, don't you agree?"),
-		tr("[Narrator]: Well, hopefully it won't be too long until you reach your destination."),
-		tr("[Narrator]: Argaes, in the ancient continent of Ancea..."),
-		tr("[Narrator]: What could be waiting for you there?")
+		tr("Oh, hello again!"),
+		tr("I hope you still remember me."),
+		tr("Now, this ship is not the most comfortable, don't you agree?"),
+		tr("Well, hopefully it won't be too long until you reach your destination."),
+		tr("Argaes, in the ancient continent of Ancea..."),
+		tr("What could be waiting for you there?")
 	)
 	await next()
 	# Special dialog for Legacy accounts # To relate to Doomsday event
 	if isLegacyAccount():
-		dialog(
+		await narrator(
 			# Talvez você já tenha estado naquele continente antes.
-			tr("[Narrator]: Maybe you already have been on that continent before."),
-			tr("[Narrator]: Also, don't you think this ship vaguely... familiar?"),
-			tr("[Narrator]: Well, not like you would be able to remember. Even if you wanted."),
-			tr("[Narrator]: Ah, sorry. I make too many rhetorical questions, don't I?"),
-			tr("[Narrator]: I probably should let you rest, it must have been tiring!"),
-			tr("[Narrator]: But before that, one last question...")
+			tr("Maybe you already have been on that continent before."),
+			tr("Also, don't you think this ship vaguely... familiar?"),
+			tr("Well, not like you would be able to remember. Even if you wanted."),
+			tr("Ah, sorry. I make too many rhetorical questions, don't I?"),
+			tr("I probably should let you rest, it must have been tiring!"),
+			tr("But before that, one last question...")
 		)
 		await next()
 	# Na verdade... Não seria uma boa hora para acordar?
-	dialog(tr("[Narrator]: Actually... Wouldn't now be a good time to wake up?"))
+	await narrator(tr("Actually... Wouldn't now be a good time to wake up?"))
 	await close()
 	setQuest_2()
 

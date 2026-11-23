@@ -49,7 +49,10 @@ func terminar(comecou: bool) -> void:
 
 func mostrarFalas(falas: Array[Dictionary]) -> void:
 	for f in falas:
-		anotar('%s: %s' % [f.nome, f.texto] if f.nome else f.texto, 'ffeda1')
+		if f.get('estilo', Estilo.FALA) == Estilo.NARRACAO:
+			anotar('[narração] ' + f.texto, 'b8b8b8')
+		else:
+			anotar('%s: %s' % [f.nome, f.texto] if f.nome else f.texto, 'ffeda1')
 
 func mostrarNext() -> void:
 	anotar('[next]', '66e5ff')

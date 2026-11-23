@@ -88,7 +88,7 @@ func _mostrar(_dialogs: Array) -> void:
 		else: falas.append({'nome': _s[0], 'texto': _s[1]})
 	_exibirFalas(falas)
 
-## Exibe falas já separadas ({'nome', 'texto'}), sem procurar ": " nem aplicar
+## Exibe falas já separadas ({'nome', 'texto', 'estilo'?}), sem procurar ": " nem aplicar
 ## dialogVars. Útil para textos que não têm falante (ex.: mesqErro).
 func _exibirFalas(falas: Array[Dictionary]) -> void:
 	if falas.is_empty(): return
@@ -96,6 +96,24 @@ func _exibirFalas(falas: Array[Dictionary]) -> void:
 		if not canal.cancelou: canal.mostrarFalas(falas)
 	else: # sem jogador (ex.: _onInit): só imprime
 		for f in falas: debugText('%s: %s' % [f.nome, f.texto] if f.nome else f.texto)
+
+## Narração (narrator do eAthena): texto sem falante, que o canal mostra no
+## estilo NARRACAO (ex.: legenda), e não como fala de alguém. Aceita {vars}.
+## Pausa (next) entre as linhas, mas não depois da última: em seguida use
+## await next() ou await close() (os S_LAST_NEXT / S_LAST_CLOSE do eAthena).
+func narrator(..._textos: Array) -> void: await narratorArray(_textos)
+
+func narratorArray(_textos: Array) -> void:
+	for i in _textos.size():
+		if _textos[i] is not String or _textos[i] == NEXT:
+			push_error('%s: narrator() só aceita textos (as linhas já pausam entre si).' % name)
+			continue
+		_exibirFalas([{
+			'nome': '',
+			'texto': (_textos[i] as String).format(dialogVars),
+			'estilo': CanalDialogo.Estilo.NARRACAO,
+		}])
+		if canal and i < _textos.size() - 1: await next()
 
 ## Falas de op(): aqui NEXT pausa de verdade.
 func _mostrarComNext(_dialogs: Array) -> void:

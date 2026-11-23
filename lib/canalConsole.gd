@@ -16,6 +16,10 @@ func abrir() -> void:
 
 func mostrarFalas(falas: Array[Dictionary]) -> void:
 	for f in falas:
+		if f.get('estilo', Estilo.FALA) == Estilo.NARRACAO:
+			_ultimoNome = ''
+			print_rich('[i][color=#b8b8b8]%s[/color][/i]' % f.texto)
+			continue
 		if f.nome and f.nome != _ultimoNome:
 			_ultimoNome = f.nome
 			debugText('### %s ###' % f.nome)

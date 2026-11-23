@@ -29,113 +29,113 @@ msgstr "Entre em contato com a equipe para obter suporte técnico."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: Look, we finally meet."
-msgstr "[Narrator]: Veja, finalmente nos encontramos."
+msgid "Look, we finally meet."
+msgstr "Veja, finalmente nos encontramos."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: I think that you already understood, you are asleep."
-msgstr "[Narrator]: Acho que você já entendeu, está dormindo."
+msgid "I think that you already understood, you are asleep."
+msgstr "Acho que você já entendeu, está dormindo."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: The ship, La Johanne, has left Drasil Island, finally."
-msgstr "[Narrator]: O navio, La Johanne, finalmente deixou a Ilha Drasil."
+msgid "The ship, La Johanne, has left Drasil Island, finally."
+msgstr "O navio, La Johanne, finalmente deixou a Ilha Drasil."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: Nard and his crew are taking us to the city of Artis."
-msgstr "[Narrator]: Nard e sua tripulação estão nos levando para a cidade de Artis."
+msgid "Nard and his crew are taking us to the city of Artis."
+msgstr "Nard e sua tripulação estão nos levando para a cidade de Artis."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: There are a lot of things you must be wondering about."
-msgstr "[Narrator]: Há muitas coisas sobre as quais você deve estar se perguntando."
+msgid "There are a lot of things you must be wondering about."
+msgstr "Há muitas coisas sobre as quais você deve estar se perguntando."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: So, search for answers."
-msgstr "[Narrator]: Portanto, busque respostas."
+msgid "So, search for answers."
+msgstr "Portanto, busque respostas."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: ..."
-msgstr "[Narrator]: ..."
+msgid "..."
+msgstr "..."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: Ah, seagulls. We are arriving."
-msgstr "[Narrator]: Ah, gaivotas. Estamos chegando."
+msgid "Ah, seagulls. We are arriving."
+msgstr "Ah, gaivotas. Estamos chegando."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: Wake-up!"
-msgstr "[Narrator]: Acorde!"
+msgid "Wake-up!"
+msgstr "Acorde!"
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: Oh, hello again!"
-msgstr "[Narrator]: Olá de novo!"
+msgid "Oh, hello again!"
+msgstr "Olá de novo!"
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: I hope you still remember me."
-msgstr "[Narrator]: Espero que ainda se lembre de mim."
+msgid "I hope you still remember me."
+msgstr "Espero que ainda se lembre de mim."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: Now, this ship is not the most comfortable, don't you agree?"
-msgstr "[Narrator]: Bem, este navio não é dos mais confortáveis, não acha?"
+msgid "Now, this ship is not the most comfortable, don't you agree?"
+msgstr "Bem, este navio não é dos mais confortáveis, não acha?"
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: Well, hopefully it won't be too long until you reach your destination."
-msgstr "[Narrator]: Bem, espero que não demore muito para você chegar ao seu destino."
+msgid "Well, hopefully it won't be too long until you reach your destination."
+msgstr "Bem, espero que não demore muito para você chegar ao seu destino."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: Argaes, in the ancient continent of Ancea..."
-msgstr "[Narrator]: Argaes, no antigo continente de Ancea..."
+msgid "Argaes, in the ancient continent of Ancea..."
+msgstr "Argaes, no antigo continente de Ancea..."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: What could be waiting for you there?"
-msgstr "[Narrator]: O que pode estar te esperando lá?"
+msgid "What could be waiting for you there?"
+msgstr "O que pode estar te esperando lá?"
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: Maybe you already have been on that continent before."
-msgstr "[Narrator]: Talvez você já tenha estado naquele continente antes."
+msgid "Maybe you already have been on that continent before."
+msgstr "Talvez você já tenha estado naquele continente antes."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: Also, don't you think this ship vaguely... familiar?"
-msgstr "[Narrator]: Além disso, você não acha este navio vagamente... familiar?"
+msgid "Also, don't you think this ship vaguely... familiar?"
+msgstr "Além disso, você não acha este navio vagamente... familiar?"
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: Well, not like you would be able to remember. Even if you wanted."
-msgstr "[Narrator]: Bem, não que você fosse capaz de se lembrar. Mesmo se quisesse."
+msgid "Well, not like you would be able to remember. Even if you wanted."
+msgstr "Bem, não que você fosse capaz de se lembrar. Mesmo se quisesse."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: Ah, sorry. I make too many rhetorical questions, don't I?"
-msgstr "[Narrator]: Ah, desculpe. Eu faço muitas perguntas retóricas, não é?"
+msgid "Ah, sorry. I make too many rhetorical questions, don't I?"
+msgstr "Ah, desculpe. Eu faço muitas perguntas retóricas, não é?"
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: I probably should let you rest, it must have been tiring!"
-msgstr "[Narrator]: Eu provavelmente deveria deixar você descansar, deve ter sido cansativo!"
+msgid "I probably should let you rest, it must have been tiring!"
+msgstr "Eu provavelmente deveria deixar você descansar, deve ter sido cansativo!"
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: But before that, one last question..."
-msgstr "[Narrator]: Mas antes disso, uma última pergunta..."
+msgid "But before that, one last question..."
+msgstr "Mas antes disso, uma última pergunta..."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
-msgid "[Narrator]: Actually... Wouldn't now be a good time to wake up?"
-msgstr "[Narrator]: Na verdade... Não seria uma boa hora para acordar?"
+msgid "Actually... Wouldn't now be a good time to wake up?"
+msgstr "Na verdade... Não seria uma boa hora para acordar?"
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
@@ -234,33 +234,33 @@ msgstr "Clique nos NPCs (Personagens Não-Jogáveis) ao seu redor para continuar
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
-msgid "[Narrator]: You are on a raft, adrift in the sea."
-msgstr "[Narrator]: Você está em uma jangada, à deriva no mar."
+msgid "You are on a raft, adrift in the sea."
+msgstr "Você está em uma jangada, à deriva no mar."
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
-msgid "[Narrator]: With hunger, thirst, and sleep as your only companions, you have the disturbing realization that you can't remember anything of your former life or identity."
-msgstr "[Narrator]: Com fome, sede e sono como seus únicos companheiros, você tem a perturbadora percepção de que não consegue se lembrar de nada de sua vida ou identidade passadas."
+msgid "With hunger, thirst, and sleep as your only companions, you have the disturbing realization that you can't remember anything of your former life or identity."
+msgstr "Com fome, sede e sono como seus únicos companheiros, você tem a perturbadora percepção de que não consegue se lembrar de nada de sua vida ou identidade passadas."
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
-msgid "[Narrator]: All of a sudden, you hear voices from above."
-msgstr "[Narrator]: De repente, você ouve vozes vindas de cima."
+msgid "All of a sudden, you hear voices from above."
+msgstr "De repente, você ouve vozes vindas de cima."
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
-msgid "[Narrator]: Your body aches, even your hair hurts, and the bright daylight is painful."
-msgstr "[Narrator]: Seu corpo dói, até seu cabelo dói, e a luz forte do dia é dolorosa."
+msgid "Your body aches, even your hair hurts, and the bright daylight is painful."
+msgstr "Seu corpo dói, até seu cabelo dói, e a luz forte do dia é dolorosa."
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
-msgid "[Narrator]: But still, you open your eyes and see a large ship before you!"
-msgstr "[Narrator]: Mas ainda assim, você abre os olhos e vê um grande navio à sua frente!"
+msgid "But still, you open your eyes and see a large ship before you!"
+msgstr "Mas ainda assim, você abre os olhos e vê um grande navio à sua frente!"
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
-msgid "[Narrator]: Aboard stand sailors trying to communicate with you."
-msgstr "[Narrator]: A bordo estão marinheiros tentando se comunicar com você."
+msgid "Aboard stand sailors trying to communicate with you."
+msgstr "A bordo estão marinheiros tentando se comunicar com você."
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
@@ -309,23 +309,23 @@ msgstr "{RaijinVoice}: Ei, você! Consegue nos ouvir? Você está bem?"
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
-msgid "Oh, still alive? What a relive!"
-msgstr "Ah, ainda vivo? Que alívio!"
+msgid "{Sailors}: Oh, still alive? What a relive!"
+msgstr "{Sailors}: Ah, ainda vivo? Que alívio!"
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
-msgid "This castaway needs help, on to the rescue!"
-msgstr "Este náufrago precisa de ajuda, vamos ao resgate!"
+msgid "{Sailors}: This castaway needs help, on to the rescue!"
+msgstr "{Sailors}: Este náufrago precisa de ajuda, vamos ao resgate!"
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
-msgid "[Narrator]: The sailors take you aboard their ship."
-msgstr "[Narrator]: Os marinheiros o levam a bordo de seu navio."
+msgid "The sailors take you aboard their ship."
+msgstr "Os marinheiros o levam a bordo de seu navio."
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
-msgid "[Narrator]: Click on the NPCs (Non-Player Characters) around you to continue the introduction."
-msgstr "[Narrator]: Clique nos NPCs (Personagens Não-Jogáveis) ao seu redor para continuar a introdução."
+msgid "Click on the NPCs (Non-Player Characters) around you to continue the introduction."
+msgstr "Clique nos NPCs (Personagens Não-Jogáveis) ao seu redor para continuar a introdução."
 
 # db/item
 #: db/gen_items.gd
@@ -382,8 +382,8 @@ msgid "Half of a croconut. The pulp is edible and refreshing."
 msgstr "Metade de um croco. A polpa é comestível e refrescante."
 
 #: npcs/items/croconut.gd
-msgid "[Narrator]: Do you want to cut this {croconut}?"
-msgstr "[Narrator]: Você quer cortar este {croconut}?"
+msgid "Do you want to cut this {croconut}?"
+msgstr "Você quer cortar este {croconut}?"
 
 #: npcs/items/croconut.gd
 msgid "Yes."
@@ -394,8 +394,8 @@ msgid "No."
 msgstr "Não."
 
 #: npcs/items/croconut.gd
-msgid "[Narrator]: Which of your weapons do you want to use in order to cut this {croconut}?"
-msgstr "[Narrator]: Qual de suas armas você quer usar para cortar esse {croconut}?"
+msgid "Which of your weapons do you want to use in order to cut this {croconut}?"
+msgstr "Qual de suas armas você quer usar para cortar esse {croconut}?"
 
 #: npcs/items/croconut.gd
 msgid "Knife"
@@ -422,20 +422,20 @@ msgid "Bare Hands"
 msgstr "Mãos nuas"
 
 #: npcs/items/croconut.gd
-msgid "[Narrator]: You hit too hard with your fist, you destroyed your {croconut}."
-msgstr "[Narrator]: Você bateu forte demais com o punho e destruiu seu {croconut}."
+msgid "You hit too hard with your fist, you destroyed your {croconut}."
+msgstr "Você bateu forte demais com o punho e destruiu seu {croconut}."
 
 #: npcs/items/croconut.gd
-msgid "[Narrator]: Your hands are too weak, you did not succeed in opening this {croconut}."
-msgstr "[Narrator]: Suas mãos são muito fracas, você não conseguiu abrir este {croconut}."
+msgid "Your hands are too weak, you did not succeed in opening this {croconut}."
+msgstr "Suas mãos são muito fracas, você não conseguiu abrir este {croconut}."
 
 #: npcs/items/croconut.gd
-msgid "[Narrator]: You opened the {croconut} in two parts, but you crushed one of them."
+msgid "You opened the {croconut} in two parts, but you crushed one of them."
 msgstr "[Narrador]: Você abriu o {croconut} em duas partes, mas esmagou uma delas."
 
 #: npcs/items/croconut.gd
-msgid "[Narrator]: You perfectly cut your {croconut} into two edible parts."
-msgstr "[Narrator]: Você cortou perfeitamente seu {croconut} em duas partes comestíveis."
+msgid "You perfectly cut your {croconut} into two edible parts."
+msgstr "Você cortou perfeitamente seu {croconut} em duas partes comestíveis."
 
 # npcs/sailors.gd
 #~ msgid "Yeye."
