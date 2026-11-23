@@ -111,17 +111,15 @@ func _mostrarComNext(_dialogs: Array) -> void:
 
 ## Opção de response(): op(texto), op(texto, falas), op(texto, chave) ou
 ## op(texto, chave, falas). A chave pode ser um Callable.
-func op(_op: String, _keyOrDialog = null, _dialogs: Array = []) -> Dictionary:
+func op(_op: String, _keyOrDialog: Variant = null, _dialogs: Array = []) -> Opcao:
 	return opif(true, _op, _keyOrDialog, _dialogs)
 
 ## Como op(), mas a opção só aparece se active for verdadeiro (rif do eAthena).
-func opif(active: bool, _op: String, _keyOrDialog = null, _dialogs: Array = []) -> Dictionary:
-	if not active:
-		return {'active': false}
+func opif(active: bool, _op: String, _keyOrDialog: Variant = null, _dialogs: Array = []) -> Opcao:
 	if _keyOrDialog is Array:
 		_dialogs = _keyOrDialog
 		_keyOrDialog = null
-	return {'key': _keyOrDialog, 'option': _op, 'dialogs': _dialogs}
+	return Opcao.new(_op, active, _keyOrDialog, _dialogs)
 
 ## Mostra as opções ativas, espera a escolha e executa só a escolhida.
 ## Opções: String (texto vazio fica escondido), op() ou opif().
@@ -136,13 +134,16 @@ func responseArray(ops: Array) -> Variant:
 	var textos := PackedStringArray()
 	var indices: Array[int] = []
 	for i in ops.size():
-		var _op = ops[i]
+		var _op: Variant = ops[i]
 		if _op is String:
 			if _op == '': continue
-			textos.append(_op.format(dialogVars))
+			textos.append((_op as String).format(dialogVars))
+		elif _op is Opcao:
+			if not (_op as Opcao).ativa: continue
+			textos.append((_op as Opcao).texto.format(dialogVars))
 		else:
-			if not _op.get('active', true): continue
-			textos.append(_op.option.format(dialogVars))
+			push_error('%s: opção %d de response() não é texto nem op()/opif(): %s' % [name, i, _op])
+			return null
 		indices.append(i)
 	if indices.is_empty():
 		push_error('%s: response() sem nenhuma opção ativa.' % name)
@@ -151,13 +152,13 @@ func responseArray(ops: Array) -> Variant:
 	var escolha := await canal.pedirEscolha(textos)
 	await _pararSeCancelada()
 	var indice := indices[escolha]
-	var escolhida = ops[indice]
-	if escolhida is String: return indice
-	await _mostrarComNext(escolhida.dialogs)
-	if escolhida.key is Callable:
-		var _ret = await escolhida.key.call()
+	if ops[indice] is String: return indice
+	var escolhida := ops[indice] as Opcao
+	await _mostrarComNext(escolhida.falas)
+	if escolhida.chave is Callable:
+		var _ret: Variant = await (escolhida.chave as Callable).call()
 		return indice if _ret == null else _ret
-	if escolhida.key != null: return escolhida.key
+	if escolhida.chave != null: return escolhida.chave
 	return indice
 
 ## Estilo eAthena: devolve o índice da opção, a partir de 0 (o eAthena começa

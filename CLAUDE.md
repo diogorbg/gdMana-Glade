@@ -30,7 +30,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 | Pasta | Conteúdo |
 |---|---|
-| `lib/` | Núcleo: `NpcRes`, `Map`, `NpcMap`, `PlayerServer`, `ItemRes`, `DB_Global`, `Server` |
+| `lib/` | Núcleo: `NpcRes`, `Opcao`, `Map`, `NpcMap`, `PlayerServer`, `ItemRes`, `DB_Global`, `Server` |
 | `npcs/` | `Const` (enums), `DataBase` (registro de itens), NPCs portados (`.gd` + `.txt` original) |
 | `npcs/items/` | Scripts de uso de item (ex.: `croconut.gd`), que também estendem `NpcRes` |
 | `db/` | Recursos `.tres` de itens (`ItemRes`) e NPCs; `gen_items.gd` é **gerado** |
@@ -53,7 +53,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 - **API de diálogo** (em `lib/npcRes.gd`):
   - `dialog("Nome: texto", ...)` — **não pausa** (como `mes`); divide em `": "` para extrair o falante; strings passam por `.format(dialogVars)`.
   - `setDialogVar`/`setDialogVars` — variáveis `{chave}`; `{player}` é definida automaticamente.
-  - Pausas, todas com `await`: `next()`, `close()` (o script continua depois, como `close2;`), `select('A', 'B')` (índice a partir de 0, `''` esconde) e `response(...)` com `op(texto, chaveOuDialogos, dialogos)` / `opif(condição, ...)`. `response` executa só a opção escolhida e devolve o retorno do `Callable` (se não for null), senão a chave customizada, senão o índice original (contando as escondidas).
+  - Pausas, todas com `await`: `next()`, `close()` (o script continua depois, como `close2;`), `select('A', 'B')` (índice a partir de 0, `''` esconde) e `response(...)` com `op(texto, chaveOuDialogos, dialogos)` / `opif(condição, ...)`, que devolvem uma `Opcao` (`lib/opcao.gd`: `texto`, `ativa`, `chave`, `falas`). `response` executa só a opção escolhida e devolve o retorno do `Callable` (se não for null), senão a chave customizada, senão o índice original (contando as escondidas).
   - `NEXT` (constante `'[next]'`) só pausa **dentro das falas de `op()`**; em `dialog()` gera erro.
   - `debug/gdscript/warnings/missing_await` está como **Error** no `project.godot`: chamar corrotina sem `await` não compila. Para disparar sem esperar, use `@warning_ignore("missing_await")`. Chamadas dinâmicas (`Callable.call()`, variáveis sem tipo, `_onTalk()` sobrescrito) não são checadas.
 - **Quests:** `getQuest/setQuest/hasQuest/delQuest` (equivalentes a `getq/setq` do eAthena) delegam para `PlayerServer.quest_data`, indexado pelo **nome** do enum `Quest`.
