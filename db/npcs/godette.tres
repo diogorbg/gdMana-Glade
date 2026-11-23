@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="NPC_Godette" load_steps=2 format=3 uid="uid://437osr63mj5g"]
-
-[ext_resource type="Script" uid="uid://bgin40j5sdq7g" path="res://npcs/npcGodette.gd" id="1_m5rgr"]
-
-[resource]
-script = ExtResource("1_m5rgr")
-name = "Godette"
-desc = "Um npc de testes. Só para saber se as coisas funcionam."
-metadata/_custom_type_script = "uid://bgin40j5sdq7g"

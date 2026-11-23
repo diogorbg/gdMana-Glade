@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/player.gd" id="1_25dbc"]
 [ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://lib/npcMap.gd" id="2_5dcop"]
-[ext_resource type="Resource" uid="uid://437osr63mj5g" path="res://db/npcs/godette.tres" id="3_y8v1q"]
+[ext_resource type="Script" uid="uid://bgin40j5sdq7g" path="res://npcs/npcGodette.gd" id="3_niolm"]
 [ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://npcs/sailors.gd" id="4_niolm"]
 [ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://npcs/narrator.gd" id="5_5dcop"]
 [ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://npcs/elmoSailors.gd" id="6_y8v1q"]
@@ -84,6 +84,12 @@ func _ready() -> void:
 	p1.listItems()
 "
 
+[sub_resource type="Resource" id="Resource_niolm"]
+script = ExtResource("3_niolm")
+name = "Godette"
+desc = "Um npc de testes. Só para saber se as coisas funcionam."
+metadata/_custom_type_script = "uid://bgin40j5sdq7g"
+
 [sub_resource type="Resource" id="Resource_25dbc"]
 script = ExtResource("4_niolm")
 name = "Sailors"
@@ -126,7 +132,7 @@ metadata/_custom_type_script = "uid://b4x8f3n1d254v"
 
 [node name="npcGodette" type="Node2D" parent="." unique_id=960913009]
 script = ExtResource("2_5dcop")
-npc = ExtResource("3_y8v1q")
+npc = SubResource("Resource_niolm")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
 [node name="npcSailors" type="Node2D" parent="." unique_id=318314719]
