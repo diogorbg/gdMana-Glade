@@ -26,6 +26,8 @@ script/source = "extends Map
 const SO := ''
 ## Segundos entre as respostas do jogador simulado (0 = sem espera).
 const ATRASO := 0.0
+## Idioma fixo do teste, para o resultado não depender do sistema ('' = do sistema).
+const IDIOMA := 'pt_BR'
 
 @onready var p1: PlayerServer = $p1
 @onready var p2: PlayerServer = $p2
@@ -49,6 +51,7 @@ func cenarios() -> Array[Dictionary]:
 	]
 
 func _ready() -> void:
+	if IDIOMA: TranslationServer.set_locale(IDIOMA)
 	super._ready()
 	listNpcs()
 	print()

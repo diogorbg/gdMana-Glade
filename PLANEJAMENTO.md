@@ -238,7 +238,7 @@ Legenda: ⭐ = destrava outras tarefas · 🧩 = melhora a escrita de NPCs · �
 - [ ] **Registrar automaticamente** os scripts de `npcs/` em `translations_pot_files`. Hoje cada NPC novo precisa ser adicionado à mão no `project.godot`, e é fácil esquecer.
 - [ ] **Gênero** (o `lg()` do eAthena): `tr("texto", "female")` usa o segundo parâmetro (contexto) para ter uma tradução por gênero.
 - [ ] **Plural:** `tr_n("%d item", "%d items", qtd)`.
-- [ ] Definir o idioma do teste: hoje o idioma depende do sistema operacional. Um `TranslationServer.set_locale('pt_BR')` na cena de teste deixa o resultado previsível.
+- [x] **Idioma do teste:** a constante `IDIOMA` (`'pt_BR'`) da cena `testeGodette` chama `TranslationServer.set_locale()` antes do `super._ready()`, então o resultado não depende mais do sistema operacional (`''` volta ao idioma do sistema).
 
 ### Fase 7: interface de diálogo 🧩
 
