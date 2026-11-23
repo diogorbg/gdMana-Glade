@@ -84,6 +84,9 @@ O que você precisa lembrar:
 | `opif(condicao, 'texto', ...)` | Opção que só aparece se a condição for verdadeira. | `rif(...)` |
 | `getQuest(Quest.x)` / `setQuest(Quest.x, v)` / `hasQuest` / `delQuest` | Estado de quest do jogador. | `getq` / `setq` |
 | `tr("texto em inglês")` | Texto traduzível (`locale/pt_BR.po`). | `l("...")` |
+| `mesqErro(Quest.x)` | Estado de quest inesperado: avisa o jogador e registra o erro com arquivo e linha do NPC. O contexto (2º parâmetro) é opcional e, sem ele, vem o nome da função. | `mesqErro` |
+| `erro("mensagem")` | `push_error` com o nome do NPC e a linha do script dele (ver 1.8). | `consolemes`, `debugmes` |
+| `listQuests()` / `listItems()` | Listam as quests e os itens do jogador da conversa (também em `player.listQuests()`). | — |
 
 Exemplo real, de `npcs/npcGodette.gd`:
 
@@ -159,6 +162,14 @@ print(sim.ok, sim.erro, sim.caminho)
 - **Falha** (e cancela a conversa) se as escolhas acabarem ou o índice não existir. Sobrar escolha no fim também é falha, porque indica que o caminho do NPC mudou.
 - Na `testeGodette.tscn`, cada cenário é um `Dictionary` (`nome`, `player`, `npc`, `usar`, `quests`, `escolhas`). As quests do jogador são zeradas antes de cada um. A constante `SO` filtra pelo nome, e cenários com player ou NPC invisível são pulados.
 
+### 1.8 Erros e depuração
+
+- **Erro com arquivo e linha:** os erros do motor (`response()` sem opção ativa, `next()` fora de conversa, NPC inexistente no `talkNpc`...) e o `mesqErro` saem com `em res://npcs/<npc>.gd:<linha> em <função>()`. É o primeiro quadro de `get_stack()` fora de `res://lib/` (`NpcRes.quadroNoScript()`/`ondeNoScript()`). Dentro de `lib/`, use `erro(msg)` no lugar de `push_error`, e fora do `NpcRes` use `NpcRes.ondeNoScript()`.
+- A pilha só existe em build de editor/debug (ou com `debug/settings/gdscript/always_track_call_stacks`). Sem ela, a mensagem sai sem o local, e o contexto do `mesqErro` vira `?`.
+- A Godot 4.7 já imprime o backtrace GDScript completo abaixo de todo `push_error`. A linha `em ...` serve para achar o NPC sem ler a pilha toda, e aparece também no painel Depurador > Erros.
+- **Listagens:** `map.listNpcs()` (NPCs e cópias por jogador), `db.listItems()` (itens do jogo), `player.listQuests()` e `player.listItems()` (estado do jogador). A `testeGodette.tscn` chama as do `p1` no fim.
+- **Vazamentos (ObjectDB Profiler, desde a 4.6):** rode a `testeGodette.tscn` pelo editor (F6) com `ATRASO = 0.5`. Em Depurador > ObjectDB Profiler, tire um snapshot logo no começo e outro depois do resumo `N cenário(s) ok`, e compare com *Diff Against*. Na aba Classes, veja o Delta de `NPC_*`, `CanalSimulado` e `GDScriptFunctionState`: cópias de NPC que sobram são as do dicionário `npcs` (Fase 8). Em *Objects* > *Inbound References*, aparece quem segura uma cópia que deveria ter sido liberada (ver 1.5, "Limitação").
+
 ### 1.6 O que ainda é "de mentira"
 
 - **Não existe tela de diálogo.** Só o `CanalConsole` e o `CanalSimulado`.
@@ -216,10 +227,10 @@ Legenda: ⭐ = destrava outras tarefas · 🧩 = melhora a escrita de NPCs · �
 
 ### Fase 5: ferramentas e erros 🛠️
 
-- [ ] **Erro com arquivo e linha:** o `mesqErro` mostraria onde o problema aconteceu, usando `get_stack()` (só em debug) ou `Engine.capture_script_backtraces()` (Godot 4.5+).
-- [ ] **Listagens de depuração** já existem (`listNpcs`, `db.listItems`). Somar `listQuests(player)` e `listItems(player)`.
-- [ ] Usar os **snapshots do ObjectDB** (debugger, desde a Godot 4.6) para acompanhar vazamentos, como o dicionário `npcs` que só cresce (Fase 8).
-- [ ] (Se fizer falta) Verificador próprio de `await` esquecido, só para as chamadas dinâmicas que o analisador da Godot não pega.
+- [x] **Erro com arquivo e linha** (ver 1.8): `mesqErro` e os erros do motor apontam a linha do script do NPC, via `get_stack()`. O contexto do `mesqErro` ficou opcional. `Engine.capture_script_backtraces()` não foi necessário, porque `get_stack()` basta para achar um quadro.
+- [x] **Listagens de depuração:** `player.listQuests()`/`player.listItems()` e os atalhos `listQuests()`/`listItems()` no `NpcRes`. O `listItems` lê `items_data`, que ainda não tem as funções de inventário (Fase 4).
+- [x] **Snapshots do ObjectDB:** só a receita manual (ver 1.8), sem ferramenta. Automatizar, se fizer falta, comparando `Performance.OBJECT_COUNT` antes e depois dos cenários.
+- [ ] (Se fizer falta) Verificador próprio de `await` esquecido, só para as chamadas dinâmicas que o analisador da Godot não pega. Fica para quando um `await` esquecido causar um bug de verdade.
 
 ### Fase 6: tradução 🧩
 

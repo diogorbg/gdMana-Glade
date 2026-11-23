@@ -77,6 +77,8 @@ func _ready() -> void:
 		for f in falhas: print_rich('[color=#ff6b6b]- %s[/color]' % f)
 	print()
 	listNpcs()
+	p1.listQuests()
+	p1.listItems()
 "
 
 [sub_resource type="Resource" id="Resource_25dbc"]

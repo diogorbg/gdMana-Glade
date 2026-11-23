@@ -74,7 +74,8 @@ func cancelarConversa() -> void:
 func _conversar(npcName: String, usar: bool) -> bool:
 	var _npc := (get_parent() as Map).getNpc(npcName)
 	if not _npc:
-		push_error("%s: NPC '%s' não existe no mapa." % [name, npcName])
+		var onde := NpcRes.ondeNoScript()
+		push_error("%s: NPC '%s' não existe no mapa.%s" % [name, npcName, '\n    em ' + onde if onde else ''])
 		return false
 	if npcAtual:
 		debugVar("%s já está conversando com '%s': '%s' ignorado." % [playerName, npcAtual.name, _npc.name])
@@ -104,6 +105,21 @@ func terminarConversa(_npc: NpcRes, cancelada := false) -> void:
 	conversaTerminou.emit(_npc, cancelada)
 
 func debugVar(s: Variant) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
+
+## Listagens de depuração (como db.listItems e map.listNpcs).
+func listQuests() -> void:
+	print('=== Quests de %s ===' % playerName)
+	if quest_data.is_empty(): print('(nenhuma)')
+	for qName in quest_data:
+		print_rich('[color=#a1ffe0]%s[/color]: %d' % [qName, quest_data[qName]])
+
+func listItems() -> void:
+	print('=== Itens de %s ===' % playerName)
+	if items_data.is_empty(): print('(nenhum)')
+	for id in items_data:
+		var item := DataBase.ItemData.get(id) as ItemRes
+		print_rich('[color=#a1ffe0][%d.%s][/color] x%d: %s' % [id, Const.Item.find_key(id),
+			items_data[id], tr(item.name) if item else '?'])
 
 func hasQuest(quest: Const.Quest) -> bool:
 	var qName: String = Const.Quest.find_key(quest)

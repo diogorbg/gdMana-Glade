@@ -23,6 +23,25 @@ func debugDebug(s: Variant) -> void: print_rich('[color=#ff8ccc]%s[/color]' % s)
 func debugCmd(s: Variant) -> void: print_rich('[color=#66e5ff]%s[/color]' % s)
 func debugText(s: Variant) -> void: print_rich('[color=#ffeda1]%s[/color]' % s)
 
+## Onde o script do NPC chamou o motor: o primeiro quadro da pilha fora de
+## res://lib/, como {source, line, function}. Vazio se não houver pilha
+## (build release sem debug/settings/gdscript/always_track_call_stacks).
+static func quadroNoScript() -> Dictionary:
+	for q in get_stack():
+		if not String(q.source).begins_with('res://lib/'): return q
+	return {}
+
+## "res://npcs/narrator.gd:27 em _onTalk()", ou '' se não houver pilha.
+static func ondeNoScript() -> String:
+	var q := quadroNoScript()
+	return '%s:%d em %s()' % [q.source, q.line, q.function] if q else ''
+
+## push_error com o arquivo e a linha do script do NPC (o push_error sozinho
+## aponta para a linha do motor, em lib/).
+func erro(msg: String) -> void:
+	var onde := ondeNoScript()
+	push_error('%s: %s%s' % [name, msg, '\n    em ' + onde if onde else ''])
+
 func getNpc(key: String) -> NpcRes:
 	if key in npcs:
 		return npcs.get(key)
@@ -58,7 +77,7 @@ func conversar(_player: PlayerServer, usar: bool) -> void:
 
 func _temConversa(cmd: String) -> bool:
 	if canal: return true
-	push_error('%s: %s() só funciona numa conversa com jogador.' % [name, cmd])
+	erro('%s() só funciona numa conversa com jogador.' % cmd)
 	return false
 
 ## Nunca é emitido: prende o script se a conversa foi cancelada e a cópia,
@@ -104,7 +123,7 @@ func narratorArray(_textos: Array) -> void:
 	var falas: Array[Dictionary] = []
 	for _t in _textos:
 		if _t is not String:
-			push_error('%s: narrator() só aceita textos: %s' % [name, _t])
+			erro('narrator() só aceita textos: %s' % _t)
 			continue
 		falas.append({
 			'nome': '',
@@ -146,11 +165,11 @@ func responseArray(ops: Array) -> Variant:
 			if not (_op as Opcao).ativa: continue
 			textos.append((_op as Opcao).texto.format(dialogVars))
 		else:
-			push_error('%s: opção %d de response() não é texto nem op()/opif(): %s' % [name, i, _op])
+			erro('opção %d de response() não é texto nem op()/opif(): %s' % [i, _op])
 			return null
 		indices.append(i)
 	if indices.is_empty():
-		push_error('%s: response() sem nenhuma opção ativa.' % name)
+		erro('response() sem nenhuma opção ativa.')
 		return null
 
 	var escolha := await canal.pedirEscolha(textos)
@@ -171,7 +190,7 @@ func responseArray(ops: Array) -> Variant:
 func select(...opcoes: Array) -> int:
 	for _o in opcoes:
 		if _o is not String:
-			push_error('%s: select() só aceita textos. Para op()/opif(), use response().' % name)
+			erro('select() só aceita textos. Para op()/opif(), use response().')
 			return -1
 	var _ret = await responseArray(opcoes)
 	return -1 if _ret == null else _ret
@@ -181,15 +200,28 @@ func getQuest(quest: Quest, def := 0) -> int: return player.getQuest(quest, def)
 func setQuest(quest: Quest, value: int) -> int: return player.setQuest(quest, value)
 func delQuest(quest: Quest) -> void: player.delQuest(quest)
 
-func mesqErro(quest: Quest, context: String) -> void:
+## Listagens de depuração do jogador desta conversa.
+func listQuests() -> void:
+	if _temConversa('listQuests'): player.listQuests()
+
+func listItems() -> void:
+	if _temConversa('listItems'): player.listItems()
+
+## Estado de quest inesperado (mesqErro do eAthena): avisa o jogador e registra
+## o erro com o arquivo e a linha do NPC. Sem `context`, usa o nome da função
+## que chamou (ou '?' sem pilha).
+func mesqErro(quest: Quest, context := '') -> void:
 	var qName: String = Quest.find_key(quest)
 	var qValue := getQuest(quest)
+	var q := quadroNoScript()
+	if not context: context = String(q.function) if q else '?'
 	# Não passa por dialog(): a mensagem contém ": " e viraria "nome de quem fala".
 	_exibirFalas([
 		{'nome': '', 'texto': tr("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context]},
 		{'nome': '', 'texto': tr('Please contact the staff for technical support.')},
 	])
-	printerr("%s.'%s': %s state %s in %s" % [map.name, name, qName, qValue, context])
+	push_error("%s.'%s': %s state %s in %s%s" % [map.name, name, qName, qValue, context,
+		'\n    em %s:%d' % [q.source, q.line] if q else ''])
 
 ## Pausa o script até o jogador clicar em "próximo" (next; do eAthena).
 ## Pausar não é paginar: use só antes de algo que deve esperar a leitura.
