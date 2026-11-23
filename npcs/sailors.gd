@@ -19,7 +19,7 @@ func _onTalk():
 	#if (.@lang >= 0 && .@lang <= MAX_LANG) Lang = .@lang;
 	#TranslationServer.set_locale('pt_BR')
 
-	await narrator(
+	narrator(
 		# Você está em uma jangada, à deriva no mar.
 		tr("You are on a raft, adrift in the sea."),
 		# Com fome, sede e sono como seus únicos companheiros, você tem a perturbadora percepção de que não consegue se lembrar de nada de sua vida ou identidade passadas.
@@ -29,6 +29,7 @@ func _onTalk():
 		tr("But still, you open your eyes and see a large ship before you!"),
 		tr("Aboard stand sailors trying to communicate with you."),
 	)
+	# Os next() daqui seguram a câmera (setcamnpc/restorecam) até o jogador ler.
 	await next()
 
 	#setcamnpc("Sailors", -64, -32)
@@ -45,9 +46,10 @@ func _onTalk():
 	await next()
 	#setcamnpc()
 	setDialogVar('RaijinVoice', tr("Raijin Voice"))
-	dialog(tr("{RaijinVoice}: From the East? As in... Ancea?"))
-	await next()
-	dialog(tr("{RaijinVoice}: Hey you! Can you hear us? Are you okay?"))
+	dialog(
+		tr("{RaijinVoice}: From the East? As in... Ancea?"),
+		tr("{RaijinVoice}: Hey you! Can you hear us? Are you okay?"),
+	)
 	await next()
 	#restorecam()
 
@@ -74,7 +76,7 @@ func _onTalk():
 	await next()
 	#restorecam()
 
-	await narrator(
+	narrator(
 		# Os marinheiros o levam a bordo de seu navio.
 		tr("The sailors take you aboard their ship."),
 		tr("Click on the NPCs (Non-Player Characters) around you to continue the introduction."),

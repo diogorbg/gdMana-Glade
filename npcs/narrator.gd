@@ -34,21 +34,20 @@ func _onTalk() -> void:
 		#bindatcmd("force-artis", "%s::travelToArtis" % player.name)
 
 func travelToArtis(): # Quest state: 0
-	await narrator(
+	narrator(
 		# Veja, finalmente nos encontramos.
 		tr('Look, we finally meet.'),
 		tr('I think that you already understood, you are asleep.'),
 		tr('The ship, La Johanne, has left Drasil Island, finally.'),
 		tr('Nard and his crew are taking us to the city of Artis.'),
 	)
-	await next()
 
 	# Legacy accounts are excluded
 	# Only one referral per vault account
 	#.@refVault = bitwise_get(getvaultvar(REFERRAL_PROG), 0x00FFFFFF, 0);
 	#if (!islegacyaccount() && .@refVault < 1) referralSystem()
 
-	await narrator(
+	narrator(
 		# Há muitas coisas sobre as quais você deve estar se perguntando.
 		tr('There are a lot of things you must be wondering about.'),
 		tr('So, search for answers.'),
@@ -57,7 +56,7 @@ func travelToArtis(): # Quest state: 0
 		tr('...'),
 		tr('Wake-up!')
 	)
-	await close()
+	await close() # espera a leitura antes do warp
 	setQuest_1()
 
 func setQuest_1():
@@ -68,7 +67,7 @@ func setQuest_1():
 	#warp("SavePoint", 0, 0)
 
 func travelToArgaes():
-	await narrator(
+	narrator(
 		# Olá de novo!
 		tr("Oh, hello again!"),
 		tr("I hope you still remember me."),
@@ -77,10 +76,9 @@ func travelToArgaes():
 		tr("Argaes, in the ancient continent of Ancea..."),
 		tr("What could be waiting for you there?")
 	)
-	await next()
 	# Special dialog for Legacy accounts # To relate to Doomsday event
 	if isLegacyAccount():
-		await narrator(
+		narrator(
 			# Talvez você já tenha estado naquele continente antes.
 			tr("Maybe you already have been on that continent before."),
 			tr("Also, don't you think this ship vaguely... familiar?"),
@@ -89,9 +87,8 @@ func travelToArgaes():
 			tr("I probably should let you rest, it must have been tiring!"),
 			tr("But before that, one last question...")
 		)
-		await next()
 	# Na verdade... Não seria uma boa hora para acordar?
-	await narrator(tr("Actually... Wouldn't now be a good time to wake up?"))
+	narrator(tr("Actually... Wouldn't now be a good time to wake up?"))
 	await close()
 	setQuest_2()
 

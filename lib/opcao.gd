@@ -7,7 +7,7 @@ var texto: String
 var ativa: bool
 ## Retorno de response(): null (índice), um valor qualquer ou um Callable.
 var chave: Variant
-## Falas mostradas ao escolher, antes da chave. NEXT pausa aqui.
+## Falas mostradas ao escolher, antes da chave (não pausam: o canal pagina).
 var falas: Array
 
 func _init(_texto: String, _ativa := true, _chave: Variant = null, _falas: Array = []) -> void:

@@ -68,21 +68,18 @@ signal _nunca
 func _pararSeCancelada() -> void:
 	if canal.cancelou: await _nunca
 
-const NEXT = '[next]'
-
 ## Mostra falas ("Nome: texto"). Não pausa, como o `mes` do eAthena.
-## Para pausar use `await next()`. NEXT só pausa dentro das falas de op().
+## Paginar é papel do canal (a UI mostra uma fala por vez, sem ida ao servidor).
+## Use `await next()` só para segurar o script até o jogador ler (ex.: antes de
+## dar um item, mudar a câmera ou teleportar), nunca para paginar texto.
 func dialog(..._dialogs: Array) -> void: dialogArray(_dialogs)
 
-func dialogArray(_dialogs: Array) -> void:
-	if NEXT in _dialogs:
-		push_error('%s: NEXT dentro de dialog() não pausa. Use "await next()" ou NEXT dentro de op().' % name)
-	_mostrar(_dialogs)
+func dialogArray(_dialogs: Array) -> void: _mostrar(_dialogs)
 
 func _mostrar(_dialogs: Array) -> void:
 	var falas: Array[Dictionary] = []
 	for _o in _dialogs:
-		if _o is not String or _o == NEXT: continue
+		if _o is not String: continue
 		var _s := (_o as String).format(dialogVars).split(': ', true, 1)
 		if _s.size() < 2: falas.append({'nome': '', 'texto': _s[0]})
 		else: falas.append({'nome': _s[0], 'texto': _s[1]})
@@ -99,33 +96,22 @@ func _exibirFalas(falas: Array[Dictionary]) -> void:
 
 ## Narração (narrator do eAthena): texto sem falante, que o canal mostra no
 ## estilo NARRACAO (ex.: legenda), e não como fala de alguém. Aceita {vars}.
-## Pausa (next) entre as linhas, mas não depois da última: em seguida use
-## await next() ou await close() (os S_LAST_NEXT / S_LAST_CLOSE do eAthena).
-func narrator(..._textos: Array) -> void: await narratorArray(_textos)
+## Como dialog(), não pausa: o canal pagina. O S_LAST_NEXT / S_LAST_CLOSE do
+## eAthena vira um await next() / await close() depois, se precisar.
+func narrator(..._textos: Array) -> void: narratorArray(_textos)
 
 func narratorArray(_textos: Array) -> void:
-	for i in _textos.size():
-		if _textos[i] is not String or _textos[i] == NEXT:
-			push_error('%s: narrator() só aceita textos (as linhas já pausam entre si).' % name)
+	var falas: Array[Dictionary] = []
+	for _t in _textos:
+		if _t is not String:
+			push_error('%s: narrator() só aceita textos: %s' % [name, _t])
 			continue
-		_exibirFalas([{
+		falas.append({
 			'nome': '',
-			'texto': (_textos[i] as String).format(dialogVars),
+			'texto': (_t as String).format(dialogVars),
 			'estilo': CanalDialogo.Estilo.NARRACAO,
-		}])
-		if canal and i < _textos.size() - 1: await next()
-
-## Falas de op(): aqui NEXT pausa de verdade.
-func _mostrarComNext(_dialogs: Array) -> void:
-	var bloco := []
-	for _o in _dialogs:
-		if _o is String and _o == NEXT:
-			_mostrar(bloco)
-			bloco = []
-			await next()
-		else:
-			bloco.append(_o)
-	_mostrar(bloco)
+		})
+	_exibirFalas(falas)
 
 ## Opção de response(): op(texto), op(texto, falas), op(texto, chave) ou
 ## op(texto, chave, falas). A chave pode ser um Callable.
@@ -172,7 +158,7 @@ func responseArray(ops: Array) -> Variant:
 	var indice := indices[escolha]
 	if ops[indice] is String: return indice
 	var escolhida := ops[indice] as Opcao
-	await _mostrarComNext(escolhida.falas)
+	_mostrar(escolhida.falas)
 	if escolhida.chave is Callable:
 		var _ret: Variant = await (escolhida.chave as Callable).call()
 		return indice if _ret == null else _ret
@@ -205,7 +191,8 @@ func mesqErro(quest: Quest, context: String) -> void:
 	])
 	printerr("%s.'%s': %s state %s in %s" % [map.name, name, qName, qValue, context])
 
-## Pausa até o jogador clicar em "próximo" (next; do eAthena).
+## Pausa o script até o jogador clicar em "próximo" (next; do eAthena).
+## Pausar não é paginar: use só antes de algo que deve esperar a leitura.
 func next() -> void:
 	if not _temConversa('next'): return
 	await canal.pedirNext()

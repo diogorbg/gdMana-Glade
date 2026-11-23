@@ -72,11 +72,10 @@ O que você precisa lembrar:
 | Comando | O que faz | eAthena |
 |---|---|---|
 | `dialog("{Nome}: texto", "{Nome}: texto", ...)` | Mostra falas. **Não pausa.** O que vem antes de `": "` é quem fala. | `mes`, `mesn`, `mesq` |
-| `await narrator("texto", "texto", ...)` | Narração, sem falante (o canal mostra como legenda). Pausa **entre** as linhas, não depois da última: termine com `await next()` ou `await close()`. | `narrator(S_LAST_NEXT/S_LAST_CLOSE, ...)`, `mesn l("Narrator")` + `mesc(..., 9)` |
+| `narrator("texto", "texto", ...)` | Narração, sem falante (o canal mostra como legenda). **Não pausa**, como `dialog()`. | `narrator(S_LAST_NEXT/S_LAST_CLOSE, ...)`, `mesn l("Narrator")` + `mesc(..., 9)` |
 | `setDialogVar('Elmo', tr('Elmo'))` | Cria a variável `{Elmo}` para usar nos textos. | `.@nome$` + `sprintf` |
 | `{player}` | Nome do jogador, já definido automaticamente. | `strcharinfo(0)` |
-| `await next()` | Pausa até o jogador clicar em "próximo". | `next;` |
-| `NEXT` (só dentro das falas de `op()`) | Pausa no meio da resposta de uma opção. Em `dialog()` dá erro. | `next;` |
+| `await next()` | **Pausa o script** até o jogador ler o que já foi mostrado. Só antes de algo que deve esperar a leitura (ver 1.3.1). | `next;` |
 | `await close()` | Mostra "fechar" e espera o clique. O script continua depois. | `close2;` |
 | `await select('A', 'B')` | Opções só de texto; devolve o índice (a partir de 0). `''` esconde. | `select(...)` |
 | `await response(...)` | Opções com falas, chaves e funções (ver `op`/`opif`). Devolve o retorno do `Callable` (se não for `null`), senão a chave customizada, senão o índice original. | `select(...)` / `menu` |
@@ -92,8 +91,7 @@ Exemplo real, de `npcs/npcGodette.gd`:
 func _onTalk():
 	setDialogVar('Godette', name)
 	dialog("{Godette}: Olá '{player}'.")
-	await next()
-	var resp = await response(
+	var resp = await response(                         # a UI mostra as opções depois das falas
 		'Uma opção',                                   # só texto
 		op('Com resposta', ['{Godette}: Já posso responder aqui.']),
 		opif(false, 'Nem mostro esta opção', [...]),   # escondida
@@ -101,6 +99,21 @@ func _onTalk():
 	)
 	await close()
 ```
+
+#### 1.3.1 Pausar não é paginar
+
+- **Paginar** (mostrar uma fala por vez e esperar o clique para a próxima) é papel do **canal**, e só o `CanalUI` precisa disso. Ele recebe todas as falas de uma vez e pagina **no cliente**, sem ida e volta ao servidor. Console e simulado não paginam.
+- **Pausar** (`await next()`, `await close()`) segura o **script** no servidor até o jogador ler o que já foi mostrado. Serve para um efeito não acontecer antes da hora: dar ou tirar item, mudar quest antes de mostrar o resultado, mover a câmera, teleportar, iniciar timer.
+
+```gdscript
+dialog("{Elmo}: Vou te dar um item.")
+await next()                       # o item só chega depois que o jogador leu
+addItem(Item.croconut, 1)
+narrator(tr("You got a {croconut}."))
+```
+
+- No eAthena, todo `next;` é uma ida ao servidor, e é isso que deixa os diálogos do TMW lentos. **Não herdamos isso.** Ao portar, só mantenha o `next;` que vem antes de um efeito. Os que só separam falas somem, e as falas vão juntas num `dialog()`/`narrator()`.
+- Opções (`response`/`select`) já esperam o jogador, então não precisam de `next()` antes. O canal mostra as falas pendentes e depois as opções.
 
 > ⚠️ **Armadilha principal:** `next()`, `close()`, `response()` e `select()` exigem `await`, e também qualquer função sua que os chame. Com `debug/gdscript/warnings/missing_await = Error` no `project.godot`, esquecer vira erro de compilação, **mas só quando a Godot sabe o tipo**. Ela não sabe em `Callable.call()`, variáveis sem tipo (`var npc = ...`) e métodos sobrescritos como `_onTalk()`: ali, use `await` por conta própria. Para chamar de propósito sem esperar, use `@warning_ignore("missing_await")`.
 
@@ -123,7 +136,7 @@ A resposta pode vir na hora ou depois (frame seguinte, clique, RPC). Resposta fo
 |---|---|---|
 | `CanalConsole` ✅ | — | Imprime, avança sozinho no frame seguinte e escolhe sempre `escolhaPadrao` (0). |
 | `CanalSimulado` ✅ | 2 | Responde a partir de uma lista de escolhas e registra o caminho (ver 1.7). |
-| `CanalUI` | 7 | Caixa de diálogo de verdade. |
+| `CanalUI` | 7 | Caixa de diálogo de verdade. **Pagina as falas no cliente** (ver 1.3.1). |
 | `CanalRede` | 8 | Envia por RPC e espera a resposta do cliente. |
 
 ### 1.5 Cancelamento (não mexer sem reler)
@@ -190,8 +203,8 @@ Legenda: ⭐ = destrava outras tarefas · 🧩 = melhora a escrita de NPCs · �
 - [x] **Unificar `op` e `opif`:** hoje são quase cópias. `op()` pode virar `opif(true, ...)`.
 - [x] **Tipagem** nas funções da base (`func dialog(...falas: Array) -> void`, `-> int`...) para o editor avisar erros antes de rodar. Quests agora são `int` (`quest_data: Dictionary[String, int]`). Os `_on*()` são `-> void`, e o override sem tipo herda isso.
 - [ ] **Comandos de eAthena que faltam**, criados aos poucos conforme os NPCs portados pedirem: `warp`, `savepoint`, `setcamnpc`/`restorecam`, `addtimer`/`deltimer` (o `onSlow` do Elmo depende disso), `isLegacyAccount` (hoje sempre `true`), `displayBottom`, `npcTalk3`. Primeiro como "stubs" que só imprimem, depois de verdade.
-- [x] **Formato de fala:** falas de personagem usam `dialog("{Elmo}: ...")` (nome traduzido uma vez via `setDialogVar`). Narração usa `await narrator(...)`, que manda as falas com `estilo = CanalDialogo.Estilo.NARRACAO` e sem falante: o canal decide como mostrar (legenda na UI, itálico no console, `[narração]` no simulado). O `"[Narrator]: ..."` saiu dos textos e do `.po`. Sailors e Narrator ganharam os `next` do original, e o `close()` duplicado do Narrator saiu.
-- [ ] **`next` entre as falas do Elmo:** o `elmoSailors.txt` pausa a cada fala, o porte mostra todas de uma vez (mesmo problema que o Sailors tinha).
+- [x] **Formato de fala:** falas de personagem usam `dialog("{Elmo}: ...")` (nome traduzido uma vez via `setDialogVar`). Narração usa `narrator(...)`, que manda as falas com `estilo = CanalDialogo.Estilo.NARRACAO` e sem falante: o canal decide como mostrar (legenda na UI, itálico no console, `[narração]` no simulado). O `"[Narrator]: ..."` saiu dos textos e do `.po`. O `close()` duplicado do Narrator saiu.
+- [x] **Pausar não é paginar** (ver 1.3.1): saíram os `next()` que só separavam falas (Narrator, Godette, um do Sailors), a constante `NEXT` das falas de `op()` e a pausa entre as linhas do `narrator()`, que agora não pausa. Ficaram só as pausas antes de efeitos, como câmera, timer e warp. O Elmo já estava certo: um `dialog()` só e `close()` no fim.
 
 ### Fase 4: dados do jogador 🧩
 

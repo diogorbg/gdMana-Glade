@@ -16,10 +16,9 @@ func _onTalk():
 		'{Godette}: Você clicou %dx... e o npcMap.num continua %dx.' % [num, npcMap.num],
 	)
 	if (player.name == 'p1'):
-		await next()
 		await opcoes()
 	if (num < 2):
-		await next()
+		await next() # o timer só começa depois que o jogador leu
 		await map.createTimer(1).timeout
 		dialog("{Godette}: Ainda está aí '{player}' == %s' == '%s'?" % [_player, player.playerName])
 	await close()
@@ -44,10 +43,10 @@ func opcoes():
 		op('Esta opção usa uma key customizada de retorno.', '_minhaKey'), # resp '_minhaKey'
 		op('Esta opção executa uma função.', funcResp), #resp funcResp()
 		op('A última opção. Toquem os tambores. \\o/', [ # resp 8
-			'{Godette}: Agora vou mostrar uma pausa dramática!', NEXT,
-			'{Godette}: ...', NEXT,
-			'{Godette}: ..........', NEXT,
-			'{Godette}: ......................... !!!', NEXT,
+			'{Godette}: Agora vou mostrar uma pausa dramática!',
+			'{Godette}: ...',
+			'{Godette}: ..........',
+			'{Godette}: ......................... !!!',
 			'{Godette}: MUITO dramática... não acha?'
 		])
 	)

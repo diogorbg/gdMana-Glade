@@ -16,7 +16,7 @@ class_name ITEM_Croconut extends NpcRes
 func _onUse():
 	#setDialogVar('croconut', db.getItemTag(Item.croconut))
 	setDialogVar('croconut', db.getItem(Item.croconut).name)
-	await narrator(tr("Do you want to cut this {croconut}?"))
+	narrator(tr("Do you want to cut this {croconut}?"))
 	var resp1 = await response(
 		op(tr('Yes.'), _weapon),
 		tr('No.')
@@ -24,7 +24,7 @@ func _onUse():
 	print('resp1: ', resp1)
 
 func _weapon():
-	await narrator(tr("Which of your weapons do you want to use in order to cut this {croconut}?"))
+	narrator(tr("Which of your weapons do you want to use in order to cut this {croconut}?"))
 	var resp2 = await response(
 		opif(hasItem('knife'), tr('Knife'), _weak),
 		opif(hasItem('piouSlayer'), tr('Piou Slayer'), _weak),
@@ -40,22 +40,22 @@ func _hands():
 	randomize()
 	var r = randi_range(0, 5)
 	if r == 0: # 0: lost
-		await narrator(tr("You hit too hard with your fist, you destroyed your {croconut}."))
+		narrator(tr("You hit too hard with your fist, you destroyed your {croconut}."))
 		confirm_useItem()
 	elif r <= 2: # 1,2: fail
-		await narrator(tr("Your hands are too weak, you did not succeed in opening this {croconut}."))
+		narrator(tr("Your hands are too weak, you did not succeed in opening this {croconut}."))
 	else: # 3,4,5
 		await _weak()
 	return '_hands'
 
 func _weak():
-	await narrator(tr("You opened the {croconut} in two parts, but you crushed one of them."))
+	narrator(tr("You opened the {croconut} in two parts, but you crushed one of them."))
 	confirm_useItem()
 	addItem(Item.halfCroconut, 1)
 	return true
 #
 func _good():
-	await narrator(tr("You perfectly cut your {croconut} into two edible parts."))
+	narrator(tr("You perfectly cut your {croconut} into two edible parts."))
 	confirm_useItem()
 	addItem(Item.halfCroconut, 2)
 
