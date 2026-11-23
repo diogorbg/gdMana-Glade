@@ -26,12 +26,13 @@ O projeto é experimental e explora duas frentes:
 ## Estrutura
 
 ```
-lib/          núcleo: NpcRes, CanalDialogo (Console, Simulado), Map, NpcMap, PlayerServer, ItemRes, DB_Global
+lib/          núcleo: NpcRes, Opcao, CanalDialogo (Console, Simulado), Map, NpcMap, PlayerServer, ItemRes, DB_Global
 npcs/         enums (Const), registro de itens (DataBase) e NPCs portados (.gd + .txt original)
-db/           recursos de itens e NPCs (.tres)
+db/           recursos de itens (.tres); os NPCs ficam embutidos nos nós NpcMap das cenas
 locale/       traduções (pt_BR.po, pot.pot)
 addons/       plugin trGenerator (gera chaves de tradução dos itens)
 perspectiva/  teste_3d/  teste_depth/  sprites/  testes/   experimentos visuais e shaders
+iso_map/      textura pixel art gerada por scripts sobre um render 3D
 ```
 
 ## Exemplo de NPC

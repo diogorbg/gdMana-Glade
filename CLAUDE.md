@@ -33,10 +33,11 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 | `lib/` | Núcleo: `NpcRes`, `Opcao`, `Map`, `NpcMap`, `PlayerServer`, `ItemRes`, `DB_Global`, `Server` |
 | `npcs/` | `Const` (enums), `DataBase` (registro de itens), NPCs portados (`.gd` + `.txt` original) |
 | `npcs/items/` | Scripts de uso de item (ex.: `croconut.gd`), que também estendem `NpcRes` |
-| `db/` | Recursos `.tres` de itens (`ItemRes`) e NPCs; `gen_items.gd` é **gerado** |
+| `db/` | Recursos `.tres` de itens (`ItemRes`); `gen_items.gd` é **gerado** |
 | `locale/` | `pt_BR.po` e `pot.pot` |
 | `addons/trGenerator/` | Plugin de editor que gera chaves de tradução dos itens |
 | `perspectiva/`, `teste_3d/`, `teste_depth/`, `sprites/` | Experimentos 2.5D, modelos `.glb` e sprites |
+| `iso_map/` | Textura pixel art pintada por scripts Python sobre um render 3D (ver `iso_map/README.md`) |
 | `testes/` | Cenas de teste e uma coleção de shaders experimentais |
 
 ## Arquitetura do sistema de NPCs
@@ -57,7 +58,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
   - `setDialogVar`/`setDialogVars` — variáveis `{chave}`; `{player}` é definida automaticamente.
   - Pausas, todas com `await`: `next()`, `close()` (o script continua depois, como `close2;`), `select('A', 'B')` (índice a partir de 0, `''` esconde) e `response(...)` com `op(texto, chaveOuDialogos, dialogos)` / `opif(condição, ...)`, que devolvem uma `Opcao` (`lib/opcao.gd`: `texto`, `ativa`, `chave`, `falas`). `response` executa só a opção escolhida e devolve o retorno do `Callable` (se não for null), senão a chave customizada, senão o índice original (contando as escondidas).
   - `debug/gdscript/warnings/missing_await` está como **Error** no `project.godot`: chamar corrotina sem `await` não compila. Para disparar sem esperar, use `@warning_ignore("missing_await")`. Chamadas dinâmicas (`Callable.call()`, variáveis sem tipo, `_onTalk()` sobrescrito) não são checadas.
-- **Erros:** em `lib/`, use `erro(msg)` (no `NpcRes`) ou `NpcRes.ondeNoScript()` em vez de `push_error` puro, para a mensagem apontar a linha do script do NPC (primeiro quadro de `get_stack()` fora de `res://lib/`). `mesqErro(quest)` faz o mesmo para estado de quest inválido. Listagens: `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()` (`PLANEJAMENTO.md` 1.8).
+- **Erros:** em `lib/`, use `erro(msg)` (no `NpcRes`) ou `NpcRes.ondeNoScript()` em vez de `push_error` puro, para a mensagem apontar a linha do script do NPC (primeiro quadro de `get_stack()` fora de `res://lib/`). `mesqErro(quest)` faz o mesmo para estado de quest inválido. Listagens: `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()` (`PLANEJAMENTO.md` 1.7).
 - **Quests:** `getQuest/setQuest/hasQuest/delQuest` (equivalentes a `getq/setq` do eAthena) delegam para `PlayerServer.quest_data`, indexado pelo **nome** do enum `Quest`.
 - `lib/npc.txt` é a classe `Npc` antiga (usa `TItem`/`TFlag`, que não existem mais). Está como `.txt` de propósito para não compilar — serve de referência para funções de inventário (`itemAdd`, `itemDel`, `itemChange`...) ainda não portadas.
 
@@ -72,7 +73,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 **Novo item:** adicionar ao enum `Const.Item` (`npcs/const.gd`) → criar `.tres` com script `ItemRes` em `db/` → registrar em `DataBase.ItemData` (`npcs/dataBase.gd`) → no editor, *Projeto > Ferramentas > Localization/Gerar Chaves de Item* (regera `db/gen_items.gd`; nunca edite esse arquivo à mão) → atualizar o `.po`.
 
-**Novo NPC:** criar `npcs/<nome>.gd` com `class_name NPC_<Nome> extends NpcRes`, criar o `.tres` (ou recurso embutido) e anexá-lo a um nó `NpcMap` na cena. Se usar `tr()`, **adicione o arquivo a `internationalization/locale/translations_pot_files` no `project.godot`**, senão as strings não entram no POT.
+**Novo NPC:** criar `npcs/<nome>.gd` com `class_name NPC_<Nome> extends NpcRes`, criar um nó `NpcMap` na cena e, no `npc` dele, um recurso **embutido** com esse script (é o padrão: não há mais `.tres` de NPC em `db/`). Se usar `tr()`, **adicione o arquivo a `internationalization/locale/translations_pot_files` no `project.godot`**, senão as strings não entram no POT.
 
 ## Cuidados
 
