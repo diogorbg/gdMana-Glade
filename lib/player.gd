@@ -22,6 +22,11 @@ var items_data: Dictionary[Const.Item, int] = {
 var canal: CanalDialogo = CanalConsole.new()
 ## NPC (recurso do mapa) com quem está conversando. null = livre.
 var npcAtual: NpcRes
+## A cópia de cada NPC deste jogador, pelo recurso original. É o jogador (um
+## Node) quem guarda as cópias: quando ele sai da árvore (desconexão, fim da
+## tela dividida), as cópias são liberadas junto. Dura entre conversas (as
+## variáveis comuns do script, como as .@vars do eAthena).
+var copias: Dictionary[NpcRes, NpcRes] = {}
 
 func _ready() -> void:
 	if not playerName: playerName = name
@@ -63,7 +68,7 @@ func cancelarConversa() -> void:
 	if not npcAtual: return
 	var _npc := npcAtual
 	var idCopia := _idDaCopia(_npc)
-	_npc.npcs.erase(String(name)) # libera a cópia: a Godot cancela os awaits dela
+	copias.erase(_npc) # libera a cópia: a Godot cancela os awaits dela
 	canal.cancelar() # depois de liberar: o resto do script do NPC não roda
 	if is_instance_id_valid(idCopia):
 		# algo (ex.: um lambda guardado) segura a cópia: o script dela acorda,
@@ -92,10 +97,21 @@ func _conversar(npcName: String, usar: bool) -> bool:
 ## cópia do NPC, e cancelarConversa consegue liberá-la.
 func _iniciar(_npc: NpcRes, usar: bool) -> void:
 	@warning_ignore("missing_await") # termina chamando terminarConversa()
-	_npc.getNpc(name).conversar(self, usar)
+	copiaDe(_npc).conversar(self, usar)
+
+## A cópia deste jogador para o NPC original `_npc` (criada na primeira vez).
+func copiaDe(_npc: NpcRes) -> NpcRes:
+	if _npc not in copias: copias[_npc] = _npc.criarCopia()
+	return copias[_npc]
+
+## Esquece as cópias de todos os NPCs (ex.: ao trocar de mapa). Encerra antes
+## a conversa atual, se houver. A próxima conversa roda _onStart de novo.
+func esquecerCopias() -> void:
+	cancelarConversa()
+	copias.clear()
 
 func _idDaCopia(_npc: NpcRes) -> int:
-	return _npc.npcs[String(name)].get_instance_id() if String(name) in _npc.npcs else 0
+	return copias[_npc].get_instance_id() if _npc in copias else 0
 
 ## Chamado pela cópia do NPC quando a conversa acaba (ou por cancelarConversa).
 func terminarConversa(_npc: NpcRes, cancelada := false) -> void:
@@ -107,6 +123,10 @@ func terminarConversa(_npc: NpcRes, cancelada := false) -> void:
 func debugVar(s: Variant) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
 
 ## Listagens de depuração (como db.listItems e map.listNpcs).
+func listCopias() -> void:
+	for _npc in copias:
+		print("| %s: '%s'" % [name, _npc.name])
+
 func listQuests() -> void:
 	print('=== Quests de %s ===' % playerName)
 	if quest_data.is_empty(): print('(nenhuma)')

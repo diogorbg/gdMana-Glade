@@ -35,7 +35,7 @@ Versão atual: **Godot 4.7.2**. Itens que dependem de versão mais nova estão m
 | `npcs/items/croconut.gd` | Script de **usar** um item. Também é um "NPC". | script de item (`callfunc`) |
 | `lib/npcMap.gd` | Nó que coloca um NPC no mapa. Só guarda o recurso `npc`. | a linha `000-0-1,25,28,0 script ...` |
 | `lib/map.gd` | O mapa. Ao iniciar, procura os `NpcMap` filhos e registra os NPCs pelo nome do nó. | o mapa no servidor |
-| `lib/player.gd` | O jogador (`PlayerServer`). Guarda quests (`quest_data`), itens (`items_data`) e o `canal`. `simular()` roda uma conversa com o jogador simulado. | o personagem |
+| `lib/player.gd` | O jogador (`PlayerServer`). Guarda quests (`quest_data`), itens (`items_data`), o `canal` e as **cópias dos NPCs** dele (`copias`). `simular()` roda uma conversa com o jogador simulado. | o personagem |
 | `lib/dbGlobal.gd` | Autoload `db`: `db.getItem(...)`, `db.listItems()`. | funções globais |
 | `testes/testeGodette.tscn` | **Cena de teste.** Tem `p1`, `p2` e os NPCs. O script dela roda **cenários de simulação** nomeados e mostra um resumo no fim. | — |
 
@@ -52,7 +52,7 @@ Map._ready()
 script da cena: await p1.talkNpc("npcGodette")
  └─ já está conversando? → devolve false
  └─ map.getNpc("npcGodette")        → recurso original
-     └─ getNpc("p1") → DUPLICA o recurso (uma cópia por jogador)
+     └─ p1.copiaDe(original) → na 1ª vez DUPLICA o recurso e guarda em p1.copias
          └─ cópia.conversar(p1)
               ├─ na 1ª vez: guarda o player, define {player}, chama _onStart()
               ├─ _onTalk()                                ← o "corpo" do NPC
@@ -64,6 +64,8 @@ O que você precisa lembrar:
 
 - **Cada jogador conversa com uma cópia do NPC.** Variáveis comuns do script (ex.: `var num = 0` no Godette) são separadas por jogador, como as `.@vars` do eAthena.
 - **`npcMap` aponta para o original**, que é compartilhado entre todos. No Godette, `npcMap.num` é o contador "global" do NPC, como as `.vars` do eAthena.
+- **Quem guarda as cópias é o jogador** (`player.copias`, pelo recurso original), não o NPC. Resource é dado compartilhado e não deveria ser dono de estado de jogo: se o original guardasse as cópias, ele e elas formariam um ciclo de referências (`RefCounted` não tem coletor de ciclos), e nada seria liberado. Com o jogador como dono, quando o Node dele sai da árvore (desconexão, fim da tela dividida), as cópias vão junto. Ao trocar de mapa, `player.esquecerCopias()`.
+- Pelo mesmo motivo, **nenhum Resource guarda `self` numa variável**: `npcMap` é um getter (`_original` ou `self`).
 - Funções que você sobrescreve: `_onInit()` (sem jogador: `dialog()` só imprime, e as pausas dão erro), `_onStart()`, `_onTalk()` e, nos itens, `_onUse()`.
 - **Uma conversa por vez:** `talkNpc()`/`useItem()` devolvem `false` se o jogador já está conversando. O sinal `player.conversaTerminou(npc, cancelada)` avisa o fim.
 
@@ -144,8 +146,8 @@ A resposta pode vir na hora ou depois (frame seguinte, clique, RPC). Resposta fo
 
 ### 1.5 Cancelamento (não mexer sem reler)
 
-- Não dá para interromper uma corrotina no GDScript, mas a Godot cancela os `await` pendentes de um objeto quando ele é liberado. Por isso `player.cancelarConversa()` **descarta a cópia do NPC daquele jogador** (`npcMap.npcs.erase(player.name)`). A próxima conversa começa com uma cópia nova (e roda `_onStart` de novo).
-- Todas as corrotinas da conversa pertencem à cópia (`NpcRes.conversar()`), e o `PlayerServer` não guarda referência a ela.
+- Não dá para interromper uma corrotina no GDScript, mas a Godot cancela os `await` pendentes de um objeto quando ele é liberado. Por isso `player.cancelarConversa()` **descarta a cópia do NPC daquele jogador** (`player.copias.erase(original)`). A próxima conversa começa com uma cópia nova (e roda `_onStart` de novo).
+- Todas as corrotinas da conversa pertencem à cópia (`NpcRes.conversar()`). Fora o dicionário `copias`, o `PlayerServer` não guarda referência a ela (nem em corrotina: `_iniciar()` não tem `await`).
 - Um `await` em outra coisa que não o canal (ex.: `map.createTimer(1).timeout`) também para quando a cópia é liberada.
 - **Limitação:** se algo segurar a cópia (ex.: um lambda guardado), ela não é liberada. Aparece um aviso e o script fica preso no próximo `next`/`close`/`response`.
 - **Vazamento da 4.6.x, corrigido na 4.7** (godotengine/godot#117053). Na 4.6, liberar a cópia vazava 1 objeto (`GDScriptFunctionState`) por nível de `await`. O contorno `canal.segurarEsperas()` resolvia só em parte: ainda vazava quando a função já tinha dado um `await` antes (ex.: `await next()` e depois `await response()`) e nos `await` em timers. Medido na 4.7.2, nenhum desses casos vaza sem o contorno, que foi removido.
@@ -168,7 +170,7 @@ print(sim.ok, sim.erro, sim.caminho)
 - A pilha só existe em build de editor/debug (ou com `debug/settings/gdscript/always_track_call_stacks`). Sem ela, a mensagem sai sem o local, e o contexto do `mesqErro` vira `?`.
 - A Godot 4.7 já imprime o backtrace GDScript completo abaixo de todo `push_error`. A linha `em ...` serve para achar o NPC sem ler a pilha toda, e aparece também no painel Depurador > Erros.
 - **Listagens:** `map.listNpcs()` (NPCs e cópias por jogador), `db.listItems()` (itens do jogo), `player.listQuests()` e `player.listItems()` (estado do jogador). A `testeGodette.tscn` chama as do `p1` no fim.
-- **Vazamentos (ObjectDB Profiler, desde a 4.6):** rode a `testeGodette.tscn` pelo editor (F6) com `ATRASO = 0.5`. Em Depurador > ObjectDB Profiler, tire um snapshot logo no começo e outro depois do resumo `N cenário(s) ok`, e compare com *Diff Against*. Na aba Classes, veja o Delta de `NPC_*`, `CanalSimulado` e `GDScriptFunctionState`: cópias de NPC que sobram são as do dicionário `npcs` (Fase 8). Em *Objects* > *Inbound References*, aparece quem segura uma cópia que deveria ter sido liberada (ver 1.5, "Limitação").
+- **Vazamentos (ObjectDB Profiler, desde a 4.6):** rode a `testeGodette.tscn` pelo editor (F6) com `ATRASO = 0.5`. Em Depurador > ObjectDB Profiler, tire um snapshot logo no começo e outro depois do resumo `N cenário(s) ok`, e compare com *Diff Against*. Na aba Classes, veja o Delta de `NPC_*`, `CanalSimulado` e `GDScriptFunctionState`: cada jogador deve ter no máximo uma cópia por NPC (`player.copias`). Em *Objects* > *Inbound References*, aparece quem segura uma cópia que deveria ter sido liberada (ver 1.5, "Limitação").
 
 ### 1.6 O que ainda é "de mentira"
 
@@ -269,7 +271,7 @@ Seguir o modelo do próprio eAthena: **o script roda no servidor, o cliente só 
 
   O cliente só devolve "avançou" ou um índice, e o servidor confere se o índice está entre as opções ativas. Isso evita trapaça, porque o cliente não decide nada. As RPCs não levam objetos nem `Callable`, só textos e números.
 - [ ] **Desconexão e AFK:** ao desconectar (`multiplayer.peer_disconnected`) ou sair do mapa, chamar `player.cancelarConversa()` (já existe). Falta o **tempo limite** para diálogo aberto (ex.: um timer no `CanalRede` que chama `cancelarConversa`).
-- [ ] **Liberar a cópia do NPC** quando o jogador sai do mapa ou desconecta. Hoje o dicionário `npcs` de cada NPC só cresce (vazamento de memória).
+- [x] **Liberar a cópia do NPC** quando o jogador sai do mapa ou desconecta. As cópias ficam em `player.copias` e são liberadas com o Node do jogador. Ao trocar de mapa, chamar `player.esquecerCopias()`. Antes ficavam num dicionário `npcs` no NPC original, que formava um ciclo com as cópias e vazava tudo (19 objetos na saída da `testeGodette.tscn`).
 - [ ] *(Pode ficar para depois.)* **Separar definição e conversa:** cada jogador ainda ganha um `duplicate()` do Resource, que dura entre conversas (o Godette conta os cliques). Alternativa: o `.tres`/script é a definição, e cada conversa é um objeto próprio (`RefCounted`) com `player`, `canal`, `dialogVars` e as variáveis do script.
 - [ ] Conversa pausada **não é salva**: se o servidor reiniciar, ela se perde (como no eAthena). O que persiste são quests, flags e itens (Fase 4).
 - [ ] O que mais a rede da Godot oferece: transporte ENet (ou WebSocket/WebRTC para cliente web), `MultiplayerSpawner`/`MultiplayerSynchronizer` para posição e animação de players e NPCs, e o mesmo projeto exportado como cliente e como servidor dedicado headless.

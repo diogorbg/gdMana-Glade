@@ -22,4 +22,6 @@ func listNpcs() -> void:
 	print('=== Listagem de Npcs ===')
 	for key in npcs.keys():
 		print("'%s' '%s'" % [key, npcs[key].name])
-		npcs[key].listNpcs()
+	print('=== Cópias por jogador ===')
+	for node in get_children():
+		if node is PlayerServer: (node as PlayerServer).listCopias()

@@ -1,10 +1,15 @@
 @abstract class_name NpcRes extends Const
 
 var map: Map
-var npcMap: NpcRes = self
 var player: PlayerServer
-var npcs: Dictionary[String, NpcRes]
 var dialogVars: Dictionary
+
+## Recurso original, compartilhado por todos os jogadores (as .vars do eAthena).
+## Na cópia aponta para o original; no original é ele mesmo. Não guarda `self`
+## numa variável: um Resource que aponta para si mesmo nunca é liberado.
+var npcMap: NpcRes:
+	get: return _original if _original else self
+var _original: NpcRes
 
 ## Canal do jogador desta cópia (null no recurso original, ex.: no _onInit).
 var canal: CanalDialogo:
@@ -42,18 +47,14 @@ func erro(msg: String) -> void:
 	var onde := ondeNoScript()
 	push_error('%s: %s%s' % [name, msg, '\n    em ' + onde if onde else ''])
 
-func getNpc(key: String) -> NpcRes:
-	if key in npcs:
-		return npcs.get(key)
-	var _npc := self.duplicate() as NpcRes
-	npcs.get_or_add(key, _npc)
+## Nova cópia deste NPC para um jogador. Quem guarda a cópia é o PlayerServer
+## (PlayerServer.copiaDe), nunca o original: se o original guardasse as cópias,
+## elas e ele formariam um ciclo de referências e nenhum seria liberado.
+func criarCopia() -> NpcRes:
+	var _npc := duplicate() as NpcRes
 	_npc.map = map
-	_npc.npcMap = self
+	_npc._original = self
 	return _npc
-
-func listNpcs() -> void:
-	for key in npcs.keys():
-		print("| '%s' '%s'" % [key, npcs[key].name])
 
 func setDialogVar(key: String, value: Variant) -> void:
 	dialogVars.set(key, value)
@@ -63,7 +64,7 @@ func setDialogVars(vars: Dictionary) -> void:
 		dialogVars.set(key, vars[key])
 
 ## Roda uma conversa. Chamado pelo PlayerServer (talkNpc/useItem) na cópia
-## do jogador (getNpc(player.name)), nunca no recurso original. Todas as
+## do jogador (player.copiaDe(original)), nunca no recurso original. Todas as
 ## corrotinas da conversa pertencem a esta cópia: se ela for descartada, a
 ## Godot cancela os awaits pendentes e o resto do script não roda.
 func conversar(_player: PlayerServer, usar: bool) -> void:
