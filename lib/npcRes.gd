@@ -71,9 +71,12 @@ func conversar(_player: PlayerServer, usar: bool) -> void:
 	if not player:
 		player = _player
 		setDialogVar('player', _player.playerName)
+		# As versões padrão (acima) não são corrotinas, mas as dos NPCs costumam ser.
+		@warning_ignore_start("redundant_await")
 		await _onStart()
 	if usar: await _onUse()
 	else: await _onTalk()
+	@warning_ignore_restore("redundant_await")
 	player.terminarConversa(npcMap)
 
 func _temConversa(cmd: String) -> bool:
