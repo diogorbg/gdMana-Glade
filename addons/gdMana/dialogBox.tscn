@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dqyjnfrgh4tqj" path="res://addons/gdMana/dialogBox.gd" id="1_0vpd4"]
 
 [node name="dialogBox" type="PanelContainer" unique_id=869578341]
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -12,6 +13,7 @@ offset_right = -16.0
 offset_bottom = -16.0
 grow_vertical = 0
 script = ExtResource("1_0vpd4")
+charsPerSecond = 100.0
 
 [node name="margem" type="MarginContainer" parent="." unique_id=750646232]
 layout_mode = 2
@@ -28,6 +30,7 @@ unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.92941177, 0.6313726, 1)
+theme_override_font_sizes/font_size = 28
 
 [node name="textLabel" type="RichTextLabel" parent="margem/vbox" unique_id=378568373]
 unique_name_in_owner = true
@@ -36,6 +39,11 @@ custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 1
+theme_override_font_sizes/normal_font_size = 28
+theme_override_font_sizes/bold_font_size = 28
+theme_override_font_sizes/bold_italics_font_size = 28
+theme_override_font_sizes/italics_font_size = 28
+theme_override_font_sizes/mono_font_size = 28
 bbcode_enabled = true
 
 [node name="options" type="VBoxContainer" parent="margem/vbox" unique_id=1659022690]
