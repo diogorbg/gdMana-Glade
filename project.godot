@@ -34,7 +34,7 @@ window/size/viewport_height=720
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/trGenerator/plugin.cfg")
+enabled=PackedStringArray("res://addons/trGenerator/plugin.cfg", "res://addons/tsvEditor/plugin.cfg")
 
 [input]
 
