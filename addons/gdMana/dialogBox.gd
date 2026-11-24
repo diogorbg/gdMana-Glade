@@ -12,6 +12,10 @@ class_name DialogBox extends PanelContainer
 ## máquina de escrever só completa o texto. O pedido do script (próximo,
 ## fechar, opções) só aparece depois da última fala da fila.
 ##
+## Se o jogador já passou a fala e o script ainda não pediu nada (ex.: um
+## timer depois de next()), a caixa mostra `waitingText` animado no lugar do
+## texto antigo, como o "digitando..." de um chat.
+##
 ## O texto é BBCode (no lugar do mesc do eAthena): "[color=#ff6b6b]...[/color]".
 
 ## O jogador pediu para seguir depois de um begin/waitNext/waitClose.
@@ -27,6 +31,10 @@ enum _Pending { NONE, NEXT, CLOSE, OPTIONS, END }
 @export var charsPerSecond := 40.0
 ## Formato das falas de narração (DialogChannel.Style.NARRATION); %s = texto.
 @export var narrationFormat := '[i][color=#b8b8b8]%s[/color][/i]'
+## Mostrado enquanto o NPC não manda nada (uma letra a mais a cada `waitingStep`).
+@export var waitingText := '...'
+## Segundos por letra da animação de espera.
+@export var waitingStep := 0.3
 
 @onready var nameLabel: Label = %nameLabel
 @onready var textLabel: RichTextLabel = %textLabel
@@ -40,6 +48,10 @@ var _optionTexts := PackedStringArray()
 ## A fala na tela ainda não foi passada pelo jogador.
 var _hasPage := false
 var _tween: Tween
+## Animação de espera rodando (null = sem espera).
+var _waitTween: Tween
+## Texto da última fala, para voltar se a espera acabar sem fala nova.
+var _pageText := ''
 
 func _ready() -> void:
 	nextButton.pressed.connect(_onAdvanceInput)
@@ -56,8 +68,10 @@ func begin() -> void:
 	_queue.clear()
 	_pending = _Pending.NONE
 	_hasPage = false
+	_stopWaiting()
 	nameLabel.text = ''
 	textLabel.text = ''
+	_pageText = ''
 	_clearOptions()
 	_refresh()
 
@@ -129,6 +143,7 @@ func _onAdvanceInput() -> void:
 			_close()
 		_Pending.NONE:
 			_hasPage = false # já leu: a próxima fala aparece quando chegar
+			_refresh()
 		# OPTIONS: só pelos botões
 
 func _onOptionPressed(index: int) -> void:
@@ -143,10 +158,12 @@ func _onOptionPressed(index: int) -> void:
 
 func _showNextPage() -> void:
 	if _queue.is_empty(): return
+	_stopWaiting()
 	var l: Dictionary = _queue.pop_front()
 	var narration: bool = l.get('style', DialogChannel.Style.SPEECH) == DialogChannel.Style.NARRATION
 	nameLabel.text = '' if narration else String(l.get('name', ''))
-	textLabel.text = narrationFormat % l.text if narration else String(l.text)
+	_pageText = narrationFormat % l.text if narration else String(l.text)
+	textLabel.text = _pageText
 	_hasPage = true
 	show()
 	_startTyping()
@@ -173,8 +190,33 @@ func _stopTyping() -> void:
 		_tween = null
 	textLabel.visible_ratio = 1.0
 
+## O jogador já passou a fala e o script ainda não mandou nada.
+func _shouldWait() -> bool:
+	return visible and not _hasPage and _queue.is_empty() and _pending == _Pending.NONE
+
+func _startWaiting() -> void:
+	if _waitTween: return
+	_stopTyping()
+	textLabel.text = waitingText
+	var count := textLabel.get_total_character_count()
+	textLabel.visible_characters = 0
+	_waitTween = create_tween().set_loops()
+	for i in count:
+		_waitTween.tween_property(textLabel, 'visible_characters', i + 1, 0.0).set_delay(waitingStep)
+	_waitTween.tween_property(textLabel, 'visible_characters', 0, 0.0).set_delay(waitingStep)
+
+## Para a espera. Sem fala nova (ex.: next() e depois close()), volta a última.
+func _stopWaiting() -> void:
+	if not _waitTween: return
+	_waitTween.kill()
+	_waitTween = null
+	textLabel.text = _pageText
+	textLabel.visible_ratio = 1.0
+
 ## Mostra o botão ou as opções conforme a fila e o pedido do script.
 func _refresh() -> void:
+	if _shouldWait(): _startWaiting()
+	else: _stopWaiting()
 	var typed := not _isTyping()
 	var drained := typed and _queue.is_empty()
 	nextButton.visible = typed and (not _queue.is_empty() or _pending == _Pending.NEXT)
@@ -205,6 +247,6 @@ func _clearOptions() -> void:
 		c.queue_free()
 
 func _close() -> void:
+	hide() # antes do begin(), para o _refresh não começar a espera
 	begin()
-	hide()
 	closed.emit()
