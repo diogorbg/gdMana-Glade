@@ -13,7 +13,7 @@ func _onTalk():
 	setDialogVar('Godette', name)
 	dialog(
 		"{Godette}: Olá '{player}' == '%s' == '%s'." % [_player, player.playerName],
-		'{Godette}: Você clicou %dx... e o npcMap.num continua %dx.' % [num, npcMap.num],
+		'{Godette}: Você clicou %dx... e o original.num continua %dx.' % [num, original.num],
 	)
 	if (player.name == 'p1'):
 		await opcoes()

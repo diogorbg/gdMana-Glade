@@ -34,8 +34,8 @@ await p1.talkNpc("npcGodette")
      └─ cópia.conversar(p1) → _onStart() na 1ª vez → _onTalk() → terminarConversa()
 ```
 
-- **Cada jogador conversa com uma cópia do NPC** (variáveis comuns = `.@vars`). `npcMap` aponta para o original compartilhado (= `.vars`).
-- **Quem guarda as cópias é o jogador** (Node), nunca o Resource original, e **nenhum Resource guarda `self`** (`npcMap` é um getter). Senão forma ciclo de referências (`RefCounted` não tem coletor de ciclos) e vaza. Ao trocar de mapa, `player.esquecerCopias()`.
+- **Cada jogador conversa com uma cópia do NPC** (variáveis comuns = `.@vars`). `original` aponta para o recurso compartilhado (= `.vars`).
+- **Quem guarda as cópias é o jogador** (Node), nunca o Resource original, e **nenhum Resource guarda `self`** (`original` é um getter). Senão forma ciclo de referências (`RefCounted` não tem coletor de ciclos) e vaza. Ao trocar de mapa, `player.esquecerCopias()`.
 - Sobrescreva `_onInit()` (sem jogador: pausas dão erro), `_onStart()`, `_onTalk()` e, nos itens, `_onUse()`.
 - **Uma conversa por vez:** `talkNpc()`/`useItem()` devolvem `false` se já está conversando. Sinal `player.conversaTerminou(npc, cancelada)`.
 

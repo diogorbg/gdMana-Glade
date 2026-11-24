@@ -7,7 +7,7 @@ var dialogVars: Dictionary
 ## Recurso original, compartilhado por todos os jogadores (as .vars do eAthena).
 ## Na cópia aponta para o original; no original é ele mesmo. Não guarda `self`
 ## numa variável: um Resource que aponta para si mesmo nunca é liberado.
-var npcMap: NpcRes:
+var original: NpcRes:
 	get: return _original if _original else self
 var _original: NpcRes
 
@@ -77,7 +77,7 @@ func conversar(_player: PlayerServer, usar: bool) -> void:
 	if usar: await _onUse()
 	else: await _onTalk()
 	@warning_ignore_restore("redundant_await")
-	player.terminarConversa(npcMap)
+	player.terminarConversa(original)
 
 func _temConversa(cmd: String) -> bool:
 	if canal: return true
