@@ -36,8 +36,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 | `db/` | `items.tsv`: tabela de itens, uma linha por item, importada como `ItemTableRes` |
 | `locale/` | `pt_BR.po` e `pot.pot` |
 | `addons/tsvEditor/` | Plugin de editor: aba **TSV** na tela principal que edita `.tsv` como tabela (`tsvData.gd` lê e grava, sem depender do editor). Ao salvar, reimporta o arquivo |
-| `addons/itemImporter/` | Plugin de editor: importador de `.tsv` → `ItemTableRes`. As colunas são as propriedades exportadas do `ItemRes`, pelo nome (`itemTsv.gd`). Valida a tabela (erros com `arquivo:linha`) e gera o enum das keys (opção `enum_script`, padrão `res://npcs/itemIds.gd`) |
-| `addons/trGenerator/` | Plugin de editor: registra o `EditorTranslationParserPlugin` (`itemParser.gd`) que extrai `name`/`desc` da tabela de itens para o POT |
+| `addons/itemImporter/` | Plugin de editor: importador de `.tsv` → `ItemTableRes`. As colunas são as propriedades exportadas do `ItemRes`, pelo nome (`itemTsv.gd`). Valida a tabela (erros com `arquivo:linha`) e gera o enum das keys (opção `enum_script`, padrão `res://npcs/itemIds.gd`). Também registra o `EditorTranslationParserPlugin` (`itemParser.gd`) que extrai `name`/`desc` da tabela para o POT e avisa se algum `.tsv` importado por ele ficou fora de `translations_pot_files`. Não depende do jogo; usa o `tsvData.gd` do `tsvEditor` (a pasta precisa existir, o plugin não precisa estar ativo) |
 | `perspectiva/`, `teste_3d/`, `teste_depth/`, `sprites/` | Experimentos 2.5D, modelos `.glb` e sprites |
 | `iso_map/` | Textura pixel art pintada por scripts Python sobre um render 3D (ver `iso_map/README.md`) |
 | `testes/` | Cenas de teste e uma coleção de shaders experimentais |

@@ -124,6 +124,7 @@ print(sim.ok, sim.error, sim.transcript)
 
 - [x] `EditorTranslationParserPlugin` para ler os `.tres` de `db/` e eliminar o `gen_items.gd`. Feito em `addons/trGenerator/itemParser.gd` (assinatura da 4.7: `_parse_file(path) -> Array[PackedStringArray]`, cada entrada `[msgid, msgctxt, plural, comentário, linha]`). Os `.tres` precisam estar em `translations_pot_files`; o `_customize_strings` avisa se um item do `ItemTable` ficou de fora.
 - [x] Itens numa tabela só: `db/items.tsv`, editado na aba TSV (`addons/tsvEditor/`) e importado como `ItemTableRes` (`addons/itemImporter/`), que também gera o enum `Item` (`npcs/itemIds.gd`). Os `.tres` de `db/` saíram; o `itemParser` lê a tabela, e `translations_pot_files` tem uma entrada só para todos os itens.
+- [x] `trGenerator` fundido no `itemImporter` (os dois cuidavam da tabela de itens): um `EditorPlugin` só registra o importador e o `itemParser`. O aviso de tabela fora de `translations_pot_files` não usa mais o `ItemTable` do jogo: procura os `.tsv` importados como `gdmana.item_table`.
 - [ ] Registrar automaticamente os scripts de `npcs/` em `translations_pot_files`. Para os itens isso não é mais preciso.
 - [ ] Separar os dados de cliente do item (ícone, sprite ao equipar) quando houver cliente: por enquanto `icon`/`visual` são só caminhos no `ItemRes`, que o servidor não carrega.
 - [ ] Gênero (`lg()`): `tr("texto", "female")`. Plural: `tr_n(...)`.

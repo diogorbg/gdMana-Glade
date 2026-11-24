@@ -7,9 +7,10 @@ extends EditorImportPlugin
 
 const TsvData := preload("res://addons/tsvEditor/tsvData.gd")
 const ItemTsv := preload("itemTsv.gd")
+const IMPORTER_NAME := "gdmana.item_table"
 
 func _get_importer_name() -> String:
-	return "gdmana.item_table"
+	return IMPORTER_NAME
 
 func _get_visible_name() -> String:
 	return "Tabela de itens"
