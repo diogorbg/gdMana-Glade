@@ -230,8 +230,8 @@ func hasItem(item: int, amount := 1) -> bool: return player.hasItem(item, amount
 func addItem(item: int, amount := 1) -> bool: return player.addItem(item, amount)
 func delItem(item: int, amount := 1) -> bool: return player.delItem(item, amount)
 func delItemAll(item: int) -> int: return player.delItemAll(item)
-func checkItems(changes: Dictionary) -> bool: return player.checkItems(changes)
-func changeItems(changes: Dictionary) -> bool: return player.changeItems(changes)
+func checkItems(take: Dictionary, give := {}) -> bool: return player.checkItems(take, give)
+func changeItems(take: Dictionary, give := {}) -> bool: return player.changeItems(take, give)
 
 ## Nome traduzido do item (getitemname do eAthena).
 func getItemName(item: int) -> String:

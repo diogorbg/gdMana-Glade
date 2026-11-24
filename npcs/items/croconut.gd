@@ -53,9 +53,9 @@ func _hands():
 
 func _weak():
 	narrator(tr("You opened the {croconut} in two parts, but you crushed one of them."))
-	changeItems({Item.croconut: -1, Item.halfCroconut: 1})
+	changeItems({Item.croconut: 1}, {Item.halfCroconut: 1})
 	return true
 
 func _good():
 	narrator(tr("You perfectly cut your {croconut} into two edible parts."))
-	changeItems({Item.croconut: -1, Item.halfCroconut: 2})
+	changeItems({Item.croconut: 1}, {Item.halfCroconut: 2})

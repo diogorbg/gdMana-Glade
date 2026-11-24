@@ -101,7 +101,7 @@ print(sim.ok, sim.error, sim.transcript)
 
 ### Fase 4: dados do jogador (próxima)
 
-- [x] **Inventário** em `PlayerServer`, trazendo de `addons/gdMana/npc.txt` (`TItem` → `Enums.Item`): `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems` (troca atômica). Sinal `itemChanged` (anotado pelo simulador). Ainda sem limite de itens.
+- [x] **Inventário** em `PlayerServer`, trazendo de `addons/gdMana/npc.txt` (`TItem` → `Enums.Item`): `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems(take, give)` (troca atômica, quantidades sempre positivas). Sinal `itemChanged` (anotado pelo simulador). Ainda sem limite de itens.
 - [x] Atalhos no `ScriptRes` (`countItem`, `addItem`, `delItem`, `delItemAll`, `checkItems`, `changeItems`), como `getQuest`/`setQuest`, e `getItemName` (nome traduzido).
 - [x] Trocar os stubs do Croconut pelas funções reais. O croconut só é gasto ao abrir/destruir (no eAthena, gasto ao usar e devolvido com `getitem`). Das armas, só `knife` e `trainingGladius` existem; as outras 3 opções estão comentadas.
 - [x] `useItem(Item.x)` confere se o jogador tem o item. O item aponta para o script: `ItemRes.useScript` = nome do `ScriptNode` (como o `doevent` do item_db). `simulate` não tem flag de item; para itens há `simulateItem`.

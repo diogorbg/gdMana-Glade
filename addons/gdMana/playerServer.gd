@@ -288,32 +288,44 @@ func delItemAll(item: int) -> int:
 	else: debugVar('%s -> 0' % _itemKey(item))
 	return has
 
-## Confere se o jogador tem os itens das remoções de `changes`
-## ({Item.x: quantidade}, negativa = tirar). Não muda nada.
-## Formato inválido (item inexistente, quantidade não inteira) é erro.
-func checkItems(changes: Dictionary) -> bool:
-	for item in changes:
-		if not _validItem(item, 'checkItems'): return false
-		if changes[item] is not int:
-			_error('checkItems: quantidade %s de %s não é inteira.' % [changes[item], _itemKey(item)])
-			return false
+## Confere se a troca de changeItems(take, give) pode ser feita: se o jogador
+## tem os itens de `take`. Não muda nada. Recebe os mesmos argumentos de
+## changeItems (`give` ainda não é conferido: não há limite de itens).
+## Formato inválido (item inexistente, quantidade não inteira ou <= 0) é erro.
+func checkItems(take: Dictionary, give := {}) -> bool:
+	return _checkItems(take, give, 'checkItems')
+
+func _checkItems(take: Dictionary, give: Dictionary, caller: String) -> bool:
+	if not _validAmounts(take, caller, 'take') or not _validAmounts(give, caller, 'give'):
+		return false
 	var ok := true
-	for item in changes:
-		var amount: int = changes[item]
-		if amount >= 0: continue
+	for item in take:
+		var amount: int = take[item]
 		var has: int = items.get(item, 0)
-		debugVar('%s -= %d ... %s' % [_itemKey(item), -amount, 'ok' if has >= -amount else 'falha (tem %d)' % has])
-		if has < -amount: ok = false
+		debugVar('%s -= %d ... %s' % [_itemKey(item), amount, 'ok' if has >= amount else 'falha (tem %d)' % has])
+		if has < amount: ok = false
 	return ok
 
-## Troca atômica: aplica todas as mudanças de `changes`
-## ({Item.x: quantidade}, negativa = tirar, positiva = dar) ou nenhuma.
-##   changeItems({Item.gold: -50, Item.croconut: 1})
-func changeItems(changes: Dictionary) -> bool:
-	if not checkItems(changes): return false
+## Troca atômica: tira os itens de `take` e dá os de `give` ({Item.x: quantidade},
+## sempre positiva), ou não faz nada se o jogador não tem os de `take`.
+## Como em addItem/delItem, o sentido vem do parâmetro e não do sinal: uma
+## quantidade negativa numa variável não inverte a troca, é erro.
+##   changeItems({Item.gold: 50}, {Item.croconut: 1})
+func changeItems(take: Dictionary, give := {}) -> bool:
+	if not _checkItems(take, give, 'changeItems'): return false
 	# a conferência garante que as remoções cabem (limite de itens: não conferido)
-	for item in changes:
-		if changes[item] != 0: _changeItem(item, changes[item])
+	for item in take: _changeItem(item, -take[item])
+	for item in give: _changeItem(item, give[item])
+	return true
+
+## Itens existem e quantidades são inteiras e positivas.
+func _validAmounts(amounts: Dictionary, caller: String, param: String) -> bool:
+	for item in amounts:
+		if not _validItem(item, caller): return false
+		var amount: Variant = amounts[item]
+		if amount is not int or amount <= 0:
+			_error('%s: quantidade de %s em %s deve ser um inteiro positivo (veio %s).' % [caller, _itemKey(item), param, amount])
+			return false
 	return true
 
 func _changeItem(item: int, delta: int) -> void:
