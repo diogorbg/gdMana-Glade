@@ -15,8 +15,8 @@ var original: ScriptRes:
 var _original: ScriptRes
 
 ## Canal do jogador desta cópia (null no recurso original, ex.: no _onInit).
-var canal: CanalDialogo:
-	get: return player.canal if player else null
+var channel: DialogChannel:
+	get: return player.channel if player else null
 
 @export var name: String
 @export_multiline var desc: String
@@ -32,30 +32,30 @@ func debugText(s: Variant) -> void: print_rich('[color=#ffeda1]%s[/color]' % s)
 ## Onde o script do NPC chamou o motor: o primeiro quadro da pilha fora da
 ## pasta do gdMana, como {source, line, function}. Vazio se não houver pilha
 ## (build release sem debug/settings/gdscript/always_track_call_stacks).
-static func quadroNoScript() -> Dictionary:
-	var pilha := get_stack()
-	if pilha.is_empty(): return {}
+static func scriptFrame() -> Dictionary:
+	var stack := get_stack()
+	if stack.is_empty(): return {}
 	# o primeiro quadro é esta função: a pasta dele é a do gdMana
-	var pasta := String(pilha[0].source).get_base_dir() + '/'
-	for q in pilha:
-		if not String(q.source).begins_with(pasta): return q
+	var folder := String(stack[0].source).get_base_dir() + '/'
+	for q in stack:
+		if not String(q.source).begins_with(folder): return q
 	return {}
 
 ## "res://npcs/narrator.gd:27 em _onTalk()", ou '' se não houver pilha.
-static func ondeNoScript() -> String:
-	var q := quadroNoScript()
+static func scriptLocation() -> String:
+	var q := scriptFrame()
 	return '%s:%d em %s()' % [q.source, q.line, q.function] if q else ''
 
 ## push_error com o arquivo e a linha do script do NPC (o push_error sozinho
 ## aponta para a linha do motor, no gdMana).
-func erro(msg: String) -> void:
-	var onde := ondeNoScript()
-	push_error('%s: %s%s' % [name, msg, '\n    em ' + onde if onde else ''])
+func error(msg: String) -> void:
+	var where := scriptLocation()
+	push_error('%s: %s%s' % [name, msg, '\n    em ' + where if where else ''])
 
 ## Nova cópia deste NPC para um jogador. Quem guarda a cópia é o PlayerServer
-## (PlayerServer.copiaDe), nunca o original: se o original guardasse as cópias,
+## (PlayerServer.copyOf), nunca o original: se o original guardasse as cópias,
 ## elas e ele formariam um ciclo de referências e nenhum seria liberado.
-func criarCopia() -> ScriptRes:
+func createCopy() -> ScriptRes:
 	var _npc := duplicate() as ScriptRes
 	_npc.map = map
 	_npc._original = self
@@ -69,32 +69,33 @@ func setDialogVars(vars: Dictionary) -> void:
 		dialogVars.set(key, vars[key])
 
 ## Roda uma conversa. Chamado pelo PlayerServer (talkNpc/useItem) na cópia
-## do jogador (player.copiaDe(original)), nunca no recurso original. Todas as
+## do jogador (player.copyOf(original)), nunca no recurso original. Todas as
 ## corrotinas da conversa pertencem a esta cópia: se ela for descartada, a
 ## Godot cancela os awaits pendentes e o resto do script não roda.
-func conversar(jogador: PlayerServer, usar: bool) -> void:
+## `asItem` = roda o _onUse (uso de item) em vez do _onTalk.
+func converse(withPlayer: PlayerServer, asItem: bool) -> void:
 	if not player:
-		player = jogador
-		setDialogVar('player', jogador.playerName)
+		player = withPlayer
+		setDialogVar('player', withPlayer.playerName)
 		# As versões padrão (acima) não são corrotinas, mas as dos NPCs costumam ser.
 		@warning_ignore_start("redundant_await")
 		await _onStart()
-	if usar: await _onUse()
+	if asItem: await _onUse()
 	else: await _onTalk()
 	@warning_ignore_restore("redundant_await")
-	player.terminarConversa(original)
+	player.endTalk(original)
 
-func _temConversa(cmd: String) -> bool:
-	if canal: return true
-	erro('%s() só funciona numa conversa com jogador.' % cmd)
+func _inTalk(cmd: String) -> bool:
+	if channel: return true
+	error('%s() só funciona numa conversa com jogador.' % cmd)
 	return false
 
 ## Nunca é emitido: prende o script se a conversa foi cancelada e a cópia,
 ## por algum motivo, não foi liberada (ex.: um lambda guardando uma referência).
-signal _nunca
+signal _never
 
-func _pararSeCancelada() -> void:
-	if canal.cancelou: await _nunca
+func _stopIfCancelled() -> void:
+	if channel.isCancelled: await _never
 
 ## Mostra falas ("Nome: texto"). Não pausa, como o `mes` do eAthena.
 ## Paginar é papel do canal (a UI mostra uma fala por vez, sem ida ao servidor).
@@ -102,56 +103,56 @@ func _pararSeCancelada() -> void:
 ## dar um item, mudar a câmera ou teleportar), nunca para paginar texto.
 func dialog(...dialogs: Array) -> void: dialogArray(dialogs)
 
-func dialogArray(dialogs: Array) -> void: _mostrar(dialogs)
+func dialogArray(dialogs: Array) -> void: _show(dialogs)
 
-func _mostrar(dialogs: Array) -> void:
-	var falas: Array[Dictionary] = []
+func _show(dialogs: Array) -> void:
+	var lines: Array[Dictionary] = []
 	for _o in dialogs:
 		if _o is not String: continue
 		var _s := (_o as String).format(dialogVars).split(': ', true, 1)
-		if _s.size() < 2: falas.append({'nome': '', 'texto': _s[0]})
-		else: falas.append({'nome': _s[0], 'texto': _s[1]})
-	_exibirFalas(falas)
+		if _s.size() < 2: lines.append({'name': '', 'text': _s[0]})
+		else: lines.append({'name': _s[0], 'text': _s[1]})
+	_showLines(lines)
 
-## Exibe falas já separadas ({'nome', 'texto', 'estilo'?}), sem procurar ": " nem aplicar
-## dialogVars. Útil para textos que não têm falante (ex.: mesqErro).
-func _exibirFalas(falas: Array[Dictionary]) -> void:
-	if falas.is_empty(): return
-	if canal:
-		if not canal.cancelou: canal.mostrarFalas(falas)
+## Exibe falas já separadas ({'name', 'text', 'style'?}), sem procurar ": " nem aplicar
+## dialogVars. Útil para textos que não têm falante (ex.: mesqError).
+func _showLines(lines: Array[Dictionary]) -> void:
+	if lines.is_empty(): return
+	if channel:
+		if not channel.isCancelled: channel.showLines(lines)
 	else: # sem jogador (ex.: _onInit): só imprime
-		for f in falas: debugText('%s: %s' % [f.nome, f.texto] if f.nome else f.texto)
+		for l in lines: debugText('%s: %s' % [l.name, l.text] if l.name else l.text)
 
 ## Narração (narrator do eAthena): texto sem falante, que o canal mostra no
-## estilo NARRACAO (ex.: legenda), e não como fala de alguém. Aceita {vars}.
+## estilo NARRATION (ex.: legenda), e não como fala de alguém. Aceita {vars}.
 ## Como dialog(), não pausa: o canal pagina. O S_LAST_NEXT / S_LAST_CLOSE do
 ## eAthena vira um await next() / await close() depois, se precisar.
-func narrator(...textos: Array) -> void: narratorArray(textos)
+func narrator(...texts: Array) -> void: narratorArray(texts)
 
-func narratorArray(textos: Array) -> void:
-	var falas: Array[Dictionary] = []
-	for _t in textos:
+func narratorArray(texts: Array) -> void:
+	var lines: Array[Dictionary] = []
+	for _t in texts:
 		if _t is not String:
-			erro('narrator() só aceita textos: %s' % _t)
+			error('narrator() só aceita textos: %s' % _t)
 			continue
-		falas.append({
-			'nome': '',
-			'texto': (_t as String).format(dialogVars),
-			'estilo': CanalDialogo.Estilo.NARRACAO,
+		lines.append({
+			'name': '',
+			'text': (_t as String).format(dialogVars),
+			'style': DialogChannel.Style.NARRATION,
 		})
-	_exibirFalas(falas)
+	_showLines(lines)
 
 ## Opção de response(): op(texto), op(texto, falas), op(texto, chave) ou
 ## op(texto, chave, falas). A chave pode ser um Callable.
-func op(texto: String, chaveOuFalas: Variant = null, falas: Array = []) -> Opcao:
-	return opif(true, texto, chaveOuFalas, falas)
+func op(text: String, keyOrLines: Variant = null, lines: Array = []) -> Option:
+	return opif(true, text, keyOrLines, lines)
 
 ## Como op(), mas a opção só aparece se active for verdadeiro (rif do eAthena).
-func opif(active: bool, texto: String, chaveOuFalas: Variant = null, falas: Array = []) -> Opcao:
-	if chaveOuFalas is Array:
-		falas = chaveOuFalas
-		chaveOuFalas = null
-	return Opcao.new(texto, active, chaveOuFalas, falas)
+func opif(active: bool, text: String, keyOrLines: Variant = null, lines: Array = []) -> Option:
+	if keyOrLines is Array:
+		lines = keyOrLines
+		keyOrLines = null
+	return Option.new(text, active, keyOrLines, lines)
 
 ## Mostra as opções ativas, espera a escolha e executa só a escolhida.
 ## Opções: String (texto vazio fica escondido), op() ou opif().
@@ -162,46 +163,46 @@ func opif(active: bool, texto: String, chaveOuFalas: Variant = null, falas: Arra
 func response(...ops: Array) -> Variant: return await responseArray(ops)
 
 func responseArray(ops: Array) -> Variant:
-	if not _temConversa('response'): return null
-	var textos := PackedStringArray()
+	if not _inTalk('response'): return null
+	var texts := PackedStringArray()
 	var indices: Array[int] = []
 	for i in ops.size():
 		var _op: Variant = ops[i]
 		if _op is String:
 			if _op == '': continue
-			textos.append((_op as String).format(dialogVars))
-		elif _op is Opcao:
-			if not (_op as Opcao).ativa: continue
-			textos.append((_op as Opcao).texto.format(dialogVars))
+			texts.append((_op as String).format(dialogVars))
+		elif _op is Option:
+			if not (_op as Option).active: continue
+			texts.append((_op as Option).text.format(dialogVars))
 		else:
-			erro('opção %d de response() não é texto nem op()/opif(): %s' % [i, _op])
+			error('opção %d de response() não é texto nem op()/opif(): %s' % [i, _op])
 			return null
 		indices.append(i)
 	if indices.is_empty():
-		erro('response() sem nenhuma opção ativa.')
+		error('response() sem nenhuma opção ativa.')
 		return null
 
-	var escolha := await canal.pedirEscolha(textos)
-	await _pararSeCancelada()
-	var indice := indices[escolha]
-	if ops[indice] is String: return indice
-	var escolhida := ops[indice] as Opcao
-	_mostrar(escolhida.falas)
-	if escolhida.chave is Callable:
-		var _ret: Variant = await (escolhida.chave as Callable).call()
-		return indice if _ret == null else _ret
-	if escolhida.chave != null: return escolhida.chave
-	return indice
+	var choice := await channel.requestChoice(texts)
+	await _stopIfCancelled()
+	var index := indices[choice]
+	if ops[index] is String: return index
+	var chosen := ops[index] as Option
+	_show(chosen.lines)
+	if chosen.key is Callable:
+		var _ret: Variant = await (chosen.key as Callable).call()
+		return index if _ret == null else _ret
+	if chosen.key != null: return chosen.key
+	return index
 
 ## Estilo eAthena: devolve o índice da opção, a partir de 0 (o eAthena começa
 ## em 1). Texto vazio esconde a opção sem mudar os índices, como o rif().
 ##   match await select(tr("Who are you?"), tr("Bye.")): ...
-func select(...opcoes: Array) -> int:
-	for _o in opcoes:
+func select(...options: Array) -> int:
+	for _o in options:
 		if _o is not String:
-			erro('select() só aceita textos. Para op()/opif(), use response().')
+			error('select() só aceita textos. Para op()/opif(), use response().')
 			return -1
-	var _ret = await responseArray(opcoes)
+	var _ret = await responseArray(options)
 	return -1 if _ret == null else _ret
 
 func hasQuest(quest: int) -> bool: return player.hasQuest(quest)
@@ -209,12 +210,12 @@ func getQuest(quest: int, def := 0) -> int: return player.getQuest(quest, def)
 func setQuest(quest: int, value: int) -> int: return player.setQuest(quest, value)
 func delQuest(quest: int) -> void: player.delQuest(quest)
 func getQuestBit(quest: int, bit: int) -> bool: return player.getQuestBit(quest, bit)
-func setQuestBit(quest: int, bit: int, ligado := true) -> int: return player.setQuestBit(quest, bit, ligado)
+func setQuestBit(quest: int, bit: int, on := true) -> int: return player.setQuestBit(quest, bit, on)
 
 ## Inventário do jogador desta conversa (ver PlayerServer).
 func countItem(item: int) -> int: return player.countItem(item)
-func addItem(item: int, qtd := 1) -> bool: return player.addItem(item, qtd)
-func delItem(item: int, qtd := 1) -> bool: return player.delItem(item, qtd)
+func addItem(item: int, amount := 1) -> bool: return player.addItem(item, amount)
+func delItem(item: int, amount := 1) -> bool: return player.delItem(item, amount)
 func delAllItem(item: int) -> int: return player.delAllItem(item)
 func checkItems(changes: Dictionary) -> bool: return player.checkItems(changes)
 func changeItems(changes: Dictionary) -> bool: return player.changeItems(changes)
@@ -223,29 +224,29 @@ func changeItems(changes: Dictionary) -> bool: return player.changeItems(changes
 func getItemName(item: int) -> String:
 	var _item := Registry.getItem(item)
 	if not _item:
-		erro('getItemName: item %s não está em Registry.itemData.%s' % [item, Registry.setupHint()])
+		error('getItemName: item %s não está em Registry.itemData.%s' % [item, Registry.setupHint()])
 		return '?'
 	return tr(_item.name)
 
 ## Listagens de depuração do jogador desta conversa.
 func listQuests() -> void:
-	if _temConversa('listQuests'): player.listQuests()
+	if _inTalk('listQuests'): player.listQuests()
 
 func listItems() -> void:
-	if _temConversa('listItems'): player.listItems()
+	if _inTalk('listItems'): player.listItems()
 
 ## Estado de quest inesperado (mesqErro do eAthena): avisa o jogador e registra
 ## o erro com o arquivo e a linha do NPC. Sem `context`, usa o nome da função
 ## que chamou (ou '?' sem pilha).
-func mesqErro(quest: int, context := '') -> void:
+func mesqError(quest: int, context := '') -> void:
 	var qName := Registry.questName(quest)
 	var qValue := getQuest(quest)
-	var q := quadroNoScript()
+	var q := scriptFrame()
 	if not context: context = String(q.function) if q else '?'
 	# Não passa por dialog(): a mensagem contém ": " e viraria "nome de quem fala".
-	_exibirFalas([
-		{'nome': '', 'texto': tr("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context]},
-		{'nome': '', 'texto': tr('Please contact the staff for technical support.')},
+	_showLines([
+		{'name': '', 'text': tr("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context]},
+		{'name': '', 'text': tr('Please contact the staff for technical support.')},
 	])
 	push_error("%s.'%s': %s state %s in %s%s" % [map.name, name, qName, qValue, context,
 		'\n    em %s:%d' % [q.source, q.line] if q else ''])
@@ -253,13 +254,13 @@ func mesqErro(quest: int, context := '') -> void:
 ## Pausa o script até o jogador clicar em "próximo" (next; do eAthena).
 ## Pausar não é paginar: use só antes de algo que deve esperar a leitura.
 func next() -> void:
-	if not _temConversa('next'): return
-	await canal.pedirNext()
-	await _pararSeCancelada()
+	if not _inTalk('next'): return
+	await channel.requestNext()
+	await _stopIfCancelled()
 
 ## Mostra o botão "fechar" e espera o clique. O script continua depois
 ## (como o close2; do eAthena); a conversa termina quando a função do NPC acabar.
 func close() -> void:
-	if not _temConversa('close'): return
-	await canal.pedirClose()
-	await _pararSeCancelada()
+	if not _inTalk('close'): return
+	await channel.requestClose()
+	await _stopIfCancelled()

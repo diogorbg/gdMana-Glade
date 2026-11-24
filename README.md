@@ -26,7 +26,7 @@ O projeto é experimental e explora duas frentes:
 ## Estrutura
 
 ```
-addons/gdMana/       módulo gdMana, independente do jogo: ScriptRes, ScriptNode, Map, PlayerServer, Registry, Opcao, CanalDialogo (Console, Simulado), ItemRes
+addons/gdMana/       módulo gdMana, independente do jogo: ScriptRes, ScriptNode, Map, PlayerServer, Registry, Option, DialogChannel (Console, Simulated), ItemRes
 addons/trGenerator/  plugin de editor (gera chaves de tradução dos itens)
 npcs/         o jogo: Enums, ItemTable, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original)
 db/           recursos de itens (.tres); os NPCs ficam embutidos nos nós ScriptNode das cenas

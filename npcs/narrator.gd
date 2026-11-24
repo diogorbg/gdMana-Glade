@@ -24,7 +24,7 @@ func _onTalk() -> void:
 		0: await travelToArtis()
 		1: await travelToArgaes()
 		_:
-			mesqErro(Quest.generalNarrator, '_onTalk')
+			mesqError(Quest.generalNarrator, '_onTalk')
 			await close() # as viagens já terminam com close() (S_LAST_CLOSE)
 	#closeclientdialog()
 
@@ -99,7 +99,7 @@ func setQuest_2():
 		#warp('SavePoint', 0, 0)
 		setDialogVar('Woodlands', tr('Woodlands'))
 		displayBottom(tr('After a tiring, yet fast travel by ship, you arrive at {Woodlands}.'))
-	#else: mesqErro(TQuest.generalNarrator, 'setQuest_2')
+	#else: mesqError(TQuest.generalNarrator, 'setQuest_2')
 
 # descobrir o comportamento destas funções
 func displayBottom(mes): dialog(mes)
