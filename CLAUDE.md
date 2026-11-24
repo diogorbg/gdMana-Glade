@@ -33,9 +33,9 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 | `addons/gdMana/` | Módulo **gdMana** (sem `plugin.cfg`: é só código de runtime): `ScriptRes`, `ScriptNode`, `Map`, `PlayerServer`, `Registry`, `Option`, `*Channel`, `ItemRes`, `Server`. **Não depende do jogo**: nada ali cita `Enums`, `ItemTable`, `NpcBase` nem o autoload `db`. Para conferir, copie só a pasta para um projeto vazio e rode `--check-only` em cada `.gd` |
 | `npcs/` | O jogo: `Enums` (enums `Quest` e `Item`), `ItemTable` (registro de itens), `ItemDb` (autoload `db`), `NpcBase` e os NPCs portados (`.gd` + `.txt` original) |
 | `npcs/items/` | Scripts de uso de item (ex.: `croconut.gd`), que também estendem `NpcBase` |
-| `db/` | Recursos `.tres` de itens (`ItemRes`); `gen_items.gd` é **gerado** |
+| `db/` | Recursos `.tres` de itens (`ItemRes`) |
 | `locale/` | `pt_BR.po` e `pot.pot` |
-| `addons/trGenerator/` | Plugin de editor que gera chaves de tradução dos itens |
+| `addons/trGenerator/` | Plugin de editor: registra o `EditorTranslationParserPlugin` (`itemParser.gd`) que extrai `name`/`desc` dos `.tres` de `ItemRes` para o POT |
 | `perspectiva/`, `teste_3d/`, `teste_depth/`, `sprites/` | Experimentos 2.5D, modelos `.glb` e sprites |
 | `iso_map/` | Textura pixel art pintada por scripts Python sobre um render 3D (ver `iso_map/README.md`) |
 | `testes/` | Cenas de teste e uma coleção de shaders experimentais |
@@ -76,7 +76,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 ## Receitas
 
-**Novo item:** adicionar ao enum `Enums.Item` (`npcs/enums.gd`) → criar `.tres` com script `ItemRes` em `db/` (se o item se usa, `useScript` = nome do `ScriptNode` com o script `ITEM_*`) → registrar em `ItemTable.ITEMS` (`npcs/itemTable.gd`) → no editor, *Projeto > Ferramentas > Localization/Gerar Chaves de Item* (regera `db/gen_items.gd`; nunca edite esse arquivo à mão) → atualizar o `.po`.
+**Novo item:** adicionar ao enum `Enums.Item` (`npcs/enums.gd`) → criar `.tres` com script `ItemRes` em `db/` (se o item se usa, `useScript` = nome do `ScriptNode` com o script `ITEM_*`) → registrar em `ItemTable.ITEMS` (`npcs/itemTable.gd`) → **adicionar o `.tres` a `internationalization/locale/translations_pot_files`** no `project.godot` (o `itemParser.gd` do trGenerator lê `name` e `desc`; ao gerar o POT, um item do `ItemTable` fora da lista dá aviso) → regerar o POT e atualizar o `.po`. O parser só existe dentro do editor (classe de editor): não dá para instanciá-lo em `--script`.
 
 **Novo NPC:** criar `npcs/<nome>.gd` com `class_name NPC_<Nome> extends NpcBase`, criar um nó `ScriptNode` na cena e, no `npc` dele, um recurso **embutido** com esse script (é o padrão: não há mais `.tres` de NPC em `db/`). Se usar `tr()`, **adicione o arquivo a `internationalization/locale/translations_pot_files` no `project.godot`**, senão as strings não entram no POT.
 

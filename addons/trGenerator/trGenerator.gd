@@ -1,38 +1,18 @@
 @tool
 extends EditorPlugin
 
-const nameMenuItem2 = 'Localization/Listar Itens'
-const nameMenuItem = 'Localization/Gerar Chaves de Item'
+const nameMenuItem = 'Localization/Listar Itens'
+
+var itemParser: EditorTranslationParserPlugin
 
 func _enter_tree():
-	add_tool_menu_item(nameMenuItem2, Callable(self, 'listItems'))
-	add_tool_menu_item(nameMenuItem, Callable(self, 'gen_trItems'))	
-	#TranslationServer.add_translation(load("res://locale/pt_BR.po"))
-	#TranslationServer.set_locale(TranslationServer.get_tool_locale())
+	add_tool_menu_item(nameMenuItem, listItems)
+	itemParser = preload('itemParser.gd').new()
+	add_translation_parser_plugin(itemParser)
 
 func _exit_tree():
 	remove_tool_menu_item(nameMenuItem)
-	remove_tool_menu_item(nameMenuItem2)
-	#TranslationServer.remove_translation(load("res://locale/pt_BR.po"))
+	remove_translation_parser_plugin(itemParser)
+	itemParser = null
 
 func listItems(): db.listItems()
-
-func gen_trItems():
-	var file_path = "res://db/gen_items.gd"
-	var file: FileAccess
-	file = FileAccess.open(file_path, FileAccess.WRITE)
-	if file == null:
-		print("Erro ao abrir o arquivo '%s'" % file_path)
-		return
-	print("Gerando chaves de tradução de itens para '%s' ..." % file_path)
-	file.store_line('# gerado automaticamente em: Projeto > Ferramentas > Localization/Gerar Chaves de Item')
-	file.store_line('')
-	file.store_line('func items():')
-	for id in ItemTable.ITEMS:
-		var item = ItemTable.ITEMS.get(id) as ItemRes
-		if item == null:
-			continue # Pula para o próximo item
-		file.store_line('\ttr("%s")' % item.name)
-		file.store_line('\ttr("%s")' % item.desc)
-		file.store_line('')
-	print('finalizado')

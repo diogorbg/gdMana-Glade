@@ -27,7 +27,7 @@ O projeto é experimental e explora duas frentes:
 
 ```
 addons/gdMana/       módulo gdMana, independente do jogo: ScriptRes, ScriptNode, Map, PlayerServer, Registry, Option, DialogChannel (Console, Simulated), ItemRes
-addons/trGenerator/  plugin de editor (gera chaves de tradução dos itens)
+addons/trGenerator/  plugin de editor (extrai as chaves de tradução dos itens para o POT)
 npcs/         o jogo: Enums, ItemTable, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original)
 db/           recursos de itens (.tres); os NPCs ficam embutidos nos nós ScriptNode das cenas
 locale/       traduções (pt_BR.po, pot.pot)
@@ -57,7 +57,7 @@ func _onTalk():
 
 ## Tradução
 
-Os textos são escritos em inglês dentro de `tr()` e traduzidos em `locale/pt_BR.po`. Os nomes e descrições de itens ficam em recursos `.tres`; para extraí-los, use **Projeto > Ferramentas > Localization/Gerar Chaves de Item**, que regera `db/gen_items.gd`.
+Os textos são escritos em inglês dentro de `tr()` e traduzidos em `locale/pt_BR.po`. Os nomes e descrições de itens ficam em recursos `.tres`: com o plugin trGenerator ativo, os `.tres` listados em *Localização > Modelo POT* entram direto no POT.
 
 ## Créditos
 

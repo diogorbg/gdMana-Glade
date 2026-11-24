@@ -122,7 +122,7 @@ print(sim.ok, sim.error, sim.transcript)
 
 ### Fase 6: tradução
 
-- [ ] `EditorTranslationParserPlugin` para ler os `.tres` de `db/` e eliminar o `gen_items.gd` (conferir a assinatura na doc da 4.7).
+- [x] `EditorTranslationParserPlugin` para ler os `.tres` de `db/` e eliminar o `gen_items.gd`. Feito em `addons/trGenerator/itemParser.gd` (assinatura da 4.7: `_parse_file(path) -> Array[PackedStringArray]`, cada entrada `[msgid, msgctxt, plural, comentário, linha]`). Os `.tres` precisam estar em `translations_pot_files`; o `_customize_strings` avisa se um item do `ItemTable` ficou de fora.
 - [ ] Registrar automaticamente os scripts de `npcs/` em `translations_pot_files`.
 - [ ] Gênero (`lg()`): `tr("texto", "female")`. Plural: `tr_n(...)`.
 
