@@ -19,3 +19,9 @@ func items():
 	tr("Half Croconut")
 	tr("Half of a croconut. The pulp is edible and refreshing.")
 
+	tr("Knife")
+	tr("A small blade. Better for cutting fruits than monsters.")
+
+	tr("Training Gladius")
+	tr("A short sword made for training. Sharp enough for a clean cut.")
+
