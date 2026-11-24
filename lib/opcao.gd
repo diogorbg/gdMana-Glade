@@ -10,8 +10,9 @@ var chave: Variant
 ## Falas mostradas ao escolher, antes da chave (não pausam: o canal pagina).
 var falas: Array
 
-func _init(_texto: String, _ativa := true, _chave: Variant = null, _falas: Array = []) -> void:
-	texto = _texto
-	ativa = _ativa
-	chave = _chave
-	falas = _falas
+@warning_ignore("shadowed_variable")
+func _init(texto: String, ativa := true, chave: Variant = null, falas: Array = []) -> void:
+	self.texto = texto
+	self.ativa = ativa
+	self.chave = chave
+	self.falas = falas

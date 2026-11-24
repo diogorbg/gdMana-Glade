@@ -115,14 +115,14 @@ func _conversar(npcId: String, usar: bool) -> bool:
 
 ## Funções separadas e sem await: assim nenhuma corrotina do jogador segura a
 ## cópia do NPC, e cancelarConversa consegue liberá-la.
-func _iniciar(_npc: ScriptRes, usar: bool) -> void:
+func _iniciar(npc: ScriptRes, usar: bool) -> void:
 	@warning_ignore("missing_await") # termina chamando terminarConversa()
-	copiaDe(_npc).conversar(self, usar)
+	copiaDe(npc).conversar(self, usar)
 
-## A cópia deste jogador para o NPC original `_npc` (criada na primeira vez).
-func copiaDe(_npc: ScriptRes) -> ScriptRes:
-	if _npc not in copias: copias[_npc] = _npc.criarCopia()
-	return copias[_npc]
+## A cópia deste jogador para o NPC original `npc` (criada na primeira vez).
+func copiaDe(npc: ScriptRes) -> ScriptRes:
+	if npc not in copias: copias[npc] = npc.criarCopia()
+	return copias[npc]
 
 ## Esquece as cópias de todos os NPCs (ex.: ao trocar de mapa). Encerra antes
 ## a conversa atual, se houver. A próxima conversa roda _onStart de novo.
@@ -130,15 +130,15 @@ func esquecerCopias() -> void:
 	cancelarConversa()
 	copias.clear()
 
-func _idDaCopia(_npc: ScriptRes) -> int:
-	return copias[_npc].get_instance_id() if _npc in copias else 0
+func _idDaCopia(npc: ScriptRes) -> int:
+	return copias[npc].get_instance_id() if npc in copias else 0
 
 ## Chamado pela cópia do NPC quando a conversa acaba (ou por cancelarConversa).
-func terminarConversa(_npc: ScriptRes, cancelada := false) -> void:
-	if npcAtual != _npc: return
+func terminarConversa(npc: ScriptRes, cancelada := false) -> void:
+	if npcAtual != npc: return
 	npcAtual = null
 	canal.fechar()
-	conversaTerminou.emit(_npc, cancelada)
+	conversaTerminou.emit(npc, cancelada)
 
 func debugVar(s: Variant) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
 

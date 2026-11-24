@@ -25,13 +25,13 @@ func _get_property_list() -> Array[Dictionary]:
 		_lista.append({name = "tr_%s_desc" % _t.locale, type = TYPE_STRING, hint = PROPERTY_HINT_MULTILINE_TEXT, usage = _u})
 	return _lista
 
-func _get(_prop: StringName) -> Variant:
-	if not Engine.is_editor_hint() or not _prop.begins_with("tr_"):
+func _get(prop: StringName) -> Variant:
+	if not Engine.is_editor_hint() or not prop.begins_with("tr_"):
 		return null
 	for _t in _traducoes():
 		var _orig: String
-		if _prop == "tr_%s_name" % _t.locale: _orig = name
-		elif _prop == "tr_%s_desc" % _t.locale: _orig = desc
+		if prop == "tr_%s_name" % _t.locale: _orig = name
+		elif prop == "tr_%s_desc" % _t.locale: _orig = desc
 		else: continue
 		var _msg := String(_t.get_message(_orig))
 		return _msg if not _msg.is_empty() else "(sem tradução)"

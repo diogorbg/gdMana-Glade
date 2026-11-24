@@ -24,8 +24,6 @@ func _onStart() -> void: print('%s._onStart()' % name)
 func _onTalk() -> void: print('%s._onTalk()' % name)
 func _onUse() -> void: print('%s._onUse()' % name)
 
-func debugFunc(s: Variant) -> void: print_rich('[color=#a3a3f5]%s[/color]' % s)
-func debugDebug(s: Variant) -> void: print_rich('[color=#ff8ccc]%s[/color]' % s)
 func debugCmd(s: Variant) -> void: print_rich('[color=#66e5ff]%s[/color]' % s)
 func debugText(s: Variant) -> void: print_rich('[color=#ffeda1]%s[/color]' % s)
 
@@ -68,10 +66,10 @@ func setDialogVars(vars: Dictionary) -> void:
 ## do jogador (player.copiaDe(original)), nunca no recurso original. Todas as
 ## corrotinas da conversa pertencem a esta cópia: se ela for descartada, a
 ## Godot cancela os awaits pendentes e o resto do script não roda.
-func conversar(_player: PlayerServer, usar: bool) -> void:
+func conversar(jogador: PlayerServer, usar: bool) -> void:
 	if not player:
-		player = _player
-		setDialogVar('player', _player.playerName)
+		player = jogador
+		setDialogVar('player', jogador.playerName)
 		# As versões padrão (acima) não são corrotinas, mas as dos NPCs costumam ser.
 		@warning_ignore_start("redundant_await")
 		await _onStart()
@@ -96,13 +94,13 @@ func _pararSeCancelada() -> void:
 ## Paginar é papel do canal (a UI mostra uma fala por vez, sem ida ao servidor).
 ## Use `await next()` só para segurar o script até o jogador ler (ex.: antes de
 ## dar um item, mudar a câmera ou teleportar), nunca para paginar texto.
-func dialog(..._dialogs: Array) -> void: dialogArray(_dialogs)
+func dialog(...dialogs: Array) -> void: dialogArray(dialogs)
 
-func dialogArray(_dialogs: Array) -> void: _mostrar(_dialogs)
+func dialogArray(dialogs: Array) -> void: _mostrar(dialogs)
 
-func _mostrar(_dialogs: Array) -> void:
+func _mostrar(dialogs: Array) -> void:
 	var falas: Array[Dictionary] = []
-	for _o in _dialogs:
+	for _o in dialogs:
 		if _o is not String: continue
 		var _s := (_o as String).format(dialogVars).split(': ', true, 1)
 		if _s.size() < 2: falas.append({'nome': '', 'texto': _s[0]})
@@ -122,11 +120,11 @@ func _exibirFalas(falas: Array[Dictionary]) -> void:
 ## estilo NARRACAO (ex.: legenda), e não como fala de alguém. Aceita {vars}.
 ## Como dialog(), não pausa: o canal pagina. O S_LAST_NEXT / S_LAST_CLOSE do
 ## eAthena vira um await next() / await close() depois, se precisar.
-func narrator(..._textos: Array) -> void: narratorArray(_textos)
+func narrator(...textos: Array) -> void: narratorArray(textos)
 
-func narratorArray(_textos: Array) -> void:
+func narratorArray(textos: Array) -> void:
 	var falas: Array[Dictionary] = []
-	for _t in _textos:
+	for _t in textos:
 		if _t is not String:
 			erro('narrator() só aceita textos: %s' % _t)
 			continue
@@ -139,15 +137,15 @@ func narratorArray(_textos: Array) -> void:
 
 ## Opção de response(): op(texto), op(texto, falas), op(texto, chave) ou
 ## op(texto, chave, falas). A chave pode ser um Callable.
-func op(_op: String, _keyOrDialog: Variant = null, _dialogs: Array = []) -> Opcao:
-	return opif(true, _op, _keyOrDialog, _dialogs)
+func op(texto: String, chaveOuFalas: Variant = null, falas: Array = []) -> Opcao:
+	return opif(true, texto, chaveOuFalas, falas)
 
 ## Como op(), mas a opção só aparece se active for verdadeiro (rif do eAthena).
-func opif(active: bool, _op: String, _keyOrDialog: Variant = null, _dialogs: Array = []) -> Opcao:
-	if _keyOrDialog is Array:
-		_dialogs = _keyOrDialog
-		_keyOrDialog = null
-	return Opcao.new(_op, active, _keyOrDialog, _dialogs)
+func opif(active: bool, texto: String, chaveOuFalas: Variant = null, falas: Array = []) -> Opcao:
+	if chaveOuFalas is Array:
+		falas = chaveOuFalas
+		chaveOuFalas = null
+	return Opcao.new(texto, active, chaveOuFalas, falas)
 
 ## Mostra as opções ativas, espera a escolha e executa só a escolhida.
 ## Opções: String (texto vazio fica escondido), op() ou opif().
