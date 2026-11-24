@@ -34,7 +34,7 @@ window/size/viewport_height=720
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/trGenerator/plugin.cfg", "res://addons/tsvEditor/plugin.cfg")
+enabled=PackedStringArray("res://addons/trGenerator/plugin.cfg", "res://addons/tsvEditor/plugin.cfg", "res://addons/itemImporter/plugin.cfg")
 
 [input]
 
@@ -80,7 +80,7 @@ move_down={
 
 locale/translation_remaps={}
 locale/translations=PackedStringArray("res://locale/pt_BR.po")
-locale/translations_pot_files=PackedStringArray("res://addons/gdMana/scriptRes.gd", "res://npcs/narrator.gd", "res://npcs/elmoSailors.gd", "res://npcs/sailors.gd", "res://npcs/items/croconut.gd", "res://db/coins/gold.tres", "res://db/coins/crystallizedNectar.tres", "res://db/slimeSoap.tres", "res://db/johanneKey.tres", "res://db/croconut.tres", "res://db/halfCroconut.tres", "res://db/knife.tres", "res://db/trainingGladius.tres")
+locale/translations_pot_files=PackedStringArray("res://addons/gdMana/scriptRes.gd", "res://npcs/narrator.gd", "res://npcs/elmoSailors.gd", "res://npcs/sailors.gd", "res://npcs/items/croconut.gd", "res://db/items.tsv")
 
 [rendering]
 

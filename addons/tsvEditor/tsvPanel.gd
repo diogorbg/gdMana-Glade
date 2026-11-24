@@ -136,6 +136,15 @@ func saveFile() -> void:
 		return
 	diskTime = FileAccess.get_modified_time(path)
 	setDirty(false)
+	# se o .tsv tem importador, reimporta já. Forçado: o editor compara a data
+	# em segundos, e dois saves no mesmo segundo passariam batido.
+	if FileAccess.file_exists(path + ".import"):
+		EditorInterface.get_resource_filesystem().reimport_files([path])
+
+## aberto pelo FileSystem (duplo clique num .tsv importado)
+func openFromEditor(p: String) -> void:
+	if p != path:
+		askDiscard(func() -> void: openFile(p))
 
 func checkDisk() -> void:
 	if path.is_empty() or not FileAccess.file_exists(path):

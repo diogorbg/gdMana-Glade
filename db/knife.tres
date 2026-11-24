@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="ItemRes" format=3 uid="uid://bi2f5hmtsf7o0"]
-
-[ext_resource type="Script" uid="uid://dmi0ay6a2pti0" path="res://addons/gdMana/itemRes.gd" id="1_ow7qd"]
-
-[resource]
-script = ExtResource("1_ow7qd")
-name = "Knife"
-desc = "A small blade. Better for cutting fruits than monsters."
-metadata/_custom_type_script = "uid://dmi0ay6a2pti0"

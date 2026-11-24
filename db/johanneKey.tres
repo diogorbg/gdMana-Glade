@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="ItemRes" load_steps=2 format=3 uid="uid://d2aavjpkjax08"]
-
-[ext_resource type="Script" uid="uid://dmi0ay6a2pti0" path="res://addons/gdMana/itemRes.gd" id="1_61dfs"]
-
-[resource]
-script = ExtResource("1_61dfs")
-name = "La Johanne's Key"
-desc = "An iron key to open La Johanne's entrance door."
-metadata/_custom_type_script = "uid://dmi0ay6a2pti0"

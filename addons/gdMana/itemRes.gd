@@ -2,11 +2,30 @@
 extends Resource
 class_name ItemRes
 
+# Os itens vêm de uma tabela (.tsv) importada como ItemTableRes: cada coluna é
+# uma propriedade exportada daqui, pelo nome. Campo novo aqui = coluna nova lá.
+
+enum Type { ETC, USABLE, HEALING, WEAPON, ARMOR, AMMO, CURRENCY }
+
+## Id do item (o valor no enum do jogo).
+@export var id: int
+## Nome no enum do jogo (Item.croconut).
+@export var key: String
 @export var name: String
 @export_multiline var desc: String
+@export var type: Type
+@export var weight: int
+@export var price: int
+## Onde se equipa ('' = não se equipa).
+@export var slot: String
+@export var atk: int
+@export var def: int
 ## Nome do ScriptNode cujo script roda ao usar o item (o _onUse dele), como o
 ## doevent "Croconut::OnUse" do item_db. '' = o item não se usa.
 @export var useScript: String
+## Dados do cliente, só o caminho: o servidor não carrega imagem nem sprite.
+@export var icon: String
+@export var visual: String
 
 func printKeys() -> String:
 	return "'%s': '%s'" % [name, desc]

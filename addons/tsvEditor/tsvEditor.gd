@@ -25,6 +25,15 @@ func _get_plugin_name() -> String:
 func _get_plugin_icon() -> Texture2D:
 	return EditorInterface.get_editor_theme().get_icon("FileList", "EditorIcons")
 
+# um .tsv só aparece no FileSystem se algum importador o reconhece; aí o
+# duplo clique nele abre aqui
+func _handles(object: Object) -> bool:
+	return object is Resource and (object as Resource).resource_path.get_extension() == "tsv"
+
+func _edit(object: Object) -> void:
+	if panel and object is Resource:
+		panel.openFromEditor((object as Resource).resource_path)
+
 func _make_visible(visible: bool) -> void:
 	if panel:
 		panel.visible = visible

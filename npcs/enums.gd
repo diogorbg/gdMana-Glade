@@ -6,15 +6,6 @@ enum Quest {
 	shipQuests_nard = 3,
 }
 
-enum Item {
-	gold = 1,
-	crystallizedNectar = 2,
-	
-	slimeSoap = 11,
-	johanneKey = 12,
-	croconut = 13,
-	halfCroconut = 14,
-
-	knife = 21,
-	trainingGladius = 22,
-}
+# Gerado pelo importador de db/items.tsv (coluna key): para criar um item,
+# adicione uma linha na tabela.
+const Item = preload("res://npcs/itemIds.gd").Item

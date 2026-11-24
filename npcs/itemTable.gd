@@ -1,15 +1,6 @@
-extends Enums
-class_name ItemTable
+@abstract class_name ItemTable extends RefCounted
 
-const ITEMS = {
-	Item.gold: preload("res://db/coins/gold.tres"),
-	Item.crystallizedNectar: preload("res://db/coins/crystallizedNectar.tres"),
-
-	Item.slimeSoap: preload("res://db/slimeSoap.tres"),
-	Item.johanneKey: preload("res://db/johanneKey.tres"),
-	Item.croconut: preload("res://db/croconut.tres"),
-	Item.halfCroconut: preload("res://db/halfCroconut.tres"),
-
-	Item.knife: preload("res://db/knife.tres"),
-	Item.trainingGladius: preload("res://db/trainingGladius.tres"),
-}
+# Tabela de itens: vem de db/items.tsv, importada pelo addons/itemImporter
+# (que também gera o enum Item em npcs/itemIds.gd).
+const TABLE: ItemTableRes = preload("res://db/items.tsv")
+const ITEMS: Dictionary[int, ItemRes] = TABLE.items

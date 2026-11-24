@@ -30,19 +30,21 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 | Pasta | Conteúdo |
 |---|---|
-| `addons/gdMana/` | Módulo **gdMana** (sem `plugin.cfg`: é só código de runtime): `ScriptRes`, `ScriptNode`, `Map`, `PlayerServer`, `Registry`, `Option`, `*Channel`, `ItemRes`, `Server`. **Não depende do jogo**: nada ali cita `Enums`, `ItemTable`, `NpcBase` nem o autoload `db`. Para conferir, copie só a pasta para um projeto vazio e rode `--check-only` em cada `.gd` |
-| `npcs/` | O jogo: `Enums` (enums `Quest` e `Item`), `ItemTable` (registro de itens), `ItemDb` (autoload `db`), `NpcBase` e os NPCs portados (`.gd` + `.txt` original) |
+| `addons/gdMana/` | Módulo **gdMana** (sem `plugin.cfg`: é só código de runtime): `ScriptRes`, `ScriptNode`, `Map`, `PlayerServer`, `Registry`, `Option`, `*Channel`, `ItemRes`, `ItemTableRes`, `Server`. **Não depende do jogo**: nada ali cita `Enums`, `ItemTable`, `NpcBase` nem o autoload `db`. Para conferir, copie só a pasta para um projeto vazio e rode `--check-only` em cada `.gd` |
+| `npcs/` | O jogo: `Enums` (enum `Quest`; o `Item` vem de `itemIds.gd`, **gerado** pelo importador), `ItemTable` (a tabela de itens importada), `ItemDb` (autoload `db`), `NpcBase` e os NPCs portados (`.gd` + `.txt` original) |
 | `npcs/items/` | Scripts de uso de item (ex.: `croconut.gd`), que também estendem `NpcBase` |
-| `db/` | Recursos `.tres` de itens (`ItemRes`) |
+| `db/` | `items.tsv`: tabela de itens, uma linha por item, importada como `ItemTableRes` |
 | `locale/` | `pt_BR.po` e `pot.pot` |
-| `addons/trGenerator/` | Plugin de editor: registra o `EditorTranslationParserPlugin` (`itemParser.gd`) que extrai `name`/`desc` dos `.tres` de `ItemRes` para o POT |
+| `addons/tsvEditor/` | Plugin de editor: aba **TSV** na tela principal que edita `.tsv` como tabela (`tsvData.gd` lê e grava, sem depender do editor). Ao salvar, reimporta o arquivo |
+| `addons/itemImporter/` | Plugin de editor: importador de `.tsv` → `ItemTableRes`. As colunas são as propriedades exportadas do `ItemRes`, pelo nome (`itemTsv.gd`). Valida a tabela (erros com `arquivo:linha`) e gera o enum das keys (opção `enum_script`, padrão `res://npcs/itemIds.gd`) |
+| `addons/trGenerator/` | Plugin de editor: registra o `EditorTranslationParserPlugin` (`itemParser.gd`) que extrai `name`/`desc` da tabela de itens para o POT |
 | `perspectiva/`, `teste_3d/`, `teste_depth/`, `sprites/` | Experimentos 2.5D, modelos `.glb` e sprites |
 | `iso_map/` | Textura pixel art pintada por scripts Python sobre um render 3D (ver `iso_map/README.md`) |
 | `testes/` | Cenas de teste e uma coleção de shaders experimentais |
 
 ## Arquitetura do sistema de NPCs
 
-- **Hierarquia:** `ScriptRes` (gdMana, `@abstract`, `Resource`) → `NpcBase` (jogo, `npcs/npcBase.gd`, `@abstract`, com `const Item = Enums.Item` e `const Quest = Enums.Quest`) → `NPC_*` / `ITEM_*`. Os scripts escrevem `Item.x`/`Quest.x`, até como tipo (`func f(i: Item)`). O `NpcBase` sobrescreve os atalhos de quest e item (`getQuest`, `addItem`, `questStateError`...) com os tipos do jogo e repassa com `super`: assim uma quest no lugar de item é erro de compilação (os números se repetem entre os enums) e número solto dá aviso. Se o gdMana mudar uma assinatura, acompanhe no `NpcBase`. Ele chama `ScriptRes.hideFromStack(NpcBase)` no `_static_init`, para os erros apontarem a linha do NPC e não a do repasse. `ItemTable extends Enums` guarda `ITEMS` como `const` com `preload`.
+- **Hierarquia:** `ScriptRes` (gdMana, `@abstract`, `Resource`) → `NpcBase` (jogo, `npcs/npcBase.gd`, `@abstract`, com `const Item = Enums.Item` e `const Quest = Enums.Quest`) → `NPC_*` / `ITEM_*`. Os scripts escrevem `Item.x`/`Quest.x`, até como tipo (`func f(i: Item)`). O `NpcBase` sobrescreve os atalhos de quest e item (`getQuest`, `addItem`, `questStateError`...) com os tipos do jogo e repassa com `super`: assim uma quest no lugar de item é erro de compilação (os números se repetem entre os enums) e número solto dá aviso. Se o gdMana mudar uma assinatura, acompanhe no `NpcBase`. Ele chama `ScriptRes.hideFromStack(NpcBase)` no `_static_init`, para os erros apontarem a linha do NPC e não a do repasse. `ItemTable.ITEMS` (`Dictionary[int, ItemRes]`) é o `items` da tabela importada (`const TABLE = preload("res://db/items.tsv")`).
 - **Registry** (`addons/gdMana/registry.gd`): para o gdMana, quests e itens são só **ids (`int`)**. O jogo entrega os enums e a tabela uma vez, com `Registry.setup(Enums.Quest, Enums.Item, ItemTable.ITEMS)` no `_init` do autoload `db`. O módulo valida e dá nome pelos `static`: `questName(id)`, `itemName(id)` ('' se não existe) e `getItem(id)` (`ItemRes`). Registry vazio = erro com a dica de chamar o `setup()`.
 - **Plano e detalhes** (cancelamento, canais, próximas fases): `PLANEJAMENTO.md`.
 - **Autoloads:** `db` = `npcs/itemDb.gd` (`ItemDb`, do jogo: preenche o `Registry`; `getItem`, `getItemId`, `getItemTag`, `listItems`) e `server` = `testes/server.tscn`.
@@ -76,12 +78,15 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 ## Receitas
 
-**Novo item:** adicionar ao enum `Enums.Item` (`npcs/enums.gd`) → criar `.tres` com script `ItemRes` em `db/` (se o item se usa, `useScript` = nome do `ScriptNode` com o script `ITEM_*`) → registrar em `ItemTable.ITEMS` (`npcs/itemTable.gd`) → **adicionar o `.tres` a `internationalization/locale/translations_pot_files`** no `project.godot` (o `itemParser.gd` do trGenerator lê `name` e `desc`; ao gerar o POT, um item do `ItemTable` fora da lista dá aviso) → regerar o POT e atualizar o `.po`. O parser só existe dentro do editor (classe de editor): não dá para instanciá-lo em `--script`.
+**Novo item:** adicionar uma linha em `db/items.tsv` (no editor, aba TSV → **Linha**; o id vem preenchido) com `key` (nome no enum), `name` e o resto (se o item se usa, `useScript` = nome do `ScriptNode` com o script `ITEM_*`) → salvar. A reimportação regera `npcs/itemIds.gd`, e `Item.<key>` passa a existir. Fora do editor, rode `godot --headless --path . --import`. Depois regere o POT e atualize o `.po`. Tabela com erro não é importada (o recurso e o enum ficam como estavam), e os erros saem no Output com `items.tsv:linha`. O `itemParser` só existe dentro do editor (classe de editor): não dá para instanciá-lo em `--script`.
+
+**Novo campo de item:** `@export var` no `ItemRes` (int, float, bool, String ou enum) + coluna com o mesmo nome no `items.tsv`. Enum se escreve pelo nome, sem diferenciar caixa (`usable`). Coluna que o `ItemRes` não tem é erro. Ao mudar o formato do recurso importado, suba `_get_format_version()` no `importer.gd`.
 
 **Novo NPC:** criar `npcs/<nome>.gd` com `class_name NPC_<Nome> extends NpcBase`, criar um nó `ScriptNode` na cena e, no `npc` dele, um recurso **embutido** com esse script (é o padrão: não há mais `.tres` de NPC em `db/`). Se usar `tr()`, **adicione o arquivo a `internationalization/locale/translations_pot_files` no `project.godot`**, senão as strings não entram no POT.
 
 ## Cuidados
 
+- `npcs/itemIds.gd` é gerado: não edite, mude o `db/items.tsv`. Ele fica no git para o projeto compilar num clone novo antes da primeira importação.
 - Não edite `.godot/`, `*.import`, `*.res` binários nem os `.glb`. Mantenha os arquivos `.uid` junto dos scripts ao mover/renomear (prefira mover pelo editor).
 - `.tscn`/`.tres` podem ser editados como texto, mas preserve `uid`, `ExtResource` ids e `load_steps`. Algumas cenas têm scripts embutidos (`sub_resource type="GDScript"`).
 - Pendências conhecidas: no `croconut.gd`, 3 das 5 armas (`piouSlayer`, `woodenSword`, `artisBacksword`) estão comentadas até existirem em `Enums.Item`.

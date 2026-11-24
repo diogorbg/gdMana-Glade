@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="ItemRes" format=3 uid="uid://cht1lxqfwu5op"]
-
-[ext_resource type="Script" uid="uid://dmi0ay6a2pti0" path="res://addons/gdMana/itemRes.gd" id="1_bot1n"]
-
-[resource]
-script = ExtResource("1_bot1n")
-name = "Training Gladius"
-desc = "A short sword made for training. Sharp enough for a clean cut."
-metadata/_custom_type_script = "uid://dmi0ay6a2pti0"

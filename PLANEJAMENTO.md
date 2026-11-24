@@ -123,7 +123,9 @@ print(sim.ok, sim.error, sim.transcript)
 ### Fase 6: tradução
 
 - [x] `EditorTranslationParserPlugin` para ler os `.tres` de `db/` e eliminar o `gen_items.gd`. Feito em `addons/trGenerator/itemParser.gd` (assinatura da 4.7: `_parse_file(path) -> Array[PackedStringArray]`, cada entrada `[msgid, msgctxt, plural, comentário, linha]`). Os `.tres` precisam estar em `translations_pot_files`; o `_customize_strings` avisa se um item do `ItemTable` ficou de fora.
-- [ ] Registrar automaticamente os scripts de `npcs/` em `translations_pot_files`.
+- [x] Itens numa tabela só: `db/items.tsv`, editado na aba TSV (`addons/tsvEditor/`) e importado como `ItemTableRes` (`addons/itemImporter/`), que também gera o enum `Item` (`npcs/itemIds.gd`). Os `.tres` de `db/` saíram; o `itemParser` lê a tabela, e `translations_pot_files` tem uma entrada só para todos os itens.
+- [ ] Registrar automaticamente os scripts de `npcs/` em `translations_pot_files`. Para os itens isso não é mais preciso.
+- [ ] Separar os dados de cliente do item (ícone, sprite ao equipar) quando houver cliente: por enquanto `icon`/`visual` são só caminhos no `ItemRes`, que o servidor não carrega.
 - [ ] Gênero (`lg()`): `tr("texto", "female")`. Plural: `tr_n(...)`.
 
 ### Fase 7: interface de diálogo
