@@ -251,7 +251,7 @@ func listItems() -> void:
 ## Estado de quest inesperado: avisa o jogador e registra o erro com o arquivo
 ## e a linha do NPC. Sem `context`, usa o nome da função que chamou (ou '?' sem
 ## pilha). Nos scripts do Evol isso é escrito à mão, com dois mesc vermelhos
-## (ex.: narrator.txt):
+## (ex.: narrator.txt); aqui o vermelho é BBCode:
 ##   mesc(l("ERROR - Corrupted quest state %d", getq(General_Narrator)), 1);
 ##   mesc(l("Please contact the staff for technical support."), 1);
 func questStateError(quest: int, context := '') -> void:
@@ -260,9 +260,11 @@ func questStateError(quest: int, context := '') -> void:
 	var q := scriptFrame()
 	if not context: context = String(q.function) if q else '?'
 	# Não passa por dialog(): a mensagem contém ": " e viraria "nome de quem fala".
+	# O BBCode fica fora do tr(), para não entrar no texto a traduzir.
+	const RED := '[color=#ff6b6b]%s[/color]'
 	_showLines([
-		{'name': '', 'text': tr("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context]},
-		{'name': '', 'text': tr('Please contact the staff for technical support.')},
+		{'name': '', 'text': RED % (tr("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context])},
+		{'name': '', 'text': RED % tr('Please contact the staff for technical support.')},
 	])
 	push_error("%s.'%s': %s state %s in %s%s" % [map.name, name, qName, qValue, context,
 		'\n    em %s:%d' % [q.source, q.line] if q else ''])

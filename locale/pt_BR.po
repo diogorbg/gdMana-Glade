@@ -384,6 +384,14 @@ msgstr "Gládio de Treino"
 msgid "A short sword made for training. Sharp enough for a clean cut."
 msgstr "Uma espada curta feita para treino. Afiada o bastante para um corte limpo."
 
+#: addons/gdMana/dialogBox.tscn
+msgid "Next"
+msgstr "Próximo"
+
+#: addons/gdMana/dialogBox.tscn
+msgid "Close"
+msgstr "Fechar"
+
 msgid "TMW Godot"
 msgstr ""
 

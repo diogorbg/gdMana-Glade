@@ -27,6 +27,15 @@ var _waiting := Wait.NONE
 var _optionCount := 0
 var _choice := -1
 
+## Tags BBCode da Godot tiradas por plainText() (as outras, como "[next]", ficam).
+static var _bbcodeTag := RegEx.create_from_string('\\[/?(?:b|i|u|s|code|p|center|left|right|fill|indent|url|hint|font|font_size|outline_size|outline_color|color|bgcolor|fgcolor|wave|tornado|shake|fade|rainbow|pulse|lang|char)(?:[= ][^\\]]*)?\\]')
+
+## Texto sem as tags BBCode, para logs e comparações (o texto das falas é
+## BBCode, no lugar do mesc do eAthena): "[color=red]Erro[/color]" → "Erro".
+## [lb] e [rb] viram colchetes.
+static func plainText(bbcode: String) -> String:
+	return _bbcodeTag.sub(bbcode, '', true).replace('[lb]', '[').replace('[rb]', ']')
+
 # --- para a implementação sobrescrever -----------------------------------
 
 ## Começo de uma conversa.

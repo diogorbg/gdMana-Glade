@@ -53,10 +53,11 @@ func finish(started: bool) -> void:
 
 func showLines(lines: Array[Dictionary]) -> void:
 	for l in lines:
+		var text := plainText(l.text)
 		if l.get('style', Style.SPEECH) == Style.NARRATION:
-			note('[narração] ' + l.text, 'b8b8b8')
+			note('[narração] ' + text, 'b8b8b8')
 		else:
-			note('%s: %s' % [l.name, l.text] if l.name else l.text, 'ffeda1')
+			note('%s: %s' % [l.name, text] if l.name else text, 'ffeda1')
 
 func showNext() -> void:
 	note('[next]', '66e5ff')
@@ -68,7 +69,7 @@ func showClose() -> void:
 
 func showOptions(options: PackedStringArray) -> void:
 	for i in options.size():
-		note('  %d) %s' % [i, options[i]], 'cccccc')
+		note('  %d) %s' % [i, plainText(options[i])], 'cccccc')
 	if _next >= _choices.size():
 		_fail('as escolhas acabaram (%d usada(s))' % _next)
 		return
@@ -77,7 +78,7 @@ func showOptions(options: PackedStringArray) -> void:
 	if choice is not int or choice < 0 or choice >= options.size():
 		_fail('escolha %s inválida entre %d opção(ões)' % [choice, options.size()])
 		return
-	note('→ %d) %s' % [choice, options[choice]], 'ffffff')
+	note('→ %d) %s' % [choice, plainText(options[choice])], 'ffffff')
 	_respond(choose.bind(choice))
 
 func end() -> void:

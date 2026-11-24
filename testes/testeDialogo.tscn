@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://2ie588dxyuja"]
+
+[ext_resource type="Script" uid="uid://kxndeffu807b" path="res://testes/testeDialogo.gd" id="1_sj4fa"]
+[ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://addons/gdMana/playerServer.gd" id="2_v0fys"]
+[ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://addons/gdMana/scriptNode.gd" id="3_j8ius"]
+[ext_resource type="Script" uid="uid://bgin40j5sdq7g" path="res://npcs/npcGodette.gd" id="4_spc8n"]
+[ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://npcs/sailors.gd" id="5_xhalr"]
+[ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://npcs/narrator.gd" id="6_6in8p"]
+[ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://npcs/elmoSailors.gd" id="7_wp1d2"]
+[ext_resource type="Script" uid="uid://bc20blj87gar7" path="res://npcs/items/croconut.gd" id="8_kuo0j"]
+[ext_resource type="PackedScene" uid="uid://coxxebolpxxnm" path="res://addons/gdMana/dialogBox.tscn" id="9_tjuyp"]
+
+[sub_resource type="Resource" id="Resource_c41ji"]
+script = ExtResource("4_spc8n")
+name = "Godette"
+desc = "Um npc de testes. Só para saber se as coisas funcionam."
+
+[sub_resource type="Resource" id="Resource_h6q55"]
+script = ExtResource("5_xhalr")
+name = "Sailors"
+desc = "..."
+
+[sub_resource type="Resource" id="Resource_vwb6e"]
+script = ExtResource("6_6in8p")
+name = "Npc Narrator"
+desc = "Narrator explain to the player that he is dreaming."
+
+[sub_resource type="Resource" id="Resource_hbf8l"]
+script = ExtResource("7_wp1d2")
+name = "Elmo 5"
+desc = "..."
+
+[sub_resource type="Resource" id="Resource_htrfu"]
+script = ExtResource("8_kuo0j")
+name = "Croconut"
+desc = "The shell is very hard, but it can be opened."
+
+[node name="testeDialogo" type="Node" unique_id=1956966180]
+script = ExtResource("1_sj4fa")
+
+[node name="p1" type="Node2D" parent="." unique_id=1203722801]
+script = ExtResource("2_v0fys")
+playerName = "Jogador 1"
+
+[node name="npcGodette" type="Node2D" parent="." unique_id=391096733]
+script = ExtResource("3_j8ius")
+npc = SubResource("Resource_c41ji")
+
+[node name="npcSailors" type="Node2D" parent="." unique_id=483992842]
+script = ExtResource("3_j8ius")
+npc = SubResource("Resource_h6q55")
+
+[node name="npcNarrator" type="Node2D" parent="." unique_id=1340979269]
+script = ExtResource("3_j8ius")
+npc = SubResource("Resource_vwb6e")
+
+[node name="npcElmo" type="Node2D" parent="." unique_id=306393855]
+script = ExtResource("3_j8ius")
+npc = SubResource("Resource_hbf8l")
+
+[node name="itemCroconut" type="Node2D" parent="." unique_id=474996783]
+script = ExtResource("3_j8ius")
+npc = SubResource("Resource_htrfu")
+
+[node name="ui" type="CanvasLayer" parent="." unique_id=1527455137]
+
+[node name="menu" type="VBoxContainer" parent="ui" unique_id=1761707740]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 16.0
+
+[node name="dialogBox" parent="ui" unique_id=869578341 instance=ExtResource("9_tjuyp")]
+unique_name_in_owner = true

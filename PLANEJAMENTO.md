@@ -16,7 +16,8 @@ Versão: **Godot 4.7.2**.
 |---|---|
 | `addons/gdMana/scriptRes.gd` | `ScriptRes`, base de todo NPC e uso de item: diálogo, pausas, quests, itens, erros. |
 | `addons/gdMana/registry.gd` | `Registry`: o gdMana só vê ids; o jogo entrega enums e tabela com `Registry.setup()` (autoload `db`). |
-| `addons/gdMana/*Channel.gd` | Contrato com quem mostra a conversa (`DialogChannel`) e as implementações `ConsoleChannel`/`SimulatedChannel`. |
+| `addons/gdMana/*Channel.gd` | Contrato com quem mostra a conversa (`DialogChannel`) e as implementações `ConsoleChannel`/`SimulatedChannel`/`UiChannel`. |
+| `addons/gdMana/dialogBox.*` | `DialogBox`: a caixa de diálogo do cliente (paginação, máquina de escrever, botões). |
 | `addons/gdMana/scriptNode.gd`, `map.gd` | Nó que põe um NPC no mapa (recurso embutido) e o mapa que os registra pelo nome do nó. |
 | `addons/gdMana/playerServer.gd` | Quests, inventário, `channel`, cópias dos NPCs, `simulate()`/`simulateItem()`. |
 | `npcs/` | O jogo: `Enums`, `NpcBase`, `ItemTable`, `ItemDb` e os NPCs portados. |
@@ -85,7 +86,9 @@ await p1.talkNpc("npcGodette")
 
 ### Fase 7: interface de diálogo
 
-- [ ] **`UiChannel`** com `RichTextLabel` (BBCode no lugar do `mesc`), paginação no cliente, máquina de escrever (`visible_ratio` + `Tween`), botões de opção.
+- [x] **`UiChannel`** com `RichTextLabel` (BBCode no lugar do `mesc`), paginação no cliente, máquina de escrever (`visible_ratio` + `Tween`), botões de opção. A caixa é a `DialogBox` (`addons/gdMana/dialogBox.tscn`), que não conhece o canal: o `NetChannel` do cliente pode usar a mesma. Teste: `testes/testeDialogo.tscn`.
+- [ ] Paginar fala longa que não cabe na caixa (hoje a `RichTextLabel` rola).
+- [ ] Escapar o BBCode das `dialogVars` (`{player}` com `[` vira tag).
 - [ ] Tag `[item=13.croconut]` (`db.getItemTag`) como link clicável (`[url]` + `meta_clicked`).
 - [ ] `Tween.tween_await()` (4.7) para cutscenes esperando o jogador.
 
