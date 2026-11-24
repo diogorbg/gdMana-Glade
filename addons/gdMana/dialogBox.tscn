@@ -13,7 +13,6 @@ offset_right = -16.0
 offset_bottom = -16.0
 grow_vertical = 0
 script = ExtResource("1_0vpd4")
-charsPerSecond = 100.0
 
 [node name="margem" type="MarginContainer" parent="." unique_id=750646232]
 layout_mode = 2
