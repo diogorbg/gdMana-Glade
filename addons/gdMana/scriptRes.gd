@@ -226,6 +226,7 @@ func setQuestBit(quest: int, bit: int, on := true) -> int: return player.setQues
 
 ## Inventário do jogador desta conversa (ver PlayerServer).
 func countItem(item: int) -> int: return player.countItem(item)
+func hasItem(item: int, amount := 1) -> bool: return player.hasItem(item, amount)
 func addItem(item: int, amount := 1) -> bool: return player.addItem(item, amount)
 func delItem(item: int, amount := 1) -> bool: return player.delItem(item, amount)
 func delItemAll(item: int) -> int: return player.delItemAll(item)

@@ -24,6 +24,7 @@ func setQuestBit(quest: Quest, bit: int, on := true) -> int: return super(quest,
 func questStateError(quest: Quest, context := '') -> void: super(quest, context)
 
 func countItem(item: Item) -> int: return super(item)
+func hasItem(item: Item, amount := 1) -> bool: return super(item, amount)
 func addItem(item: Item, amount := 1) -> bool: return super(item, amount)
 func delItem(item: Item, amount := 1) -> bool: return super(item, amount)
 func delItemAll(item: Item) -> int: return super(item)

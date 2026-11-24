@@ -245,6 +245,17 @@ func countItem(item: int) -> int:
 	debugVar('%s -> %d' % [_itemKey(item), amount])
 	return amount
 
+## Se o jogador tem pelo menos `amount` (> 0) de `item`. Atalho nosso para
+## countitem(x) >= amount.
+func hasItem(item: int, amount := 1) -> bool:
+	if not _validItem(item, 'hasItem'): return false
+	if amount <= 0:
+		_error('hasItem: a quantidade deve ser positiva (%s >= %d).' % [_itemKey(item), amount])
+		return false
+	var has: int = items.get(item, 0)
+	debugVar('%s >= %d ... %s' % [_itemKey(item), amount, 'sim' if has >= amount else 'não (tem %d)' % has])
+	return has >= amount
+
 ## Dá `amount` (> 0) de `item` ao jogador (getitem do eAthena).
 func addItem(item: int, amount := 1) -> bool:
 	if not _validItem(item, 'addItem'): return false
