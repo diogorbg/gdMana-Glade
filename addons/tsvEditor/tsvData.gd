@@ -1,0 +1,116 @@
+@tool
+extends RefCounted
+
+# Tabela TSV: um cabeçalho e as linhas, todas com o mesmo número de colunas.
+# Lê UTF-8 (com ou sem BOM), com LF ou CRLF. Grava UTF-8, LF, sem aspas e com
+# quebra de linha no fim. Não depende do editor, para o importador reusar.
+
+var header := PackedStringArray()
+var rows: Array[PackedStringArray] = []
+## linhas que vieram com mais colunas que o cabeçalho (ganharam colunas sem nome)
+var longRows := 0
+
+func columnCount() -> int:
+	return header.size()
+
+func fromText(text: String) -> void:
+	header = PackedStringArray()
+	rows.clear()
+	longRows = 0
+	if text.begins_with("﻿"):
+		text = text.substr(1)
+	var lines := text.split("\n")
+	# a quebra de linha do fim deixa linhas vazias
+	while not lines.is_empty() and lines[lines.size() - 1].trim_suffix("\r").is_empty():
+		lines.remove_at(lines.size() - 1)
+	if lines.is_empty():
+		return
+	var n := 0
+	var cells: Array[PackedStringArray] = []
+	for line in lines:
+		var c := line.trim_suffix("\r").split("\t")
+		cells.append(c)
+		n = maxi(n, c.size())
+	header = cells[0]
+	for i in range(1, cells.size()):
+		if cells[i].size() > header.size():
+			longRows += 1
+		rows.append(cells[i])
+	# linhas curtas (tabs do fim apagados por algum editor) = células vazias
+	header.resize(n)
+	for i in rows.size():
+		var r := rows[i]
+		r.resize(n)
+		rows[i] = r
+
+func toText() -> String:
+	var out := PackedStringArray(["\t".join(header)])
+	for r in rows:
+		out.append("\t".join(r))
+	return "\n".join(out) + "\n"
+
+func loadFile(path: String) -> Error:
+	if not FileAccess.file_exists(path):
+		return ERR_FILE_NOT_FOUND
+	var text := FileAccess.get_file_as_string(path)
+	var err := FileAccess.get_open_error()
+	if err != OK:
+		return err
+	fromText(text)
+	return OK
+
+func saveFile(path: String) -> Error:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return FileAccess.get_open_error()
+	f.store_string(toText())
+	f.close()
+	return OK
+
+## tira o que quebraria o formato (tab e quebra de linha)
+static func clean(value: String) -> String:
+	return value.replace("\t", " ").replace("\r", "").replace("\n", " ")
+
+func setCell(row: int, col: int, value: String) -> void:
+	var r := rows[row]
+	r[col] = clean(value)
+	rows[row] = r
+
+func emptyRow() -> PackedStringArray:
+	var r := PackedStringArray()
+	r.resize(header.size())
+	return r
+
+## coluna só com números (ignora vazias); precisa de pelo menos um valor
+func isNumeric(col: int) -> bool:
+	var any := false
+	for r in rows:
+		if r[col].is_empty():
+			continue
+		if not r[col].is_valid_float():
+			return false
+		any = true
+	return any
+
+## próximo inteiro da coluna (maior + 1), ou -1 se ela não é só de inteiros
+func nextInt(col: int) -> int:
+	var top := 0
+	for r in rows:
+		if r[col].is_empty():
+			continue
+		if not r[col].is_valid_int():
+			return -1
+		top = maxi(top, r[col].to_int())
+	return top + 1
+
+## valores repetidos da coluna (sem os vazios) → quantas vezes aparecem
+func duplicates(col: int) -> Dictionary[String, int]:
+	var count: Dictionary[String, int] = {}
+	for r in rows:
+		if not r[col].is_empty():
+			count[r[col]] = count.get(r[col], 0) + 1
+	var out: Dictionary[String, int] = {}
+	for v in count:
+		if count[v] > 1:
+			out[v] = count[v]
+	return out
