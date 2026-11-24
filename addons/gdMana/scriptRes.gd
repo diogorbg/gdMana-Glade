@@ -127,7 +127,7 @@ func _show(dialogs: Array) -> void:
 	_showLines(lines)
 
 ## Exibe falas já separadas ({'name', 'text', 'style'?}), sem procurar ": " nem aplicar
-## dialogVars. Útil para textos que não têm falante (ex.: mesqError).
+## dialogVars. Útil para textos que não têm falante (ex.: questStateError).
 func _showLines(lines: Array[Dictionary]) -> void:
 	if lines.is_empty(): return
 	if channel:
@@ -228,7 +228,7 @@ func setQuestBit(quest: int, bit: int, on := true) -> int: return player.setQues
 func countItem(item: int) -> int: return player.countItem(item)
 func addItem(item: int, amount := 1) -> bool: return player.addItem(item, amount)
 func delItem(item: int, amount := 1) -> bool: return player.delItem(item, amount)
-func delAllItem(item: int) -> int: return player.delAllItem(item)
+func delItemAll(item: int) -> int: return player.delItemAll(item)
 func checkItems(changes: Dictionary) -> bool: return player.checkItems(changes)
 func changeItems(changes: Dictionary) -> bool: return player.changeItems(changes)
 
@@ -247,10 +247,13 @@ func listQuests() -> void:
 func listItems() -> void:
 	if _inTalk('listItems'): player.listItems()
 
-## Estado de quest inesperado (mesqErro do eAthena): avisa o jogador e registra
-## o erro com o arquivo e a linha do NPC. Sem `context`, usa o nome da função
-## que chamou (ou '?' sem pilha).
-func mesqError(quest: int, context := '') -> void:
+## Estado de quest inesperado: avisa o jogador e registra o erro com o arquivo
+## e a linha do NPC. Sem `context`, usa o nome da função que chamou (ou '?' sem
+## pilha). Nos scripts do Evol isso é escrito à mão, com dois mesc vermelhos
+## (ex.: narrator.txt):
+##   mesc(l("ERROR - Corrupted quest state %d", getq(General_Narrator)), 1);
+##   mesc(l("Please contact the staff for technical support."), 1);
+func questStateError(quest: int, context := '') -> void:
 	var qName := Registry.questName(quest)
 	var qValue := getQuest(quest)
 	var q := scriptFrame()

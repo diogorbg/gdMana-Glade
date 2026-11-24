@@ -4,7 +4,7 @@ class_name PlayerServer extends Node2D
 signal talkEnded(npc: ScriptRes, cancelled: bool)
 ## Quest alterada por setQuest/delQuest (null = não existia / apagada).
 signal questChanged(questName: String, before: Variant, after: Variant)
-## Item alterado por addItem/delItem/delAllItem/changeItems (0 = não tinha / acabou).
+## Item alterado por addItem/delItem/delItemAll/changeItems (0 = não tinha / acabou).
 signal itemChanged(item: int, before: int, after: int)
 
 @export var playerName: String
@@ -268,9 +268,10 @@ func delItem(item: int, amount := 1) -> bool:
 	_changeItem(item, -amount)
 	return true
 
-## Tira todos os `item` do jogador. Devolve quantos foram tirados.
-func delAllItem(item: int) -> int:
-	if not _validItem(item, 'delAllItem'): return 0
+## Tira todos os `item` do jogador. Devolve quantos foram tirados. Atalho
+## nosso: no eAthena são dois comandos, delitem(x, countitem(x)).
+func delItemAll(item: int) -> int:
+	if not _validItem(item, 'delItemAll'): return 0
 	var has: int = items.get(item, 0)
 	if has > 0: _changeItem(item, -has)
 	else: debugVar('%s -> 0' % _itemKey(item))

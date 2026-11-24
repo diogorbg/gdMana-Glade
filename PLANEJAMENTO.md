@@ -52,7 +52,7 @@ await p1.talkNpc("npcGodette")
 | `await select('A', 'B')` | Índice a partir de 0; `''` esconde. | `select` |
 | `await response(op(...), opif(cond, ...), 'texto')` | Opções com falas, chaves ou `Callable`. Devolve o retorno do `Callable` (se não for `null`), senão a chave, senão o índice original. | `select` / `menu` |
 | `getQuest/setQuest/hasQuest/delQuest` | Quests (pelo **nome** do enum). | `getq` / `setq` |
-| `mesqError(Quest.x)`, `error(msg)` | Erros com arquivo e linha do NPC (ver 1.7). | `mesqErro`, `debugmes` |
+| `questStateError(Quest.x)`, `error(msg)` | Erros com arquivo e linha do NPC (ver 1.7). | `mesc(..., 1)` à mão, `debugmes` |
 
 #### 1.3.1 Pausar não é paginar
 
@@ -89,7 +89,7 @@ print(sim.ok, sim.error, sim.transcript)
 
 ### 1.7 Erros e depuração
 
-- Erros do motor e `mesqError` saem com `em res://npcs/<npc>.gd:<linha>` (primeiro quadro de `get_stack()` fora da pasta do gdMana). Em `addons/gdMana/`, use `error(msg)` ou `ScriptRes.scriptLocation()`. Só funciona em build de editor/debug.
+- Erros do motor e `questStateError` saem com `em res://npcs/<npc>.gd:<linha>` (primeiro quadro de `get_stack()` fora da pasta do gdMana). Em `addons/gdMana/`, use `error(msg)` ou `ScriptRes.scriptLocation()`. Só funciona em build de editor/debug.
 - **Listagens:** `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()`.
 - **Vazamentos:** a `testeGodette.tscn` deve sair sem `ObjectDB instances leaked`. Se voltar, rode com `--verbose`, ou use o ObjectDB Profiler (snapshot no começo e depois do resumo, *Diff Against*; em *Inbound References* aparece quem segura a cópia).
 
@@ -102,7 +102,7 @@ print(sim.ok, sim.error, sim.transcript)
 ### Fase 4: dados do jogador (próxima)
 
 - [x] **Inventário** em `PlayerServer`, trazendo de `addons/gdMana/npc.txt` (`TItem` → `Enums.Item`): `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems` (troca atômica). Sinal `itemChanged` (anotado pelo simulador). Ainda sem limite de itens.
-- [x] Atalhos no `ScriptRes` (`countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems`), como `getQuest`/`setQuest`, e `getItemName` (nome traduzido).
+- [x] Atalhos no `ScriptRes` (`countItem`, `addItem`, `delItem`, `delItemAll`, `checkItems`, `changeItems`), como `getQuest`/`setQuest`, e `getItemName` (nome traduzido).
 - [x] Trocar os stubs do Croconut pelas funções reais. O croconut só é gasto ao abrir/destruir (no eAthena, gasto ao usar e devolvido com `getitem`). Das armas, só `knife` e `trainingGladius` existem; as outras 3 opções estão comentadas.
 - [x] `useItem(Item.x)` confere se o jogador tem o item. O item aponta para o script: `ItemRes.useScript` = nome do `ScriptNode` (como o `doevent` do item_db). `simulate` não tem flag de item; para itens há `simulateItem`.
 - [x] **Flags** como bits de quest: `getQuestBit`/`setQuestBit` (bit 0 a 63, números soltos; o script cria enum próprio se quiser). `Const.Flag` e `flag_data` removidos. Quests fora do enum agora dão erro com a linha do NPC.

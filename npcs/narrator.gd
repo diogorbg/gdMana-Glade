@@ -24,7 +24,7 @@ func _onTalk() -> void:
 		0: await travelToArtis()
 		1: await travelToArgaes()
 		_:
-			mesqError(Quest.generalNarrator, '_onTalk')
+			questStateError(Quest.generalNarrator, '_onTalk')
 			await close() # as viagens já terminam com close() (S_LAST_CLOSE)
 	#closeclientdialog()
 
@@ -60,7 +60,7 @@ func travelToArtis(): # Quest state: 0
 	setQuest_1()
 
 func setQuest_1():
-	#itemDelAll(TItem.johanneKey) # jogadores não podem possuir a chave neste momento
+	#delItemAll(Item.johanneKey) # jogadores não podem possuir a chave neste momento
 	setQuest(Quest.generalNarrator, 1)
 	setQuest(Quest.shipQuests_nard, 6)
 	#savepoint("001-2-22", 50, 38)
@@ -99,7 +99,7 @@ func setQuest_2():
 		#warp('SavePoint', 0, 0)
 		setDialogVar('Woodlands', tr('Woodlands'))
 		displayBottom(tr('After a tiring, yet fast travel by ship, you arrive at {Woodlands}.'))
-	#else: mesqError(TQuest.generalNarrator, 'setQuest_2')
+	#else: questStateError(Quest.generalNarrator, 'setQuest_2')
 
 # descobrir o comportamento destas funções
 func displayBottom(mes): dialog(mes)
