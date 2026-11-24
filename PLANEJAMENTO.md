@@ -82,7 +82,7 @@ print(sim.ok, sim.erro, sim.caminho)
 ```
 
 - Escolhas = índices entre as opções **mostradas**. Escolhas que acabam, índice inválido ou escolhas sobrando = falha.
-- `sim.caminho` é texto puro: falas, `[next]`, `[close]`, opções, `→` escolhida, `[quest] nome: antes → depois`, `[fim]`/`[cancelado]`.
+- `sim.caminho` é texto puro: falas, `[next]`, `[close]`, opções, `→` escolhida, `[quest] nome: antes → depois`, `[item] nome: antes → depois`, `[fim]`/`[cancelado]`.
 - Na `testeGodette.tscn`, cada cenário é um `Dictionary` (`nome`, `player`, `npc`, `usar`, `quests`, `escolhas`); quests zeradas antes de cada um; `SO` filtra pelo nome; `IDIOMA` fixa o locale.
 
 ### 1.7 Erros e depuração
@@ -99,7 +99,7 @@ print(sim.ok, sim.erro, sim.caminho)
 
 ### Fase 4: dados do jogador (próxima)
 
-- [ ] **Inventário** em `PlayerServer`, trazendo de `lib/npc.txt` (`TItem` → `Const.Item`): `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems` (troca atômica).
+- [x] **Inventário** em `PlayerServer`, trazendo de `lib/npc.txt` (`TItem` → `Const.Item`): `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems` (troca atômica). Sinal `itemMudou` (anotado pelo simulador). Ainda sem limite de itens.
 - [ ] Atalhos no `NpcRes` (`countitem`, `getitem`...), como `getQuest`/`setQuest`.
 - [ ] Trocar os stubs do Croconut (`addItem`, `hasItem`, `confirm_useItem`) pelas funções reais.
 - [ ] **Flags** (`getFlag`/`setFlag`), trazendo de `npc.txt`.

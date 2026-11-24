@@ -4,6 +4,8 @@ class_name PlayerServer extends Node2D
 signal conversaTerminou(npc: NpcRes, cancelada: bool)
 ## Quest alterada por setQuest/delQuest (null = não existia / apagada).
 signal questMudou(nome: String, antes: Variant, depois: Variant)
+## Item alterado por addItem/delItem/delAllItem/changeItems (0 = não tinha / acabou).
+signal itemMudou(item: Const.Item, antes: int, depois: int)
 
 @export var playerName: String
 @export var hp: int = 100
@@ -13,6 +15,7 @@ var flag_data: Array = []
 ## Valor de cada quest, pelo nome do enum Const.Quest.
 var quest_data: Dictionary[String, int] = {}
 
+## Inventário: quantidade de cada item (só itens com quantidade > 0).
 var items_data: Dictionary[Const.Item, int] = {
 	Const.Item.gold: 500,
 	Const.Item.slimeSoap: 3,
@@ -52,9 +55,11 @@ func simular(npcName: String, escolhas: Array = [], usar := false, atraso := 0.0
 	var anterior := canal
 	canal = sim
 	questMudou.connect(sim.anotarQuest)
+	itemMudou.connect(sim.anotarItem)
 	sim.falhou.connect(cancelarConversa)
 	var comecou := await _conversar(npcName, usar)
 	questMudou.disconnect(sim.anotarQuest)
+	itemMudou.disconnect(sim.anotarItem)
 	canal = anterior
 	sim.terminar(comecou)
 	return sim
@@ -79,8 +84,7 @@ func cancelarConversa() -> void:
 func _conversar(npcName: String, usar: bool) -> bool:
 	var _npc := (get_parent() as Map).getNpc(npcName)
 	if not _npc:
-		var onde := NpcRes.ondeNoScript()
-		push_error("%s: NPC '%s' não existe no mapa.%s" % [name, npcName, '\n    em ' + onde if onde else ''])
+		_erro("NPC '%s' não existe no mapa." % npcName)
 		return false
 	if npcAtual:
 		debugVar("%s já está conversando com '%s': '%s' ignorado." % [playerName, npcAtual.name, _npc.name])
@@ -121,6 +125,11 @@ func terminarConversa(_npc: NpcRes, cancelada := false) -> void:
 	conversaTerminou.emit(_npc, cancelada)
 
 func debugVar(s: Variant) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
+
+## push_error com o arquivo e a linha do script do NPC que chamou.
+func _erro(msg: String) -> void:
+	var onde := NpcRes.ondeNoScript()
+	push_error('%s: %s%s' % [name, msg, '\n    em ' + onde if onde else ''])
 
 ## Listagens de depuração (como db.listItems e map.listNpcs).
 func listCopias() -> void:
@@ -172,3 +181,87 @@ func delQuest(quest: Const.Quest) -> void:
 		questMudou.emit(qName, antes, null)
 	else:
 		debugVar('del %s ... ?' % qName)
+
+# --- Inventário (trazido de lib/npc.txt) ----------------------------------
+
+## Quantos `item` o jogador tem (countitem do eAthena).
+func countItem(item: Const.Item) -> int:
+	if not _itemValido(item, 'countItem'): return 0
+	var qtd: int = items_data.get(item, 0)
+	debugVar('%s -> %d' % [_itemKey(item), qtd])
+	return qtd
+
+## Dá `qtd` (> 0) de `item` ao jogador (getitem do eAthena).
+func addItem(item: Const.Item, qtd := 1) -> bool:
+	if not _itemValido(item, 'addItem'): return false
+	if qtd <= 0:
+		_erro('addItem: a quantidade deve ser positiva (%s += %d).' % [_itemKey(item), qtd])
+		return false
+	_mudarItem(item, qtd)
+	return true
+
+## Tira `qtd` (> 0) de `item` do jogador (delitem do eAthena). Se ele não tem
+## o bastante, não tira nada e devolve false: confira antes com countItem.
+func delItem(item: Const.Item, qtd := 1) -> bool:
+	if not _itemValido(item, 'delItem'): return false
+	if qtd <= 0:
+		_erro('delItem: a quantidade deve ser positiva (%s -= %d).' % [_itemKey(item), qtd])
+		return false
+	var tem: int = items_data.get(item, 0)
+	if tem < qtd:
+		_erro('delItem: itens insuficientes (%s: tem %d, -= %d).' % [_itemKey(item), tem, qtd])
+		return false
+	_mudarItem(item, -qtd)
+	return true
+
+## Tira todos os `item` do jogador. Devolve quantos foram tirados.
+func delAllItem(item: Const.Item) -> int:
+	if not _itemValido(item, 'delAllItem'): return 0
+	var tem: int = items_data.get(item, 0)
+	if tem > 0: _mudarItem(item, -tem)
+	else: debugVar('%s -> 0' % _itemKey(item))
+	return tem
+
+## Confere se o jogador tem os itens das remoções de `changes`
+## ({Const.Item.x: quantidade}, negativa = tirar). Não muda nada.
+## Formato inválido (item inexistente, quantidade não inteira) é erro.
+func checkItems(changes: Dictionary) -> bool:
+	for item in changes:
+		if not _itemValido(item, 'checkItems'): return false
+		if changes[item] is not int:
+			_erro('checkItems: quantidade %s de %s não é inteira.' % [changes[item], _itemKey(item)])
+			return false
+	var ok := true
+	for item in changes:
+		var qtd: int = changes[item]
+		if qtd >= 0: continue
+		var tem: int = items_data.get(item, 0)
+		debugVar('%s -= %d ... %s' % [_itemKey(item), -qtd, 'ok' if tem >= -qtd else 'falha (tem %d)' % tem])
+		if tem < -qtd: ok = false
+	return ok
+
+## Troca atômica: aplica todas as mudanças de `changes`
+## ({Const.Item.x: quantidade}, negativa = tirar, positiva = dar) ou nenhuma.
+##   changeItems({Item.gold: -50, Item.croconut: 1})
+func changeItems(changes: Dictionary) -> bool:
+	if not checkItems(changes): return false
+	# a conferência garante que as remoções cabem (limite de itens: não conferido)
+	for item in changes:
+		if changes[item] != 0: _mudarItem(item, changes[item])
+	return true
+
+func _mudarItem(item: Const.Item, delta: int) -> void:
+	var antes: int = items_data.get(item, 0)
+	var depois := antes + delta
+	if depois > 0: items_data[item] = depois
+	else: items_data.erase(item)
+	debugVar('%s %s= %d -> %d' % [_itemKey(item), '+' if delta > 0 else '-', absi(delta), depois])
+	itemMudou.emit(item, antes, depois)
+
+func _itemValido(item: Variant, funcao: String) -> bool:
+	if item is int and Const.Item.find_key(item) != null: return true
+	_erro('%s: item %s não existe em Const.Item.' % [funcao, item])
+	return false
+
+func _itemKey(item: Const.Item) -> String:
+	return '[%d.%s]' % [item, Const.Item.find_key(item)]

@@ -39,6 +39,10 @@ func anotar(texto: String, cor := 'a3a3f5') -> void:
 func anotarQuest(nome: String, antes: Variant, depois: Variant) -> void:
 	anotar('[quest] %s: %s → %s' % [nome, '—' if antes == null else str(antes), '—' if depois == null else str(depois)], 'a1ffe0')
 
+## Ligado ao PlayerServer.itemMudou.
+func anotarItem(item: Const.Item, antes: int, depois: int) -> void:
+	anotar('[item] %s: %d → %d' % [Const.Item.find_key(item), antes, depois], 'a1ffe0')
+
 ## Chamado por PlayerServer.simular() ao fim da conversa.
 func terminar(comecou: bool) -> void:
 	if not comecou: _registrarErro('a conversa não começou')
