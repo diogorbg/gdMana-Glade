@@ -30,7 +30,7 @@ msgstr "Entre em contato com a equipe para obter suporte técnico."
 # npcs/narrator.gd
 #: npcs/narrator.gd
 msgid "Look, we finally meet."
-msgstr "Veja, finalmente nos encontramos."
+msgstr "Olha só, finalmente nos encontramos."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
@@ -50,12 +50,12 @@ msgstr "Nard e sua tripulação estão nos levando para a cidade de Artis."
 # npcs/narrator.gd
 #: npcs/narrator.gd
 msgid "There are a lot of things you must be wondering about."
-msgstr "Há muitas coisas sobre as quais você deve estar se perguntando."
+msgstr "Você deve estar se perguntando muitas coisas."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
 msgid "So, search for answers."
-msgstr "Portanto, busque respostas."
+msgstr "Então, vá atrás de respostas."
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
@@ -85,7 +85,7 @@ msgstr "Espero que ainda se lembre de mim."
 # npcs/narrator.gd
 #: npcs/narrator.gd
 msgid "Now, this ship is not the most comfortable, don't you agree?"
-msgstr "Bem, este navio não é dos mais confortáveis, não acha?"
+msgstr "Olha, este navio não é dos mais confortáveis, não acha?"
 
 # npcs/narrator.gd
 #: npcs/narrator.gd
@@ -145,7 +145,7 @@ msgstr "Bosques"
 # npcs/narrator.gd
 #: npcs/narrator.gd
 msgid "After a tiring, yet fast travel by ship, you arrive at {Woodlands}."
-msgstr "Após uma viagem cansativa, porém rápida, de navio, você chega em {Woodlands}."
+msgstr "Após uma viagem de navio cansativa, porém rápida, você desembarca em {Woodlands}."
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
@@ -165,12 +165,12 @@ msgstr "{Elmo}: Coitadinho. Felizmente, fomos mais atentos que os tubarões nest
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
 msgid "{MagicArpan}: Yeye, it's the logo of the Legion of Aemil in Esperia! I wonder what this yoiis was doing so far away from the coast."
-msgstr "{MagicArpan}: Yeye, é o logotipo da Legião de Aemil em Esperia! Eu me pergunto o que esse yoiis estava fazendo tão longe da costa."
+msgstr "{MagicArpan}: Yeye, é o logotipo da Legião de Aemil em Esperia! O que será que esse yoiis estava fazendo tão longe da costa?"
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
 msgid "{Elmo}: I wonder too..."
-msgstr "{Elmo}: Eu também me pergunto..."
+msgstr "{Elmo}: Também fico pensando nisso..."
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
@@ -185,12 +185,12 @@ msgstr "{Elmo}: Faz sentido. Você acha que deveríamos informar o capitão sobr
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
 msgid "{MagicArpan}: Yeye."
-msgstr "{MagicArpan}:  Yeye."
+msgstr "{MagicArpan}: Yeye."
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
 msgid "{Elmo}: Alright, I'm going to his room. Keep watch, not that our new friend turns out to be a foe after all..."
-msgstr "{Elmo}: Certo, vou para o quarto dele. Fique de olho, não que nosso novo amigo acabe se tornando um inimigo..."
+msgstr "{Elmo}: Certo, vou para o quarto dele. Fique de olho, vai que nosso novo amigo acaba se revelando um inimigo..."
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
@@ -215,7 +215,7 @@ msgstr "{Elmo}: Hehe... Ok, vou informar o capitão lá em cima."
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
 msgid "{MagicArpan}: I'll bring everything that is needed, don't worry."
-msgstr "{MagicArpan}: Trarei tudo o que for necessário, não se preocupe."
+msgstr "{MagicArpan}: Vou trazer tudo que precisar, não se preocupe."
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
@@ -229,8 +229,9 @@ msgstr "(Clique em nós para continuar a introdução.)"
 
 # npcs/sailors.gd
 #: npcs/elmoSailors.gd
+#: npcs/sailors.gd
 msgid "Click on the NPCs (Non-Player Characters) around you to continue the introduction."
-msgstr "Clique nos NPCs (Personagens Não-Jogáveis) ao seu redor para continuar a introdução."
+msgstr "Clique nos NPCs (Personagens Não Jogáveis) ao seu redor para continuar a introdução."
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
@@ -240,7 +241,7 @@ msgstr "Você está em uma jangada, à deriva no mar."
 # npcs/sailors.gd
 #: npcs/sailors.gd
 msgid "With hunger, thirst, and sleep as your only companions, you have the disturbing realization that you can't remember anything of your former life or identity."
-msgstr "Com fome, sede e sono como seus únicos companheiros, você tem a perturbadora percepção de que não consegue se lembrar de nada de sua vida ou identidade passadas."
+msgstr "Com fome, sede e sono como únicas companhias, você se dá conta, com angústia, de que não lembra nada da sua vida passada nem de quem é."
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
@@ -250,7 +251,7 @@ msgstr "De repente, você ouve vozes vindas de cima."
 # npcs/sailors.gd
 #: npcs/sailors.gd
 msgid "Your body aches, even your hair hurts, and the bright daylight is painful."
-msgstr "Seu corpo dói, até seu cabelo dói, e a luz forte do dia é dolorosa."
+msgstr "Seu corpo dói, até seu cabelo dói, e a claridade do dia machuca os olhos."
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
@@ -265,17 +266,17 @@ msgstr "A bordo estão marinheiros tentando se comunicar com você."
 # npcs/sailors.gd
 #: npcs/sailors.gd
 msgid "Kralog Voice"
-msgstr "Voz Kralog"
+msgstr "Voz do Kralog"
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
 msgid "{KralogVoice}: Hey Frenchy!"
-msgstr "{KralogVoice}: Ei francês!"
+msgstr "{KralogVoice}: Ei, francesinho!"
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
 msgid "Human Voice"
-msgstr "Voz Humano"
+msgstr "Voz do Humano"
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
@@ -285,17 +286,17 @@ msgstr "{HumanVoice}: Não, claramente do leste..."
 # npcs/sailors.gd
 #: npcs/sailors.gd
 msgid "Tritan Voice"
-msgstr "Voz Tritão"
+msgstr "Voz do Tritão"
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
 msgid "{TritanVoice}: What are you guys saying ? It's a Yoiis!"
-msgstr "{TritanVoice}: O que vocês estão dizendo? É um yoiis!"
+msgstr "{TritanVoice}: Do que vocês estão falando? É um yoiis!"
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
 msgid "Raijin Voice"
-msgstr "Voz Raijin"
+msgstr "Voz do Raijin"
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
@@ -310,7 +311,7 @@ msgstr "{RaijinVoice}: Ei, você! Consegue nos ouvir? Você está bem?"
 # npcs/sailors.gd
 #: npcs/sailors.gd
 msgid "{Sailors}: Oh, still alive? What a relive!"
-msgstr "{Sailors}: Ah, ainda vivo? Que alívio!"
+msgstr "{Sailors}: Ah, ainda respira? Que alívio!"
 
 # npcs/sailors.gd
 #: npcs/sailors.gd
@@ -320,12 +321,7 @@ msgstr "{Sailors}: Este náufrago precisa de ajuda, vamos ao resgate!"
 # npcs/sailors.gd
 #: npcs/sailors.gd
 msgid "The sailors take you aboard their ship."
-msgstr "Os marinheiros o levam a bordo de seu navio."
-
-# npcs/sailors.gd
-#: npcs/sailors.gd
-msgid "Click on the NPCs (Non-Player Characters) around you to continue the introduction."
-msgstr "Clique nos NPCs (Personagens Não-Jogáveis) ao seu redor para continuar a introdução."
+msgstr "Os marinheiros levam você a bordo do navio deles."
 
 # db/item
 #: db/gen_items.gd
@@ -345,7 +341,7 @@ msgstr "Néctar Cristalizado"
 # db/gen_items.gd
 #: db/gen_items.gd
 msgid "So solid and crystalline that it looks more like a drop of glass."
-msgstr "Tão sólido e cristalino que mais se parece uma gota de vidro."
+msgstr "Tão sólido e cristalino que mais parece uma gota de vidro."
 
 #: db/gen_items.gd
 msgid "La Johanne's Key"
@@ -363,11 +359,11 @@ msgstr "Sabão de Geleca"
 # db/gen_items.gd
 #: db/gen_items.gd
 msgid "It's kind of... slimy. But what if I told you it's great for your skin?"
-msgstr "É meio... gosmento. Mas e se eu te disser que é ótimo para a pele?"
+msgstr "É meio... gosmento. Mas e se eu te dissesse que é ótimo para a pele?"
 
 #: db/gen_items.gd
 msgid "Croconut"
-msgstr "Croco"
+msgstr "Crococo"
 
 #: db/gen_items.gd
 msgid "The shell is very hard, but it can be opened."
@@ -375,11 +371,11 @@ msgstr "A casca é muito dura, mas pode ser aberta."
 
 #: db/gen_items.gd
 msgid "Half Croconut"
-msgstr "Meio Croco"
+msgstr "Meio Crococo"
 
 #: db/gen_items.gd
 msgid "Half of a croconut. The pulp is edible and refreshing."
-msgstr "Metade de um croco. A polpa é comestível e refrescante."
+msgstr "Metade de um crococo. A polpa é comestível e refrescante."
 
 #: db/gen_items.gd
 msgid "A small blade. Better for cutting fruits than monsters."
@@ -403,7 +399,7 @@ msgstr "Não."
 
 #: npcs/items/croconut.gd
 msgid "Which of your weapons do you want to use in order to cut this {croconut}?"
-msgstr "Qual de suas armas você quer usar para cortar esse {croconut}?"
+msgstr "Qual de suas armas você quer usar para cortar este {croconut}?"
 
 #: npcs/items/croconut.gd
 msgid "Knife"
@@ -411,11 +407,11 @@ msgstr "Faca"
 
 #: npcs/items/croconut.gd
 msgid "Piou Slayer"
-msgstr "Piou Matadeira"
+msgstr "Mata-Piou"
 
 #: npcs/items/croconut.gd
 msgid "Training Gladius"
-msgstr "Gládio de Treinamento"
+msgstr "Gládio de Treino"
 
 #: npcs/items/croconut.gd
 msgid "Wooden Sword"
@@ -423,7 +419,7 @@ msgstr "Espada de Madeira"
 
 #: npcs/items/croconut.gd
 msgid "Artis Backsword"
-msgstr "Espada de Artis"
+msgstr "Sabre de Artis"
 
 #: npcs/items/croconut.gd
 msgid "Bare Hands"
