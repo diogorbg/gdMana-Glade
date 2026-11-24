@@ -29,8 +29,19 @@ func _onUse() -> void: print('%s._onUse()' % name)
 func debugCmd(s: Variant) -> void: print_rich('[color=#66e5ff]%s[/color]' % s)
 func debugText(s: Variant) -> void: print_rich('[color=#ffeda1]%s[/color]' % s)
 
+## Scripts do jogo que só repassam chamadas para o gdMana (ex.: a base dos NPCs
+## que dá os tipos do jogo aos atalhos). O scriptFrame pula os quadros deles,
+## como pula os do gdMana, para o erro apontar a linha do NPC.
+static var _hiddenScripts: PackedStringArray = []
+
+## Esconde `script` da pilha do scriptFrame. Chame no _static_init da base:
+##   static func _static_init() -> void: ScriptRes.hideFromStack(NpcBase)
+static func hideFromStack(script: Script) -> void:
+	if script.resource_path not in _hiddenScripts: _hiddenScripts.append(script.resource_path)
+
 ## Onde o script do NPC chamou o motor: o primeiro quadro da pilha fora da
-## pasta do gdMana, como {source, line, function}. Vazio se não houver pilha
+## pasta do gdMana (e fora dos scripts do hideFromStack), como
+## {source, line, function}. Vazio se não houver pilha
 ## (build release sem debug/settings/gdscript/always_track_call_stacks).
 static func scriptFrame() -> Dictionary:
 	var stack := get_stack()
@@ -38,7 +49,8 @@ static func scriptFrame() -> Dictionary:
 	# o primeiro quadro é esta função: a pasta dele é a do gdMana
 	var folder := String(stack[0].source).get_base_dir() + '/'
 	for q in stack:
-		if not String(q.source).begins_with(folder): return q
+		var source := String(q.source)
+		if not source.begins_with(folder) and source not in _hiddenScripts: return q
 	return {}
 
 ## "res://npcs/narrator.gd:27 em _onTalk()", ou '' se não houver pilha.

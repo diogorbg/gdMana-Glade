@@ -5,3 +5,26 @@
 
 const Item = Enums.Item
 const Quest = Enums.Quest
+
+# Os erros devem apontar a linha do NPC, não a destes repasses.
+static func _static_init() -> void:
+	ScriptRes.hideFromStack(NpcBase)
+
+# Os atalhos do gdMana recebem int. Aqui eles ganham os tipos do jogo, para a
+# Godot recusar uma quest no lugar de um item (os números se repetem entre os
+# enums: Quest.generalNarrator e Item.crystallizedNectar valem 2) e avisar de
+# número solto. Se o gdMana mudar uma assinatura, acompanhe aqui.
+
+func hasQuest(quest: Quest) -> bool: return super(quest)
+func getQuest(quest: Quest, def := 0) -> int: return super(quest, def)
+func setQuest(quest: Quest, value: int) -> int: return super(quest, value)
+func delQuest(quest: Quest) -> void: super(quest)
+func getQuestBit(quest: Quest, bit: int) -> bool: return super(quest, bit)
+func setQuestBit(quest: Quest, bit: int, on := true) -> int: return super(quest, bit, on)
+func mesqError(quest: Quest, context := '') -> void: super(quest, context)
+
+func countItem(item: Item) -> int: return super(item)
+func addItem(item: Item, amount := 1) -> bool: return super(item, amount)
+func delItem(item: Item, amount := 1) -> bool: return super(item, amount)
+func delAllItem(item: Item) -> int: return super(item)
+func getItemName(item: Item) -> String: return super(item)
