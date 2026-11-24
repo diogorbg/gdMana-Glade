@@ -203,6 +203,8 @@ func hasQuest(quest: Quest) -> bool: return player.hasQuest(quest)
 func getQuest(quest: Quest, def := 0) -> int: return player.getQuest(quest, def)
 func setQuest(quest: Quest, value: int) -> int: return player.setQuest(quest, value)
 func delQuest(quest: Quest) -> void: player.delQuest(quest)
+func getQuestBit(quest: Quest, bit: int) -> bool: return player.getQuestBit(quest, bit)
+func setQuestBit(quest: Quest, bit: int, ligado := true) -> int: return player.setQuestBit(quest, bit, ligado)
 
 ## Inventário do jogador desta conversa (ver PlayerServer).
 func countItem(item: Item) -> int: return player.countItem(item)

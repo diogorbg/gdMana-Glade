@@ -11,7 +11,6 @@ signal itemMudou(item: Const.Item, antes: int, depois: int)
 @export var hp: int = 100
 @export var maxHp: int = 100
 
-var flag_data: Array = []
 ## Valor de cada quest, pelo nome do enum Const.Quest.
 var quest_data: Dictionary[String, int] = {}
 
@@ -150,15 +149,19 @@ func listItems() -> void:
 		print_rich('[color=#a1ffe0][%d.%s][/color] x%d: %s' % [id, Const.Item.find_key(id),
 			items_data[id], tr(item.name) if item else '?'])
 
+# --- Quests ---------------------------------------------------------------
+
 func hasQuest(quest: Const.Quest) -> bool:
-	var qName: String = Const.Quest.find_key(quest)
+	var qName := _questNome(quest, 'hasQuest')
+	if not qName: return false
 	var bSet := qName in quest_data
 	if bSet: debugVar('%s is set' % qName)
 	else: debugVar('%s ... ?' % qName)
 	return bSet
 
 func getQuest(quest: Const.Quest, def := 0) -> int:
-	var qName: String = Const.Quest.find_key(quest)
+	var qName := _questNome(quest, 'getQuest')
+	if not qName: return def
 	if qName in quest_data:
 		debugVar('%s -> %s' % [qName, quest_data[qName]])
 		return quest_data[qName]
@@ -166,21 +169,58 @@ func getQuest(quest: Const.Quest, def := 0) -> int:
 	return def
 
 func setQuest(quest: Const.Quest, value: int) -> int:
-	var qName: String = Const.Quest.find_key(quest)
+	var qName := _questNome(quest, 'setQuest')
+	if not qName: return value
 	var antes: Variant = quest_data.get(qName)
 	quest_data[qName] = value
 	debugVar('set %s: %s' % [qName, value])
 	questMudou.emit(qName, antes, value)
 	return value
 
+## O `bit` (0 a 63) do valor da quest está ligado? Quest inexistente = 0.
+## Serve para guardar vários sim/não numa quest só (as flags):
+##   if not getQuestBit(Quest.x, 3): ...
+func getQuestBit(quest: Const.Quest, bit: int) -> bool:
+	var qName := _questNome(quest, 'getQuestBit')
+	if not qName or not _bitValido(bit, 'getQuestBit'): return false
+	var ligado := ((int(quest_data.get(qName, 0)) >> bit) & 1) == 1
+	debugVar('%s bit %d -> %s' % [qName, bit, ligado])
+	return ligado
+
+## Liga (ou desliga) o `bit` (0 a 63) do valor da quest, sem mexer nos outros.
+## Cria a quest se não existe. Devolve o valor novo da quest.
+func setQuestBit(quest: Const.Quest, bit: int, ligado := true) -> int:
+	var qName := _questNome(quest, 'setQuestBit')
+	if not qName or not _bitValido(bit, 'setQuestBit'): return 0
+	var antes: int = quest_data.get(qName, 0)
+	var depois := antes | (1 << bit) if ligado else antes & ~(1 << bit)
+	if depois == antes and qName in quest_data:
+		debugVar('%s bit %d: %s (já estava)' % [qName, bit, ligado])
+		return antes
+	return setQuest(quest, depois)
+
 func delQuest(quest: Const.Quest) -> void:
-	var qName: String = Const.Quest.find_key(quest)
+	var qName := _questNome(quest, 'delQuest')
+	if not qName: return
 	var antes: Variant = quest_data.get(qName)
 	if quest_data.erase(qName):
 		debugVar('%s deleted' % qName)
 		questMudou.emit(qName, antes, null)
 	else:
 		debugVar('del %s ... ?' % qName)
+
+## Nome da quest no enum ('' e erro se não existe).
+func _questNome(quest: Variant, funcao: String) -> String:
+	var qName: Variant = Const.Quest.find_key(quest) if quest is int else null
+	if qName == null:
+		_erro('%s: quest %s não existe em Const.Quest.' % [funcao, quest])
+		return ''
+	return qName
+
+func _bitValido(bit: int, funcao: String) -> bool:
+	if bit >= 0 and bit <= 63: return true
+	_erro('%s: bit %d fora de 0 a 63.' % [funcao, bit])
+	return false
 
 # --- Inventário (trazido de lib/npc.txt) ----------------------------------
 

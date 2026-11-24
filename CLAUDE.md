@@ -42,7 +42,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 ## Arquitetura do sistema de NPCs
 
-- **Hierarquia:** `Const` (`@abstract`, `Resource` com os enums `Flag`, `Quest`, `Item`) → `NpcRes` (`@abstract`) → `NPC_*` / `ITEM_*`. `DataBase extends Const` guarda `ItemData` como `const` com `preload`.
+- **Hierarquia:** `Const` (`@abstract`, `Resource` com os enums `Quest` e `Item`) → `NpcRes` (`@abstract`) → `NPC_*` / `ITEM_*`. `DataBase extends Const` guarda `ItemData` como `const` com `preload`.
 - **Plano e detalhes** (cancelamento, canais, próximas fases): `PLANEJAMENTO.md`.
 - **Autoloads:** `db` = `lib/dbGlobal.gd` (`DB_Global`: `getItem`, `getItemId`, `getItemTag`, `listItems`) e `server` = `testes/server.tscn`.
 - **Mapa:** `Map` (`lib/map.gd`) percorre os filhos `NpcMap` no `_ready`, registra o `NpcRes` de cada um pelo nome do nó e chama `_onInit()` dos visíveis.
@@ -59,9 +59,10 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
   - Pausas, todas com `await`: `next()`, `close()` (o script continua depois, como `close2;`), `select('A', 'B')` (índice a partir de 0, `''` esconde) e `response(...)` com `op(texto, chaveOuDialogos, dialogos)` / `opif(condição, ...)`, que devolvem uma `Opcao` (`lib/opcao.gd`: `texto`, `ativa`, `chave`, `falas`). `response` executa só a opção escolhida e devolve o retorno do `Callable` (se não for null), senão a chave customizada, senão o índice original (contando as escondidas).
   - `debug/gdscript/warnings/missing_await` está como **Error** no `project.godot`: chamar corrotina sem `await` não compila. Para disparar sem esperar, use `@warning_ignore("missing_await")`. Chamadas dinâmicas (`Callable.call()`, variáveis sem tipo, `_onTalk()` sobrescrito) não são checadas.
 - **Erros:** em `lib/`, use `erro(msg)` (no `NpcRes`) ou `NpcRes.ondeNoScript()` em vez de `push_error` puro, para a mensagem apontar a linha do script do NPC (primeiro quadro de `get_stack()` fora de `res://lib/`). `mesqErro(quest)` faz o mesmo para estado de quest inválido. Listagens: `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()` (`PLANEJAMENTO.md` 1.7).
-- **Quests:** `getQuest/setQuest/hasQuest/delQuest` (equivalentes a `getq/setq` do eAthena) delegam para `PlayerServer.quest_data`, indexado pelo **nome** do enum `Quest`.
+- **Quests:** `getQuest/setQuest/hasQuest/delQuest` (equivalentes a `getq/setq` do eAthena) delegam para `PlayerServer.quest_data`, indexado pelo **nome** do enum `Quest`. Quest fora do enum é erro (com a linha do NPC).
 - **Inventário:** `PlayerServer.items_data` (`Dictionary[Const.Item, int]`, só quantidades > 0) com `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems` e `changeItems({Item.x: ±qtd})` (troca atômica: aplica tudo ou nada). `delItem` sem itens suficientes não tira nada e devolve `false`. O `NpcRes` tem atalhos com os mesmos nomes (como `getQuest`) e `getItemName(item)` (nome traduzido, `getitemname` do eAthena).
-- `lib/npc.txt` é a classe `Npc` antiga (usa `TItem`/`TFlag`, que não existem mais). Está como `.txt` de propósito para não compilar — serve de referência para as flags (`getFlag`/`setFlag`), ainda não portadas.
+- **Flags são bits de quest** (não há sistema de flags separado): `getQuestBit(quest, bit)` e `setQuestBit(quest, bit, ligado := true)`, com `bit` de 0 a 63, sem mexer nos outros bits. Os bits são números soltos; o script do NPC cria um enum próprio se quiser nomes.
+- `lib/npc.txt` é a classe `Npc` antiga (usa `TItem`/`TFlag`, que não existem mais). Está como `.txt` de propósito para não compilar. Inventário e flags já foram portados; sobram stubs de comandos (`warp`, `savepoint`, `npcTalk3`...) como referência.
 
 ## Convenções
 

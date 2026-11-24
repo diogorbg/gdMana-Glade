@@ -1,9 +1,5 @@
 @abstract class_name Const extends Resource
 
-enum Flag {
-	intro = 1,
-}
-
 enum Quest {
 	referalProg = 1,
 	generalNarrator = 2,

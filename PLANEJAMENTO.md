@@ -14,7 +14,7 @@ Versão: **Godot 4.7.2**.
 
 | Arquivo | Papel |
 |---|---|
-| `npcs/const.gd` | Enums `Quest`, `Flag`, `Item`. |
+| `npcs/const.gd` | Enums `Quest`, `Item`. |
 | `npcs/dataBase.gd` + `lib/itemRes.gd` + `db/*.tres` | Registro de itens (`name`, `desc`). |
 | `lib/npcRes.gd` | **Base de todo NPC**: `dialog`, `narrator`, `next`, `close`, `select`, `response`, `op`/`opif`, quests, erros. |
 | `lib/opcao.gd` | `Opcao` devolvida por `op()`/`opif()`. |
@@ -103,8 +103,8 @@ print(sim.ok, sim.erro, sim.caminho)
 - [x] Atalhos no `NpcRes` (`countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems`), como `getQuest`/`setQuest`, e `getItemName` (nome traduzido).
 - [x] Trocar os stubs do Croconut pelas funções reais. O croconut só é gasto ao abrir/destruir (no eAthena, gasto ao usar e devolvido com `getitem`). Das armas, só `knife` e `trainingGladius` existem; as outras 3 opções estão comentadas.
 - [ ] `useItem` conferir se o jogador tem o item (hoje o script do item não sabe se ele existe no inventário).
-- [ ] **Flags** (`getFlag`/`setFlag`), trazendo de `npc.txt`.
-- [ ] **Salvar e carregar** quests, flags e itens (JSON ou `ConfigFile`), pelo nome do enum.
+- [x] **Flags** como bits de quest: `getQuestBit`/`setQuestBit` (bit 0 a 63, números soltos; o script cria enum próprio se quiser). `Const.Flag` e `flag_data` removidos. Quests fora do enum agora dão erro com a linha do NPC.
+- [ ] **Salvar e carregar** quests e itens (JSON ou `ConfigFile`), pelo nome do enum. ⚠️ O JSON da Godot lê números como `float`: valores acima de 2^53 (bits 53 a 63) perdem precisão. Use `ConfigFile`/`var_to_str` ou grave as quests como texto.
 
 ### Fase 3: conforto ao escrever NPC
 
@@ -145,6 +145,6 @@ print(sim.ok, sim.erro, sim.caminho)
 
 ## Ordem sugerida
 
-1. **Fase 4** (inventário e flags, Croconut de verdade).
+1. **Fase 4** (falta salvar e carregar).
 2. **Fase 3** e ferramentas, conforme o incômodo aparecer ao portar mais NPCs.
 3. **Fases 6, 7 e 8**, quando o sistema sair do console.
