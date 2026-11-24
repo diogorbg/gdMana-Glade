@@ -381,6 +381,14 @@ msgstr "Meio Croco"
 msgid "Half of a croconut. The pulp is edible and refreshing."
 msgstr "Metade de um croco. A polpa é comestível e refrescante."
 
+#: db/gen_items.gd
+msgid "A small blade. Better for cutting fruits than monsters."
+msgstr "Uma lâmina pequena. Melhor para cortar frutas do que monstros."
+
+#: db/gen_items.gd
+msgid "A short sword made for training. Sharp enough for a clean cut."
+msgstr "Uma espada curta feita para treino. Afiada o bastante para um corte limpo."
+
 #: npcs/items/croconut.gd
 msgid "Do you want to cut this {croconut}?"
 msgstr "Você quer cortar este {croconut}?"
@@ -431,7 +439,7 @@ msgstr "Suas mãos são muito fracas, você não conseguiu abrir este {croconut}
 
 #: npcs/items/croconut.gd
 msgid "You opened the {croconut} in two parts, but you crushed one of them."
-msgstr "[Narrador]: Você abriu o {croconut} em duas partes, mas esmagou uma delas."
+msgstr "Você abriu o {croconut} em duas partes, mas esmagou uma delas."
 
 #: npcs/items/croconut.gd
 msgid "You perfectly cut your {croconut} into two edible parts."

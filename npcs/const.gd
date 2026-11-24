@@ -18,4 +18,7 @@ enum Item {
 	johanneKey = 12,
 	croconut = 13,
 	halfCroconut = 14,
+
+	knife = 21,
+	trainingGladius = 22,
 }

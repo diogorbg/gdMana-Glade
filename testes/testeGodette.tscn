@@ -19,6 +19,8 @@ script/source = "extends Map
 ##   npc       nome do nó NpcMap
 ##   usar      true = useItem (itens); padrão: talkNpc
 ##   quests    estado inicial das quests do jogador ({Const.Quest.x: valor})
+##   items     inventário inicial do jogador ({Const.Item.x: qtd}); padrão: vazio
+##   itemsFim  inventário esperado no fim (opcional; diferente = falha)
 ##   escolhas  índices das opções mostradas, em ordem
 ## Cenários com o player ou o NPC invisível são pulados.
 
@@ -34,6 +36,7 @@ const IDIOMA := 'pt_BR'
 
 func cenarios() -> Array[Dictionary]:
 	var Q := Const.Quest
+	var I := Const.Item
 	return [
 		{nome = 'Godette, p1 pausa dramática', player = p1, npc = 'npcGodette', escolhas = [7]},
 		{nome = 'Godette, p1 de novo, executa função', player = p1, npc = 'npcGodette', escolhas = [6]},
@@ -44,10 +47,18 @@ func cenarios() -> Array[Dictionary]:
 		{nome = 'Narrator, quest 0', player = p1, npc = 'npcNarrator'},
 		{nome = 'Narrator, quest 1', player = p1, npc = 'npcNarrator', quests = {Q.generalNarrator: 1}},
 		{nome = 'Narrator, quest inválida', player = p1, npc = 'npcNarrator', quests = {Q.generalNarrator: 9}},
-		# o inventário ainda é stub (Fase 4): toda arma aparece
-		{nome = 'Croconut com faca', player = p1, npc = 'itemCroconut', usar = true, escolhas = [0, 0]},
-		{nome = 'Croconut com Training Gladius', player = p1, npc = 'itemCroconut', usar = true, escolhas = [0, 2]},
-		{nome = 'Croconut, desiste', player = p1, npc = 'itemCroconut', usar = true, escolhas = [1]},
+		{nome = 'Croconut com faca', player = p1, npc = 'itemCroconut', usar = true,
+			items = {I.croconut: 1, I.knife: 1}, escolhas = [0, 0],
+			itemsFim = {I.knife: 1, I.halfCroconut: 1}},
+		{nome = 'Croconut com Training Gladius', player = p1, npc = 'itemCroconut', usar = true,
+			items = {I.croconut: 2, I.knife: 1, I.trainingGladius: 1}, escolhas = [0, 1],
+			itemsFim = {I.croconut: 1, I.knife: 1, I.trainingGladius: 1, I.halfCroconut: 2}},
+		{nome = 'Croconut, desiste', player = p1, npc = 'itemCroconut', usar = true,
+			items = {I.croconut: 1, I.knife: 1}, escolhas = [1],
+			itemsFim = {I.croconut: 1, I.knife: 1}},
+		# sem armas só aparece Bare Hands (resultado aleatório: sem itemsFim)
+		{nome = 'Croconut sem armas', player = p1, npc = 'itemCroconut', usar = true,
+			items = {I.croconut: 1}, escolhas = [0, 0]},
 	]
 
 func _ready() -> void:
@@ -66,11 +77,16 @@ func _ready() -> void:
 		player.quest_data.clear()
 		var quests: Dictionary = c.get('quests', {})
 		for q in quests: player.quest_data[Const.Quest.find_key(q)] = quests[q]
+		player.items_data.clear()
+		var items: Dictionary = c.get('items', {})
+		for i in items: player.items_data[i] = items[i]
 
 		print_rich('[b]=== %s (%s → %s) ===[/b]' % [c.nome, player.name, c.npc])
 		var sim := await player.simular(c.npc, c.get('escolhas', []), c.get('usar', false), ATRASO)
 		total += 1
 		if not sim.ok: falhas.append('%s: %s' % [c.nome, sim.erro])
+		elif 'itemsFim' in c and player.items_data != c.itemsFim:
+			falhas.append('%s: itens %s, esperado %s' % [c.nome, _nomesItens(player.items_data), _nomesItens(c.itemsFim)])
 		print()
 
 	if falhas.is_empty():
@@ -82,6 +98,11 @@ func _ready() -> void:
 	listNpcs()
 	p1.listQuests()
 	p1.listItems()
+
+func _nomesItens(items: Dictionary) -> Dictionary:
+	var nomes := {}
+	for i in items: nomes[Const.Item.find_key(i)] = items[i]
+	return nomes
 "
 
 [sub_resource type="Resource" id="Resource_niolm"]

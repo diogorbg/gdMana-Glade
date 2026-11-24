@@ -60,7 +60,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
   - `debug/gdscript/warnings/missing_await` está como **Error** no `project.godot`: chamar corrotina sem `await` não compila. Para disparar sem esperar, use `@warning_ignore("missing_await")`. Chamadas dinâmicas (`Callable.call()`, variáveis sem tipo, `_onTalk()` sobrescrito) não são checadas.
 - **Erros:** em `lib/`, use `erro(msg)` (no `NpcRes`) ou `NpcRes.ondeNoScript()` em vez de `push_error` puro, para a mensagem apontar a linha do script do NPC (primeiro quadro de `get_stack()` fora de `res://lib/`). `mesqErro(quest)` faz o mesmo para estado de quest inválido. Listagens: `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()` (`PLANEJAMENTO.md` 1.7).
 - **Quests:** `getQuest/setQuest/hasQuest/delQuest` (equivalentes a `getq/setq` do eAthena) delegam para `PlayerServer.quest_data`, indexado pelo **nome** do enum `Quest`.
-- **Inventário:** `PlayerServer.items_data` (`Dictionary[Const.Item, int]`, só quantidades > 0) com `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems` e `changeItems({Item.x: ±qtd})` (troca atômica: aplica tudo ou nada). `delItem` sem itens suficientes não tira nada e devolve `false`.
+- **Inventário:** `PlayerServer.items_data` (`Dictionary[Const.Item, int]`, só quantidades > 0) com `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems` e `changeItems({Item.x: ±qtd})` (troca atômica: aplica tudo ou nada). `delItem` sem itens suficientes não tira nada e devolve `false`. O `NpcRes` tem atalhos com os mesmos nomes (como `getQuest`) e `getItemName(item)` (nome traduzido, `getitemname` do eAthena).
 - `lib/npc.txt` é a classe `Npc` antiga (usa `TItem`/`TFlag`, que não existem mais). Está como `.txt` de propósito para não compilar — serve de referência para as flags (`getFlag`/`setFlag`), ainda não portadas.
 
 ## Convenções
@@ -80,4 +80,4 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 - Não edite `.godot/`, `*.import`, `*.res` binários nem os `.glb`. Mantenha os arquivos `.uid` junto dos scripts ao mover/renomear (prefira mover pelo editor).
 - `.tscn`/`.tres` podem ser editados como texto, mas preserve `uid`, `ExtResource` ids e `load_steps`. Algumas cenas têm scripts embutidos (`sub_resource type="GDScript"`).
-- Pendências conhecidas: `croconut.gd` tem stubs (`addItem`, `confirm_useItem`, `hasItem`) até o inventário existir (Fase 4).
+- Pendências conhecidas: no `croconut.gd`, 3 das 5 armas (`piouSlayer`, `woodenSword`, `artisBacksword`) estão comentadas até existirem em `Const.Item`. O `useItem` ainda não confere se o jogador tem o item.

@@ -204,6 +204,22 @@ func getQuest(quest: Quest, def := 0) -> int: return player.getQuest(quest, def)
 func setQuest(quest: Quest, value: int) -> int: return player.setQuest(quest, value)
 func delQuest(quest: Quest) -> void: player.delQuest(quest)
 
+## Inventário do jogador desta conversa (ver PlayerServer).
+func countItem(item: Item) -> int: return player.countItem(item)
+func addItem(item: Item, qtd := 1) -> bool: return player.addItem(item, qtd)
+func delItem(item: Item, qtd := 1) -> bool: return player.delItem(item, qtd)
+func delAllItem(item: Item) -> int: return player.delAllItem(item)
+func checkItems(changes: Dictionary) -> bool: return player.checkItems(changes)
+func changeItems(changes: Dictionary) -> bool: return player.changeItems(changes)
+
+## Nome traduzido do item (getitemname do eAthena).
+func getItemName(item: Item) -> String:
+	var _item := DataBase.ItemData.get(item) as ItemRes
+	if not _item:
+		erro('getItemName: item %s não está em DataBase.ItemData.' % item)
+		return '?'
+	return tr(_item.name)
+
 ## Listagens de depuração do jogador desta conversa.
 func listQuests() -> void:
 	if _temConversa('listQuests'): player.listQuests()
