@@ -1,5 +1,7 @@
 ## Base de todo script do eAthena portado: NPCs (NPC_*) e usos de item (ITEM_*).
-@abstract class_name ScriptRes extends Enums
+## Quests e itens são ids (int) do jogo, conferidos pelo Registry. O jogo tem
+## a sua base (ex.: NpcBase) que dá nome aos enums (Item.x, Quest.x).
+@abstract class_name ScriptRes extends Resource
 
 var map: Map
 var player: PlayerServer
@@ -27,12 +29,16 @@ func _onUse() -> void: print('%s._onUse()' % name)
 func debugCmd(s: Variant) -> void: print_rich('[color=#66e5ff]%s[/color]' % s)
 func debugText(s: Variant) -> void: print_rich('[color=#ffeda1]%s[/color]' % s)
 
-## Onde o script do NPC chamou o motor: o primeiro quadro da pilha fora de
-## res://lib/, como {source, line, function}. Vazio se não houver pilha
+## Onde o script do NPC chamou o motor: o primeiro quadro da pilha fora da
+## pasta do gdMana, como {source, line, function}. Vazio se não houver pilha
 ## (build release sem debug/settings/gdscript/always_track_call_stacks).
 static func quadroNoScript() -> Dictionary:
-	for q in get_stack():
-		if not String(q.source).begins_with('res://lib/'): return q
+	var pilha := get_stack()
+	if pilha.is_empty(): return {}
+	# o primeiro quadro é esta função: a pasta dele é a do gdMana
+	var pasta := String(pilha[0].source).get_base_dir() + '/'
+	for q in pilha:
+		if not String(q.source).begins_with(pasta): return q
 	return {}
 
 ## "res://npcs/narrator.gd:27 em _onTalk()", ou '' se não houver pilha.
@@ -198,26 +204,26 @@ func select(...opcoes: Array) -> int:
 	var _ret = await responseArray(opcoes)
 	return -1 if _ret == null else _ret
 
-func hasQuest(quest: Quest) -> bool: return player.hasQuest(quest)
-func getQuest(quest: Quest, def := 0) -> int: return player.getQuest(quest, def)
-func setQuest(quest: Quest, value: int) -> int: return player.setQuest(quest, value)
-func delQuest(quest: Quest) -> void: player.delQuest(quest)
-func getQuestBit(quest: Quest, bit: int) -> bool: return player.getQuestBit(quest, bit)
-func setQuestBit(quest: Quest, bit: int, ligado := true) -> int: return player.setQuestBit(quest, bit, ligado)
+func hasQuest(quest: int) -> bool: return player.hasQuest(quest)
+func getQuest(quest: int, def := 0) -> int: return player.getQuest(quest, def)
+func setQuest(quest: int, value: int) -> int: return player.setQuest(quest, value)
+func delQuest(quest: int) -> void: player.delQuest(quest)
+func getQuestBit(quest: int, bit: int) -> bool: return player.getQuestBit(quest, bit)
+func setQuestBit(quest: int, bit: int, ligado := true) -> int: return player.setQuestBit(quest, bit, ligado)
 
 ## Inventário do jogador desta conversa (ver PlayerServer).
-func countItem(item: Item) -> int: return player.countItem(item)
-func addItem(item: Item, qtd := 1) -> bool: return player.addItem(item, qtd)
-func delItem(item: Item, qtd := 1) -> bool: return player.delItem(item, qtd)
-func delAllItem(item: Item) -> int: return player.delAllItem(item)
+func countItem(item: int) -> int: return player.countItem(item)
+func addItem(item: int, qtd := 1) -> bool: return player.addItem(item, qtd)
+func delItem(item: int, qtd := 1) -> bool: return player.delItem(item, qtd)
+func delAllItem(item: int) -> int: return player.delAllItem(item)
 func checkItems(changes: Dictionary) -> bool: return player.checkItems(changes)
 func changeItems(changes: Dictionary) -> bool: return player.changeItems(changes)
 
 ## Nome traduzido do item (getitemname do eAthena).
-func getItemName(item: Item) -> String:
-	var _item := ItemTable.ITEMS.get(item) as ItemRes
+func getItemName(item: int) -> String:
+	var _item := Registry.getItem(item)
 	if not _item:
-		erro('getItemName: item %s não está em ItemTable.ITEMS.' % item)
+		erro('getItemName: item %s não está em Registry.itemData.%s' % [item, Registry.setupHint()])
 		return '?'
 	return tr(_item.name)
 
@@ -231,8 +237,8 @@ func listItems() -> void:
 ## Estado de quest inesperado (mesqErro do eAthena): avisa o jogador e registra
 ## o erro com o arquivo e a linha do NPC. Sem `context`, usa o nome da função
 ## que chamou (ou '?' sem pilha).
-func mesqErro(quest: Quest, context := '') -> void:
-	var qName: String = Quest.find_key(quest)
+func mesqErro(quest: int, context := '') -> void:
+	var qName := Registry.questName(quest)
 	var qValue := getQuest(quest)
 	var q := quadroNoScript()
 	if not context: context = String(q.function) if q else '?'

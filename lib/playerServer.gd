@@ -5,20 +5,18 @@ signal conversaTerminou(npc: ScriptRes, cancelada: bool)
 ## Quest alterada por setQuest/delQuest (null = não existia / apagada).
 signal questMudou(nome: String, antes: Variant, depois: Variant)
 ## Item alterado por addItem/delItem/delAllItem/changeItems (0 = não tinha / acabou).
-signal itemMudou(item: Enums.Item, antes: int, depois: int)
+signal itemMudou(item: int, antes: int, depois: int)
 
 @export var playerName: String
 @export var hp: int = 100
 @export var maxHp: int = 100
 
-## Valor de cada quest, pelo nome do enum Enums.Quest.
+## Valor de cada quest, pelo nome no enum de quests do jogo (Registry.quests).
 var quests: Dictionary[String, int] = {}
 
-## Inventário: quantidade de cada item (só itens com quantidade > 0).
-var items: Dictionary[Enums.Item, int] = {
-	Enums.Item.gold: 500,
-	Enums.Item.slimeSoap: 3,
-}
+## Inventário: quantidade de cada item, pelo id (só itens com quantidade > 0).
+## Começa vazio: o inventário inicial é do jogo, não do gdMana.
+var items: Dictionary[int, int] = {}
 
 ## Por onde passam as conversas deste jogador (console, simulador, UI, rede).
 var canal: CanalDialogo = CanalConsole.new()
@@ -43,7 +41,7 @@ func talkNpc(npcId: String) -> bool:
 ## indicado em ItemRes.scriptUso, como o doevent "Croconut::OnUse" do item_db) e
 ## espera terminar. Devolve false se não começou (o jogador não tem o item,
 ## item sem script de uso, já conversando).
-func useItem(item: Enums.Item) -> bool:
+func useItem(item: int) -> bool:
 	var npcId := _usoDoItem(item)
 	if not npcId: return false
 	return await _conversar(npcId, true)
@@ -57,7 +55,7 @@ func simular(npcId: String, escolhas: Array = [], atraso := 0.0) -> CanalSimulad
 
 ## Como simular(), mas usando um item (useItem).
 ##   var sim := await p1.simularItem(Item.croconut, [0, 1])
-func simularItem(item: Enums.Item, escolhas: Array = [], atraso := 0.0) -> CanalSimulado:
+func simularItem(item: int, escolhas: Array = [], atraso := 0.0) -> CanalSimulado:
 	return await _simular(_usoDoItem(item), true, escolhas, atraso)
 
 func _simular(npcId: String, usar: bool, escolhas: Array, atraso: float) -> CanalSimulado:
@@ -162,13 +160,13 @@ func listItems() -> void:
 	print('=== Itens de %s ===' % playerName)
 	if items.is_empty(): print('(nenhum)')
 	for id in items:
-		var item := ItemTable.ITEMS.get(id) as ItemRes
-		print_rich('[color=#a1ffe0][%d.%s][/color] x%d: %s' % [id, Enums.Item.find_key(id),
+		var item := Registry.getItem(id)
+		print_rich('[color=#a1ffe0][%d.%s][/color] x%d: %s' % [id, Registry.itemName(id),
 			items[id], tr(item.name) if item else '?'])
 
 # --- Quests ---------------------------------------------------------------
 
-func hasQuest(quest: Enums.Quest) -> bool:
+func hasQuest(quest: int) -> bool:
 	var qName := _questNome(quest, 'hasQuest')
 	if not qName: return false
 	var bSet := qName in quests
@@ -176,7 +174,7 @@ func hasQuest(quest: Enums.Quest) -> bool:
 	else: debugVar('%s ... ?' % qName)
 	return bSet
 
-func getQuest(quest: Enums.Quest, def := 0) -> int:
+func getQuest(quest: int, def := 0) -> int:
 	var qName := _questNome(quest, 'getQuest')
 	if not qName: return def
 	if qName in quests:
@@ -185,7 +183,7 @@ func getQuest(quest: Enums.Quest, def := 0) -> int:
 	debugVar('%s -> def %s' % [qName, def])
 	return def
 
-func setQuest(quest: Enums.Quest, value: int) -> int:
+func setQuest(quest: int, value: int) -> int:
 	var qName := _questNome(quest, 'setQuest')
 	if not qName: return value
 	var antes: Variant = quests.get(qName)
@@ -197,7 +195,7 @@ func setQuest(quest: Enums.Quest, value: int) -> int:
 ## O `bit` (0 a 63) do valor da quest está ligado? Quest inexistente = 0.
 ## Serve para guardar vários sim/não numa quest só (as flags):
 ##   if not getQuestBit(Quest.x, 3): ...
-func getQuestBit(quest: Enums.Quest, bit: int) -> bool:
+func getQuestBit(quest: int, bit: int) -> bool:
 	var qName := _questNome(quest, 'getQuestBit')
 	if not qName or not _bitValido(bit, 'getQuestBit'): return false
 	var ligado := ((int(quests.get(qName, 0)) >> bit) & 1) == 1
@@ -206,7 +204,7 @@ func getQuestBit(quest: Enums.Quest, bit: int) -> bool:
 
 ## Liga (ou desliga) o `bit` (0 a 63) do valor da quest, sem mexer nos outros.
 ## Cria a quest se não existe. Devolve o valor novo da quest.
-func setQuestBit(quest: Enums.Quest, bit: int, ligado := true) -> int:
+func setQuestBit(quest: int, bit: int, ligado := true) -> int:
 	var qName := _questNome(quest, 'setQuestBit')
 	if not qName or not _bitValido(bit, 'setQuestBit'): return 0
 	var antes: int = quests.get(qName, 0)
@@ -216,7 +214,7 @@ func setQuestBit(quest: Enums.Quest, bit: int, ligado := true) -> int:
 		return antes
 	return setQuest(quest, depois)
 
-func delQuest(quest: Enums.Quest) -> void:
+func delQuest(quest: int) -> void:
 	var qName := _questNome(quest, 'delQuest')
 	if not qName: return
 	var antes: Variant = quests.get(qName)
@@ -226,12 +224,11 @@ func delQuest(quest: Enums.Quest) -> void:
 	else:
 		debugVar('del %s ... ?' % qName)
 
-## Nome da quest no enum ('' e erro se não existe).
+## Nome da quest no enum do jogo ('' e erro se não existe).
 func _questNome(quest: Variant, funcao: String) -> String:
-	var qName: Variant = Enums.Quest.find_key(quest) if quest is int else null
-	if qName == null:
-		_erro('%s: quest %s não existe em Enums.Quest.' % [funcao, quest])
-		return ''
+	var qName := Registry.questName(quest)
+	if not qName:
+		_erro('%s: quest %s não existe em Registry.quests.%s' % [funcao, quest, Registry.setupHint()])
 	return qName
 
 func _bitValido(bit: int, funcao: String) -> bool:
@@ -242,14 +239,14 @@ func _bitValido(bit: int, funcao: String) -> bool:
 # --- Inventário (trazido de lib/npc.txt) ----------------------------------
 
 ## Quantos `item` o jogador tem (countitem do eAthena).
-func countItem(item: Enums.Item) -> int:
+func countItem(item: int) -> int:
 	if not _itemValido(item, 'countItem'): return 0
 	var qtd: int = items.get(item, 0)
 	debugVar('%s -> %d' % [_itemKey(item), qtd])
 	return qtd
 
 ## Dá `qtd` (> 0) de `item` ao jogador (getitem do eAthena).
-func addItem(item: Enums.Item, qtd := 1) -> bool:
+func addItem(item: int, qtd := 1) -> bool:
 	if not _itemValido(item, 'addItem'): return false
 	if qtd <= 0:
 		_erro('addItem: a quantidade deve ser positiva (%s += %d).' % [_itemKey(item), qtd])
@@ -259,7 +256,7 @@ func addItem(item: Enums.Item, qtd := 1) -> bool:
 
 ## Tira `qtd` (> 0) de `item` do jogador (delitem do eAthena). Se ele não tem
 ## o bastante, não tira nada e devolve false: confira antes com countItem.
-func delItem(item: Enums.Item, qtd := 1) -> bool:
+func delItem(item: int, qtd := 1) -> bool:
 	if not _itemValido(item, 'delItem'): return false
 	if qtd <= 0:
 		_erro('delItem: a quantidade deve ser positiva (%s -= %d).' % [_itemKey(item), qtd])
@@ -272,7 +269,7 @@ func delItem(item: Enums.Item, qtd := 1) -> bool:
 	return true
 
 ## Tira todos os `item` do jogador. Devolve quantos foram tirados.
-func delAllItem(item: Enums.Item) -> int:
+func delAllItem(item: int) -> int:
 	if not _itemValido(item, 'delAllItem'): return 0
 	var tem: int = items.get(item, 0)
 	if tem > 0: _mudarItem(item, -tem)
@@ -280,7 +277,7 @@ func delAllItem(item: Enums.Item) -> int:
 	return tem
 
 ## Confere se o jogador tem os itens das remoções de `changes`
-## ({Enums.Item.x: quantidade}, negativa = tirar). Não muda nada.
+## ({Item.x: quantidade}, negativa = tirar). Não muda nada.
 ## Formato inválido (item inexistente, quantidade não inteira) é erro.
 func checkItems(changes: Dictionary) -> bool:
 	for item in changes:
@@ -298,7 +295,7 @@ func checkItems(changes: Dictionary) -> bool:
 	return ok
 
 ## Troca atômica: aplica todas as mudanças de `changes`
-## ({Enums.Item.x: quantidade}, negativa = tirar, positiva = dar) ou nenhuma.
+## ({Item.x: quantidade}, negativa = tirar, positiva = dar) ou nenhuma.
 ##   changeItems({Item.gold: -50, Item.croconut: 1})
 func changeItems(changes: Dictionary) -> bool:
 	if not checkItems(changes): return false
@@ -307,7 +304,7 @@ func changeItems(changes: Dictionary) -> bool:
 		if changes[item] != 0: _mudarItem(item, changes[item])
 	return true
 
-func _mudarItem(item: Enums.Item, delta: int) -> void:
+func _mudarItem(item: int, delta: int) -> void:
 	var antes: int = items.get(item, 0)
 	var depois := antes + delta
 	if depois > 0: items[item] = depois
@@ -317,9 +314,9 @@ func _mudarItem(item: Enums.Item, delta: int) -> void:
 
 ## Nome do ScriptNode que roda o uso de `item` ('' se não dá para usar).
 ## Não ter o item não é erro do script (o cliente pode pedir qualquer coisa).
-func _usoDoItem(item: Enums.Item) -> String:
+func _usoDoItem(item: int) -> String:
 	if not _itemValido(item, 'useItem'): return ''
-	var res := ItemTable.ITEMS.get(item) as ItemRes
+	var res := Registry.getItem(item)
 	if not res or not res.scriptUso:
 		_erro('useItem: %s não tem script de uso (ItemRes.scriptUso).' % _itemKey(item))
 		return ''
@@ -329,9 +326,9 @@ func _usoDoItem(item: Enums.Item) -> String:
 	return res.scriptUso
 
 func _itemValido(item: Variant, funcao: String) -> bool:
-	if item is int and Enums.Item.find_key(item) != null: return true
-	_erro('%s: item %s não existe em Enums.Item.' % [funcao, item])
+	if Registry.itemName(item): return true
+	_erro('%s: item %s não existe em Registry.items.%s' % [funcao, item, Registry.setupHint()])
 	return false
 
-func _itemKey(item: Enums.Item) -> String:
-	return '[%d.%s]' % [item, Enums.Item.find_key(item)]
+func _itemKey(item: int) -> String:
+	return '[%d.%s]' % [item, Registry.itemName(item)]

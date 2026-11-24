@@ -14,7 +14,8 @@ Versão: **Godot 4.7.2**.
 
 | Arquivo | Papel |
 |---|---|
-| `lib/enums.gd` | `Enums`: enums `Quest`, `Item`. |
+| `npcs/enums.gd`, `npcs/npcBase.gd` | Do jogo: `Enums` (enums `Quest`, `Item`) e `NpcBase`, a base dos NPCs que dá nome aos enums. |
+| `lib/registry.gd` | `Registry`: o gdMana só vê ids; o jogo entrega os enums e a tabela com `Registry.setup()` (no autoload `db`, `npcs/itemDb.gd`). |
 | `npcs/itemTable.gd` + `lib/itemRes.gd` + `db/*.tres` | Registro de itens (`name`, `desc`). |
 | `lib/scriptRes.gd` | **Base de todo NPC e uso de item** (`ScriptRes`): `dialog`, `narrator`, `next`, `close`, `select`, `response`, `op`/`opif`, quests, erros. |
 | `lib/opcao.gd` | `Opcao` devolvida por `op()`/`opif()`. |
@@ -88,7 +89,7 @@ print(sim.ok, sim.erro, sim.caminho)
 
 ### 1.7 Erros e depuração
 
-- Erros do motor e `mesqErro` saem com `em res://npcs/<npc>.gd:<linha>` (primeiro quadro de `get_stack()` fora de `res://lib/`). Em `lib/`, use `erro(msg)` ou `ScriptRes.ondeNoScript()`. Só funciona em build de editor/debug.
+- Erros do motor e `mesqErro` saem com `em res://npcs/<npc>.gd:<linha>` (primeiro quadro de `get_stack()` fora da pasta do gdMana). Em `lib/`, use `erro(msg)` ou `ScriptRes.ondeNoScript()`. Só funciona em build de editor/debug.
 - **Listagens:** `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()`.
 - **Vazamentos:** a `testeGodette.tscn` deve sair sem `ObjectDB instances leaked`. Se voltar, rode com `--verbose`, ou use o ObjectDB Profiler (snapshot no começo e depois do resumo, *Diff Against*; em *Inbound References* aparece quem segura a cópia).
 

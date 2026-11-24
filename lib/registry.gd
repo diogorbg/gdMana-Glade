@@ -1,0 +1,34 @@
+## Registro do jogo. O gdMana não conhece os enums nem a tabela de itens do
+## jogo: quests e itens são só ids (int). O jogo preenche isto uma vez, ao
+## iniciar (ex.: no _init de um autoload), com Registry.setup().
+@abstract class_name Registry extends RefCounted
+
+## Enum de quests do jogo (nome → id). Um enum da GDScript é um Dictionary.
+static var quests: Dictionary = {}
+## Enum de itens do jogo (nome → id).
+static var items: Dictionary = {}
+## Dados de cada item (id → ItemRes).
+static var itemData: Dictionary = {}
+
+static func setup(questEnum: Dictionary, itemEnum: Dictionary, itemTable: Dictionary) -> void:
+	quests = questEnum
+	items = itemEnum
+	itemData = itemTable
+
+## Nome da quest no enum do jogo ('' se não existe).
+static func questName(quest: Variant) -> String:
+	var k: Variant = quests.find_key(quest) if quest is int else null
+	return String(k) if k != null else ''
+
+## Nome do item no enum do jogo ('' se não existe).
+static func itemName(item: Variant) -> String:
+	var k: Variant = items.find_key(item) if item is int else null
+	return String(k) if k != null else ''
+
+## Dados do item (null se não está na tabela).
+static func getItem(item: int) -> ItemRes:
+	return itemData.get(item) as ItemRes
+
+## Dica para as mensagens de erro quando o jogo esqueceu o setup().
+static func setupHint() -> String:
+	return ' (Registry vazio: o jogo precisa chamar Registry.setup())' if items.is_empty() and quests.is_empty() else ''

@@ -26,8 +26,8 @@ O projeto é experimental e explora duas frentes:
 ## Estrutura
 
 ```
-lib/          núcleo: Enums, ScriptRes, Opcao, CanalDialogo (Console, Simulado), Map, ScriptNode, PlayerServer, ItemRes, ItemDb
-npcs/         registro de itens (ItemTable) e NPCs portados (.gd + .txt original)
+lib/          módulo gdMana, independente do jogo: ScriptRes, ScriptNode, Map, PlayerServer, Registry, Opcao, CanalDialogo (Console, Simulado), ItemRes
+npcs/         o jogo: Enums, ItemTable, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original)
 db/           recursos de itens (.tres); os NPCs ficam embutidos nos nós ScriptNode das cenas
 locale/       traduções (pt_BR.po, pot.pot)
 addons/       plugin trGenerator (gera chaves de tradução dos itens)
@@ -38,7 +38,7 @@ iso_map/      textura pixel art gerada por scripts sobre um render 3D
 ## Exemplo de NPC
 
 ```gdscript
-class_name NPC_Exemplo extends ScriptRes
+class_name NPC_Exemplo extends NpcBase
 
 func _onTalk():
 	setDialogVar('Npc', name)

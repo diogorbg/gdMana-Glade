@@ -40,8 +40,8 @@ func anotarQuest(nome: String, antes: Variant, depois: Variant) -> void:
 	anotar('[quest] %s: %s → %s' % [nome, '—' if antes == null else str(antes), '—' if depois == null else str(depois)], 'a1ffe0')
 
 ## Ligado ao PlayerServer.itemMudou.
-func anotarItem(item: Enums.Item, antes: int, depois: int) -> void:
-	anotar('[item] %s: %d → %d' % [Enums.Item.find_key(item), antes, depois], 'a1ffe0')
+func anotarItem(item: int, antes: int, depois: int) -> void:
+	anotar('[item] %s: %d → %d' % [Registry.itemName(item), antes, depois], 'a1ffe0')
 
 ## Chamado por PlayerServer.simular() ao fim da conversa.
 func terminar(comecou: bool) -> void:

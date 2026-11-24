@@ -30,9 +30,9 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 | Pasta | Conteúdo |
 |---|---|
-| `lib/` | Núcleo: `Enums`, `ScriptRes`, `Opcao`, `Map`, `ScriptNode`, `PlayerServer`, `ItemRes`, `ItemDb`, `Server` |
-| `npcs/` | `ItemTable` (registro de itens), NPCs portados (`.gd` + `.txt` original) |
-| `npcs/items/` | Scripts de uso de item (ex.: `croconut.gd`), que também estendem `ScriptRes` |
+| `lib/` | Módulo **gdMana** (vai para `addons/gdMana/`): `ScriptRes`, `ScriptNode`, `Map`, `PlayerServer`, `Registry`, `Opcao`, `Canal*`, `ItemRes`, `Server`. **Não depende do jogo**: nada em `lib/` cita `Enums`, `ItemTable`, `NpcBase` nem o autoload `db` |
+| `npcs/` | O jogo: `Enums` (enums `Quest` e `Item`), `ItemTable` (registro de itens), `ItemDb` (autoload `db`), `NpcBase` e os NPCs portados (`.gd` + `.txt` original) |
+| `npcs/items/` | Scripts de uso de item (ex.: `croconut.gd`), que também estendem `NpcBase` |
 | `db/` | Recursos `.tres` de itens (`ItemRes`); `gen_items.gd` é **gerado** |
 | `locale/` | `pt_BR.po` e `pot.pot` |
 | `addons/trGenerator/` | Plugin de editor que gera chaves de tradução dos itens |
@@ -42,9 +42,10 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 ## Arquitetura do sistema de NPCs
 
-- **Hierarquia:** `Enums` (`lib/enums.gd`, `@abstract`, `Resource` com os enums `Quest` e `Item`) → `ScriptRes` (`@abstract`) → `NPC_*` / `ITEM_*`. `ItemTable extends Enums` guarda `ITEMS` como `const` com `preload`.
+- **Hierarquia:** `ScriptRes` (gdMana, `@abstract`, `Resource`) → `NpcBase` (jogo, `npcs/npcBase.gd`, `@abstract`, com `const Item = Enums.Item` e `const Quest = Enums.Quest`) → `NPC_*` / `ITEM_*`. Os scripts escrevem `Item.x`/`Quest.x`, até como tipo (`func f(i: Item)`). `ItemTable extends Enums` guarda `ITEMS` como `const` com `preload`.
+- **Registry** (`lib/registry.gd`): para o gdMana, quests e itens são só **ids (`int`)**. O jogo entrega os enums e a tabela uma vez, com `Registry.setup(Enums.Quest, Enums.Item, ItemTable.ITEMS)` no `_init` do autoload `db`. O módulo valida e dá nome pelos `static`: `questName(id)`, `itemName(id)` ('' se não existe) e `getItem(id)` (`ItemRes`). Registry vazio = erro com a dica de chamar o `setup()`.
 - **Plano e detalhes** (cancelamento, canais, próximas fases): `PLANEJAMENTO.md`.
-- **Autoloads:** `db` = `lib/itemDb.gd` (`ItemDb`: `getItem`, `getItemId`, `getItemTag`, `listItems`) e `server` = `testes/server.tscn`.
+- **Autoloads:** `db` = `npcs/itemDb.gd` (`ItemDb`, do jogo: preenche o `Registry`; `getItem`, `getItemId`, `getItemTag`, `listItems`) e `server` = `testes/server.tscn`.
 - **Mapa:** `Map` (`lib/map.gd`) percorre os filhos `ScriptNode` no `_ready`, registra o `ScriptRes` de cada um pelo nome do nó (o `npcId` de `talkNpc`, `simular` e `map.getNpc`; o `name` do `ScriptRes` é só o nome mostrado) e chama `_onInit()` dos visíveis.
 - **Instância por jogador:** `player.copiaDe(original)` faz `duplicate()` do recurso (`ScriptRes.criarCopia()`) e guarda em `player.copias`, então cada player tem seu próprio estado. `ScriptRes.original` aponta para o recurso original compartilhado (útil para estado global do NPC; no próprio original, é ele mesmo). **Quem guarda as cópias é o jogador (Node), nunca o Resource original**, e nenhum Resource guarda `self` numa variável: os dois formavam ciclos de referência e vazavam (`PLANEJAMENTO.md` 1.2).
 - **Ciclo de vida:** `_onInit()` (mapa pronto, sem jogador) → `_onStart()` (primeira interação do player) → `_onTalk()` (via `await player.talkNpc`) / `_onUse()` (via `await player.useItem(Item.x)`). Quem roda a conversa é `ScriptRes.conversar()` na cópia do jogador.
@@ -59,24 +60,25 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
   - `setDialogVar`/`setDialogVars` — variáveis `{chave}`; `{player}` é definida automaticamente.
   - Pausas, todas com `await`: `next()`, `close()` (o script continua depois, como `close2;`), `select('A', 'B')` (índice a partir de 0, `''` esconde) e `response(...)` com `op(texto, chaveOuFalas, falas)` / `opif(condição, ...)`, que devolvem uma `Opcao` (`lib/opcao.gd`: `texto`, `ativa`, `chave`, `falas`). `response` executa só a opção escolhida e devolve o retorno do `Callable` (se não for null), senão a chave customizada, senão o índice original (contando as escondidas).
   - `debug/gdscript/warnings/missing_await` está como **Error** no `project.godot`: chamar corrotina sem `await` não compila. Para disparar sem esperar, use `@warning_ignore("missing_await")`. Chamadas dinâmicas (`Callable.call()`, variáveis sem tipo, `_onTalk()` sobrescrito) não são checadas.
-- **Erros:** em `lib/`, use `erro(msg)` (no `ScriptRes`) ou `ScriptRes.ondeNoScript()` em vez de `push_error` puro, para a mensagem apontar a linha do script do NPC (primeiro quadro de `get_stack()` fora de `res://lib/`). `mesqErro(quest)` faz o mesmo para estado de quest inválido. Listagens: `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()` (`PLANEJAMENTO.md` 1.7).
+- **Erros:** em `lib/`, use `erro(msg)` (no `ScriptRes`) ou `ScriptRes.ondeNoScript()` em vez de `push_error` puro, para a mensagem apontar a linha do script do NPC (primeiro quadro de `get_stack()` fora da pasta do gdMana, que o `quadroNoScript` descobre sozinho). `mesqErro(quest)` faz o mesmo para estado de quest inválido. Listagens: `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()` (`PLANEJAMENTO.md` 1.7).
 - **Quests:** `getQuest/setQuest/hasQuest/delQuest` (equivalentes a `getq/setq` do eAthena) delegam para `PlayerServer.quests`, indexado pelo **nome** do enum `Quest`. Quest fora do enum é erro (com a linha do NPC).
-- **Inventário:** `PlayerServer.items` (`Dictionary[Enums.Item, int]`, só quantidades > 0) com `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems` e `changeItems({Item.x: ±qtd})` (troca atômica: aplica tudo ou nada). `delItem` sem itens suficientes não tira nada e devolve `false`. O `ScriptRes` tem atalhos com os mesmos nomes (como `getQuest`) e `getItemName(item)` (nome traduzido, `getitemname` do eAthena).
+- **Inventário:** `PlayerServer.items` (`Dictionary[int, int]`, id → quantidade, só > 0; começa vazio) com `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems` e `changeItems({Item.x: ±qtd})` (troca atômica: aplica tudo ou nada). `delItem` sem itens suficientes não tira nada e devolve `false`. O `ScriptRes` tem atalhos com os mesmos nomes (como `getQuest`) e `getItemName(item)` (nome traduzido, `getitemname` do eAthena).
 - **Flags são bits de quest** (não há sistema de flags separado): `getQuestBit(quest, bit)` e `setQuestBit(quest, bit, ligado := true)`, com `bit` de 0 a 63, sem mexer nos outros bits. Os bits são números soltos; o script do NPC cria um enum próprio se quiser nomes.
 - `lib/npc.txt` é a classe `Npc` antiga (usa `TItem`/`TFlag`, que não existem mais). Está como `.txt` de propósito para não compilar. Inventário e flags já foram portados; sobram stubs de comandos (`warp`, `savepoint`, `npcTalk3`...) como referência.
 
 ## Convenções
 
 - **Porte de scripts:** mantenha o `.txt` original ao lado do `.gd`. Cabeçalho com autores originais e `Description`/`Descrição`. Textos em inglês dentro de `tr()`, com a tradução pt-BR comentada acima do primeiro bloco. Comandos ainda sem equivalente ficam comentados (`#warp(...)`, `#savepoint(...)`, `#setcamnpc()`); stubs ficam sob o comentário `# descobrir o comportamento destas funções` ou `##fixme`.
+- **Idioma:** a API do **gdMana** (`lib/`: classes, funções, variáveis, sinais) é em **inglês**, porque pode ser compartilhada; os **comentários** continuam em pt-BR. O código do jogo (`npcs/`, `testes/`) é em português, fora a API do eAthena que os scripts chamam. Código novo no `lib/` já nasce em inglês (ex.: `Registry`). Os nomes em português que ainda existem lá (`canal`, `conversar`, `CanalDialogo`, `Opcao`...) são pendência de renomeação.
 - **Nomes:** funções e variáveis em camelCase (`talkNpc`, `setDialogVar`), não snake_case. **Parâmetro só leva `_` se não for usado** (na Godot, o `_` silencia o `UNUSED_PARAMETER`; ex.: `_delta`, ou os métodos vazios do `CanalDialogo`). Se o nome sombrear um membro, escolha outro (`conversar(jogador)` com o membro `player`) ou, em construtor, use `@warning_ignore("shadowed_variable")` com `self.x = x` (como no `Opcao._init`). Locais ainda costumam ter `_`. Classes de NPC: `NPC_Nome`; de item: `ITEM_Nome`.
 - Indentação com **tabs**; comentários e mensagens de commit em pt-BR, curtos.
 - Texturas usam filtro *nearest* por padrão (pixel art). No `perspectiva/`, `pixel_size = 0.0313` e câmera a `z = 7.331` dão escala exata de 3x.
 
 ## Receitas
 
-**Novo item:** adicionar ao enum `Enums.Item` (`lib/enums.gd`) → criar `.tres` com script `ItemRes` em `db/` (se o item se usa, `scriptUso` = nome do `ScriptNode` com o script `ITEM_*`) → registrar em `ItemTable.ITEMS` (`npcs/itemTable.gd`) → no editor, *Projeto > Ferramentas > Localization/Gerar Chaves de Item* (regera `db/gen_items.gd`; nunca edite esse arquivo à mão) → atualizar o `.po`.
+**Novo item:** adicionar ao enum `Enums.Item` (`npcs/enums.gd`) → criar `.tres` com script `ItemRes` em `db/` (se o item se usa, `scriptUso` = nome do `ScriptNode` com o script `ITEM_*`) → registrar em `ItemTable.ITEMS` (`npcs/itemTable.gd`) → no editor, *Projeto > Ferramentas > Localization/Gerar Chaves de Item* (regera `db/gen_items.gd`; nunca edite esse arquivo à mão) → atualizar o `.po`.
 
-**Novo NPC:** criar `npcs/<nome>.gd` com `class_name NPC_<Nome> extends ScriptRes`, criar um nó `ScriptNode` na cena e, no `npc` dele, um recurso **embutido** com esse script (é o padrão: não há mais `.tres` de NPC em `db/`). Se usar `tr()`, **adicione o arquivo a `internationalization/locale/translations_pot_files` no `project.godot`**, senão as strings não entram no POT.
+**Novo NPC:** criar `npcs/<nome>.gd` com `class_name NPC_<Nome> extends NpcBase`, criar um nó `ScriptNode` na cena e, no `npc` dele, um recurso **embutido** com esse script (é o padrão: não há mais `.tres` de NPC em `db/`). Se usar `tr()`, **adicione o arquivo a `internationalization/locale/translations_pot_files` no `project.godot`**, senão as strings não entram no POT.
 
 ## Cuidados
 
