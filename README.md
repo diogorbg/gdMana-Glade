@@ -26,10 +26,12 @@ O projeto é experimental e explora duas frentes:
 ## Estrutura
 
 ```
-addons/gdMana/       módulo gdMana, independente do jogo: ScriptRes, ScriptNode, Map, PlayerServer, Registry, Option, DialogChannel (Console, Simulated), ItemRes
-addons/trGenerator/  plugin de editor (extrai as chaves de tradução dos itens para o POT)
+addons/gdMana/        módulo gdMana, independente do jogo: ScriptRes, ScriptNode, Map, PlayerServer, Registry, Option, DialogChannel (Console, Simulated), ItemRes, ItemTableRes
+addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela)
+addons/itemImporter/  plugin de editor (importa o items.tsv como ItemTableRes e gera o enum Item)
+addons/trGenerator/   plugin de editor (extrai as chaves de tradução dos itens para o POT)
 npcs/         o jogo: Enums, ItemTable, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original)
-db/           recursos de itens (.tres); os NPCs ficam embutidos nos nós ScriptNode das cenas
+db/           items.tsv, a tabela de itens; os NPCs ficam embutidos nos nós ScriptNode das cenas
 locale/       traduções (pt_BR.po, pot.pot)
 perspectiva/  teste_3d/  teste_depth/  sprites/  testes/   experimentos visuais e shaders
 iso_map/      textura pixel art gerada por scripts sobre um render 3D
@@ -57,7 +59,7 @@ func _onTalk():
 
 ## Tradução
 
-Os textos são escritos em inglês dentro de `tr()` e traduzidos em `locale/pt_BR.po`. Os nomes e descrições de itens ficam em recursos `.tres`: com o plugin trGenerator ativo, os `.tres` listados em *Localização > Modelo POT* entram direto no POT.
+Os textos são escritos em inglês dentro de `tr()` e traduzidos em `locale/pt_BR.po`. Os nomes e descrições de itens ficam na tabela `db/items.tsv`: com o plugin trGenerator ativo e a tabela listada em *Localização > Modelo POT*, eles entram direto no POT.
 
 ## Créditos
 
