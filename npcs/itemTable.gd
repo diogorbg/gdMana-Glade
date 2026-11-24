@@ -1,4 +1,4 @@
-extends Const
+extends Enums
 class_name ItemTable
 
 const ITEMS = {

@@ -3,7 +3,7 @@
 ## Ligação entre o NPC (que roda no servidor) e quem mostra a conversa:
 ## console, simulador, UI ou rede.
 ##
-## O NPC (via NpcRes) chama pedirNext(), pedirClose() e pedirEscolha() com
+## O NPC (via ScriptRes) chama pedirNext(), pedirClose() e pedirEscolha() com
 ## await. A implementação mostra o que foi pedido e, quando o jogador
 ## responder, chama avancar(), escolher(indice) ou cancelar(). Ela pode
 ## responder na hora (dentro do mostrar...) ou depois (frame seguinte,
@@ -72,7 +72,7 @@ func cancelar() -> void:
 	cancelado.emit()
 	_respondeu.emit()
 
-# --- para o NpcRes --------------------------------------------------------
+# --- para o ScriptRes -----------------------------------------------------
 
 func reiniciar() -> void:
 	cancelou = false

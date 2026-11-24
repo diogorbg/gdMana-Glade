@@ -1,4 +1,4 @@
-## Opção de response(), criada por NpcRes.op() e NpcRes.opif().
+## Opção de response(), criada por ScriptRes.op() e ScriptRes.opif().
 class_name Opcao extends RefCounted
 
 ## Texto mostrado ao jogador (passa por dialogVars).

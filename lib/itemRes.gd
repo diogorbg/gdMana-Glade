@@ -4,9 +4,9 @@ class_name ItemRes
 
 @export var name: String
 @export_multiline var desc: String
-## Nome do NpcMap cujo script roda ao usar o item (o _onUse dele), como o
+## Nome do ScriptNode cujo script roda ao usar o item (o _onUse dele), como o
 ## doevent "Croconut::OnUse" do item_db. '' = o item não se usa.
-@export var uso: String
+@export var scriptUso: String
 
 func printKeys() -> String:
 	return "'%s': '%s'" % [name, desc]
@@ -33,7 +33,7 @@ func _get(_prop: StringName) -> Variant:
 		if _prop == "tr_%s_name" % _t.locale: _orig = name
 		elif _prop == "tr_%s_desc" % _t.locale: _orig = desc
 		else: continue
-		var _msg := _t.get_message(_orig)
+		var _msg := String(_t.get_message(_orig))
 		return _msg if not _msg.is_empty() else "(sem tradução)"
 	return null
 

@@ -30,9 +30,9 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 | Pasta | Conteúdo |
 |---|---|
-| `lib/` | Núcleo: `NpcRes`, `Opcao`, `Map`, `NpcMap`, `PlayerServer`, `ItemRes`, `ItemDb`, `Server` |
-| `npcs/` | `Const` (enums), `ItemTable` (registro de itens), NPCs portados (`.gd` + `.txt` original) |
-| `npcs/items/` | Scripts de uso de item (ex.: `croconut.gd`), que também estendem `NpcRes` |
+| `lib/` | Núcleo: `Enums`, `ScriptRes`, `Opcao`, `Map`, `ScriptNode`, `PlayerServer`, `ItemRes`, `ItemDb`, `Server` |
+| `npcs/` | `ItemTable` (registro de itens), NPCs portados (`.gd` + `.txt` original) |
+| `npcs/items/` | Scripts de uso de item (ex.: `croconut.gd`), que também estendem `ScriptRes` |
 | `db/` | Recursos `.tres` de itens (`ItemRes`); `gen_items.gd` é **gerado** |
 | `locale/` | `pt_BR.po` e `pot.pot` |
 | `addons/trGenerator/` | Plugin de editor que gera chaves de tradução dos itens |
@@ -42,26 +42,26 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 ## Arquitetura do sistema de NPCs
 
-- **Hierarquia:** `Const` (`@abstract`, `Resource` com os enums `Quest` e `Item`) → `NpcRes` (`@abstract`) → `NPC_*` / `ITEM_*`. `ItemTable extends Const` guarda `ITEMS` como `const` com `preload`.
+- **Hierarquia:** `Enums` (`lib/enums.gd`, `@abstract`, `Resource` com os enums `Quest` e `Item`) → `ScriptRes` (`@abstract`) → `NPC_*` / `ITEM_*`. `ItemTable extends Enums` guarda `ITEMS` como `const` com `preload`.
 - **Plano e detalhes** (cancelamento, canais, próximas fases): `PLANEJAMENTO.md`.
 - **Autoloads:** `db` = `lib/itemDb.gd` (`ItemDb`: `getItem`, `getItemId`, `getItemTag`, `listItems`) e `server` = `testes/server.tscn`.
-- **Mapa:** `Map` (`lib/map.gd`) percorre os filhos `NpcMap` no `_ready`, registra o `NpcRes` de cada um pelo nome do nó (o `npcId` de `talkNpc`, `simular` e `map.getNpc`; o `name` do `NpcRes` é só o nome mostrado) e chama `_onInit()` dos visíveis.
-- **Instância por jogador:** `player.copiaDe(original)` faz `duplicate()` do recurso (`NpcRes.criarCopia()`) e guarda em `player.copias`, então cada player tem seu próprio estado. `NpcRes.original` aponta para o recurso original compartilhado (útil para estado global do NPC; no próprio original, é ele mesmo). **Quem guarda as cópias é o jogador (Node), nunca o Resource original**, e nenhum Resource guarda `self` numa variável: os dois formavam ciclos de referência e vazavam (`PLANEJAMENTO.md` 1.2).
-- **Ciclo de vida:** `_onInit()` (mapa pronto, sem jogador) → `_onStart()` (primeira interação do player) → `_onTalk()` (via `await player.talkNpc`) / `_onUse()` (via `await player.useItem(Item.x)`). Quem roda a conversa é `NpcRes.conversar()` na cópia do jogador.
+- **Mapa:** `Map` (`lib/map.gd`) percorre os filhos `ScriptNode` no `_ready`, registra o `ScriptRes` de cada um pelo nome do nó (o `npcId` de `talkNpc`, `simular` e `map.getNpc`; o `name` do `ScriptRes` é só o nome mostrado) e chama `_onInit()` dos visíveis.
+- **Instância por jogador:** `player.copiaDe(original)` faz `duplicate()` do recurso (`ScriptRes.criarCopia()`) e guarda em `player.copias`, então cada player tem seu próprio estado. `ScriptRes.original` aponta para o recurso original compartilhado (útil para estado global do NPC; no próprio original, é ele mesmo). **Quem guarda as cópias é o jogador (Node), nunca o Resource original**, e nenhum Resource guarda `self` numa variável: os dois formavam ciclos de referência e vazavam (`PLANEJAMENTO.md` 1.2).
+- **Ciclo de vida:** `_onInit()` (mapa pronto, sem jogador) → `_onStart()` (primeira interação do player) → `_onTalk()` (via `await player.talkNpc`) / `_onUse()` (via `await player.useItem(Item.x)`). Quem roda a conversa é `ScriptRes.conversar()` na cópia do jogador.
 - **Canal de diálogo:** o NPC não imprime nem desenha; fala com `player.canal` (`CanalDialogo`, `lib/canalDialogo.gd`). A implementação sobrescreve `mostrarFalas/mostrarNext/mostrarClose/mostrarOpcoes/fechar` e responde com `avancar()`/`escolher(i)`. Existem o `CanalConsole` (imprime, avança sozinho no frame seguinte, escolhe `escolhaPadrao` = 0) e o `CanalSimulado` (`lib/canalSimulado.gd`).
-- **Uso de item:** `player.useItem(Item.x)` confere se o jogador tem o item e roda o `_onUse()` do `NpcMap` cujo nome está em `ItemRes.uso` (como o `doevent "Croconut::OnUse"` do item_db). Não ter o item devolve `false` sem erro; item sem `uso` é erro. Gastar o item é papel do script (`delItem`).
+- **Uso de item:** `player.useItem(Item.x)` confere se o jogador tem o item e roda o `_onUse()` do `ScriptNode` cujo nome está em `ItemRes.scriptUso` (como o `doevent "Croconut::OnUse"` do item_db). Não ter o item devolve `false` sem erro; item sem `uso` é erro. Gastar o item é papel do script (`delItem`).
 - **Jogador simulado:** `await player.simular(npcId, escolhas, atraso)` (ou `simularItem(Item.x, escolhas, atraso)`) troca o canal pelo `CanalSimulado` durante uma conversa e devolve o canal com `ok`, `erro` e `caminho` (texto puro, inclui `[quest] nome: antes → depois` e `[item] nome: antes → depois` via os sinais `PlayerServer.questMudou`/`itemMudou`). As escolhas são índices entre as opções **mostradas**. Escolhas que acabam, índice inválido ou escolhas sobrando = falha (as duas primeiras cancelam a conversa).
 - **Uma conversa por vez:** `talkNpc` devolve `false` se o player já está conversando. `player.cancelarConversa()` encerra sem rodar o resto do script: descarta a cópia do NPC (a Godot cancela os awaits dela). Na 4.6.x isso vazava 1 objeto por nível de `await` e precisava de um contorno. O bug foi corrigido na 4.7 (godotengine/godot#117053), e o contorno foi removido (ver `PLANEJAMENTO.md` 1.5). Não volte para a 4.6.
-- **API de diálogo** (em `lib/npcRes.gd`):
+- **API de diálogo** (em `lib/scriptRes.gd`):
   - `dialog("Nome: texto", ...)` — **não pausa** (como `mes`); divide em `": "` para extrair o falante; strings passam por `.format(dialogVars)`.
   - `narrator("texto", ...)` — narração sem falante (como o `narrator` do eAthena); as falas vão com `estilo = CanalDialogo.Estilo.NARRACAO` e o canal decide a apresentação (legenda). **Não pausa**, como `dialog()`. Não escreva `"[Narrator]: ..."` em `dialog()`.
   - **Pausar não é paginar** (`PLANEJAMENTO.md` 1.3.1): paginar falas é papel do canal (só o `CanalUI`, no cliente). `await next()` só segura o script antes de um efeito que deve esperar a leitura (item, quest, câmera, warp, timer). Ao portar, descarte os `next;` que só separam falas, porque a paginação pelo servidor é o que deixa o TMW lento.
   - `setDialogVar`/`setDialogVars` — variáveis `{chave}`; `{player}` é definida automaticamente.
   - Pausas, todas com `await`: `next()`, `close()` (o script continua depois, como `close2;`), `select('A', 'B')` (índice a partir de 0, `''` esconde) e `response(...)` com `op(texto, chaveOuDialogos, dialogos)` / `opif(condição, ...)`, que devolvem uma `Opcao` (`lib/opcao.gd`: `texto`, `ativa`, `chave`, `falas`). `response` executa só a opção escolhida e devolve o retorno do `Callable` (se não for null), senão a chave customizada, senão o índice original (contando as escondidas).
   - `debug/gdscript/warnings/missing_await` está como **Error** no `project.godot`: chamar corrotina sem `await` não compila. Para disparar sem esperar, use `@warning_ignore("missing_await")`. Chamadas dinâmicas (`Callable.call()`, variáveis sem tipo, `_onTalk()` sobrescrito) não são checadas.
-- **Erros:** em `lib/`, use `erro(msg)` (no `NpcRes`) ou `NpcRes.ondeNoScript()` em vez de `push_error` puro, para a mensagem apontar a linha do script do NPC (primeiro quadro de `get_stack()` fora de `res://lib/`). `mesqErro(quest)` faz o mesmo para estado de quest inválido. Listagens: `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()` (`PLANEJAMENTO.md` 1.7).
+- **Erros:** em `lib/`, use `erro(msg)` (no `ScriptRes`) ou `ScriptRes.ondeNoScript()` em vez de `push_error` puro, para a mensagem apontar a linha do script do NPC (primeiro quadro de `get_stack()` fora de `res://lib/`). `mesqErro(quest)` faz o mesmo para estado de quest inválido. Listagens: `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()` (`PLANEJAMENTO.md` 1.7).
 - **Quests:** `getQuest/setQuest/hasQuest/delQuest` (equivalentes a `getq/setq` do eAthena) delegam para `PlayerServer.quests`, indexado pelo **nome** do enum `Quest`. Quest fora do enum é erro (com a linha do NPC).
-- **Inventário:** `PlayerServer.items` (`Dictionary[Const.Item, int]`, só quantidades > 0) com `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems` e `changeItems({Item.x: ±qtd})` (troca atômica: aplica tudo ou nada). `delItem` sem itens suficientes não tira nada e devolve `false`. O `NpcRes` tem atalhos com os mesmos nomes (como `getQuest`) e `getItemName(item)` (nome traduzido, `getitemname` do eAthena).
+- **Inventário:** `PlayerServer.items` (`Dictionary[Enums.Item, int]`, só quantidades > 0) com `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems` e `changeItems({Item.x: ±qtd})` (troca atômica: aplica tudo ou nada). `delItem` sem itens suficientes não tira nada e devolve `false`. O `ScriptRes` tem atalhos com os mesmos nomes (como `getQuest`) e `getItemName(item)` (nome traduzido, `getitemname` do eAthena).
 - **Flags são bits de quest** (não há sistema de flags separado): `getQuestBit(quest, bit)` e `setQuestBit(quest, bit, ligado := true)`, com `bit` de 0 a 63, sem mexer nos outros bits. Os bits são números soltos; o script do NPC cria um enum próprio se quiser nomes.
 - `lib/npc.txt` é a classe `Npc` antiga (usa `TItem`/`TFlag`, que não existem mais). Está como `.txt` de propósito para não compilar. Inventário e flags já foram portados; sobram stubs de comandos (`warp`, `savepoint`, `npcTalk3`...) como referência.
 
@@ -74,12 +74,12 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 ## Receitas
 
-**Novo item:** adicionar ao enum `Const.Item` (`npcs/const.gd`) → criar `.tres` com script `ItemRes` em `db/` (se o item se usa, `uso` = nome do `NpcMap` com o script `ITEM_*`) → registrar em `ItemTable.ITEMS` (`npcs/itemTable.gd`) → no editor, *Projeto > Ferramentas > Localization/Gerar Chaves de Item* (regera `db/gen_items.gd`; nunca edite esse arquivo à mão) → atualizar o `.po`.
+**Novo item:** adicionar ao enum `Enums.Item` (`lib/enums.gd`) → criar `.tres` com script `ItemRes` em `db/` (se o item se usa, `scriptUso` = nome do `ScriptNode` com o script `ITEM_*`) → registrar em `ItemTable.ITEMS` (`npcs/itemTable.gd`) → no editor, *Projeto > Ferramentas > Localization/Gerar Chaves de Item* (regera `db/gen_items.gd`; nunca edite esse arquivo à mão) → atualizar o `.po`.
 
-**Novo NPC:** criar `npcs/<nome>.gd` com `class_name NPC_<Nome> extends NpcRes`, criar um nó `NpcMap` na cena e, no `npc` dele, um recurso **embutido** com esse script (é o padrão: não há mais `.tres` de NPC em `db/`). Se usar `tr()`, **adicione o arquivo a `internationalization/locale/translations_pot_files` no `project.godot`**, senão as strings não entram no POT.
+**Novo NPC:** criar `npcs/<nome>.gd` com `class_name NPC_<Nome> extends ScriptRes`, criar um nó `ScriptNode` na cena e, no `npc` dele, um recurso **embutido** com esse script (é o padrão: não há mais `.tres` de NPC em `db/`). Se usar `tr()`, **adicione o arquivo a `internationalization/locale/translations_pot_files` no `project.godot`**, senão as strings não entram no POT.
 
 ## Cuidados
 
 - Não edite `.godot/`, `*.import`, `*.res` binários nem os `.glb`. Mantenha os arquivos `.uid` junto dos scripts ao mover/renomear (prefira mover pelo editor).
 - `.tscn`/`.tres` podem ser editados como texto, mas preserve `uid`, `ExtResource` ids e `load_steps`. Algumas cenas têm scripts embutidos (`sub_resource type="GDScript"`).
-- Pendências conhecidas: no `croconut.gd`, 3 das 5 armas (`piouSlayer`, `woodenSword`, `artisBacksword`) estão comentadas até existirem em `Const.Item`.
+- Pendências conhecidas: no `croconut.gd`, 3 das 5 armas (`piouSlayer`, `woodenSword`, `artisBacksword`) estão comentadas até existirem em `Enums.Item`.

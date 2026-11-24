@@ -1,4 +1,4 @@
-@abstract class_name Const extends Resource
+@abstract class_name Enums extends Resource
 
 enum Quest {
 	referalProg = 1,

@@ -1,4 +1,4 @@
-class_name NPC_Sailors extends NpcRes
+class_name NPC_Sailors extends ScriptRes
 
 # "res://npcs/sailors.txt"
 # Evol scripts.

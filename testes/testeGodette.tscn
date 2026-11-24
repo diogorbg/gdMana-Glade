@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bshrddopgese8"]
 
 [ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/playerServer.gd" id="1_25dbc"]
-[ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://lib/npcMap.gd" id="2_5dcop"]
+[ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://lib/scriptNode.gd" id="2_5dcop"]
 [ext_resource type="Script" uid="uid://bgin40j5sdq7g" path="res://npcs/npcGodette.gd" id="3_niolm"]
 [ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://npcs/sailors.gd" id="4_niolm"]
 [ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://npcs/narrator.gd" id="5_5dcop"]
@@ -16,10 +16,10 @@ script/source = "extends Map
 ## (CanalSimulado) e imprime o caminho no painel Saída.
 ##   nome      título (e filtro do SO)
 ##   player    quem conversa
-##   npc       npcId: nome do nó NpcMap (talkNpc)
-##   item      ou um Const.Item a usar (useItem; o NpcMap vem de ItemRes.uso)
-##   quests    estado inicial das quests do jogador ({Const.Quest.x: valor})
-##   items     inventário inicial do jogador ({Const.Item.x: qtd}); padrão: vazio
+##   npc       npcId: nome do nó ScriptNode (talkNpc)
+##   item      ou um Enums.Item a usar (useItem; o ScriptNode vem de ItemRes.scriptUso)
+##   quests    estado inicial das quests do jogador ({Enums.Quest.x: valor})
+##   items     inventário inicial do jogador ({Enums.Item.x: qtd}); padrão: vazio
 ##   itemsFim  inventário esperado no fim (opcional; diferente = falha)
 ##   escolhas  índices das opções mostradas, em ordem
 ##   comeca    false = espera que a conversa nem comece (padrão: true)
@@ -36,8 +36,8 @@ const IDIOMA := 'pt_BR'
 @onready var p2: PlayerServer = $p2
 
 func cenarios() -> Array[Dictionary]:
-	var Q := Const.Quest
-	var I := Const.Item
+	var Q := Enums.Quest
+	var I := Enums.Item
 	return [
 		{nome = 'Godette, p1 pausa dramática', player = p1, npc = 'npcGodette', escolhas = [7]},
 		{nome = 'Godette, p1 de novo, executa função', player = p1, npc = 'npcGodette', escolhas = [6]},
@@ -75,12 +75,12 @@ func _ready() -> void:
 	for c in cenarios():
 		if SO and not String(c.nome).containsn(SO): continue
 		var player: PlayerServer = c.player
-		var npcId: String = c.npc if 'npc' in c else (ItemTable.ITEMS[c.item] as ItemRes).uso
-		var npcNode := get_node(npcId) as NpcMap
+		var npcId: String = c.npc if 'npc' in c else (ItemTable.ITEMS[c.item] as ItemRes).scriptUso
+		var npcNode := get_node(npcId) as ScriptNode
 		if not player.visible or not npcNode.visible: continue
 		player.quests.clear()
 		var quests: Dictionary = c.get('quests', {})
-		for q in quests: player.quests[Const.Quest.find_key(q)] = quests[q]
+		for q in quests: player.quests[Enums.Quest.find_key(q)] = quests[q]
 		player.items.clear()
 		var items: Dictionary = c.get('items', {})
 		for i in items: player.items[i] = items[i]
@@ -111,7 +111,7 @@ func _ready() -> void:
 
 func _nomesItens(items: Dictionary) -> Dictionary:
 	var nomes := {}
-	for i in items: nomes[Const.Item.find_key(i)] = items[i]
+	for i in items: nomes[Enums.Item.find_key(i)] = items[i]
 	return nomes
 "
 

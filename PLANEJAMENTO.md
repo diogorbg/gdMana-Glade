@@ -14,20 +14,20 @@ Versão: **Godot 4.7.2**.
 
 | Arquivo | Papel |
 |---|---|
-| `npcs/const.gd` | Enums `Quest`, `Item`. |
+| `lib/enums.gd` | `Enums`: enums `Quest`, `Item`. |
 | `npcs/itemTable.gd` + `lib/itemRes.gd` + `db/*.tres` | Registro de itens (`name`, `desc`). |
-| `lib/npcRes.gd` | **Base de todo NPC**: `dialog`, `narrator`, `next`, `close`, `select`, `response`, `op`/`opif`, quests, erros. |
+| `lib/scriptRes.gd` | **Base de todo NPC e uso de item** (`ScriptRes`): `dialog`, `narrator`, `next`, `close`, `select`, `response`, `op`/`opif`, quests, erros. |
 | `lib/opcao.gd` | `Opcao` devolvida por `op()`/`opif()`. |
 | `lib/canalDialogo.gd`, `canalConsole.gd`, `canalSimulado.gd` | Contrato com quem mostra a conversa e suas implementações. |
 | `npcs/*.gd`, `npcs/items/croconut.gd` | NPCs portados e script de uso de item. |
-| `lib/npcMap.gd` / `lib/map.gd` | Nó que põe um NPC no mapa (recurso embutido na cena) / o mapa, que registra os `NpcMap` filhos pelo nome do nó. |
-| `lib/player.gd` | `PlayerServer`: quests, itens, `canal`, cópias dos NPCs (`copias`) e `simular()`/`simularItem()`. |
+| `lib/scriptNode.gd` / `lib/map.gd` | `ScriptNode`, nó que põe um NPC no mapa (recurso embutido na cena) / o mapa, que registra os `ScriptNode` filhos pelo nome do nó. |
+| `lib/playerServer.gd` | `PlayerServer`: quests, itens, `canal`, cópias dos NPCs (`copias`) e `simular()`/`simularItem()`. |
 | `testes/testeGodette.tscn` | Cena de teste com `p1`, `p2`, os NPCs e os **cenários de simulação**. |
 
 ### 1.2 O caminho de uma conversa
 
 ```
-Map._ready() → registra cada NpcMap pelo nome do nó; visíveis → _onInit()
+Map._ready() → registra cada ScriptNode pelo nome do nó; visíveis → _onInit()
 await p1.talkNpc("npcGodette")
  └─ já conversando? → false
  └─ p1.copiaDe(original)   (1ª vez: duplicate() guardado em p1.copias)
@@ -78,7 +78,7 @@ Prontos: `CanalConsole` (avança sozinho, escolhe `escolhaPadrao`) e `CanalSimul
 
 ```gdscript
 var sim := await p1.simular('npcNarrator', [0, 2, 1])
-var sim2 := await p1.simularItem(Const.Item.croconut, [0, 1])   # useItem
+var sim2 := await p1.simularItem(Enums.Item.croconut, [0, 1])   # useItem
 print(sim.ok, sim.erro, sim.caminho)
 ```
 
@@ -88,7 +88,7 @@ print(sim.ok, sim.erro, sim.caminho)
 
 ### 1.7 Erros e depuração
 
-- Erros do motor e `mesqErro` saem com `em res://npcs/<npc>.gd:<linha>` (primeiro quadro de `get_stack()` fora de `res://lib/`). Em `lib/`, use `erro(msg)` ou `NpcRes.ondeNoScript()`. Só funciona em build de editor/debug.
+- Erros do motor e `mesqErro` saem com `em res://npcs/<npc>.gd:<linha>` (primeiro quadro de `get_stack()` fora de `res://lib/`). Em `lib/`, use `erro(msg)` ou `ScriptRes.ondeNoScript()`. Só funciona em build de editor/debug.
 - **Listagens:** `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()`.
 - **Vazamentos:** a `testeGodette.tscn` deve sair sem `ObjectDB instances leaked`. Se voltar, rode com `--verbose`, ou use o ObjectDB Profiler (snapshot no começo e depois do resumo, *Diff Against*; em *Inbound References* aparece quem segura a cópia).
 
@@ -100,10 +100,10 @@ print(sim.ok, sim.erro, sim.caminho)
 
 ### Fase 4: dados do jogador (próxima)
 
-- [x] **Inventário** em `PlayerServer`, trazendo de `lib/npc.txt` (`TItem` → `Const.Item`): `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems` (troca atômica). Sinal `itemMudou` (anotado pelo simulador). Ainda sem limite de itens.
-- [x] Atalhos no `NpcRes` (`countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems`), como `getQuest`/`setQuest`, e `getItemName` (nome traduzido).
+- [x] **Inventário** em `PlayerServer`, trazendo de `lib/npc.txt` (`TItem` → `Enums.Item`): `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems` (troca atômica). Sinal `itemMudou` (anotado pelo simulador). Ainda sem limite de itens.
+- [x] Atalhos no `ScriptRes` (`countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems`), como `getQuest`/`setQuest`, e `getItemName` (nome traduzido).
 - [x] Trocar os stubs do Croconut pelas funções reais. O croconut só é gasto ao abrir/destruir (no eAthena, gasto ao usar e devolvido com `getitem`). Das armas, só `knife` e `trainingGladius` existem; as outras 3 opções estão comentadas.
-- [x] `useItem(Item.x)` confere se o jogador tem o item. O item aponta para o script: `ItemRes.uso` = nome do `NpcMap` (como o `doevent` do item_db). `simular` perdeu o `usar`; para itens há `simularItem`.
+- [x] `useItem(Item.x)` confere se o jogador tem o item. O item aponta para o script: `ItemRes.scriptUso` = nome do `ScriptNode` (como o `doevent` do item_db). `simular` perdeu o `usar`; para itens há `simularItem`.
 - [x] **Flags** como bits de quest: `getQuestBit`/`setQuestBit` (bit 0 a 63, números soltos; o script cria enum próprio se quiser). `Const.Flag` e `flag_data` removidos. Quests fora do enum agora dão erro com a linha do NPC.
 - [ ] **Salvar e carregar** quests e itens (JSON ou `ConfigFile`), pelo nome do enum. ⚠️ O JSON da Godot lê números como `float`: valores acima de 2^53 (bits 53 a 63) perdem precisão. Use `ConfigFile`/`var_to_str` ou grave as quests como texto.
 
@@ -115,7 +115,7 @@ print(sim.ok, sim.erro, sim.caminho)
 ### Ferramentas (opcionais)
 
 - [ ] Testes automáticos (GUT/gdUnit4) comparando `sim.caminho` com o esperado.
-- [ ] Botão "Testar conversa" no inspetor do `NpcMap` (`@export_tool_button`, exige `@tool`).
+- [ ] Botão "Testar conversa" no inspetor do `ScriptNode` (`@export_tool_button`, exige `@tool`).
 - [ ] Contagem automática de objetos (`Performance.OBJECT_COUNT`) antes/depois dos cenários.
 - [ ] Verificador de `await` esquecido em chamadas dinâmicas (só se causar bug real).
 

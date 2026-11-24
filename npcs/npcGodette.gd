@@ -1,4 +1,4 @@
-class_name NPC_Godette extends NpcRes
+class_name NPC_Godette extends ScriptRes
 
 var num = 0
 

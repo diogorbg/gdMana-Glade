@@ -1,49 +1,49 @@
 class_name PlayerServer extends Node2D
 
 ## Fim de uma conversa, normal ou cancelada.
-signal conversaTerminou(npc: NpcRes, cancelada: bool)
+signal conversaTerminou(npc: ScriptRes, cancelada: bool)
 ## Quest alterada por setQuest/delQuest (null = não existia / apagada).
 signal questMudou(nome: String, antes: Variant, depois: Variant)
 ## Item alterado por addItem/delItem/delAllItem/changeItems (0 = não tinha / acabou).
-signal itemMudou(item: Const.Item, antes: int, depois: int)
+signal itemMudou(item: Enums.Item, antes: int, depois: int)
 
 @export var playerName: String
 @export var hp: int = 100
 @export var maxHp: int = 100
 
-## Valor de cada quest, pelo nome do enum Const.Quest.
+## Valor de cada quest, pelo nome do enum Enums.Quest.
 var quests: Dictionary[String, int] = {}
 
 ## Inventário: quantidade de cada item (só itens com quantidade > 0).
-var items: Dictionary[Const.Item, int] = {
-	Const.Item.gold: 500,
-	Const.Item.slimeSoap: 3,
+var items: Dictionary[Enums.Item, int] = {
+	Enums.Item.gold: 500,
+	Enums.Item.slimeSoap: 3,
 }
 
 ## Por onde passam as conversas deste jogador (console, simulador, UI, rede).
 var canal: CanalDialogo = CanalConsole.new()
 ## NPC (recurso do mapa) com quem está conversando. null = livre.
-var npcAtual: NpcRes
+var npcAtual: ScriptRes
 ## A cópia de cada NPC deste jogador, pelo recurso original. É o jogador (um
 ## Node) quem guarda as cópias: quando ele sai da árvore (desconexão, fim da
 ## tela dividida), as cópias são liberadas junto. Dura entre conversas (as
 ## variáveis comuns do script, como as .@vars do eAthena).
-var copias: Dictionary[NpcRes, NpcRes] = {}
+var copias: Dictionary[ScriptRes, ScriptRes] = {}
 
 func _ready() -> void:
 	if not playerName: playerName = name
 
 ## Conversa com um NPC do mapa e espera ela terminar. `npcId` é o nome do nó
-## NpcMap (não o `name` do NpcRes, que é o mostrado).
+## ScriptNode (não o `name` do ScriptRes, que é o mostrado).
 ## Devolve false se a conversa nem começou (já conversando, NPC inexistente).
 func talkNpc(npcId: String) -> bool:
 	return await _conversar(npcId, false)
 
-## Usa um item do inventário: roda o _onUse do script de uso (o NpcMap
-## indicado em ItemRes.uso, como o doevent "Croconut::OnUse" do item_db) e
+## Usa um item do inventário: roda o _onUse do script de uso (o ScriptNode
+## indicado em ItemRes.scriptUso, como o doevent "Croconut::OnUse" do item_db) e
 ## espera terminar. Devolve false se não começou (o jogador não tem o item,
 ## item sem script de uso, já conversando).
-func useItem(item: Const.Item) -> bool:
+func useItem(item: Enums.Item) -> bool:
 	var npcId := _usoDoItem(item)
 	if not npcId: return false
 	return await _conversar(npcId, true)
@@ -57,7 +57,7 @@ func simular(npcId: String, escolhas: Array = [], atraso := 0.0) -> CanalSimulad
 
 ## Como simular(), mas usando um item (useItem).
 ##   var sim := await p1.simularItem(Item.croconut, [0, 1])
-func simularItem(item: Const.Item, escolhas: Array = [], atraso := 0.0) -> CanalSimulado:
+func simularItem(item: Enums.Item, escolhas: Array = [], atraso := 0.0) -> CanalSimulado:
 	return await _simular(_usoDoItem(item), true, escolhas, atraso)
 
 func _simular(npcId: String, usar: bool, escolhas: Array, atraso: float) -> CanalSimulado:
@@ -115,12 +115,12 @@ func _conversar(npcId: String, usar: bool) -> bool:
 
 ## Funções separadas e sem await: assim nenhuma corrotina do jogador segura a
 ## cópia do NPC, e cancelarConversa consegue liberá-la.
-func _iniciar(_npc: NpcRes, usar: bool) -> void:
+func _iniciar(_npc: ScriptRes, usar: bool) -> void:
 	@warning_ignore("missing_await") # termina chamando terminarConversa()
 	copiaDe(_npc).conversar(self, usar)
 
 ## A cópia deste jogador para o NPC original `_npc` (criada na primeira vez).
-func copiaDe(_npc: NpcRes) -> NpcRes:
+func copiaDe(_npc: ScriptRes) -> ScriptRes:
 	if _npc not in copias: copias[_npc] = _npc.criarCopia()
 	return copias[_npc]
 
@@ -130,11 +130,11 @@ func esquecerCopias() -> void:
 	cancelarConversa()
 	copias.clear()
 
-func _idDaCopia(_npc: NpcRes) -> int:
+func _idDaCopia(_npc: ScriptRes) -> int:
 	return copias[_npc].get_instance_id() if _npc in copias else 0
 
 ## Chamado pela cópia do NPC quando a conversa acaba (ou por cancelarConversa).
-func terminarConversa(_npc: NpcRes, cancelada := false) -> void:
+func terminarConversa(_npc: ScriptRes, cancelada := false) -> void:
 	if npcAtual != _npc: return
 	npcAtual = null
 	canal.fechar()
@@ -144,7 +144,7 @@ func debugVar(s: Variant) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
 
 ## push_error com o arquivo e a linha do script do NPC que chamou.
 func _erro(msg: String) -> void:
-	var onde := NpcRes.ondeNoScript()
+	var onde := ScriptRes.ondeNoScript()
 	push_error('%s: %s%s' % [name, msg, '\n    em ' + onde if onde else ''])
 
 ## Listagens de depuração (como db.listItems e map.listNpcs).
@@ -163,12 +163,12 @@ func listItems() -> void:
 	if items.is_empty(): print('(nenhum)')
 	for id in items:
 		var item := ItemTable.ITEMS.get(id) as ItemRes
-		print_rich('[color=#a1ffe0][%d.%s][/color] x%d: %s' % [id, Const.Item.find_key(id),
+		print_rich('[color=#a1ffe0][%d.%s][/color] x%d: %s' % [id, Enums.Item.find_key(id),
 			items[id], tr(item.name) if item else '?'])
 
 # --- Quests ---------------------------------------------------------------
 
-func hasQuest(quest: Const.Quest) -> bool:
+func hasQuest(quest: Enums.Quest) -> bool:
 	var qName := _questNome(quest, 'hasQuest')
 	if not qName: return false
 	var bSet := qName in quests
@@ -176,7 +176,7 @@ func hasQuest(quest: Const.Quest) -> bool:
 	else: debugVar('%s ... ?' % qName)
 	return bSet
 
-func getQuest(quest: Const.Quest, def := 0) -> int:
+func getQuest(quest: Enums.Quest, def := 0) -> int:
 	var qName := _questNome(quest, 'getQuest')
 	if not qName: return def
 	if qName in quests:
@@ -185,7 +185,7 @@ func getQuest(quest: Const.Quest, def := 0) -> int:
 	debugVar('%s -> def %s' % [qName, def])
 	return def
 
-func setQuest(quest: Const.Quest, value: int) -> int:
+func setQuest(quest: Enums.Quest, value: int) -> int:
 	var qName := _questNome(quest, 'setQuest')
 	if not qName: return value
 	var antes: Variant = quests.get(qName)
@@ -197,7 +197,7 @@ func setQuest(quest: Const.Quest, value: int) -> int:
 ## O `bit` (0 a 63) do valor da quest está ligado? Quest inexistente = 0.
 ## Serve para guardar vários sim/não numa quest só (as flags):
 ##   if not getQuestBit(Quest.x, 3): ...
-func getQuestBit(quest: Const.Quest, bit: int) -> bool:
+func getQuestBit(quest: Enums.Quest, bit: int) -> bool:
 	var qName := _questNome(quest, 'getQuestBit')
 	if not qName or not _bitValido(bit, 'getQuestBit'): return false
 	var ligado := ((int(quests.get(qName, 0)) >> bit) & 1) == 1
@@ -206,7 +206,7 @@ func getQuestBit(quest: Const.Quest, bit: int) -> bool:
 
 ## Liga (ou desliga) o `bit` (0 a 63) do valor da quest, sem mexer nos outros.
 ## Cria a quest se não existe. Devolve o valor novo da quest.
-func setQuestBit(quest: Const.Quest, bit: int, ligado := true) -> int:
+func setQuestBit(quest: Enums.Quest, bit: int, ligado := true) -> int:
 	var qName := _questNome(quest, 'setQuestBit')
 	if not qName or not _bitValido(bit, 'setQuestBit'): return 0
 	var antes: int = quests.get(qName, 0)
@@ -216,7 +216,7 @@ func setQuestBit(quest: Const.Quest, bit: int, ligado := true) -> int:
 		return antes
 	return setQuest(quest, depois)
 
-func delQuest(quest: Const.Quest) -> void:
+func delQuest(quest: Enums.Quest) -> void:
 	var qName := _questNome(quest, 'delQuest')
 	if not qName: return
 	var antes: Variant = quests.get(qName)
@@ -228,9 +228,9 @@ func delQuest(quest: Const.Quest) -> void:
 
 ## Nome da quest no enum ('' e erro se não existe).
 func _questNome(quest: Variant, funcao: String) -> String:
-	var qName: Variant = Const.Quest.find_key(quest) if quest is int else null
+	var qName: Variant = Enums.Quest.find_key(quest) if quest is int else null
 	if qName == null:
-		_erro('%s: quest %s não existe em Const.Quest.' % [funcao, quest])
+		_erro('%s: quest %s não existe em Enums.Quest.' % [funcao, quest])
 		return ''
 	return qName
 
@@ -242,14 +242,14 @@ func _bitValido(bit: int, funcao: String) -> bool:
 # --- Inventário (trazido de lib/npc.txt) ----------------------------------
 
 ## Quantos `item` o jogador tem (countitem do eAthena).
-func countItem(item: Const.Item) -> int:
+func countItem(item: Enums.Item) -> int:
 	if not _itemValido(item, 'countItem'): return 0
 	var qtd: int = items.get(item, 0)
 	debugVar('%s -> %d' % [_itemKey(item), qtd])
 	return qtd
 
 ## Dá `qtd` (> 0) de `item` ao jogador (getitem do eAthena).
-func addItem(item: Const.Item, qtd := 1) -> bool:
+func addItem(item: Enums.Item, qtd := 1) -> bool:
 	if not _itemValido(item, 'addItem'): return false
 	if qtd <= 0:
 		_erro('addItem: a quantidade deve ser positiva (%s += %d).' % [_itemKey(item), qtd])
@@ -259,7 +259,7 @@ func addItem(item: Const.Item, qtd := 1) -> bool:
 
 ## Tira `qtd` (> 0) de `item` do jogador (delitem do eAthena). Se ele não tem
 ## o bastante, não tira nada e devolve false: confira antes com countItem.
-func delItem(item: Const.Item, qtd := 1) -> bool:
+func delItem(item: Enums.Item, qtd := 1) -> bool:
 	if not _itemValido(item, 'delItem'): return false
 	if qtd <= 0:
 		_erro('delItem: a quantidade deve ser positiva (%s -= %d).' % [_itemKey(item), qtd])
@@ -272,7 +272,7 @@ func delItem(item: Const.Item, qtd := 1) -> bool:
 	return true
 
 ## Tira todos os `item` do jogador. Devolve quantos foram tirados.
-func delAllItem(item: Const.Item) -> int:
+func delAllItem(item: Enums.Item) -> int:
 	if not _itemValido(item, 'delAllItem'): return 0
 	var tem: int = items.get(item, 0)
 	if tem > 0: _mudarItem(item, -tem)
@@ -280,7 +280,7 @@ func delAllItem(item: Const.Item) -> int:
 	return tem
 
 ## Confere se o jogador tem os itens das remoções de `changes`
-## ({Const.Item.x: quantidade}, negativa = tirar). Não muda nada.
+## ({Enums.Item.x: quantidade}, negativa = tirar). Não muda nada.
 ## Formato inválido (item inexistente, quantidade não inteira) é erro.
 func checkItems(changes: Dictionary) -> bool:
 	for item in changes:
@@ -298,7 +298,7 @@ func checkItems(changes: Dictionary) -> bool:
 	return ok
 
 ## Troca atômica: aplica todas as mudanças de `changes`
-## ({Const.Item.x: quantidade}, negativa = tirar, positiva = dar) ou nenhuma.
+## ({Enums.Item.x: quantidade}, negativa = tirar, positiva = dar) ou nenhuma.
 ##   changeItems({Item.gold: -50, Item.croconut: 1})
 func changeItems(changes: Dictionary) -> bool:
 	if not checkItems(changes): return false
@@ -307,7 +307,7 @@ func changeItems(changes: Dictionary) -> bool:
 		if changes[item] != 0: _mudarItem(item, changes[item])
 	return true
 
-func _mudarItem(item: Const.Item, delta: int) -> void:
+func _mudarItem(item: Enums.Item, delta: int) -> void:
 	var antes: int = items.get(item, 0)
 	var depois := antes + delta
 	if depois > 0: items[item] = depois
@@ -315,23 +315,23 @@ func _mudarItem(item: Const.Item, delta: int) -> void:
 	debugVar('%s %s= %d -> %d' % [_itemKey(item), '+' if delta > 0 else '-', absi(delta), depois])
 	itemMudou.emit(item, antes, depois)
 
-## Nome do NpcMap que roda o uso de `item` ('' se não dá para usar).
+## Nome do ScriptNode que roda o uso de `item` ('' se não dá para usar).
 ## Não ter o item não é erro do script (o cliente pode pedir qualquer coisa).
-func _usoDoItem(item: Const.Item) -> String:
+func _usoDoItem(item: Enums.Item) -> String:
 	if not _itemValido(item, 'useItem'): return ''
 	var res := ItemTable.ITEMS.get(item) as ItemRes
-	if not res or not res.uso:
-		_erro('useItem: %s não tem script de uso (ItemRes.uso).' % _itemKey(item))
+	if not res or not res.scriptUso:
+		_erro('useItem: %s não tem script de uso (ItemRes.scriptUso).' % _itemKey(item))
 		return ''
 	if items.get(item, 0) <= 0:
 		debugVar('%s não tem %s: uso ignorado.' % [playerName, _itemKey(item)])
 		return ''
-	return res.uso
+	return res.scriptUso
 
 func _itemValido(item: Variant, funcao: String) -> bool:
-	if item is int and Const.Item.find_key(item) != null: return true
-	_erro('%s: item %s não existe em Const.Item.' % [funcao, item])
+	if item is int and Enums.Item.find_key(item) != null: return true
+	_erro('%s: item %s não existe em Enums.Item.' % [funcao, item])
 	return false
 
-func _itemKey(item: Const.Item) -> String:
-	return '[%d.%s]' % [item, Const.Item.find_key(item)]
+func _itemKey(item: Enums.Item) -> String:
+	return '[%d.%s]' % [item, Enums.Item.find_key(item)]

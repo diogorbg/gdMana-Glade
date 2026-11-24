@@ -1,4 +1,5 @@
-@abstract class_name NpcRes extends Const
+## Base de todo script do eAthena portado: NPCs (NPC_*) e usos de item (ITEM_*).
+@abstract class_name ScriptRes extends Enums
 
 var map: Map
 var player: PlayerServer
@@ -7,9 +8,9 @@ var dialogVars: Dictionary
 ## Recurso original, compartilhado por todos os jogadores (as .vars do eAthena).
 ## Na cópia aponta para o original; no original é ele mesmo. Não guarda `self`
 ## numa variável: um Resource que aponta para si mesmo nunca é liberado.
-var original: NpcRes:
+var original: ScriptRes:
 	get: return _original if _original else self
-var _original: NpcRes
+var _original: ScriptRes
 
 ## Canal do jogador desta cópia (null no recurso original, ex.: no _onInit).
 var canal: CanalDialogo:
@@ -50,8 +51,8 @@ func erro(msg: String) -> void:
 ## Nova cópia deste NPC para um jogador. Quem guarda a cópia é o PlayerServer
 ## (PlayerServer.copiaDe), nunca o original: se o original guardasse as cópias,
 ## elas e ele formariam um ciclo de referências e nenhum seria liberado.
-func criarCopia() -> NpcRes:
-	var _npc := duplicate() as NpcRes
+func criarCopia() -> ScriptRes:
+	var _npc := duplicate() as ScriptRes
 	_npc.map = map
 	_npc._original = self
 	return _npc

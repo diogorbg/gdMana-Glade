@@ -1,28 +1,28 @@
 @tool
 class_name ItemDb extends Node
 
-func listItems(items: Array[Const.Item] = []) -> void:
+func listItems(items: Array[Enums.Item] = []) -> void:
 	#print(TranslationServer.get_tool_locale())
 	#print(tr('Gold'))
 	if (not items.is_empty()):
 		for id in items:
-			var iName = Const.Item.find_key(id)
+			var iName = Enums.Item.find_key(id)
 			var item = ItemTable.ITEMS.get(id) as ItemRes
 			#print_rich("[color=#a1ffe0][%d.%s][/color]: '%s': [color=#ffeda1]'%s'[/color]" % [id, iName, item.name, item.desc])
 			print_rich("[color=#a1ffe0][%d.%s][/color]: '%s': [color=#ffeda1]'%s'[/color]" % [id, iName, tr(item.name), tr(item.desc)])
 	else:
 		for id in ItemTable.ITEMS:
-			var iName = Const.Item.find_key(id)
+			var iName = Enums.Item.find_key(id)
 			var item = ItemTable.ITEMS.get(id) as ItemRes
 			#print_rich("[color=#a1ffe0][%d.%s][/color]: '%s': [color=#ffeda1]'%s'[/color]" % [id, iName, item.name, item.desc])
 			print_rich("[color=#a1ffe0][%d.%s][/color]: '%s': [color=#ffeda1]'%s'[/color]" % [id, iName, tr(item.name), tr(item.desc)])
 
-func getItem(item: Const.Item) -> ItemRes:
+func getItem(item: Enums.Item) -> ItemRes:
 	return ItemTable.ITEMS.get(item)
 
-func getItemId(item: ItemRes) -> Const.Item:
+func getItemId(item: ItemRes) -> Enums.Item:
 	return ItemTable.ITEMS.find_key(item)
 
-func getItemTag(item: Const.Item) -> String:
-	var iName = Const.Item.find_key(item)
+func getItemTag(item: Enums.Item) -> String:
+	var iName = Enums.Item.find_key(item)
 	return '[item=%d.%s]' % [item, iName]
