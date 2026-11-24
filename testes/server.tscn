@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://dh0f0vah2gyfn"]
+[gd_scene format=3 uid="uid://dh0f0vah2gyfn"]
 
 [ext_resource type="Script" uid="uid://t3s8bhq2mmwt" path="res://lib/server.gd" id="1_kknfj"]
-[ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/player.gd" id="1_lcgsk"]
+[ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/playerServer.gd" id="1_lcgsk"]
 
 [node name="server" type="Node2D"]
 visible = false

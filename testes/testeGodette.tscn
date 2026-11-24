@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bshrddopgese8"]
 
-[ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/player.gd" id="1_25dbc"]
+[ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://lib/playerServer.gd" id="1_25dbc"]
 [ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://lib/npcMap.gd" id="2_5dcop"]
 [ext_resource type="Script" uid="uid://bgin40j5sdq7g" path="res://npcs/npcGodette.gd" id="3_niolm"]
 [ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://npcs/sailors.gd" id="4_niolm"]
