@@ -28,4 +28,8 @@ func hasItem(item: Item, amount := 1) -> bool: return super(item, amount)
 func addItem(item: Item, amount := 1) -> bool: return super(item, amount)
 func delItem(item: Item, amount := 1) -> bool: return super(item, amount)
 func delItemAll(item: Item) -> int: return super(item)
+# Dicionário montado numa variável precisa do tipo (var d: Dictionary[Item, int]),
+# senão é erro na execução. Os literais ({Item.x: -1}) se convertem sozinhos.
+func checkItems(changes: Dictionary[Item, int]) -> bool: return super(changes)
+func changeItems(changes: Dictionary[Item, int]) -> bool: return super(changes)
 func getItemName(item: Item) -> String: return super(item)
