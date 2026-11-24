@@ -12,8 +12,9 @@ func _ready() -> void:
 			if (node.visible):
 				_npc._onInit()
 
-func getNpc(key: String) -> NpcRes:
-	return npcs.get(key)
+## `npcId` é o nome do nó NpcMap (não o `name` do NpcRes, que é o mostrado).
+func getNpc(npcId: String) -> NpcRes:
+	return npcs.get(npcId)
 
 func createTimer(timeSec: float) -> SceneTreeTimer:
 	return get_tree().create_timer(timeSec)

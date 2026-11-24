@@ -26,8 +26,8 @@ O projeto é experimental e explora duas frentes:
 ## Estrutura
 
 ```
-lib/          núcleo: NpcRes, Opcao, CanalDialogo (Console, Simulado), Map, NpcMap, PlayerServer, ItemRes, DB_Global
-npcs/         enums (Const), registro de itens (DataBase) e NPCs portados (.gd + .txt original)
+lib/          núcleo: NpcRes, Opcao, CanalDialogo (Console, Simulado), Map, NpcMap, PlayerServer, ItemRes, ItemDb
+npcs/         enums (Const), registro de itens (ItemTable) e NPCs portados (.gd + .txt original)
 db/           recursos de itens (.tres); os NPCs ficam embutidos nos nós NpcMap das cenas
 locale/       traduções (pt_BR.po, pot.pot)
 addons/       plugin trGenerator (gera chaves de tradução dos itens)

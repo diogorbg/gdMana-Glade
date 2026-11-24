@@ -1,7 +1,7 @@
 extends Const
-class_name DataBase
+class_name ItemTable
 
-const ItemData = {
+const ITEMS = {
 	Item.gold: preload("res://db/coins/gold.tres"),
 	Item.crystallizedNectar: preload("res://db/coins/crystallizedNectar.tres"),
 

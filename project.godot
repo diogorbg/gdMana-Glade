@@ -20,7 +20,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-db="*res://lib/dbGlobal.gd"
+db="*res://lib/itemDb.gd"
 server="res://testes/server.tscn"
 
 [debug]

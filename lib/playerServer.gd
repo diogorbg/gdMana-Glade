@@ -12,10 +12,10 @@ signal itemMudou(item: Const.Item, antes: int, depois: int)
 @export var maxHp: int = 100
 
 ## Valor de cada quest, pelo nome do enum Const.Quest.
-var quest_data: Dictionary[String, int] = {}
+var quests: Dictionary[String, int] = {}
 
 ## Inventário: quantidade de cada item (só itens com quantidade > 0).
-var items_data: Dictionary[Const.Item, int] = {
+var items: Dictionary[Const.Item, int] = {
 	Const.Item.gold: 500,
 	Const.Item.slimeSoap: 3,
 }
@@ -33,38 +33,39 @@ var copias: Dictionary[NpcRes, NpcRes] = {}
 func _ready() -> void:
 	if not playerName: playerName = name
 
-## Conversa com um NPC do mapa e espera ela terminar.
+## Conversa com um NPC do mapa e espera ela terminar. `npcId` é o nome do nó
+## NpcMap (não o `name` do NpcRes, que é o mostrado).
 ## Devolve false se a conversa nem começou (já conversando, NPC inexistente).
-func talkNpc(npcName: String) -> bool:
-	return await _conversar(npcName, false)
+func talkNpc(npcId: String) -> bool:
+	return await _conversar(npcId, false)
 
 ## Usa um item do inventário: roda o _onUse do script de uso (o NpcMap
 ## indicado em ItemRes.uso, como o doevent "Croconut::OnUse" do item_db) e
 ## espera terminar. Devolve false se não começou (o jogador não tem o item,
 ## item sem script de uso, já conversando).
 func useItem(item: Const.Item) -> bool:
-	var npcName := _usoDoItem(item)
-	if not npcName: return false
-	return await _conversar(npcName, true)
+	var npcId := _usoDoItem(item)
+	if not npcId: return false
+	return await _conversar(npcId, true)
 
 ## Roda uma conversa com um jogador simulado, que responde sozinho a partir
 ## de `escolhas` (índices das opções mostradas, em ordem), e espera ela
 ## terminar. Devolve o canal, com `caminho`, `ok` e `erro`.
 ##   var sim := await p1.simular('npcNarrator', [0, 2, 1])
-func simular(npcName: String, escolhas: Array = [], atraso := 0.0) -> CanalSimulado:
-	return await _simular(npcName, false, escolhas, atraso)
+func simular(npcId: String, escolhas: Array = [], atraso := 0.0) -> CanalSimulado:
+	return await _simular(npcId, false, escolhas, atraso)
 
 ## Como simular(), mas usando um item (useItem).
 ##   var sim := await p1.simularItem(Item.croconut, [0, 1])
 func simularItem(item: Const.Item, escolhas: Array = [], atraso := 0.0) -> CanalSimulado:
 	return await _simular(_usoDoItem(item), true, escolhas, atraso)
 
-func _simular(npcName: String, usar: bool, escolhas: Array, atraso: float) -> CanalSimulado:
+func _simular(npcId: String, usar: bool, escolhas: Array, atraso: float) -> CanalSimulado:
 	var sim := CanalSimulado.new(escolhas)
 	sim.atraso = atraso
 	# sem NPC (item sem uso ou que o jogador não tem) ou trocar o canal no meio
 	# de uma conversa, que a quebraria
-	if not npcName or npcAtual:
+	if not npcId or npcAtual:
 		sim.terminar(false)
 		return sim
 	var anterior := canal
@@ -72,7 +73,7 @@ func _simular(npcName: String, usar: bool, escolhas: Array, atraso: float) -> Ca
 	questMudou.connect(sim.anotarQuest)
 	itemMudou.connect(sim.anotarItem)
 	sim.falhou.connect(cancelarConversa)
-	var comecou := await _conversar(npcName, usar)
+	var comecou := await _conversar(npcId, usar)
 	questMudou.disconnect(sim.anotarQuest)
 	itemMudou.disconnect(sim.anotarItem)
 	canal = anterior
@@ -96,10 +97,10 @@ func cancelarConversa() -> void:
 		push_warning("%s: a cópia de '%s' ainda está referenciada e não foi liberada." % [name, _npc.name])
 	terminarConversa(_npc, true)
 
-func _conversar(npcName: String, usar: bool) -> bool:
-	var _npc := (get_parent() as Map).getNpc(npcName)
+func _conversar(npcId: String, usar: bool) -> bool:
+	var _npc := (get_parent() as Map).getNpc(npcId)
 	if not _npc:
-		_erro("NPC '%s' não existe no mapa." % npcName)
+		_erro("NPC '%s' não existe no mapa." % npcId)
 		return false
 	if npcAtual:
 		debugVar("%s já está conversando com '%s': '%s' ignorado." % [playerName, npcAtual.name, _npc.name])
@@ -153,24 +154,24 @@ func listCopias() -> void:
 
 func listQuests() -> void:
 	print('=== Quests de %s ===' % playerName)
-	if quest_data.is_empty(): print('(nenhuma)')
-	for qName in quest_data:
-		print_rich('[color=#a1ffe0]%s[/color]: %d' % [qName, quest_data[qName]])
+	if quests.is_empty(): print('(nenhuma)')
+	for qName in quests:
+		print_rich('[color=#a1ffe0]%s[/color]: %d' % [qName, quests[qName]])
 
 func listItems() -> void:
 	print('=== Itens de %s ===' % playerName)
-	if items_data.is_empty(): print('(nenhum)')
-	for id in items_data:
-		var item := DataBase.ItemData.get(id) as ItemRes
+	if items.is_empty(): print('(nenhum)')
+	for id in items:
+		var item := ItemTable.ITEMS.get(id) as ItemRes
 		print_rich('[color=#a1ffe0][%d.%s][/color] x%d: %s' % [id, Const.Item.find_key(id),
-			items_data[id], tr(item.name) if item else '?'])
+			items[id], tr(item.name) if item else '?'])
 
 # --- Quests ---------------------------------------------------------------
 
 func hasQuest(quest: Const.Quest) -> bool:
 	var qName := _questNome(quest, 'hasQuest')
 	if not qName: return false
-	var bSet := qName in quest_data
+	var bSet := qName in quests
 	if bSet: debugVar('%s is set' % qName)
 	else: debugVar('%s ... ?' % qName)
 	return bSet
@@ -178,17 +179,17 @@ func hasQuest(quest: Const.Quest) -> bool:
 func getQuest(quest: Const.Quest, def := 0) -> int:
 	var qName := _questNome(quest, 'getQuest')
 	if not qName: return def
-	if qName in quest_data:
-		debugVar('%s -> %s' % [qName, quest_data[qName]])
-		return quest_data[qName]
+	if qName in quests:
+		debugVar('%s -> %s' % [qName, quests[qName]])
+		return quests[qName]
 	debugVar('%s -> def %s' % [qName, def])
 	return def
 
 func setQuest(quest: Const.Quest, value: int) -> int:
 	var qName := _questNome(quest, 'setQuest')
 	if not qName: return value
-	var antes: Variant = quest_data.get(qName)
-	quest_data[qName] = value
+	var antes: Variant = quests.get(qName)
+	quests[qName] = value
 	debugVar('set %s: %s' % [qName, value])
 	questMudou.emit(qName, antes, value)
 	return value
@@ -199,7 +200,7 @@ func setQuest(quest: Const.Quest, value: int) -> int:
 func getQuestBit(quest: Const.Quest, bit: int) -> bool:
 	var qName := _questNome(quest, 'getQuestBit')
 	if not qName or not _bitValido(bit, 'getQuestBit'): return false
-	var ligado := ((int(quest_data.get(qName, 0)) >> bit) & 1) == 1
+	var ligado := ((int(quests.get(qName, 0)) >> bit) & 1) == 1
 	debugVar('%s bit %d -> %s' % [qName, bit, ligado])
 	return ligado
 
@@ -208,9 +209,9 @@ func getQuestBit(quest: Const.Quest, bit: int) -> bool:
 func setQuestBit(quest: Const.Quest, bit: int, ligado := true) -> int:
 	var qName := _questNome(quest, 'setQuestBit')
 	if not qName or not _bitValido(bit, 'setQuestBit'): return 0
-	var antes: int = quest_data.get(qName, 0)
+	var antes: int = quests.get(qName, 0)
 	var depois := antes | (1 << bit) if ligado else antes & ~(1 << bit)
-	if depois == antes and qName in quest_data:
+	if depois == antes and qName in quests:
 		debugVar('%s bit %d: %s (já estava)' % [qName, bit, ligado])
 		return antes
 	return setQuest(quest, depois)
@@ -218,8 +219,8 @@ func setQuestBit(quest: Const.Quest, bit: int, ligado := true) -> int:
 func delQuest(quest: Const.Quest) -> void:
 	var qName := _questNome(quest, 'delQuest')
 	if not qName: return
-	var antes: Variant = quest_data.get(qName)
-	if quest_data.erase(qName):
+	var antes: Variant = quests.get(qName)
+	if quests.erase(qName):
 		debugVar('%s deleted' % qName)
 		questMudou.emit(qName, antes, null)
 	else:
@@ -243,7 +244,7 @@ func _bitValido(bit: int, funcao: String) -> bool:
 ## Quantos `item` o jogador tem (countitem do eAthena).
 func countItem(item: Const.Item) -> int:
 	if not _itemValido(item, 'countItem'): return 0
-	var qtd: int = items_data.get(item, 0)
+	var qtd: int = items.get(item, 0)
 	debugVar('%s -> %d' % [_itemKey(item), qtd])
 	return qtd
 
@@ -263,7 +264,7 @@ func delItem(item: Const.Item, qtd := 1) -> bool:
 	if qtd <= 0:
 		_erro('delItem: a quantidade deve ser positiva (%s -= %d).' % [_itemKey(item), qtd])
 		return false
-	var tem: int = items_data.get(item, 0)
+	var tem: int = items.get(item, 0)
 	if tem < qtd:
 		_erro('delItem: itens insuficientes (%s: tem %d, -= %d).' % [_itemKey(item), tem, qtd])
 		return false
@@ -273,7 +274,7 @@ func delItem(item: Const.Item, qtd := 1) -> bool:
 ## Tira todos os `item` do jogador. Devolve quantos foram tirados.
 func delAllItem(item: Const.Item) -> int:
 	if not _itemValido(item, 'delAllItem'): return 0
-	var tem: int = items_data.get(item, 0)
+	var tem: int = items.get(item, 0)
 	if tem > 0: _mudarItem(item, -tem)
 	else: debugVar('%s -> 0' % _itemKey(item))
 	return tem
@@ -291,7 +292,7 @@ func checkItems(changes: Dictionary) -> bool:
 	for item in changes:
 		var qtd: int = changes[item]
 		if qtd >= 0: continue
-		var tem: int = items_data.get(item, 0)
+		var tem: int = items.get(item, 0)
 		debugVar('%s -= %d ... %s' % [_itemKey(item), -qtd, 'ok' if tem >= -qtd else 'falha (tem %d)' % tem])
 		if tem < -qtd: ok = false
 	return ok
@@ -307,10 +308,10 @@ func changeItems(changes: Dictionary) -> bool:
 	return true
 
 func _mudarItem(item: Const.Item, delta: int) -> void:
-	var antes: int = items_data.get(item, 0)
+	var antes: int = items.get(item, 0)
 	var depois := antes + delta
-	if depois > 0: items_data[item] = depois
-	else: items_data.erase(item)
+	if depois > 0: items[item] = depois
+	else: items.erase(item)
 	debugVar('%s %s= %d -> %d' % [_itemKey(item), '+' if delta > 0 else '-', absi(delta), depois])
 	itemMudou.emit(item, antes, depois)
 
@@ -318,11 +319,11 @@ func _mudarItem(item: Const.Item, delta: int) -> void:
 ## Não ter o item não é erro do script (o cliente pode pedir qualquer coisa).
 func _usoDoItem(item: Const.Item) -> String:
 	if not _itemValido(item, 'useItem'): return ''
-	var res := DataBase.ItemData.get(item) as ItemRes
+	var res := ItemTable.ITEMS.get(item) as ItemRes
 	if not res or not res.uso:
 		_erro('useItem: %s não tem script de uso (ItemRes.uso).' % _itemKey(item))
 		return ''
-	if items_data.get(item, 0) <= 0:
+	if items.get(item, 0) <= 0:
 		debugVar('%s não tem %s: uso ignorado.' % [playerName, _itemKey(item)])
 		return ''
 	return res.uso

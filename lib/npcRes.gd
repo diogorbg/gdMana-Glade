@@ -216,9 +216,9 @@ func changeItems(changes: Dictionary) -> bool: return player.changeItems(changes
 
 ## Nome traduzido do item (getitemname do eAthena).
 func getItemName(item: Item) -> String:
-	var _item := DataBase.ItemData.get(item) as ItemRes
+	var _item := ItemTable.ITEMS.get(item) as ItemRes
 	if not _item:
-		erro('getItemName: item %s não está em DataBase.ItemData.' % item)
+		erro('getItemName: item %s não está em ItemTable.ITEMS.' % item)
 		return '?'
 	return tr(_item.name)
 

@@ -15,7 +15,7 @@ Versão: **Godot 4.7.2**.
 | Arquivo | Papel |
 |---|---|
 | `npcs/const.gd` | Enums `Quest`, `Item`. |
-| `npcs/dataBase.gd` + `lib/itemRes.gd` + `db/*.tres` | Registro de itens (`name`, `desc`). |
+| `npcs/itemTable.gd` + `lib/itemRes.gd` + `db/*.tres` | Registro de itens (`name`, `desc`). |
 | `lib/npcRes.gd` | **Base de todo NPC**: `dialog`, `narrator`, `next`, `close`, `select`, `response`, `op`/`opif`, quests, erros. |
 | `lib/opcao.gd` | `Opcao` devolvida por `op()`/`opif()`. |
 | `lib/canalDialogo.gd`, `canalConsole.gd`, `canalSimulado.gd` | Contrato com quem mostra a conversa e suas implementações. |

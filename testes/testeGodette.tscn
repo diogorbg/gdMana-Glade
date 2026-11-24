@@ -16,7 +16,7 @@ script/source = "extends Map
 ## (CanalSimulado) e imprime o caminho no painel Saída.
 ##   nome      título (e filtro do SO)
 ##   player    quem conversa
-##   npc       nome do nó NpcMap (talkNpc)
+##   npc       npcId: nome do nó NpcMap (talkNpc)
 ##   item      ou um Const.Item a usar (useItem; o NpcMap vem de ItemRes.uso)
 ##   quests    estado inicial das quests do jogador ({Const.Quest.x: valor})
 ##   items     inventário inicial do jogador ({Const.Item.x: qtd}); padrão: vazio
@@ -75,28 +75,28 @@ func _ready() -> void:
 	for c in cenarios():
 		if SO and not String(c.nome).containsn(SO): continue
 		var player: PlayerServer = c.player
-		var npcName: String = c.npc if 'npc' in c else (DataBase.ItemData[c.item] as ItemRes).uso
-		var npcNode := get_node(npcName) as NpcMap
+		var npcId: String = c.npc if 'npc' in c else (ItemTable.ITEMS[c.item] as ItemRes).uso
+		var npcNode := get_node(npcId) as NpcMap
 		if not player.visible or not npcNode.visible: continue
-		player.quest_data.clear()
+		player.quests.clear()
 		var quests: Dictionary = c.get('quests', {})
-		for q in quests: player.quest_data[Const.Quest.find_key(q)] = quests[q]
-		player.items_data.clear()
+		for q in quests: player.quests[Const.Quest.find_key(q)] = quests[q]
+		player.items.clear()
 		var items: Dictionary = c.get('items', {})
-		for i in items: player.items_data[i] = items[i]
+		for i in items: player.items[i] = items[i]
 
-		print_rich('[b]=== %s (%s → %s) ===[/b]' % [c.nome, player.name, npcName])
+		print_rich('[b]=== %s (%s → %s) ===[/b]' % [c.nome, player.name, npcId])
 		var escolhas: Array = c.get('escolhas', [])
 		var sim: CanalSimulado
 		if 'item' in c: sim = await player.simularItem(c.item, escolhas, ATRASO)
-		else: sim = await player.simular(npcName, escolhas, ATRASO)
+		else: sim = await player.simular(npcId, escolhas, ATRASO)
 		total += 1
 		var naoComecou := sim.erro == 'a conversa não começou'
 		if c.get('comeca', true) == false:
 			if not naoComecou: falhas.append('%s: a conversa começou (%s)' % [c.nome, sim.erro if sim.erro else 'ok'])
 		elif not sim.ok: falhas.append('%s: %s' % [c.nome, sim.erro])
-		elif 'itemsFim' in c and player.items_data != c.itemsFim:
-			falhas.append('%s: itens %s, esperado %s' % [c.nome, _nomesItens(player.items_data), _nomesItens(c.itemsFim)])
+		elif 'itemsFim' in c and player.items != c.itemsFim:
+			falhas.append('%s: itens %s, esperado %s' % [c.nome, _nomesItens(player.items), _nomesItens(c.itemsFim)])
 		print()
 
 	if falhas.is_empty():
