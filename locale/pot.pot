@@ -4,14 +4,7 @@
 # res://npcs/elmoSailors.gd
 # res://npcs/sailors.gd
 # res://npcs/items/croconut.gd
-# res://db/coins/gold.tres
-# res://db/coins/crystallizedNectar.tres
-# res://db/slimeSoap.tres
-# res://db/johanneKey.tres
-# res://db/croconut.tres
-# res://db/halfCroconut.tres
-# res://db/knife.tres
-# res://db/trainingGladius.tres
+# res://db/items.tsv
 #
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
@@ -305,83 +298,83 @@ msgstr ""
 msgid "You perfectly cut your {croconut} into two edible parts."
 msgstr ""
 
-#. TRANSLATORS: nome do item
-#: db/coins/gold.tres:7
+#. TRANSLATORS: nome do item (gold)
+#: db/items.tsv:2
 msgid "Gold"
 msgstr ""
 
-#. TRANSLATORS: descrição do item
-#: db/coins/gold.tres:8
+#. TRANSLATORS: descrição do item (gold)
+#: db/items.tsv:2
 msgid "Accepted in all stores... or almost all! Don't spend it all on sweets!"
 msgstr ""
 
-#. TRANSLATORS: nome do item
-#: db/coins/crystallizedNectar.tres:7
+#. TRANSLATORS: nome do item (crystallizedNectar)
+#: db/items.tsv:3
 msgid "Crystallized Nectar"
 msgstr ""
 
-#. TRANSLATORS: descrição do item
-#: db/coins/crystallizedNectar.tres:8
+#. TRANSLATORS: descrição do item (crystallizedNectar)
+#: db/items.tsv:3
 msgid "So solid and crystalline that it looks more like a drop of glass."
 msgstr ""
 
-#. TRANSLATORS: nome do item
-#: db/slimeSoap.tres:7
+#. TRANSLATORS: nome do item (slimeSoap)
+#: db/items.tsv:4
 msgid "Slime Soap"
 msgstr ""
 
-#. TRANSLATORS: descrição do item
-#: db/slimeSoap.tres:8
+#. TRANSLATORS: descrição do item (slimeSoap)
+#: db/items.tsv:4
 msgid "It's kind of... slimy. But what if I told you it's great for your skin?"
 msgstr ""
 
-#. TRANSLATORS: nome do item
-#: db/johanneKey.tres:7
+#. TRANSLATORS: nome do item (johanneKey)
+#: db/items.tsv:5
 msgid "La Johanne's Key"
 msgstr ""
 
-#. TRANSLATORS: descrição do item
-#: db/johanneKey.tres:8
+#. TRANSLATORS: descrição do item (johanneKey)
+#: db/items.tsv:5
 msgid "An iron key to open La Johanne's entrance door."
 msgstr ""
 
-#. TRANSLATORS: nome do item
-#: db/croconut.tres:7
+#. TRANSLATORS: nome do item (croconut)
+#: db/items.tsv:6
 msgid "Croconut"
 msgstr ""
 
-#. TRANSLATORS: descrição do item
-#: db/croconut.tres:8
+#. TRANSLATORS: descrição do item (croconut)
+#: db/items.tsv:6
 msgid "The shell is very hard, but it can be opened."
 msgstr ""
 
-#. TRANSLATORS: nome do item
-#: db/halfCroconut.tres:7
+#. TRANSLATORS: nome do item (halfCroconut)
+#: db/items.tsv:7
 msgid "Half Croconut"
 msgstr ""
 
-#. TRANSLATORS: descrição do item
-#: db/halfCroconut.tres:8
+#. TRANSLATORS: descrição do item (halfCroconut)
+#: db/items.tsv:7
 msgid "Half of a croconut. The pulp is edible and refreshing."
 msgstr ""
 
-#. TRANSLATORS: nome do item
-#: db/knife.tres:7
+#. TRANSLATORS: nome do item (knife)
+#: db/items.tsv:8
 msgid "Knife"
 msgstr ""
 
-#. TRANSLATORS: descrição do item
-#: db/knife.tres:8
+#. TRANSLATORS: descrição do item (knife)
+#: db/items.tsv:8
 msgid "A small blade. Better for cutting fruits than monsters."
 msgstr ""
 
-#. TRANSLATORS: nome do item
-#: db/trainingGladius.tres:7
+#. TRANSLATORS: nome do item (trainingGladius)
+#: db/items.tsv:9
 msgid "Training Gladius"
 msgstr ""
 
-#. TRANSLATORS: descrição do item
-#: db/trainingGladius.tres:8
+#. TRANSLATORS: descrição do item (trainingGladius)
+#: db/items.tsv:9
 msgid "A short sword made for training. Sharp enough for a clean cut."
 msgstr ""
 
