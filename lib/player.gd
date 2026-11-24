@@ -38,17 +38,33 @@ func _ready() -> void:
 func talkNpc(npcName: String) -> bool:
 	return await _conversar(npcName, false)
 
-func useItem(itemName: String) -> bool:
-	return await _conversar(itemName, true)
+## Usa um item do inventário: roda o _onUse do script de uso (o NpcMap
+## indicado em ItemRes.uso, como o doevent "Croconut::OnUse" do item_db) e
+## espera terminar. Devolve false se não começou (o jogador não tem o item,
+## item sem script de uso, já conversando).
+func useItem(item: Const.Item) -> bool:
+	var npcName := _usoDoItem(item)
+	if not npcName: return false
+	return await _conversar(npcName, true)
 
 ## Roda uma conversa com um jogador simulado, que responde sozinho a partir
 ## de `escolhas` (índices das opções mostradas, em ordem), e espera ela
 ## terminar. Devolve o canal, com `caminho`, `ok` e `erro`.
 ##   var sim := await p1.simular('npcNarrator', [0, 2, 1])
-func simular(npcName: String, escolhas: Array = [], usar := false, atraso := 0.0) -> CanalSimulado:
+func simular(npcName: String, escolhas: Array = [], atraso := 0.0) -> CanalSimulado:
+	return await _simular(npcName, false, escolhas, atraso)
+
+## Como simular(), mas usando um item (useItem).
+##   var sim := await p1.simularItem(Item.croconut, [0, 1])
+func simularItem(item: Const.Item, escolhas: Array = [], atraso := 0.0) -> CanalSimulado:
+	return await _simular(_usoDoItem(item), true, escolhas, atraso)
+
+func _simular(npcName: String, usar: bool, escolhas: Array, atraso: float) -> CanalSimulado:
 	var sim := CanalSimulado.new(escolhas)
 	sim.atraso = atraso
-	if npcAtual: # trocar o canal no meio de uma conversa a quebraria
+	# sem NPC (item sem uso ou que o jogador não tem) ou trocar o canal no meio
+	# de uma conversa, que a quebraria
+	if not npcName or npcAtual:
 		sim.terminar(false)
 		return sim
 	var anterior := canal
@@ -297,6 +313,19 @@ func _mudarItem(item: Const.Item, delta: int) -> void:
 	else: items_data.erase(item)
 	debugVar('%s %s= %d -> %d' % [_itemKey(item), '+' if delta > 0 else '-', absi(delta), depois])
 	itemMudou.emit(item, antes, depois)
+
+## Nome do NpcMap que roda o uso de `item` ('' se não dá para usar).
+## Não ter o item não é erro do script (o cliente pode pedir qualquer coisa).
+func _usoDoItem(item: Const.Item) -> String:
+	if not _itemValido(item, 'useItem'): return ''
+	var res := DataBase.ItemData.get(item) as ItemRes
+	if not res or not res.uso:
+		_erro('useItem: %s não tem script de uso (ItemRes.uso).' % _itemKey(item))
+		return ''
+	if items_data.get(item, 0) <= 0:
+		debugVar('%s não tem %s: uso ignorado.' % [playerName, _itemKey(item)])
+		return ''
+	return res.uso
 
 func _itemValido(item: Variant, funcao: String) -> bool:
 	if item is int and Const.Item.find_key(item) != null: return true

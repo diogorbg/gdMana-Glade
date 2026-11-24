@@ -4,6 +4,9 @@ class_name ItemRes
 
 @export var name: String
 @export_multiline var desc: String
+## Nome do NpcMap cujo script roda ao usar o item (o _onUse dele), como o
+## doevent "Croconut::OnUse" do item_db. '' = o item não se usa.
+@export var uso: String
 
 func printKeys() -> String:
 	return "'%s': '%s'" % [name, desc]

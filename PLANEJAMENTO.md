@@ -21,7 +21,7 @@ Versão: **Godot 4.7.2**.
 | `lib/canalDialogo.gd`, `canalConsole.gd`, `canalSimulado.gd` | Contrato com quem mostra a conversa e suas implementações. |
 | `npcs/*.gd`, `npcs/items/croconut.gd` | NPCs portados e script de uso de item. |
 | `lib/npcMap.gd` / `lib/map.gd` | Nó que põe um NPC no mapa (recurso embutido na cena) / o mapa, que registra os `NpcMap` filhos pelo nome do nó. |
-| `lib/player.gd` | `PlayerServer`: quests, itens, `canal`, cópias dos NPCs (`copias`) e `simular()`. |
+| `lib/player.gd` | `PlayerServer`: quests, itens, `canal`, cópias dos NPCs (`copias`) e `simular()`/`simularItem()`. |
 | `testes/testeGodette.tscn` | Cena de teste com `p1`, `p2`, os NPCs e os **cenários de simulação**. |
 
 ### 1.2 O caminho de uma conversa
@@ -77,13 +77,14 @@ Prontos: `CanalConsole` (avança sozinho, escolhe `escolhaPadrao`) e `CanalSimul
 ### 1.6 Jogador simulado
 
 ```gdscript
-var sim := await p1.simular('npcNarrator', [0, 2, 1])   # usar = true para itens
+var sim := await p1.simular('npcNarrator', [0, 2, 1])
+var sim2 := await p1.simularItem(Const.Item.croconut, [0, 1])   # useItem
 print(sim.ok, sim.erro, sim.caminho)
 ```
 
 - Escolhas = índices entre as opções **mostradas**. Escolhas que acabam, índice inválido ou escolhas sobrando = falha.
 - `sim.caminho` é texto puro: falas, `[next]`, `[close]`, opções, `→` escolhida, `[quest] nome: antes → depois`, `[item] nome: antes → depois`, `[fim]`/`[cancelado]`.
-- Na `testeGodette.tscn`, cada cenário é um `Dictionary` (`nome`, `player`, `npc`, `usar`, `quests`, `items`, `itemsFim`, `escolhas`); quests e itens zerados antes de cada um, `itemsFim` diferente do inventário final = falha; `SO` filtra pelo nome; `IDIOMA` fixa o locale.
+- Na `testeGodette.tscn`, cada cenário é um `Dictionary` (`nome`, `player`, `npc` ou `item`, `quests`, `items`, `itemsFim`, `escolhas`, `comeca`); quests e itens zerados antes de cada um, `itemsFim` diferente do inventário final = falha, `comeca = false` espera que a conversa nem comece; `SO` filtra pelo nome; `IDIOMA` fixa o locale.
 
 ### 1.7 Erros e depuração
 
@@ -102,7 +103,7 @@ print(sim.ok, sim.erro, sim.caminho)
 - [x] **Inventário** em `PlayerServer`, trazendo de `lib/npc.txt` (`TItem` → `Const.Item`): `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems` (troca atômica). Sinal `itemMudou` (anotado pelo simulador). Ainda sem limite de itens.
 - [x] Atalhos no `NpcRes` (`countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems`), como `getQuest`/`setQuest`, e `getItemName` (nome traduzido).
 - [x] Trocar os stubs do Croconut pelas funções reais. O croconut só é gasto ao abrir/destruir (no eAthena, gasto ao usar e devolvido com `getitem`). Das armas, só `knife` e `trainingGladius` existem; as outras 3 opções estão comentadas.
-- [ ] `useItem` conferir se o jogador tem o item (hoje o script do item não sabe se ele existe no inventário).
+- [x] `useItem(Item.x)` confere se o jogador tem o item. O item aponta para o script: `ItemRes.uso` = nome do `NpcMap` (como o `doevent` do item_db). `simular` perdeu o `usar`; para itens há `simularItem`.
 - [x] **Flags** como bits de quest: `getQuestBit`/`setQuestBit` (bit 0 a 63, números soltos; o script cria enum próprio se quiser). `Const.Flag` e `flag_data` removidos. Quests fora do enum agora dão erro com a linha do NPC.
 - [ ] **Salvar e carregar** quests e itens (JSON ou `ConfigFile`), pelo nome do enum. ⚠️ O JSON da Godot lê números como `float`: valores acima de 2^53 (bits 53 a 63) perdem precisão. Use `ConfigFile`/`var_to_str` ou grave as quests como texto.
 
