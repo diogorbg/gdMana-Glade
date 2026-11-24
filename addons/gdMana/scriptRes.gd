@@ -47,7 +47,7 @@ static func ondeNoScript() -> String:
 	return '%s:%d em %s()' % [q.source, q.line, q.function] if q else ''
 
 ## push_error com o arquivo e a linha do script do NPC (o push_error sozinho
-## aponta para a linha do motor, em lib/).
+## aponta para a linha do motor, no gdMana).
 func erro(msg: String) -> void:
 	var onde := ondeNoScript()
 	push_error('%s: %s%s' % [name, msg, '\n    em ' + onde if onde else ''])

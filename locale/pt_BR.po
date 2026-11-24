@@ -18,12 +18,12 @@ msgstr ""
 "X-Generator: Poedit 3.6\n"
 
 # lib/npc.gd
-#: lib/scriptRes.gd
+#: addons/gdMana/scriptRes.gd
 msgid "ERROR - %s.'%s': %s state %s in %s"
 msgstr "ERRO - %s.'%s': %s estado %s em %s"
 
 # lib/npc.gd
-#: lib/scriptRes.gd
+#: addons/gdMana/scriptRes.gd
 msgid "Please contact the staff for technical support."
 msgstr "Entre em contato com a equipe para obter suporte técnico."
 

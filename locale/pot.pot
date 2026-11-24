@@ -1,5 +1,5 @@
 # LANGUAGE translation for TMW Godot for the following files:
-# res://lib/scriptRes.gd
+# res://addons/gdMana/scriptRes.gd
 # res://npcs/narrator.gd
 # res://npcs/elmoSailors.gd
 # res://npcs/sailors.gd
@@ -16,11 +16,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
 
-#: lib/scriptRes.gd
+#: addons/gdMana/scriptRes.gd
 msgid "ERROR - %s.'%s': %s state %s in %s"
 msgstr ""
 
-#: lib/scriptRes.gd
+#: addons/gdMana/scriptRes.gd
 msgid "Please contact the staff for technical support."
 msgstr ""
 

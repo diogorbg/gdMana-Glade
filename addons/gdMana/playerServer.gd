@@ -236,7 +236,7 @@ func _bitValido(bit: int, funcao: String) -> bool:
 	_erro('%s: bit %d fora de 0 a 63.' % [funcao, bit])
 	return false
 
-# --- Inventário (trazido de lib/npc.txt) ----------------------------------
+# --- Inventário (trazido de npc.txt) --------------------------------------
 
 ## Quantos `item` o jogador tem (countitem do eAthena).
 func countItem(item: int) -> int:

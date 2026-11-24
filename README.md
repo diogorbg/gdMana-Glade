@@ -26,11 +26,11 @@ O projeto é experimental e explora duas frentes:
 ## Estrutura
 
 ```
-lib/          módulo gdMana, independente do jogo: ScriptRes, ScriptNode, Map, PlayerServer, Registry, Opcao, CanalDialogo (Console, Simulado), ItemRes
+addons/gdMana/       módulo gdMana, independente do jogo: ScriptRes, ScriptNode, Map, PlayerServer, Registry, Opcao, CanalDialogo (Console, Simulado), ItemRes
+addons/trGenerator/  plugin de editor (gera chaves de tradução dos itens)
 npcs/         o jogo: Enums, ItemTable, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original)
 db/           recursos de itens (.tres); os NPCs ficam embutidos nos nós ScriptNode das cenas
 locale/       traduções (pt_BR.po, pot.pot)
-addons/       plugin trGenerator (gera chaves de tradução dos itens)
 perspectiva/  teste_3d/  teste_depth/  sprites/  testes/   experimentos visuais e shaders
 iso_map/      textura pixel art gerada por scripts sobre um render 3D
 ```

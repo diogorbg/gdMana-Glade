@@ -15,14 +15,14 @@ Versão: **Godot 4.7.2**.
 | Arquivo | Papel |
 |---|---|
 | `npcs/enums.gd`, `npcs/npcBase.gd` | Do jogo: `Enums` (enums `Quest`, `Item`) e `NpcBase`, a base dos NPCs que dá nome aos enums. |
-| `lib/registry.gd` | `Registry`: o gdMana só vê ids; o jogo entrega os enums e a tabela com `Registry.setup()` (no autoload `db`, `npcs/itemDb.gd`). |
-| `npcs/itemTable.gd` + `lib/itemRes.gd` + `db/*.tres` | Registro de itens (`name`, `desc`). |
-| `lib/scriptRes.gd` | **Base de todo NPC e uso de item** (`ScriptRes`): `dialog`, `narrator`, `next`, `close`, `select`, `response`, `op`/`opif`, quests, erros. |
-| `lib/opcao.gd` | `Opcao` devolvida por `op()`/`opif()`. |
-| `lib/canalDialogo.gd`, `canalConsole.gd`, `canalSimulado.gd` | Contrato com quem mostra a conversa e suas implementações. |
+| `addons/gdMana/registry.gd` | `Registry`: o gdMana só vê ids; o jogo entrega os enums e a tabela com `Registry.setup()` (no autoload `db`, `npcs/itemDb.gd`). |
+| `npcs/itemTable.gd` + `addons/gdMana/itemRes.gd` + `db/*.tres` | Registro de itens (`name`, `desc`). |
+| `addons/gdMana/scriptRes.gd` | **Base de todo NPC e uso de item** (`ScriptRes`): `dialog`, `narrator`, `next`, `close`, `select`, `response`, `op`/`opif`, quests, erros. |
+| `addons/gdMana/opcao.gd` | `Opcao` devolvida por `op()`/`opif()`. |
+| `addons/gdMana/canalDialogo.gd`, `canalConsole.gd`, `canalSimulado.gd` | Contrato com quem mostra a conversa e suas implementações. |
 | `npcs/*.gd`, `npcs/items/croconut.gd` | NPCs portados e script de uso de item. |
-| `lib/scriptNode.gd` / `lib/map.gd` | `ScriptNode`, nó que põe um NPC no mapa (recurso embutido na cena) / o mapa, que registra os `ScriptNode` filhos pelo nome do nó. |
-| `lib/playerServer.gd` | `PlayerServer`: quests, itens, `canal`, cópias dos NPCs (`copias`) e `simular()`/`simularItem()`. |
+| `addons/gdMana/scriptNode.gd` / `addons/gdMana/map.gd` | `ScriptNode`, nó que põe um NPC no mapa (recurso embutido na cena) / o mapa, que registra os `ScriptNode` filhos pelo nome do nó. |
+| `addons/gdMana/playerServer.gd` | `PlayerServer`: quests, itens, `canal`, cópias dos NPCs (`copias`) e `simular()`/`simularItem()`. |
 | `testes/testeGodette.tscn` | Cena de teste com `p1`, `p2`, os NPCs e os **cenários de simulação**. |
 
 ### 1.2 O caminho de uma conversa
@@ -89,7 +89,7 @@ print(sim.ok, sim.erro, sim.caminho)
 
 ### 1.7 Erros e depuração
 
-- Erros do motor e `mesqErro` saem com `em res://npcs/<npc>.gd:<linha>` (primeiro quadro de `get_stack()` fora da pasta do gdMana). Em `lib/`, use `erro(msg)` ou `ScriptRes.ondeNoScript()`. Só funciona em build de editor/debug.
+- Erros do motor e `mesqErro` saem com `em res://npcs/<npc>.gd:<linha>` (primeiro quadro de `get_stack()` fora da pasta do gdMana). Em `addons/gdMana/`, use `erro(msg)` ou `ScriptRes.ondeNoScript()`. Só funciona em build de editor/debug.
 - **Listagens:** `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()`.
 - **Vazamentos:** a `testeGodette.tscn` deve sair sem `ObjectDB instances leaked`. Se voltar, rode com `--verbose`, ou use o ObjectDB Profiler (snapshot no começo e depois do resumo, *Diff Against*; em *Inbound References* aparece quem segura a cópia).
 
@@ -101,7 +101,7 @@ print(sim.ok, sim.erro, sim.caminho)
 
 ### Fase 4: dados do jogador (próxima)
 
-- [x] **Inventário** em `PlayerServer`, trazendo de `lib/npc.txt` (`TItem` → `Enums.Item`): `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems` (troca atômica). Sinal `itemMudou` (anotado pelo simulador). Ainda sem limite de itens.
+- [x] **Inventário** em `PlayerServer`, trazendo de `addons/gdMana/npc.txt` (`TItem` → `Enums.Item`): `countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems` (troca atômica). Sinal `itemMudou` (anotado pelo simulador). Ainda sem limite de itens.
 - [x] Atalhos no `ScriptRes` (`countItem`, `addItem`, `delItem`, `delAllItem`, `checkItems`, `changeItems`), como `getQuest`/`setQuest`, e `getItemName` (nome traduzido).
 - [x] Trocar os stubs do Croconut pelas funções reais. O croconut só é gasto ao abrir/destruir (no eAthena, gasto ao usar e devolvido com `getitem`). Das armas, só `knife` e `trainingGladius` existem; as outras 3 opções estão comentadas.
 - [x] `useItem(Item.x)` confere se o jogador tem o item. O item aponta para o script: `ItemRes.scriptUso` = nome do `ScriptNode` (como o `doevent` do item_db). `simular` perdeu o `usar`; para itens há `simularItem`.
