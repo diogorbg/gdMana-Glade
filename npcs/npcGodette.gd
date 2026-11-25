@@ -23,7 +23,7 @@ func _onTalk():
 		dialog("{Godette}: Ainda está aí '{player}' == '%s' == '%s'?" % [_player, player.playerName])
 
 func opcoes():
-	var resp1 = await response(
+	var resp1 := await menu(
 		'Uma opçao', #resp 0
 		'Outra opção', #resp 1
 		op('Com resposta', [ #resp 2
@@ -39,9 +39,8 @@ func opcoes():
 		op('Opção id: 5', [ # resp 5
 			'{Godette}: Esta é a resposta id 5. Mesmo que a opção id 4 não exista.',
 		]),
-		op('Esta opção usa uma key customizada de retorno.', '_minhaKey'), # resp '_minhaKey'
-		op('Esta opção executa uma função.', funcResp), #resp funcResp()
-		op('A última opção. Toquem os tambores. \\o/', [ # resp 8
+		op('Esta opção executa uma função.', funcResp), #resp 6
+		op('A última opção. Toquem os tambores. \\o/', [ # resp 7
 			'{Godette}: Agora vou mostrar uma pausa dramática!',
 			'{Godette}: ...[page]..........[page]......................... !!!',
 			'{Godette}: MUITO dramática... não acha?'
@@ -55,5 +54,3 @@ func funcResp():
 		'{Godette}: A função funcResp() é executada quando o jogador escolher esta opção',
 		'{Godette}: Nossa variável agora vale %d.' % num
 	)
-	# posso retornar qualquer valor para o response... ele se torna a key
-	return true

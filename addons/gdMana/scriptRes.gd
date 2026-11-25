@@ -229,69 +229,69 @@ func narratorArray(texts: Array) -> void:
 		})
 	_showLines(lines)
 
-## Opção de response(): op(texto), op(texto, falas), op(texto, chave) ou
-## op(texto, chave, falas). A chave pode ser um Callable.
-func op(text: String, keyOrLines: Variant = null, lines: Array = []) -> Option:
-	return opif(true, text, keyOrLines, lines)
+## Opção de menu(): op(texto), op(texto, falas) ou op(texto, funcao).
+## No select(), só op(texto).
+func op(text: String, reply: Variant = null) -> Option:
+	return opif(true, text, reply)
 
 ## Como op(), mas a opção só aparece se active for verdadeiro (rif do eAthena).
-func opif(active: bool, text: String, keyOrLines: Variant = null, lines: Array = []) -> Option:
-	if keyOrLines is Array:
-		lines = keyOrLines
-		keyOrLines = null
-	return Option.new(text, active, keyOrLines, lines)
+func opif(active: bool, text: String, reply: Variant = null) -> Option:
+	if reply is Array: return Option.new(text, active, reply)
+	if reply is Callable: return Option.new(text, active, [], reply)
+	if reply != null:
+		error("op('%s'): a resposta deve ser falas (Array) ou uma função (Callable), não %s" % [text, reply])
+	return Option.new(text, active)
 
-## Mostra as opções ativas, espera a escolha e executa só a escolhida.
-## Opções: String (texto vazio fica escondido), op() ou opif().
-## Devolve, nesta ordem:
-##   - o retorno do Callable da opção, se não for null;
-##   - a chave customizada (op('...', '_minhaKey') → '_minhaKey');
-##   - o índice original da opção, contando as escondidas.
-func response(...ops: Array) -> Variant: return await responseArray(ops)
+## Como o menu do eAthena: mostra as opções ativas, espera a escolha e roda só
+## a escolhida (as falas e depois a função, com await; o retorno dela é
+## ignorado). Opções: String (texto vazio fica escondido), op() ou opif().
+## Devolve o índice da opção a partir de 0, contando as escondidas (-1 se
+## deu erro).
+func menu(...options: Array) -> int: return await menuArray(options)
 
-func responseArray(ops: Array) -> Variant:
-	if not _inTalk('response'): return null
+## menu() com as opções num Array (ex.: lista montada em tempo de execução).
+func menuArray(options: Array) -> int: return await _choose('menu', options)
+
+## Estilo eAthena: devolve o índice da opção, a partir de 0 (o eAthena começa
+## em 1). Texto vazio ou opif(false, ...) esconde a opção sem mudar os índices.
+## Não roda falas nem funções: para isso, use menu().
+##   match await select(tr("Who are you?"), tr("Bye.")): ...
+func select(...options: Array) -> int:
+	for i in options.size():
+		if options[i] is Option and not (options[i] as Option).isPlain():
+			error('opção %d de select() tem falas ou função: use menu().' % i)
+			return -1
+	return await _choose('select', options)
+
+func _choose(cmd: String, options: Array) -> int:
+	if not _inTalk(cmd): return -1
 	var texts := PackedStringArray()
 	var indices: Array[int] = []
-	for i in ops.size():
-		var _op: Variant = ops[i]
-		if _op is String:
-			if _op == '': continue
-			texts.append(formatText(_op))
-		elif _op is Option:
-			if not (_op as Option).active: continue
-			texts.append(formatText((_op as Option).text))
+	for i in options.size():
+		var _o: Variant = options[i]
+		if _o is String:
+			if _o == '': continue
+			texts.append(formatText(_o))
+		elif _o is Option:
+			if not (_o as Option).active: continue
+			texts.append(formatText((_o as Option).text))
 		else:
-			error('opção %d de response() não é texto nem op()/opif(): %s' % [i, _op])
-			return null
+			error('opção %d de %s() não é texto nem op()/opif(): %s' % [i, cmd, _o])
+			return -1
 		indices.append(i)
 	if indices.is_empty():
-		error('response() sem nenhuma opção ativa.')
-		return null
+		error('%s() sem nenhuma opção ativa.' % cmd)
+		return -1
 
 	_pausedBy(_Pause.CHOICE) # escolher já é ler: um next() logo depois é repetido
 	var choice := await channel.requestChoice(texts)
 	await _stopIfCancelled()
 	var index := indices[choice]
-	if ops[index] is String: return index
-	var chosen := ops[index] as Option
-	_show(chosen.lines)
-	if chosen.key is Callable:
-		var _ret: Variant = await (chosen.key as Callable).call()
-		return index if _ret == null else _ret
-	if chosen.key != null: return chosen.key
+	if options[index] is Option:
+		var chosen := options[index] as Option
+		_show(chosen.lines)
+		if chosen.action.is_valid(): await chosen.action.call()
 	return index
-
-## Estilo eAthena: devolve o índice da opção, a partir de 0 (o eAthena começa
-## em 1). Texto vazio esconde a opção sem mudar os índices, como o rif().
-##   match await select(tr("Who are you?"), tr("Bye.")): ...
-func select(...options: Array) -> int:
-	for _o in options:
-		if _o is not String:
-			error('select() só aceita textos. Para op()/opif(), use response().')
-			return -1
-	var _ret = await responseArray(options)
-	return -1 if _ret == null else _ret
 
 func hasQuest(quest: int) -> bool: return player.hasQuest(quest)
 func getQuest(quest: int, def := 0) -> int: return player.getQuest(quest, def)

@@ -47,14 +47,14 @@ func _onTalk():
 		tr("{Npc}: Hello, {player}!"),
 		tr("{Npc}: Do you need anything?"),
 	)
-	var resp = await response(
+	var resp := await menu(
 		op(tr('Yes.'), [tr("{Npc}: Let's see...")]),
 		tr('No.'),
 	)
 	await close()
 ```
 
-`dialog()` não pausa; `next()`, `close()`, `select()` e `response()` pausam e exigem `await`. Veja `npcs/npcGodette.gd` para um exemplo completo e o [PLANEJAMENTO.md](PLANEJAMENTO.md) para o funcionamento e as próximas fases.
+`dialog()` não pausa; `next()`, `close()`, `select()` e `menu()` pausam e exigem `await`. Veja `npcs/npcGodette.gd` para um exemplo completo e o [PLANEJAMENTO.md](PLANEJAMENTO.md) para o funcionamento e as próximas fases.
 
 ## Comandos: gdMana × eAthena
 
@@ -67,8 +67,8 @@ func _onTalk():
 | `tr("texto em inglês")` | Texto traduzível (`locale/pt_BR.po`). | `l("...")` |
 | `await next()` | Pausa até o jogador ler. Só antes de um efeito (item, quest, timer...), não para separar falas. | `next;` |
 | `await close()` | Esconde a caixa e espera; o script continua. O fim da função encerra a conversa. | `close2;` (`close;` = fim da função) |
-| `await select('A', 'B')` | Opções só de texto; devolve o índice **a partir de 0**. `''` esconde. | `select(...)` |
-| `await response(op(...), ...)` | Opções com falas, chaves ou `Callable`; roda só a escolhida. | `select` / `menu` + `switch` / `goto` |
+| `await select('A', 'B')` | Opções só de texto; devolve o índice **a partir de 0**, contando as escondidas. `''` ou `opif(false, ...)` esconde. | `select(...)` |
+| `await menu(op('A', falas), op('B', funcao), ...)` | Como o `select`, mas roda as falas ou a função da opção escolhida. Também devolve o índice. | `menu "A", L_A, ...` |
 | `opif(cond, 'texto', ...)` | Opção que só aparece se a condição for verdadeira. | `rif(cond, ...)` |
 | `getQuest(Quest.x)` / `setQuest(Quest.x, v)` | Estado de quest do jogador. | `getq` / `setq` |
 | `countItem(Item.x)` | Quantidade do item no inventário. | `countitem` |
@@ -94,7 +94,6 @@ func _onTalk():
 | `hasUnread()` | Há fala nova desde a última pausa? Ex.: `if hasUnread(): await close()`. |
 | `setTextVarsBBCode({chave: valor})` | Variáveis cujo valor tem BBCode de propósito (não é escapado). |
 | `[page]` no texto | Corta a fala em páginas do mesmo falante (também na tradução). |
-| `op(text, chave)` / `op(text, funcao)` | Opção que devolve uma chave customizada / roda um `Callable` e devolve o retorno dele. |
 | `player.simulate(npcId, escolhas)` / `simulateItem(Item.x, escolhas)` | Jogador simulado: responde sozinho e devolve `ok`, `error` e o `transcript` da conversa. |
 | `player.cancelTalk()` | Encerra a conversa sem rodar o resto do script. |
 | `listQuests()`, `listItems()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |

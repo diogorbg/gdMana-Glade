@@ -17,7 +17,7 @@ func _onUse():
 	#setTextVars({'croconut': db.getItemTag(Item.croconut)})
 	setTextVars({'croconut': getItemName(Item.croconut)})
 	narrator(tr("Do you want to cut this {croconut}?"))
-	var resp1 = await response(
+	var resp1 := await menu(
 		op(tr('Yes.'), _weapon),
 		tr('No.')
 	)
@@ -25,7 +25,7 @@ func _onUse():
 
 func _weapon():
 	narrator(tr("Which of your weapons do you want to use in order to cut this {croconut}?"))
-	var resp2 = await response(
+	var resp2 := await menu(
 		opif(hasItem(Item.knife), getItemName(Item.knife), _weak),
 		#opif(hasItem(Item.piouSlayer), getItemName(Item.piouSlayer), _weak),
 		opif(hasItem(Item.trainingGladius), getItemName(Item.trainingGladius), _good),
@@ -34,7 +34,6 @@ func _weapon():
 		op(tr('Bare Hands'), _hands)
 	)
 	print('resp2: ', resp2)
-	return true
 
 # O Croconut só é gasto quando é aberto ou destruído (no eAthena ele é gasto
 # ao usar e devolvido com getitem quando o jogador desiste ou falha).
@@ -48,13 +47,11 @@ func _hands():
 	elif r <= 2: # 1,2: fail
 		narrator(tr("Your hands are too weak, you did not succeed in opening this {croconut}."))
 	else: # 3,4
-		await _weak()
-	return '_hands'
+		_weak()
 
 func _weak():
 	narrator(tr("You opened the {croconut} in two parts, but you crushed one of them."))
 	changeItems({Item.croconut: 1}, {Item.halfCroconut: 1})
-	return true
 
 func _good():
 	narrator(tr("You perfectly cut your {croconut} into two edible parts."))

@@ -39,8 +39,8 @@ func cenarios() -> Array[Dictionary]:
 	var Q := Enums.Quest
 	var I := Enums.Item
 	return [
-		{nome = 'Godette, p1 pausa dramática', player = p1, npc = 'npcGodette', escolhas = [7]},
-		{nome = 'Godette, p1 de novo, executa função', player = p1, npc = 'npcGodette', escolhas = [6]},
+		{nome = 'Godette, p1 pausa dramática', player = p1, npc = 'npcGodette', escolhas = [6]},
+		{nome = 'Godette, p1 de novo, executa função', player = p1, npc = 'npcGodette', escolhas = [5]},
 		{nome = 'Godette, p2', player = p2, npc = 'npcGodette'},
 		{nome = 'Godette, p2 de novo', player = p2, npc = 'npcGodette'},
 		{nome = 'Sailors', player = p1, npc = 'npcSailors'},

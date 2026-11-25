@@ -42,12 +42,12 @@ await p1.talkNpc("npcGodette")
 - **Paginar** é papel do canal (só o `UiChannel`, no cliente).
 - **Pausar** (`next`/`close`) segura o script antes de um efeito: item, quest, câmera, warp, timer. Ao portar, descarte os `next;` que só separam falas.
 
-> ⚠️ `next()`, `close()`, `response()`, `select()` exigem `await`. `missing_await = Error` só pega quando a Godot sabe o tipo (não pega `Callable.call()`, variáveis sem tipo, `_onTalk()` sobrescrito).
+> ⚠️ `next()`, `close()`, `select()`, `menu()` exigem `await`. `missing_await = Error` só pega quando a Godot sabe o tipo (não pega `Callable.call()`, variáveis sem tipo, `_onTalk()` sobrescrito).
 
 ### 1.4 Cancelamento (não mexer sem reler)
 
 - `player.cancelTalk()` **descarta a cópia**; a Godot cancela os `await` pendentes dela. A próxima conversa começa com cópia nova.
-- **Limitação:** se algo segurar a cópia (ex.: lambda guardado), o script fica preso no próximo `next`/`close`/`response`.
+- **Limitação:** se algo segurar a cópia (ex.: lambda guardado), o script fica preso no próximo `next`/`close`/`menu`.
 - Na 4.6.x isso vazava (corrigido na 4.7, godotengine/godot#117053). Não voltar para a 4.6.
 
 ### 1.5 Testes e depuração
