@@ -23,9 +23,6 @@ enum Type { ETC, USABLE, HEALING, WEAPON, ARMOR, AMMO, CURRENCY }
 ## Nome do ScriptNode cujo script roda ao usar o item (o _onUse dele), como o
 ## doevent "Croconut::OnUse" do item_db. '' = o item não se usa.
 @export var useScript: String
-## Dados do cliente, só o caminho: o servidor não carrega imagem nem sprite.
-@export var icon: String
-@export var visual: String
 
 func printKeys() -> String:
 	return "'%s': '%s'" % [name, desc]

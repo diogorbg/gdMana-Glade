@@ -1,9 +1,9 @@
-id	key	name	type	weight	price	slot	atk	def	useScript	icon	visual	desc
-1	gold	Gold	currency	0	1					res://sprites/items/gold.png		Accepted in all stores... or almost all! Don't spend it all on sweets!
-2	crystallizedNectar	Crystallized Nectar	currency	0	100					res://sprites/items/crystallizedNectar.png		So solid and crystalline that it looks more like a drop of glass.
-11	slimeSoap	Slime Soap	etc	2	15					res://sprites/items/slimeSoap.png		It's kind of... slimy. But what if I told you it's great for your skin?
-12	johanneKey	La Johanne's Key	etc	1	0					res://sprites/items/johanneKey.png		An iron key to open La Johanne's entrance door.
-13	croconut	Croconut	usable	8	30				itemCroconut	res://sprites/items/croconut.png		The shell is very hard, but it can be opened.
-14	halfCroconut	Half Croconut	healing	4	12					res://sprites/items/halfCroconut.png		Half of a croconut. The pulp is edible and refreshing.
-21	knife	Knife	weapon	20	50	hand	3			res://sprites/items/knife.png	res://sprites/equip/knife.tres	A small blade. Better for cutting fruits than monsters.
-22	trainingGladius	Training Gladius	weapon	60	150	hand	6			res://sprites/items/trainingGladius.png	res://sprites/equip/trainingGladius.tres	A short sword made for training. Sharp enough for a clean cut.
+id	key	name	type	weight	price	slot	atk	def	useScript	desc
+1	gold	Gold	currency	0	1					Accepted in all stores... or almost all! Don't spend it all on sweets!
+2	crystallizedNectar	Crystallized Nectar	currency	0	100					So solid and crystalline that it looks more like a drop of glass.
+11	slimeSoap	Slime Soap	etc	2	15					It's kind of... slimy. But what if I told you it's great for your skin?
+12	johanneKey	La Johanne's Key	etc	1	0					An iron key to open La Johanne's entrance door.
+13	croconut	Croconut	usable	8	30				itemCroconut	The shell is very hard, but it can be opened.
+14	halfCroconut	Half Croconut	healing	4	12					Half of a croconut. The pulp is edible and refreshing.
+21	knife	Knife	weapon	20	50	hand	3			A small blade. Better for cutting fruits than monsters.
+22	trainingGladius	Training Gladius	weapon	60	150	hand	6			A short sword made for training. Sharp enough for a clean cut.
