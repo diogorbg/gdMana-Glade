@@ -56,6 +56,49 @@ func _onTalk():
 
 `dialog()` não pausa; `next()`, `close()`, `select()` e `response()` pausam e exigem `await`. Veja `npcs/npcGodette.gd` para um exemplo completo e o [PLANEJAMENTO.md](PLANEJAMENTO.md) para o funcionamento e as próximas fases.
 
+## Comandos: gdMana × eAthena
+
+| gdMana | O que faz | eAthena |
+|---|---|---|
+| `_onInit()` / `_onTalk()` / `_onUse()` | Mapa pronto / jogador clicou no NPC / jogador usou o item. | `OnInit:` / corpo do NPC / `OnUse` do item |
+| `dialog("Nome: texto", ...)` | Falas. **Não pausa.** O que vem antes de `": "` é o falante. | `mes`, `mesn`, `mesq` |
+| `narrator("texto", ...)` | Narração sem falante (legenda). **Não pausa.** | `narrator(S_LAST_NEXT, ...)` |
+| `setDialogVar('Npc', name)`, `{player}` | Variáveis `{chave}` nos textos (o valor é escapado). | `sprintf`, `strcharinfo(0)` |
+| `tr("texto em inglês")` | Texto traduzível (`locale/pt_BR.po`). | `l("...")` |
+| `await next()` | Pausa até o jogador ler. Só antes de um efeito (item, quest, timer...), não para separar falas. | `next;` |
+| `await close()` | Esconde a caixa e espera; o script continua. O fim da função encerra a conversa. | `close2;` (`close;` = fim da função) |
+| `await select('A', 'B')` | Opções só de texto; devolve o índice **a partir de 0**. `''` esconde. | `select(...)` |
+| `await response(op(...), ...)` | Opções com falas, chaves ou `Callable`; roda só a escolhida. | `select` / `menu` + `switch` / `goto` |
+| `opif(cond, 'texto', ...)` | Opção que só aparece se a condição for verdadeira. | `rif(cond, ...)` |
+| `getQuest(Quest.x)` / `setQuest(Quest.x, v)` | Estado de quest do jogador. | `getq` / `setq` |
+| `countItem(Item.x)` | Quantidade do item no inventário. | `countitem` |
+| `addItem(Item.x, n)` / `delItem(Item.x, n)` | Dá / tira itens (`delItem` sem itens suficientes não tira nada e devolve `false`). | `getitem` / `delitem` |
+| `getItemName(Item.x)` | Nome traduzido do item. | `getitemname` |
+| `player.useItem(Item.x)` | Roda o `_onUse()` do `ScriptNode` em `ItemRes.useScript`. | `doevent "X::OnUse"` no `item_db` |
+| `await map.createTimer(1).timeout` | Espera um tempo (em segundos). | `sleep2(1000)` |
+| `error(msg)` | Erro com arquivo e linha do script do NPC. | `consolemes`, `debugmes` |
+
+### Exclusivos do gdMana
+
+| Comando | O que faz |
+|---|---|
+| `_onStart()` | Primeira interação do jogador com o NPC (cada jogador tem sua cópia do NPC). |
+| `hasQuest(Quest.x)` / `delQuest(Quest.x)` | Confere se a quest existe / apaga a quest. |
+| `getQuestBit(Quest.x, bit)` / `setQuestBit(Quest.x, bit, on)` | Flags como bits (0 a 63) da quest, sem mexer nos outros (no lugar de `bitwise_get`/`bitwise_set`). |
+| `hasItem(Item.x, n)` | Atalho para `countItem(x) >= n`. |
+| `delItemAll(Item.x)` | Tira todos (atalho para `delItem(x, countItem(x))`); devolve quantos tirou. |
+| `changeItems(take, give)` | Troca atômica: tira `take` e dá `give`, ou nada. Ex.: `changeItems({Item.croconut: 1}, {Item.halfCroconut: 2})`. |
+| `checkItems(take, give)` | Os mesmos argumentos do `changeItems`, só confere se a troca é possível. |
+| `questStateError(Quest.x)` | Estado de quest inesperado: avisa o jogador e registra o erro com a linha do NPC. |
+| `warning(msg)` | Aviso com arquivo e linha do script do NPC. |
+| `hasUnread()` | Há fala nova desde a última pausa? Ex.: `if hasUnread(): await close()`. |
+| `setDialogVarBBCode(chave, valor)` | Variável cujo valor tem BBCode de propósito (não é escapado). |
+| `[page]` no texto | Corta a fala em páginas do mesmo falante (também na tradução). |
+| `op(text, chave)` / `op(text, funcao)` | Opção que devolve uma chave customizada / roda um `Callable` e devolve o retorno dele. |
+| `player.simulate(npcId, escolhas)` / `simulateItem(Item.x, escolhas)` | Jogador simulado: responde sozinho e devolve `ok`, `error` e o `transcript` da conversa. |
+| `player.cancelTalk()` | Encerra a conversa sem rodar o resto do script. |
+| `listQuests()`, `listItems()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |
+
 ## Tradução
 
 Os textos são escritos em inglês dentro de `tr()` e traduzidos em `locale/pt_BR.po`. Os nomes e descrições de itens ficam na tabela `db/items.tsv`: com o plugin itemImporter ativo e a tabela listada em *Localização > Modelo POT*, eles entram direto no POT.
