@@ -315,6 +315,11 @@ func close() -> void:
 	await channel.requestClose()
 	await _stopIfCancelled()
 
+## O jogador tem algo novo para ler desde a última pausa (ou escolha). Serve
+## para pausar só quando há o que ler, sem o aviso de pausa repetida:
+##   if hasUnread(): await close()
+func hasUnread() -> bool: return _shownSincePause
+
 ## Algo novo para o jogador ver: a próxima pausa não é repetida.
 func _markShown() -> void:
 	_shownSincePause = true
