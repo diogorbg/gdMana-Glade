@@ -56,6 +56,42 @@ func _onTalk():
 
 `dialog()` não pausa; `next()`, `close()`, `select()`, `menu()` e `sleep()` pausam e exigem `await`. Veja `npcs/npcGodette.gd` para um exemplo completo e o [PLANEJAMENTO.md](PLANEJAMENTO.md) para o funcionamento e as próximas fases.
 
+### Cuidado: `goto` não é chamada de função
+
+No eAthena, voltar ao menu é um salto: `goto L_Menu;` ou `menu ..., L_Menu;`. Se você portar isso direto, com a função chamando a si mesma (ou duas funções chamando uma à outra), vira **recursão**:
+
+- cada volta ao menu abre um nível novo, e ele fica vivo até a conversa acabar;
+- o `goto` não volta, mas a função volta: quando o nível de dentro termina, **o código depois da chamada roda em cada nível**;
+- a pilha da Godot tem limite (`debug/settings/gdscript/max_call_stack`, 1024). Na 4.7.2, passar dele com `await` não dá *stack overflow*, mas dá `Stack underflow! (Engine Bug)` na volta.
+
+Use **laço para repetir** e **chamada de função para submenus**. O `return` da função funciona como o "Voltar": a pilha de chamadas guarda o caminho dos menus, sem rótulos.
+
+```gdscript
+# errado: cada "Voltar" abre mais um nível
+func loja():
+	match await select(tr('Buy'), tr('Sell'), tr('Back')):
+		0: await comprar(); await loja()   # goto L_Loja
+		1: await vender(); await loja()
+		2: await principal()                # goto L_Main
+
+# certo: o laço repete e o return volta para quem chamou
+func _onTalk():
+	while true:
+		match await select(tr('Shop'), tr('Quests'), tr('Bye.')):
+			0: await loja()    # submenu: ao terminar, este menu aparece de novo
+			1: await quests()
+			2: break           # sai do laço (ou return, para encerrar a conversa)
+
+func loja():
+	while true:
+		match await select(tr('Buy'), tr('Sell'), tr('Back')):
+			0: await comprar()
+			1: await vender()
+			2: return          # "Voltar" = sair da função
+```
+
+Assim, a profundidade é o número de submenus que existem no script, e não o número de cliques do jogador. Recursão de verdade só vale quando é limitada pelos dados (ex.: uma árvore de tópicos), nunca por um "voltar".
+
 ## Comandos: gdMana × eAthena
 
 | gdMana | O que faz | eAthena |
