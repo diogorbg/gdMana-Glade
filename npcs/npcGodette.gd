@@ -43,9 +43,7 @@ func opcoes():
 		op('Esta opção executa uma função.', funcResp), #resp funcResp()
 		op('A última opção. Toquem os tambores. \\o/', [ # resp 8
 			'{Godette}: Agora vou mostrar uma pausa dramática!',
-			'{Godette}: ...',
-			'{Godette}: ..........',
-			'{Godette}: ......................... !!!',
+			'{Godette}: ...[page]..........[page]......................... !!!',
 			'{Godette}: MUITO dramática... não acha?'
 		])
 	)
