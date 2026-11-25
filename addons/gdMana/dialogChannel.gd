@@ -43,6 +43,12 @@ static var _bbcodeTag := RegEx.create_from_string('\\[/?(?:b|i|u|s|code|p|center
 static func plainText(bbcode: String) -> String:
 	return _bbcodeTag.sub(bbcode, '', true).replace('[lb]', '[').replace('[rb]', ']')
 
+## Texto puro → BBCode que mostra o texto como está: "[" vira "[lb]" (o "]"
+## sozinho não abre tag), então "[b]" ou "[page]" aparecem escritos e não
+## viram tag. O plainText() desfaz.
+static func escapeBBCode(text: String) -> String:
+	return text.replace('[', '[lb]')
+
 # --- para a implementação sobrescrever -----------------------------------
 
 ## Começo de uma conversa.

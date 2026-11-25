@@ -5,7 +5,13 @@
 
 var map: Map
 var player: PlayerServer
-var dialogVars: Dictionary
+
+## Variáveis {chave} das falas, já prontas para o texto BBCode: o valor
+## escapado (setDialogVar) ou como veio (setDialogVarBBCode). Ver formatText().
+var _dialogVars: Dictionary[String, String] = {}
+## As mesmas, em texto puro, para o nome do falante (um Label, sem BBCode).
+var _dialogVarsPlain: Dictionary[String, String] = {}
+static var _varPattern := RegEx.create_from_string('\\{([^{}]*)\\}')
 
 ## Recurso original, compartilhado por todos os jogadores (as .vars do eAthena).
 ## Na cópia aponta para o original; no original é ele mesmo. Não guarda `self`
@@ -86,12 +92,45 @@ func createCopy() -> ScriptRes:
 	_npc._original = self
 	return _npc
 
+## Variável {key} das falas, da narração e das opções. O valor entra como
+## texto: os colchetes são escapados ("[b]" aparece escrito, "[page]" não
+## pagina), então um valor de fora (nome do jogador, de item) não injeta BBCode.
 func setDialogVar(key: String, value: Variant) -> void:
-	dialogVars.set(key, value)
+	_setDialogVar(key, value, false)
 
 func setDialogVars(vars: Dictionary) -> void:
-	for key in vars.keys():
-		dialogVars.set(key, vars[key])
+	for key in vars: _setDialogVar(str(key), vars[key], false)
+
+## Como setDialogVar(), mas o valor é BBCode e entra sem escape
+## ("[color=gold]Godette[/color]", "[page]"). Só para texto escrito no script,
+## nunca para o que vem do jogador. No nome do falante, as tags somem.
+func setDialogVarBBCode(key: String, value: Variant) -> void:
+	_setDialogVar(key, value, true)
+
+func _setDialogVar(key: String, value: Variant, bbcode: bool) -> void:
+	var text := str(value)
+	if bbcode:
+		_dialogVars[key] = text
+		_dialogVarsPlain[key] = DialogChannel.plainText(text)
+	else:
+		_dialogVars[key] = DialogChannel.escapeBBCode(text)
+		_dialogVarsPlain[key] = text
+
+## Troca as {chaves} pelos valores das variáveis, numa passada só: o valor
+## inserido não é procurado de novo (um jogador chamado "{x}" não vira a
+## variável x). Chave sem variável fica como está. `plain` = texto puro
+## (o nome do falante), sem o escape do BBCode.
+func formatText(text: String, plain := false) -> String:
+	var vars := _dialogVarsPlain if plain else _dialogVars
+	if vars.is_empty() or not text.contains('{'): return text
+	var out := ''
+	var last := 0
+	for m in _varPattern.search_all(text):
+		var key := m.get_string(1)
+		if not vars.has(key): continue
+		out += text.substr(last, m.get_start() - last) + vars[key]
+		last = m.get_end()
+	return out + text.substr(last)
 
 ## Roda uma conversa. Chamado pelo PlayerServer (talkNpc/useItem) na cópia
 ## do jogador (player.copyOf(original)), nunca no recurso original. Todas as
@@ -136,9 +175,11 @@ func _show(dialogs: Array) -> void:
 	var lines: Array[Dictionary] = []
 	for _o in dialogs:
 		if _o is not String: continue
-		var _s := (_o as String).format(dialogVars).split(': ', true, 1)
-		if _s.size() < 2: lines.append({'name': '', 'text': _s[0]})
-		else: lines.append({'name': _s[0], 'text': _s[1]})
+		# Separa o falante antes das variáveis: um ": " no valor (ex.: no nome
+		# do jogador) não muda quem fala.
+		var _s := (_o as String).split(': ', true, 1)
+		if _s.size() < 2: lines.append({'name': '', 'text': formatText(_s[0])})
+		else: lines.append({'name': formatText(_s[0], true), 'text': formatText(_s[1])})
 	_showLines(lines)
 
 ## Exibe falas já separadas ({'name', 'text', 'style'?}), sem procurar ": " nem aplicar
@@ -184,7 +225,7 @@ func narratorArray(texts: Array) -> void:
 			continue
 		lines.append({
 			'name': '',
-			'text': (_t as String).format(dialogVars),
+			'text': formatText(_t),
 			'style': DialogChannel.Style.NARRATION,
 		})
 	_showLines(lines)
@@ -217,10 +258,10 @@ func responseArray(ops: Array) -> Variant:
 		var _op: Variant = ops[i]
 		if _op is String:
 			if _op == '': continue
-			texts.append((_op as String).format(dialogVars))
+			texts.append(formatText(_op))
 		elif _op is Option:
 			if not (_op as Option).active: continue
-			texts.append((_op as Option).text.format(dialogVars))
+			texts.append(formatText((_op as Option).text))
 		else:
 			error('opção %d de response() não é texto nem op()/opif(): %s' % [i, _op])
 			return null
