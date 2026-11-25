@@ -54,7 +54,7 @@ func _onTalk():
 	await close()
 ```
 
-`dialog()` não pausa; `next()`, `close()`, `select()` e `menu()` pausam e exigem `await`. Veja `npcs/npcGodette.gd` para um exemplo completo e o [PLANEJAMENTO.md](PLANEJAMENTO.md) para o funcionamento e as próximas fases.
+`dialog()` não pausa; `next()`, `close()`, `select()`, `menu()` e `sleep()` pausam e exigem `await`. Veja `npcs/npcGodette.gd` para um exemplo completo e o [PLANEJAMENTO.md](PLANEJAMENTO.md) para o funcionamento e as próximas fases.
 
 ## Comandos: gdMana × eAthena
 
@@ -75,7 +75,7 @@ func _onTalk():
 | `addItem(Item.x, n)` / `delItem(Item.x, n)` | Dá / tira itens (`delItem` sem itens suficientes não tira nada e devolve `false`). | `getitem` / `delitem` |
 | `getItemName(Item.x)` | Nome traduzido do item. | `getitemname` |
 | `player.useItem(Item.x)` | Roda o `_onUse()` do `ScriptNode` em `ItemRes.useScript`. | `doevent "X::OnUse"` no `item_db` |
-| `await map.createTimer(1).timeout` | Espera um tempo (em segundos). | `sleep2(1000)` |
+| `await sleep(1000)` | Espera um tempo (em milissegundos), com o jogador ainda na conversa. Não espera a leitura. | `sleep2(1000)` |
 | `error(msg)` | Erro com arquivo e linha do script do NPC. | `consolemes`, `debugmes` |
 
 ### Exclusivos do gdMana

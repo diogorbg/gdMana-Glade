@@ -373,6 +373,17 @@ func close() -> void:
 	await channel.requestClose()
 	await _stopIfCancelled()
 
+## Pausa o script por `ms` milissegundos (como o `sleep2` do eAthena: o jogador
+## continua na conversa; aqui não há `sleep` que solta o jogador). Não espera a
+## leitura: para o tempo contar depois dela, `if hasUnread(): await close()` antes.
+## Também funciona sem jogador (ex.: no _onInit).
+func sleep(ms: int) -> void:
+	if ms < 0:
+		error('sleep(%d): o tempo não pode ser negativo.' % ms)
+		return
+	await (Engine.get_main_loop() as SceneTree).create_timer(ms / 1000.0).timeout
+	if channel: await _stopIfCancelled()
+
 ## O jogador tem algo novo para ler desde a última pausa (ou escolha). Serve
 ## para pausar só quando há o que ler, sem o aviso de pausa repetida:
 ##   if hasUnread(): await close()
