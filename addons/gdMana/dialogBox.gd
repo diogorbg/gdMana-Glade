@@ -16,8 +16,8 @@ class_name DialogBox extends PanelContainer
 ## timer depois de next()), a caixa mostra `waitingText` animado no lugar do
 ## texto antigo, como o "digitando..." de um chat. Isso também vale logo
 ## depois de escolher uma opção, enquanto o servidor não responde. Se o
-## script pedir next() sem fala nova, `waitingText` fica parado com o botão de
-## próximo, só para o jogador saber que deve passar.
+## script pedir next() ou close() sem fala nova, `waitingText` fica parado com
+## o botão de próximo ou fechar, só para o jogador saber que deve passar.
 ##
 ## O texto é BBCode (no lugar do mesc do eAthena): "[color=#ff6b6b]...[/color]".
 
@@ -85,15 +85,17 @@ func addLines(lines: Array[Dictionary]) -> void:
 	else: _refresh()
 
 ## O script pausou (next): mostra "próximo" depois da última fala. Sem fala
-## nova para ler, mostra `waitingText` parado (ver _isBlankNext).
+## nova para ler, mostra `waitingText` parado (ver _isBlankWait).
 func waitNext() -> void:
 	_pending = _Pending.NEXT
-	if _isBlankNext(): show() # pode estar fechada (close() ou começo da conversa)
+	if _isBlankWait(): show() # pode estar fechada (close() ou começo da conversa)
 	_refresh()
 
-## O script pediu "fechar" (close): a caixa some quando o jogador clicar.
+## O script pediu "fechar" (close): a caixa some quando o jogador clicar. Sem
+## fala nova para ler, mostra `waitingText` parado, como em waitNext.
 func waitClose() -> void:
 	_pending = _Pending.CLOSE
+	if _isBlankWait(): show()
 	_refresh()
 
 ## Opções para o jogador escolher, depois da última fala.
@@ -201,11 +203,11 @@ func _stopTyping() -> void:
 func _shouldWait() -> bool:
 	return visible and not _hasPage and _queue.is_empty() and _pending == _Pending.NONE
 
-## O script pediu "próximo" sem mandar fala nova (ex.: uma opção sem
-## resposta seguida de next()): a fala antiga já foi lida, então a caixa
+## O script pediu "próximo" ou "fechar" sem mandar fala nova (ex.: uma opção
+## sem resposta seguida de next()): a fala antiga já foi lida, então a caixa
 ## mostra `waitingText` parado, só para o jogador saber que deve passar.
-func _isBlankNext() -> bool:
-	return not _hasPage and _queue.is_empty() and _pending == _Pending.NEXT
+func _isBlankWait() -> bool:
+	return not _hasPage and _queue.is_empty() and _pending in [_Pending.NEXT, _Pending.CLOSE]
 
 func _startWaiting() -> void:
 	if _waitTween: return
@@ -218,7 +220,7 @@ func _startWaiting() -> void:
 		_waitTween.tween_property(textLabel, 'visible_characters', i + 1, 0.0).set_delay(waitingStep)
 	_waitTween.tween_property(textLabel, 'visible_characters', 0, 0.0).set_delay(waitingStep)
 
-## Para a espera. Sem fala nova (ex.: next() e depois close()), volta a última.
+## Para a espera. Sem fala nova (ex.: next() e depois select()), volta a última.
 func _stopWaiting() -> void:
 	if not _waitTween: return
 	_waitTween.kill()
@@ -230,7 +232,7 @@ func _stopWaiting() -> void:
 func _refresh() -> void:
 	if _shouldWait(): _startWaiting()
 	else: _stopWaiting()
-	if _isBlankNext(): textLabel.text = waitingText
+	if _isBlankWait(): textLabel.text = waitingText
 	var typed := not _isTyping()
 	var drained := typed and _queue.is_empty()
 	nextButton.visible = typed and (not _queue.is_empty() or _pending == _Pending.NEXT)

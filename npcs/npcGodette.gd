@@ -20,7 +20,7 @@ func _onTalk():
 	if (num < 2):
 		await close() # o timer só começa depois que o jogador leu
 		await map.createTimer(1).timeout
-		dialog("{Godette}: Ainda está aí '{player}' == %s' == '%s'?" % [_player, player.playerName])
+		dialog("{Godette}: Ainda está aí '{player}' == '%s' == '%s'?" % [_player, player.playerName])
 
 func opcoes():
 	var resp1 = await response(
