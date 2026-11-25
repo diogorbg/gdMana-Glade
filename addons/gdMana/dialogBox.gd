@@ -14,7 +14,10 @@ class_name DialogBox extends PanelContainer
 ##
 ## Se o jogador já passou a fala e o script ainda não pediu nada (ex.: um
 ## timer depois de next()), a caixa mostra `waitingText` animado no lugar do
-## texto antigo, como o "digitando..." de um chat.
+## texto antigo, como o "digitando..." de um chat. Isso também vale logo
+## depois de escolher uma opção, enquanto o servidor não responde. Se o
+## script pedir next() sem fala nova, `waitingText` fica parado com o botão de
+## próximo, só para o jogador saber que deve passar.
 ##
 ## O texto é BBCode (no lugar do mesc do eAthena): "[color=#ff6b6b]...[/color]".
 
@@ -81,9 +84,11 @@ func addLines(lines: Array[Dictionary]) -> void:
 	if not _hasPage: _showNextPage()
 	else: _refresh()
 
-## O script pausou (next): mostra "próximo" depois da última fala.
+## O script pausou (next): mostra "próximo" depois da última fala. Sem fala
+## nova para ler, mostra `waitingText` parado (ver _isBlankNext).
 func waitNext() -> void:
 	_pending = _Pending.NEXT
+	if _isBlankNext(): show() # pode estar fechada (close() ou começo da conversa)
 	_refresh()
 
 ## O script pediu "fechar" (close): a caixa some quando o jogador clicar.
@@ -173,9 +178,8 @@ func _startTyping() -> void:
 	_stopTyping()
 	var count := textLabel.get_total_character_count()
 	if charsPerSecond <= 0 or count == 0:
-		textLabel.visible_ratio = 1.0
 		return
-	textLabel.visible_ratio = 0.0
+	textLabel.visible_characters = 0
 	_tween = create_tween()
 	_tween.tween_property(textLabel, 'visible_ratio', 1.0, count / charsPerSecond)
 	_tween.finished.connect(_refresh)
@@ -188,11 +192,20 @@ func _stopTyping() -> void:
 	if _tween:
 		_tween.kill()
 		_tween = null
-	textLabel.visible_ratio = 1.0
+	# visible_characters, não visible_ratio = 1.0: a espera termina com todas
+	# as letras do waitingText, e aí o ratio já é 1.0 e a Godot ignora a troca
+	# (a fala seguinte ficaria cortada no tamanho do waitingText)
+	textLabel.visible_characters = -1
 
 ## O jogador já passou a fala e o script ainda não mandou nada.
 func _shouldWait() -> bool:
 	return visible and not _hasPage and _queue.is_empty() and _pending == _Pending.NONE
+
+## O script pediu "próximo" sem mandar fala nova (ex.: uma opção sem
+## resposta seguida de next()): a fala antiga já foi lida, então a caixa
+## mostra `waitingText` parado, só para o jogador saber que deve passar.
+func _isBlankNext() -> bool:
+	return not _hasPage and _queue.is_empty() and _pending == _Pending.NEXT
 
 func _startWaiting() -> void:
 	if _waitTween: return
@@ -211,12 +224,13 @@ func _stopWaiting() -> void:
 	_waitTween.kill()
 	_waitTween = null
 	textLabel.text = _pageText
-	textLabel.visible_ratio = 1.0
+	textLabel.visible_characters = -1 # ver _stopTyping
 
 ## Mostra o botão ou as opções conforme a fila e o pedido do script.
 func _refresh() -> void:
 	if _shouldWait(): _startWaiting()
 	else: _stopWaiting()
+	if _isBlankNext(): textLabel.text = waitingText
 	var typed := not _isTyping()
 	var drained := typed and _queue.is_empty()
 	nextButton.visible = typed and (not _queue.is_empty() or _pending == _Pending.NEXT)
