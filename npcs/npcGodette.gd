@@ -4,13 +4,13 @@ var num = 0
 
 func _onInit():
 	num += 1
-	setDialogVar('Godette', name)
+	setTextVars({'Godette': name})
 	dialog('{Godette}: Olá mundo... %d' % num)
 
 func _onTalk():
 	num += 1
 	var _player = player.playerName
-	setDialogVar('Godette', name)
+	setTextVars({'Godette': name})
 	dialog(
 		"{Godette}: Olá '{player}' == '%s' == '%s'." % [_player, player.playerName],
 		'{Godette}: Você clicou %dx... e o original.num continua %dx.' % [num, original.num],

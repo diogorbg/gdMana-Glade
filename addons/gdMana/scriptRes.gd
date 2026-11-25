@@ -7,7 +7,7 @@ var map: Map
 var player: PlayerServer
 
 ## Variáveis {chave} das falas, já prontas para o texto BBCode: o valor
-## escapado (setDialogVar) ou como veio (setDialogVarBBCode). Ver formatText().
+## escapado (setTextVars) ou como veio (setTextVarsBBCode). Ver formatText().
 var _dialogVars: Dictionary[String, String] = {}
 ## As mesmas, em texto puro, para o nome do falante (um Label, sem BBCode).
 var _dialogVarsPlain: Dictionary[String, String] = {}
@@ -92,22 +92,21 @@ func createCopy() -> ScriptRes:
 	_npc._original = self
 	return _npc
 
-## Variável {key} das falas, da narração e das opções. O valor entra como
-## texto: os colchetes são escapados ("[b]" aparece escrito, "[page]" não
-## pagina), então um valor de fora (nome do jogador, de item) não injeta BBCode.
-func setDialogVar(key: String, value: Variant) -> void:
-	_setDialogVar(key, value, false)
+## Variáveis {chave} das falas, da narração e das opções:
+##   setTextVars({'Elmo': tr('Elmo'), 'croconut': getItemName(Item.croconut)})
+## O valor entra como texto: os colchetes são escapados ("[b]" aparece escrito,
+## "[page]" não pagina), então um valor de fora (nome do jogador, de item) não
+## injeta BBCode.
+func setTextVars(vars: Dictionary[String, Variant]) -> void:
+	for key in vars: _setTextVar(key, vars[key], false)
 
-func setDialogVars(vars: Dictionary) -> void:
-	for key in vars: _setDialogVar(str(key), vars[key], false)
-
-## Como setDialogVar(), mas o valor é BBCode e entra sem escape
+## Como setTextVars(), mas os valores são BBCode e entram sem escape
 ## ("[color=gold]Godette[/color]", "[page]"). Só para texto escrito no script,
 ## nunca para o que vem do jogador. No nome do falante, as tags somem.
-func setDialogVarBBCode(key: String, value: Variant) -> void:
-	_setDialogVar(key, value, true)
+func setTextVarsBBCode(vars: Dictionary[String, Variant]) -> void:
+	for key in vars: _setTextVar(key, vars[key], true)
 
-func _setDialogVar(key: String, value: Variant, bbcode: bool) -> void:
+func _setTextVar(key: String, value: Variant, bbcode: bool) -> void:
 	var text := str(value)
 	if bbcode:
 		_dialogVars[key] = text
@@ -142,7 +141,7 @@ func converse(withPlayer: PlayerServer, asItem: bool) -> void:
 	_shownSincePause = false
 	if not player:
 		player = withPlayer
-		setDialogVar('player', withPlayer.playerName)
+		_setTextVar('player', withPlayer.playerName, false)
 		# As versões padrão (acima) não são corrotinas, mas as dos NPCs costumam ser.
 		@warning_ignore_start("redundant_await")
 		await _onStart()

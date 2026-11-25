@@ -33,19 +33,19 @@ func _onTalk():
 	await next()
 
 	#setcamnpc("Sailors", -64, -32)
-	setDialogVar('KralogVoice', tr("Kralog Voice"))
+	setTextVars({'KralogVoice': tr("Kralog Voice")})
 	dialog(tr("{KralogVoice}: Hey Frenchy!"))
 	await next()
 	#setcamnpc("Sailors", 0, -32)
-	setDialogVar('HumanVoice', tr("Human Voice"))
+	setTextVars({'HumanVoice': tr("Human Voice")})
 	dialog(tr("{HumanVoice}: Nah, clearly from the East..."))
 	await next()
 	#setcamnpc("Sailors", 144, -80)
-	setDialogVar('TritanVoice', tr("Tritan Voice"))
+	setTextVars({'TritanVoice': tr("Tritan Voice")})
 	dialog(tr("{TritanVoice}: What are you guys saying ? It's a Yoiis!"))
 	await next()
 	#setcamnpc()
-	setDialogVar('RaijinVoice', tr("Raijin Voice"))
+	setTextVars({'RaijinVoice': tr("Raijin Voice")})
 	dialog(
 		tr("{RaijinVoice}: From the East? As in... Ancea?"),
 		tr("{RaijinVoice}: Hey you! Can you hear us? Are you okay?"),
@@ -67,7 +67,7 @@ func _onTalk():
 	#}
 
 	#setcamnpc()
-	setDialogVar('Sailors', name) # mesn; sem nome = nome do próprio NPC
+	setTextVars({'Sailors': name}) # mesn; sem nome = nome do próprio NPC
 	# Ah, ainda vivo? Que alívio!
 	dialog(tr("{Sailors}: Oh, still alive? What a relive!"))
 	await next()

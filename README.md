@@ -42,7 +42,7 @@ iso_map/      textura pixel art gerada por scripts sobre um render 3D
 class_name NPC_Exemplo extends NpcBase
 
 func _onTalk():
-	setDialogVar('Npc', name)
+	setTextVars({'Npc': name})
 	dialog(
 		tr("{Npc}: Hello, {player}!"),
 		tr("{Npc}: Do you need anything?"),
@@ -63,7 +63,7 @@ func _onTalk():
 | `_onInit()` / `_onTalk()` / `_onUse()` | Mapa pronto / jogador clicou no NPC / jogador usou o item. | `OnInit:` / corpo do NPC / `OnUse` do item |
 | `dialog("Nome: texto", ...)` | Falas. **Não pausa.** O que vem antes de `": "` é o falante. | `mes`, `mesn`, `mesq` |
 | `narrator("texto", ...)` | Narração sem falante (legenda). **Não pausa.** | `narrator(S_LAST_NEXT, ...)` |
-| `setDialogVar('Npc', name)`, `{player}` | Variáveis `{chave}` nos textos (o valor é escapado). | `sprintf`, `strcharinfo(0)` |
+| `setTextVars({'Npc': name})`, `{player}` | Variáveis `{chave}` nos textos (o valor é escapado). | `sprintf`, `strcharinfo(0)` |
 | `tr("texto em inglês")` | Texto traduzível (`locale/pt_BR.po`). | `l("...")` |
 | `await next()` | Pausa até o jogador ler. Só antes de um efeito (item, quest, timer...), não para separar falas. | `next;` |
 | `await close()` | Esconde a caixa e espera; o script continua. O fim da função encerra a conversa. | `close2;` (`close;` = fim da função) |
@@ -92,7 +92,7 @@ func _onTalk():
 | `questStateError(Quest.x)` | Estado de quest inesperado: avisa o jogador e registra o erro com a linha do NPC. |
 | `warning(msg)` | Aviso com arquivo e linha do script do NPC. |
 | `hasUnread()` | Há fala nova desde a última pausa? Ex.: `if hasUnread(): await close()`. |
-| `setDialogVarBBCode(chave, valor)` | Variável cujo valor tem BBCode de propósito (não é escapado). |
+| `setTextVarsBBCode({chave: valor})` | Variáveis cujo valor tem BBCode de propósito (não é escapado). |
 | `[page]` no texto | Corta a fala em páginas do mesmo falante (também na tradução). |
 | `op(text, chave)` / `op(text, funcao)` | Opção que devolve uma chave customizada / roda um `Callable` e devolve o retorno dele. |
 | `player.simulate(npcId, escolhas)` / `simulateItem(Item.x, escolhas)` | Jogador simulado: responde sozinho e devolve `ok`, `error` e o `transcript` da conversa. |

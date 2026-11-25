@@ -97,7 +97,7 @@ func setQuest_2():
 		setQuest(Quest.generalNarrator, 2)
 		#savepoint('008-1-1', 33, 63)
 		#warp('SavePoint', 0, 0)
-		setDialogVar('Woodlands', tr('Woodlands'))
+		setTextVars({'Woodlands': tr('Woodlands')})
 		displayBottom(tr('After a tiring, yet fast travel by ship, you arrive at {Woodlands}.'))
 	#else: questStateError(Quest.generalNarrator, 'setQuest_2')
 

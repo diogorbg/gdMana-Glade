@@ -15,7 +15,7 @@ class_name NPC_Elmo extends NpcBase
 func _onTalk() -> void:
 	#deltimer("Elmo#sailors::OnSlow")
 	#setcamnpc()
-	setDialogVars({
+	setTextVars({
 		'Elmo': tr('Elmo'),
 		'MagicArpan': tr('Magic Arpan')
 	})

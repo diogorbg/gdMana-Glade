@@ -14,8 +14,8 @@ class_name ITEM_Croconut extends NpcBase
 #    rif(countitem(35yy), l(getitemname(yy))), L_Good,
 
 func _onUse():
-	#setDialogVar('croconut', db.getItemTag(Item.croconut))
-	setDialogVar('croconut', getItemName(Item.croconut))
+	#setTextVars({'croconut': db.getItemTag(Item.croconut)})
+	setTextVars({'croconut': getItemName(Item.croconut)})
 	narrator(tr("Do you want to cut this {croconut}?"))
 	var resp1 = await response(
 		op(tr('Yes.'), _weapon),

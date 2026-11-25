@@ -88,7 +88,7 @@ await p1.talkNpc("npcGodette")
 
 - [x] **`UiChannel`** com `RichTextLabel` (BBCode no lugar do `mesc`), paginação no cliente, máquina de escrever (`visible_ratio` + `Tween`), botões de opção. A caixa é a `DialogBox` (`addons/gdMana/dialogBox.tscn`), que não conhece o canal: o `NetChannel` do cliente pode usar a mesma. Teste: `testes/testeDialogo.tscn`.
 - [x] Paginar fala longa que não cabe na caixa: a `DialogBox` divide a fala pelas linhas que cabem (`scroll_to_line` + `visible_characters`, sem barra de rolagem) e refaz a página se a caixa mudar de tamanho. Avisa quando pagina (`warnOverflow`); o corte manual é `[page]` (`DialogChannel.PAGE_BREAK`), feito pelo `ScriptRes.splitPages()`, que também serve nas traduções.
-- [x] Escapar o BBCode das variáveis das falas (`{player}` com `[` virava tag): o `setDialogVar` escapa (`DialogChannel.escapeBBCode`, `[` → `[lb]`), e só o `setDialogVarBBCode` aceita BBCode. O `formatText()` troca as `{chaves}` numa passada só (um valor `{x}` não vira outra variável), e o `dialog()` separa o falante antes, então um `: ` no valor não muda quem fala.
+- [x] Escapar o BBCode das variáveis das falas (`{player}` com `[` virava tag): o `setTextVars` escapa (`DialogChannel.escapeBBCode`, `[` → `[lb]`), e só o `setTextVarsBBCode` aceita BBCode. O `formatText()` troca as `{chaves}` numa passada só (um valor `{x}` não vira outra variável), e o `dialog()` separa o falante antes, então um `: ` no valor não muda quem fala.
 - [ ] Tag `[item=13.croconut]` (`db.getItemTag`) como link clicável (`[url]` + `meta_clicked`).
 - [ ] `Tween.tween_await()` (4.7) para cutscenes esperando o jogador.
 
