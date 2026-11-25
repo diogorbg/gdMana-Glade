@@ -39,15 +39,14 @@ func _weapon():
 # ao usar e devolvido com getitem quando o jogador desiste ou falha).
 
 func _hands():
-	randomize()
-	var r = randi_range(0, 4) # rand(5) do eAthena
-	if r == 0: # 0: lost
-		narrator(tr("You hit too hard with your fist, you destroyed your {croconut}."))
-		delItem(Item.croconut)
-	elif r <= 2: # 1,2: fail
-		narrator(tr("Your hands are too weak, you did not succeed in opening this {croconut}."))
-	else: # 3,4
-		_weak()
+	match randi_range(0, 4): # rand(5) do eAthena
+		0: # lost
+			narrator(tr("You hit too hard with your fist, you destroyed your {croconut}."))
+			delItem(Item.croconut)
+		1, 2: # fail
+			narrator(tr("Your hands are too weak, you did not succeed in opening this {croconut}."))
+		_: # 3, 4
+			_weak()
 
 func _weak():
 	narrator(tr("You opened the {croconut} in two parts, but you crushed one of them."))
