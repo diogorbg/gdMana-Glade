@@ -73,7 +73,8 @@ func loja():
 		0: await comprar(); await loja()   # goto L_Loja
 		1: await vender(); await loja()
 		2: await principal()                # goto L_Main
-
+```
+```gdscript
 # certo: o laço repete e o return volta para quem chamou
 func _onTalk():
 	while true:
