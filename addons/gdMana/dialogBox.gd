@@ -42,6 +42,10 @@ enum _Pending { NONE, NEXT, CLOSE, OPTIONS, END }
 @export var waitingText := '...'
 ## Segundos por letra da animação de espera.
 @export var waitingStep := 0.3
+## Avisa (push_warning) quando uma fala não coube e foi paginada: o ideal é
+## cortá-la no script (duas falas) ou com [page] (DialogChannel.PAGE_BREAK),
+## que também serve na tradução.
+@export var warnOverflow := true
 
 @onready var nameLabel: Label = %nameLabel
 @onready var textLabel: RichTextLabel = %textLabel
@@ -69,6 +73,11 @@ var _pageEnd := 0
 ## A mesma página em letras (fim -1 = até o fim da fala), para achá-la de
 ## novo se a largura mudar a quebra das linhas.
 var _pageChars := Vector2i.ZERO
+## Quadro em que a página foi mostrada: o layout da caixa (containers, que
+## são deferred) só assenta depois, e até lá a página pode ser refeita.
+var _pageFrame := -10
+## custom_minimum_size.y do textLabel na cena (ver _refresh).
+var _textMinHeight := 0.0
 
 func _ready() -> void:
 	nextButton.pressed.connect(_onAdvanceInput)
@@ -86,6 +95,7 @@ func _ready() -> void:
 	var buttons := nextButton.get_parent() as Control
 	buttons.custom_minimum_size.y = maxf(nextButton.get_combined_minimum_size().y,
 		closeButton.get_combined_minimum_size().y)
+	_textMinHeight = textLabel.custom_minimum_size.y
 	hide()
 	_refresh()
 
@@ -159,7 +169,10 @@ func _onAdvanceInput() -> void:
 		_refresh()
 		return
 	if _hasMorePages():
+		# aqui, e não ao mostrar a fala: só então o layout com certeza já assentou
+		if warnOverflow and _pageFirst == 0: _warnOverflow()
 		_showPage(_pageEnd)
+		_pageFrame = Engine.get_process_frames()
 		_startTyping()
 		_refresh()
 		return
@@ -207,8 +220,17 @@ func _showNextLine() -> void:
 	_hasLine = true
 	show()
 	_showPage(0)
+	_pageFrame = Engine.get_process_frames()
 	_startTyping()
 	_refresh()
+
+## A fala na tela não coube (uma vez por fala, ao passar da primeira página).
+func _warnOverflow() -> void:
+	var text := textLabel.get_parsed_text().strip_edges().replace('\n', ' ')
+	if text.length() > 60: text = text.left(60) + '...'
+	var who := '%s: ' % nameLabel.text if nameLabel.text else ''
+	push_warning('A fala não coube na caixa e foi paginada (%d linhas, cabem %d): "%s%s". Corte em duas falas no script ou use %s no texto ou na tradução.'
+		% [_lineCount, _pageEnd, who, text, DialogChannel.PAGE_BREAK])
 
 ## Põe `_lineText` no textLabel e mede a fala.
 func _loadLine() -> void:
@@ -302,7 +324,7 @@ func _stopTyping() -> void:
 	# (a fala seguinte ficaria cortada no tamanho do waitingText)
 	textLabel.visible_characters = _pageEndChar() if _lineCount > 0 else -1
 
-## O textLabel mudou de tamanho (nome, opções, janela): refaz a página na tela.
+## O textLabel mudou de tamanho (nome, janela): refaz a página na tela.
 func _onTextResized() -> void:
 	if _lineCount == 0 or _waitTween: return
 	# outra largura muda a quebra: a página segue pelas letras dela (a linha
@@ -312,10 +334,16 @@ func _onTextResized() -> void:
 	_countLines()
 	_showPage(textLabel.get_character_line(chars.x))
 	_pageChars.x = chars.x # senão cada mudança puxaria o começo para trás
+	# digitando ou recém-mostrada (o layout assentou agora): vale o novo fim
 	if _isTyping():
-		_startTyping(textLabel.visible_characters) # o fim da página mudou
+		_startTyping(textLabel.visible_characters)
+		_refresh()
 		return
-	# já mostrada: as mesmas letras, mesmo que agora caibam mais
+	if Engine.get_process_frames() - _pageFrame <= 1:
+		textLabel.visible_characters = _pageEndChar()
+		_refresh() # pode ter virado (ou deixado de ser) a última página
+		return
+	# já vista pelo jogador: as mesmas letras, mesmo que agora caibam mais
 	var oldEnd := _lineCount if chars.y < 0 else textLabel.get_character_line(chars.y)
 	oldEnd = maxi(oldEnd, _pageFirst + 1)
 	var fits := _pageEnd >= oldEnd
@@ -323,7 +351,7 @@ func _onTextResized() -> void:
 	_pageChars = chars
 	textLabel.visible_characters = chars.y
 	if not fits:
-		# não cabe mais (ex.: as opções apareceram): deixa o fim à vista
+		# não cabe mais (ex.: a janela encolheu): deixa o fim à vista
 		var bar := textLabel.get_v_scroll_bar()
 		bar.value = textLabel.get_line_offset(oldEnd - 1) + textLabel.get_line_height(oldEnd - 1) - bar.page
 
@@ -371,6 +399,9 @@ func _refresh() -> void:
 	var wantOptions := drained and _pending == _Pending.OPTIONS
 	if wantOptions and options.get_child_count() == 0: _buildOptions()
 	options.visible = wantOptions
+	# as opções não tiram altura do texto (a caixa cresce para cima): senão a
+	# pergunta seria cortada, e refazer a página tiraria as opções de novo
+	textLabel.custom_minimum_size.y = maxf(_textMinHeight, textLabel.size.y) if wantOptions else _textMinHeight
 	nameLabel.visible = nameLabel.text != ''
 	# foco para o teclado (ui_accept) cair no botão certo
 	if not visible: return

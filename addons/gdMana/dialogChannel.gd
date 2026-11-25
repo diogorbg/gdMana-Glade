@@ -22,6 +22,13 @@ enum Wait { NONE, ADVANCE, CHOICE }
 ## NARRATION = narrador, sem falante (no Evol aparecia como legenda).
 enum Style { SPEECH, NARRATION }
 
+## Quebra de página no texto de uma fala: o ScriptRes corta a fala ali, e
+## cada pedaço vira uma fala do mesmo falante. Para a fala (ou a tradução
+## dela) que não cabe na caixa: "Primeira parte.[page]Segunda parte."
+## Não use dentro de uma tag aberta ("[i]a[page]b[/i]"): cada pedaço é uma
+## fala, e a tag ficaria sem par. ([br] é a quebra de linha do BBCode.)
+const PAGE_BREAK := '[page]'
+
 var isCancelled := false
 var _waiting := Wait.NONE
 var _optionCount := 0

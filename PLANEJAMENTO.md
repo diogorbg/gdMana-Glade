@@ -87,7 +87,7 @@ await p1.talkNpc("npcGodette")
 ### Fase 7: interface de diálogo
 
 - [x] **`UiChannel`** com `RichTextLabel` (BBCode no lugar do `mesc`), paginação no cliente, máquina de escrever (`visible_ratio` + `Tween`), botões de opção. A caixa é a `DialogBox` (`addons/gdMana/dialogBox.tscn`), que não conhece o canal: o `NetChannel` do cliente pode usar a mesma. Teste: `testes/testeDialogo.tscn`.
-- [x] Paginar fala longa que não cabe na caixa: a `DialogBox` divide a fala pelas linhas que cabem (`scroll_to_line` + `visible_characters`, sem barra de rolagem) e refaz a página se a caixa mudar de tamanho.
+- [x] Paginar fala longa que não cabe na caixa: a `DialogBox` divide a fala pelas linhas que cabem (`scroll_to_line` + `visible_characters`, sem barra de rolagem) e refaz a página se a caixa mudar de tamanho. Avisa quando pagina (`warnOverflow`); o corte manual é `[page]` (`DialogChannel.PAGE_BREAK`), feito pelo `ScriptRes.splitPages()`, que também serve nas traduções.
 - [ ] Escapar o BBCode das `dialogVars` (`{player}` com `[` vira tag).
 - [ ] Tag `[item=13.croconut]` (`db.getItemTag`) como link clicável (`[url]` + `meta_clicked`).
 - [ ] `Tween.tween_await()` (4.7) para cutscenes esperando o jogador.

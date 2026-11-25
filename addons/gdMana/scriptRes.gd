@@ -144,6 +144,7 @@ func _show(dialogs: Array) -> void:
 ## Exibe falas já separadas ({'name', 'text', 'style'?}), sem procurar ": " nem aplicar
 ## dialogVars. Útil para textos que não têm falante (ex.: questStateError).
 func _showLines(lines: Array[Dictionary]) -> void:
+	lines = splitPages(lines)
 	if lines.is_empty(): return
 	if channel:
 		if not channel.isCancelled:
@@ -151,6 +152,23 @@ func _showLines(lines: Array[Dictionary]) -> void:
 			_markShown()
 	else: # sem jogador (ex.: _onInit): só imprime
 		for l in lines: debugText('%s: %s' % [l.name, l.text] if l.name else l.text)
+
+## Corta as falas em DialogChannel.PAGE_BREAK ("[page]"): cada pedaço vira
+## uma fala com o mesmo falante e estilo. Pedaços vazios somem.
+static func splitPages(lines: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for l in lines:
+		var text := String(l.text)
+		if not text.contains(DialogChannel.PAGE_BREAK):
+			out.append(l)
+			continue
+		for piece in text.split(DialogChannel.PAGE_BREAK):
+			piece = piece.strip_edges()
+			if piece.is_empty(): continue
+			var p := l.duplicate()
+			p.text = piece
+			out.append(p)
+	return out
 
 ## Narração (narrator do eAthena): texto sem falante, que o canal mostra no
 ## estilo NARRATION (ex.: legenda), e não como fala de alguém. Aceita {vars}.
