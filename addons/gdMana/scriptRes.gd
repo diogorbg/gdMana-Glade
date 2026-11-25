@@ -21,6 +21,14 @@ var channel: DialogChannel:
 @export var name: String
 @export_multiline var desc: String
 
+## Pausas da conversa, para achar as repetidas (ver next() e close()).
+enum _Pause { START, NEXT, CLOSE, CHOICE }
+var _lastPause := _Pause.START
+## O jogador tem algo novo para ver desde a última pausa. Hoje só as falas
+## contam: comandos com efeito visível (câmera, warp, emote...) devem chamar
+## _markShown(), senão o next() depois deles gera o aviso de pausa repetida.
+var _shownSincePause := false
+
 func _onInit() -> void: print('%s._onInit()' % name)
 func _onStart() -> void: print('%s._onStart()' % name)
 func _onTalk() -> void: print('%s._onTalk()' % name)
@@ -64,6 +72,11 @@ func error(msg: String) -> void:
 	var where := scriptLocation()
 	push_error('%s: %s%s' % [name, msg, '\n    em ' + where if where else ''])
 
+## push_warning com o arquivo e a linha do script do NPC, como error().
+func warning(msg: String) -> void:
+	var where := scriptLocation()
+	push_warning('%s: %s%s' % [name, msg, '\n    em ' + where if where else ''])
+
 ## Nova cópia deste NPC para um jogador. Quem guarda a cópia é o PlayerServer
 ## (PlayerServer.copyOf), nunca o original: se o original guardasse as cópias,
 ## elas e ele formariam um ciclo de referências e nenhum seria liberado.
@@ -86,6 +99,8 @@ func setDialogVars(vars: Dictionary) -> void:
 ## Godot cancela os awaits pendentes e o resto do script não roda.
 ## `asItem` = roda o _onUse (uso de item) em vez do _onTalk.
 func converse(withPlayer: PlayerServer, asItem: bool) -> void:
+	_lastPause = _Pause.START # a caixa começa fechada (DialogBox.begin)
+	_shownSincePause = false
 	if not player:
 		player = withPlayer
 		setDialogVar('player', withPlayer.playerName)
@@ -131,7 +146,9 @@ func _show(dialogs: Array) -> void:
 func _showLines(lines: Array[Dictionary]) -> void:
 	if lines.is_empty(): return
 	if channel:
-		if not channel.isCancelled: channel.showLines(lines)
+		if not channel.isCancelled:
+			channel.showLines(lines)
+			_markShown()
 	else: # sem jogador (ex.: _onInit): só imprime
 		for l in lines: debugText('%s: %s' % [l.name, l.text] if l.name else l.text)
 
@@ -194,6 +211,7 @@ func responseArray(ops: Array) -> Variant:
 		error('response() sem nenhuma opção ativa.')
 		return null
 
+	_pausedBy(_Pause.CHOICE) # escolher já é ler: um next() logo depois é repetido
 	var choice := await channel.requestChoice(texts)
 	await _stopIfCancelled()
 	var index := indices[choice]
@@ -271,14 +289,45 @@ func questStateError(quest: int, context := '') -> void:
 
 ## Pausa o script até o jogador clicar em "próximo" (next; do eAthena).
 ## Pausar não é paginar: use só antes de algo que deve esperar a leitura.
+## Sem nada novo desde a pausa anterior, a pausa acontece (o jogador vê "..."),
+## mas gera um aviso com a linha do NPC.
 func next() -> void:
 	if not _inTalk('next'): return
+	if not _shownSincePause: _warnRepeatedPause('next')
+	_pausedBy(_Pause.NEXT)
 	await channel.requestNext()
 	await _stopIfCancelled()
 
 ## Mostra o botão "fechar" e espera o clique. O script continua depois
 ## (como o close2; do eAthena); a conversa termina quando a função do NPC acabar.
+## Se a caixa já está fechada (começo da conversa ou outro close()) e não há
+## nada novo, só segue, sem esperar clique. Depois de next() ou de uma
+## escolha, sem nada novo, a pausa acontece com o aviso, como no next().
 func close() -> void:
 	if not _inTalk('close'): return
+	if not _shownSincePause and _lastPause in [_Pause.START, _Pause.CLOSE]:
+		# Espera um frame: um laço de close() não pode travar o servidor.
+		await (Engine.get_main_loop() as SceneTree).process_frame
+		await _stopIfCancelled()
+		return
+	if not _shownSincePause: _warnRepeatedPause('close')
+	_pausedBy(_Pause.CLOSE)
 	await channel.requestClose()
 	await _stopIfCancelled()
+
+## Algo novo para o jogador ver: a próxima pausa não é repetida.
+func _markShown() -> void:
+	_shownSincePause = true
+
+func _pausedBy(pause: _Pause) -> void:
+	_lastPause = pause
+	_shownSincePause = false
+
+func _warnRepeatedPause(cmd: String) -> void:
+	var since: String = {
+		_Pause.START: 'o começo da conversa',
+		_Pause.NEXT: 'o next() anterior',
+		_Pause.CLOSE: 'o close() anterior',
+		_Pause.CHOICE: 'a escolha anterior',
+	}[_lastPause]
+	warning('%s() sem nada novo desde %s: o jogador só vê "...". Tire a pausa, a não ser que ela segure algo que ele vê (câmera, warp...).' % [cmd, since])
