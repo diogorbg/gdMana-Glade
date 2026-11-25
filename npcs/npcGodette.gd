@@ -7,10 +7,13 @@ func _onInit():
 	setTextVars({'Godette': name})
 	dialog('{Godette}: Olá mundo... %d' % num)
 
+# Uma vez por cópia (por jogador): as variáveis ficam para todas as conversas.
+func _onStart():
+	setTextVars({'Godette': name})
+
 func _onTalk():
 	num += 1
 	var _player = player.playerName
-	setTextVars({'Godette': name})
 	dialog(
 		"{Godette}: Olá '{player}' == '%s' == '%s'." % [_player, player.playerName],
 		'{Godette}: Você clicou %dx... e o original.num continua %dx.' % [num, original.num],
