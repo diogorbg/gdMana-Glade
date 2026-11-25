@@ -81,8 +81,13 @@ await p1.talkNpc("npcGodette")
 ### Fase 6: tradução
 
 - [ ] Registrar automaticamente os scripts de `npcs/` em `translations_pot_files`.
-- [ ] Separar os dados de cliente do item (`icon`/`visual`) quando houver cliente.
-- [ ] Gênero (`lg()`): `tr("texto", "female")`. Plural: `tr_n(...)`.
+- [ ] Separar os dados de cliente do item (`icon`/`visual`) quando houver cliente (ver "Itens em público e privado" na Fase 8).
+- [ ] **Traduzir pelo idioma do jogador** (`l()`, `lg()`, `ln()` no `ScriptRes`, no lugar do `tr()` nos NPCs). O `tr()` usa o idioma do processo (o `TranslationDomain` só tem um `locale_override`), e no servidor cada jogador tem o seu. A tradução sai do `player.locale` (`TranslationServer.find_translations()` ou um `TranslationDomain` por idioma). O `tr()` fica para o cliente (`DialogBox`, interface).
+  - `l(texto)`: como o `l()` do eAthena.
+  - `lg(...)`: pelo gênero do jogador, como o `lg()` do Evol (conferir a assinatura: um texto com contexto ou dois textos). Exige o gênero no `PlayerServer`.
+  - `ln(singular, plural, n)`: plural (nome nosso, se o Evol não tiver um).
+  - **POT do servidor:** o parser da Godot não conhece essas funções, e um `EditorTranslationParserPlugin` para `.gd` substitui o nativo em todos os `.gd` (o `get_parser()` devolve o primeiro, e os do usuário vêm antes). Melhor uma ferramenta à parte que lê só `npcs/` e gera o POT do servidor, separado do POT da Godot (interface).
+  - Decidir junto com o `NetChannel` (Fase 8): o servidor manda o texto já traduzido (como no Evol, e o `formatText()` fica onde está) ou o original para o cliente traduzir.
 
 ### Fase 7: interface de diálogo
 
@@ -93,6 +98,29 @@ await p1.talkNpc("npcGodette")
 - [ ] `Tween.tween_await()` (4.7) para cutscenes esperando o jogador.
 
 ### Fase 8: servidor e rede
+
+**Separar cliente e servidor antes da rede.** Hoje tudo roda junto: o cliente levaria os scripts dos NPCs, e o servidor, texturas e modelos sem uso. Um projeto só, com dois presets de exportação. O que é privado **não vai no PCK do cliente**: criptografar o PCK ou exportar o GDScript em tokens binários só atrasa (a chave fica no executável, e os tokens se descompilam).
+
+- [ ] **Pastas por destino** (mover pelo editor, para os `.uid` acompanharem). Nada em `client/` ou `shared/` cita `server/`, e nada em `shared/` cita `client/` (conferir com `--check-only` numa cópia, como o gdMana):
+
+  | Pasta | Vai para | Conteúdo |
+  |---|---|---|
+  | `shared/` | os dois | núcleo do gdMana (`ScriptRes`, `Registry`, `Option`, `DialogChannel`), `itemIds.gd`, dados públicos dos itens, geometria dos mapas (colisão, navmesh, marcadores) |
+  | `server/` | servidor | `npcs/*.gd`, `npcs/items/*.gd`, `NpcBase`, enum `Quest`, lógica do `PlayerServer`, dados privados dos itens |
+  | `client/` | cliente | `DialogBox`, `UiChannel`, sprites, shaders, `.glb`, experimentos 2.5D |
+
+- [ ] **Mapa em duas camadas.** Hoje o `ScriptNode` embute o NPC na cena do mapa, o que amarra o script à cena do cliente. Separar em `mapa.tscn` (compartilhado) e `mapa_npcs.tscn` (só servidor, com os `ScriptNode`, instanciado por cima). No cliente, o NPC é só aparência (sprite, nome, posição), criada pelo `MultiplayerSpawner` com dados do servidor.
+- [ ] **Itens em público e privado:** `name`, `desc`, ícone e tipo de um lado; `useScript`, efeitos e drops do outro. Duas tabelas `.tsv` ou o importador gerando dois recursos de uma tabela.
+- [ ] **Tradução das falas no servidor.** As falas estão em `tr()` nos NPCs: com o `.po` no cliente, todo o conteúdo do jogo vai junto (spoiler, não lógica). O servidor traduz pelo idioma de cada jogador (um `TranslationDomain` por idioma, `set_locale_override` + `translate`) e manda o texto pronto, como o Evol. O `.po` do cliente fica só com a interface e os itens.
+- [ ] **Autoloads:** `db` chama `Registry.setup` com `Quest`, que não existe no cliente (lá, setup só com os itens, ou as quests vindas do servidor se houver log de quests). Ver também o `server` abaixo.
+- [ ] **Presets de exportação:**
+  - Cliente: *Resources → Exclude filter* `server/*` (só funciona se nenhuma cena do cliente carregar algo dali).
+  - Servidor: *Export as dedicated server* (feature `dedicated_server`, `--headless` forçado), **Strip Visuals** no geral e **Remove** em `client/`.
+  - Cena inicial por feature tag (`application/run/main_scene.dedicated_server`) ou cena de boot com `OS.has_feature("dedicated_server")`.
+  - Conferir exportando com *Export PCK/ZIP* em `.zip`.
+- [ ] **Modo "tudo junto"** continua: um processo servidor + cliente (listen server), com o `UiChannel` local no lugar do `NetChannel`. Opcional: um terceiro preset "completo" para jogar com amigos.
+
+Ordem: pastas → mapa em camadas → itens público/privado → presets e conferência dos `.zip` → `NetChannel` e transporte.
 
 - [ ] **`NetChannel`** nos Nodes (`PlayerServer`, mesmo `NodePath` no cliente e no servidor), só com textos e números:
 
