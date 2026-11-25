@@ -44,7 +44,8 @@ func opcoes():
 			'{Godette}: Agora vou mostrar uma pausa dramática!',
 			'{Godette}: ...[page]..........[page]......................... !!!',
 			'{Godette}: MUITO dramática... não acha?'
-		])
+		]),
+		op('Esta função pausa e pergunta de novo.', funcPausa), # resp 8
 	)
 	print(resp1)
 
@@ -54,3 +55,14 @@ func funcResp():
 		'{Godette}: A função funcResp() é executada quando o jogador escolher esta opção',
 		'{Godette}: Nossa variável agora vale %d.' % num
 	)
+
+# A função da opção pode pausar e abrir outro menu()/select(): o menu() de
+# fora só continua quando ela termina.
+func funcPausa():
+	dialog('{Godette}: Leia isto antes de eu mexer na variável.')
+	await next() # pausa antes do efeito, não para separar falas
+	num += 10
+	dialog('{Godette}: Pronto, agora ela vale %d.' % num)
+	match await select('Legal!', 'Nem tanto.'):
+		0: dialog('{Godette}: Que bom!')
+		1: dialog('{Godette}: Poxa...')

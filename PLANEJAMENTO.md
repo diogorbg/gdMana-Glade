@@ -67,7 +67,7 @@ await p1.talkNpc("npcGodette")
 
 ### Fase 3: conforto ao escrever NPC
 
-- [ ] **Lambdas no `op()`** (`op(tr("Yes."), func(): dialog(...))`).
+- [x] **Funções e lambdas no `op()`** (`op(tr("Yes."), func(): dialog(...))`): o `menu()` chama a função com `await`, então ela pode pausar (`await next()`) e abrir outro `menu()`/`select()`. O retorno é ignorado (o `menu()` devolve só o índice). Cancelar no meio da função não roda o resto nem vaza. Exemplo: `funcPausa()` da Godette.
 - [ ] **Comandos de eAthena que faltam**, conforme os portes pedirem (primeiro como stubs): `warp`, `savepoint`, `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`. Referência em `addons/gdMana/npc.txt`.
 - [ ] Croconut: descomentar `piouSlayer`, `woodenSword` e `artisBacksword` quando existirem no `items.tsv`.
 
