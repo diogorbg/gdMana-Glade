@@ -73,6 +73,38 @@ func rand(rangeOrMin: int, maxValue: Variant = null) -> int:
 		return rangeOrMin
 	return randi_range(mini(rangeOrMin, maxValue), maxi(rangeOrMin, maxValue))
 
+## Sorteia um índice pelos pesos (int >= 0): cada um tem peso / soma de chance.
+## Os pesos não precisam somar 100. -1 se deu erro.
+##   match randWeighted(5, 10, 15, 70):   # 5%, 10%, 15% e 70%
+##   	0: addItem(Item.raro, 1)
+##   	1: addItem(Item.incomum, 1)
+##   	2: addItem(Item.comum, 1)
+##   	_: pass                           # 70%: nada
+## Com randWeighted(5, 10, 15), já decidido que o drop sai: 1/6, 1/3 e 1/2.
+func randWeighted(...weights: Array) -> int:
+	var total := 0
+	for w: Variant in weights:
+		if typeof(w) != TYPE_INT or w < 0:
+			error('randWeighted(): os pesos precisam ser int >= 0, veio %s.' % [w])
+			return -1
+		total += w
+	if total == 0:
+		error('randWeighted() sem peso (vazio ou só zeros).')
+		return -1
+	var r := randi_range(0, total - 1)
+	for i in weights.size():
+		r -= weights[i]
+		if r < 0: return i
+	return -1 # não chega aqui
+
+## true com `percent`% de chance (0 a 100; aceita fração, como 2.5).
+##   if chance(5): addItem(Item.raro, 1)
+func chance(percent: float) -> bool:
+	if percent < 0.0 or percent > 100.0:
+		error('chance(%s): a porcentagem vai de 0 a 100.' % percent)
+		return false
+	return randf() * 100.0 < percent
+
 ## Scripts do jogo que só repassam chamadas para o gdMana (ex.: a base dos NPCs
 ## que dá os tipos do jogo aos atalhos). O scriptFrame pula os quadros deles,
 ## como pula os do gdMana, para o erro apontar a linha do NPC.

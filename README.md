@@ -117,6 +117,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.useItem(Item.x)` | Roda o `_onUse()` do `ScriptNode` em `ItemRes.useScript`. | `doevent "X::OnUse"` no `item_db` |
 | `await sleep(1000)` | Espera um tempo (em milissegundos), com o jogador ainda na conversa. Não espera a leitura. | `sleep2(1000)` |
 | `await askYesNo()` | Opções "Yes."/"No." prontas; devolve `true` no sim. | `askyesno` (ML) |
+| `rand(n)` / `rand(a, b)` | Número sorteado de 0 a n - 1 / de a a b (inclusive). | `rand` |
 | `any(a, b, ...)` | Um dos valores, sorteado. | `any` (ML) |
 | `g(fem, masc)` | Texto pelo sexo do jogador (`player.sex`); o feminino vem primeiro. | `g` (ML) |
 | `player.heal(hp, sp)` / `player.percentHeal(hp%, sp%)` | Soma (ou tira, se negativo) vida e mana, sem passar do máximo nem de 0. | `heal` / `percentheal` |
@@ -136,6 +137,9 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `hasElapsed(desde, s)` / `timeLeft(desde, s)` | Já passaram `s` segundos desde `desde`? / Quantos faltam. Ex.: `if not hasElapsed(getQuestTime(Quest.x), DAY): ...` |
 | `isToday(t)` | A hora `t` é de hoje (fuso do servidor)? Para quest diária que vira à meia-noite. |
 | `MINUTE`, `HOUR`, `DAY`, `WEEK` | Durações em segundos. |
+| `randWeighted(5, 10, 15, 70)` | Índice sorteado pelos pesos (chance = peso / soma, sem precisar somar 100). Use com `match`; o último peso pode ser o "nada acontece". |
+| `chance(5)` | `true` com 5% de chance (aceita fração, como `2.5`). |
+| `opOnce(texto, falas)` / `await menuArray(opcoes, limite)` | Menu rotativo: a opção `opOnce` some depois de escolhida, e o `menuArray` mostra só as `limite` primeiras não lidas (as `op` comuns aparecem sempre). Ex.: `npcs/npcTopicos.gd`. |
 | `map.isNpcEnabled(id)` | Confere se o NPC está ligado. |
 | `hasItem(Item.x, n)` | Atalho para `countItem(x) >= n`. |
 | `delItemAll(Item.x)` | Tira todos (atalho para `delItem(x, countItem(x))`); devolve quantos tirou. |
