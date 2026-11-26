@@ -185,6 +185,13 @@ Objetivo: o jogador conecta no servidor gdMana com o cliente oficial (Mana 0.8, 
 
   O BBCode vira os códigos de cor do cliente (`##1`...`##0`, os do `mesc`), e o falante vai como uma linha `[Nome]`. Input de número e de texto existe no protocolo (conferir os IDs).
 - [ ] **Dados do cliente:** a URL do `0x0063` é uma pasta HTTP com os arquivos. O servidor e esses dados concordam nos ids: o id no `items.tsv` é o mesmo do `items.xml` do cliente, e os nomes dos mapas também. A colisão vem da camada de colisão dos mapas do Tiled (`.tmx`), lida como grade (a mesma da Fase 9). Os dados do TMW são livres (GPL/CC-BY-SA): dá para reaproveitar com os créditos e com outro nome.
+- [ ] **Segurança do login.** Com os clientes oficiais, a proteção da senha no caminho depende do protocolo, não do servidor; só um cliente Godot próprio com TLS resolve. A análise do código (tmwAthena, ManaVerse, Hercules) fica em `SEGURANCA.local.md`, **fora do git** (`*.local.md` no `.git/info/exclude`). O servidor faz o resto direito:
+  - Guardar com **PBKDF2-HMAC-SHA256 no formato do evol-hercules do ML**: 64 caracteres hex minúsculos (16 bytes de sal + os 16 primeiros bytes do PBKDF2), 100 mil iterações. Montado sobre o `Crypto.hmac_digest` (a 4.7.2 não tem bcrypt nem argon2), com sal de `generate_random_bytes(16)` e comparação com `constant_time_compare`. Testado em GDScript: bate com o vetor do RFC 7914 e com o PBKDF2 do OpenSSL (o mesmo do ML), ~180 ms por login. Assim, contas de um servidor ML podem ser importadas sem trocar a senha. O código está no `SEGURANCA.local.md`.
+  - Toda conta nova nasce em PBKDF2, inclusive a criada pelo login (`nome_M`/`nome_F`).
+  - Contas importadas em outros formatos (MD5 com sal do tmwAthena, SHA-256, texto puro): conferir no primeiro login e regravar em PBKDF2, como o plugin do ML faz.
+  - Nunca registrar a senha no log, nem a errada.
+  - Limitar tentativas por IP e por conta, e avisar o jogador para usar uma senha só deste jogo.
+  - Com um cliente Godot próprio, conexão segura pronta (`StreamPeerTLS`, WebSocket `wss://`, ENet com DTLS). O servidor pode aceitar os dois: uma porta clássica para o cliente oficial e uma com TLS para o próprio.
 - [ ] **O mundo é 2D em tiles**, como no cliente oficial. Os experimentos 2.5D ficam para um cliente Godot próprio, que pode falar o mesmo protocolo (um servidor, dois clientes).
 
 Ordem mínima:
