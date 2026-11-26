@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://npcs/narrator.gd" id="5_5dcop"]
 [ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://npcs/elmoSailors.gd" id="6_y8v1q"]
 [ext_resource type="Script" uid="uid://bc20blj87gar7" path="res://npcs/items/croconut.gd" id="7_niolm"]
+[ext_resource type="Script" uid="uid://btcjbp58kogbc" path="res://npcs/npcTopicos.gd" id="8_tpc"]
 
 [sub_resource type="GDScript" id="GDScript_kx6iv"]
 resource_name = "Debug"
@@ -22,6 +23,7 @@ script/source = "extends Map
 ##   items     inventário inicial do jogador ({Enums.Item.x: qtd}); padrão: vazio
 ##   itemsFim  inventário esperado no fim (opcional; diferente = falha)
 ##   escolhas  índices das opções mostradas, em ordem
+##   contem    linhas que o transcript deve ter, nesta ordem (opcional)
 ##   comeca    false = espera que a conversa nem comece (padrão: true)
 ## Cenários com o player ou o NPC invisível são pulados.
 
@@ -64,6 +66,22 @@ func cenarios() -> Array[Dictionary]:
 			items = {I.croconut: 1}, escolhas = [0, 0]},
 		{nome = 'Croconut sem ter o item', player = p1, item = I.croconut,
 			items = {I.knife: 1}, comeca = false},
+		# 9 tópicos, 5 por vez: o lido some, o próximo entra e o Tchau fica no fim
+		{nome = 'Tópicos, lê todos', player = p1, npc = 'npcTopicos',
+			escolhas = [2, 4, 0, 0, 0, 0, 0, 0, 0, 0],
+			contem = [
+				'  4) Tópico 5', '  5) Tchau.', '→ 2) Tópico 3', 'Guia: Sobre o tópico 3.',
+				'  4) Tópico 6', '  5) Tchau.', '→ 4) Tópico 6',
+				'  4) Tópico 7', '  5) Tchau.', '→ 0) Tópico 1',
+				'  4) Tópico 8', '  5) Tchau.', '→ 0) Tópico 2',
+				'  4) Tópico 9', '  5) Tchau.', '→ 0) Tópico 4',
+				'  4) Tchau.', '→ 0) Tópico 5', 'Guia: (o tópico 5 também pode ter um efeito no match)',
+				'  3) Tchau.', '  2) Tchau.', '  1) Tchau.',
+				'  0) Tchau.', '→ 0) Tchau.', 'Guia: Até mais!',
+			]},
+		# a conversa nova começa do zero (as opções são locais da conversa)
+		{nome = 'Tópicos, sai logo', player = p1, npc = 'npcTopicos', escolhas = [5],
+			contem = ['  0) Tópico 1', '  4) Tópico 5', '→ 5) Tchau.', 'Guia: Até mais!']},
 	]
 
 func _ready() -> void:
@@ -103,6 +121,9 @@ func _ready() -> void:
 		elif not sim.ok: falhas.append('%s: %s' % [c.nome, sim.error])
 		elif 'itemsFim' in c and player.items != c.itemsFim:
 			falhas.append('%s: itens %s, esperado %s' % [c.nome, _nomesItens(player.items), _nomesItens(c.itemsFim)])
+		elif 'contem' in c:
+			var faltou := _faltaNoTranscript(sim.transcript, c.contem)
+			if faltou: falhas.append('%s: faltou no transcript (em ordem): %s' % [c.nome, faltou])
 		print()
 
 	if falhas.is_empty():
@@ -114,6 +135,16 @@ func _ready() -> void:
 	listNpcs()
 	p1.listQuests()
 	p1.listItems()
+
+## Primeira linha de `esperado` que não aparece em `transcript` depois da
+## anterior ('' = todas apareceram, em ordem).
+func _faltaNoTranscript(transcript: PackedStringArray, esperado: Array) -> String:
+	var pos := 0
+	for linha in esperado:
+		var achou := transcript.find(linha, pos)
+		if achou < 0: return linha
+		pos = achou + 1
+	return ''
 
 func _nomesItens(items: Dictionary) -> Dictionary:
 	var nomes := {}
@@ -150,6 +181,12 @@ script = ExtResource("7_niolm")
 name = "Croconut"
 desc = "The shell is very hard, but it can be opened."
 metadata/_custom_type_script = "uid://bc20blj87gar7"
+
+[sub_resource type="Resource" id="Resource_tpc01"]
+script = ExtResource("8_tpc")
+name = "Guia"
+desc = "Um npc de testes do menu rotativo (opOnce)."
+metadata/_custom_type_script = "uid://btcjbp58kogbc"
 
 [node name="testeGodette" type="Node" unique_id=1078234003]
 script = SubResource("GDScript_kx6iv")
@@ -192,4 +229,9 @@ metadata/_custom_type_script = "uid://bs1tse6yspicf"
 [node name="itemCroconut" type="Node2D" parent="." unique_id=2071294865]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_77tjt")
+metadata/_custom_type_script = "uid://bs1tse6yspicf"
+
+[node name="npcTopicos" type="Node2D" parent="." unique_id=1437702291]
+script = ExtResource("2_5dcop")
+npc = SubResource("Resource_tpc01")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"

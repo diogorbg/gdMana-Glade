@@ -272,6 +272,20 @@ func opif(active: bool, text: String, reply: Variant = null) -> Option:
 		error("op('%s'): a resposta deve ser falas (Array) ou uma função (Callable), não %s" % [text, reply])
 	return Option.new(text, active)
 
+## Como op(), mas consumível: some depois de escolhida, e só as `limit`
+## primeiras ainda não lidas aparecem no menuArray(opcoes, limit). As outras
+## opções (op/opif) aparecem sempre. Monte o Array uma vez, antes do laço, e
+## guarde numa variável local (não num membro: a função da opção aponta para o
+## script e formaria um ciclo).
+##   var opcoes := [opOnce(tr("Who are you?"), [...]), ..., op(tr("Bye."))]
+##   while true:
+##       match await menuArray(opcoes, 5):
+##           9, -1: break
+func opOnce(text: String, reply: Variant = null) -> Option:
+	var o := opif(true, text, reply)
+	o.once = true
+	return o
+
 ## Como o menu do eAthena: mostra as opções ativas, espera a escolha e roda só
 ## a escolhida (as falas e depois a função, com await; o retorno dela é
 ## ignorado). Opções: String (texto vazio fica escondido), op() ou opif().
@@ -280,7 +294,9 @@ func opif(active: bool, text: String, reply: Variant = null) -> Option:
 func menu(...options: Array) -> int: return await menuArray(options)
 
 ## menu() com as opções num Array (ex.: lista montada em tempo de execução).
-func menuArray(options: Array) -> int: return await _choose('menu', options)
+## `limit` > 0 mostra só as `limit` primeiras opções opOnce() ainda não lidas
+## (as outras entram conforme as primeiras são escolhidas).
+func menuArray(options: Array, limit := 0) -> int: return await _choose('menu', options, limit)
 
 ## Estilo eAthena: devolve o índice da opção, a partir de 0 (o eAthena começa
 ## em 1). Texto vazio ou opif(false, ...) esconde a opção sem mudar os índices.
@@ -299,18 +315,23 @@ func select(...options: Array) -> int:
 func askYesNo() -> bool:
 	return (await select(tr('Yes.'), tr('No.'))) == 0
 
-func _choose(cmd: String, options: Array) -> int:
+func _choose(cmd: String, options: Array, limit := 0) -> int:
 	if not _inTalk(cmd): return -1
 	var texts := PackedStringArray()
 	var indices: Array[int] = []
+	var onceShown := 0
 	for i in options.size():
 		var _o: Variant = options[i]
 		if _o is String:
 			if _o == '': continue
 			texts.append(formatText(_o))
 		elif _o is Option:
-			if not (_o as Option).active: continue
-			texts.append(formatText((_o as Option).text))
+			var _opt := _o as Option
+			if not _opt.isVisible(): continue
+			if _opt.once:
+				if limit > 0 and onceShown >= limit: continue
+				onceShown += 1
+			texts.append(formatText(_opt.text))
 		else:
 			error('opção %d de %s() não é texto nem op()/opif(): %s' % [i, cmd, _o])
 			return -1
@@ -325,6 +346,7 @@ func _choose(cmd: String, options: Array) -> int:
 	var index := indices[choice]
 	if options[index] is Option:
 		var chosen := options[index] as Option
+		if chosen.once: chosen.read = true
 		_show(chosen.lines)
 		if chosen.action.is_valid(): await chosen.action.call()
 	return index

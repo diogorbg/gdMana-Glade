@@ -9,6 +9,11 @@ var active: bool
 var lines: Array
 ## Função chamada (com await) ao escolher; o retorno é ignorado.
 var action: Callable
+## Consumível (ScriptRes.opOnce()): some depois de escolhida e conta no `limit`
+## do menuArray(). Para valer, reuse a mesma Option a cada volta do menu.
+var once := false
+## Já foi escolhida (só muda nas opções `once`). Fica escondida, como inativa.
+var read := false
 
 @warning_ignore("shadowed_variable")
 func _init(text: String, active := true, lines: Array = [], action := Callable()) -> void:
@@ -16,6 +21,10 @@ func _init(text: String, active := true, lines: Array = [], action := Callable()
 	self.active = active
 	self.lines = lines
 	self.action = action
+
+## Aparece no menu: ativa e, se consumível, ainda não escolhida.
+func isVisible() -> bool:
+	return active and not read
 
 ## Só texto: serve no select() (sem falas nem função).
 func isPlain() -> bool:
