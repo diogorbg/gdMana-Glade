@@ -5,6 +5,7 @@
 # res://npcs/sailors.gd
 # res://npcs/items/croconut.gd
 # res://db/items.tsv
+# res://addons/gdMana/dialogBox.tscn
 #
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
@@ -16,11 +17,19 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
 
-#: addons/gdMana/scriptRes.gd:264
+#: addons/gdMana/scriptRes.gd:285
+msgid "Yes."
+msgstr ""
+
+#: addons/gdMana/scriptRes.gd:285
+msgid "No."
+msgstr ""
+
+#: addons/gdMana/scriptRes.gd:398
 msgid "ERROR - %s.'%s': %s state %s in %s"
 msgstr ""
 
-#: addons/gdMana/scriptRes.gd:265
+#: addons/gdMana/scriptRes.gd:399
 msgid "Please contact the staff for technical support."
 msgstr ""
 
@@ -266,35 +275,27 @@ msgstr ""
 msgid "Do you want to cut this {croconut}?"
 msgstr ""
 
-#: npcs/items/croconut.gd:21
-msgid "Yes."
-msgstr ""
-
-#: npcs/items/croconut.gd:22
-msgid "No."
-msgstr ""
-
-#: npcs/items/croconut.gd:27
+#: npcs/items/croconut.gd:23
 msgid "Which of your weapons do you want to use in order to cut this {croconut}?"
 msgstr ""
 
-#: npcs/items/croconut.gd:34
+#: npcs/items/croconut.gd:30
 msgid "Bare Hands"
 msgstr ""
 
-#: npcs/items/croconut.gd:46
+#: npcs/items/croconut.gd:40
 msgid "You hit too hard with your fist, you destroyed your {croconut}."
 msgstr ""
 
-#: npcs/items/croconut.gd:49
+#: npcs/items/croconut.gd:43
 msgid "Your hands are too weak, you did not succeed in opening this {croconut}."
 msgstr ""
 
-#: npcs/items/croconut.gd:55
+#: npcs/items/croconut.gd:48
 msgid "You opened the {croconut} in two parts, but you crushed one of them."
 msgstr ""
 
-#: npcs/items/croconut.gd:60
+#: npcs/items/croconut.gd:52
 msgid "You perfectly cut your {croconut} into two edible parts."
 msgstr ""
 
@@ -406,6 +407,14 @@ msgstr ""
 #. TRANSLATORS: descrição do item (artisBacksword)
 #: db/items.tsv:12
 msgid "A single-edged sword forged in Artis. Heavy and reliable."
+msgstr ""
+
+#: addons/gdMana/dialogBox.tscn
+msgid "Next"
+msgstr ""
+
+#: addons/gdMana/dialogBox.tscn
+msgid "Close"
 msgstr ""
 
 msgid "TMW Godot"
