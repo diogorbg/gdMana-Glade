@@ -58,7 +58,7 @@ Em ordem de quanto mudariam a escrita de NPCs:
     Na Godot, isso vira visibilidade de nós e regiões de NavMesh/colisão.
 13. ⭐ **Monstros com evento**: `monster`/`areamonster` com `"NPC::OnMorte"`, `killmonster` e `mobcount`. É o padrão de "mate 5 slimes que eu invoquei".
 14. ⭐ **Instâncias** (`instance_create`, `instance_attachmap`...): um mapa privado por jogador ou grupo, com NPCs próprios. O plano de "NPCs vivem enquanto o jogador está no mapa" é meio caminho andado.
-15. **Utilidades do ML** que valem como atalho: ✅ `any(...)` e `askYesNo()`. Falta o `g(masc, fem)`/`lg` (gênero, ver Fase 6).
+15. **Utilidades do ML** que valem como atalho: ✅ `any(...)`, `askYesNo()` e `g(fem, masc)`. Falta o `lg` (tradução pelo gênero, ver Fase 6).
 
 ---
 
@@ -174,7 +174,7 @@ OnTouch:                         // jogador pisou na área 2x2
 |---|---|---|
 | `l("texto", args...)` (Evol) | traduz pelo idioma **do jogador** | 📝 (`l()`, Fase 6; hoje é `tr()`) |
 | `lg(...)` (Evol, obsoleto) | tradução pelo gênero | 📝 (Fase 6) |
-| `g(masc, fem)` (ML) | escolhe pelo `Sex` | ⭐ |
+| `g(fem, masc)` (ML) | escolhe pelo `Sex` (`Sex == 0`, feminino, é o primeiro) | ✅ (`g`, com `player.sex`) |
 | `getitemlink(id)` (Evol) | link clicável do item | ✅ (`db.getItemTag`; o clique 📝 na Fase 7) |
 | `getquestlink`, `getmonsterlink` (ML) | links de quest e de monstro | ⭐ junto com o do item |
 | `sprintf`, `sscanf` | formatação | ➖ `%` / `format()` do GDScript |
@@ -232,7 +232,8 @@ OnTouch:                         // jogador pisou na área 2x2
 | `skill`, `addtoskill`, `getskilllv` | habilidades | ⭐ depois |
 | `setlook`, `setskin`, `setmount` (Evol) | aparência | ⭐ |
 | `jobchange`, `resetstatus` | classe | ➖ Ragnarok |
-| `ispcdead()` (Evol), `isloggedin(id)` | estado | ⭐ |
+| `ispcdead()` (Evol) | morto? | ✅ (`player.isDead()`) |
+| `isloggedin(id)` | está on-line? | ⭐ |
 | `slide x, y` (Evol) | move o jogador na hora, no mesmo mapa | ⭐ |
 | `kick` (Evol) | desconecta | ➖ admin |
 | `attachrid`, `detachrid`, `playerattached()` | troca o jogador "da vez" | ➖ o `player` é explícito no gdMana |
@@ -251,13 +252,14 @@ OnTouch:                         // jogador pisou na área 2x2
 | `setmapflag`, `removemapflag`, `getmapflag` | regras do mapa (PvP, sem teleporte...) | ⭐ propriedades do `Map` |
 | `changemusic "mapa", "arq"`, `changeplayermusic "arq"` (Evol) | música | ⭐ |
 | `specialeffect`, `misceffect`, `soundeffect` | efeito e som | ⭐ |
-| `getmapusers("mapa")`, `getareausers(...)`, `getusers(1)` | quantos jogadores | ⭐ |
+| `getmapusers("mapa")` | quantos jogadores no mapa | ✅ (`map.players().size()`) |
+| `getareausers(...)`, `getusers(1)` | numa área, no servidor | ⭐ |
 
 ## NPCs
 
 | Comando | O que faz | gdMana |
 |---|---|---|
-| `enablenpc` / `disablenpc "npc"` | liga e desliga (some e para de responder) | ⭐ |
+| `enablenpc` / `disablenpc "npc"` | liga e desliga (some e para de responder) | ✅ (`map.enableNpc`/`map.disableNpc`, pelo `visible` do `ScriptNode`) |
 | `hideonnpc` / `hideoffnpc "npc"` | esconde, para todos | ⭐ |
 | `cloakonnpc` / `cloakoffnpc "npc" {,conta}` | esconde **para um jogador** | ⭐ |
 | `movenpc "npc", x, y` | move na hora | ⭐ |

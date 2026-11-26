@@ -44,6 +44,7 @@ func cenarios() -> Array[Dictionary]:
 		{nome = 'Godette, p1 função com pausa', player = p1, npc = 'npcGodette', escolhas = [7, 1]},
 		{nome = 'Godette, p2', player = p2, npc = 'npcGodette'},
 		{nome = 'Godette, p2 de novo', player = p2, npc = 'npcGodette'},
+		{nome = 'Godette desligada', player = p1, npc = 'npcGodette', desliga = true, comeca = false},
 		{nome = 'Sailors', player = p1, npc = 'npcSailors'},
 		{nome = 'Elmo', player = p1, npc = 'npcElmo'},
 		{nome = 'Narrator, quest 0', player = p1, npc = 'npcNarrator'},
@@ -91,8 +92,10 @@ func _ready() -> void:
 		print_rich('[b]=== %s (%s → %s) ===[/b]' % [c.nome, player.name, npcId])
 		var escolhas: Array = c.get('escolhas', [])
 		var sim: SimulatedChannel
+		if c.get('desliga', false): disableNpc(npcId)
 		if 'item' in c: sim = await player.simulateItem(c.item, escolhas, ATRASO)
 		else: sim = await player.simulate(npcId, escolhas, ATRASO)
+		if c.get('desliga', false): enableNpc(npcId)
 		total += 1
 		var naoComecou := sim.error == 'a conversa não começou'
 		if c.get('comeca', true) == false:
@@ -160,6 +163,7 @@ metadata/_custom_type_script = "uid://b4x8f3n1d254v"
 [node name="p2" type="Node2D" parent="." unique_id=1861080413]
 script = ExtResource("1_25dbc")
 playerName = "Jogador 2"
+sex = 1
 hp = 50
 maxHp = 230
 metadata/_custom_type_script = "uid://b4x8f3n1d254v"

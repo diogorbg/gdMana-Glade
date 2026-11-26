@@ -7,7 +7,11 @@ signal questChanged(questName: String, before: Variant, after: Variant)
 ## Item alterado por addItem/delItem/delItemAll/changeItems (0 = não tinha / acabou).
 signal itemChanged(item: int, before: int, after: int)
 
+## Os valores são os do Sex do Hercules (0 = feminino). Ver ScriptRes.g().
+enum Sex { FEMALE, MALE }
+
 @export var playerName: String
+@export var sex := Sex.FEMALE
 @export var hp: int = 100
 @export var maxHp: int = 100
 @export var sp: int = 100
@@ -107,9 +111,14 @@ func cancelTalk() -> void:
 	endTalk(_npc, true)
 
 func _talk(npcId: String, asItem: bool) -> bool:
-	var _npc := (get_parent() as Map).getNpc(npcId)
+	var map := get_parent() as Map
+	var _npc := map.getNpc(npcId)
 	if not _npc:
 		_error("NPC '%s' não existe no mapa." % npcId)
+		return false
+	# não é erro: o cliente pode clicar no NPC no instante em que ele some
+	if not map.isNpcEnabled(npcId):
+		debugVar("'%s' está desligado: conversa de %s ignorada." % [npcId, playerName])
 		return false
 	if currentNpc:
 		debugVar("%s já está conversando com '%s': '%s' ignorado." % [playerName, currentNpc.name, _npc.name])
@@ -197,6 +206,9 @@ func heal(hpAmount: int, spAmount := 0) -> void:
 ## (100 = enche, -50 = tira metade).
 func percentHeal(hpPercent: int, spPercent := 0) -> void:
 	heal(int(maxHp * hpPercent / 100.0), int(maxSp * spPercent / 100.0))
+
+## Sem vida (o ispcdead do Evol).
+func isDead() -> bool: return hp <= 0
 
 # --- Quests ---------------------------------------------------------------
 

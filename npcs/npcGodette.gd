@@ -17,6 +17,7 @@ func _onTalk():
 	dialog(
 		"{Godette}: Olá '{player}' == '%s' == '%s'." % [_player, player.playerName],
 		'{Godette}: Você clicou %dx... e o original.num continua %dx.' % [num, original.num],
+		'{Godette}: Seja %s!' % g('bem-vinda', 'bem-vindo'), # g(feminino, masculino), como no ML
 	)
 	if (player.name == 'p1'):
 		await opcoes()

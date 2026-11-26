@@ -43,6 +43,13 @@ func _onUse() -> void: print('%s._onUse()' % name)
 func debugCmd(s: Variant) -> void: print_rich('[color=#66e5ff]%s[/color]' % s)
 func debugText(s: Variant) -> void: print_rich('[color=#ffeda1]%s[/color]' % s)
 
+## g do ML: o primeiro texto para personagem feminino, o segundo para os
+## outros. A ordem é a do ML (Sex == 0, feminino, vem primeiro).
+##   dialog(tr("{Elmo}: Welcome, %s!") % g(tr("madam"), tr("sir")))
+func g(female: String, male: String) -> String:
+	if not _inTalk('g'): return male
+	return female if player.sex == PlayerServer.Sex.FEMALE else male
+
 ## any do ML: um dos valores, sorteado (para uma lista, use pick_random()).
 ##   dialog(any(tr("{Elmo}: Hi!"), tr("{Elmo}: Hello!")))
 func any(...values: Array) -> Variant:
