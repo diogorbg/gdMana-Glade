@@ -22,19 +22,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.6\n"
 
-#: addons/gdMana/server/scriptRes.gd:285
+#: addons/gdMana/server/scriptRes.gd:349
 msgid "Yes."
 msgstr "Sim."
 
-#: addons/gdMana/server/scriptRes.gd:285
+#: addons/gdMana/server/scriptRes.gd:349
 msgid "No."
 msgstr "Não."
 
-#: addons/gdMana/server/scriptRes.gd:398
+#: addons/gdMana/server/scriptRes.gd:468
 msgid "ERROR - %s.'%s': %s state %s in %s"
 msgstr "ERRO - %s.'%s': %s estado %s em %s"
 
-#: addons/gdMana/server/scriptRes.gd:399
+#: addons/gdMana/server/scriptRes.gd:469
 msgid "Please contact the staff for technical support."
 msgstr "Entre em contato com a equipe para obter suporte técnico."
 

@@ -17,19 +17,19 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
 
-#: addons/gdMana/server/scriptRes.gd:285
+#: addons/gdMana/server/scriptRes.gd:349
 msgid "Yes."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:285
+#: addons/gdMana/server/scriptRes.gd:349
 msgid "No."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:398
+#: addons/gdMana/server/scriptRes.gd:468
 msgid "ERROR - %s.'%s': %s state %s in %s"
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:399
+#: addons/gdMana/server/scriptRes.gd:469
 msgid "Please contact the staff for technical support."
 msgstr ""
 

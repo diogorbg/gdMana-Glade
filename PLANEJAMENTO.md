@@ -114,7 +114,7 @@ await p1.talkNpc("npcGodette")
 
   - O `ScriptRes`, que o plano punha em `shared/`, é do servidor: ele usa `PlayerServer` e `Map`, e o cliente não roda script de NPC. O `Option` vai junto, porque só o `ScriptRes` o usa.
   - O `scriptFrame` agora pula a pasta **acima** da do `scriptRes.gd` (a raiz do gdMana, com `shared/` e `client/`).
-  - Movido com `git mv` (com os `.uid`), trocando os `path=` nas cenas, no `project.godot`, no `items.tsv.import` (`source_file` e `enum_script`) e no padrão do importador. As referências do `pot.pot`/`pt_BR.po` também, mas os números de linha do `scriptRes.gd` só se acertam ao regerar o POT.
+  - Movido com `git mv` (com os `.uid`), trocando os `path=` nas cenas, no `project.godot`, no `items.tsv.import` (`source_file` e `enum_script`) e no padrão do importador. O POT foi regerado depois, e o `pt_BR.po` acompanhou.
   - Os testes (`testeGodette`, `testeDialogo`) ficam em `testes/`, fora das pastas de destino: são o modo "tudo junto" e podem citar qualquer pasta.
   - Conferido: `--check-only` de cada `.gd` do gdMana copiado para projetos vazios (só `shared/`, `shared/` + `server/`, `shared/` + `client/` e tudo), os 15 cenários do `testeGodette` sem vazamento, o `testeDialogo` carregando e os erros ainda apontando a linha do script.
 - [ ] **Mover os experimentos 2.5D para `client/`, pelo editor** (`perspectiva/`, `teste_3d/`, `teste_depth/`, `sprites/`, `iso_map/` e os shaders e cenas de shader de `testes/`). Pelo editor porque os `.glb.import` guardam os caminhos dos sub-recursos extraídos (`sprites/*.res`, `teste_3d/assets/*.res`, os materiais de `teste_3d/`), e o `git mv` não os acompanha. Depois, conferir no `git status` se só mudaram caminhos e abrir as cenas 3D.
