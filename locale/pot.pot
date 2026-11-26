@@ -378,5 +378,35 @@ msgstr ""
 msgid "A short sword made for training. Sharp enough for a clean cut."
 msgstr ""
 
+#. TRANSLATORS: nome do item (piouSlayer)
+#: db/items.tsv:10
+msgid "Piou Slayer"
+msgstr ""
+
+#. TRANSLATORS: descrição do item (piouSlayer)
+#: db/items.tsv:10
+msgid "A light blade, perfect for chasing pious away."
+msgstr ""
+
+#. TRANSLATORS: nome do item (woodenSword)
+#: db/items.tsv:11
+msgid "Wooden Sword"
+msgstr ""
+
+#. TRANSLATORS: descrição do item (woodenSword)
+#: db/items.tsv:11
+msgid "Carved from solid wood. It bruises more than it cuts."
+msgstr ""
+
+#. TRANSLATORS: nome do item (artisBacksword)
+#: db/items.tsv:12
+msgid "Artis Backsword"
+msgstr ""
+
+#. TRANSLATORS: descrição do item (artisBacksword)
+#: db/items.tsv:12
+msgid "A single-edged sword forged in Artis. Heavy and reliable."
+msgstr ""
+
 msgid "TMW Godot"
 msgstr ""

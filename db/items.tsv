@@ -7,3 +7,6 @@ id	key	name	type	weight	price	slot	atk	def	useScript	desc
 14	halfCroconut	Half Croconut	healing	4	12					Half of a croconut. The pulp is edible and refreshing.
 21	knife	Knife	weapon	20	50	hand	3			A small blade. Better for cutting fruits than monsters.
 22	trainingGladius	Training Gladius	weapon	60	150	hand	6			A short sword made for training. Sharp enough for a clean cut.
+23	piouSlayer	Piou Slayer	weapon	30	80	hand	4			A light blade, perfect for chasing pious away.
+24	woodenSword	Wooden Sword	weapon	50	100	hand	5			Carved from solid wood. It bruises more than it cuts.
+25	artisBacksword	Artis Backsword	weapon	90	400	hand	10			A single-edged sword forged in Artis. Heavy and reliable.

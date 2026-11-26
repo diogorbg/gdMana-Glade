@@ -94,4 +94,3 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 - `npcs/itemIds.gd` é gerado: não edite, mude o `db/items.tsv`. Ele fica no git para o projeto compilar num clone novo antes da primeira importação.
 - Não edite `.godot/`, `*.import`, `*.res` binários nem os `.glb`. Mantenha os arquivos `.uid` junto dos scripts ao mover/renomear (prefira mover pelo editor).
 - `.tscn`/`.tres` podem ser editados como texto, mas preserve `uid`, `ExtResource` ids e `load_steps`. Algumas cenas têm scripts embutidos (`sub_resource type="GDScript"`).
-- Pendências conhecidas: no `croconut.gd`, 3 das 5 armas (`piouSlayer`, `woodenSword`, `artisBacksword`) estão comentadas até existirem em `Enums.Item`.

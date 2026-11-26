@@ -384,6 +384,36 @@ msgstr "Gládio de Treino"
 msgid "A short sword made for training. Sharp enough for a clean cut."
 msgstr "Uma espada curta feita para treino. Afiada o bastante para um corte limpo."
 
+#. TRANSLATORS: nome do item (piouSlayer)
+#: db/items.tsv:10
+msgid "Piou Slayer"
+msgstr "Mata-Piou"
+
+#. TRANSLATORS: descrição do item (piouSlayer)
+#: db/items.tsv:10
+msgid "A light blade, perfect for chasing pious away."
+msgstr "Uma lâmina leve, perfeita para espantar pious."
+
+#. TRANSLATORS: nome do item (woodenSword)
+#: db/items.tsv:11
+msgid "Wooden Sword"
+msgstr "Espada de Madeira"
+
+#. TRANSLATORS: descrição do item (woodenSword)
+#: db/items.tsv:11
+msgid "Carved from solid wood. It bruises more than it cuts."
+msgstr "Entalhada em madeira maciça. Machuca mais do que corta."
+
+#. TRANSLATORS: nome do item (artisBacksword)
+#: db/items.tsv:12
+msgid "Artis Backsword"
+msgstr "Sabre de Artis"
+
+#. TRANSLATORS: descrição do item (artisBacksword)
+#: db/items.tsv:12
+msgid "A single-edged sword forged in Artis. Heavy and reliable."
+msgstr "Uma espada de um só gume forjada em Artis. Pesada e confiável."
+
 #: addons/gdMana/dialogBox.tscn
 msgid "Next"
 msgstr "Próximo"
@@ -394,15 +424,6 @@ msgstr "Fechar"
 
 msgid "TMW Godot"
 msgstr ""
-
-#~ msgid "Piou Slayer"
-#~ msgstr "Mata-Piou"
-
-#~ msgid "Wooden Sword"
-#~ msgstr "Espada de Madeira"
-
-#~ msgid "Artis Backsword"
-#~ msgstr "Sabre de Artis"
 
 #~ msgid "Yeye."
 #~ msgstr "Yeye."

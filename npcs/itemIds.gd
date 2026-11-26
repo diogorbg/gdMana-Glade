@@ -9,4 +9,7 @@ enum Item {
 	halfCroconut = 14,
 	knife = 21,
 	trainingGladius = 22,
+	piouSlayer = 23,
+	woodenSword = 24,
+	artisBacksword = 25,
 }
