@@ -108,11 +108,22 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `await menu(op('A', falas), op('B', funcao), ...)` | Como o `select`, mas roda as falas ou a função da opção escolhida. Também devolve o índice. | `menu "A", L_A, ...` |
 | `opif(cond, 'texto', ...)` | Opção que só aparece se a condição for verdadeira. | `rif(cond, ...)` |
 | `getQuest(Quest.x)` / `setQuest(Quest.x, v)` | Estado de quest do jogador. | `getq` / `setq` |
+| `compareAndSetQuest(Quest.x, esperado, v)` | Só muda a quest se ela vale `esperado`; devolve se mudou (evita pular etapa). | `compareandsetq` (ML) |
+| `getQuestTime(Quest.x)` / `setQuestTime(Quest.x, t)` | Hora guardada na quest (segundos Unix, à parte do valor; padrão: agora). | `getqtime` / `setqtime` (Evol) |
+| `now()` | Agora, em segundos Unix. | `gettimetick(2)` |
 | `countItem(Item.x)` | Quantidade do item no inventário. | `countitem` |
 | `addItem(Item.x, n)` / `delItem(Item.x, n)` | Dá / tira itens (`delItem` sem itens suficientes não tira nada e devolve `false`). | `getitem` / `delitem` |
 | `getItemName(Item.x)` | Nome traduzido do item. | `getitemname` |
 | `player.useItem(Item.x)` | Roda o `_onUse()` do `ScriptNode` em `ItemRes.useScript`. | `doevent "X::OnUse"` no `item_db` |
 | `await sleep(1000)` | Espera um tempo (em milissegundos), com o jogador ainda na conversa. Não espera a leitura. | `sleep2(1000)` |
+| `await askYesNo()` | Opções "Yes."/"No." prontas; devolve `true` no sim. | `askyesno` (ML) |
+| `any(a, b, ...)` | Um dos valores, sorteado. | `any` (ML) |
+| `g(fem, masc)` | Texto pelo sexo do jogador (`player.sex`); o feminino vem primeiro. | `g` (ML) |
+| `player.heal(hp, sp)` / `player.percentHeal(hp%, sp%)` | Soma (ou tira, se negativo) vida e mana, sem passar do máximo nem de 0. | `heal` / `percentheal` |
+| `player.isDead()` | Sem vida. | `ispcdead` (Evol) |
+| `player.temp['x']` | Variáveis temporárias do personagem: valem para todos os NPCs até o logout e não são salvas. | `@x` |
+| `map.disableNpc(id)` / `map.enableNpc(id)` | Desliga / liga o NPC (o `visible` do `ScriptNode`). Desligado, não começa conversa; ligar pela primeira vez roda o `_onInit()`. | `disablenpc` / `enablenpc` |
+| `map.players()` | Jogadores no mapa (`players().size()` conta). | `getmapusers` |
 | `error(msg)` | Erro com arquivo e linha do script do NPC. | `consolemes`, `debugmes` |
 
 ### Exclusivos do gdMana
@@ -122,6 +133,10 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `_onStart()` | Primeira interação do jogador com o NPC (cada jogador tem sua cópia do NPC). |
 | `hasQuest(Quest.x)` / `delQuest(Quest.x)` | Confere se a quest existe / apaga a quest. |
 | `getQuestBit(Quest.x, bit)` / `setQuestBit(Quest.x, bit, on)` | Flags como bits (0 a 63) da quest, sem mexer nos outros (no lugar de `bitwise_get`/`bitwise_set`). |
+| `hasElapsed(desde, s)` / `timeLeft(desde, s)` | Já passaram `s` segundos desde `desde`? / Quantos faltam. Ex.: `if not hasElapsed(getQuestTime(Quest.x), DAY): ...` |
+| `isToday(t)` | A hora `t` é de hoje (fuso do servidor)? Para quest diária que vira à meia-noite. |
+| `MINUTE`, `HOUR`, `DAY`, `WEEK` | Durações em segundos. |
+| `map.isNpcEnabled(id)` | Confere se o NPC está ligado. |
 | `hasItem(Item.x, n)` | Atalho para `countItem(x) >= n`. |
 | `delItemAll(Item.x)` | Tira todos (atalho para `delItem(x, countItem(x))`); devolve quantos tirou. |
 | `changeItems(take, give)` | Troca atômica: tira `take` e dá `give`, ou nada. Ex.: `changeItems({Item.croconut: 1}, {Item.halfCroconut: 2})`. |

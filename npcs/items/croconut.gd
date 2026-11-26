@@ -35,7 +35,7 @@ func _weapon():
 # ao usar e devolvido com getitem quando o jogador desiste ou falha).
 
 func _hands():
-	match randi_range(0, 4): # rand(5) do eAthena
+	match rand(5):
 		0: # lost
 			narrator(tr("You hit too hard with your fist, you destroyed your {croconut}."))
 			delItem(Item.croconut)

@@ -58,6 +58,21 @@ func any(...values: Array) -> Variant:
 		return null
 	return values.pick_random()
 
+## rand do Hercules: rand(n) sorteia de 0 a n - 1; rand(a, b), de a a b
+## (inclusive; a ordem não importa).
+##   match rand(5): ...         # 0, 1, 2, 3 ou 4
+##   addItem(Item.x, rand(1, 3))
+func rand(rangeOrMin: int, maxValue: Variant = null) -> int:
+	if maxValue == null:
+		if rangeOrMin < 1:
+			error('rand(%d): o intervalo precisa ser >= 1.' % rangeOrMin)
+			return 0
+		return randi_range(0, rangeOrMin - 1)
+	if typeof(maxValue) != TYPE_INT:
+		error('rand(): o máximo precisa ser int, veio %s.' % type_string(typeof(maxValue)))
+		return rangeOrMin
+	return randi_range(mini(rangeOrMin, maxValue), maxi(rangeOrMin, maxValue))
+
 ## Scripts do jogo que só repassam chamadas para o gdMana (ex.: a base dos NPCs
 ## que dá os tipos do jogo aos atalhos). O scriptFrame pula os quadros deles,
 ## como pula os do gdMana, para o erro apontar a linha do NPC.
