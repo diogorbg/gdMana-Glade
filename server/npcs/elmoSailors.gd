@@ -1,6 +1,6 @@
 class_name NPC_Elmo extends NpcBase
 
-# "res://npcs/elmoSailors.gd"
+# "res://server/npcs/elmoSailors.txt"
 # Evol scripts.
 # Authors:
 #    Ablu

@@ -1,13 +1,13 @@
 [gd_scene format=3 uid="uid://bshrddopgese8"]
 
-[ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://addons/gdMana/playerServer.gd" id="1_25dbc"]
-[ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://addons/gdMana/scriptNode.gd" id="2_5dcop"]
-[ext_resource type="Script" uid="uid://bgin40j5sdq7g" path="res://npcs/npcGodette.gd" id="3_niolm"]
-[ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://npcs/sailors.gd" id="4_niolm"]
-[ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://npcs/narrator.gd" id="5_5dcop"]
-[ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://npcs/elmoSailors.gd" id="6_y8v1q"]
-[ext_resource type="Script" uid="uid://bc20blj87gar7" path="res://npcs/items/croconut.gd" id="7_niolm"]
-[ext_resource type="Script" uid="uid://btcjbp58kogbc" path="res://npcs/npcTopicos.gd" id="8_tpc"]
+[ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://addons/gdMana/server/playerServer.gd" id="1_25dbc"]
+[ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://addons/gdMana/server/scriptNode.gd" id="2_5dcop"]
+[ext_resource type="Script" uid="uid://bgin40j5sdq7g" path="res://server/npcs/npcGodette.gd" id="3_niolm"]
+[ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://server/npcs/sailors.gd" id="4_niolm"]
+[ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://server/npcs/narrator.gd" id="5_5dcop"]
+[ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://server/npcs/elmoSailors.gd" id="6_y8v1q"]
+[ext_resource type="Script" uid="uid://bc20blj87gar7" path="res://server/npcs/items/croconut.gd" id="7_niolm"]
+[ext_resource type="Script" uid="uid://btcjbp58kogbc" path="res://server/npcs/npcTopicos.gd" id="8_tpc"]
 
 [sub_resource type="GDScript" id="GDScript_kx6iv"]
 resource_name = "Debug"

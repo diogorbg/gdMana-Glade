@@ -122,14 +122,15 @@ static func hideFromStack(script: Script) -> void:
 static func scriptFrame() -> Dictionary:
 	var stack := get_stack()
 	if stack.is_empty(): return {}
-	# o primeiro quadro é esta função: a pasta dele é a do gdMana
-	var folder := String(stack[0].source).get_base_dir() + '/'
+	# o primeiro quadro é esta função, em <gdMana>/server/: a pasta acima
+	# é a do gdMana (pula também os quadros de shared/ e client/)
+	var folder := String(stack[0].source).get_base_dir().get_base_dir() + '/'
 	for q in stack:
 		var source := String(q.source)
 		if not source.begins_with(folder) and source not in _hiddenScripts: return q
 	return {}
 
-## "res://npcs/narrator.gd:27 em _onTalk()", ou '' se não houver pilha.
+## "res://server/npcs/narrator.gd:27 em _onTalk()", ou '' se não houver pilha.
 static func scriptLocation() -> String:
 	var q := scriptFrame()
 	return '%s:%d em %s()' % [q.source, q.line, q.function] if q else ''

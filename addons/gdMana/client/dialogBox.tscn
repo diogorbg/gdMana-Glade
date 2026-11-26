@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://coxxebolpxxnm"]
 
-[ext_resource type="Script" uid="uid://dqyjnfrgh4tqj" path="res://addons/gdMana/dialogBox.gd" id="1_0vpd4"]
+[ext_resource type="Script" uid="uid://dqyjnfrgh4tqj" path="res://addons/gdMana/client/dialogBox.gd" id="1_0vpd4"]
 
 [node name="dialogBox" type="PanelContainer" unique_id=869578341]
 anchors_preset = 12

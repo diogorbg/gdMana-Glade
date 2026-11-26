@@ -25,15 +25,22 @@ O projeto é experimental e explora duas frentes:
 
 ## Estrutura
 
+As pastas são separadas pelo destino: `shared/` vai para o cliente e o servidor, `server/` só para o servidor e `client/` só para o cliente. O gdMana repete a divisão dentro dele.
+
 ```
-addons/gdMana/        módulo gdMana, independente do jogo: ScriptRes, ScriptNode, Map, PlayerServer, Registry, Option, DialogChannel (Console, Simulated), ItemRes, ItemTableRes
+addons/gdMana/        módulo gdMana, independente do jogo
+  shared/             DialogChannel, Registry, ItemRes, ItemTableRes
+  server/             ScriptRes, ScriptNode, Option, Map, PlayerServer, Server, ConsoleChannel, SimulatedChannel
+  client/             DialogBox, UiChannel
 addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela)
 addons/itemImporter/  plugin de editor (importa o items.tsv como ItemTableRes, gera o enum Item e extrai as chaves de tradução dos itens para o POT)
-npcs/         o jogo: Enums, ItemTable, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original)
-db/           items.tsv, a tabela de itens; os NPCs ficam embutidos nos nós ScriptNode das cenas
-locale/       traduções (pt_BR.po, pot.pot)
-perspectiva/  teste_3d/  teste_depth/  sprites/  testes/   experimentos visuais e shaders
-iso_map/      textura pixel art gerada por scripts sobre um render 3D
+shared/db/            items.tsv (a tabela de itens), itemIds.gd (enum Item, gerado) e ItemTable
+server/npcs/          o jogo no servidor: Enums, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original); os NPCs ficam embutidos nos nós ScriptNode das cenas
+server/server.tscn    autoload server
+locale/               traduções (pt_BR.po, pot.pot)
+testes/               cenas de teste (NPCs, caixa de diálogo) e shaders experimentais
+perspectiva/  teste_3d/  teste_depth/  sprites/   experimentos visuais (vão para client/)
+iso_map/              textura pixel art gerada por scripts sobre um render 3D
 ```
 
 ## Exemplo de NPC
@@ -54,7 +61,7 @@ func _onTalk():
 	await close()
 ```
 
-`dialog()` não pausa; `next()`, `close()`, `select()`, `menu()` e `sleep()` pausam e exigem `await`. Veja `npcs/npcGodette.gd` para um exemplo completo e o [PLANEJAMENTO.md](PLANEJAMENTO.md) para o funcionamento e as próximas fases.
+`dialog()` não pausa; `next()`, `close()`, `select()`, `menu()` e `sleep()` pausam e exigem `await`. Veja `server/npcs/npcGodette.gd` para um exemplo completo e o [PLANEJAMENTO.md](PLANEJAMENTO.md) para o funcionamento e as próximas fases.
 
 ### Cuidado: `goto` não é chamada de função
 
@@ -139,7 +146,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `MINUTE`, `HOUR`, `DAY`, `WEEK` | Durações em segundos. |
 | `randWeighted(5, 10, 15, 70)` | Índice sorteado pelos pesos (chance = peso / soma, sem precisar somar 100). Use com `match`; o último peso pode ser o "nada acontece". |
 | `chance(5)` | `true` com 5% de chance (aceita fração, como `2.5`). |
-| `opOnce(texto, falas)` / `await menuArray(opcoes, limite)` | Menu rotativo: a opção `opOnce` some depois de escolhida, e o `menuArray` mostra só as `limite` primeiras não lidas (as `op` comuns aparecem sempre). Ex.: `npcs/npcTopicos.gd`. |
+| `opOnce(texto, falas)` / `await menuArray(opcoes, limite)` | Menu rotativo: a opção `opOnce` some depois de escolhida, e o `menuArray` mostra só as `limite` primeiras não lidas (as `op` comuns aparecem sempre). Ex.: `server/npcs/npcTopicos.gd`. |
 | `map.isNpcEnabled(id)` | Confere se o NPC está ligado. |
 | `hasItem(Item.x, n)` | Atalho para `countItem(x) >= n`. |
 | `delItemAll(Item.x)` | Tira todos (atalho para `delItem(x, countItem(x))`); devolve quantos tirou. |
@@ -156,8 +163,8 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 
 ## Tradução
 
-Os textos são escritos em inglês dentro de `tr()` e traduzidos em `locale/pt_BR.po`. Os nomes e descrições de itens ficam na tabela `db/items.tsv`: com o plugin itemImporter ativo e a tabela listada em *Localização > Modelo POT*, eles entram direto no POT.
+Os textos são escritos em inglês dentro de `tr()` e traduzidos em `locale/pt_BR.po`. Os nomes e descrições de itens ficam na tabela `shared/db/items.tsv`: com o plugin itemImporter ativo e a tabela listada em *Localização > Modelo POT*, eles entram direto no POT.
 
 ## Créditos
 
-Os diálogos e a lógica dos NPCs são baseados nos scripts do **Evol Online** e do **Moubootaur Legends**, cujos autores originais estão listados no cabeçalho de cada arquivo em `npcs/`.
+Os diálogos e a lógica dos NPCs são baseados nos scripts do **Evol Online** e do **Moubootaur Legends**, cujos autores originais estão listados no cabeçalho de cada arquivo em `server/npcs/`.

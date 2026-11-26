@@ -14,14 +14,14 @@ Versão: **Godot 4.7.2**.
 
 | Arquivo | Papel |
 |---|---|
-| `addons/gdMana/scriptRes.gd` | `ScriptRes`, base de todo NPC e uso de item: diálogo, pausas, quests, itens, erros. |
-| `addons/gdMana/registry.gd` | `Registry`: o gdMana só vê ids; o jogo entrega enums e tabela com `Registry.setup()` (autoload `db`). |
-| `addons/gdMana/*Channel.gd` | Contrato com quem mostra a conversa (`DialogChannel`) e as implementações `ConsoleChannel`/`SimulatedChannel`/`UiChannel`. |
-| `addons/gdMana/dialogBox.*` | `DialogBox`: a caixa de diálogo do cliente (paginação, máquina de escrever, botões). |
-| `addons/gdMana/scriptNode.gd`, `map.gd` | Nó que põe um NPC no mapa (recurso embutido) e o mapa que os registra pelo nome do nó. |
-| `addons/gdMana/playerServer.gd` | Quests, inventário, `channel`, cópias dos NPCs, `simulate()`/`simulateItem()`. |
-| `npcs/` | O jogo: `Enums`, `NpcBase`, `ItemTable`, `ItemDb` e os NPCs portados. |
-| `db/items.tsv` | Tabela de itens (aba TSV), importada como `ItemTableRes`; gera `npcs/itemIds.gd`. |
+| `addons/gdMana/server/scriptRes.gd` | `ScriptRes`, base de todo NPC e uso de item: diálogo, pausas, quests, itens, erros. |
+| `addons/gdMana/shared/registry.gd` | `Registry`: o gdMana só vê ids; o jogo entrega enums e tabela com `Registry.setup()` (autoload `db`). |
+| `addons/gdMana/*/*Channel.gd` | Contrato com quem mostra a conversa (`shared/DialogChannel`) e as implementações `server/ConsoleChannel`, `server/SimulatedChannel` e `client/UiChannel`. |
+| `addons/gdMana/client/dialogBox.*` | `DialogBox`: a caixa de diálogo do cliente (paginação, máquina de escrever, botões). |
+| `addons/gdMana/server/scriptNode.gd`, `map.gd` | Nó que põe um NPC no mapa (recurso embutido) e o mapa que os registra pelo nome do nó. |
+| `addons/gdMana/server/playerServer.gd` | Quests, inventário, `channel`, cópias dos NPCs, `simulate()`/`simulateItem()`. |
+| `server/npcs/` | O jogo: `Enums`, `NpcBase`, `ItemDb` e os NPCs portados. |
+| `shared/db/items.tsv` | Tabela de itens (aba TSV), importada como `ItemTableRes` (`ItemTable`); gera `shared/db/itemIds.gd`. |
 | `testes/testeGodette.tscn` | Cenários de simulação. |
 
 ### 1.2 O caminho de uma conversa
@@ -53,7 +53,7 @@ await p1.talkNpc("npcGodette")
 ### 1.5 Testes e depuração
 
 - `await p1.simulate(npcId, escolhas)` / `simulateItem(Item.x, escolhas)` devolvem `ok`, `error` e `transcript`. Na `testeGodette.tscn`, cada cenário é um `Dictionary`; `SO` filtra pelo nome e `IDIOMA` fixa o locale.
-- Erros saem com `em res://npcs/<npc>.gd:<linha>`. Em `addons/gdMana/`, use `error(msg)` ou `ScriptRes.scriptLocation()`.
+- Erros saem com `em res://server/npcs/<npc>.gd:<linha>`. Em `addons/gdMana/`, use `error(msg)` ou `ScriptRes.scriptLocation()`.
 - A `testeGodette.tscn` deve sair sem `ObjectDB instances leaked`. Se voltar, `--verbose` ou ObjectDB Profiler (*Inbound References* mostra quem segura a cópia).
 
 ---
@@ -68,7 +68,7 @@ await p1.talkNpc("npcGodette")
 ### Fase 3: conforto ao escrever NPC
 
 - [x] **Funções e lambdas no `op()`** (`op(tr("Yes."), func(): dialog(...))`): o `menu()` chama a função com `await`, então ela pode pausar (`await next()`) e abrir outro `menu()`/`select()`. O retorno é ignorado (o `menu()` devolve só o índice). Cancelar no meio da função não roda o resto nem vaza. Exemplo: `funcPausa()` da Godette.
-- [ ] **Comandos de eAthena que faltam**, conforme os portes pedirem (primeiro como stubs): `warp`, `savepoint`, `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`. Referência em `addons/gdMana/npc.txt`.
+- [ ] **Comandos de eAthena que faltam**, conforme os portes pedirem (primeiro como stubs): `warp`, `savepoint`, `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`. Referência em `addons/gdMana/server/npc.txt`.
 - [x] Croconut: descomentar `piouSlayer`, `woodenSword` e `artisBacksword` quando existirem no `items.tsv`.
 
 ### Ferramentas (opcionais)
@@ -80,18 +80,18 @@ await p1.talkNpc("npcGodette")
 
 ### Fase 6: tradução
 
-- [ ] Registrar automaticamente os scripts de `npcs/` em `translations_pot_files`.
+- [ ] Registrar automaticamente os scripts de `server/npcs/` em `translations_pot_files`.
 - [ ] Separar os dados de cliente do item (`icon`/`visual`) quando houver cliente (ver "Itens em público e privado" na Fase 8).
 - [ ] **Traduzir pelo idioma do jogador** (`l()`, `lg()`, `ln()` no `ScriptRes`, no lugar do `tr()` nos NPCs). O `tr()` usa o idioma do processo (o `TranslationDomain` só tem um `locale_override`), e no servidor cada jogador tem o seu. A tradução sai do `player.locale` (`TranslationServer.find_translations()` ou um `TranslationDomain` por idioma). O `tr()` fica para o cliente (`DialogBox`, interface).
   - `l(texto)`: como o `l()` do eAthena.
   - `lg(...)`: pelo gênero do jogador, como o `lg()` do Evol (conferir a assinatura: um texto com contexto ou dois textos). Exige o gênero no `PlayerServer`.
   - `ln(singular, plural, n)`: plural (nome nosso, se o Evol não tiver um).
-  - **POT do servidor:** o parser da Godot não conhece essas funções, e um `EditorTranslationParserPlugin` para `.gd` substitui o nativo em todos os `.gd` (o `get_parser()` devolve o primeiro, e os do usuário vêm antes). Melhor uma ferramenta à parte que lê só `npcs/` e gera o POT do servidor, separado do POT da Godot (interface).
+  - **POT do servidor:** o parser da Godot não conhece essas funções, e um `EditorTranslationParserPlugin` para `.gd` substitui o nativo em todos os `.gd` (o `get_parser()` devolve o primeiro, e os do usuário vêm antes). Melhor uma ferramenta à parte que lê só `server/npcs/` e gera o POT do servidor, separado do POT da Godot (interface).
   - Decidir junto com o `NetChannel` (Fase 8): o servidor manda o texto já traduzido (como no Evol, e o `formatText()` fica onde está) ou o original para o cliente traduzir.
 
 ### Fase 7: interface de diálogo
 
-- [x] **`UiChannel`** com `RichTextLabel` (BBCode no lugar do `mesc`), paginação no cliente, máquina de escrever (`visible_ratio` + `Tween`), botões de opção. A caixa é a `DialogBox` (`addons/gdMana/dialogBox.tscn`), que não conhece o canal: o `NetChannel` do cliente pode usar a mesma. Teste: `testes/testeDialogo.tscn`.
+- [x] **`UiChannel`** com `RichTextLabel` (BBCode no lugar do `mesc`), paginação no cliente, máquina de escrever (`visible_ratio` + `Tween`), botões de opção. A caixa é a `DialogBox` (`addons/gdMana/client/dialogBox.tscn`), que não conhece o canal: o `NetChannel` do cliente pode usar a mesma. Teste: `testes/testeDialogo.tscn`.
 - [x] Paginar fala longa que não cabe na caixa: a `DialogBox` divide a fala pelas linhas que cabem (`scroll_to_line` + `visible_characters`, sem barra de rolagem) e refaz a página se a caixa mudar de tamanho. Avisa quando pagina (`warnOverflow`); o corte manual é `[page]` (`DialogChannel.PAGE_BREAK`), feito pelo `ScriptRes.splitPages()`, que também serve nas traduções.
 - [x] Escapar o BBCode das variáveis das falas (`{player}` com `[` virava tag): o `setTextVars` escapa (`DialogChannel.escapeBBCode`, `[` → `[lb]`), e só o `setTextVarsBBCode` aceita BBCode. O `formatText()` troca as `{chaves}` numa passada só (um valor `{x}` não vira outra variável), e o `dialog()` separa o falante antes, então um `: ` no valor não muda quem fala.
 - [ ] Tag `[item=13.croconut]` (`db.getItemTag`) como link clicável (`[url]` + `meta_clicked`).
@@ -101,28 +101,38 @@ await p1.talkNpc("npcGodette")
 
 **Separar cliente e servidor antes da rede.** Hoje tudo roda junto: o cliente levaria os scripts dos NPCs, e o servidor, texturas e modelos sem uso. Um projeto só, com dois presets de exportação. O que é privado **não vai no PCK do cliente**: criptografar o PCK ou exportar o GDScript em tokens binários só atrasa (a chave fica no executável, e os tokens se descompilam).
 
-- [ ] **Pastas por destino** (mover pelo editor, para os `.uid` acompanharem). Nada em `client/` ou `shared/` cita `server/`, e nada em `shared/` cita `client/` (conferir com `--check-only` numa cópia, como o gdMana):
+- [x] **Pastas por destino.** Nada em `client/` ou `shared/` cita `server/`, e nada em `shared/` cita `client/`. O gdMana tem as mesmas três subpastas, para continuar um módulo só (copiar a pasta inteira para outro projeto) e ter os mesmos filtros de exportação:
 
   | Pasta | Vai para | Conteúdo |
   |---|---|---|
-  | `shared/` | os dois | núcleo do gdMana (`ScriptRes`, `Registry`, `Option`, `DialogChannel`), `itemIds.gd`, dados públicos dos itens, geometria dos mapas (colisão, navmesh, marcadores) |
-  | `server/` | servidor | `npcs/*.gd`, `npcs/items/*.gd`, `NpcBase`, enum `Quest`, lógica do `PlayerServer`, dados privados dos itens |
-  | `client/` | cliente | `DialogBox`, `UiChannel`, sprites, shaders, `.glb`, experimentos 2.5D |
+  | `addons/gdMana/shared/` | os dois | `DialogChannel`, `Registry`, `ItemRes`, `ItemTableRes` |
+  | `addons/gdMana/server/` | servidor | `ScriptRes`, `ScriptNode`, `Option`, `Map`, `PlayerServer`, `Server`, `ConsoleChannel`, `SimulatedChannel` |
+  | `addons/gdMana/client/` | cliente | `DialogBox`, `UiChannel` |
+  | `shared/db/` | os dois | `items.tsv`, `itemIds.gd` (gerado), `ItemTable`. Depois: dados públicos dos itens e geometria dos mapas (colisão, navmesh, marcadores) |
+  | `server/` | servidor | `npcs/` (`NpcBase`, `Enums` com o `Quest`, `ItemDb`, os NPCs e `items/`) e `server.tscn` (autoload `server`). Depois: dados privados dos itens |
+  | `client/` | cliente | ainda vazia (ver o item abaixo) |
+
+  - O `ScriptRes`, que o plano punha em `shared/`, é do servidor: ele usa `PlayerServer` e `Map`, e o cliente não roda script de NPC. O `Option` vai junto, porque só o `ScriptRes` o usa.
+  - O `scriptFrame` agora pula a pasta **acima** da do `scriptRes.gd` (a raiz do gdMana, com `shared/` e `client/`).
+  - Movido com `git mv` (com os `.uid`), trocando os `path=` nas cenas, no `project.godot`, no `items.tsv.import` (`source_file` e `enum_script`) e no padrão do importador. As referências do `pot.pot`/`pt_BR.po` também, mas os números de linha do `scriptRes.gd` só se acertam ao regerar o POT.
+  - Os testes (`testeGodette`, `testeDialogo`) ficam em `testes/`, fora das pastas de destino: são o modo "tudo junto" e podem citar qualquer pasta.
+  - Conferido: `--check-only` de cada `.gd` do gdMana copiado para projetos vazios (só `shared/`, `shared/` + `server/`, `shared/` + `client/` e tudo), os 15 cenários do `testeGodette` sem vazamento, o `testeDialogo` carregando e os erros ainda apontando a linha do script.
+- [ ] **Mover os experimentos 2.5D para `client/`, pelo editor** (`perspectiva/`, `teste_3d/`, `teste_depth/`, `sprites/`, `iso_map/` e os shaders e cenas de shader de `testes/`). Pelo editor porque os `.glb.import` guardam os caminhos dos sub-recursos extraídos (`sprites/*.res`, `teste_3d/assets/*.res`, os materiais de `teste_3d/`), e o `git mv` não os acompanha. Depois, conferir no `git status` se só mudaram caminhos e abrir as cenas 3D.
 
 - [ ] **Mapa em duas camadas.** Hoje o `ScriptNode` embute o NPC na cena do mapa, o que amarra o script à cena do cliente. Separar em `mapa.tscn` (compartilhado) e `mapa_npcs.tscn` (só servidor, com os `ScriptNode`, instanciado por cima). No cliente, o NPC é só aparência (sprite, nome, posição), criada pelo `MultiplayerSpawner` com dados do servidor.
 - [ ] **Itens em público e privado:** `name`, `desc`, ícone e tipo de um lado; `useScript`, efeitos e drops do outro. Duas tabelas `.tsv` ou o importador gerando dois recursos de uma tabela.
 - [ ] **Tradução das falas no servidor.** As falas estão em `tr()` nos NPCs: com o `.po` no cliente, todo o conteúdo do jogo vai junto (spoiler, não lógica). O servidor traduz pelo idioma de cada jogador (um `TranslationDomain` por idioma, `set_locale_override` + `translate`) e manda o texto pronto, como o Evol. O `.po` do cliente fica só com a interface e os itens.
-- [ ] **Autoloads:** `db` chama `Registry.setup` com `Quest`, que não existe no cliente (lá, setup só com os itens, ou as quests vindas do servidor se houver log de quests). Ver também o `server` abaixo.
+- [ ] **Autoloads:** os dois (`db` e `server`) estão em `server/`, então o preset do cliente quebra enquanto não forem separados. O `db` chama `Registry.setup` com `Quest`, que não existe no cliente (lá, setup só com os itens, ou as quests vindas do servidor se houver log de quests). A parte dos itens (`getItem`, `getItemTag`, `listItems`) pode ir para `shared/`. Ver também o `server` abaixo.
 - [ ] **Presets de exportação:**
-  - Cliente: *Resources → Exclude filter* `server/*` (só funciona se nenhuma cena do cliente carregar algo dali).
-  - Servidor: *Export as dedicated server* (feature `dedicated_server`, `--headless` forçado), **Strip Visuals** no geral e **Remove** em `client/`.
+  - Cliente: *Resources → Exclude filter* `server/*, addons/gdMana/server/*` (só funciona se nenhuma cena do cliente carregar algo dali).
+  - Servidor: *Export as dedicated server* (feature `dedicated_server`, `--headless` forçado), **Strip Visuals** no geral e **Remove** em `client/` e `addons/gdMana/client/`.
   - Cena inicial por feature tag (`application/run/main_scene.dedicated_server`) ou cena de boot com `OS.has_feature("dedicated_server")`.
   - Conferir exportando com *Export PCK/ZIP* em `.zip`.
 - [ ] **Modo "tudo junto"** continua: um processo servidor + cliente (listen server), com o `UiChannel` local no lugar do `NetChannel`. Opcional: um terceiro preset "completo" para jogar com amigos.
 
 Ordem: pastas → mapa em camadas → itens público/privado → presets e conferência dos `.zip` → `NetChannel` e transporte.
 
-- [ ] **`NetChannel`** nos Nodes (`PlayerServer`, mesmo `NodePath` no cliente e no servidor), só com textos e números:
+- [ ] **`NetChannel`** nos Nodes (`PlayerServer`, mesmo `NodePath` no cliente e no servidor), só com textos e números. Para isso o `PlayerServer` (hoje em `addons/gdMana/server/`) se divide: o nó e as RPCs em `shared/`, a lógica (quests, inventário, cópias) no servidor.
 
   | servidor → cliente | cliente → servidor |
   |---|---|
@@ -131,7 +141,7 @@ Ordem: pastas → mapa em camadas → itens público/privado → presets e confe
 - [ ] Desconexão/saída do mapa → `cancelTalk()`; tempo limite para diálogo aberto (AFK).
 - [ ] *(Depois)* Cada conversa como `RefCounted` próprio em vez de `duplicate()` do Resource.
 - [ ] Transporte (ENet/WebSocket/WebRTC), `MultiplayerSpawner`/`Synchronizer`, servidor headless. Limite: uma `SceneTree` por processo.
-- [ ] Rever o autoload `server` (`testes/server.tscn`), carregado em todas as cenas, inclusive as 3D.
+- [ ] Rever o autoload `server` (`server/server.tscn`), carregado em todas as cenas, inclusive as 3D.
 
 ### Fase 9: desempenho (opcional, só quando o profiler pedir)
 

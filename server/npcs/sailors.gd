@@ -1,6 +1,6 @@
 class_name NPC_Sailors extends NpcBase
 
-# "res://npcs/sailors.txt"
+# "res://server/npcs/sailors.txt"
 # Evol scripts.
 # Authors:
 #    4144

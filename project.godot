@@ -20,8 +20,8 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-db="*res://npcs/itemDb.gd"
-server="res://testes/server.tscn"
+db="*res://server/npcs/itemDb.gd"
+server="res://server/server.tscn"
 
 [debug]
 
@@ -80,7 +80,7 @@ move_down={
 
 locale/translation_remaps={}
 locale/translations=PackedStringArray("res://locale/pt_BR.po")
-locale/translations_pot_files=PackedStringArray("res://addons/gdMana/scriptRes.gd", "res://npcs/narrator.gd", "res://npcs/elmoSailors.gd", "res://npcs/sailors.gd", "res://npcs/items/croconut.gd", "res://db/items.tsv", "res://addons/gdMana/dialogBox.tscn")
+locale/translations_pot_files=PackedStringArray("res://addons/gdMana/server/scriptRes.gd", "res://server/npcs/narrator.gd", "res://server/npcs/elmoSailors.gd", "res://server/npcs/sailors.gd", "res://server/npcs/items/croconut.gd", "res://shared/db/items.tsv", "res://addons/gdMana/client/dialogBox.tscn")
 
 [rendering]
 

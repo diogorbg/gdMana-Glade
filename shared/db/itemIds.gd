@@ -1,4 +1,4 @@
-# Gerado pelo importador a partir de res://db/items.tsv. Não edite: mude a tabela.
+# Gerado pelo importador a partir de res://shared/db/items.tsv. Não edite: mude a tabela.
 
 enum Item {
 	gold = 1,

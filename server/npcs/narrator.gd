@@ -1,6 +1,6 @@
 class_name NPC_Narrator extends NpcBase
 
-# "res://npcs/narrator.txt"
+# "res://server/npcs/narrator.txt"
 # Evol scripts.
 # Moubootaur Legends scripts.
 # Author:

@@ -1,0 +1,17 @@
+[remap]
+
+importer="gdmana.item_table"
+importer_version=1
+type="Resource"
+uid="uid://clf4oj0iai2vx"
+path="res://.godot/imported/items.tsv-74b03e0e88ed97a6fa534f0a7864939b.res"
+
+[deps]
+
+source_file="res://shared/db/items.tsv"
+dest_files=["res://.godot/imported/items.tsv-74b03e0e88ed97a6fa534f0a7864939b.res"]
+
+[params]
+
+enum_script="res://shared/db/itemIds.gd"
+enum_name="Item"
