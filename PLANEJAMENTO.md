@@ -133,8 +133,75 @@ Ordem: pastas → mapa em camadas → itens público/privado → presets e confe
 - [ ] Transporte (ENet/WebSocket/WebRTC), `MultiplayerSpawner`/`Synchronizer`, servidor headless. Limite: uma `SceneTree` por processo.
 - [ ] Rever o autoload `server` (`testes/server.tscn`), carregado em todas as cenas, inclusive as 3D.
 
+### Fase 9: desempenho (opcional, só quando o profiler pedir)
+
+Na escala do TMW (até ~250 jogadores), um servidor Godot headless em GDScript cabe numa VPS de 1 GB. As medidas na 4.7.2 headless: ~92 MB de processo vazio, ~2,3 KB por `Node3D` com script, ~1,4 KB por `Resource` e ~130 ns por chamada de método GDScript tipado. O que pesa é a CPU da lógica quente (IA, visibilidade, combate), não o diálogo.
+
+**O núcleo de diálogo fica em GDScript.** `ScriptRes`, canais, `menu` e `select` passam o tempo esperando o jogador. Reescrever em outra linguagem não ganha nada e perde o `await`, a recarga a quente e os erros com a linha do NPC (o Hercules faz o mesmo: motor em C, NPCs em script).
+
+Antes de sair do GDScript, nesta ordem:
+
+- [ ] **Medir:** profiler, monitores de `Performance` e um benchmark com N monstros e N jogadores.
+- [ ] **Mapa do servidor como grade**, não física 3D: células andáveis num `PackedByteArray` (O(1)) e caminho pelo `AStarGrid2D` (C++ na engine). NavMesh e colisão 3D só no cliente. É o maior ganho, e é como o Hercules faz.
+- [ ] **Monstro não é nó no servidor:** um gerenciador por mapa com arrays (`PackedVector2Array` de posição, `PackedInt32Array` de hp e estado). Os nós visuais ficam no cliente.
+- [ ] **IA em 10 Hz** (os 100 ms do Hercules), distribuída entre frames, e servidor com `Engine.max_fps`/`physics_ticks_per_second` baixos.
+- [ ] **Mapa sem jogador dorme:** monstros param, como as cópias dos NPCs que são descartadas quando o jogador sai.
+- [ ] **Área de interesse:** grade de setores para mandar atualizações só a quem está perto (em MMO, a rede pesa mais que a CPU).
+- [ ] **Fachada fina em GDScript** para monstros e combate (`map.spawnMonster(...)`, `player.attack(...)`), como as funções do personagem que ficam no `PlayerServer`. Assim a implementação pode trocar depois sem mexer nos NPCs.
+
+Se ainda assim o tick do mundo dominar o frame:
+
+- [ ] **Simulação do mundo em GDExtension** (Rust com godot-rust/gdext ou C++ com godot-cpp): grade, pathfinding, monstros, combate e visibilidade. **API grossa:** `world.tick(delta)` processa tudo e devolve eventos (`mob 12 morreu, matador = player 3`), e o GDScript reage (quest, drop, fala). Uma chamada por monstro por frame anula o ganho. Ganho esperado: 20 a 100x em laço numérico apertado; quase nada sobre o que já é C++ na engine.
+
+  | | Prós | Contras |
+  |---|---|---|
+  | **Rust** (gdext) | segurança de memória, cargo, biblioteca reutilizável em outros jogos | bindings ainda sem 1.0, API muda entre versões, um build por plataforma |
+  | **C++** (godot-cpp) | oficial, mesma linguagem da engine, pode virar módulo da engine | mais fácil errar com memória, build mais chato |
+  | **C#** | o mais fácil, várias vezes mais rápido que GDScript | GC, limitações em algumas plataformas (web), segunda linguagem de script |
+
+### Fase 10: cliente oficial do TMW (protocolo tmwAthena)
+
+Objetivo: o jogador conecta no servidor gdMana com o cliente oficial (Mana 0.8, ManaPlus ou ManaVerse) sem perceber a diferença. O cliente só conhece **o protocolo** (os pacotes) e **os dados do cliente** (mapas, sprites, itens), que baixa do servidor de updates. É como funcionam os servidores alternativos (o TMW-BR, que se dividiu em vários).
+
+**Protocolo do tmwAthena, não o do Evol2.** Os três clientes falam o tmwAthena; o Evol2 (Hercules) só o ManaVerse fala, e é o protocolo do Ragnarok inteiro. A referência é o [`tools/protocol.py`](https://github.com/themanaworld/tmwa/blob/master/tools/protocol.py) do tmwa: cada pacote com ID, nome, campos (offset e tipo), tamanho e descrição. O que o cliente espera de cada pacote está no ManaPlus (`src/net/tmwa/`).
+
+- [ ] **Rede só com Godot:** `TCPServer` + `StreamPeerTCP` (funciona em qualquer plataforma, sem extensão), um processo escutando as portas de login, personagens e mapa. Pacotes binários little-endian (`get_u16`, `put_u32`...): 2 bytes de ID e, nos variáveis, 2 bytes de tamanho.
+- [ ] **Tabela de pacotes gerada** a partir do `protocol.py` (como o `itemImporter` gera o enum dos itens), em vez de escrita à mão.
+- [ ] **Entrada no jogo** (IDs conferidos no `protocol.py`):
+  - login: cliente `0x0064` (conta e senha) → `0x0063` (URL de updates) + `0x0069` (servidores) ou `0x006a` (erro)
+  - personagens: cliente `0x0065` → `0x006b` (lista) → cliente `0x0066` (escolhe) → `0x0071` (endereço do mapa)
+  - mapa: cliente `0x0072` → `0x0073` → cliente `0x007d` (mapa carregado)
+- [ ] **`TmwaChannel`**, mais um `DialogChannel` (sem mexer nos NPCs):
+
+  | `DialogChannel` | Pacote |
+  |---|---|
+  | `showLines` | `0x00b4` (uma linha de texto) |
+  | `showNext` | `0x00b5` |
+  | `showClose` | `0x00b6` |
+  | `showOptions` | `0x00b7` (opções separadas por `:`) |
+  | `advance()` ← | `0x00b9` |
+  | `choose(i)` ← | `0x00b8` (a partir de 1; `0xff` = desistiu → `cancelTalk()`) |
+  | `talkNpc` ← | `0x0090` (clique no NPC) |
+
+  O BBCode vira os códigos de cor do cliente (`##1`...`##0`, os do `mesc`), e o falante vai como uma linha `[Nome]`. Input de número e de texto existe no protocolo (conferir os IDs).
+- [ ] **Dados do cliente:** a URL do `0x0063` é uma pasta HTTP com os arquivos. O servidor e esses dados concordam nos ids: o id no `items.tsv` é o mesmo do `items.xml` do cliente, e os nomes dos mapas também. A colisão vem da camada de colisão dos mapas do Tiled (`.tmx`), lida como grade (a mesma da Fase 9). Os dados do TMW são livres (GPL/CC-BY-SA): dá para reaproveitar com os créditos e com outro nome.
+- [ ] **O mundo é 2D em tiles**, como no cliente oficial. Os experimentos 2.5D ficam para um cliente Godot próprio, que pode falar o mesmo protocolo (um servidor, dois clientes).
+
+Ordem mínima:
+
+1. Login, personagem e mapa com uma conta fixa: o jogador aparece parado.
+2. Andar (cliente `0x0085` → `0x0087`) e ver os outros jogadores.
+3. Chat (cliente `0x008c` → `0x008d`).
+4. NPC pelo `TmwaChannel`: o primeiro teste de verdade do gdMana com o cliente oficial.
+5. Inventário e itens; warp (`0x0091`).
+6. Monstros e combate (a parte maior).
+
+Para validar: rodar o tmwAthena com o serverdata do Legacy localmente, comparar o tráfego (Wireshark) com o do gdMana e testar com o Mana 0.8 e o ManaVerse.
+
 ## Ordem sugerida
 
 1. **Fase 4** (salvar e carregar).
 2. **Fase 3** e ferramentas, conforme o incômodo aparecer ao portar NPCs.
 3. **Fases 6, 7 e 8**, quando o sistema sair do console.
+4. **Fase 10** depois da separação cliente/servidor da Fase 8 (o `TmwaChannel` pode ser testado antes, no console).
+5. **Fase 9**, só se o profiler mostrar gargalo.
