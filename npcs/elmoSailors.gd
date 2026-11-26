@@ -42,7 +42,7 @@ func _onTalk() -> void:
 	#addtimer(45000,"Magic Arpan::OnSlow")
 	#warp( "000-2-1", 50, 38)
 	#savepoint ("000-2-1", 50, 38)
-	#percentheatr(100, 100)
+	player.percentHeal(100, 100)
 
 func onSlow():
 	npcTalk3(tr("(Click on us to continue the introduction.)"))

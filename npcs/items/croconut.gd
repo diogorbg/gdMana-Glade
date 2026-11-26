@@ -17,11 +17,7 @@ func _onUse():
 	#setTextVars({'croconut': db.getItemTag(Item.croconut)})
 	setTextVars({'croconut': getItemName(Item.croconut)})
 	narrator(tr("Do you want to cut this {croconut}?"))
-	var resp1 := await menu(
-		op(tr('Yes.'), _weapon),
-		tr('No.')
-	)
-	print('resp1: ', resp1)
+	if await askYesNo(): await _weapon()
 
 func _weapon():
 	narrator(tr("Which of your weapons do you want to use in order to cut this {croconut}?"))

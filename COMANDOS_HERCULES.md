@@ -33,8 +33,8 @@ Em ordem de quanto mudariam a escrita de NPCs:
    - Eventos do jogador: entrou no mapa, saiu, matou um monstro, subiu de nível.
 
    No Hercules, o próprio label do script é o evento. Aqui, o natural seria um método virtual no `ScriptRes` disparado por sinais do `Map`/`PlayerServer`.
-2. ⭐ **Escopos de variável** (ver a [tabela abaixo](#escopos-de-variável)). O plano de criar as cópias quando o jogador entra no mapa e apagar quando ele sai casa bem com o Hercules, onde o NPC não guarda nada do jogador. O que precisa sobreviver vai para a quest. Falta um lugar para a **variável temporária do personagem** (`@x`), que dura até o logout e atravessa mapas.
-3. ⭐ **Quest com 3 valores e um tempo** (`getq`, `getq2`, `getq3`, `getqtime`, do Evol). O `getqtime` é a base das quests diárias e dos cooldowns do ML ("volte amanhã"). No gdMana, a quest é um `int` de 64 bits (com os bits); um campo de tempo à parte (`getQuestTime`/`setQuestTime`) resolveria sem mudar o resto.
+2. ⭐ **Escopos de variável** (ver a [tabela abaixo](#escopos-de-variável)). O plano de criar as cópias quando o jogador entra no mapa e apagar quando ele sai casa bem com o Hercules, onde o NPC não guarda nada do jogador. O que precisa sobreviver vai para a quest. ✅ A **variável temporária do personagem** (`@x`), que dura até o logout e atravessa mapas, é o `player.temp`.
+3. ✅ **Quest com tempo** (`getqtime` do Evol): `getQuestTime`/`setQuestTime`, à parte do valor, com `hasElapsed`, `timeLeft` e `isToday` para as quests diárias e as esperas do ML ("volte amanhã"). O `getq2`/`getq3` ficam de fora: a quest é um `int` de 64 bits, e os bits cobrem.
 4. ⭐ **Timers**:
    - `addtimer`/`deltimer`: por jogador, roda um label do NPC depois de N ms, mesmo fora da conversa.
    - `initnpctimer` + `OnTimer<ms>`: do NPC, sem jogador.
@@ -58,7 +58,7 @@ Em ordem de quanto mudariam a escrita de NPCs:
     Na Godot, isso vira visibilidade de nós e regiões de NavMesh/colisão.
 13. ⭐ **Monstros com evento**: `monster`/`areamonster` com `"NPC::OnMorte"`, `killmonster` e `mobcount`. É o padrão de "mate 5 slimes que eu invoquei".
 14. ⭐ **Instâncias** (`instance_create`, `instance_attachmap`...): um mapa privado por jogador ou grupo, com NPCs próprios. O plano de "NPCs vivem enquanto o jogador está no mapa" é meio caminho andado.
-15. **Utilidades do ML** que valem como atalho: `any(...)` (fala aleatória; em GDScript é `[...].pick_random()`), `g(masc, fem)`/`lg` (gênero, ver Fase 6) e `askyesno` (menu sim/não pronto).
+15. **Utilidades do ML** que valem como atalho: ✅ `any(...)` e `askYesNo()`. Falta o `g(masc, fem)`/`lg` (gênero, ver Fase 6).
 
 ---
 
@@ -69,7 +69,7 @@ No Hercules, o prefixo do nome decide onde a variável mora e quanto ela dura. S
 | Hercules | Dono e duração | Hoje no gdMana | No plano "cópias só enquanto o jogador está no mapa" |
 |---|---|---|---|
 | `.@x` | a execução do script | variável local (`var x`) | igual |
-| `@x` | personagem, **até o logout** | variável da cópia do NPC (some ao sair do mapa) | ⭐ precisa de um lugar no `PlayerServer` (ex.: `player.temp`, um `Dictionary` não salvo) |
+| `@x` | personagem, **até o logout** | ✅ `player.temp['x']` (um `Dictionary` não salvo, de todos os NPCs) | igual |
 | `x` (sem prefixo) | personagem, permanente | quests (`getQuest`/`setQuest`) | igual: é o que o NPC "resgata" depois |
 | `#x` | conta, permanente | — | futuro (vários personagens por conta) |
 | `##x` | conta, em todos os servidores | — | ➖ |
@@ -163,7 +163,7 @@ OnTouch:                         // jogador pisou na área 2x2
 | `prompt(...)` | `select` que deixa cancelar (devolve 255) | ⭐ opção "cancelar" do canal |
 | `rif(cond, "texto")` (Evol) | o texto se `cond`, senão `""` (esconde a opção) | ✅ (`opif`) |
 | `menuaction(x)`, `menuimage(a, b)` (ML) | opção com formato especial no cliente | ➖ |
-| `askyesno()` (ML) | menu sim/não pronto | ⭐ atalho simples |
+| `askyesno()` (ML) | menu sim/não pronto | ✅ (`await askYesNo()`, devolve `bool`) |
 | `input .@var {,min, max}` | pede número ou texto | ⭐ |
 | `requestitem` / `requestitems {n}` (Evol) | o jogador escolhe item(ns) do inventário | ⭐ |
 | `requestlang` (Evol) | pergunta o idioma | ➖ cliente |
@@ -186,8 +186,8 @@ OnTouch:                         // jogador pisou na área 2x2
 |---|---|---|
 | `getq(Q)` / `setq Q, v {,v2, v3}` (Evol) | valor da quest no log | ✅ (`getQuest`/`setQuest`) |
 | `getq2`, `getq3`, `setq2`, `setq3` (Evol, ML) | 2º e 3º valores da quest | ⭐ ou bits (`getQuestBit`) |
-| `getqtime(Q)`, `setqtime` (Evol, ML) | tempo guardado na quest | ⭐ quests diárias e cooldown |
-| `compareandsetq Q, atual, novo` (ML) | troca só se estiver no valor esperado | ⭐ evita "pular" etapa |
+| `getqtime(Q)`, `setqtime` (Evol, ML) | tempo guardado na quest | ✅ (`getQuestTime`/`setQuestTime`, com `hasElapsed`, `timeLeft` e `isToday`) |
+| `compareandsetq Q, atual, novo` (ML) | troca só se estiver no valor esperado | ✅ (`compareAndSetQuest`, devolve se mudou) |
 | `setquest`, `completequest`, `erasequest`, `questprogress` | quest log nativo do Hercules | ➖ o Evol usa `getq`/`setq` |
 | `QUEST & bit` (TMW Legacy, ML) | flags em bits | ✅ (`getQuestBit`/`setQuestBit`) |
 | `setd "nome"+i, v` / `getd(...)` | variável por nome montado | ➖ `Dictionary` |
@@ -225,7 +225,8 @@ OnTouch:                         // jogador pisou na área 2x2
 | `getmapxy(.@m$, .@x, .@y)` | posição | ⭐ |
 | `isin("mapa", x1, y1, x2, y2)`, `isat(...)` (ML) | está nesta área? | ⭐ |
 | `getmapname()` (Evol), `getmap()` (ML) | mapa atual | ⭐ |
-| `heal hp, sp`, `percentheal`, `itemheal`, `die()` (ML) | vida e mana | ⭐ uso de poção |
+| `heal hp, sp`, `percentheal` | vida e mana | ✅ (`player.heal`, `player.percentHeal`) |
+| `itemheal`, `die()` (ML) | cura de item, morte | ⭐ uso de poção |
 | `getexp base, job` | experiência | ⭐ recompensa de quest |
 | `sc_start SC_x, ms, v`, `sc_end`, `getstatus` | buffs e status | ⭐ |
 | `skill`, `addtoskill`, `getskilllv` | habilidades | ⭐ depois |
@@ -275,7 +276,7 @@ OnTouch:                         // jogador pisou na área 2x2
 | `sleep ms` | espera e solta o jogador | ➖ (decidido não ter) |
 | `addtimer ms, "NPC::label"` / `deltimer`, `addtimercount` | timer **do jogador** que roda um label do NPC | 📝 |
 | `initnpctimer`, `startnpctimer`, `stopnpctimer`, `setnpctimer`, `getnpctimer`, `attachnpctimer` + `OnTimer<ms>` | timer **do NPC** | ⭐ `createTimer` / `Timer` |
-| `gettimetick(2)` | segundos Unix | ➖ `Time.get_unix_time_from_system()` |
+| `gettimetick(2)` | segundos Unix | ✅ (`now()`; durações `MINUTE`, `HOUR`, `DAY`, `WEEK`) |
 | `gettime(...)`, `gettimestr(...)` | hora, dia, mês | ➖ `Time.get_datetime_dict_from_system()` |
 | `OnInit` | servidor (ou NPC) carregou | ✅ (`_onInit`) |
 | `OnClock0600`, `OnMinute30`, `OnHour12`, `OnDay1225` | relógio do mundo | ⭐ eventos de horário (dia e noite, festas) |
@@ -315,7 +316,7 @@ Na Godot, cada instância seria uma cópia da subárvore do mapa (só existe uma
 | Comando | O que faz | gdMana |
 |---|---|---|
 | `rand(a, b)`, `rand2` (ML) | aleatório | ➖ `randi_range` |
-| `any(a, b, ...)`, `any_of(arr)` (ML) | um aleatório | ➖ `pick_random()` |
+| `any(a, b, ...)`, `any_of(arr)` (ML) | um aleatório | ✅ (`any(a, b, ...)`; para lista, `pick_random()`) |
 | `min`, `max`, `pow`, `sqrt`, `distance`, `cap_value` | matemática | ➖ |
 | `setarray`, `getarraysize`, `deletearray`, `cleanarray`, `copyarray`, `inarray` | arrays | ➖ `Array` |
 | `htnew`, `htget`, `htput`... (Evol, 14 comandos) | hashtable | ➖ `Dictionary` |

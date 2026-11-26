@@ -80,6 +80,8 @@ func _ready() -> void:
 		var npcNode := get_node(npcId) as ScriptNode
 		if not player.visible or not npcNode.visible: continue
 		player.quests.clear()
+		player.questTimes.clear()
+		player.temp.clear()
 		var quests: Dictionary = c.get('quests', {})
 		for q in quests: player.quests[Enums.Quest.find_key(q)] = quests[q]
 		player.items.clear()

@@ -10,9 +10,20 @@ signal itemChanged(item: int, before: int, after: int)
 @export var playerName: String
 @export var hp: int = 100
 @export var maxHp: int = 100
+@export var sp: int = 100
+@export var maxSp: int = 100
 
 ## Valor de cada quest, pelo nome no enum de quests do jogo (Registry.quests).
 var quests: Dictionary[String, int] = {}
+## Hora guardada em cada quest (segundos Unix), pelo nome, como o tempo do
+## getq/setq do Evol. Fica à parte do valor: mudar um não mexe no outro.
+var questTimes: Dictionary[String, int] = {}
+
+## Variáveis temporárias do personagem (as @vars do eAthena): valem para todos
+## os NPCs e mapas até o logout e não são salvas. As variáveis da cópia do NPC
+## são só daquele NPC, e as quests são salvas.
+##   player.temp['viuCena'] = true
+var temp: Dictionary = {}
 
 ## Inventário: quantidade de cada item, pelo id (só itens com quantidade > 0).
 ## Começa vazio: o inventário inicial é do jogo, não do gdMana.
@@ -152,9 +163,14 @@ func listCopies() -> void:
 
 func listQuests() -> void:
 	print('=== Quests de %s ===' % playerName)
-	if quests.is_empty(): print('(nenhuma)')
-	for qName in quests:
-		print_rich('[color=#a1ffe0]%s[/color]: %d' % [qName, quests[qName]])
+	if quests.is_empty() and questTimes.is_empty(): print('(nenhuma)')
+	var names := quests.keys()
+	for qName in questTimes:
+		if qName not in quests: names.append(qName)
+	for qName: String in names:
+		var value: String = str(quests[qName]) if qName in quests else '-'
+		var time := ', tempo %s' % _timeText(questTimes[qName]) if qName in questTimes else ''
+		print_rich('[color=#a1ffe0]%s[/color]: %s%s' % [qName, value, time])
 
 func listItems() -> void:
 	print('=== Itens de %s ===' % playerName)
@@ -163,6 +179,24 @@ func listItems() -> void:
 		var item := Registry.getItem(id)
 		print_rich('[color=#a1ffe0][%d.%s][/color] x%d: %s' % [id, Registry.itemName(id),
 			items[id], tr(item.name) if item else '?'])
+
+# --- Vida e mana ----------------------------------------------------------
+# Funções do personagem ficam só aqui, sem atalho no ScriptRes: o NPC chama
+# player.heal(...). Serão muitas, e o ScriptRes não precisa repetir todas.
+
+## heal do eAthena: soma `hpAmount` à vida e `spAmount` à mana (negativo
+## tira), sem passar do máximo nem de 0. Chegar a 0 ainda não mata.
+func heal(hpAmount: int, spAmount := 0) -> void:
+	var hpBefore := hp
+	var spBefore := sp
+	hp = clampi(hp + hpAmount, 0, maxHp)
+	sp = clampi(sp + spAmount, 0, maxSp)
+	debugVar('hp %d -> %d/%d, sp %d -> %d/%d' % [hpBefore, hp, maxHp, spBefore, sp, maxSp])
+
+## percentheal do eAthena: como heal(), em porcentagem do máximo
+## (100 = enche, -50 = tira metade).
+func percentHeal(hpPercent: int, spPercent := 0) -> void:
+	heal(int(maxHp * hpPercent / 100.0), int(maxSp * spPercent / 100.0))
 
 # --- Quests ---------------------------------------------------------------
 
@@ -214,9 +248,50 @@ func setQuestBit(quest: int, bit: int, on := true) -> int:
 		return before
 	return setQuest(quest, after)
 
+## compareandsetq do ML: muda a quest para `value` só se ela vale `expected`
+## (quest inexistente vale 0). Evita pular etapa, como duas recompensas pela
+## mesma entrega. Devolve se mudou.
+func compareAndSetQuest(quest: int, expected: int, value: int) -> bool:
+	var qName := _questName(quest, 'compareAndSetQuest')
+	if not qName: return false
+	var current: int = quests.get(qName, 0)
+	if current != expected:
+		debugVar('%s: %d, esperado %d ... não mudou' % [qName, current, expected])
+		return false
+	setQuest(quest, value)
+	return true
+
+## getqtime: a hora guardada na quest, em segundos Unix (0 = nunca guardou).
+## Ver ScriptRes.hasElapsed(), timeLeft() e isToday().
+func getQuestTime(quest: int) -> int:
+	var qName := _questName(quest, 'getQuestTime')
+	if not qName: return 0
+	var time: int = questTimes.get(qName, 0)
+	debugVar('%s time -> %s' % [qName, _timeText(time)])
+	return time
+
+## setqtime: guarda `time` (segundos Unix; padrão: agora) na quest, sem mexer
+## no valor dela. 0 apaga o tempo. Devolve o tempo guardado.
+func setQuestTime(quest: int, time := ScriptRes.now()) -> int:
+	var qName := _questName(quest, 'setQuestTime')
+	if not qName: return 0
+	if time < 0:
+		_error('setQuestTime: tempo negativo (%s: %d).' % [qName, time])
+		return 0
+	if time == 0: questTimes.erase(qName)
+	else: questTimes[qName] = time
+	debugVar('set %s time: %s' % [qName, _timeText(time)])
+	return time
+
+func _timeText(time: int) -> String:
+	if time <= 0: return 'nunca'
+	return '%d (%s UTC)' % [time, Time.get_datetime_string_from_unix_time(time, true)]
+
+## Apaga o valor e o tempo da quest.
 func delQuest(quest: int) -> void:
 	var qName := _questName(quest, 'delQuest')
 	if not qName: return
+	questTimes.erase(qName)
 	var before: Variant = quests.get(qName)
 	if quests.erase(qName):
 		debugVar('%s deleted' % qName)

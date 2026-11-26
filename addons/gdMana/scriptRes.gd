@@ -43,6 +43,14 @@ func _onUse() -> void: print('%s._onUse()' % name)
 func debugCmd(s: Variant) -> void: print_rich('[color=#66e5ff]%s[/color]' % s)
 func debugText(s: Variant) -> void: print_rich('[color=#ffeda1]%s[/color]' % s)
 
+## any do ML: um dos valores, sorteado (para uma lista, use pick_random()).
+##   dialog(any(tr("{Elmo}: Hi!"), tr("{Elmo}: Hello!")))
+func any(...values: Array) -> Variant:
+	if values.is_empty():
+		error('any() sem valores.')
+		return null
+	return values.pick_random()
+
 ## Scripts do jogo que só repassam chamadas para o gdMana (ex.: a base dos NPCs
 ## que dá os tipos do jogo aos atalhos). O scriptFrame pula os quadros deles,
 ## como pula os do gdMana, para o erro apontar a linha do NPC.
@@ -263,6 +271,12 @@ func select(...options: Array) -> int:
 			return -1
 	return await _choose('select', options)
 
+## askyesno do ML: as opções "Yes."/"No." prontas. Devolve true no sim (e
+## false se deu erro).
+##   if await askYesNo(): ...
+func askYesNo() -> bool:
+	return (await select(tr('Yes.'), tr('No.'))) == 0
+
 func _choose(cmd: String, options: Array) -> int:
 	if not _inTalk(cmd): return -1
 	var texts := PackedStringArray()
@@ -299,6 +313,41 @@ func setQuest(quest: int, value: int) -> int: return player.setQuest(quest, valu
 func delQuest(quest: int) -> void: player.delQuest(quest)
 func getQuestBit(quest: int, bit: int) -> bool: return player.getQuestBit(quest, bit)
 func setQuestBit(quest: int, bit: int, on := true) -> int: return player.setQuestBit(quest, bit, on)
+func compareAndSetQuest(quest: int, expected: int, value: int) -> bool: return player.compareAndSetQuest(quest, expected, value)
+func getQuestTime(quest: int) -> int: return player.getQuestTime(quest)
+func setQuestTime(quest: int, time := now()) -> int: return player.setQuestTime(quest, time)
+
+# --- Tempo -----------------------------------------------------------------
+
+## Durações em segundos, para os tempos das quests: hasElapsed(t, 2 * HOUR).
+const MINUTE := 60
+const HOUR := 60 * MINUTE
+const DAY := 24 * HOUR
+const WEEK := 7 * DAY
+
+## Agora, em segundos Unix (o gettimetick(2) do eAthena).
+static func now() -> int: return int(Time.get_unix_time_from_system())
+
+## Já passaram `seconds` desde `since` (segundos Unix)? `since` 0 (nunca) = sim.
+## Espera de quest ("volte daqui a um dia"):
+##   if not hasElapsed(getQuestTime(Quest.x), DAY): ...
+static func hasElapsed(since: int, seconds: int) -> bool: return timeLeft(since, seconds) == 0
+
+## Quantos segundos faltam para passar `seconds` desde `since` (0 = já passou).
+static func timeLeft(since: int, seconds: int) -> int:
+	if since <= 0: return 0
+	return maxi(0, since + seconds - now())
+
+## `time` (segundos Unix) é de hoje, no fuso do servidor? 0 (nunca) = não.
+## Quest diária que vira à meia-noite, e não 24 h depois:
+##   if isToday(getQuestTime(Quest.x)): ...
+static func isToday(time: int) -> bool:
+	if time <= 0: return false
+	return _localDate(time) == _localDate(now())
+
+static func _localDate(time: int) -> String:
+	var bias: int = Time.get_time_zone_from_system().bias # em minutos
+	return Time.get_date_string_from_unix_time(time + bias * 60)
 
 ## Inventário do jogador desta conversa (ver PlayerServer).
 func countItem(item: int) -> int: return player.countItem(item)
