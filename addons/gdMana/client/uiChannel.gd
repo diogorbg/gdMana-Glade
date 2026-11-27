@@ -21,3 +21,5 @@ func showNext() -> void: box.waitNext()
 func showClose() -> void: box.waitClose()
 func showOptions(options: PackedStringArray) -> void: box.showOptions(options)
 func end() -> void: box.finish(isCancelled)
+## O idioma da interface deste cliente.
+func askLang() -> void: answerLang(TranslationServer.get_locale())

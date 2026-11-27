@@ -1,10 +1,13 @@
 @tool
 class_name ItemDb extends Node
 
-# Entrega ao gdMana os enums e a tabela de itens do jogo. É um autoload, então
-# roda antes de qualquer mapa ou NPC.
+# Entrega ao gdMana os enums e a tabela de itens do jogo e as traduções dos
+# scripts. É um autoload, então roda antes de qualquer mapa ou NPC.
 func _init() -> void:
 	Registry.setup(Enums.Quest, Enums.Item, ItemTable.ITEMS)
+	# As falas dos NPCs (server/locale) e, para o getItemName(), os nomes dos
+	# itens (locale, o .po do projeto).
+	ScriptLang.setup(['res://server/locale', 'res://locale'])
 
 func listItems(items: Array[Enums.Item] = []) -> void:
 	#print(TranslationServer.get_tool_locale())

@@ -16,18 +16,18 @@ class_name ITEM_Croconut extends NpcBase
 func _onUse():
 	#setTextVars({'croconut': db.getItemTag(Item.croconut)})
 	setTextVars({'croconut': getItemName(Item.croconut)})
-	narrator(tr("Do you want to cut this {croconut}?"))
+	narrator(l("Do you want to cut this {croconut}?"))
 	if await askYesNo(): await _weapon()
 
 func _weapon():
-	narrator(tr("Which of your weapons do you want to use in order to cut this {croconut}?"))
+	narrator(l("Which of your weapons do you want to use in order to cut this {croconut}?"))
 	var resp2 := await menu(
 		opif(hasItem(Item.knife), getItemName(Item.knife), _weak),
 		opif(hasItem(Item.piouSlayer), getItemName(Item.piouSlayer), _weak),
 		opif(hasItem(Item.trainingGladius), getItemName(Item.trainingGladius), _good),
 		opif(hasItem(Item.woodenSword), getItemName(Item.woodenSword), _weak),
 		opif(hasItem(Item.artisBacksword), getItemName(Item.artisBacksword), _good),
-		op(tr('Bare Hands'), _hands)
+		op(l('Bare Hands'), _hands)
 	)
 	print('resp2: ', resp2)
 
@@ -37,17 +37,17 @@ func _weapon():
 func _hands():
 	match rand(5):
 		0: # lost
-			narrator(tr("You hit too hard with your fist, you destroyed your {croconut}."))
+			narrator(l("You hit too hard with your fist, you destroyed your {croconut}."))
 			delItem(Item.croconut)
 		1, 2: # fail
-			narrator(tr("Your hands are too weak, you did not succeed in opening this {croconut}."))
+			narrator(l("Your hands are too weak, you did not succeed in opening this {croconut}."))
 		_: # 3, 4
 			_weak()
 
 func _weak():
-	narrator(tr("You opened the {croconut} in two parts, but you crushed one of them."))
+	narrator(l("You opened the {croconut} in two parts, but you crushed one of them."))
 	changeItems({Item.croconut: 1}, {Item.halfCroconut: 1})
 
 func _good():
-	narrator(tr("You perfectly cut your {croconut} into two edible parts."))
+	narrator(l("You perfectly cut your {croconut} into two edible parts."))
 	changeItems({Item.croconut: 1}, {Item.halfCroconut: 2})

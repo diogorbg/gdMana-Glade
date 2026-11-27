@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://server/npcs/elmoSailors.gd" id="6_y8v1q"]
 [ext_resource type="Script" uid="uid://bc20blj87gar7" path="res://server/npcs/items/croconut.gd" id="7_niolm"]
 [ext_resource type="Script" uid="uid://btcjbp58kogbc" path="res://server/npcs/npcTopicos.gd" id="8_tpc"]
+[ext_resource type="Script" uid="uid://csdnvxiwkrh0n" path="res://server/npcs/npcIdioma.gd" id="9_idm"]
 
 [sub_resource type="GDScript" id="GDScript_kx6iv"]
 resource_name = "Debug"
@@ -25,13 +26,17 @@ script/source = "extends Map
 ##   escolhas  índices das opções mostradas, em ordem
 ##   contem    linhas que o transcript deve ter, nesta ordem (opcional)
 ##   comeca    false = espera que a conversa nem comece (padrão: true)
+##   lang      idioma do jogador no começo (padrão: IDIOMA)
+##   langFim   idioma esperado no fim (opcional)
 ## Cenários com o player ou o NPC invisível são pulados.
 
 ## Parte do nome para rodar só alguns cenários ('' = todos).
 const SO := ''
 ## Segundos entre as respostas do jogador simulado (0 = sem espera).
 const ATRASO := 0.0
-## Idioma fixo do teste, para o resultado não depender do sistema ('' = do sistema).
+## Idioma fixo do teste, para o resultado não depender do sistema: o dos
+## jogadores (PlayerServer.lang, pelo qual os NPCs traduzem) e o do processo
+## (o que o cliente simulado responde no requestLang). '' = inglês e o do sistema.
 const IDIOMA := 'pt_BR'
 
 @onready var p1: PlayerServer = $p1
@@ -82,6 +87,25 @@ func cenarios() -> Array[Dictionary]:
 		# a conversa nova começa do zero (as opções são locais da conversa)
 		{nome = 'Tópicos, sai logo', player = p1, npc = 'npcTopicos', escolhas = [5],
 			contem = ['  0) Tópico 1', '  4) Tópico 5', '→ 5) Tchau.', 'Guia: Até mais!']},
+		# l(), lg() e requestLang(): o cliente simulado responde o IDIOMA
+		{nome = 'Idioma, p1 em inglês muda', player = p1, npc = 'npcIdioma', lang = '',
+			escolhas = [0], langFim = 'pt_BR',
+			contem = [
+				'Tradutor: Hello, Jogador 1!', 'Tradutor: You look tired.', 'Tradutor: Welcome, madam!',
+				'[lang] pt_BR', 'Tradutor: Do you want me to speak your language?', '→ 0) Yes.',
+				'Tradutor: Pronto! Agora eu falo o seu idioma.',
+			]},
+		{nome = 'Idioma, p1 em inglês fica', player = p1, npc = 'npcIdioma', lang = '',
+			escolhas = [1], langFim = '', contem = ['→ 1) No.']},
+		{nome = 'Idioma, p1 em português', player = p1, npc = 'npcIdioma',
+			contem = [
+				'Tradutor: Olá, Jogador 1!', 'Tradutor: Você parece cansada.', 'Tradutor: Bem-vinda, senhora!',
+				'Tradutor: Já falamos o mesmo idioma.',
+			]},
+		{nome = 'Idioma, p2 em português', player = p2, npc = 'npcIdioma',
+			contem = ['Tradutor: Você parece cansado.', 'Tradutor: Bem-vindo, senhor!']},
+		{nome = 'Idioma, p2 em inglês', player = p2, npc = 'npcIdioma', lang = '', escolhas = [1],
+			contem = ['Tradutor: You look tired.', 'Tradutor: Welcome, sir!']},
 	]
 
 func _ready() -> void:
@@ -106,6 +130,7 @@ func _ready() -> void:
 		player.items.clear()
 		var items: Dictionary = c.get('items', {})
 		for i in items: player.items[i] = items[i]
+		player.lang = c.get('lang', IDIOMA)
 
 		print_rich('[b]=== %s (%s → %s) ===[/b]' % [c.nome, player.name, npcId])
 		var escolhas: Array = c.get('escolhas', [])
@@ -121,6 +146,8 @@ func _ready() -> void:
 		elif not sim.ok: falhas.append('%s: %s' % [c.nome, sim.error])
 		elif 'itemsFim' in c and player.items != c.itemsFim:
 			falhas.append('%s: itens %s, esperado %s' % [c.nome, _nomesItens(player.items), _nomesItens(c.itemsFim)])
+		elif 'langFim' in c and player.lang != c.langFim:
+			falhas.append('%s: idioma [%s], esperado [%s]' % [c.nome, player.lang, c.langFim])
 		elif 'contem' in c:
 			var faltou := _faltaNoTranscript(sim.transcript, c.contem)
 			if faltou: falhas.append('%s: faltou no transcript (em ordem): %s' % [c.nome, faltou])
@@ -188,6 +215,12 @@ name = "Guia"
 desc = "Um npc de testes do menu rotativo (opOnce)."
 metadata/_custom_type_script = "uid://btcjbp58kogbc"
 
+[sub_resource type="Resource" id="Resource_idm01"]
+script = ExtResource("9_idm")
+name = "Tradutor"
+desc = "Um npc de testes da tradução por jogador (l, lg e requestLang)."
+metadata/_custom_type_script = "uid://csdnvxiwkrh0n"
+
 [node name="testeGodette" type="Node" unique_id=1078234003]
 script = SubResource("GDScript_kx6iv")
 metadata/_custom_type_script = "uid://b1vvhfty5ojhy"
@@ -234,4 +267,9 @@ metadata/_custom_type_script = "uid://bs1tse6yspicf"
 [node name="npcTopicos" type="Node2D" parent="." unique_id=1437702291]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_tpc01")
+metadata/_custom_type_script = "uid://bs1tse6yspicf"
+
+[node name="npcIdioma" type="Node2D" parent="." unique_id=1293847561]
+script = ExtResource("2_5dcop")
+npc = SubResource("Resource_idm01")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"

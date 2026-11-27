@@ -16,6 +16,9 @@ signal failed
 var delay := 0.0
 ## Imprime o caminho enquanto roda.
 var verbose := true
+## Idioma que o jogador simulado informa no requestLang() ('' = o do
+## processo, TranslationServer.get_locale()).
+var clientLang := ''
 
 ## Caminho percorrido, em texto puro (bom para comparar com a saída esperada).
 var transcript := PackedStringArray()
@@ -80,6 +83,11 @@ func showOptions(options: PackedStringArray) -> void:
 		return
 	note('→ %d) %s' % [choice, plainText(options[choice])], 'ffffff')
 	_respond(choose.bind(choice))
+
+func askLang() -> void:
+	var lang := clientLang if clientLang else TranslationServer.get_locale()
+	note('[lang] %s' % lang, '66e5ff')
+	_respond(answerLang.bind(lang))
 
 func end() -> void:
 	note('[cancelado]' if isCancelled else '[fim]', '66e5ff')

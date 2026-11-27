@@ -19,6 +19,7 @@ Versão: **Godot 4.7.2**.
 | `addons/gdMana/*/*Channel.gd` | Contrato com quem mostra a conversa (`shared/DialogChannel`) e as implementações `server/ConsoleChannel`, `server/SimulatedChannel` e `client/UiChannel`. |
 | `addons/gdMana/client/dialogBox.*` | `DialogBox`: a caixa de diálogo do cliente (paginação, máquina de escrever, botões). |
 | `addons/gdMana/server/scriptNode.gd`, `map.gd` | Nó que põe um NPC no mapa (recurso embutido) e o mapa que os registra pelo nome do nó. |
+| `addons/gdMana/server/scriptLang.gd` | `ScriptLang`: tradução do `l()`/`lg()` pelo idioma do jogador (`server/locale/*.po`) e geração do `.pot`. |
 | `addons/gdMana/server/playerServer.gd` | Quests, inventário, `channel`, cópias dos NPCs, `simulate()`/`simulateItem()`. |
 | `server/npcs/` | O jogo: `Enums`, `NpcBase`, `ItemDb` e os NPCs portados. |
 | `shared/db/items.tsv` | Tabela de itens (aba TSV), importada como `ItemTableRes` (`ItemTable`); gera `shared/db/itemIds.gd`. |
@@ -80,14 +81,17 @@ await p1.talkNpc("npcGodette")
 
 ### Fase 6: tradução
 
-- [ ] Registrar automaticamente os scripts de `server/npcs/` em `translations_pot_files`.
+- [x] **Traduzir pelo idioma do jogador**: `l()`, `lg()` e `await requestLang()` no `ScriptRes`, no lugar do `tr()` nos NPCs, e `player.lang` (o `Lang` do Evol). O `tr()` usa o idioma do processo, e no servidor cada jogador tem o seu; ele fica para o cliente (`DialogBox`, interface).
+  - Quem traduz é o **`ScriptLang`** (`addons/gdMana/server/scriptLang.gd`), um gerenciador próprio: lê os `.po` com o `load()` da Godot (que entende `msgctxt`; o `OptimizedTranslation` do importador CSV não entenderia) e escolhe o idioma mais parecido (`compare_locales`). Não usa o `TranslationServer`, então o `.po` dos NPCs não precisa ir para o cliente. O `setup()` de novo relê os arquivos.
+  - `lg` com um texto (o inglês igual, a tradução pelo gênero) ou dois (feminino primeiro). Os contextos são `female`/`male`, no lugar das chaves `texto#0`/`texto#1` do Evol.
+  - `requestLang` como o do Evol: devolve o idioma (o Evol devolve o índice) e não muda o `player.lang`. O `DialogChannel` ganhou `requestLang()`/`askLang()`/`answerLang()`. O `sailors.gd` usa, como o original.
+  - **POT do servidor:** `ScriptLang.exportPot()` (pela linha de comando, `exportPot.gd`) lê as pastas inteiras (`server/` e `addons/gdMana/server/`), sem depender do editor nem de `translations_pot_files`. É um leitor simples da GDScript, que pula comentários e textos. As traduções foram levadas do `locale/pt_BR.po` para o `server/locale/pt_BR.po` com `msgmerge`.
+  - Testes: NPC `npcIdioma` e os cenários "Idioma" do `testeGodette` (inglês → português pelo `requestLang`, os dois gêneros).
+- [ ] **Limpar o POT da Godot** (`locale/pot.pot`, `locale/pt_BR.po`): regerar no editor (*Localização > Modelo POT*), agora só com `items.tsv` e `dialogBox.tscn`, e atualizar o `.po`. As falas dos NPCs que ainda estão lá ficam obsoletas.
+- [ ] `ln(singular, plural, n)`: plural (nome nosso; o Evol não tem). O `.po` já aceita (`get_plural_message`). Falta o `exportPot` gerar o `msgid_plural`.
+- [ ] Botão no editor para gerar o POT do servidor (hoje só pela linha de comando; o gdMana não tem `plugin.cfg`).
 - [ ] Separar os dados de cliente do item (`icon`/`visual`) quando houver cliente (ver "Itens em público e privado" na Fase 8).
-- [ ] **Traduzir pelo idioma do jogador** (`l()`, `lg()`, `ln()` no `ScriptRes`, no lugar do `tr()` nos NPCs). O `tr()` usa o idioma do processo (o `TranslationDomain` só tem um `locale_override`), e no servidor cada jogador tem o seu. A tradução sai do `player.locale` (`TranslationServer.find_translations()` ou um `TranslationDomain` por idioma). O `tr()` fica para o cliente (`DialogBox`, interface).
-  - `l(texto)`: como o `l()` do eAthena.
-  - `lg(...)`: pelo gênero do jogador, como o `lg()` do Evol (conferir a assinatura: um texto com contexto ou dois textos). Exige o gênero no `PlayerServer`.
-  - `ln(singular, plural, n)`: plural (nome nosso, se o Evol não tiver um).
-  - **POT do servidor:** o parser da Godot não conhece essas funções, e um `EditorTranslationParserPlugin` para `.gd` substitui o nativo em todos os `.gd` (o `get_parser()` devolve o primeiro, e os do usuário vêm antes). Melhor uma ferramenta à parte que lê só `server/npcs/` e gera o POT do servidor, separado do POT da Godot (interface).
-  - Decidir junto com o `NetChannel` (Fase 8): o servidor manda o texto já traduzido (como no Evol, e o `formatText()` fica onde está) ou o original para o cliente traduzir.
+- [ ] Decidir junto com o `NetChannel` (Fase 8): hoje o servidor manda o texto já traduzido (como no Evol, e o `formatText()` fica onde está). O nome dos itens vem do `.po` da Godot, que o servidor também carrega.
 
 ### Fase 7: interface de diálogo
 
@@ -121,7 +125,7 @@ await p1.talkNpc("npcGodette")
 
 - [ ] **Mapa em duas camadas.** Hoje o `ScriptNode` embute o NPC na cena do mapa, o que amarra o script à cena do cliente. Separar em `mapa.tscn` (compartilhado) e `mapa_npcs.tscn` (só servidor, com os `ScriptNode`, instanciado por cima). No cliente, o NPC é só aparência (sprite, nome, posição), criada pelo `MultiplayerSpawner` com dados do servidor.
 - [ ] **Itens em público e privado:** `name`, `desc`, ícone e tipo de um lado; `useScript`, efeitos e drops do outro. Duas tabelas `.tsv` ou o importador gerando dois recursos de uma tabela.
-- [ ] **Tradução das falas no servidor.** As falas estão em `tr()` nos NPCs: com o `.po` no cliente, todo o conteúdo do jogo vai junto (spoiler, não lógica). O servidor traduz pelo idioma de cada jogador (um `TranslationDomain` por idioma, `set_locale_override` + `translate`) e manda o texto pronto, como o Evol. O `.po` do cliente fica só com a interface e os itens.
+- [x] **Tradução das falas no servidor.** Os NPCs usam `l()`/`lg()`, e o `ScriptLang` traduz pelo idioma de cada jogador com o `server/locale/*.po`, que fica no servidor (ver Fase 6). O `.po` do cliente fica só com a interface e os itens, depois de regerado.
 - [ ] **Autoloads:** os dois (`db` e `server`) estão em `server/`, então o preset do cliente quebra enquanto não forem separados. O `db` chama `Registry.setup` com `Quest`, que não existe no cliente (lá, setup só com os itens, ou as quests vindas do servidor se houver log de quests). A parte dos itens (`getItem`, `getItemTag`, `listItems`) pode ir para `shared/`. Ver também o `server` abaixo.
 - [ ] **Presets de exportação:**
   - Cliente: *Resources → Exclude filter* `server/*, addons/gdMana/server/*` (só funciona se nenhuma cena do cliente carregar algo dali).

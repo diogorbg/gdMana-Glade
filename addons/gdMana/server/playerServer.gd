@@ -12,6 +12,12 @@ enum Sex { FEMALE, MALE }
 
 @export var playerName: String
 @export var sex := Sex.FEMALE
+## Idioma do jogador (locale da Godot, ex.: 'pt_BR'), como a variável Lang do
+## Evol: é por ele que o l() e o lg() dos NPCs traduzem (ver ScriptLang).
+## Vazio = o idioma em que os scripts foram escritos (inglês).
+##   var lang := await requestLang()   # no NPC
+##   if lang: player.lang = lang
+@export var lang := ''
 @export var hp: int = 100
 @export var maxHp: int = 100
 @export var sp: int = 100

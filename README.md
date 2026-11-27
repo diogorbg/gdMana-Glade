@@ -36,8 +36,9 @@ addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela
 addons/itemImporter/  plugin de editor (importa o items.tsv como ItemTableRes, gera o enum Item e extrai as chaves de tradução dos itens para o POT)
 shared/db/            items.tsv (a tabela de itens), itemIds.gd (enum Item, gerado) e ItemTable
 server/npcs/          o jogo no servidor: Enums, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original); os NPCs ficam embutidos nos nós ScriptNode das cenas
+server/locale/        tradução das falas dos NPCs (server.pot, pt_BR.po)
 server/server.tscn    autoload server
-locale/               traduções (pt_BR.po, pot.pot)
+locale/               tradução da interface e dos itens (pt_BR.po, pot.pot)
 testes/               cenas de teste (NPCs, caixa de diálogo) e shaders experimentais
 perspectiva/  teste_3d/  teste_depth/  sprites/   experimentos visuais (vão para client/)
 iso_map/              textura pixel art gerada por scripts sobre um render 3D
@@ -51,12 +52,12 @@ class_name NPC_Exemplo extends NpcBase
 func _onTalk():
 	setTextVars({'Npc': name})
 	dialog(
-		tr("{Npc}: Hello, {player}!"),
-		tr("{Npc}: Do you need anything?"),
+		l("{Npc}: Hello, {player}!"),
+		l("{Npc}: Do you need anything?"),
 	)
 	var resp := await menu(
-		op(tr('Yes.'), [tr("{Npc}: Let's see...")]),
-		tr('No.'),
+		op(l('Yes.'), [l("{Npc}: Let's see...")]),
+		l('No.'),
 	)
 	await close()
 ```
@@ -76,7 +77,7 @@ Use **laço para repetir** e **chamada de função para submenus**. O `return` d
 ```gdscript
 # errado: cada "Voltar" abre mais um nível
 func loja():
-	match await select(tr('Buy'), tr('Sell'), tr('Back')):
+	match await select(l('Buy'), l('Sell'), l('Back')):
 		0: await comprar(); await loja()   # goto L_Loja
 		1: await vender(); await loja()
 		2: await principal()                # goto L_Main
@@ -85,14 +86,14 @@ func loja():
 # certo: o laço repete e o return volta para quem chamou
 func _onTalk():
 	while true:
-		match await select(tr('Shop'), tr('Quests'), tr('Bye.')):
+		match await select(l('Shop'), l('Quests'), l('Bye.')):
 			0: await loja()    # submenu: ao terminar, este menu aparece de novo
 			1: await quests()
 			2: break           # sai do laço (ou return, para encerrar a conversa)
 
 func loja():
 	while true:
-		match await select(tr('Buy'), tr('Sell'), tr('Back')):
+		match await select(l('Buy'), l('Sell'), l('Back')):
 			0: await comprar()
 			1: await vender()
 			2: return          # "Voltar" = sair da função
@@ -108,7 +109,10 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `dialog("Nome: texto", ...)` | Falas. **Não pausa.** O que vem antes de `": "` é o falante. | `mes`, `mesn`, `mesq` |
 | `narrator("texto", ...)` | Narração sem falante (legenda). **Não pausa.** | `narrator(S_LAST_NEXT, ...)` |
 | `setTextVars({'Npc': name})`, `{player}` | Variáveis `{chave}` nos textos (o valor é escapado). | `sprintf`, `strcharinfo(0)` |
-| `tr("texto em inglês")` | Texto traduzível (`locale/pt_BR.po`). | `l("...")` |
+| `l("texto em inglês")` | Texto traduzido para o idioma do jogador (`player.lang`), pelo `server/locale/*.po`. Argumentos com `%` depois: `l("%d coins") % n`. | `l("...")` |
+| `lg("texto")` / `lg("fem", "masc")` | Como o `l()`, pelo gênero do jogador: a tradução usa o contexto `female`/`male`. Com dois textos, o feminino vem primeiro. | `lg` (Evol) |
+| `await requestLang()` | Pergunta ao cliente o idioma dele e devolve o mais parecido entre os traduzidos (`''` se nenhum). O script decide se muda o `player.lang`. | `requestlang` (Evol) |
+| `player.lang` | Idioma do jogador (ex.: `'pt_BR'`; vazio = inglês). | `Lang` (Evol) |
 | `await next()` | Pausa até o jogador ler. Só antes de um efeito (item, quest, timer...), não para separar falas. | `next;` |
 | `await close()` | Esconde a caixa e espera; o script continua. O fim da função encerra a conversa. | `close2;` (`close;` = fim da função) |
 | `await select('A', 'B')` | Opções só de texto; devolve o índice **a partir de 0**, contando as escondidas. `''` ou `opif(false, ...)` esconde. | `select(...)` |
@@ -160,10 +164,21 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.simulate(npcId, escolhas)` / `simulateItem(Item.x, escolhas)` | Jogador simulado: responde sozinho e devolve `ok`, `error` e o `transcript` da conversa. |
 | `player.cancelTalk()` | Encerra a conversa sem rodar o resto do script. |
 | `listQuests()`, `listItems()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |
+| `ScriptLang.setup([pastas])` | Carrega os `.po` que o `l()`/`lg()` usam (no `db`: `server/locale` e `locale`). Chamar de novo relê os arquivos. |
+| `ScriptLang.exportPot(pot, [pastas])` | Gera o `.pot` com os textos de `l()` e `lg()` dos scripts (ver "Tradução"). |
 
 ## Tradução
 
-Os textos são escritos em inglês dentro de `tr()` e traduzidos em `locale/pt_BR.po`. Os nomes e descrições de itens ficam na tabela `shared/db/items.tsv`: com o plugin itemImporter ativo e a tabela listada em *Localização > Modelo POT*, eles entram direto no POT.
+São duas traduções separadas:
+
+- **Falas dos NPCs** (servidor): escritas em inglês dentro de `l()`/`lg()` e traduzidas em `server/locale/pt_BR.po`, pelo idioma de **cada jogador** (`player.lang`). Quem traduz é o `ScriptLang` do gdMana, e não o `tr()` da Godot, que tem um idioma só por processo. O POT é gerado pela linha de comando (o gerador de POT da Godot não conhece o `l()`):
+
+  ```
+  godot --headless --path . --script res://addons/gdMana/server/exportPot.gd -- res://server/locale/server.pot res://server res://addons/gdMana/server
+  ```
+
+  Depois, atualize o `.po` a partir do `server.pot` (Poedit: *Traduzir > Atualizar a partir do arquivo POT*, ou `msgmerge -U --no-wrap server/locale/pt_BR.po server/locale/server.pot`). NPC novo entra sozinho: o comando lê as pastas inteiras.
+- **Interface e itens** (cliente): `tr()` e `locale/pt_BR.po`, com o POT da Godot (*Localização > Modelo POT*). Os nomes e descrições de itens ficam na tabela `shared/db/items.tsv`: com o plugin itemImporter ativo e a tabela listada no Modelo POT, eles entram direto no POT. O servidor também carrega esse `.po`, para o `getItemName()` dar o nome do item no idioma do jogador.
 
 ## Créditos
 

@@ -11,6 +11,9 @@ extends Map
 func _ready() -> void:
 	super._ready()
 	p1.channel = UiChannel.new(box)
+	# Tudo junto: o jogador entra no idioma deste cliente (os NPCs traduzem
+	# pelo player.lang, e não pelo idioma do processo).
+	p1.lang = TranslationServer.get_locale()
 	for npcId in npcs:
 		if not npcId.begins_with('npc'): continue
 		_botao('Falar: %s' % npcs[npcId].name, _falar.bind(npcId))

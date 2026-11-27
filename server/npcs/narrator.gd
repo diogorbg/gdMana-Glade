@@ -36,10 +36,10 @@ func _onTalk() -> void:
 func travelToArtis(): # Quest state: 0
 	narrator(
 		# Veja, finalmente nos encontramos.
-		tr('Look, we finally meet.'),
-		tr('I think that you already understood, you are asleep.'),
-		tr('The ship, La Johanne, has left Drasil Island, finally.'),
-		tr('Nard and his crew are taking us to the city of Artis.'),
+		l('Look, we finally meet.'),
+		l('I think that you already understood, you are asleep.'),
+		l('The ship, La Johanne, has left Drasil Island, finally.'),
+		l('Nard and his crew are taking us to the city of Artis.'),
 	)
 
 	# Legacy accounts are excluded
@@ -49,12 +49,12 @@ func travelToArtis(): # Quest state: 0
 
 	narrator(
 		# Há muitas coisas sobre as quais você deve estar se perguntando.
-		tr('There are a lot of things you must be wondering about.'),
-		tr('So, search for answers.'),
-		tr('...'),
-		tr('Ah, seagulls. We are arriving.'),
-		tr('...'),
-		tr('Wake-up!')
+		l('There are a lot of things you must be wondering about.'),
+		l('So, search for answers.'),
+		l('...'),
+		l('Ah, seagulls. We are arriving.'),
+		l('...'),
+		l('Wake-up!')
 	)
 	await close() # espera a leitura antes do warp
 	setQuest_1()
@@ -69,26 +69,26 @@ func setQuest_1():
 func travelToArgaes():
 	narrator(
 		# Olá de novo!
-		tr("Oh, hello again!"),
-		tr("I hope you still remember me."),
-		tr("Now, this ship is not the most comfortable, don't you agree?"),
-		tr("Well, hopefully it won't be too long until you reach your destination."),
-		tr("Argaes, in the ancient continent of Ancea..."),
-		tr("What could be waiting for you there?")
+		l("Oh, hello again!"),
+		l("I hope you still remember me."),
+		l("Now, this ship is not the most comfortable, don't you agree?"),
+		l("Well, hopefully it won't be too long until you reach your destination."),
+		l("Argaes, in the ancient continent of Ancea..."),
+		l("What could be waiting for you there?")
 	)
 	# Special dialog for Legacy accounts # To relate to Doomsday event
 	if isLegacyAccount():
 		narrator(
 			# Talvez você já tenha estado naquele continente antes.
-			tr("Maybe you already have been on that continent before."),
-			tr("Also, don't you think this ship vaguely... familiar?"),
-			tr("Well, not like you would be able to remember. Even if you wanted."),
-			tr("Ah, sorry. I make too many rhetorical questions, don't I?"),
-			tr("I probably should let you rest, it must have been tiring!"),
-			tr("But before that, one last question...")
+			l("Maybe you already have been on that continent before."),
+			l("Also, don't you think this ship vaguely... familiar?"),
+			l("Well, not like you would be able to remember. Even if you wanted."),
+			l("Ah, sorry. I make too many rhetorical questions, don't I?"),
+			l("I probably should let you rest, it must have been tiring!"),
+			l("But before that, one last question...")
 		)
 	# Na verdade... Não seria uma boa hora para acordar?
-	narrator(tr("Actually... Wouldn't now be a good time to wake up?"))
+	narrator(l("Actually... Wouldn't now be a good time to wake up?"))
 	await close()
 	setQuest_2()
 
@@ -97,8 +97,8 @@ func setQuest_2():
 		setQuest(Quest.generalNarrator, 2)
 		#savepoint('008-1-1', 33, 63)
 		#warp('SavePoint', 0, 0)
-		setTextVars({'Woodlands': tr('Woodlands')})
-		displayBottom(tr('After a tiring, yet fast travel by ship, you arrive at {Woodlands}.'))
+		setTextVars({'Woodlands': l('Woodlands')})
+		displayBottom(l('After a tiring, yet fast travel by ship, you arrive at {Woodlands}.'))
 	#else: questStateError(Quest.generalNarrator, 'setQuest_2')
 
 # descobrir o comportamento destas funções

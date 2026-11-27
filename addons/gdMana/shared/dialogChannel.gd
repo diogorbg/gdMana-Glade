@@ -3,9 +3,10 @@
 ## Ligação entre o NPC (que roda no servidor) e quem mostra a conversa:
 ## console, simulador, UI ou rede.
 ##
-## O NPC (via ScriptRes) chama requestNext(), requestClose() e requestChoice()
-## com await. A implementação mostra o que foi pedido e, quando o jogador
-## responder, chama advance(), choose(index) ou cancel(). Ela pode
+## O NPC (via ScriptRes) chama requestNext(), requestClose(), requestChoice()
+## e requestLang() com await. A implementação mostra o que foi pedido e,
+## quando o jogador responder, chama advance(), choose(index), answerLang()
+## ou cancel(). Ela pode
 ## responder na hora (dentro do show...) ou depois (frame seguinte,
 ## clique, RPC): os dois jeitos funcionam.
 
@@ -16,7 +17,7 @@ signal cancelled
 ## Uso interno: é por ele que o NPC espera.
 signal _answered
 
-enum Wait { NONE, ADVANCE, CHOICE }
+enum Wait { NONE, ADVANCE, CHOICE, LANG }
 
 ## Como uma fala é apresentada. SPEECH = alguém falando (janela de diálogo);
 ## NARRATION = narrador, sem falante (no Evol aparecia como legenda).
@@ -33,6 +34,7 @@ var isCancelled := false
 var _waiting := Wait.NONE
 var _optionCount := 0
 var _choice := -1
+var _lang := ''
 
 ## Tags BBCode da Godot tiradas por plainText() (as outras, como "[next]", ficam).
 static var _bbcodeTag := RegEx.create_from_string('\\[/?(?:b|i|u|s|code|p|center|left|right|fill|indent|url|hint|font|font_size|outline_size|outline_color|color|bgcolor|fgcolor|wave|tornado|shake|fade|rainbow|pulse|lang|char)(?:[= ][^\\]]*)?\\]')
@@ -65,6 +67,10 @@ func showClose() -> void: pass
 func showOptions(_options: PackedStringArray) -> void: pass
 ## Fim da conversa (normal ou cancelada).
 func end() -> void: pass
+## Pedido do idioma do cliente (o requestlang do Evol). Responda com
+## answerLang(locale), ex.: answerLang(TranslationServer.get_locale()).
+## O padrão responde '' (não sabe), para um canal sem cliente não travar.
+func askLang() -> void: answerLang('')
 
 # --- respostas do jogador (a implementação chama) ------------------------
 
@@ -82,6 +88,13 @@ func choose(index: int) -> void:
 	_waiting = Wait.NONE
 	_choice = index
 	chose.emit(index)
+	_answered.emit()
+
+## Idioma do cliente (locale da Godot, ex.: 'pt_BR'; '' = não sabe).
+func answerLang(locale: String) -> void:
+	if _waiting != Wait.LANG: return
+	_waiting = Wait.NONE
+	_lang = locale
 	_answered.emit()
 
 ## Marca a conversa como cancelada e solta os pedidos pendentes deste canal.
@@ -121,6 +134,15 @@ func requestChoice(options: PackedStringArray) -> int:
 	showOptions(options)
 	await _awaitAnswer()
 	return _choice
+
+## Devolve o idioma que o cliente informou ('' se não sabe ou cancelou).
+func requestLang() -> String:
+	if isCancelled: return ''
+	_lang = ''
+	_waiting = Wait.LANG
+	askLang()
+	await _awaitAnswer()
+	return _lang
 
 func _awaitAnswer() -> void:
 	if _waiting != Wait.NONE: # se a implementação já respondeu, não espera

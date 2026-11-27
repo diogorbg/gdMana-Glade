@@ -45,13 +45,50 @@ func debugText(s: Variant) -> void: print_rich('[color=#ffeda1]%s[/color]' % s)
 
 ## g do ML: o primeiro texto para personagem feminino, o segundo para os
 ## outros. A ordem é a do ML (Sex == 0, feminino, vem primeiro).
-##   dialog(tr("{Elmo}: Welcome, %s!") % g(tr("madam"), tr("sir")))
+##   dialog(l("{Elmo}: Welcome, %s!") % g(l("madam"), l("sir")))
+## Para frases inteiras, o lg() é melhor: a tradução também muda pelo gênero.
 func g(female: String, male: String) -> String:
 	if not _inTalk('g'): return male
 	return female if player.sex == PlayerServer.Sex.FEMALE else male
 
+# --- Tradução ----------------------------------------------------------------
+
+## l do eAthena: `text` (em inglês) traduzido para o idioma do jogador
+## (player.lang), pelos .po do ScriptLang. Sem jogador (ex.: no _onInit) ou
+## sem tradução, fica como está. O ScriptLang.exportPot() tira os textos dos
+## scripts para o .pot, então o argumento precisa ser texto literal.
+##   dialog(l("{Elmo}: Hello, {player}!"))
+## Os argumentos do l("... @@", x) do Evol vão com %, depois da tradução:
+##   dialog(l("{Elmo}: You have %d coins.") % coins)
+func l(text: String) -> String:
+	return ScriptLang.translate(text, player.lang if player else '')
+
+## lg do Evol: texto pelo gênero do jogador, traduzido com o contexto
+## ScriptLang.FEMALE ou MALE (no Evol, as chaves "texto#0" e "texto#1").
+## Com um texto só, o inglês é o mesmo e só a tradução muda:
+##   dialog(lg("{Elmo}: You look tired."))   # pt_BR: cansada / cansado
+## Com dois, o primeiro é o feminino, como no g():
+##   dialog(lg("{Elmo}: Welcome, madam!", "{Elmo}: Welcome, sir!"))
+## Sem a tradução com o contexto, vale a do l() (sem contexto).
+func lg(female: String, male := '') -> String:
+	if not _inTalk('lg'): return male if male else female
+	var isFemale := player.sex == PlayerServer.Sex.FEMALE
+	var text := female if isFemale or not male else male
+	return ScriptLang.translate(text, player.lang, ScriptLang.FEMALE if isFemale else ScriptLang.MALE)
+
+## requestlang do Evol: pergunta ao cliente o idioma dele e devolve o mais
+## parecido entre os do ScriptLang ('' se nenhum serve; no Evol, -1). Não
+## muda o idioma do jogador: quem decide é o script.
+##   var lang := await requestLang()
+##   if lang: player.lang = lang
+func requestLang() -> String:
+	if not _inTalk('requestLang'): return ''
+	var asked := await channel.requestLang()
+	await _stopIfCancelled()
+	return ScriptLang.findLang(asked)
+
 ## any do ML: um dos valores, sorteado (para uma lista, use pick_random()).
-##   dialog(any(tr("{Elmo}: Hi!"), tr("{Elmo}: Hello!")))
+##   dialog(any(l("{Elmo}: Hi!"), l("{Elmo}: Hello!")))
 func any(...values: Array) -> Variant:
 	if values.is_empty():
 		error('any() sem valores.')
@@ -156,7 +193,7 @@ func createCopy() -> ScriptRes:
 	return _npc
 
 ## Variáveis {chave} das falas, da narração e das opções:
-##   setTextVars({'Elmo': tr('Elmo'), 'croconut': getItemName(Item.croconut)})
+##   setTextVars({'Elmo': l('Elmo'), 'croconut': getItemName(Item.croconut)})
 ## O valor entra como texto: os colchetes são escapados ("[b]" aparece escrito,
 ## "[page]" não pagina), então um valor de fora (nome do jogador, de item) não
 ## injeta BBCode.
@@ -254,21 +291,21 @@ func _showLines(lines: Array[Dictionary]) -> void:
 			channel.showLines(lines)
 			_markShown()
 	else: # sem jogador (ex.: _onInit): só imprime
-		for l in lines: debugText('%s: %s' % [l.name, l.text] if l.name else l.text)
+		for line in lines: debugText('%s: %s' % [line.name, line.text] if line.name else line.text)
 
 ## Corta as falas em DialogChannel.PAGE_BREAK ("[page]"): cada pedaço vira
 ## uma fala com o mesmo falante e estilo. Pedaços vazios somem.
 static func splitPages(lines: Array[Dictionary]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for l in lines:
-		var text := String(l.text)
+	for line in lines:
+		var text := String(line.text)
 		if not text.contains(DialogChannel.PAGE_BREAK):
-			out.append(l)
+			out.append(line)
 			continue
 		for piece in text.split(DialogChannel.PAGE_BREAK):
 			piece = piece.strip_edges()
 			if piece.is_empty(): continue
-			var p := l.duplicate()
+			var p := line.duplicate()
 			p.text = piece
 			out.append(p)
 	return out
@@ -310,7 +347,7 @@ func opif(active: bool, text: String, reply: Variant = null) -> Option:
 ## opções (op/opif) aparecem sempre. Monte o Array uma vez, antes do laço, e
 ## guarde numa variável local (não num membro: a função da opção aponta para o
 ## script e formaria um ciclo).
-##   var opcoes := [opOnce(tr("Who are you?"), [...]), ..., op(tr("Bye."))]
+##   var opcoes := [opOnce(l("Who are you?"), [...]), ..., op(l("Bye."))]
 ##   while true:
 ##       match await menuArray(opcoes, 5):
 ##           9, -1: break
@@ -334,7 +371,7 @@ func menuArray(options: Array, limit := 0) -> int: return await _choose('menu', 
 ## Estilo eAthena: devolve o índice da opção, a partir de 0 (o eAthena começa
 ## em 1). Texto vazio ou opif(false, ...) esconde a opção sem mudar os índices.
 ## Não roda falas nem funções: para isso, use menu().
-##   match await select(tr("Who are you?"), tr("Bye.")): ...
+##   match await select(l("Who are you?"), l("Bye.")): ...
 func select(...options: Array) -> int:
 	for i in options.size():
 		if options[i] is Option and not (options[i] as Option).isPlain():
@@ -346,7 +383,7 @@ func select(...options: Array) -> int:
 ## false se deu erro).
 ##   if await askYesNo(): ...
 func askYesNo() -> bool:
-	return (await select(tr('Yes.'), tr('No.'))) == 0
+	return (await select(l('Yes.'), l('No.'))) == 0
 
 func _choose(cmd: String, options: Array, limit := 0) -> int:
 	if not _inTalk(cmd): return -1
@@ -435,13 +472,15 @@ func delItemAll(item: int) -> int: return player.delItemAll(item)
 func checkItems(take: Dictionary, give := {}) -> bool: return player.checkItems(take, give)
 func changeItems(take: Dictionary, give := {}) -> bool: return player.changeItems(take, give)
 
-## Nome traduzido do item (getitemname do eAthena).
+## Nome do item no idioma do jogador (getitemname do eAthena). O nome vem da
+## tabela de itens, então a tradução está no .po dela (que o ScriptLang
+## também precisa carregar), e não no .pot dos scripts.
 func getItemName(item: int) -> String:
 	var _item := Registry.getItem(item)
 	if not _item:
 		error('getItemName: item %s não está em Registry.itemData.%s' % [item, Registry.setupHint()])
 		return '?'
-	return tr(_item.name)
+	return ScriptLang.translate(_item.name, player.lang if player else '')
 
 ## Listagens de depuração do jogador desta conversa.
 func listQuests() -> void:
@@ -462,11 +501,11 @@ func questStateError(quest: int, context := '') -> void:
 	var q := scriptFrame()
 	if not context: context = String(q.function) if q else '?'
 	# Não passa por dialog(): a mensagem contém ": " e viraria "nome de quem fala".
-	# O BBCode fica fora do tr(), para não entrar no texto a traduzir.
+	# O BBCode fica fora do l(), para não entrar no texto a traduzir.
 	const RED := '[color=#ff6b6b]%s[/color]'
 	_showLines([
-		{'name': '', 'text': RED % (tr("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context])},
-		{'name': '', 'text': RED % tr('Please contact the staff for technical support.')},
+		{'name': '', 'text': RED % (l("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context])},
+		{'name': '', 'text': RED % l('Please contact the staff for technical support.')},
 	])
 	push_error("%s.'%s': %s state %s in %s%s" % [map.name, name, qName, qValue, context,
 		'\n    em %s:%d' % [q.source, q.line] if q else ''])

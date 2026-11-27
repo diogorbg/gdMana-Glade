@@ -6,6 +6,9 @@ class_name ConsoleChannel extends DialogChannel
 ## NPC pausar de verdade, então um await esquecido aparece na saída.
 
 var defaultChoice := 0
+## Idioma que este "cliente" informa no requestLang() ('' = o do processo,
+## TranslationServer.get_locale()).
+var clientLang := ''
 var _lastSpeaker := ''
 
 func debugCmd(s: Variant) -> void: print_rich('[color=#66e5ff]%s[/color]' % s)
@@ -41,6 +44,11 @@ func showOptions(options: PackedStringArray) -> void:
 		prints('>' if i == choice else '-', options[i])
 	_lastSpeaker = ''
 	choose.call_deferred(choice)
+
+func askLang() -> void:
+	var lang := clientLang if clientLang else TranslationServer.get_locale()
+	debugCmd('[lang] %s' % lang)
+	answerLang.call_deferred(lang)
 
 func end() -> void:
 	if isCancelled: debugCmd('[cancelado]\n')
