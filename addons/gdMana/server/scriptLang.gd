@@ -8,8 +8,9 @@
 ## TranslationServer, e o .po dos NPCs não precisa ir para o cliente.
 ## O jogo carrega os arquivos uma vez, como o Registry.setup():
 ##   ScriptLang.setup(['res://server/locale', 'res://locale'])
-## Os textos saem dos scripts para o .pot com exportPot() (pela linha de
-## comando, com o exportPot.gd desta pasta).
+## Os textos saem dos scripts para o .pot com exportPot(): no editor, pelo
+## menu Projeto > Ferramentas (plugin gdManaTools), ou pela linha de comando,
+## com o exportPot.gd desta pasta.
 @abstract class_name ScriptLang extends RefCounted
 
 ## Contextos (msgctxt) do lg(): no Evol, as chaves "texto#0" e "texto#1".
@@ -114,6 +115,21 @@ static func translate(text: String, lang: String, context := '') -> String:
 ## Funções cujos textos vão para o .pot. Os argumentos que são texto literal
 ## entram; no lg(), os dois textos, com os contextos FEMALE e MALE.
 const _FUNCS := ['l', 'lg']
+
+## Configurações do projeto (no project.godot) com o .pot e as pastas de onde
+## saem os textos. São o que o menu Projeto > Ferramentas do gdManaTools e o
+## exportPot.gd sem argumentos usam.
+const SETTING_POT := 'gdmana/translation/server_pot'
+const SETTING_SOURCES := 'gdmana/translation/server_pot_sources'
+
+## exportPot() com o .pot e as pastas das configurações do projeto.
+static func exportPotFromSettings() -> Error:
+	var pot := str(ProjectSettings.get_setting(SETTING_POT, ''))
+	var sources := PackedStringArray(ProjectSettings.get_setting(SETTING_SOURCES, PackedStringArray()))
+	if not pot or sources.is_empty():
+		push_error('ScriptLang: configure %s e %s no project.godot (Configurações do Projeto, com "Avançado" ligado).' % [SETTING_POT, SETTING_SOURCES])
+		return ERR_UNCONFIGURED
+	return exportPot(pot, sources)
 
 ## Gera o .pot com os textos de l() e lg() dos scripts em `sources` (pastas,
 ## com as subpastas, ou arquivos .gd). Os .po se atualizam a partir dele

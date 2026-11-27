@@ -85,11 +85,11 @@ await p1.talkNpc("npcGodette")
   - Quem traduz é o **`ScriptLang`** (`addons/gdMana/server/scriptLang.gd`), um gerenciador próprio: lê os `.po` com o `load()` da Godot (que entende `msgctxt`; o `OptimizedTranslation` do importador CSV não entenderia) e escolhe o idioma mais parecido (`compare_locales`). Não usa o `TranslationServer`, então o `.po` dos NPCs não precisa ir para o cliente. O `setup()` de novo relê os arquivos.
   - `lg` com um texto (o inglês igual, a tradução pelo gênero) ou dois (feminino primeiro). Os contextos são `female`/`male`, no lugar das chaves `texto#0`/`texto#1` do Evol.
   - `requestLang` como o do Evol: devolve o idioma (o Evol devolve o índice) e não muda o `player.lang`. O `DialogChannel` ganhou `requestLang()`/`askLang()`/`answerLang()`. O `sailors.gd` usa, como o original.
-  - **POT do servidor:** `ScriptLang.exportPot()` (pela linha de comando, `exportPot.gd`) lê as pastas inteiras (`server/` e `addons/gdMana/server/`), sem depender do editor nem de `translations_pot_files`. É um leitor simples da GDScript, que pula comentários e textos. As traduções foram levadas do `locale/pt_BR.po` para o `server/locale/pt_BR.po` com `msgmerge`.
+  - **POT do servidor:** `ScriptLang.exportPot()` (pelo menu do `gdManaTools` ou pela linha de comando, `exportPot.gd`) lê as pastas inteiras (`server/` e `addons/gdMana/server/`), sem depender do editor nem de `translations_pot_files`. É um leitor simples da GDScript, que pula comentários e textos. As traduções foram levadas do `locale/pt_BR.po` para o `server/locale/pt_BR.po` com `msgmerge`.
   - Testes: NPC `npcIdioma` e os cenários "Idioma" do `testeGodette` (inglês → português pelo `requestLang`, os dois gêneros).
 - [x] **Limpar o POT da Godot** (`locale/pot.pot`, `locale/pt_BR.po`): regerado no editor, só com `items.tsv` e `dialogBox.tscn`, e o `.po` atualizado (`msgmerge` + `msgattrib --no-obsolete`). As falas dos NPCs ficaram só no `server/locale/`.
 - [ ] `ln(singular, plural, n)`: plural (nome nosso; o Evol não tem). O `.po` já aceita (`get_plural_message`). Falta o `exportPot` gerar o `msgid_plural`.
-- [ ] Botão no editor para gerar o POT do servidor (hoje só pela linha de comando; o gdMana não tem `plugin.cfg`).
+- [x] Botão no editor para gerar o POT do servidor: **Projeto > Ferramentas > Gerar POT do servidor**, no plugin `gdManaTools` (o `itemImporter` renomeado, porque o gdMana não tem `plugin.cfg`). O `.pot` e as pastas ficam nas configurações `gdmana/translation/server_pot` e `server_pot_sources`, que o `exportPot.gd` sem argumentos também usa.
 - [ ] Separar os dados de cliente do item (`icon`/`visual`) quando houver cliente (ver "Itens em público e privado" na Fase 8).
 - [ ] Decidir junto com o `NetChannel` (Fase 8): hoje o servidor manda o texto já traduzido (como no Evol, e o `formatText()` fica onde está). O nome dos itens vem do `.po` da Godot, que o servidor também carrega.
 
@@ -180,7 +180,7 @@ Objetivo: o jogador conecta no servidor gdMana com o cliente oficial (Mana 0.8, 
 **Protocolo do tmwAthena, não o do Evol2.** Os três clientes falam o tmwAthena; o Evol2 (Hercules) só o ManaVerse fala, e é o protocolo do Ragnarok inteiro. A referência é o [`tools/protocol.py`](https://github.com/themanaworld/tmwa/blob/master/tools/protocol.py) do tmwa: cada pacote com ID, nome, campos (offset e tipo), tamanho e descrição. O que o cliente espera de cada pacote está no ManaPlus (`src/net/tmwa/`).
 
 - [ ] **Rede só com Godot:** `TCPServer` + `StreamPeerTCP` (funciona em qualquer plataforma, sem extensão), um processo escutando as portas de login, personagens e mapa. Pacotes binários little-endian (`get_u16`, `put_u32`...): 2 bytes de ID e, nos variáveis, 2 bytes de tamanho.
-- [ ] **Tabela de pacotes gerada** a partir do `protocol.py` (como o `itemImporter` gera o enum dos itens), em vez de escrita à mão.
+- [ ] **Tabela de pacotes gerada** a partir do `protocol.py` (como o `gdManaTools` gera o enum dos itens), em vez de escrita à mão.
 - [ ] **Entrada no jogo** (IDs conferidos no `protocol.py`):
   - login: cliente `0x0064` (conta e senha) → `0x0063` (URL de updates) + `0x0069` (servidores) ou `0x006a` (erro)
   - personagens: cliente `0x0065` → `0x006b` (lista) → cliente `0x0066` (escolhe) → `0x0071` (endereço do mapa)

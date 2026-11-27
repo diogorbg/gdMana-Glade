@@ -34,7 +34,12 @@ window/size/viewport_height=720
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/tsvEditor/plugin.cfg", "res://addons/itemImporter/plugin.cfg")
+enabled=PackedStringArray("res://addons/tsvEditor/plugin.cfg", "res://addons/gdManaTools/plugin.cfg")
+
+[gdmana]
+
+translation/server_pot="res://server/locale/server.pot"
+translation/server_pot_sources=PackedStringArray("res://server", "res://addons/gdMana/server")
 
 [input]
 

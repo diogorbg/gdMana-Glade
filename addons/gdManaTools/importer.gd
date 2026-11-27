@@ -55,7 +55,7 @@ func _import(sourceFile: String, savePath: String, options: Dictionary, _platfor
 	var data := TsvData.new()
 	var err := data.loadFile(sourceFile)
 	if err != OK:
-		push_error("itemImporter: não deu para ler '%s' (%s)" % [sourceFile, error_string(err)])
+		push_error("gdManaTools:não deu para ler '%s' (%s)" % [sourceFile, error_string(err)])
 		return err
 	var conv := ItemTsv.new()
 	var table := conv.convert(data, sourceFile)
@@ -64,7 +64,7 @@ func _import(sourceFile: String, savePath: String, options: Dictionary, _platfor
 	if table == null:
 		for e in conv.errors:
 			push_error(e)
-		push_error("itemImporter: %s não foi importado (%d erro(s))" % [sourceFile, conv.errors.size()])
+		push_error("gdManaTools:%s não foi importado (%d erro(s))" % [sourceFile, conv.errors.size()])
 		return ERR_PARSE_ERROR
 	var enumPath: String = options.get("enum_script", "")
 	if not enumPath.is_empty():
@@ -80,11 +80,11 @@ func writeEnum(path: String, text: String) -> Error:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		var err := FileAccess.get_open_error()
-		push_error("itemImporter: não deu para gravar '%s' (%s)" % [path, error_string(err)])
+		push_error("gdManaTools:não deu para gravar '%s' (%s)" % [path, error_string(err)])
 		return err
 	f.store_string(text)
 	f.close()
-	print("itemImporter: %s atualizado" % path)
+	print("gdManaTools:%s atualizado" % path)
 	refreshScript.call_deferred(path)
 	return OK
 
