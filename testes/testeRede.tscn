@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://testes/testeRede.gd" id="1_rede"]
+[ext_resource type="Script" path="res://addons/gdMana/shared/netDialog.gd" id="2_net"]
+[ext_resource type="PackedScene" uid="uid://coxxebolpxxnm" path="res://addons/gdMana/client/dialogBox.tscn" id="3_box"]
+
+[node name="testeRede" type="Node"]
+script = ExtResource("1_rede")
+
+[node name="net" type="Node" parent="."]
+script = ExtResource("2_net")
+
+[node name="ui" type="CanvasLayer" parent="."]
+
+[node name="menu" type="VBoxContainer" parent="ui"]
+offset_left = 16.0
+offset_top = 16.0
+
+[node name="status" type="Label" parent="ui/menu"]
+unique_name_in_owner = true
+
+[node name="botoes" type="VBoxContainer" parent="ui/menu"]
+unique_name_in_owner = true
+
+[node name="dialogBox" parent="ui" instance=ExtResource("3_box")]
+unique_name_in_owner = true

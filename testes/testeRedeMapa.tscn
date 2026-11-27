@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://b1vvhfty5ojhy" path="res://addons/gdMana/server/map.gd" id="1_map"]
+[ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://addons/gdMana/server/scriptNode.gd" id="2_node"]
+[ext_resource type="Script" uid="uid://bgin40j5sdq7g" path="res://server/npcs/npcGodette.gd" id="3_godette"]
+[ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://server/npcs/sailors.gd" id="4_sailors"]
+[ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://server/npcs/narrator.gd" id="5_narrator"]
+[ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://server/npcs/elmoSailors.gd" id="6_elmo"]
+[ext_resource type="Script" uid="uid://bc20blj87gar7" path="res://server/npcs/items/croconut.gd" id="7_croconut"]
+[ext_resource type="Script" uid="uid://btcjbp58kogbc" path="res://server/npcs/npcTopicos.gd" id="8_topicos"]
+[ext_resource type="Script" uid="uid://csdnvxiwkrh0n" path="res://server/npcs/npcIdioma.gd" id="9_idioma"]
+
+[sub_resource type="Resource" id="Resource_godette"]
+script = ExtResource("3_godette")
+name = "Godette"
+desc = "Um npc de testes. Só para saber se as coisas funcionam."
+
+[sub_resource type="Resource" id="Resource_sailors"]
+script = ExtResource("4_sailors")
+name = "Sailors"
+desc = "..."
+
+[sub_resource type="Resource" id="Resource_narrator"]
+script = ExtResource("5_narrator")
+name = "Npc Narrator"
+desc = "Narrator explain to the player that he is dreaming."
+
+[sub_resource type="Resource" id="Resource_elmo"]
+script = ExtResource("6_elmo")
+name = "Elmo 5"
+desc = "..."
+
+[sub_resource type="Resource" id="Resource_croconut"]
+script = ExtResource("7_croconut")
+name = "Croconut"
+desc = "The shell is very hard, but it can be opened."
+
+[sub_resource type="Resource" id="Resource_topicos"]
+script = ExtResource("8_topicos")
+name = "Guia"
+desc = "Um npc de testes do menu rotativo (opOnce)."
+
+[sub_resource type="Resource" id="Resource_idioma"]
+script = ExtResource("9_idioma")
+name = "Tradutor"
+desc = "Um npc de testes da tradução por jogador (l, lg e requestLang)."
+
+[node name="mapa" type="Node"]
+script = ExtResource("1_map")
+
+[node name="npcGodette" type="Node2D" parent="."]
+script = ExtResource("2_node")
+npc = SubResource("Resource_godette")
+
+[node name="npcSailors" type="Node2D" parent="."]
+script = ExtResource("2_node")
+npc = SubResource("Resource_sailors")
+
+[node name="npcNarrator" type="Node2D" parent="."]
+script = ExtResource("2_node")
+npc = SubResource("Resource_narrator")
+
+[node name="npcElmo" type="Node2D" parent="."]
+script = ExtResource("2_node")
+npc = SubResource("Resource_elmo")
+
+[node name="npcTopicos" type="Node2D" parent="."]
+script = ExtResource("2_node")
+npc = SubResource("Resource_topicos")
+
+[node name="npcIdioma" type="Node2D" parent="."]
+script = ExtResource("2_node")
+npc = SubResource("Resource_idioma")
+
+[node name="itemCroconut" type="Node2D" parent="."]
+script = ExtResource("2_node")
+npc = SubResource("Resource_croconut")

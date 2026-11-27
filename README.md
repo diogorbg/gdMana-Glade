@@ -19,6 +19,7 @@ O projeto é experimental e explora duas frentes:
 | Cena | O que demonstra |
 |---|---|
 | `testes/testeGodette.tscn` | Sistema de NPCs. Roda cenários de simulação (ex.: "Narrator, quest 1", "Croconut com faca"): um jogador simulado responde sozinho e o caminho de cada conversa aparece no painel **Saída**, com um resumo no fim. |
+| `testes/testeRede.tscn` | Conversa pela rede (ENet, só local): um servidor com os NPCs e clientes que só mostram a caixa de diálogo. Rode duas instâncias (*Depurar > Personalizar Instâncias de Execução*, argumentos `--servidor` e `--cliente`) ou escolha o papel pelos botões. |
 | `teste_3d/ilhaPirata_3D.tscn` | Mapa 3D da ilha pirata com shader de máscara de textura e player andando sobre NavMesh (WASD / setas / controle). |
 | `perspectiva/perspectiva.tscn` | Sprites billboard em câmera perspectiva com escala de pixel exata (3x). |
 | `teste_depth/teste_depth.tscn`, `testes/shader_depth.tscn` | Testes de profundidade com shaders. |
@@ -29,9 +30,9 @@ As pastas são separadas pelo destino: `shared/` vai para o cliente e o servidor
 
 ```
 addons/gdMana/        módulo gdMana, independente do jogo
-  shared/             DialogChannel, Registry, ItemRes, ItemTableRes
-  server/             ScriptRes, ScriptNode, Option, Map, PlayerServer, Server, ConsoleChannel, SimulatedChannel
-  client/             DialogBox, UiChannel
+  shared/             DialogChannel, NetDialog, Registry, ItemRes, ItemTableRes
+  server/             ScriptRes, ScriptNode, Option, Map, PlayerServer, Server, ConsoleChannel, SimulatedChannel, NetChannel
+  client/             DialogBox, UiChannel, NetDialogClient
 addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela)
 addons/gdManaTools/   plugin de editor (importa o items.tsv como ItemTableRes, gera o enum Item e extrai as chaves de tradução dos itens para o POT; gera o POT do servidor em Projeto > Ferramentas)
 shared/db/            items.tsv (a tabela de itens), itemIds.gd (enum Item, gerado) e ItemTable

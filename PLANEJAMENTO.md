@@ -142,6 +142,10 @@ Ordem: pastas → mapa em camadas → itens público/privado → presets e confe
   |---|---|
   | `showLines`, `showNext`, `showOptions`, `end` | `advance()`, `choose(index)` (servidor confere o índice) |
 
+  - [x] **Primeira versão, só local** (`testes/testeRede.tscn`, ENet em `127.0.0.1:6901`): `NetDialog` (`shared/`, um nó com as RPCs dos dois sentidos, no mesmo `NodePath` nos dois lados), `NetChannel` (`server/`, o `DialogChannel` que manda pelo `NetDialog`) e `NetDialogClient` (`client/`, liga o `NetDialog` à `DialogBox`). Sem dividir o `PlayerServer`: **um `NetDialog` para todos**, que entrega cada resposta ao canal do remetente (`get_remote_sender_id()`). Falar com o NPC, usar o Croconut e cancelar são RPCs da cena de teste. Conferido no headless (servidor + cliente automático): falas, `next`/`close`, `menu`/`select`, `menuArray`, `requestLang`, uso de item, cancelar no meio e o cliente saindo no meio da conversa, sem erros e com o servidor saindo limpo.
+  - [ ] Levar as RPCs para o nó de cada jogador (o plano acima), quando houver `MultiplayerSpawner`.
+  - [ ] Autenticação: hoje o jogador é o id do peer, e o idioma vem do cliente (`ScriptLang.findLang` limpa).
+
 - [ ] Desconexão/saída do mapa → `cancelTalk()`; tempo limite para diálogo aberto (AFK).
 - [ ] *(Depois)* Cada conversa como `RefCounted` próprio em vez de `duplicate()` do Resource.
 - [ ] Transporte (ENet/WebSocket/WebRTC), `MultiplayerSpawner`/`Synchronizer`, servidor headless. Limite: uma `SceneTree` por processo.
