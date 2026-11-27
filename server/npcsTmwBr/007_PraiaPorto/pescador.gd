@@ -34,14 +34,14 @@ func _introFloresta():
 		'Pescador: Hahaha! Parece que a fama dos pescadores desta ilha ultrapassam o mar-além meu amigo!',
 		'Pescador: Sim! Apesar de parecer história de pescador, nossas linhas para varas são bastante fortes e resistentes. Mas acho que você não quer uma de nossas cordas especiais para pescar não é mesmo?',
 	)
-	await menu(
+	await menu([
 		op('Na verdade não, preciso da corda para outra coisa.', [
 			'Pescador: Bem, em todo o caso, farei a sua corda...',
 		]),
 		op('Sim, vou começar a pescar.', [
 			'Pescador: Como mentiroso você se sairia um bom pescador. E para a sua informação, só os que tem o selo da Ondina têm permissão para pescar. Mas farei sua corda mesmo assim...',
 		]),
-	)
+	])
 
 	# _florestacorda2
 	dialog(

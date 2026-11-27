@@ -36,7 +36,7 @@ func _onTalk():
 		preco += 1
 	opcoes.append('Não, obrigado.')
 
-	var escolha := await menuArray(opcoes)
+	var escolha := await menu(opcoes)
 	if escolha == opcoes.size() - 1: return
 
 	var pedidos := escolha + 1

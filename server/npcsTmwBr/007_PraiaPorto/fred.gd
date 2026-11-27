@@ -15,7 +15,7 @@ func _onTalk():
 
 	#mes "\"Would you like to know about something?\"";
 	dialog('Fred o Guia: Sobre o quê você gostaria de obter mais informações?')
-	await menuLoop(
+	await menuLoop([
 		op('Combate', [
 			'Fred o Guia: Para sobreviver, as pessoas nesse mundo retiram seu sustento dos monstros.',
 			'Fred o Guia: Você pode lutar contra monstros ou outros jogadores apertando a tecla [CTRL], ou clicando com o botão esquerdo do mouse.',
@@ -91,7 +91,7 @@ func _onTalk():
 			'Fred o Guia: O Jaime pode ajudá-lo com elas.',
 		]),
 		op('Eu já sei tudo!', ['Fred o Guia: Tenha um bom jogo!']).exit(),
-	)
+	])
 
 ## S_Grad: o presente de quem já viu as regras e chegou ao nível 10.
 func _graduacao():

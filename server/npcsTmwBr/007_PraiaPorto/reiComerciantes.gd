@@ -39,12 +39,12 @@ func _onTalk():
 
 	dialog('Rei Dos Comerciantes: Olá jovem...')
 	# No original, o menu tinha um ";" no lugar da "," e só a primeira opção valia.
-	await menu(
+	await menu([
 		op('Esse personagem é estranho é melhor afastar me...', _inicia),
 		op('Hmm o que voce faz aqui?', [
 			'Rei Dos Comerciantes: Ah jovem! Eu Sou o grande Raul Rei Dos Comerciantes!'
 		])
-	)
+	])
 
 func _inicia():
 	dialog(
@@ -64,11 +64,11 @@ func _inicia():
 
 func _retorno():
 	dialog('Rei Dos Comerciantes: Voce ja tem o que lhe pedi?')
-	await menu(
+	await menu([
 		op('Sim, pode conferir', _ver),
 		op('Eu quero rever os itens', _rever),
 		'Desisto'
-	)
+	])
 
 func _ver():
 	if not checkItems(OCULOS_PEDIDO):

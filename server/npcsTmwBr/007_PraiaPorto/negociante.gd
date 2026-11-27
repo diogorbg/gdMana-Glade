@@ -58,7 +58,7 @@ func _jaTemSkill():
 		'Negociante: Deseja que eu ensine novamente como negociar?',
 	)
 	# en: "Yes! I paid again 5GPs!" / "No! I know all I need!" / "I did everything you told me, but did not work!"
-	await menu(
+	await menu([
 		op('Sim! Eu pago novamente os 5GPs!', _ensineMe),
 		op('Não! Já sei tudo o que preciso!', [
 			# en: "Ok! Goodbye!"
@@ -72,4 +72,4 @@ func _jaTemSkill():
 			# en: =] "Do not be afraid to switch version. You did not lose anything in the game because all your items and levels are saved on the server that is on the internet."
 			'Negociante: =] Não tenha medo de trocar de versão. Você não perderá nada que fez no jogo, pois todos os seus itens e níveis ficam gravados no servidor.',
 		]),
-	)
+	])

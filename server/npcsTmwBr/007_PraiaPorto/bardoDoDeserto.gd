@@ -7,7 +7,7 @@ class_name NPC_BardoDoDeserto extends NpcBase
 
 func _onTalk():
 	dialog('Bardo do deserto: Olá aventureiro, o que este menestrel do povo pode fazer por você?')
-	await menu(
+	await menu([
 		op('Quem é, ou o que é você?', [
 			'Bardo do deserto: Oras, sou um servo da música, que sai de tempos em tempos mundo a fora para cantar as maravilhas que vejo.',
 			'Bardo do deserto: Que seria deste mundo sem o dançar das sete notas sobre os ventos?',
@@ -25,7 +25,7 @@ func _onTalk():
 		op('Na verdade, nada no momento.', [
 			'Bardo do deserto: Então tenha um bom dia milord.',
 		]),
-	)
+	])
 
 func _cantar():
 	dialog('Bardo do deserto: Claro milord! Estou aqui para isso.')

@@ -54,7 +54,7 @@ func _lista(ultima: String) -> int:
 	for i in range(1, VAGAS + 1):
 		opcoes.append('Nº%02d → %s (ID%d x %dui)' % [i, destinatarios[i], itens[i], quantidades[i]])
 	opcoes.append(ultima)
-	return await menuArray(opcoes)
+	return await menu(opcoes)
 
 func _premiosDisponiveis():
 	while true:
@@ -96,11 +96,11 @@ func _testFake(vaga: int):
 # --- Menu do GM -----------------------------------------------------------
 
 func _menuGM():
-	await menuLoop(
+	await menuLoop([
 		op(' → Quero que entregue um premio a alguem!', _selSpace.bind(true)),
 		op(' → Quero que devoltar o premio com você!', _selSpace.bind(false)),
 		op('Depois!', ['Arauto Premiador: =) Espero ter ajudado!']).exit(), # _despedeGM
-	)
+	])
 
 ## Escolhe a vaga: `adicionar` = pôr um prêmio numa vaga vazia; senão, tirar.
 func _selSpace(adicionar: bool):

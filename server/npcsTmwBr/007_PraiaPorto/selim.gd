@@ -49,7 +49,7 @@ func _escolheRoupa():
 	for roupa: Array in ROUPAS: opcoes.append(roupa[0])
 	opcoes.append('Hoje não, obrigado.')
 	while true:
-		var i := await menuArray(opcoes)
+		var i := await menu(opcoes)
 		if i == ROUPAS.size(): return # "Hoje não, obrigado."
 		var roupa: Array = ROUPAS[i]
 		if not hasItem(roupa[2]):
@@ -63,7 +63,7 @@ func _escolheCor(roupa: Array) -> Fim:
 	var semCor: Item = roupa[2]
 	while true:
 		dialog('Selim: Excelente! Agora só falta escolher a cor.')
-		var cor := await menuArray(CORES_MENU)
+		var cor := await menu(CORES_MENU)
 		var tinta := (Item.tintaVermelha + cor) as Item
 		if hasItem(tinta):
 			# L_finish

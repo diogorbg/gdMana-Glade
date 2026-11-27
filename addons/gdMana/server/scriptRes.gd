@@ -343,11 +343,11 @@ func opIf(active: bool, text: String, reply: Variant = null) -> Option:
 	return Option.new(text, active)
 
 ## Como op(), mas consumível: some depois de escolhida, e só as `limit`
-## primeiras ainda não lidas aparecem no menuLoopArray(opcoes, limit). As
+## primeiras ainda não lidas aparecem no menuLoop(opcoes, limit). As
 ## outras opções (op/opIf) aparecem sempre. Num laço feito à mão, monte o Array
 ## uma vez, antes do laço, numa variável local (não num membro: a função da
 ## opção aponta para o script e formaria um ciclo).
-##   await menuLoopArray([opOnce(l("Who are you?"), [...]), ..., op(l("Bye.")).exit()], 5)
+##   await menuLoop([opOnce(l("Who are you?"), [...]), ..., op(l("Bye.")).exit()], 5)
 func opOnce(text: String, reply: Variant = null) -> Option:
 	var o := opIf(true, text, reply)
 	o.once = true
@@ -355,28 +355,26 @@ func opOnce(text: String, reply: Variant = null) -> Option:
 
 ## Como o menu do eAthena: mostra as opções ativas, espera a escolha e roda só
 ## a escolhida (as falas e depois a função, com await; o retorno dela é
-## ignorado). Opções: String (texto vazio fica escondido), op() ou opIf().
-## Devolve o índice da opção a partir de 0, contando as escondidas.
-func menu(...options: Array) -> int: return await menuArray(options)
-
-## menu() com as opções num Array (ex.: lista montada em tempo de execução).
-## `limit` > 0 mostra só as `limit` primeiras opções opOnce() ainda não lidas
-## (as outras entram conforme as primeiras são escolhidas).
-func menuArray(options: Array, limit := 0) -> int: return await _choose('menu', options, limit)
+## ignorado). Opções (num Array): String (texto vazio fica escondido), op(),
+## opIf() ou opOnce(). Devolve o índice da opção a partir de 0, contando as
+## escondidas. `limit` > 0 mostra só as `limit` primeiras opções opOnce() ainda
+## não lidas (as outras entram conforme as primeiras são escolhidas).
+##   await menu([
+##       op(l("Who are you?"), [...]),
+##       op(l("Bye.")),
+##   ])
+func menu(options: Array, limit := 0) -> int: return await _choose('menu', options, limit)
 
 ## menu() que se repete até o jogador escolher uma opção marcada com .exit()
 ## (as falas e a função dela rodam antes de sair). Devolve o índice dessa
-## opção. Os argumentos são avaliados uma vez, no começo: um texto que muda
-## durante a conversa (ex.: uma contagem) vai numa função.
-##   await menuLoop(
+## opção. As opções são avaliadas uma vez, no começo: um texto que muda
+## durante a conversa (ex.: uma contagem) vai numa função. `limit` como no
+## menu() (menu rotativo com opOnce()).
+##   await menuLoop([
 ##       op(l("Who are you?"), [...]),
 ##       op(l("Bye."), [l("Npc: Bye!")]).exit(),
-##   )
-func menuLoop(...options: Array) -> int: return await menuLoopArray(options)
-
-## menuLoop() com as opções num Array. `limit` como no menuArray() (menu
-## rotativo com opOnce()).
-func menuLoopArray(options: Array, limit := 0) -> int:
+##   ])
+func menuLoop(options: Array, limit := 0) -> int:
 	var hasExit := false
 	for o: Variant in options:
 		if o is Option and (o as Option).exits: hasExit = true

@@ -56,10 +56,10 @@ func _onTalk():
 		l("{Npc}: Hello, {player}!"),
 		l("{Npc}: Do you need anything?"),
 	)
-	var resp := await menu(
+	var resp := await menu([
 		op(l('Yes.'), [l("{Npc}: Let's see...")]),
 		l('No.'),
-	)
+	])
 	await close()
 ```
 
@@ -104,11 +104,11 @@ Quando cada opção só tem a sua resposta (falas ou uma função), o `menuLoop`
 
 ```gdscript
 func _onTalk():
-	await menuLoop(
+	await menuLoop([
 		op(l('Shop'), loja),
 		op(l('Quests'), quests),
 		op(l('Bye.')).exit(),
-	)
+	])
 ```
 
 Assim, a profundidade é o número de submenus que existem no script, e não o número de cliques do jogador. Recursão de verdade só vale quando é limitada pelos dados (ex.: uma árvore de tópicos), nunca por um "voltar".
@@ -128,7 +128,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `await next()` | Pausa até o jogador ler. Só antes de um efeito (item, quest, timer...), não para separar falas. | `next;` |
 | `await close()` | Esconde a caixa e espera; o script continua. O fim da função encerra a conversa. | `close2;` (`close;` = fim da função) |
 | `await select('A', 'B')` | Opções só de texto; devolve o índice **a partir de 0**, contando as escondidas. `''` ou `opIf(false, ...)` esconde. | `select(...)` |
-| `await menu(op('A', falas), op('B', funcao), ...)` | Como o `select`, mas roda as falas ou a função da opção escolhida. Também devolve o índice. Erro no menu ou no `select` (ex.: nenhuma opção ativa) encerra a conversa, então o script não precisa tratar índice inválido. | `menu "A", L_A, ...` |
+| `await menu([op('A', falas), op('B', funcao), ...])` | Como o `select`, mas as opções vão num Array e ele roda as falas ou a função da opção escolhida. Também devolve o índice. Erro no menu ou no `select` (ex.: nenhuma opção ativa) encerra a conversa, então o script não precisa tratar índice inválido. | `menu "A", L_A, ...` |
 | `opIf(cond, 'texto', ...)` | Opção que só aparece se a condição for verdadeira. | `rif(cond, ...)` |
 | `getQuest(Quest.x)` / `setQuest(Quest.x, v)` | Estado de quest do jogador. | `getq` / `setq` |
 | `compareAndSetQuest(Quest.x, esperado, v)` | Só muda a quest se ela vale `esperado`; devolve se mudou (evita pular etapa). | `compareandsetq` (ML) |
@@ -162,8 +162,8 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `MINUTE`, `HOUR`, `DAY`, `WEEK` | Durações em segundos. |
 | `randWeighted(5, 10, 15, 70)` | Índice sorteado pelos pesos (chance = peso / soma, sem precisar somar 100). Use com `match`; o último peso pode ser o "nada acontece". |
 | `chance(5)` | `true` com 5% de chance (aceita fração, como `2.5`). |
-| `await menuLoop(op('A', falas), ..., op('Tchau.', falas).exit())` | `menu` que se repete até o jogador escolher uma opção marcada com `.exit()` (que também roda as falas ou a função dela). Devolve o índice dessa opção. No eAthena, é o `goto L_Menu` no fim de cada opção. |
-| `opOnce(texto, falas)` / `await menuLoopArray(opcoes, limite)` | Menu rotativo: a opção `opOnce` some depois de escolhida, e o `menuLoopArray` (ou o `menuArray`) mostra só as `limite` primeiras não lidas (as `op` comuns aparecem sempre). Ex.: `server/npcs/npcTopicos.gd`. |
+| `await menuLoop([op('A', falas), ..., op('Tchau.', falas).exit()])` | `menu` que se repete até o jogador escolher uma opção marcada com `.exit()` (que também roda as falas ou a função dela). Devolve o índice dessa opção. No eAthena, é o `goto L_Menu` no fim de cada opção. |
+| `opOnce(texto, falas)` / `await menuLoop(opcoes, limite)` | Menu rotativo: a opção `opOnce` some depois de escolhida, e o `menuLoop` (ou o `menu`) mostra só as `limite` primeiras não lidas (as `op` comuns aparecem sempre). Ex.: `server/npcs/npcTopicos.gd`. |
 | `map.isNpcEnabled(id)` | Confere se o NPC está ligado. |
 | `hasItem(Item.x, n)` | Atalho para `countItem(x) >= n`. |
 | `delItemAll(Item.x)` | Tira todos (atalho para `delItem(x, countItem(x))`); devolve quantos tirou. |

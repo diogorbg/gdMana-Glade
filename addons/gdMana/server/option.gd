@@ -10,7 +10,7 @@ var lines: Array
 ## Função chamada (com await) ao escolher; o retorno é ignorado.
 var action: Callable
 ## Consumível (ScriptRes.opOnce()): some depois de escolhida e conta no `limit`
-## do menuArray(). Para valer, reuse a mesma Option a cada volta do menu.
+## do menu()/menuLoop(). Para valer, reuse a mesma Option a cada volta do menu.
 var once := false
 ## Já foi escolhida (só muda nas opções `once`). Fica escondida, como inativa.
 var read := false

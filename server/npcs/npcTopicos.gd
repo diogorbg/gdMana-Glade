@@ -9,7 +9,7 @@ func _onTalk():
 		var resposta: Variant = _topico5 if i == 4 else ['Guia: Sobre o tópico %d.' % (i + 1)]
 		opcoes.append(opOnce('Tópico %d' % (i + 1), resposta))
 	opcoes.append(op('Tchau.').exit())
-	await menuLoopArray(opcoes, 5)
+	await menuLoop(opcoes, 5)
 	dialog('Guia: Até mais!')
 
 ## O tópico 5 tem uma função no lugar das falas.

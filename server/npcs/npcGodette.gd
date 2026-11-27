@@ -27,7 +27,7 @@ func _onTalk():
 		dialog("{Godette}: Ainda está aí '{player}' == '%s' == '%s'?" % [_player, player.playerName])
 
 func opcoes():
-	var resp1 := await menu(
+	var resp1 := await menu([
 		'Uma opçao', #resp 0
 		'Outra opção', #resp 1
 		op('Com resposta', [ #resp 2
@@ -50,7 +50,7 @@ func opcoes():
 			'{Godette}: MUITO dramática... não acha?'
 		]),
 		op('Esta função pausa e pergunta de novo.', funcPausa), # resp 8
-	)
+	])
 	print(resp1)
 
 func funcResp():

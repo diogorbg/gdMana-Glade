@@ -29,14 +29,14 @@ func _cantaGarotas():
 		'Gismo: Você é a nora que mamãe pediu a Deus.',
 		'Gismo: Quer sair comigo, {player}?',
 	)
-	await menu(
+	await menu([
 		op('Não, já tenho namorado.', [
 			'Gismo: Tem nada não, {player}!',
 			'Gismo: ;] Não sou ciumento!',
 		]),
 		op('Não saio com garotos feios.', _falaAoContrario),
 		'O.o',
-	)
+	])
 
 func _falaAoContrario():
 	dialog(

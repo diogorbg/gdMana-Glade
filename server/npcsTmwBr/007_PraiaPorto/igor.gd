@@ -14,7 +14,7 @@ func _onTalk():
 
 func _registro():
 	dialog('Igor (Guia de Caça): Oh meu, você não parece ser registrado como um caçador participante. Você gostaria de se registrar?')
-	await menuLoop(
+	await menuLoop([
 		op('Sim, quero me registrar', _registra).exit(),
 		op('Não no momento', ['Igor (Guia de Caça): Muito bem, você não sabe o que está perdendo.']).exit(),
 		op('Mais informações por favor', [
@@ -23,7 +23,7 @@ func _registro():
 			'Igor (Guia de Caça): Quanto mais pontos você tiver, mais itens poderão ser trocados por estes pontos.',
 			'Igor (Guia de Caça): Você vai se registrar, não vai?',
 		]),
-	)
+	])
 
 func _registra():
 	dialog(

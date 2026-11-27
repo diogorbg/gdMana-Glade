@@ -340,7 +340,7 @@ func _info() -> bool:
 		'Miraj, o mágico: A Cartola Mágica é um jogo onde todos podem participar. Seja como jogador ou expectador.',
 		'Miraj, o mágico: Durante o jogo, vence aquele que tirar a cartola sorteada, então, fique de olho no coelho. =)',
 	)
-	await menuLoop(
+	await menuLoop([
 		op('Legal, mas como que se joga?', [ # _comoJogar
 			'Miraj, o mágico: Primeiro você deve criar uma partida ou esperar que o líder de uma te convide.',
 			"Miraj, o mágico: Se você receber o convite de um líder peça para 'Participar do jogo' aqui comigo.",
@@ -368,7 +368,7 @@ func _info() -> bool:
 		op('Onde consigo um Bilhete Mágico?', _ondeBilhete),
 		op('Quantas partidas já ganhei?', _quantasGanhei),
 		op('Voltar').exit(),
-	)
+	])
 	return true
 
 func _ondeBilhete():
