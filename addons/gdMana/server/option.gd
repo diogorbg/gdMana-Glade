@@ -1,4 +1,4 @@
-## Opção de menu() e select(), criada por ScriptRes.op() e ScriptRes.opif().
+## Opção de menu() e select(), criada por ScriptRes.op() e ScriptRes.opIf().
 class_name Option extends RefCounted
 
 ## Texto mostrado ao jogador (passa por dialogVars).
@@ -25,7 +25,7 @@ func _init(text: String, active := true, lines: Array = [], action := Callable()
 	self.action = action
 
 ## Marca a opção como saída do menuLoop() e devolve ela mesma, para escrever
-## junto da criação: op('Tchau.', falas).exit(), opif(...).exit().
+## junto da criação: op('Tchau.', falas).exit(), opIf(...).exit().
 ## Fora do menuLoop(), não muda nada.
 func exit() -> Option:
 	exits = true

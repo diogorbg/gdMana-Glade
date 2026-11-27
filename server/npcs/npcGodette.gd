@@ -37,8 +37,8 @@ func opcoes():
 			'{Godette}: Posso responder com esta linha.',
 			'{Godette}: E mais esta outra.'
 		]),
-		opif(false, 'Nem mostro esta opção', [ #resp 4
-			'{Godette}: Com opif você pode ativar/desativar opções.',
+		opIf(false, 'Nem mostro esta opção', [ #resp 4
+			'{Godette}: Com opIf você pode ativar/desativar opções.',
 		]),
 		op('Opção id: 5', [ # resp 5
 			'{Godette}: Esta é a resposta id 5. Mesmo que a opção id 4 não exista.',

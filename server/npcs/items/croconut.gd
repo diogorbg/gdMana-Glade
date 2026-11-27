@@ -22,11 +22,11 @@ func _onUse():
 func _weapon():
 	narrator(l("Which of your weapons do you want to use in order to cut this {croconut}?"))
 	var resp2 := await menu(
-		opif(hasItem(Item.knife), getItemName(Item.knife), _weak),
-		opif(hasItem(Item.piouSlayer), getItemName(Item.piouSlayer), _weak),
-		opif(hasItem(Item.trainingGladius), getItemName(Item.trainingGladius), _good),
-		opif(hasItem(Item.woodenSword), getItemName(Item.woodenSword), _weak),
-		opif(hasItem(Item.artisBacksword), getItemName(Item.artisBacksword), _good),
+		opIf(hasItem(Item.knife), getItemName(Item.knife), _weak),
+		opIf(hasItem(Item.piouSlayer), getItemName(Item.piouSlayer), _weak),
+		opIf(hasItem(Item.trainingGladius), getItemName(Item.trainingGladius), _good),
+		opIf(hasItem(Item.woodenSword), getItemName(Item.woodenSword), _weak),
+		opIf(hasItem(Item.artisBacksword), getItemName(Item.artisBacksword), _good),
 		op(l('Bare Hands'), _hands)
 	)
 	print('resp2: ', resp2)

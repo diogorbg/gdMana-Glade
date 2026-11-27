@@ -332,10 +332,10 @@ func narratorArray(texts: Array) -> void:
 ## Opção de menu(): op(texto), op(texto, falas) ou op(texto, funcao).
 ## No select(), só op(texto).
 func op(text: String, reply: Variant = null) -> Option:
-	return opif(true, text, reply)
+	return opIf(true, text, reply)
 
 ## Como op(), mas a opção só aparece se active for verdadeiro (rif do eAthena).
-func opif(active: bool, text: String, reply: Variant = null) -> Option:
+func opIf(active: bool, text: String, reply: Variant = null) -> Option:
 	if reply is Array: return Option.new(text, active, reply)
 	if reply is Callable: return Option.new(text, active, [], reply)
 	if reply != null:
@@ -344,18 +344,18 @@ func opif(active: bool, text: String, reply: Variant = null) -> Option:
 
 ## Como op(), mas consumível: some depois de escolhida, e só as `limit`
 ## primeiras ainda não lidas aparecem no menuLoopArray(opcoes, limit). As
-## outras opções (op/opif) aparecem sempre. Num laço feito à mão, monte o Array
+## outras opções (op/opIf) aparecem sempre. Num laço feito à mão, monte o Array
 ## uma vez, antes do laço, numa variável local (não num membro: a função da
 ## opção aponta para o script e formaria um ciclo).
 ##   await menuLoopArray([opOnce(l("Who are you?"), [...]), ..., op(l("Bye.")).exit()], 5)
 func opOnce(text: String, reply: Variant = null) -> Option:
-	var o := opif(true, text, reply)
+	var o := opIf(true, text, reply)
 	o.once = true
 	return o
 
 ## Como o menu do eAthena: mostra as opções ativas, espera a escolha e roda só
 ## a escolhida (as falas e depois a função, com await; o retorno dela é
-## ignorado). Opções: String (texto vazio fica escondido), op() ou opif().
+## ignorado). Opções: String (texto vazio fica escondido), op() ou opIf().
 ## Devolve o índice da opção a partir de 0, contando as escondidas.
 func menu(...options: Array) -> int: return await menuArray(options)
 
@@ -388,7 +388,7 @@ func menuLoopArray(options: Array, limit := 0) -> int:
 	return -1 # não chega aqui
 
 ## Estilo eAthena: devolve o índice da opção, a partir de 0 (o eAthena começa
-## em 1). Texto vazio ou opif(false, ...) esconde a opção sem mudar os índices.
+## em 1). Texto vazio ou opIf(false, ...) esconde a opção sem mudar os índices.
 ## Não roda falas nem funções: para isso, use menu().
 ##   match await select(l("Who are you?"), l("Bye.")): ...
 func select(...options: Array) -> int:
@@ -432,7 +432,7 @@ func _choose(cmd: String, options: Array, limit := 0) -> int:
 				onceShown += 1
 			texts.append(formatText(_opt.text))
 		else:
-			await _abortTalk('opção %d de %s() não é texto nem op()/opif(): %s' % [i, cmd, _o])
+			await _abortTalk('opção %d de %s() não é texto nem op()/opIf(): %s' % [i, cmd, _o])
 		indices.append(i)
 	if indices.is_empty():
 		await _abortTalk('%s() sem nenhuma opção ativa.' % cmd)

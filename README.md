@@ -127,9 +127,9 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.lang` | Idioma do jogador (ex.: `'pt_BR'`; vazio = inglês). | `Lang` (Evol) |
 | `await next()` | Pausa até o jogador ler. Só antes de um efeito (item, quest, timer...), não para separar falas. | `next;` |
 | `await close()` | Esconde a caixa e espera; o script continua. O fim da função encerra a conversa. | `close2;` (`close;` = fim da função) |
-| `await select('A', 'B')` | Opções só de texto; devolve o índice **a partir de 0**, contando as escondidas. `''` ou `opif(false, ...)` esconde. | `select(...)` |
+| `await select('A', 'B')` | Opções só de texto; devolve o índice **a partir de 0**, contando as escondidas. `''` ou `opIf(false, ...)` esconde. | `select(...)` |
 | `await menu(op('A', falas), op('B', funcao), ...)` | Como o `select`, mas roda as falas ou a função da opção escolhida. Também devolve o índice. Erro no menu ou no `select` (ex.: nenhuma opção ativa) encerra a conversa, então o script não precisa tratar índice inválido. | `menu "A", L_A, ...` |
-| `opif(cond, 'texto', ...)` | Opção que só aparece se a condição for verdadeira. | `rif(cond, ...)` |
+| `opIf(cond, 'texto', ...)` | Opção que só aparece se a condição for verdadeira. | `rif(cond, ...)` |
 | `getQuest(Quest.x)` / `setQuest(Quest.x, v)` | Estado de quest do jogador. | `getq` / `setq` |
 | `compareAndSetQuest(Quest.x, esperado, v)` | Só muda a quest se ela vale `esperado`; devolve se mudou (evita pular etapa). | `compareandsetq` (ML) |
 | `getQuestTime(Quest.x)` / `setQuestTime(Quest.x, t)` | Hora guardada na quest (segundos Unix, à parte do valor; padrão: agora). | `getqtime` / `setqtime` (Evol) |

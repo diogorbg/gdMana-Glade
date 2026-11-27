@@ -161,7 +161,7 @@ OnTouch:                         // jogador pisou na área 2x2
 | `menu "A", L_A, "B", L_B` | opções que pulam para labels | ✅ (`menu(op(...))`, com função) |
 | `select("A:B:C")` / `select("A", "B")` | devolve o índice (a partir de 1) e preenche `@menu` | ✅ (`await select()`, a partir de 0) |
 | `prompt(...)` | `select` que deixa cancelar (devolve 255) | ⭐ opção "cancelar" do canal |
-| `rif(cond, "texto")` (Evol) | o texto se `cond`, senão `""` (esconde a opção) | ✅ (`opif`) |
+| `rif(cond, "texto")` (Evol) | o texto se `cond`, senão `""` (esconde a opção) | ✅ (`opIf`) |
 | `menuaction(x)`, `menuimage(a, b)` (ML) | opção com formato especial no cliente | ➖ |
 | `askyesno()` (ML) | menu sim/não pronto | ✅ (`await askYesNo()`, devolve `bool`) |
 | `input .@var {,min, max}` | pede número ou texto | ⭐ |

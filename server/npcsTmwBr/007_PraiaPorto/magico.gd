@@ -81,7 +81,7 @@ func _menu():
 		# O menu do GM (com o Boné GM) tem a opção a mais.
 		match await select(
 			opcoes[op],
-			opif(hasItem(Item.boneGm), 'Opções de GM'),
+			opIf(hasItem(Item.boneGm), 'Opções de GM'),
 			'Comprar Bilhete Mágico.',
 			'Informações sobre o jogo.',
 			'Sair',
