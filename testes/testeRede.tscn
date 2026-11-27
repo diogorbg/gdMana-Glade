@@ -1,26 +1,28 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bufotuebbs7ps"]
 
-[ext_resource type="Script" path="res://testes/testeRede.gd" id="1_rede"]
-[ext_resource type="Script" path="res://addons/gdMana/shared/netDialog.gd" id="2_net"]
+[ext_resource type="Script" uid="uid://dfdn4fdc2qnhv" path="res://testes/testeRede.gd" id="1_rede"]
+[ext_resource type="Script" uid="uid://dtdriiysrt2md" path="res://addons/gdMana/shared/netDialog.gd" id="2_net"]
 [ext_resource type="PackedScene" uid="uid://coxxebolpxxnm" path="res://addons/gdMana/client/dialogBox.tscn" id="3_box"]
 
-[node name="testeRede" type="Node"]
+[node name="testeRede" type="Node" unique_id=648343638]
 script = ExtResource("1_rede")
 
-[node name="net" type="Node" parent="."]
+[node name="net" type="Node" parent="." unique_id=1929570428]
 script = ExtResource("2_net")
 
-[node name="ui" type="CanvasLayer" parent="."]
+[node name="ui" type="CanvasLayer" parent="." unique_id=1386438037]
 
-[node name="menu" type="VBoxContainer" parent="ui"]
+[node name="menu" type="VBoxContainer" parent="ui" unique_id=758894906]
 offset_left = 16.0
 offset_top = 16.0
 
-[node name="status" type="Label" parent="ui/menu"]
+[node name="status" type="Label" parent="ui/menu" unique_id=783456891]
 unique_name_in_owner = true
+layout_mode = 2
 
-[node name="botoes" type="VBoxContainer" parent="ui/menu"]
+[node name="botoes" type="VBoxContainer" parent="ui/menu" unique_id=273298953]
 unique_name_in_owner = true
+layout_mode = 2
 
-[node name="dialogBox" parent="ui" instance=ExtResource("3_box")]
+[node name="dialogBox" parent="ui" unique_id=722959526 instance=ExtResource("3_box")]
 unique_name_in_owner = true

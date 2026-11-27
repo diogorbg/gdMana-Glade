@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://4jrtjf1jdash"]
 
 [ext_resource type="Script" uid="uid://b1vvhfty5ojhy" path="res://addons/gdMana/server/map.gd" id="1_map"]
 [ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://addons/gdMana/server/scriptNode.gd" id="2_node"]
@@ -30,11 +30,6 @@ script = ExtResource("6_elmo")
 name = "Elmo 5"
 desc = "..."
 
-[sub_resource type="Resource" id="Resource_croconut"]
-script = ExtResource("7_croconut")
-name = "Croconut"
-desc = "The shell is very hard, but it can be opened."
-
 [sub_resource type="Resource" id="Resource_topicos"]
 script = ExtResource("8_topicos")
 name = "Guia"
@@ -45,33 +40,38 @@ script = ExtResource("9_idioma")
 name = "Tradutor"
 desc = "Um npc de testes da tradução por jogador (l, lg e requestLang)."
 
-[node name="mapa" type="Node"]
+[sub_resource type="Resource" id="Resource_croconut"]
+script = ExtResource("7_croconut")
+name = "Croconut"
+desc = "The shell is very hard, but it can be opened."
+
+[node name="mapa" type="Node" unique_id=72143778]
 script = ExtResource("1_map")
 
-[node name="npcGodette" type="Node2D" parent="."]
+[node name="npcGodette" type="Node2D" parent="." unique_id=835687337]
 script = ExtResource("2_node")
 npc = SubResource("Resource_godette")
 
-[node name="npcSailors" type="Node2D" parent="."]
+[node name="npcSailors" type="Node2D" parent="." unique_id=982712466]
 script = ExtResource("2_node")
 npc = SubResource("Resource_sailors")
 
-[node name="npcNarrator" type="Node2D" parent="."]
+[node name="npcNarrator" type="Node2D" parent="." unique_id=731837859]
 script = ExtResource("2_node")
 npc = SubResource("Resource_narrator")
 
-[node name="npcElmo" type="Node2D" parent="."]
+[node name="npcElmo" type="Node2D" parent="." unique_id=733198648]
 script = ExtResource("2_node")
 npc = SubResource("Resource_elmo")
 
-[node name="npcTopicos" type="Node2D" parent="."]
+[node name="npcTopicos" type="Node2D" parent="." unique_id=71289902]
 script = ExtResource("2_node")
 npc = SubResource("Resource_topicos")
 
-[node name="npcIdioma" type="Node2D" parent="."]
+[node name="npcIdioma" type="Node2D" parent="." unique_id=701791574]
 script = ExtResource("2_node")
 npc = SubResource("Resource_idioma")
 
-[node name="itemCroconut" type="Node2D" parent="."]
+[node name="itemCroconut" type="Node2D" parent="." unique_id=2129095470]
 script = ExtResource("2_node")
 npc = SubResource("Resource_croconut")
