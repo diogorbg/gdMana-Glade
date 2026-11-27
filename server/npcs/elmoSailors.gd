@@ -21,10 +21,12 @@ func _onTalk() -> void:
 	})
 	dialog(
 		# {Elmo}: Coitadinho. Felizmente, fomos mais atentos que os tubarões nestas águas. Onde será que esta trágica jornada começou? Aliás, você viu o logotipo naquela jangada?
-		l("{Elmo}: Poor thing. Fortunately we were more attentive than the sharks in these waters. I wonder where this tragic journey started. By the way, did you see the logo on that raft?"),
+		l("{Elmo}: Poor thing. Fortunately we were more attentive than the sharks in these waters."),
+		l("{Elmo}: I wonder where this tragic journey started. By the way, did you see the logo on that raft?"),
 		l("{MagicArpan}: Yeye, it's the logo of the Legion of Aemil in Esperia! I wonder what this yoiis was doing so far away from the coast."),
 		l("{Elmo}: I wonder too..."),
-		l("{MagicArpan}: Did you hear about all those missing people last month? Maybe this is the yoiis from Esperia who got a secret diplomatic mission from the Legion of Aemil!"),
+		l("{MagicArpan}: Did you hear about all those missing people last month?"),
+		l("{MagicArpan}: Maybe this is the yoiis from Esperia who got a secret diplomatic mission from the Legion of Aemil!"),
 		l("{Elmo}: Makes sense. Do you think we should inform the capt'n about it?"),
 		l("{MagicArpan}: Yeye."),
 		l("{Elmo}: Alright, I'm going to his room. Keep watch, not that our new friend turns out to be a foe after all..."),

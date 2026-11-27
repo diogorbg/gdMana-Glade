@@ -18,62 +18,70 @@ msgid "Magic Arpan"
 msgstr ""
 
 #: server/npcs/elmoSailors.gd:24
-msgid "{Elmo}: Poor thing. Fortunately we were more attentive than the sharks in these waters. I wonder where this tragic journey started. By the way, did you see the logo on that raft?"
+msgid "{Elmo}: Poor thing. Fortunately we were more attentive than the sharks in these waters."
 msgstr ""
 
 #: server/npcs/elmoSailors.gd:25
-msgid "{MagicArpan}: Yeye, it's the logo of the Legion of Aemil in Esperia! I wonder what this yoiis was doing so far away from the coast."
+msgid "{Elmo}: I wonder where this tragic journey started. By the way, did you see the logo on that raft?"
 msgstr ""
 
 #: server/npcs/elmoSailors.gd:26
-msgid "{Elmo}: I wonder too..."
+msgid "{MagicArpan}: Yeye, it's the logo of the Legion of Aemil in Esperia! I wonder what this yoiis was doing so far away from the coast."
 msgstr ""
 
 #: server/npcs/elmoSailors.gd:27
-msgid "{MagicArpan}: Did you hear about all those missing people last month? Maybe this is the yoiis from Esperia who got a secret diplomatic mission from the Legion of Aemil!"
+msgid "{Elmo}: I wonder too..."
 msgstr ""
 
 #: server/npcs/elmoSailors.gd:28
-msgid "{Elmo}: Makes sense. Do you think we should inform the capt'n about it?"
+msgid "{MagicArpan}: Did you hear about all those missing people last month?"
 msgstr ""
 
 #: server/npcs/elmoSailors.gd:29
-msgid "{MagicArpan}: Yeye."
+msgid "{MagicArpan}: Maybe this is the yoiis from Esperia who got a secret diplomatic mission from the Legion of Aemil!"
 msgstr ""
 
 #: server/npcs/elmoSailors.gd:30
-msgid "{Elmo}: Alright, I'm going to his room. Keep watch, not that our new friend turns out to be a foe after all..."
+msgid "{Elmo}: Makes sense. Do you think we should inform the capt'n about it?"
 msgstr ""
 
 #: server/npcs/elmoSailors.gd:31
-msgid "{MagicArpan}: I will yaying do."
+msgid "{MagicArpan}: Yeye."
 msgstr ""
 
 #: server/npcs/elmoSailors.gd:32
-msgid "{Elmo}: Oh, and give our friend - or foe - some clothes, that shabby rags are in even worse condition than ours."
+msgid "{Elmo}: Alright, I'm going to his room. Keep watch, not that our new friend turns out to be a foe after all..."
 msgstr ""
 
 #: server/npcs/elmoSailors.gd:33
-msgid "{MagicArpan}: Yayayaya, it's the first time someone is dressed worse than us!"
+msgid "{MagicArpan}: I will yaying do."
 msgstr ""
 
 #: server/npcs/elmoSailors.gd:34
-msgid "{Elmo}: Hehe... Ok, I'm going to inform the capt'n up there."
+msgid "{Elmo}: Oh, and give our friend - or foe - some clothes, that shabby rags are in even worse condition than ours."
 msgstr ""
 
 #: server/npcs/elmoSailors.gd:35
-msgid "{MagicArpan}: I'll bring everything that is needed, don't worry."
+msgid "{MagicArpan}: Yayayaya, it's the first time someone is dressed worse than us!"
 msgstr ""
 
 #: server/npcs/elmoSailors.gd:36
+msgid "{Elmo}: Hehe... Ok, I'm going to inform the capt'n up there."
+msgstr ""
+
+#: server/npcs/elmoSailors.gd:37
+msgid "{MagicArpan}: I'll bring everything that is needed, don't worry."
+msgstr ""
+
+#: server/npcs/elmoSailors.gd:38
 msgid "{Elmo}: Oh, look who is waking up!"
 msgstr ""
 
-#: server/npcs/elmoSailors.gd:48
+#: server/npcs/elmoSailors.gd:50
 msgid "(Click on us to continue the introduction.)"
 msgstr ""
 
-#: server/npcs/elmoSailors.gd:49 server/npcs/sailors.gd:82
+#: server/npcs/elmoSailors.gd:51 server/npcs/sailors.gd:82
 msgid "Click on the NPCs (Non-Player Characters) around you to continue the introduction."
 msgstr ""
 
