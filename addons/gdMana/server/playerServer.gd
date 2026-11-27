@@ -216,6 +216,10 @@ func percentHeal(hpPercent: int, spPercent := 0) -> void:
 ## Sem vida (o ispcdead do Evol).
 func isDead() -> bool: return hp <= 0
 
+## Atalhos para conferir o sex (no eAthena, Sex == 0 / Sex == 1).
+func isFemale() -> bool: return sex == Sex.FEMALE
+func isMale() -> bool: return sex == Sex.MALE
+
 # --- Quests ---------------------------------------------------------------
 
 func hasQuest(quest: int) -> bool:

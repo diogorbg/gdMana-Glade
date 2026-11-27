@@ -49,7 +49,7 @@ func debugText(s: Variant) -> void: print_rich('[color=#ffeda1]%s[/color]' % s)
 ## Para frases inteiras, o lg() é melhor: a tradução também muda pelo gênero.
 func g(female: String, male: String) -> String:
 	if not _inTalk('g'): return male
-	return female if player.sex == PlayerServer.Sex.FEMALE else male
+	return female if player.isFemale() else male
 
 # --- Tradução ----------------------------------------------------------------
 
@@ -72,7 +72,7 @@ func l(text: String) -> String:
 ## Sem a tradução com o contexto, vale a do l() (sem contexto).
 func lg(female: String, male := '') -> String:
 	if not _inTalk('lg'): return male if male else female
-	var isFemale := player.sex == PlayerServer.Sex.FEMALE
+	var isFemale := player.isFemale()
 	var text := female if isFemale or not male else male
 	return ScriptLang.translate(text, player.lang, ScriptLang.FEMALE if isFemale else ScriptLang.MALE)
 

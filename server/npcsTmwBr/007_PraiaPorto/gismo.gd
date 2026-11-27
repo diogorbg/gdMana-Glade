@@ -12,7 +12,7 @@ class_name NPC_Gismo extends NpcBase
 func _onTalk():
 	var cacador := getQuest(Quest.cacadorNecromantes) == 1
 	var capitulo := getQuest(Quest.gismoCapitulo)
-	if player.sex == PlayerServer.Sex.MALE:
+	if player.isMale():
 		if not cacador or capitulo == 2: _esnobaGarotos()
 		elif capitulo == 0: await _conversaComGarotos()
 		elif capitulo == 1: await _retornoGarotos()
@@ -140,7 +140,7 @@ func _retornoGarotos():
 # descobrir o comportamento destas funções
 ##fixme: o gdMana ainda não tem gatilho de área (OnTouch): ninguém chama o _onTouch().
 func _onTouch():
-	if player.sex == PlayerServer.Sex.MALE: return
+	if player.isMale(): return
 	#npctalk(any(
 		#"Fiu! Fiu! Que garota mais bonita!?",
 		#"##6"+strcharinfo(0) +"##0, te dou casa, comida e 3kkGP por mês se você for minha esposa. Quer?",
