@@ -340,49 +340,44 @@ func _info() -> bool:
 		'Miraj, o mágico: A Cartola Mágica é um jogo onde todos podem participar. Seja como jogador ou expectador.',
 		'Miraj, o mágico: Durante o jogo, vence aquele que tirar a cartola sorteada, então, fique de olho no coelho. =)',
 	)
-	while true:
-		match await select(
-			'Legal, mas como que se joga?',
-			'Eu posso criar uma partida?',
-			'Onde consigo um Bilhete Mágico?',
-			'Quantas partidas já ganhei?',
-			'Voltar',
-		):
-			0: # _comoJogar
-				dialog(
-					'Miraj, o mágico: Primeiro você deve criar uma partida ou esperar que o líder de uma te convide.',
-					"Miraj, o mágico: Se você receber o convite de um líder peça para 'Participar do jogo' aqui comigo.",
-					"Miraj, o mágico: Pode ser que o líder crie uma partida particular. Neste caso você só poderá participar do jogo se puder dizer a 'palavra mágica', que só o líder poderá te informar.",
-					'Miraj, o mágico: Ao participar do jogo irá aparecer mais uma cartola no jogo. Isso indica que um novo jogador está participando do jogo. (Não significa que você deverá tirar esta cartola... escolha a que quiser).',
-					'Miraj, o mágico: Assim que 7 jogadores aceitarem participar do jogo, ou por decisão do líder, o jogo será iniciado.',
-					'Miraj, o mágico: Até lá você deverá aguardar pacientemente. =).',
-					'Miraj, o mágico: E finalmente, quando o jogo for iniciado, você escolherá uma cartola.',
-					'Miraj, o mágico: Se dela surgir um coelho é porque você tem muita sorte... e que também acaba de ganhar o jogo. \\o/',
-				)
-			1: # _comoCriarPartida
-				dialog(
-					'Miraj, o mágico: Sim... você pode criar uma nova partida.',
-					'Miraj, o mágico: E o bom de se criar uma partida é que você será o LÍDER dela.',
-					"Miraj, o mágico: Se este for o seu desejo peça para 'Criar nova partida' aqui comigo.",
-					'Miraj, o mágico: Para criar uma partida será necessário um [Bilhete Mágico]. Se você não tiver nenhum basta comprá-lo aqui comigo.',
-					'Miraj, o mágico: Este bilhete será cobrado no momento em que você me pedir para criar uma nova partida.',
-					'Miraj, o mágico: Após a criação da partida irei lhe fazer duas perguntas:',
-					'Miraj, o mágico: * Primeiro, precisarei saber se você irá usar uma palavra mágica ou se prefere deixar livre para que qualquer jogador participe.',
-					'Miraj, o mágico: * Em seguida, saber se você gostaria de participar do jogo, ou simplesmente prefere apenas gerenciá-lo.',
-					'Miraj, o mágico: Criada a partida, você deverá convidar jogadores para participarem dela. O número mínimo de jogadores é 3 e o máximo é 7.',
-					'Miraj, o mágico: É seu dever iniciar a partida... e não demore muito a fazer isso, porque você terá apenas 3 minutos para iniciar a partida e mais 2 minutos para jogar. Estourado este tempo, qualquer jogador poderá interferir criando uma nova partida.',
-					'Miraj, o mágico: Antes de iniciar a partida oriente os jogadores a escolherem suas cartolas ficando próximo a elas, ou que cada um tire a sua cartola só depois que outro tirar. Isso pode ser muito interessante para a dinâmica do jogo.',
-					'Miraj, o mágico: Boa sorte. =)',
-				)
-			2: # _ondeBilhete
-				dialog('Miraj, o mágico: O Bilhete Mágico pode ser comprado comigo. Eu ainda tenho alguns para vender.')
-				if await select('=) Ok... compro um depois', '=( Achei que ia conseguir um de graça!') == 1:
-					await _deGraca()
-			3: # _quantasGanhei
-				dialog('Miraj, o mágico: Não sei de outros dias, mas hoje você já ganhou: %d partidas.' % player.temp.get('CARTOLA_numVit', 0))
-			_:
-				return true
+	await menuLoop(
+		op('Legal, mas como que se joga?', [ # _comoJogar
+			'Miraj, o mágico: Primeiro você deve criar uma partida ou esperar que o líder de uma te convide.',
+			"Miraj, o mágico: Se você receber o convite de um líder peça para 'Participar do jogo' aqui comigo.",
+			"Miraj, o mágico: Pode ser que o líder crie uma partida particular. Neste caso você só poderá participar do jogo se puder dizer a 'palavra mágica', que só o líder poderá te informar.",
+			'Miraj, o mágico: Ao participar do jogo irá aparecer mais uma cartola no jogo. Isso indica que um novo jogador está participando do jogo. (Não significa que você deverá tirar esta cartola... escolha a que quiser).',
+			'Miraj, o mágico: Assim que 7 jogadores aceitarem participar do jogo, ou por decisão do líder, o jogo será iniciado.',
+			'Miraj, o mágico: Até lá você deverá aguardar pacientemente. =).',
+			'Miraj, o mágico: E finalmente, quando o jogo for iniciado, você escolherá uma cartola.',
+			'Miraj, o mágico: Se dela surgir um coelho é porque você tem muita sorte... e que também acaba de ganhar o jogo. \\o/',
+		]),
+		op('Eu posso criar uma partida?', [ # _comoCriarPartida
+			'Miraj, o mágico: Sim... você pode criar uma nova partida.',
+			'Miraj, o mágico: E o bom de se criar uma partida é que você será o LÍDER dela.',
+			"Miraj, o mágico: Se este for o seu desejo peça para 'Criar nova partida' aqui comigo.",
+			'Miraj, o mágico: Para criar uma partida será necessário um [Bilhete Mágico]. Se você não tiver nenhum basta comprá-lo aqui comigo.',
+			'Miraj, o mágico: Este bilhete será cobrado no momento em que você me pedir para criar uma nova partida.',
+			'Miraj, o mágico: Após a criação da partida irei lhe fazer duas perguntas:',
+			'Miraj, o mágico: * Primeiro, precisarei saber se você irá usar uma palavra mágica ou se prefere deixar livre para que qualquer jogador participe.',
+			'Miraj, o mágico: * Em seguida, saber se você gostaria de participar do jogo, ou simplesmente prefere apenas gerenciá-lo.',
+			'Miraj, o mágico: Criada a partida, você deverá convidar jogadores para participarem dela. O número mínimo de jogadores é 3 e o máximo é 7.',
+			'Miraj, o mágico: É seu dever iniciar a partida... e não demore muito a fazer isso, porque você terá apenas 3 minutos para iniciar a partida e mais 2 minutos para jogar. Estourado este tempo, qualquer jogador poderá interferir criando uma nova partida.',
+			'Miraj, o mágico: Antes de iniciar a partida oriente os jogadores a escolherem suas cartolas ficando próximo a elas, ou que cada um tire a sua cartola só depois que outro tirar. Isso pode ser muito interessante para a dinâmica do jogo.',
+			'Miraj, o mágico: Boa sorte. =)',
+		]),
+		op('Onde consigo um Bilhete Mágico?', _ondeBilhete),
+		op('Quantas partidas já ganhei?', _quantasGanhei),
+		op('Voltar').exit(),
+	)
 	return true
+
+func _ondeBilhete():
+	dialog('Miraj, o mágico: O Bilhete Mágico pode ser comprado comigo. Eu ainda tenho alguns para vender.')
+	if await select('=) Ok... compro um depois', '=( Achei que ia conseguir um de graça!') == 1:
+		await _deGraca()
+
+func _quantasGanhei():
+	dialog('Miraj, o mágico: Não sei de outros dias, mas hoje você já ganhou: %d partidas.' % player.temp.get('CARTOLA_numVit', 0))
 
 # --- Quest do Bilhete Mágico ----------------------------------------------
 

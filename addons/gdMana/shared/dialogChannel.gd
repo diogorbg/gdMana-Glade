@@ -67,6 +67,10 @@ func showClose() -> void: pass
 func showOptions(_options: PackedStringArray) -> void: pass
 ## Fim da conversa (normal ou cancelada).
 func end() -> void: pass
+## O script do NPC parou por um erro (ex.: menu sem opção ativa). Logo depois
+## a conversa é cancelada (end() com isCancelled). A mensagem é para log e
+## testes, não para o jogador.
+func scriptError(_message: String) -> void: pass
 ## Pedido do idioma do cliente (o requestlang do Evol). Responda com
 ## answerLang(locale), ex.: answerLang(TranslationServer.get_locale()).
 ## O padrão responde '' (não sabe), para um canal sem cliente não travar.

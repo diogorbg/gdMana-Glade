@@ -343,14 +343,11 @@ func opif(active: bool, text: String, reply: Variant = null) -> Option:
 	return Option.new(text, active)
 
 ## Como op(), mas consumível: some depois de escolhida, e só as `limit`
-## primeiras ainda não lidas aparecem no menuArray(opcoes, limit). As outras
-## opções (op/opif) aparecem sempre. Monte o Array uma vez, antes do laço, e
-## guarde numa variável local (não num membro: a função da opção aponta para o
-## script e formaria um ciclo).
-##   var opcoes := [opOnce(l("Who are you?"), [...]), ..., op(l("Bye."))]
-##   while true:
-##       match await menuArray(opcoes, 5):
-##           9, -1: break
+## primeiras ainda não lidas aparecem no menuLoopArray(opcoes, limit). As
+## outras opções (op/opif) aparecem sempre. Num laço feito à mão, monte o Array
+## uma vez, antes do laço, numa variável local (não num membro: a função da
+## opção aponta para o script e formaria um ciclo).
+##   await menuLoopArray([opOnce(l("Who are you?"), [...]), ..., op(l("Bye.")).exit()], 5)
 func opOnce(text: String, reply: Variant = null) -> Option:
 	var o := opif(true, text, reply)
 	o.once = true
@@ -359,14 +356,36 @@ func opOnce(text: String, reply: Variant = null) -> Option:
 ## Como o menu do eAthena: mostra as opções ativas, espera a escolha e roda só
 ## a escolhida (as falas e depois a função, com await; o retorno dela é
 ## ignorado). Opções: String (texto vazio fica escondido), op() ou opif().
-## Devolve o índice da opção a partir de 0, contando as escondidas (-1 se
-## deu erro).
+## Devolve o índice da opção a partir de 0, contando as escondidas.
 func menu(...options: Array) -> int: return await menuArray(options)
 
 ## menu() com as opções num Array (ex.: lista montada em tempo de execução).
 ## `limit` > 0 mostra só as `limit` primeiras opções opOnce() ainda não lidas
 ## (as outras entram conforme as primeiras são escolhidas).
 func menuArray(options: Array, limit := 0) -> int: return await _choose('menu', options, limit)
+
+## menu() que se repete até o jogador escolher uma opção marcada com .exit()
+## (as falas e a função dela rodam antes de sair). Devolve o índice dessa
+## opção. Os argumentos são avaliados uma vez, no começo: um texto que muda
+## durante a conversa (ex.: uma contagem) vai numa função.
+##   await menuLoop(
+##       op(l("Who are you?"), [...]),
+##       op(l("Bye."), [l("Npc: Bye!")]).exit(),
+##   )
+func menuLoop(...options: Array) -> int: return await menuLoopArray(options)
+
+## menuLoop() com as opções num Array. `limit` como no menuArray() (menu
+## rotativo com opOnce()).
+func menuLoopArray(options: Array, limit := 0) -> int:
+	var hasExit := false
+	for o: Variant in options:
+		if o is Option and (o as Option).exits: hasExit = true
+	if not hasExit:
+		await _abortTalk('menuLoop() sem nenhuma opção .exit(): o menu nunca terminaria.')
+	while true:
+		var i := await _choose('menuLoop', options, limit)
+		if options[i] is Option and (options[i] as Option).exits: return i
+	return -1 # não chega aqui
 
 ## Estilo eAthena: devolve o índice da opção, a partir de 0 (o eAthena começa
 ## em 1). Texto vazio ou opif(false, ...) esconde a opção sem mudar os índices.
@@ -375,18 +394,28 @@ func menuArray(options: Array, limit := 0) -> int: return await _choose('menu', 
 func select(...options: Array) -> int:
 	for i in options.size():
 		if options[i] is Option and not (options[i] as Option).isPlain():
-			error('opção %d de select() tem falas ou função: use menu().' % i)
-			return -1
+			await _abortTalk('opção %d de select() tem falas ou função: use menu().' % i)
 	return await _choose('select', options)
 
-## askyesno do ML: as opções "Yes."/"No." prontas. Devolve true no sim (e
-## false se deu erro).
+## askyesno do ML: as opções "Yes."/"No." prontas. Devolve true no sim.
 ##   if await askYesNo(): ...
 func askYesNo() -> bool:
 	return (await select(l('Yes.'), l('No.'))) == 0
 
+## Erro que impede o script de seguir (como o erro de script do Hercules):
+## registra o erro com a linha do NPC, encerra a conversa e não volta. Sem
+## conversa (ex.: no _onInit), só para o script. Assim, quem chama select(),
+## menu() etc. não precisa tratar um índice inválido.
+func _abortTalk(msg: String) -> void:
+	error(msg)
+	if channel:
+		channel.scriptError(msg)
+		# Adiado: o cancelTalk só funciona com o script já parado no await.
+		player.cancelTalk.call_deferred()
+	await _never
+
 func _choose(cmd: String, options: Array, limit := 0) -> int:
-	if not _inTalk(cmd): return -1
+	if not channel: await _abortTalk('%s() só funciona numa conversa com jogador.' % cmd)
 	var texts := PackedStringArray()
 	var indices: Array[int] = []
 	var onceShown := 0
@@ -403,12 +432,10 @@ func _choose(cmd: String, options: Array, limit := 0) -> int:
 				onceShown += 1
 			texts.append(formatText(_opt.text))
 		else:
-			error('opção %d de %s() não é texto nem op()/opif(): %s' % [i, cmd, _o])
-			return -1
+			await _abortTalk('opção %d de %s() não é texto nem op()/opif(): %s' % [i, cmd, _o])
 		indices.append(i)
 	if indices.is_empty():
-		error('%s() sem nenhuma opção ativa.' % cmd)
-		return -1
+		await _abortTalk('%s() sem nenhuma opção ativa.' % cmd)
 
 	_pausedBy(_Pause.CHOICE) # escolher já é ler: um next() logo depois é repetido
 	var choice := await channel.requestChoice(texts)

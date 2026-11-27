@@ -4,13 +4,14 @@ class_name NPC_Topicos extends NpcBase
 
 func _onTalk():
 	dialog('Guia: Pergunte o que quiser.')
-	# montado uma vez: cada Option lembra se já foi lida
 	var opcoes := []
 	for i in 9:
-		opcoes.append(opOnce('Tópico %d' % (i + 1), ['Guia: Sobre o tópico %d.' % (i + 1)]))
-	opcoes.append(op('Tchau.'))
-	while true:
-		match await menuArray(opcoes, 5):
-			4: dialog('Guia: (o tópico 5 também pode ter um efeito no match)')
-			9, -1: break
+		var resposta: Variant = _topico5 if i == 4 else ['Guia: Sobre o tópico %d.' % (i + 1)]
+		opcoes.append(opOnce('Tópico %d' % (i + 1), resposta))
+	opcoes.append(op('Tchau.').exit())
+	await menuLoopArray(opcoes, 5)
 	dialog('Guia: Até mais!')
+
+## O tópico 5 tem uma função no lugar das falas.
+func _topico5():
+	dialog('Guia: (o tópico 5 roda uma função)')

@@ -92,6 +92,9 @@ func askLang() -> void:
 func end() -> void:
 	note('[cancelado]' if isCancelled else '[fim]', '66e5ff')
 
+func scriptError(message: String) -> void:
+	_recordError('erro no script: ' + message)
+
 # --- interno --------------------------------------------------------------
 
 func _respond(answer: Callable) -> void:

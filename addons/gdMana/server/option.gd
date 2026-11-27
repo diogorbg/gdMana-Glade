@@ -14,6 +14,8 @@ var action: Callable
 var once := false
 ## Já foi escolhida (só muda nas opções `once`). Fica escondida, como inativa.
 var read := false
+## Sai do menuLoop() depois das falas e da função (marcada com exit()).
+var exits := false
 
 @warning_ignore("shadowed_variable")
 func _init(text: String, active := true, lines: Array = [], action := Callable()) -> void:
@@ -21,6 +23,13 @@ func _init(text: String, active := true, lines: Array = [], action := Callable()
 	self.active = active
 	self.lines = lines
 	self.action = action
+
+## Marca a opção como saída do menuLoop() e devolve ela mesma, para escrever
+## junto da criação: op('Tchau.', falas).exit(), opif(...).exit().
+## Fora do menuLoop(), não muda nada.
+func exit() -> Option:
+	exits = true
+	return self
 
 ## Aparece no menu: ativa e, se consumível, ainda não escolhida.
 func isVisible() -> bool:

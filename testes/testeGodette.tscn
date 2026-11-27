@@ -80,7 +80,7 @@ func cenarios() -> Array[Dictionary]:
 				'  4) Tópico 7', '  5) Tchau.', '→ 0) Tópico 1',
 				'  4) Tópico 8', '  5) Tchau.', '→ 0) Tópico 2',
 				'  4) Tópico 9', '  5) Tchau.', '→ 0) Tópico 4',
-				'  4) Tchau.', '→ 0) Tópico 5', 'Guia: (o tópico 5 também pode ter um efeito no match)',
+				'  4) Tchau.', '→ 0) Tópico 5', 'Guia: (o tópico 5 roda uma função)',
 				'  3) Tchau.', '  2) Tchau.', '  1) Tchau.',
 				'  0) Tchau.', '→ 0) Tchau.', 'Guia: Até mais!',
 			]},

@@ -62,7 +62,6 @@ func _premiosDisponiveis():
 			_semNomes()
 			return
 		var escolha := await _lista('Ok! Ja vi sua lista!') # o "[LISTA]" do original
-		if escolha < 0: return
 		if escolha >= VAGAS:
 			# _despedePlayer
 			if hasItem(Item.boneGm):
@@ -97,13 +96,11 @@ func _testFake(vaga: int):
 # --- Menu do GM -----------------------------------------------------------
 
 func _menuGM():
-	while true:
-		var funcao := await select(' → Quero que entregue um premio a alguem!', ' → Quero que devoltar o premio com você!', 'Depois!')
-		if funcao < 0 or funcao > 1:
-			# _despedeGM
-			dialog('Arauto Premiador: =) Espero ter ajudado!')
-			return
-		await _selSpace(funcao == 0)
+	await menuLoop(
+		op(' → Quero que entregue um premio a alguem!', _selSpace.bind(true)),
+		op(' → Quero que devoltar o premio com você!', _selSpace.bind(false)),
+		op('Depois!', ['Arauto Premiador: =) Espero ter ajudado!']).exit(), # _despedeGM
+	)
 
 ## Escolhe a vaga: `adicionar` = pôr um prêmio numa vaga vazia; senão, tirar.
 func _selSpace(adicionar: bool):
@@ -111,7 +108,7 @@ func _selSpace(adicionar: bool):
 		if adicionar: dialog('Arauto Premiador: =) Ok! Selecione um espaço vazio para adicionar seu item!')
 		else: dialog('Arauto Premiador: =( Ok! Selecione um premio para remover desta lista!')
 		var escolha := await _lista('Depois!') # o "[LISTA]" do original
-		if escolha < 0 or escolha >= VAGAS: return
+		if escolha >= VAGAS: return
 		var vaga := escolha + 1
 		var vazia := destinatarios[vaga] == VAZIO
 		if adicionar and not vazia:

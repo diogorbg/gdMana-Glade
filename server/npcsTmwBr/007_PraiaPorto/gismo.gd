@@ -29,18 +29,21 @@ func _cantaGarotas():
 		'Gismo: Você é a nora que mamãe pediu a Deus.',
 		'Gismo: Quer sair comigo, {player}?',
 	)
-	match await select('Não, já tenho namorado.', 'Não saio com garotos feios.', 'O.o'):
-		0:
-			dialog(
-				'Gismo: Tem nada não, {player}!',
-				'Gismo: ;] Não sou ciumento!',
-			)
-		1:
-			dialog(
-				'Gismo: Então por que você não faz como eu?',
-				'Gismo: XD Fale sempre ao contrário sobre a beleza das pessoas!',
-			)
-			await select('(o.O?)', 'Ninguém merece!')
+	await menu(
+		op('Não, já tenho namorado.', [
+			'Gismo: Tem nada não, {player}!',
+			'Gismo: ;] Não sou ciumento!',
+		]),
+		op('Não saio com garotos feios.', _falaAoContrario),
+		'O.o',
+	)
+
+func _falaAoContrario():
+	dialog(
+		'Gismo: Então por que você não faz como eu?',
+		'Gismo: XD Fale sempre ao contrário sobre a beleza das pessoas!',
+	)
+	await select('(o.O?)', 'Ninguém merece!')
 
 func _conversaComGarotas():
 	dialog(

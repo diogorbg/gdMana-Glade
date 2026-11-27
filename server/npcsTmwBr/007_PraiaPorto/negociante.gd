@@ -58,18 +58,18 @@ func _jaTemSkill():
 		'Negociante: Deseja que eu ensine novamente como negociar?',
 	)
 	# en: "Yes! I paid again 5GPs!" / "No! I know all I need!" / "I did everything you told me, but did not work!"
-	match await select('Sim! Eu pago novamente os 5GPs!', 'Não! Já sei tudo o que preciso!', 'Nada que você me ensinou deu certo!'):
-		0:
-			_ensineMe()
-		1:
+	await menu(
+		op('Sim! Eu pago novamente os 5GPs!', _ensineMe),
+		op('Não! Já sei tudo o que preciso!', [
 			# en: "Ok! Goodbye!"
-			dialog('Negociante: Ok! Até logo!')
-		2:
-			dialog(
-				# en: "Unfortunately, the safe negotiation of TMW-BR does not work in client software (the game) from the old version."
-				"Negociante: Verifique se você não marcou a opção 'Rejeitar propostas de negociações' em seu cliente. Uma outra possível explicação é que a negociação segura do TMW-BR não funciona em software cliente (o jogo) de versão antiga.",
-				# en: =] "You can try to find a newer version on the Internet!"
-				'Negociante: =] Você pode tentar encontrar uma versão mais nova na internet!',
-				# en: =] "Do not be afraid to switch version. You did not lose anything in the game because all your items and levels are saved on the server that is on the internet."
-				'Negociante: =] Não tenha medo de trocar de versão. Você não perderá nada que fez no jogo, pois todos os seus itens e níveis ficam gravados no servidor.',
-			)
+			'Negociante: Ok! Até logo!',
+		]),
+		op('Nada que você me ensinou deu certo!', [
+			# en: "Unfortunately, the safe negotiation of TMW-BR does not work in client software (the game) from the old version."
+			"Negociante: Verifique se você não marcou a opção 'Rejeitar propostas de negociações' em seu cliente. Uma outra possível explicação é que a negociação segura do TMW-BR não funciona em software cliente (o jogo) de versão antiga.",
+			# en: =] "You can try to find a newer version on the Internet!"
+			'Negociante: =] Você pode tentar encontrar uma versão mais nova na internet!',
+			# en: =] "Do not be afraid to switch version. You did not lose anything in the game because all your items and levels are saved on the server that is on the internet."
+			'Negociante: =] Não tenha medo de trocar de versão. Você não perderá nada que fez no jogo, pois todos os seus itens e níveis ficam gravados no servidor.',
+		]),
+	)
