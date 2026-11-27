@@ -1,0 +1,55 @@
+class_name NPC_Cartola extends NpcBase
+
+# "res://server/npcsTmwBr/007_PraiaPorto/magico_cartolas.conf"
+# TMW-BR (eAthena), 007.gat,52..64,78 (Praia do Porto), "Nº 1" a "Nº 7" e
+# "Nº 1#puft" a "Nº 7#puft".
+# Autor:
+#    Diogo_RBG - http://diogorbg.blogspot.com/ (21/09/2010)
+# Descrição:
+#    As cartolas do jogo da Cartola Mágica (ver NPC_Miraj, magico.gd). Um
+#    script só para as 14: o nó escolhe o número e se é a cartola "puft"
+#    (a fumaça que fica no lugar da cartola tirada). Os nós se chamam
+#    "cartola<numero>" e "cartola<numero>Puft".
+
+@export_range(1, 7) var numero := 1
+@export var puft := false
+
+func _onTalk():
+	if puft:
+		narrator('...')
+		return
+
+	# cartolaSel
+	if player.temp.get('CARTOLA_partida', 0) != NPC_Miraj.partida:
+		dialog('Miraj, o mágico: Você não pode tirar esta cartola. Não é a sua vez de jogar.')
+		return
+	if NPC_Miraj.cartola > 7:
+		setTextVars({'lider': NPC_Miraj.lider})
+		dialog('Miraj, o mágico: Tenha calma! Por decisão do líder a partida ainda não foi iniciada.')
+		narrator("Líder da partida: '{lider}'")
+		return
+
+	#misceffect(300)
+	map.disableNpc('cartola%d' % numero)
+	map.enableNpc('cartola%dPuft' % numero)
+	dialog('Miraj, o mágico: Abracadabra... simsalabim... coelho apareça apara mim!')
+	player.temp['CARTOLA_partida'] = 0
+	if NPC_Miraj.cartola == numero: # _vitoria
+		player.temp['CARTOLA_numVit'] = player.temp.get('CARTOLA_numVit', 0) + 1
+		NPC_Miraj.nomeVencedor = player.playerName
+	#initnpctimer
+
+# descobrir o comportamento destas funções
+##fixme: o gdMana ainda não tem timer de NPC (initnpctimer/OnTimer): estas funções não são chamadas.
+
+## OnTimer3700 (cartolaSumorar): sai o coelho, se era a cartola sorteada, ou a fumaça.
+func _onTimer3700():
+	if NPC_Miraj.cartola == numero: NPC_Miraj.ganhador = NPC_Miraj.nomeVencedor
+	#var x := 50 + 2 * numero
+	#if NPC_Miraj.cartola == numero: monster("007", x, 78, "", 1322, 1, "Mágico::_onKill")
+	#else: monster("007", x, 78, "", 1323, 1, "Mágico::_onKill")
+
+## OnTimer4500
+func _onTimer4500():
+	#stopnpctimer
+	map.disableNpc('cartola%dPuft' % numero)

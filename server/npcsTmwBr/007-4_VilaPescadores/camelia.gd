@@ -1,0 +1,260 @@
+class_name NPC_Camelia extends NpcBase
+
+# "res://server/npcsTmwBr/007-4_VilaPescadores/camelia.conf"
+# TMW-BR (eAthena), 007-4.gat,97,26 (Vila dos Pescadores, hospital), "Camélia".
+# Autor:
+#    Diogo_RBG - http://diogorbg.blogspot.com
+# Descrição:
+#    Camélia, a enfermeira: a primeira NPC do jogador, que acorda no hospital
+#    sem memória. Ela procura as coisas perdidas dele e dá a chave do baú
+#    (NPC_Bau) três vezes, com esperas de 3 min, 10 min e 1 hora. Também
+#    cura (de graça até o nível 10, depois por 500 GP).
+#
+# O "Debug-Camelia" do original (resetar a quest, pular 1 minuto) ficou de
+# fora: a linha do NPC estava comentada.
+
+func _onTalk():
+	setTextVars({'meu': g('minha', 'meu')})
+
+	if getQuestBit(Quest.questMask1, Mask1.CAMELIA_BAU):
+		await _menuFim()
+		return
+	match getQuest(Quest.bauCamelia):
+		0:
+			await _inicio()
+			return
+		1:
+			await _procuraEquipamento()
+			return
+		2, 6, 10:
+			# _abraBau
+			dialog('Enfermeira Camélia: Abra o baú com a chave que te dei, por favor!')
+			return
+		3:
+			await _abriuBau()
+			return
+		5:
+			dialog('Enfermeira Camélia: Olá {meu} jovem, que bom que voltou!')
+			await _continuacao2()
+			return
+		7:
+			await _devolveFaca()
+			return
+		9:
+			if hasElapsed(getQuestTime(Quest.bauCamelia), HOUR):
+				await _chave3()
+				return
+
+	dialog('Enfermeira Camélia: Olá {meu} jovem. O que posso fazer por você?')
+	if await select('Você poderia me curar?', 'Nada. Obrigado.') == 0: await _curar()
+
+# --- Início de conversa... fala como você foi encontrado ------------------
+
+func _inicio():
+	dialog('Enfermeira Camélia: Olá {meu} jovem, que bom que acordou! Já estava ficando preocupada, pois já fazia mais de 24 horas que você estava em um sono profundo...')
+	match await select('Fazia?! E como eu vim parar aqui?', 'Ai... minha cabeça ainda doi.', 'Você poderia me curar?'):
+		0:
+			dialog('Enfermeira Camélia: Você não se lembra?![br]Você foi encontrado, gravemente ferido, por pescadores da região e trazido para cá, pois precisava de cuidados médicos.')
+		1:
+			dialog('Enfermeira Camélia: Com razão![br]Você foi encontrado, gravemente ferido, por pescadores da região e trazido para cá, pois precisava de cuidados médicos.')
+		2:
+			await _curar()
+			return
+	# _explicacao
+	dialog(
+		'Enfermeira Camélia: Você é muito forte sabia?! E teve muita sorte de ter sobrevivido.',
+		'VOCÊ: Espere, eu não me lembro de onde eu vim. Qual é o meu nome?',
+		'VOCÊ: A unica coisa que eu me lembro é que eu estava caçando quando levei uma forte pancada na cabeça. Antes disto não me lembro de mais nada!',
+		'Enfermeira Camélia: Vamos fazer assim: enquanto você não se lembrar do seu nome verdadeiro eu vou te chamar de "{player}".',
+		'{player}: Gostei do nome! Você sabe se eu possuia alguma coisa comigo?',
+		'Enfermeira Camélia: Você foi trazido para este hospital apenas com a roupa do corpo e uma faca... mais nada. Provavelmente você foi saqueado, pois é pouco provável alguém ir caçar com roupas de algodão e uma faca! É loucura! Se é que você me entende.',
+		'{player}: Entendo!',
+		'{player}: Mesmo assim, preciso encontrar mais alguma coisa que lembre o meu passado!',
+		'Enfermeira Camélia: Eu vou perguntar sobre isso aos pescadores que te trouxeram.',
+		'{player}: Está certo! Enquanto isso vou dar uma volta para tentar lembrar de algo...',
+	)
+	setQuest(Quest.bauCamelia, 1)
+	setQuestTime(Quest.bauCamelia)
+
+# --- Ganha a chave para abrir o baú e pegar a Faca Afiada -----------------
+
+func _procuraEquipamento():
+	dialog('Enfermeira Camélia: Olá {meu} jovem, que bom que voltou!')
+	match await select('Você encontrou algo meu?', 'Você poderia me curar novamente?', 'Só passei para cumprimentar...'):
+		0:
+			await _calcular1()
+		1:
+			await _curar()
+		_:
+			dialog('Enfermeira Camélia: Ok! Então, tchau!')
+
+func _calcular1():
+	var espera := 3 * MINUTE
+	if not hasElapsed(getQuestTime(Quest.bauCamelia), espera):
+		dialog(
+			'Enfermeira Camélia: Tenha calma, pois eu ainda irei falar com os pescadores daqui a %d minuto(s).' % _minutosFaltando(espera),
+			'Enfermeira Camélia: Eu prometo.',
+		)
+		return
+	# _chave1
+	dialog('Enfermeira Camélia: Eu falei com os pescadores, mas eles disseram que não encontraram muita coisa no local. Só esta [Faca Afiada].')
+	if await select('Posso ver a faca?', 'A faca não me interessa.') != 0: return
+	# _ganhaChave1
+	dialog(
+		'Enfermeira Camélia: Claro, eu guardei ela em meu baú.',
+		'Enfermeira Camélia: Você poderia pegar esta chave e abrir meu baú, por favor?',
+	)
+	await select('Sim, pode deixar que eu abro.')
+	_darChave(2)
+
+# --- Deixa ficar com a Faca Afiada ----------------------------------------
+
+func _abriuBau():
+	dialog('Enfermeira Camélia: Você encontrou a faca, {meu} jovem?')
+	if await select('Sim, mas acho que ela não é minha.', 'Sim, é essa mesma!') == 1:
+		# _mentiraFaca
+		dialog('Enfermeira Camélia: Que bom que encontrou parte de seu equipamento.')
+		setQuest(Quest.bauCamelia, 4)
+	else:
+		# _verdadeFaca
+		dialog(
+			'Enfermeira Camélia: Não é! Vou comentar isso com os pescadores.',
+			'Enfermeira Camélia: Por enquanto fique com ela, já que não tem dono.',
+		)
+		setQuest(Quest.bauCamelia, 5)
+		setQuestTime(Quest.bauCamelia)
+	await _continuacao2()
+
+# --- Ganha a chave do baú para pegar a Adaga ------------------------------
+
+func _continuacao2():
+	match await select('Você encontrou mais alguma coisa?', 'Você poderia me curar?', 'Te vejo depois...'):
+		0: await _calcular2()
+		1: await _curar()
+
+func _calcular2():
+	var espera := 10 * MINUTE
+	if not hasElapsed(getQuestTime(Quest.bauCamelia), espera):
+		dialog(
+			'Enfermeira Camélia: Tenha calma, pois eu ainda irei falar com os pescadores daqui a %d minutos.' % _minutosFaltando(espera),
+			'Enfermeira Camélia: Volte mais tarde.',
+		)
+		return
+	# _chave2
+	dialog('Enfermeira Camélia: Um pescador encontrou algo perto de onde você foi encontrado.')
+	if await select('Posso ver o que foi encontrado?', 'Depois eu passo aqui para ver...') != 0:
+		dialog('Enfermeira Camélia: Ok! Então até logo.')
+		return
+	# _ganhaChave2
+	dialog(
+		'Enfermeira Camélia: Sim, você pode.',
+		'Enfermeira Camélia: E aqui está a chave. Você já sabe o que fazer...',
+	)
+	_darChave(6)
+
+# --- Pede a Faca Afiada de volta ------------------------------------------
+
+func _devolveFaca():
+	dialog('Enfermeira Camélia: Então... você encontrou o que procurava no baú?')
+	await select('Sim.. eu me lembro dessa Adaga.')
+	dialog('Enfermeira Camélia: Por acaso você ainda está com a [Faca Afiada] que te dei?')
+	match await select('Sim. E quero devolver.', 'Não. Eu já a vendi.', 'Você poderia me curar?'):
+		0:
+			# _devolver
+			if not hasItem(Item.facaAfiada):
+				# _semFaca
+				dialog('Enfermeira Camélia: Eu acho que você perdeu a faca que te dei.')
+				await select('Sim! Me perdoe. Eu não tive a intenção!')
+				dialog('Enfermeira Camélia: Tudo bem!')
+				return
+			dialog(
+				'Enfermeira Camélia: Você me surpreende! Nem precisei pedir que devolvesse aquela faca.',
+				'Enfermeira Camélia: Vou continuar a perguntar sobre seu equipamento. Tenha a certeza disso.',
+			)
+			delItem(Item.facaAfiada)
+			setQuestTime(Quest.bauCamelia)
+			setQuest(Quest.bauCamelia, 9)
+		1:
+			# _vendeu
+			dialog('Enfermeira Camélia: Desta vez você me decepcionou. Como pode vender algo que não era seu?')
+			setQuest(Quest.bauCamelia, 8)
+		2:
+			await _curar()
+
+# --- Ganha a chave do baú para pegar o Short de Algodão -------------------
+
+func _chave3():
+	dialog('Enfermeira Camélia: Eu tenho duas notícias para você. Uma boa e uma não tão boa.')
+	await select('Começe pela notícia boa.', 'Começe pela notícia não tão boa.')
+	dialog(
+		'Enfermeira Camélia: Vou começar pela não tão boa:',
+		'Enfermeira Camélia: Os pescadores voltaram aqui e me avisaram que mais nada foi encontrado.',
+		'Enfermeira Camélia: Sem esperanças de encontrar o resto do seu equipamento.',
+	)
+	await select('E a notícia boa.')
+	dialog(
+		'Enfermeira Camélia: A notícia boa é que eles foram solidários e lhe mandaram um presente.',
+		'Enfermeira Camélia: Pegue a chave de meu baú e descubra o que tem lá.',
+	)
+	if _darChave(10): setQuestTime(Quest.bauCamelia, 0)
+
+## Dá a chave do baú e passa a quest para `estado`. Devolve se deu.
+func _darChave(estado: int) -> bool:
+	##fixme: o gdMana ainda não tem limite de inventário (@inventorylist_count)
+	#if inventarioCheio and not hasItem(Item.chaveBau):
+		#dialog('Enfermeira Camélia: Você não tem espaço para minha chave. Volte mais tarde.') # _lotado
+		#return false
+	addItem(Item.chaveBau)
+	setQuest(Quest.bauCamelia, estado)
+	return true
+
+## Minutos até passar `espera` desde a hora da quest (arredondado para cima, como no original).
+func _minutosFaltando(espera: int) -> int:
+	return floori(timeLeft(getQuestTime(Quest.bauCamelia), espera) / float(MINUTE)) + 1
+
+# --- Cura e funções diversas ----------------------------------------------
+
+func _curar():
+	##fixme: o PlayerServer ainda não tem nível (BaseLevel)
+	#if player.baseLevel > 10:
+		#await _temPagar()
+		#return
+	dialog(
+		'Enfermeira Camélia: Você realmente não me pacere bem.',
+		'Enfermeira Camélia: Mas essa agulhada vai resolver!',
+	)
+	await next() # segura a leitura antes da injeção
+	# O original sorteava com rand(3): o quarto grito nunca saía.
+	#message(strcharinfo(0), any('Ai!', 'Eu não gosto de injeção. Ui!', 'Ai! Ai! Ai! Ai! Ai! '))
+	player.percentHeal(100, 0)
+
+func _temPagar():
+	dialog(
+		'Enfermeira Camélia: Sim, eu posso. Mas você terá que me ajudar também.',
+		'Enfermeira Camélia: Esta injeção é cara e exitem outras pessoas mais necessitadas.',
+		'Enfermeira Camélia: Mas eu poderia te curar por 500 GP.',
+	)
+	if await select('Tudo bem... eu pago.', 'Não mesmo!') != 0: return
+	# _pagarOk
+	if not hasItem(Item.gold, 500):
+		dialog('Enfermeira Camélia: Você não tem dinheiro o suficiente para pagar pela injeção.')
+		return
+	delItem(Item.gold, 500)
+	dialog('Enfermeira Camélia: Tudo bem então. Vou aplicar a injeção.')
+	await next() # segura a leitura antes da injeção
+	#message(strcharinfo(0), any('Ai!', 'Eu não gosto de injeção. Ui!', 'Ai! Ai! Ai! Ai! Ai! ', 'Vai dueeeeeeeeer.... O.o!'))
+	player.percentHeal(100, 0)
+
+func _menuFim():
+	dialog('Enfermeira Camélia: Olá {meu} jovem. O que posso fazer por você?')
+	match await select('Você poderia me curar?', 'Você descobriu mais alguma coisa sobre mim?', 'Nada. Obrigado.'):
+		0:
+			await _curar()
+		1:
+			# _sobreVoce
+			dialog(
+				'Enfermeira Camélia: Infelizmente, você é um completo mistério para todos nós. Nenhuma pessoa desta vila te conhece ou sabe de onde você veio.',
+				'Enfermeira Camélia: Eu te aconselho a explorar o máximo que puder, conversar com as pessoas, conhecer novas cidades... Talvez esta seja a chave para recuperar sua memória perdida.',
+			)
+			if getQuestBit(Quest.questMask1, Mask1.MONGE): return
+			dialog('Enfermeira Camélia: Hmm... Uma outra dica é pedir alguns conselhos para o monge... ele é um senhor muito sábio que fica meditando nos arredores da ilha de fortaleza. Ele vive falando sobre auto-conhecimento... talvez ele possa te ajudar.')

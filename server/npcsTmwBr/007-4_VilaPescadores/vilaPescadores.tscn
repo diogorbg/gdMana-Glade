@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://b1vvhfty5ojhy" path="res://addons/gdMana/server/map.gd" id="1_map"]
+[ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://addons/gdMana/server/scriptNode.gd" id="2_node"]
+[ext_resource type="Script" uid="uid://bqy3gnt4dlmui" path="res://server/npcsTmwBr/007-4_VilaPescadores/banqueiroJonas.gd" id="3_jonas"]
+[ext_resource type="Script" uid="uid://rgsia00eon4k" path="res://server/npcsTmwBr/007-4_VilaPescadores/estoquistaEstevao.gd" id="4_estevao"]
+[ext_resource type="Script" uid="uid://dqbr8d3elvs5s" path="res://server/npcsTmwBr/limparDist.gd" id="5_limpar"]
+[ext_resource type="Script" uid="uid://bi2bberpbnfi2" path="res://server/npcsTmwBr/007-4_VilaPescadores/bau.gd" id="6_bau"]
+[ext_resource type="Script" uid="uid://bf4efhhcshjeu" path="res://server/npcsTmwBr/007-4_VilaPescadores/party.gd" id="7_tathin"]
+[ext_resource type="Script" uid="uid://bjrgttyga0ts3" path="res://server/npcsTmwBr/007-4_VilaPescadores/oraculo.gd" id="8_oraculo"]
+[ext_resource type="Script" uid="uid://by8jeemvswlvf" path="res://server/npcsTmwBr/007-4_VilaPescadores/camelia.gd" id="9_camelia"]
+[ext_resource type="Script" uid="uid://cc48x0a2218ov" path="res://server/npcsTmwBr/007-4_VilaPescadores/cornelia.gd" id="10_cornelia"]
+[ext_resource type="Script" uid="uid://b00paj7wayyj0" path="res://server/npcsTmwBr/007-4_VilaPescadores/arautoPremiador.gd" id="11_arauto"]
+
+[sub_resource type="Resource" id="Resource_jonas"]
+script = ExtResource("3_jonas")
+name = "Banqueiro Jonas"
+
+[sub_resource type="Resource" id="Resource_estevao"]
+script = ExtResource("4_estevao")
+name = "Estoquista Estevão"
+
+[sub_resource type="Resource" id="Resource_punicaoMorte"]
+script = ExtResource("5_limpar")
+name = "#punicaoMorte"
+
+[sub_resource type="Resource" id="Resource_bau"]
+script = ExtResource("6_bau")
+name = "Baú"
+
+[sub_resource type="Resource" id="Resource_tathin"]
+script = ExtResource("7_tathin")
+name = "Tathin"
+
+[sub_resource type="Resource" id="Resource_oraculo"]
+script = ExtResource("8_oraculo")
+name = "Oráculo"
+
+[sub_resource type="Resource" id="Resource_camelia"]
+script = ExtResource("9_camelia")
+name = "Camélia"
+
+[sub_resource type="Resource" id="Resource_cornelia"]
+script = ExtResource("10_cornelia")
+name = "Cornélia"
+
+[sub_resource type="Resource" id="Resource_arauto"]
+script = ExtResource("11_arauto")
+name = "Arauto Premiador"
+
+[node name="vilaPescadores" type="Node"]
+script = ExtResource("1_map")
+
+[node name="banqueiroJonas" type="Node2D" parent="."]
+position = Vector2(2176, 1824)
+script = ExtResource("2_node")
+npc = SubResource("Resource_jonas")
+
+[node name="estoquistaEstevao" type="Node2D" parent="."]
+position = Vector2(1824, 1824)
+script = ExtResource("2_node")
+npc = SubResource("Resource_estevao")
+
+[node name="punicaoMorte" type="Node2D" parent="."]
+position = Vector2(3264, 640)
+script = ExtResource("2_node")
+npc = SubResource("Resource_punicaoMorte")
+
+[node name="bau" type="Node2D" parent="."]
+position = Vector2(3360, 896)
+script = ExtResource("2_node")
+npc = SubResource("Resource_bau")
+
+[node name="tathin" type="Node2D" parent="."]
+position = Vector2(2016, 832)
+script = ExtResource("2_node")
+npc = SubResource("Resource_tathin")
+
+[node name="oraculo" type="Node2D" parent="."]
+position = Vector2(3232, 2048)
+script = ExtResource("2_node")
+npc = SubResource("Resource_oraculo")
+
+[node name="camelia" type="Node2D" parent="."]
+position = Vector2(3104, 832)
+script = ExtResource("2_node")
+npc = SubResource("Resource_camelia")
+
+[node name="cornelia" type="Node2D" parent="."]
+position = Vector2(672, 864)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cornelia")
+
+[node name="arautoPremiador" type="Node2D" parent="."]
+position = Vector2(2016, 1824)
+script = ExtResource("2_node")
+npc = SubResource("Resource_arauto")

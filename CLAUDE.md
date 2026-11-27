@@ -42,6 +42,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 | `shared/db/` | `items.tsv` (tabela de itens, uma linha por item, importada como `ItemTableRes`), `itemIds.gd` (enum `Item`, **gerado** pelo importador) e `ItemTable` (a tabela importada) |
 | `server/npcs/` | O jogo no servidor: `Enums` (enum `Quest`; o `Item` vem do `itemIds.gd`), `ItemDb` (autoload `db`), `NpcBase` e os NPCs portados (`.gd` + `.txt` original) |
 | `server/npcs/items/` | Scripts de uso de item (ex.: `croconut.gd`), que também estendem `NpcBase` |
+| `server/npcsTmwBr/` | NPCs do TMW-BR (mapas 007 e 007-4, versão de 16/06/2012, `.conf` original ao lado), com uma cena `Map` por pasta. Falas em pt-BR sem `l()`; os itens deles estão no `items.tsv` (ids originais) e as quests no `Enums` (com o enum `Mask1`, os bits do `questMask1`) |
 | `server/locale/` | Tradução das falas dos NPCs: `server.pot` (**gerado** pelo `exportPot.gd`, não edite) e `pt_BR.po` |
 | `server/server.tscn` | Autoload `server` (`Server` + jogadores de teste) |
 | `client/` | Ainda não existe: os experimentos 2.5D vão para lá, movidos pelo editor (`PLANEJAMENTO.md` Fase 8) |

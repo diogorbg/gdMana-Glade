@@ -1,0 +1,423 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://b1vvhfty5ojhy" path="res://addons/gdMana/server/map.gd" id="1_map"]
+[ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://addons/gdMana/server/scriptNode.gd" id="2_node"]
+[ext_resource type="Script" uid="uid://0n4coxj8tiwx" path="res://server/npcsTmwBr/007_PraiaPorto/gaspar.gd" id="3_gaspar"]
+[ext_resource type="Script" uid="uid://mqycuoc7yjcd" path="res://server/npcsTmwBr/007_PraiaPorto/guardaDoNavio.gd" id="4_guarda"]
+[ext_resource type="Script" uid="uid://de1ek62xx6qvm" path="res://server/npcsTmwBr/007_PraiaPorto/jornaleiro.gd" id="5_jornaleiro"]
+[ext_resource type="Script" uid="uid://dpu0jmgqv0lxm" path="res://server/npcsTmwBr/007_PraiaPorto/luiz.gd" id="6_luiz"]
+[ext_resource type="Script" uid="uid://cffqsnufq7n0" path="res://server/npcsTmwBr/007_PraiaPorto/jaime.gd" id="7_jaime"]
+[ext_resource type="Script" uid="uid://qw44bfaxauin" path="res://server/npcsTmwBr/007_PraiaPorto/regras.gd" id="8_regras"]
+[ext_resource type="Script" uid="uid://el1xjdbjmr0n" path="res://server/npcsTmwBr/007_PraiaPorto/menirAlma.gd" id="9_menir"]
+[ext_resource type="Script" uid="uid://dqbr8d3elvs5s" path="res://server/npcsTmwBr/limparDist.gd" id="10_limpar"]
+[ext_resource type="Script" uid="uid://bsikio1koyl0v" path="res://server/npcsTmwBr/007_PraiaPorto/placas.gd" id="11_placas"]
+[ext_resource type="Script" uid="uid://cnf3dt4h8a3vr" path="res://server/npcsTmwBr/007_PraiaPorto/warpControlado.gd" id="12_warp"]
+[ext_resource type="Script" uid="uid://3l486k0qa8q0" path="res://server/npcsTmwBr/007_PraiaPorto/eliana.gd" id="13_eliana"]
+[ext_resource type="Script" uid="uid://bolacdv0stju1" path="res://server/npcsTmwBr/007_PraiaPorto/operarios.gd" id="14_operario"]
+[ext_resource type="Script" uid="uid://hpy040j6bypp" path="res://server/npcsTmwBr/007_PraiaPorto/igor.gd" id="15_igor"]
+[ext_resource type="Script" uid="uid://cmamygju0pgkv" path="res://server/npcsTmwBr/007_PraiaPorto/animadora.gd" id="16_animadora"]
+[ext_resource type="Script" uid="uid://o8m1ecbnoqmp" path="res://server/npcsTmwBr/007_PraiaPorto/bardoDoDeserto.gd" id="17_bardo"]
+[ext_resource type="Script" uid="uid://bcesgx8a3ohut" path="res://server/npcsTmwBr/007_PraiaPorto/veronica.gd" id="18_veronica"]
+[ext_resource type="Script" uid="uid://b82v4k1bjmng" path="res://server/npcsTmwBr/007_PraiaPorto/negociante.gd" id="19_negociante"]
+[ext_resource type="Script" uid="uid://d4k2cgafxtpcp" path="res://server/npcsTmwBr/007_PraiaPorto/reiComerciantes.gd" id="20_rei"]
+[ext_resource type="Script" uid="uid://drtyemg53wk4q" path="res://server/npcsTmwBr/007_PraiaPorto/pescador.gd" id="21_pescador"]
+[ext_resource type="Script" uid="uid://be2qxfw5ik0ks" path="res://server/npcsTmwBr/007_PraiaPorto/fred.gd" id="22_fred"]
+[ext_resource type="Script" uid="uid://doy4yc3sucskj" path="res://server/npcsTmwBr/007_PraiaPorto/pablo.gd" id="23_pablo"]
+[ext_resource type="Script" uid="uid://b8t5qb4coqgjg" path="res://server/npcsTmwBr/007_PraiaPorto/selim.gd" id="24_selim"]
+[ext_resource type="Script" uid="uid://daf2a7x63jy70" path="res://server/npcsTmwBr/007_PraiaPorto/gismo.gd" id="25_gismo"]
+[ext_resource type="Script" uid="uid://bmi4pupkssqyu" path="res://server/npcsTmwBr/007_PraiaPorto/espada.gd" id="26_espada"]
+[ext_resource type="Script" uid="uid://c4vsnwdn5vs8t" path="res://server/npcsTmwBr/007_PraiaPorto/magico.gd" id="27_miraj"]
+[ext_resource type="Script" uid="uid://cax05fc0goh10" path="res://server/npcsTmwBr/007_PraiaPorto/cartolas.gd" id="28_cartola"]
+
+[sub_resource type="Resource" id="Resource_gaspar"]
+script = ExtResource("3_gaspar")
+name = "Gaspar"
+
+[sub_resource type="Resource" id="Resource_guarda"]
+script = ExtResource("4_guarda")
+name = "Guarda do Navio"
+
+[sub_resource type="Resource" id="Resource_jornaleiro"]
+script = ExtResource("5_jornaleiro")
+name = "Jornaleiro"
+
+[sub_resource type="Resource" id="Resource_luiz"]
+script = ExtResource("6_luiz")
+name = "Luiz"
+
+[sub_resource type="Resource" id="Resource_jaime"]
+script = ExtResource("7_jaime")
+name = "Jaime (Regras do jogo)"
+
+[sub_resource type="Resource" id="Resource_regras"]
+script = ExtResource("8_regras")
+name = "#regras"
+
+[sub_resource type="Resource" id="Resource_menir"]
+script = ExtResource("9_menir")
+name = "Menir da Alma"
+
+[sub_resource type="Resource" id="Resource_menir007"]
+script = ExtResource("10_limpar")
+name = "#menir007"
+
+[sub_resource type="Resource" id="Resource_placaHospital"]
+script = ExtResource("11_placas")
+name = "[?]"
+
+[sub_resource type="Resource" id="Resource_placaHotelCabana"]
+script = ExtResource("11_placas")
+placa = 1
+name = "[?]"
+
+[sub_resource type="Resource" id="Resource_placaHotelCasaGrande"]
+script = ExtResource("11_placas")
+placa = 2
+name = "[?]"
+
+[sub_resource type="Resource" id="Resource_paraNavio1"]
+script = ExtResource("12_warp")
+name = "#paraNavio1"
+
+[sub_resource type="Resource" id="Resource_eliana"]
+script = ExtResource("13_eliana")
+name = "Eliana"
+
+[sub_resource type="Resource" id="Resource_operario"]
+script = ExtResource("14_operario")
+name = "Operário"
+
+[sub_resource type="Resource" id="Resource_igor"]
+script = ExtResource("15_igor")
+name = "Igor"
+
+[sub_resource type="Resource" id="Resource_animadora"]
+script = ExtResource("16_animadora")
+name = "Animadora"
+
+[sub_resource type="Resource" id="Resource_bardo"]
+script = ExtResource("17_bardo")
+name = "Bardo do Deserto"
+
+[sub_resource type="Resource" id="Resource_veronica"]
+script = ExtResource("18_veronica")
+name = "Verônica"
+
+[sub_resource type="Resource" id="Resource_negociante"]
+script = ExtResource("19_negociante")
+name = "Negociante"
+
+[sub_resource type="Resource" id="Resource_rei"]
+script = ExtResource("20_rei")
+name = "Rei dos Comerciantes"
+
+[sub_resource type="Resource" id="Resource_pescador"]
+script = ExtResource("21_pescador")
+name = "Pescador"
+
+[sub_resource type="Resource" id="Resource_fred"]
+script = ExtResource("22_fred")
+name = "Fred (Guia)"
+
+[sub_resource type="Resource" id="Resource_pablo"]
+script = ExtResource("23_pablo")
+name = "Pablo"
+
+[sub_resource type="Resource" id="Resource_selim"]
+script = ExtResource("24_selim")
+name = "Selim"
+
+[sub_resource type="Resource" id="Resource_gismo"]
+script = ExtResource("25_gismo")
+name = "Gismo"
+
+[sub_resource type="Resource" id="Resource_espada"]
+script = ExtResource("26_espada")
+name = "Espada"
+
+[sub_resource type="Resource" id="Resource_miraj"]
+script = ExtResource("27_miraj")
+name = "Miraj"
+
+[sub_resource type="Resource" id="Resource_cartola1"]
+script = ExtResource("28_cartola")
+name = "Nº 1"
+
+[sub_resource type="Resource" id="Resource_cartola2"]
+script = ExtResource("28_cartola")
+numero = 2
+name = "Nº 2"
+
+[sub_resource type="Resource" id="Resource_cartola3"]
+script = ExtResource("28_cartola")
+numero = 3
+name = "Nº 3"
+
+[sub_resource type="Resource" id="Resource_cartola4"]
+script = ExtResource("28_cartola")
+numero = 4
+name = "Nº 4"
+
+[sub_resource type="Resource" id="Resource_cartola5"]
+script = ExtResource("28_cartola")
+numero = 5
+name = "Nº 5"
+
+[sub_resource type="Resource" id="Resource_cartola6"]
+script = ExtResource("28_cartola")
+numero = 6
+name = "Nº 6"
+
+[sub_resource type="Resource" id="Resource_cartola7"]
+script = ExtResource("28_cartola")
+numero = 7
+name = "Nº 7"
+
+[sub_resource type="Resource" id="Resource_cartola1Puft"]
+script = ExtResource("28_cartola")
+puft = true
+name = "Nº 1#puft"
+
+[sub_resource type="Resource" id="Resource_cartola2Puft"]
+script = ExtResource("28_cartola")
+numero = 2
+puft = true
+name = "Nº 2#puft"
+
+[sub_resource type="Resource" id="Resource_cartola3Puft"]
+script = ExtResource("28_cartola")
+numero = 3
+puft = true
+name = "Nº 3#puft"
+
+[sub_resource type="Resource" id="Resource_cartola4Puft"]
+script = ExtResource("28_cartola")
+numero = 4
+puft = true
+name = "Nº 4#puft"
+
+[sub_resource type="Resource" id="Resource_cartola5Puft"]
+script = ExtResource("28_cartola")
+numero = 5
+puft = true
+name = "Nº 5#puft"
+
+[sub_resource type="Resource" id="Resource_cartola6Puft"]
+script = ExtResource("28_cartola")
+numero = 6
+puft = true
+name = "Nº 6#puft"
+
+[sub_resource type="Resource" id="Resource_cartola7Puft"]
+script = ExtResource("28_cartola")
+numero = 7
+puft = true
+name = "Nº 7#puft"
+
+[node name="praiaPorto" type="Node"]
+script = ExtResource("1_map")
+
+[node name="gaspar" type="Node2D" parent="."]
+position = Vector2(5600, 2976)
+script = ExtResource("2_node")
+npc = SubResource("Resource_gaspar")
+
+[node name="guardaDoNavio" type="Node2D" parent="."]
+position = Vector2(640, 3168)
+script = ExtResource("2_node")
+npc = SubResource("Resource_guarda")
+
+[node name="jornaleiro" type="Node2D" parent="."]
+position = Vector2(3040, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_jornaleiro")
+
+[node name="luiz" type="Node2D" parent="."]
+position = Vector2(2400, 1184)
+script = ExtResource("2_node")
+npc = SubResource("Resource_luiz")
+
+[node name="jaime" type="Node2D" parent="."]
+position = Vector2(1952, 1184)
+script = ExtResource("2_node")
+npc = SubResource("Resource_jaime")
+
+[node name="regras" type="Node2D" parent="."]
+position = Vector2(2016, 992)
+script = ExtResource("2_node")
+npc = SubResource("Resource_regras")
+
+[node name="menirAlma" type="Node2D" parent="."]
+position = Vector2(2400, 2464)
+script = ExtResource("2_node")
+npc = SubResource("Resource_menir")
+
+[node name="menir007" type="Node2D" parent="."]
+position = Vector2(2400, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_menir007")
+
+[node name="placaHospital" type="Node2D" parent="."]
+position = Vector2(1984, 960)
+script = ExtResource("2_node")
+npc = SubResource("Resource_placaHospital")
+
+[node name="placaHotelCabana" type="Node2D" parent="."]
+position = Vector2(3296, 1984)
+script = ExtResource("2_node")
+npc = SubResource("Resource_placaHotelCabana")
+
+[node name="placaHotelCasaGrande" type="Node2D" parent="."]
+position = Vector2(4352, 2528)
+script = ExtResource("2_node")
+npc = SubResource("Resource_placaHotelCasaGrande")
+
+[node name="paraNavio1" type="Node2D" parent="."]
+position = Vector2(736, 2976)
+script = ExtResource("2_node")
+npc = SubResource("Resource_paraNavio1")
+
+[node name="eliana" type="Node2D" parent="."]
+position = Vector2(4864, 2848)
+script = ExtResource("2_node")
+npc = SubResource("Resource_eliana")
+
+[node name="operario" type="Node2D" parent="."]
+position = Vector2(5184, 2080)
+script = ExtResource("2_node")
+npc = SubResource("Resource_operario")
+
+[node name="igor" type="Node2D" parent="."]
+position = Vector2(2624, 1664)
+script = ExtResource("2_node")
+npc = SubResource("Resource_igor")
+
+[node name="animadora" type="Node2D" parent="."]
+position = Vector2(1984, 1536)
+script = ExtResource("2_node")
+npc = SubResource("Resource_animadora")
+
+[node name="bardoDoDeserto" type="Node2D" parent="."]
+position = Vector2(4448, 2592)
+script = ExtResource("2_node")
+npc = SubResource("Resource_bardo")
+
+[node name="veronica" type="Node2D" parent="."]
+position = Vector2(2688, 1696)
+script = ExtResource("2_node")
+npc = SubResource("Resource_veronica")
+
+[node name="negociante" type="Node2D" parent="."]
+position = Vector2(2304, 1824)
+script = ExtResource("2_node")
+npc = SubResource("Resource_negociante")
+
+[node name="reiComerciantes" type="Node2D" parent="."]
+visible = false
+script = ExtResource("2_node")
+npc = SubResource("Resource_rei")
+
+[node name="pescador" type="Node2D" parent="."]
+position = Vector2(4192, 3616)
+script = ExtResource("2_node")
+npc = SubResource("Resource_pescador")
+
+[node name="fred" type="Node2D" parent="."]
+position = Vector2(1888, 1152)
+script = ExtResource("2_node")
+npc = SubResource("Resource_fred")
+
+[node name="pablo" type="Node2D" parent="."]
+position = Vector2(640, 1408)
+script = ExtResource("2_node")
+npc = SubResource("Resource_pablo")
+
+[node name="selim" type="Node2D" parent="."]
+position = Vector2(3296, 2784)
+script = ExtResource("2_node")
+npc = SubResource("Resource_selim")
+
+[node name="gismo" type="Node2D" parent="."]
+position = Vector2(2112, 1120)
+script = ExtResource("2_node")
+npc = SubResource("Resource_gismo")
+
+[node name="espada" type="Node2D" parent="."]
+position = Vector2(5760, 1408)
+script = ExtResource("2_node")
+npc = SubResource("Resource_espada")
+
+[node name="miraj" type="Node2D" parent="."]
+position = Vector2(1856, 2400)
+script = ExtResource("2_node")
+npc = SubResource("Resource_miraj")
+
+[node name="cartola1" type="Node2D" parent="."]
+position = Vector2(1664, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola1")
+
+[node name="cartola2" type="Node2D" parent="."]
+position = Vector2(1728, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola2")
+
+[node name="cartola3" type="Node2D" parent="."]
+position = Vector2(1792, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola3")
+
+[node name="cartola4" type="Node2D" parent="."]
+position = Vector2(1856, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola4")
+
+[node name="cartola5" type="Node2D" parent="."]
+position = Vector2(1920, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola5")
+
+[node name="cartola6" type="Node2D" parent="."]
+position = Vector2(1984, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola6")
+
+[node name="cartola7" type="Node2D" parent="."]
+position = Vector2(2048, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola7")
+
+[node name="cartola1Puft" type="Node2D" parent="."]
+position = Vector2(1664, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola1Puft")
+
+[node name="cartola2Puft" type="Node2D" parent="."]
+position = Vector2(1728, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola2Puft")
+
+[node name="cartola3Puft" type="Node2D" parent="."]
+position = Vector2(1792, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola3Puft")
+
+[node name="cartola4Puft" type="Node2D" parent="."]
+position = Vector2(1856, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola4Puft")
+
+[node name="cartola5Puft" type="Node2D" parent="."]
+position = Vector2(1920, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola5Puft")
+
+[node name="cartola6Puft" type="Node2D" parent="."]
+position = Vector2(1984, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola6Puft")
+
+[node name="cartola7Puft" type="Node2D" parent="."]
+position = Vector2(2048, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola7Puft")

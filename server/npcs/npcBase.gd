@@ -5,6 +5,7 @@
 
 const Item = Enums.Item
 const Quest = Enums.Quest
+const Mask1 = Enums.Mask1
 
 # Os erros devem apontar a linha do NPC, não a destes repasses.
 static func _static_init() -> void:
