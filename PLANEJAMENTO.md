@@ -87,7 +87,7 @@ await p1.talkNpc("npcGodette")
   - `requestLang` como o do Evol: devolve o idioma (o Evol devolve o índice) e não muda o `player.lang`. O `DialogChannel` ganhou `requestLang()`/`askLang()`/`answerLang()`. O `sailors.gd` usa, como o original.
   - **POT do servidor:** `ScriptLang.exportPot()` (pela linha de comando, `exportPot.gd`) lê as pastas inteiras (`server/` e `addons/gdMana/server/`), sem depender do editor nem de `translations_pot_files`. É um leitor simples da GDScript, que pula comentários e textos. As traduções foram levadas do `locale/pt_BR.po` para o `server/locale/pt_BR.po` com `msgmerge`.
   - Testes: NPC `npcIdioma` e os cenários "Idioma" do `testeGodette` (inglês → português pelo `requestLang`, os dois gêneros).
-- [ ] **Limpar o POT da Godot** (`locale/pot.pot`, `locale/pt_BR.po`): regerar no editor (*Localização > Modelo POT*), agora só com `items.tsv` e `dialogBox.tscn`, e atualizar o `.po`. As falas dos NPCs que ainda estão lá ficam obsoletas.
+- [x] **Limpar o POT da Godot** (`locale/pot.pot`, `locale/pt_BR.po`): regerado no editor, só com `items.tsv` e `dialogBox.tscn`, e o `.po` atualizado (`msgmerge` + `msgattrib --no-obsolete`). As falas dos NPCs ficaram só no `server/locale/`.
 - [ ] `ln(singular, plural, n)`: plural (nome nosso; o Evol não tem). O `.po` já aceita (`get_plural_message`). Falta o `exportPot` gerar o `msgid_plural`.
 - [ ] Botão no editor para gerar o POT do servidor (hoje só pela linha de comando; o gdMana não tem `plugin.cfg`).
 - [ ] Separar os dados de cliente do item (`icon`/`visual`) quando houver cliente (ver "Itens em público e privado" na Fase 8).

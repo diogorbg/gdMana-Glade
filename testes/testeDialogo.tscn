@@ -41,6 +41,7 @@ script = ExtResource("1_sj4fa")
 [node name="p1" type="Node2D" parent="." unique_id=1203722801]
 script = ExtResource("2_v0fys")
 playerName = "Jogador 1"
+sex = 1
 
 [node name="npcGodette" type="Node2D" parent="." unique_id=391096733]
 script = ExtResource("3_j8ius")
