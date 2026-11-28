@@ -43,6 +43,10 @@ var hiddenCols: Dictionary[String, bool] = {}
 ## a coluna do arquivo de cada coluna do Tree, no último rebuild
 var shown := PackedInt32Array()
 var columnsMenu: PopupMenu
+## a coluna do Tree sob o mouse (-1 = nenhuma) e o problema da célula dela,
+## mostrado na barra de status (as células não têm dica, fora as flags)
+var hoveredCol := -1
+var cellMessage := ""
 ## valores repetidos da primeira coluna, no último paintAll
 var dups: Dictionary[String, int] = {}
 var hovered: TreeItem
@@ -100,11 +104,14 @@ func _ready() -> void:
 	tree.hide_root = true
 	tree.select_mode = Tree.SELECT_MULTI
 	tree.column_titles_visible = true
+	# sem dica, o Tree mostraria o texto da célula (no enum, a lista de opções)
+	tree.auto_tooltip = false
 	tree.item_edited.connect(onItemEdited)
 	tree.column_title_clicked.connect(onTitleClicked)
 	tree.multi_selected.connect(func(_i: TreeItem, _c: int, _s: bool) -> void: queuePaint())
 	tree.gui_input.connect(onTreeInput)
 	tree.mouse_exited.connect(setHovered.bind(null))
+	tree.mouse_exited.connect(setCellMessage.bind(""))
 	tree.custom_popup_edited.connect(func(_arrow: bool) -> void: openFlags(tree.get_edited(), shown[tree.get_edited_column()]))
 	add_child(tree)
 	flagsPopup = PopupPanel.new()
@@ -229,6 +236,8 @@ func updateLabels(warning := "") -> void:
 	fileLabel.text = path + (" (*)" if dirty else "") + ("  (?)" if notes else "")
 	fileLabel.tooltip_text = notes
 	var parts := PackedStringArray()
+	if cellMessage:
+		parts.append(cellMessage)
 	var visibleCount := tree.get_root().get_child_count() if tree.get_root() else 0
 	parts.append("%d linha(s)" % data.rows.size())
 	if visibleCount != data.rows.size():
@@ -261,6 +270,7 @@ func rebuild() -> void:
 		flagsPopup.hide()  # a linha dele vai deixar de existir
 	tree.clear()
 	hovered = null
+	cellMessage = ""
 	var n := data.columnCount()
 	shown = PackedInt32Array()
 	for c in n:
@@ -392,10 +402,9 @@ func queuePaint() -> void:
 		paintQueued = true
 		paintAll.call_deferred()
 
-# fundo e dica de cada célula, do mais importante para o menos: fora do tipo,
+# fundo de cada célula, do mais importante para o menos: fora do tipo,
 # repetido (só a primeira coluna), linha selecionada, linha sob o mouse. A
-# dica só aparece quando diz algo além do que está na célula (o erro, o
-# repetido, as flags em texto).
+# única dica de célula é a das flags (os nomes dos bits ligados).
 func paintItem(item: TreeItem) -> void:
 	var selected := isRowSelected(item)
 	var i: int = item.get_metadata(0)
@@ -408,18 +417,15 @@ func paintItem(item: TreeItem) -> void:
 		var color := Color.TRANSPARENT
 		if err:
 			color = INVALID_COLOR
-			tip = "'%s' %s (a coluna é %s)" % [v, err, t.name]
 		elif c == 0 and dups.has(v):
 			color = DUP_COLOR
-			tip = "'%s' aparece %d vezes" % [v, dups[v]]
 		elif selected:
 			color = selectColor
 		elif item == hovered:
 			color = HOVER_COLOR
 		if not err and t.name == "flags" and v:
 			var labels := t.flagLabels(v.to_int())
-			var flags := "\n".join(labels) if labels else "(nenhuma flag)"
-			tip = flags if tip.is_empty() else tip + "\n\n" + flags
+			tip = "\n".join(labels) if labels else "(nenhuma flag)"
 		if color.a > 0.0:
 			item.set_custom_bg_color(k, color)
 		else:
@@ -442,7 +448,31 @@ func invalidCells() -> int:
 
 func onTreeInput(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
+		hoveredCol = tree.get_column_at_position(event.position)
 		setHovered(tree.get_item_at_position(event.position))
+		updateCellMessage()
+
+# o problema da célula sob o mouse: fora do tipo ou repetida
+func updateCellMessage() -> void:
+	if hovered == null or hoveredCol < 0 or hoveredCol >= shown.size():
+		setCellMessage("")
+		return
+	var c := shown[hoveredCol]
+	var i: int = hovered.get_metadata(0)
+	var v := data.rows[i][c]
+	var err := colTypes[c].error(v)
+	if err:
+		setCellMessage("%s: '%s' %s (a coluna é %s)" % [data.header[c], v, err, colTypes[c].name])
+	elif c == 0 and dups.has(v):
+		setCellMessage("%s: '%s' aparece %d vezes" % [data.header[c], v, dups[v]])
+	else:
+		setCellMessage("")
+
+func setCellMessage(message: String) -> void:
+	if message == cellMessage:
+		return
+	cellMessage = message
+	updateLabels()
 
 func setHovered(item: TreeItem) -> void:
 	if item == hovered:
@@ -483,6 +513,7 @@ func setValue(item: TreeItem, col: int, v: String) -> void:
 		paintAll()
 	else:
 		paintItem(item)
+	updateCellMessage()  # a célula sob o mouse pode ter sido corrigida
 	setDirty(true)
 
 # --- painel das flags ---

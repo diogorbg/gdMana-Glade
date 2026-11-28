@@ -45,10 +45,9 @@ class ColumnType:
 				return i
 		return -1
 
-	## como a opção aparece: "valor = rótulo", ou só o valor se é igual
+	## como a opção aparece na lista: só o rótulo (sem =, é o próprio valor)
 	func optionText(i: int) -> String:
-		var o := options[i]
-		return o[0] if o[0] == o[1] else "%s = %s" % [o[0], o[1]]
+		return options[i][1]
 
 	## a soma dos bits que têm nome (flags)
 	func mask() -> int:
