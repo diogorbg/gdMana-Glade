@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://vtfiprgqvhtk"]
+
+[ext_resource type="Script" uid="uid://dbwb0vjmfrvfm" path="res://testes/testeVilaPescadores.gd" id="1_teste"]
+[ext_resource type="PackedScene" path="res://server/npcsTmwBr/007-4_VilaPescadores/vilaPescadores.tscn" id="2_mapa"]
+[ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://addons/gdMana/server/playerServer.gd" id="3_player"]
+[ext_resource type="PackedScene" uid="uid://coxxebolpxxnm" path="res://addons/gdMana/client/dialogBox.tscn" id="4_box"]
+
+[node name="testeVilaPescadores" type="Node" unique_id=1173278544]
+script = ExtResource("1_teste")
+
+[node name="mapa" parent="." unique_id=700320438 instance=ExtResource("2_mapa")]
+
+[node name="p1" type="Node2D" parent="mapa" unique_id=1369425313]
+script = ExtResource("3_player")
+playerName = "Jogador 1"
+sex = 1
+
+[node name="ui" type="CanvasLayer" parent="." unique_id=1129740821]
+
+[node name="menu" type="VBoxContainer" parent="ui" unique_id=1072495250]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 16.0
+
+[node name="estado" type="Label" parent="ui" unique_id=1256968530]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -400.0
+offset_top = 16.0
+offset_right = -16.0
+grow_horizontal = 0
+
+[node name="dialogBox" parent="ui" unique_id=1873924165 instance=ExtResource("4_box")]
+unique_name_in_owner = true

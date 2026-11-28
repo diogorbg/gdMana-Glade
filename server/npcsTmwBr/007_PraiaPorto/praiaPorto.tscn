@@ -27,7 +27,7 @@
 [ext_resource type="Script" uid="uid://daf2a7x63jy70" path="res://server/npcsTmwBr/007_PraiaPorto/gismo.gd" id="25_gismo"]
 [ext_resource type="Script" uid="uid://bmi4pupkssqyu" path="res://server/npcsTmwBr/007_PraiaPorto/espada.gd" id="26_espada"]
 [ext_resource type="Script" uid="uid://c4vsnwdn5vs8t" path="res://server/npcsTmwBr/007_PraiaPorto/magico.gd" id="27_miraj"]
-[ext_resource type="Script" uid="uid://cax05fc0goh10" path="res://server/npcsTmwBr/007_PraiaPorto/cartolas.gd" id="28_cartola"]
+[ext_resource type="Script" uid="uid://cax05fc0goh10" path="res://server/npcsTmwBr/007_PraiaPorto/magicoCartolas.gd" id="28_cartola"]
 
 [sub_resource type="Resource" id="Resource_gaspar"]
 script = ExtResource("3_gaspar")
