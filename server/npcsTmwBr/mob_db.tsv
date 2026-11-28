@@ -1,3 +1,81 @@
+# IDE: TMW-Maker - Ferramenta Editora de Banco de Dados de Monstros
+# MODIFICADO: 14/01/2012 12:14 AM
+#
+# Convertido do mob_db.txt do TMW-BR (eathena-data/db) para TSV, com as colunas
+# na mesma ordem. As linhas "@coluna:" abaixo são os comentários originais de
+# cada campo, começando pelo nome que ele tinha no cabeçalho original.
+#
+# @id: ID.
+# @key: NomeSumonico. Sem espaço e nem caracteres especiais. Exemplo: "CapitaoDaGuarda"
+# @name: NomeTítulo. Pode haver espaço e caracteres especiais no formato UTF-8. Exemplo: "Capitão da Guarda"
+# @level: LVL. Qual o nível do monstros. Exemplo: É preferivel que Jogadores LVL30 enfrente Monstros LVL30.
+# @level: Monstros acima de nível maximo (LVL99) são BOSS.
+# @hp: HP. São os pontos de saúde do monstro.
+# @sp: SP. São os pontos de magia do monstro, que definem quantas vezes o monstro pode usar uma determinada magia.
+# @exp: EXP. Quanto de Experiencia o Monstro dará ao jogador quando for vencido.
+# @exp: Se for 0 a experiencia oferecida é calculada automaticamente.
+# @jobExp: JobEXP.
+# @range1: Alcance1.
+# @atk1: AtaqMin.
+# @atk2: AtaqMax.
+# @def: DEF.
+# @mdef: MagDEF.
+# @str: Força.
+# @agi: Agilidade.
+# @vit: Vitalidade.
+# @int: Inteligência.
+# @dex: Destresa.
+# @luk: Sorte.
+# @range2: Alcance2.
+# @range3: Alcance3.
+# @scale: Escala. 0 se a sua pequena, 1 se a sua média, 2 se o seu grande
+# @race: Raça. 0 = sem forma, 1 = mortos-vivos, 2 = animais, 3 = planta, 4 = inseto, 5 = peixe, 6 = demônio, 7 Demihuman = 8 = anjo, 9 = dragão.
+# @element: Elemento. Esta é a parte complicada. O número de elementos tem 2 partes, vamos chamá-los:
+# @element: XY: X = nível do elemento, e Y = número do elemento
+# @element: X: 2 = LVL1, 4 = LVL2, 6 = LVL3, 8 = LVL4.
+# @element: Y: 0 = Neutro, 1 = Água, 2 = Terra, 3 = Fogo, 4 = Vento, 5 = Venenoso, 6 = Sagrado, 7 = Sombra, 8 = Fantasma, 9 = Imortal
+# @element: * E agora, para tornar o elemento, basta pegar o número do lvl que você quer ser, e
+# @element: o número do elemento que você quer que seja. Vamos dizer que queremos um Monstros de fogo lvl 3.
+# @element: Capturamos o 6 para o primeiro número e os 3 para o segundo, sendo 6=lvl3, e 3=fogo.
+# @element: Será algo como = 63
+# @mode: Modo. Define o comportamento do Monstro. Os números são estes:
+# @mode: 1=SeMovimeta, 2=ColetaNoChão, 4=Agressivo, 8=AuxiliaEspecie, 16=MultiAdversario, 32=Boss, 64=Planta, 128=PodeRevidar, 256=Detector, 512=EscolheAlvo
+# @mode: Exemplos:
+# @mode: * 133(A Morte)=128(PodeRevidar)+4(Agressivo)+1(SeMovimeta).
+# @mode: * 135(LimoVermelho)=128(PodeRevidar)+4(Agressivo)+2(ColetaNoChão)+1(SeMovimeta)
+# @mode: * 137(FadaGuardia)=128(PodeRevidar)+8(AuxiliaEspecie)+1(SeMovimeta)
+# @speed: Velocidade. Velocidade de caminhada da mob. 1 é o mais rápido, 3000 é o menor. 1000 é o caminhar normal de velocidade.
+# @adelay: IntervaloAtaque.
+# @amotion: Amotion.
+# @dmotion: Dmotion.
+# @drop1Id: Drop1id.
+# @drop1Per: Drop1per.
+# @drop2Id: Drop2id.
+# @drop2Per: Drop2per.
+# @drop3Id: Drop3id.
+# @drop3Per: Drop3per.
+# @drop4Id: Drop4id.
+# @drop4Per: Drop4per.
+# @drop5Id: Drop5id.
+# @drop5Per: Drop5per.
+# @drop6Id: Drop6id.
+# @drop6Per: Drop6per.
+# @drop7Id: Drop7id.
+# @drop7Per: Drop7per.
+# @drop8Id: Drop8id.
+# @drop8Per: Drop8per.
+# @item1: Item1.
+# @item2: Item2.
+# @mexp: MEXP.
+# @expPer: ExpPer.
+# @mvp1Id: MVP1id.
+# @mvp1Per: MVP1per.
+# @mvp2Id: MVP2id.
+# @mvp2Per: MVP2per.
+# @mvp3Id: MVP3id.
+# @mvp3Per: MVP3per.
+# @mutationCount: mutiation count.
+# @mutationStrength: mutation strength.
 id	key	name	level	hp	sp	exp	jobExp	range1	atk1	atk2	def	mdef	str	agi	vit	int	dex	luk	range2	range3	scale	race	element	mode	speed	adelay	amotion	dmotion	drop1Id	drop1Per	drop2Id	drop2Per	drop3Id	drop3Per	drop4Id	drop4Per	drop5Id	drop5Per	drop6Id	drop6Per	drop7Id	drop7Per	drop8Id	drop8Per	item1	item2	mexp	expPer	mvp1Id	mvp1Per	mvp2Id	mvp2Per	mvp3Id	mvp3Per	mutationCount	mutationStrength
 1002	verme	Verme	5	50	0	0	2	2	5	10	0	5	1	1	1	1	6	5	1	1	1	3	21	129	2000	1872	672	480	505	800	501	150	518	400	533	150	502	70	522	10	0	0	0	0											0	0
 1003	escorpiao	Escorpião	10	100	0	0	4	1	10	15	0	5	1	1	1	0	15	5	1	1	1	3	25	129	1000	1872	672	480	507	700	510	100	509	50	518	700	0	0	0	0	0	0	0	0											0	0

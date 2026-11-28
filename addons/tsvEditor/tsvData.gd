@@ -4,18 +4,58 @@ extends RefCounted
 # Tabela TSV: um cabeçalho e as linhas, todas com o mesmo número de colunas.
 # Lê UTF-8 (com ou sem BOM), com LF ou CRLF. Grava UTF-8, LF, sem aspas e com
 # quebra de linha no fim. Não depende do editor, para o importador reusar.
+#
+# Antes do cabeçalho pode haver comentários: linhas que começam com #. Eles
+# voltam iguais ao gravar. "# @coluna: texto" descreve uma coluna (várias
+# linhas da mesma coluna se juntam com quebra de linha): ver columnDoc().
+# Se uma planilha regravou o arquivo, os tabs sobrando no fim e as aspas em
+# volta da linha do comentário são tirados.
 
 var header := PackedStringArray()
 var rows: Array[PackedStringArray] = []
+## os comentários do topo, sem o # do começo (o resto da linha fica como está)
+var comments := PackedStringArray()
 ## linhas que vieram com mais colunas que o cabeçalho (ganharam colunas sem nome)
 var longRows := 0
 
 func columnCount() -> int:
 	return header.size()
 
+## linha do arquivo (a partir de 1) da linha [param row] da tabela
+func lineOf(row: int) -> int:
+	return comments.size() + row + 2
+
+## descrição da coluna pelas linhas "# @coluna: texto" ('' se não tem)
+func columnDoc(column: String) -> String:
+	var out := PackedStringArray()
+	for c in comments:
+		c = c.strip_edges()
+		if c.begins_with("@") and c.get_slice(":", 0).substr(1).strip_edges() == column:
+			out.append(c.substr(c.find(":") + 1).strip_edges())
+	return "\n".join(out)
+
+## os comentários sem as descrições de coluna
+func generalComments() -> String:
+	var out := PackedStringArray()
+	for c in comments:
+		if not c.strip_edges().begins_with("@"):
+			out.append(c.trim_prefix(" "))
+	return "\n".join(out).strip_edges()
+
+## a linha é um comentário (já sem o \r); devolve o texto sem o #, ou null
+static func commentOf(line: String) -> Variant:
+	line = line.rstrip("\t")
+	# a planilha põe aspas em volta da célula que tem aspas
+	if line.begins_with("\"#") and line.ends_with("\"") and line.length() > 2:
+		line = line.substr(1, line.length() - 2).replace("\"\"", "\"")
+	if line.begins_with("#"):
+		return line.substr(1)
+	return null
+
 func fromText(text: String) -> void:
 	header = PackedStringArray()
 	rows.clear()
+	comments = PackedStringArray()
 	longRows = 0
 	if text.begins_with("﻿"):
 		text = text.substr(1)
@@ -23,6 +63,12 @@ func fromText(text: String) -> void:
 	# a quebra de linha do fim deixa linhas vazias
 	while not lines.is_empty() and lines[lines.size() - 1].trim_suffix("\r").is_empty():
 		lines.remove_at(lines.size() - 1)
+	while not lines.is_empty():
+		var comment: Variant = commentOf(lines[0].trim_suffix("\r"))
+		if comment == null:
+			break
+		comments.append(comment)
+		lines.remove_at(0)
 	if lines.is_empty():
 		return
 	var n := 0
@@ -44,7 +90,10 @@ func fromText(text: String) -> void:
 		rows[i] = r
 
 func toText() -> String:
-	var out := PackedStringArray(["\t".join(header)])
+	var out := PackedStringArray()
+	for c in comments:
+		out.append("#" + c)
+	out.append("\t".join(header))
 	for r in rows:
 		out.append("\t".join(r))
 	return "\n".join(out) + "\n"

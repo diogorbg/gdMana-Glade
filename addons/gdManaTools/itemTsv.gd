@@ -44,7 +44,7 @@ func convert(data: TsvData, sourcePath: String) -> ItemTableRes:
 	var keyLine: Dictionary[String, int] = {}
 	for i in data.rows.size():
 		var row := data.rows[i]
-		var line := i + 2
+		var line := data.lineOf(i)
 		if "".join(row).strip_edges().is_empty():
 			warnings.append("%s:%d: linha vazia ignorada" % [file, line])
 			continue

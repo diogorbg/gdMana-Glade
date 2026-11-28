@@ -172,13 +172,16 @@ func _lerSpawns(path: String) -> Array[Dictionary]:
 
 
 ## Do mob_db.tsv, só o que o passeio usa: as colunas id, speed e mode (pelo
-## nome, no cabeçalho).
+## nome, no cabeçalho, depois dos comentários # do topo).
 func _lerMobDb() -> void:
 	var file := FileAccess.open(MOB_DB, FileAccess.READ)
 	if file == null:
 		push_error('servidorMonstros: mob_db não encontrado: %s' % MOB_DB)
 		return
-	var cabecalho := file.get_line().split('\t')
+	var linha := file.get_line()
+	while linha.begins_with('#') and not file.eof_reached():
+		linha = file.get_line()
+	var cabecalho := linha.split('\t')
 	var colId := cabecalho.find('id')
 	var colSpeed := cabecalho.find('speed')
 	var colMode := cabecalho.find('mode')

@@ -53,6 +53,7 @@ func _ready() -> void:
 	fileLabel.size_flags_horizontal = SIZE_EXPAND_FILL
 	fileLabel.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	fileLabel.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	fileLabel.mouse_filter = Control.MOUSE_FILTER_PASS  # para a dica com os comentários
 	bar.add_child(fileLabel)
 
 	tree = Tree.new()
@@ -164,9 +165,12 @@ func setDirty(on: bool) -> void:
 func updateLabels(warning := "") -> void:
 	if path.is_empty():
 		fileLabel.text = "nenhum arquivo aberto"
+		fileLabel.tooltip_text = ""
 		statusLabel.text = ""
 		return
-	fileLabel.text = path + (" (*)" if dirty else "")
+	var notes := data.generalComments()
+	fileLabel.text = path + (" (*)" if dirty else "") + ("  (?)" if notes else "")
+	fileLabel.tooltip_text = notes
 	var parts := PackedStringArray()
 	var shown := tree.get_root().get_child_count() if tree.get_root() else 0
 	parts.append("%d linha(s)" % data.rows.size())
@@ -192,6 +196,8 @@ func rebuild() -> void:
 	var root := tree.create_item()
 	for c in n:
 		tree.set_column_title(c, titleOf(c))
+		var doc := data.columnDoc(data.header[c])
+		tree.set_column_title_tooltip_text(c, data.header[c] + ("\n\n" + doc if doc else ""))
 		tree.set_column_title_alignment(c, HORIZONTAL_ALIGNMENT_LEFT)
 		tree.set_column_clip_content(c, true)
 		tree.set_column_expand(c, c == n - 1)
