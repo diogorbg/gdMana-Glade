@@ -24,10 +24,13 @@ func _onTalk():
 		#await _pedePartyCriar()
 		#return
 
-	# _Dispensa
-	dialog('{player}: =( Nada, eu acho.')
-	dialog('Tathin: =) Ok! Se desejar ajuda digite o comando:')
-	narrator(' → /help')
+	# _Dispensa: no original, o jogador dizia "=( Nada, eu acho." sem escolher.
+	# Aqui ele escolhe o tom, e o Tathin responde de acordo.
+	var _help := '[b][color=#a1ffe0]/help[/color][/b]';
+	await menu([
+		op('Nada, obrigado! Tenha um bom dia.', ['Tathin: =) Igualmente! Se desejar ajuda, digite o comando: %s' % _help]),
+		op('=( Nada, eu acho.', ['Tathin: =) Ok! Se desejar ajuda, digite o comando: %s' % _help]),
+	])
 
 func _pedePartyParticipar():
 	if await select('Eu gostaria de obter uma licença de Grupo(Party).', 'Nada, eu acho.') != 0: return
@@ -52,7 +55,13 @@ func _pedePartyCriar():
 		return
 	delItem(Item.gold, PRECO_CRIAR)
 	#player.setSkill(SKILL_GRUPO, 2)
-	dialog("Tathin: =] Aqui está a sua autorização. Você pode criar um Grupo com o comando '/new NomeExclusivoDoGrupo' ou '/create NomeExclusivoDoGrupo' se digita-los na aba de Grupo(ou Party) da caixa de dialogo. Os Grupos devem possuir nomes exclusivos, que não foram usados por nenhum outro Grupo(Party).")
+	var _new := '[b][color=#a1ffe0]/new NomeExclusivoDoGrupo[/color][/b]'
+	var _create := '[b][color=#a1ffe0]/create NomeExclusivoDoGrupo[/color][/b]'
+	dialog(
+		'Tathin: =] Aqui está a sua autorização.',
+		'Tathin: Você pode criar um Grupo com o comando %s ou %s, digitando-os na aba de Grupo(Party) da caixa de diálogo.' % [_new, _create],
+		'Tathin: Os Grupos devem possuir nomes exclusivos, que não foram usados por nenhum outro Grupo(Party).',
+	)
 
 func _semGrana():
 	dialog('Tathin: =[ Desculpe, você não tem grana suficiente.')
