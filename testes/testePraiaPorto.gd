@@ -28,6 +28,12 @@ extends Node2D
 
 const ServidorMonstros := preload("res://testes/servidorMonstros.gd")
 const TMX := 'res://client/tmwBr/maps/%s.tmx'
+## A cena montada pelo client/tmwBr/bakeTmx.gd (ver usarCena).
+const CENA := 'res://client/tmwBr/maps/%s.tscn'
+
+## Carrega o mapa pela cena montada (CENA), se ela existe; desligado, monta
+## na hora pelo .tmx (TMX). Para comparar o tempo da troca de mapa.
+@export var usarCena := true
 const ZOOM_MIN := 0.125
 const ZOOM_MAX := 8.0
 const ZOOM_TELA_CHEIA := 4.0
@@ -83,7 +89,11 @@ func _carregar(map: Map) -> void:
 	if jogador.get_parent() != self:
 		jogador.reparent(self, false)
 	servidor = map
-	mapa.loadTmx(TMX % map.name)
+	var pelaCena := usarCena and ResourceLoader.exists(CENA % map.name)
+	if pelaCena:
+		mapa.loadScene(CENA % map.name)
+	else:
+		mapa.loadTmx(TMX % map.name)
 	var tamanho := mapa.mapSize * mapa.tileSize
 	camera.limit_right = tamanho.x
 	camera.limit_bottom = tamanho.y
@@ -97,8 +107,8 @@ func _carregar(map: Map) -> void:
 
 	print('mapa %s: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [map.name, mapa.properties.get('name', '?'),
 			mapa.mapSize.x, mapa.mapSize.y, quantos, servidor.npcs.size(), quantosMonstros])
-	info.text = '%s (%s)\nsetas/WASD/controle: andar · clique ou A/Enter/Espaço: falar · roda: zoom · 0: zoom 1 · F11: tela cheia' % [
-			mapa.properties.get('name', '?'), mapa.tmxPath.get_file()]
+	info.text = '%s (%s, %s)\nsetas/WASD/controle: andar · clique ou A/Enter/Espaço: falar · roda: zoom · 0: zoom 1 · F11: tela cheia' % [
+			mapa.properties.get('name', '?'), mapa.tmxPath.get_file(), 'cena montada' if pelaCena else 'montado na hora']
 
 
 ## Põe o jogador no tile [param cell] (ou no livre mais perto dele).

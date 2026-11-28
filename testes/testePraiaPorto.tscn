@@ -13,7 +13,6 @@ script = ExtResource("1_teste")
 
 [node name="Mapa" type="Node2D" parent="." unique_id=1829171401]
 script = ExtResource("2_tmx")
-tmxPath = "res://client/tmwBr/maps/007.tmx"
 
 [node name="Jogador" parent="." unique_id=331789574 instance=ExtResource("3_jogador")]
 

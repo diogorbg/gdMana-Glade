@@ -20,20 +20,22 @@ extends Node2D
 # as divisões inteiras daqui são de propósito (tiles e índices)
 @warning_ignore_start("integer_division")
 
-## Mapa carregado no _ready (vazio = não carrega).
+## Mapa carregado no _ready (vazio = não carrega). Numa cena montada pelo
+## bakeTmx.gd, é o .tmx de onde ela veio, e o _ready usa as camadas da cena.
 @export_file("*.tmx") var tmxPath := ''
 
+# os quatro @export_storage vão na cena montada pelo bakeTmx.gd
 ## Tamanho do mapa, em tiles.
-var mapSize := Vector2i.ZERO
+@export_storage var mapSize := Vector2i.ZERO
 ## Tamanho da grade, em pixels.
-var tileSize := Vector2i.ZERO
+@export_storage var tileSize := Vector2i.ZERO
 ## Propriedades do mapa (name, music, minimap...).
-var properties: Dictionary[String, String] = {}
+@export_storage var properties: Dictionary[String, String] = {}
 ## Camadas de tiles, na ordem de desenho.
 var layers: Array[TileMapLayer] = []
 ## Objetos dos objectgroups, só como dados (warps, scripts...):
 ## {group, name, type, rect: Rect2, properties: Dictionary[String, String]}.
-var objects: Array[Dictionary] = []
+@export_storage var objects: Array[Dictionary] = []
 ## TileSet montado com os tilesets do mapa.
 var tileSet: TileSet
 ## Camada de colisão (null se o mapa não tem).
@@ -116,9 +118,64 @@ var _tilesets: Array[Tileset] = []
 static var _textures: Dictionary[String, Texture2D] = {}
 
 
+## caminho → cena montada (.tscn do bakeTmx.gd) já carregada.
+static var _scenes: Dictionary[String, PackedScene] = {}
+
+
 func _ready() -> void:
-	if tmxPath:
+	if not layers and find_children('*', 'TileMapLayer', false, false):
+		_adoptLayers()  # cena montada pelo bakeTmx.gd
+	elif tmxPath and not layers:
 		loadTmx(tmxPath)
+
+
+## Carrega uma cena montada pelo bakeTmx.gd (o mapa já com as camadas e o
+## TileSet), trocando o atual como o [method loadTmx]: as camadas da cena vêm
+## para este nó. A cena fica guardada para as próximas vezes. Devolve se deu certo.
+func loadScene(path: String) -> bool:
+	clear()
+	if not _scenes.has(path):
+		var scene := load(path) as PackedScene
+		if scene == null:
+			push_error('TmxMap: cena não encontrada: %s' % path)
+			return false
+		_scenes[path] = scene
+	var baked := _scenes[path].instantiate() as TmxMap
+	if baked == null:
+		push_error('TmxMap: a cena não é de um TmxMap: %s' % path)
+		return false
+	tmxPath = baked.tmxPath
+	mapSize = baked.mapSize
+	tileSize = baked.tileSize
+	properties = baked.properties
+	objects = baked.objects
+	# o dono dos nós da cena é o baked, que vai ser apagado
+	for node in baked.find_children('*', '', true, false):
+		node.owner = null
+	for child in baked.get_children():
+		baked.remove_child(child)
+		add_child(child)
+	baked.free()
+	_adoptLayers()
+	return true
+
+
+## Acha as camadas, a colisão, a fringe e a borda entre os filhos (os de uma
+## cena montada), com as mesmas regras do [method _addLayer].
+func _adoptLayers() -> void:
+	layers.clear()
+	collision = null
+	fringe = null
+	for child in get_children():
+		if child is TileMapLayer:
+			layers.append(child)
+			var lowerName := String(child.name).to_lower()
+			if collision == null and lowerName.begins_with('collision'):
+				collision = child
+			elif fringe == null and lowerName.begins_with('fringe'):
+				fringe = child
+	tileSet = layers[0].tile_set if layers else null
+	_border = get_node_or_null('Borda') as StaticBody2D
 
 
 ## Apaga o mapa carregado. Os seres postos com [method addBeing] saem junto
