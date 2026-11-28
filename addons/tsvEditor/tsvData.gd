@@ -10,8 +10,15 @@ extends RefCounted
 # eles vão para o fim dos comentários do topo, na ordem em que aparecem, e é
 # lá que são gravados. Fora isso, voltam iguais ao gravar. "# @coluna: texto"
 # descreve uma coluna (várias linhas da mesma coluna se juntam com quebra de
-# linha): ver columnDoc(). Se uma planilha regravou o arquivo, os tabs sobrando
-# no fim e as aspas em volta da linha do comentário são tirados.
+# linha): ver columnDoc(). Ela também pode dar o tipo da coluna, entre
+# parênteses: "# @speed(int): texto" (ver TYPES e columnType()). Se uma
+# planilha regravou o arquivo, os tabs sobrando no fim e as aspas em volta da
+# linha do comentário são tirados.
+
+## os tipos de coluna: célula vazia vale em todos. bool aceita os mesmos
+## valores do importador de itens (1/0, true/false, sim/não).
+const TYPES := ["int", "float", "bool", "string"]
+const BOOL_VALUES := ["0", "1", "false", "true", "não", "nao", "sim"]
 
 var header := PackedStringArray()
 var rows: Array[PackedStringArray] = []
@@ -37,16 +44,59 @@ func lineOf(row: int) -> int:
 func columnDoc(column: String) -> String:
 	var out := PackedStringArray()
 	for c in comments:
-		c = c.strip_edges()
-		if c.begins_with("@") and c.get_slice(":", 0).substr(1).strip_edges() == column:
-			out.append(c.substr(c.find(":") + 1).strip_edges())
+		var doc := docOf(c)
+		if doc and doc[0] == column:
+			out.append(doc[2])
 	return "\n".join(out)
+
+## tipo da coluna, de "# @coluna(tipo): texto" ('' se não tem: não confere)
+func columnType(column: String) -> String:
+	for c in comments:
+		var doc := docOf(c)
+		if doc and doc[0] == column and doc[1]:
+			return doc[1]
+	return ""
+
+## os tipos que não estão em TYPES: coluna → tipo
+func unknownTypes() -> Dictionary[String, String]:
+	var out: Dictionary[String, String] = {}
+	for c in comments:
+		var doc := docOf(c)
+		if doc and doc[1] and doc[1] not in TYPES:
+			out[doc[0]] = doc[1]
+	return out
+
+## o que há de errado no valor para o tipo ('' = serve; vazio sempre serve)
+static func cellError(type: String, text: String) -> String:
+	if text.is_empty():
+		return ""
+	match type:
+		"int":
+			return "" if text.is_valid_int() else "não é um número inteiro"
+		"float":
+			return "" if text.is_valid_float() else "não é um número"
+		"bool":
+			return "" if text.to_lower() in BOOL_VALUES else "não é sim/não (1/0, true/false, sim/não)"
+	return ""
+
+## a descrição de uma linha de comentário: [coluna, tipo, texto], ou [] se
+## ela não começa com @coluna:
+static func docOf(comment: String) -> Array:
+	var c := comment.strip_edges()
+	if not c.begins_with("@") or not c.contains(":"):
+		return []
+	var column := c.get_slice(":", 0).substr(1).strip_edges()
+	var type := ""
+	if column.ends_with(")") and column.contains("("):
+		type = column.get_slice("(", 1).trim_suffix(")").strip_edges().to_lower()
+		column = column.get_slice("(", 0).strip_edges()
+	return [column, type, c.substr(c.find(":") + 1).strip_edges()]
 
 ## os comentários sem as descrições de coluna
 func generalComments() -> String:
 	var out := PackedStringArray()
 	for c in comments:
-		if not c.strip_edges().begins_with("@"):
+		if not docOf(c):
 			out.append(c.trim_prefix(" "))
 	return "\n".join(out).strip_edges()
 
@@ -143,8 +193,11 @@ func emptyRow() -> PackedStringArray:
 	r.resize(header.size())
 	return r
 
-## coluna só com números (ignora vazias); precisa de pelo menos um valor
+## coluna só com números (ignora vazias); precisa de pelo menos um valor.
+## Com tipo int ou float, é numérica pelo tipo.
 func isNumeric(col: int) -> bool:
+	if columnType(header[col]) in ["int", "float"]:
+		return true
 	var any := false
 	for r in rows:
 		if r[col].is_empty():

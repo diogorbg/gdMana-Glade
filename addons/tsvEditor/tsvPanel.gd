@@ -3,12 +3,25 @@ extends VBoxContainer
 
 # Tela principal do tsvEditor: a tabela num Tree com colunas editáveis.
 # Ordenar e filtrar só mudam a visão: o arquivo é gravado na ordem original.
+# No modo de seleção múltipla, o Tree só pinta a célula clicada: o fundo da
+# linha selecionada e o da linha sob o mouse são pintados aqui (paintItem).
 
 const TsvData := preload("tsvData.gd")
 const META := "tsv_editor"
 const DUP_COLOR := Color(0.9, 0.25, 0.25, 0.35)
+const INVALID_COLOR := Color(1.0, 0.55, 0.1, 0.4)
+const HOVER_COLOR := Color(1, 1, 1, 0.04)
+## a cor de destaque do editor com esta transparência
+const SELECT_ALPHA := 0.22
 
 var data := TsvData.new()
+## o tipo de cada coluna (do "# @coluna(tipo):"), no último rebuild
+var types := PackedStringArray()
+## valores repetidos da primeira coluna, no último paintAll
+var dups: Dictionary[String, int] = {}
+var hovered: TreeItem
+var selectColor := Color(0.4, 0.6, 1.0, SELECT_ALPHA)
+var paintQueued := false
 var path := ""
 var dirty := false
 var diskTime := 0
@@ -63,7 +76,12 @@ func _ready() -> void:
 	tree.column_titles_visible = true
 	tree.item_edited.connect(onItemEdited)
 	tree.column_title_clicked.connect(onTitleClicked)
+	tree.multi_selected.connect(func(_i: TreeItem, _c: int, _s: bool) -> void: queuePaint())
+	tree.gui_input.connect(onTreeInput)
+	tree.mouse_exited.connect(setHovered.bind(null))
 	add_child(tree)
+	selectColor = get_theme_color("accent_color", "Editor")
+	selectColor.a = SELECT_ALPHA
 
 	statusLabel = Label.new()
 	add_child(statusLabel)
@@ -178,9 +196,14 @@ func updateLabels(warning := "") -> void:
 		parts.append("%d visível(is)" % shown)
 	parts.append("%d coluna(s)" % data.columnCount())
 	if data.columnCount() > 0:
-		var dups := data.duplicates(0)
 		if not dups.is_empty():
 			parts.append("repetidos em '%s': %s" % [data.header[0], ", ".join(PackedStringArray(dups.keys()))])
+	var invalid := invalidCells()
+	if invalid > 0:
+		parts.append("%d célula(s) fora do tipo da coluna (em laranja)" % invalid)
+	var unknown := data.unknownTypes()
+	for col in unknown:
+		parts.append("tipo desconhecido '%s' na coluna '%s' (use %s)" % [unknown[col], col, ", ".join(TsvData.TYPES)])
 	if data.movedComments > 0:
 		parts.append("%d comentário(s) fora do topo: vão para o topo ao salvar" % data.movedComments)
 	if data.longRows > 0:
@@ -193,13 +216,17 @@ func updateLabels(warning := "") -> void:
 
 func rebuild() -> void:
 	tree.clear()
+	hovered = null
 	var n := data.columnCount()
 	tree.columns = maxi(n, 1)
 	var root := tree.create_item()
+	types.resize(n)
 	for c in n:
+		types[c] = data.columnType(data.header[c])
 		tree.set_column_title(c, titleOf(c))
 		var doc := data.columnDoc(data.header[c])
-		tree.set_column_title_tooltip_text(c, data.header[c] + ("\n\n" + doc if doc else ""))
+		var tip := data.header[c] + (" (%s)" % types[c] if types[c] else "")
+		tree.set_column_title_tooltip_text(c, tip + ("\n\n" + doc if doc else ""))
 		tree.set_column_title_alignment(c, HORIZONTAL_ALIGNMENT_LEFT)
 		tree.set_column_clip_content(c, true)
 		tree.set_column_expand(c, c == n - 1)
@@ -208,11 +235,9 @@ func rebuild() -> void:
 		var item := tree.create_item(root)
 		item.set_metadata(0, i)
 		for c in n:
-			var v := data.rows[i][c]
-			item.set_text(c, v)
-			item.set_tooltip_text(c, v)
+			item.set_text(c, data.rows[i][c])
 			item.set_editable(c, true)
-	paintDuplicates()
+	paintAll()
 	updateLabels()
 
 func titleOf(col: int) -> String:
@@ -257,17 +282,75 @@ func rowLess(a: int, b: int, numeric: bool) -> bool:
 		return a < b
 	return cmp < 0 if sortAsc else cmp > 0
 
-func paintDuplicates() -> void:
+# --- cores e dicas das células ---
+
+# pinta todas as linhas (os repetidos da primeira coluna mudam com qualquer edição nela)
+func paintAll() -> void:
+	paintQueued = false
 	if data.columnCount() == 0 or tree.get_root() == null:
 		return
-	var dups := data.duplicates(0)
+	dups = data.duplicates(0)
 	for item in tree.get_root().get_children():
-		if dups.has(item.get_text(0)):
-			item.set_custom_bg_color(0, DUP_COLOR)
-			item.set_tooltip_text(0, "'%s' aparece %d vezes" % [item.get_text(0), dups[item.get_text(0)]])
+		paintItem(item)
+
+# a seleção muda várias linhas de uma vez (e emite um sinal por célula)
+func queuePaint() -> void:
+	if not paintQueued:
+		paintQueued = true
+		paintAll.call_deferred()
+
+# fundo e dica de cada célula, do mais importante para o menos: fora do tipo,
+# repetido (só a primeira coluna), linha selecionada, linha sob o mouse
+func paintItem(item: TreeItem) -> void:
+	var selected := isRowSelected(item)
+	for c in data.columnCount():
+		var v := item.get_text(c)
+		var err := TsvData.cellError(types[c], v)
+		var tip := v
+		var color := Color.TRANSPARENT
+		if err:
+			color = INVALID_COLOR
+			tip = "'%s' %s (a coluna é %s)" % [v, err, types[c]]
+		elif c == 0 and dups.has(v):
+			color = DUP_COLOR
+			tip = "'%s' aparece %d vezes" % [v, dups[v]]
+		elif selected:
+			color = selectColor
+		elif item == hovered:
+			color = HOVER_COLOR
+		if color.a > 0.0:
+			item.set_custom_bg_color(c, color)
 		else:
-			item.clear_custom_bg_color(0)
-			item.set_tooltip_text(0, item.get_text(0))
+			item.clear_custom_bg_color(c)
+		item.set_tooltip_text(c, tip)
+
+func isRowSelected(item: TreeItem) -> bool:
+	for c in data.columnCount():
+		if item.is_selected(c):
+			return true
+	return false
+
+func invalidCells() -> int:
+	var count := 0
+	for r in data.rows:
+		for c in mini(r.size(), types.size()):
+			if TsvData.cellError(types[c], r[c]):
+				count += 1
+	return count
+
+func onTreeInput(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		setHovered(tree.get_item_at_position(event.position))
+
+func setHovered(item: TreeItem) -> void:
+	if item == hovered:
+		return
+	var old := hovered
+	hovered = item
+	if old:
+		paintItem(old)
+	if item:
+		paintItem(item)
 
 func onItemEdited() -> void:
 	var item := tree.get_edited()
@@ -279,9 +362,10 @@ func onItemEdited() -> void:
 	if v == data.rows[i][col]:
 		return
 	data.setCell(i, col, v)
-	item.set_tooltip_text(col, v)
 	if col == 0:
-		paintDuplicates()
+		paintAll()
+	else:
+		paintItem(item)
 	setDirty(true)
 
 # ▲ → ▼ → ordem do arquivo
