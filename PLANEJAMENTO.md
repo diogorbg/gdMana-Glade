@@ -58,6 +58,11 @@ A `testeGodette.tscn` deve sair sem `ObjectDB instances leaked`. Se voltar, `--v
 ### Fase 6: tradução
 
 - [ ] `ln(singular, plural, n)`: plural (nome nosso; o Evol não tem). O `.po` já aceita (`get_plural_message`). Falta o `exportPot` gerar o `msgid_plural`.
+- [ ] `client/tmwBr/items.xml` no POT da Godot: o `name` e o `description` de cada item (o `TmwItems` já entrega crus, e quem mostra passa pelo `tr()`). Hoje só o `name` do `items.tsv` entra, pelo `itemParser`.
+  - O `msgid` precisa ser o texto **original em inglês do TMW oficial** (themanaworld.org), e o texto pt-BR do TMW-BR vira a tradução no `locale/pt_BR.po`. O `items.xml` do TMW-BR já está em português: não serve de `msgid`.
+  - Consultar o `items.xml` do client-data do TMW oficial (não está na máquina: o `client-data` do `~/.local/src/tmwa-server-data` é um submódulo vazio). Conferir item por item se o id é o mesmo item lá (os do TMW-BR abaixo de 3000 parecem ter vindo do TMW oficial; os acima, como 3022 e 3143, são do TMW-BR e não têm original em inglês: precisam de um texto em inglês novo).
+  - Os ids ≤ 25 já estão em inglês (o `pt_BR.po` tem as traduções das descrições, do tempo em que elas ficavam no `items.tsv`).
+  - Como: um parser do `items.xml` (no `gdManaTools`, como o `itemParser` do `.tsv`) ou um arquivo de inglês ao lado com `id → name/description`. Decidir o que fazer com o `effect` (também é texto).
 
 ### Fase 7: interface de diálogo
 
