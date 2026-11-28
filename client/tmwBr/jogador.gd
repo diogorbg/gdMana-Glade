@@ -9,6 +9,15 @@ extends CharacterBody2D
 ## [method equipar]. Cada posição tem uma camada (um TmwSprite), na ordem de
 ## desenho do ManaVerse (ver CAMADAS), e o sprite do item vem do items.xml
 ## (o do [member genero], ou o dos dois).
+##
+## Também anda sozinho por um caminho (ex.: o do clique, pelo
+## [method TmxMap.findPath]): ver [method andarPor]. As ações move_* têm a
+## preferência e cancelam o caminho (sinal [signal interrompido]).
+
+## Chegou ao fim do caminho do [method andarPor] (ou parou numa parede).
+signal chegou
+## As ações move_* cancelaram o caminho do [method andarPor].
+signal interrompido
 
 const Loc = ItemRes.Loc
 const BASE := 'res://client/tmwBr/graphics/sprites/player_%s_base.xml'
@@ -51,6 +60,14 @@ var _camadas: Dictionary[int, TmwSprite] = {}
 var _itens: Dictionary[int, int] = {}
 ## Todos os sprites, de trás para a frente (o corpo primeiro).
 var _sprites: Array[TmwSprite] = []
+## Os pontos que faltam do caminho do andarPor.
+var _caminho := PackedVector2Array()
+## Segundos andando pelo caminho sem sair do lugar (ver TRAVADO).
+var _parado := 0.0
+
+## Andando pelo caminho e sem sair do lugar por este tempo (ex.: preso num
+## canto de parede), desiste do caminho.
+const TRAVADO := 0.3
 
 
 func _ready() -> void:
@@ -67,16 +84,67 @@ func _ready() -> void:
 	_vestir()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var entrada := Input.get_vector('move_left', 'move_right', 'move_up', 'move_down') if podeAndar else Vector2.ZERO
+	if entrada and _caminho:
+		_caminho.clear()
+		interrompido.emit()
 	velocity = entrada * velocidade
+	if podeAndar and _caminho:
+		velocity = _velocidadeNoCaminho(delta)
 	move_and_slide()
-	if entrada:
-		direcao = _direcaoDe(entrada)
+	if velocity:
+		direcao = _direcaoDe(velocity.normalized())
+	var andou := get_real_velocity().length() > 1.0
+	if _caminho:
+		_parado = 0.0 if andou or not podeAndar else _parado + delta
+		if _parado >= TRAVADO:
+			parar()
+			chegou.emit()
 	# contra a parede, sem deslizar, ele fica parado (como no TMW)
-	var acao := 'walk' if get_real_velocity().length() > 1.0 else 'stand'
 	for sprite in _sprites:
-		sprite.play(acao, direcao)
+		sprite.play('walk' if andou else 'stand', direcao)
+
+
+## Anda sozinho pelos [param pontos] (coordenadas do mapa, ex.: os centros dos
+## tiles do caminho), em linha reta de um para o outro, e avisa no fim com
+## [signal chegou]. Troca o caminho atual. Só anda com [member podeAndar].
+func andarPor(pontos: PackedVector2Array) -> void:
+	_caminho = pontos
+	_parado = 0.0
+
+
+## Esquece o caminho do [method andarPor] (fica onde está).
+func parar() -> void:
+	_caminho.clear()
+
+
+## Se está andando por um caminho do [method andarPor].
+func andandoSozinho() -> bool:
+	return not _caminho.is_empty()
+
+
+## O ponto final do caminho (o próprio lugar, sem caminho).
+func destino() -> Vector2:
+	return _caminho[-1] if _caminho else position
+
+
+## A velocidade para o próximo ponto do caminho. Chegando num ponto do meio,
+## já vira para o seguinte; no último, para em cima dele (e avisa o chegou).
+func _velocidadeNoCaminho(delta: float) -> Vector2:
+	var passo := velocidade * delta
+	while _caminho:
+		var falta := _caminho[0] - position
+		if _caminho.size() == 1:
+			if falta.length() < 0.5:
+				parar()
+				chegou.emit()
+				return Vector2.ZERO
+			return falta.normalized() * minf(velocidade, falta.length() / delta)
+		if falta.length() > passo:
+			return falta.normalized() * velocidade
+		_caminho.remove_at(0)
+	return Vector2.ZERO
 
 
 ## Mostra o [param item] no corpo, na camada das posições [param pos] (a soma

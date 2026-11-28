@@ -1,9 +1,17 @@
 extends Node2D
 ## Abre o mapa 007 (Praia do Porto) do TMW-BR pelo TmxMap, com o jogador
 ## andando e colidindo e os NPCs do mapa. As ações move_* do projeto (setas,
-## WASD, direcional ou analógico do controle) andam, o clique num NPC conversa
-## com ele, a roda dá zoom, o 0 volta para o zoom 1 e o F11 (ou o botão) liga a
-## tela cheia com zoom 4x.
+## WASD, direcional ou analógico do controle) andam, a roda dá zoom, o 0 volta
+## para o zoom 1 e o F11 (ou o botão) liga a tela cheia com zoom 4x.
+##
+## Mouse (o caminho desvia das paredes, pelo TmxMap.findPath):
+## - clique: anda até o tile. Segurando, o destino segue o mouse.
+## - clique num NPC: conversa (se estiver longe, vai até ele antes).
+## - botão direito num monstro: seleciona e vai até ele para atacar (ainda
+##   não há ataque: ao chegar, só avisa no Output), seguindo-o se ele andar.
+## - Shift + clique: só seleciona (o nome e os números do monstro aparecem
+##   embaixo das dicas); no vazio, tira a seleção (o Esc também tira).
+## As ações move_* cancelam o caminho e o alvo.
 ##
 ## Sem mouse, a ação interact (A do controle, Enter ou Espaço) fala com o NPC
 ## destacado: o mais perto da frente do jogador, até ALCANCE. Na conversa, o
@@ -57,6 +65,16 @@ const ALCANCE := 64.0
 ## O ponto que decide o NPC mais perto fica esta distância à frente do jogador,
 ## para preferir quem está na frente a quem está atrás.
 const FRENTE := 24.0
+## Alcance do ataque, em tiles (o range do eAthena: 1 = corpo a corpo).
+const ALCANCE_ATAQUE := 1
+## O clique num NPC que se arrasta mais que isso (pixels da tela) vira um
+## clique no chão segurado (senão, a câmera andando mudaria o tile do mouse).
+const ARRASTAR := 8.0
+const COR_SELECAO := Color(1, 1, 1, 0.8)
+const COR_ATAQUE := Color(1, 0.3, 0.2, 0.9)
+
+## O que o jogador vai fazer ao chegar perto do [member objetivo].
+enum Acao { FALAR, ATACAR }
 
 @onready var mapa: TmxMap = $Mapa
 @onready var jogador: CharacterBody2D = $Jogador
@@ -79,6 +97,23 @@ var monstros: ServidorMonstros
 ## O painel do inventário e a lista dos itens do p1 (ver _criarInventario).
 var inventario: PanelContainer
 var listaItens: ItemList
+## O ser selecionado (Shift + clique, ou o alvo do ataque) e o texto dele.
+var selecionado: TmwBeing
+var infoSelecionado: Label
+## O ser até onde o jogador está indo (null = nenhum), a ação ao chegar e o
+## tile dele quando o caminho foi feito (se ele andar, o caminho é refeito).
+var objetivo: TmwBeing
+var acao := Acao.FALAR
+var _tileObjetivo := Vector2i.ZERO
+## Já avisou do ataque ao chegar perto (de novo só se o monstro se afastar).
+var _noAlcance := false
+## Botão esquerdo segurado desde um clique no mapa: o destino segue o mouse
+## (o tile do último caminho em _tileMouse). No clique num NPC, só depois de
+## arrastar (_seguirMouse; _apertoEm é onde o botão desceu, na tela).
+var _segurando := false
+var _seguirMouse := false
+var _apertoEm := Vector2.ZERO
+var _tileMouse := Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -87,7 +122,9 @@ func _ready() -> void:
 	p1.lang = TranslationServer.get_locale()
 	p1.warped.connect(_teleportado)
 	jogador.genero = 'female' if p1.isFemale() else 'male'
+	jogador.interrompido.connect(_interrompido)
 	_criarInventario()
+	_criarInfoSelecionado()
 	_mostrarEquipamento()
 	p1.equipChanged.connect(jogador.equipar)
 	p1.equipChanged.connect(_atualizarInventario.unbind(3))
@@ -99,15 +136,164 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	jogador.podeAndar = _livre()
-	_destacar(_npcAlvo() if _livre() else null)
-	# o servidor decide se o tile é de um warp (e aí chama o _teleportado)
-	if _livre():
+	var livre := _livre()
+	jogador.podeAndar = livre
+	_destacar(_npcAlvo() if livre else null)
+	if livre:
+		_arrastarDestino()
+		_seguirObjetivo()
+		# o servidor decide se o tile é de um warp (e aí chama o _teleportado)
 		p1.moveTo(mapa.cellAt(jogador.position))
+
+
+## Com o botão esquerdo segurado, o destino vai para o tile do mouse (que muda
+## também quando a câmera anda).
+func _arrastarDestino() -> void:
+	if not _segurando:
+		return
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_segurando = false
+		return
+	if not _seguirMouse:
+		_seguirMouse = get_viewport().get_mouse_position().distance_to(_apertoEm) > ARRASTAR
+		if not _seguirMouse:
+			return
+	var tile := _tileDoMouse()
+	if tile != _tileMouse or objetivo:
+		_andarAte(tile)
+
+
+## Vai até o [member objetivo] e, perto dele, fala ou ataca.
+func _seguirObjetivo() -> void:
+	if objetivo and not (is_instance_valid(objetivo) and objetivo.is_visible_in_tree()):
+		_esquecerObjetivo()
+	if not objetivo:
+		return
+	var tile := mapa.cellAt(jogador.position)
+	if _perto(tile):
+		# termina o passo no centro do tile, como no TMW
+		if jogador.andandoSozinho() and jogador.destino() != mapa.cellCenter(tile):
+			jogador.andarPor(PackedVector2Array([mapa.cellCenter(tile)]))
+		if jogador.andandoSozinho():
+			return
+		jogador.olharPara(objetivo.position)
+		if acao == Acao.FALAR:
+			var npc := objetivo as TmwNpc
+			_esquecerObjetivo()
+			@warning_ignore("missing_await")
+			_falar(npc)
+		elif not _noAlcance:
+			_noAlcance = true
+			print('atacar: %s (ainda não há ataque)' % objetivo.displayName)
+		return
+	_noAlcance = false
+	var tileObjetivo := mapa.cellAt(objetivo.position)
+	if tileObjetivo != _tileObjetivo:
+		_caminharAte(tileObjetivo)
+	elif not jogador.andandoSozinho():
+		# chegou ao fim do caminho e não ficou perto: não tem como chegar
+		print('não dá para chegar até %s' % objetivo.displayName)
+		_esquecerObjetivo()
+
+
+## Se do [param tile] o jogador já alcança o objetivo (para a ação dele).
+func _perto(tile: Vector2i) -> bool:
+	if acao == Acao.FALAR:
+		return mapa.cellCenter(tile).distance_to(objetivo.position) <= ALCANCE
+	var d := (mapa.cellAt(objetivo.position) - tile).abs()
+	return maxi(d.x, d.y) <= ALCANCE_ATAQUE
+
+
+## Anda até o [param tile] (desviando das paredes), esquecendo o objetivo.
+func _andarAte(tile: Vector2i) -> void:
+	_esquecerObjetivo()
+	_tileMouse = tile
+	_caminharAte(tile)
+
+
+## Vai até o [param ser] para a [param novaAcao] (falar ou atacar).
+func _irAte(ser: TmwBeing, novaAcao: Acao) -> void:
+	objetivo = ser
+	acao = novaAcao
+	_noAlcance = false
+	_tileObjetivo = mapa.cellAt(ser.position)
+	if not _perto(mapa.cellAt(jogador.position)):
+		_caminharAte(_tileObjetivo)
+
+
+func _caminharAte(tile: Vector2i) -> void:
+	if objetivo:
+		_tileObjetivo = tile
+	var caminho := mapa.findPath(mapa.cellAt(jogador.position), tile)
+	var pontos := PackedVector2Array()
+	for cell in caminho:
+		pontos.append(mapa.cellCenter(cell))
+	# o primeiro é o tile em que ele já está: vai direto para o seguinte
+	if pontos.size() > 1:
+		pontos.remove_at(0)
+	jogador.andarPor(pontos)
+
+
+func _esquecerObjetivo() -> void:
+	objetivo = null
+	_noAlcance = false
+
+
+## As ações move_* cancelaram o caminho: esquece o objetivo e o mouse segurado.
+func _interrompido() -> void:
+	_esquecerObjetivo()
+	_segurando = false
+
+
+func _tileDoMouse() -> Vector2i:
+	return mapa.cellAt(mapa.get_local_mouse_position())
+
+
+## O ser (NPC ou monstro) com o mouse em cima, ou null.
+func _serSobMouse() -> TmwBeing:
+	for npc in npcs:
+		if npc.hovered:
+			return npc
+	if monstros:
+		for mob in monstros.monstros:
+			if mob.hovered:
+				return mob
+	return null
+
+
+## Seleciona o [param ser] (null = tira a seleção), com a marca na [param cor].
+func _selecionar(ser: TmwBeing, cor := COR_SELECAO) -> void:
+	if is_instance_valid(selecionado):
+		selecionado.selected = false
+	selecionado = ser
+	if ser:
+		ser.markColor = cor
+		ser.selected = true
+	_atualizarInfoSelecionado()
+
+
+func _atualizarInfoSelecionado() -> void:
+	if not is_instance_valid(selecionado):
+		infoSelecionado.text = ''
+	elif selecionado is TmwMob:
+		infoSelecionado.text = 'Selecionado: monstro %s' % monstros.descrever(selecionado)
+	else:
+		infoSelecionado.text = 'Selecionado: NPC %s' % selecionado.displayName
+
+
+func _criarInfoSelecionado() -> void:
+	infoSelecionado = info.duplicate() as Label
+	infoSelecionado.name = 'Selecionado'
+	infoSelecionado.offset_top = 56.0
+	info.add_sibling(infoSelecionado)
 
 
 ## Mostra o mapa do servidor [param map]: o .tmx dele, os NPCs e os monstros.
 func _carregar(map: Map) -> void:
+	_selecionar(null)
+	_esquecerObjetivo()
+	_segurando = false
+	jogador.parar()
 	_limparNpcs()
 	if monstros:
 		monstros.queue_free()
@@ -133,7 +319,7 @@ func _carregar(map: Map) -> void:
 
 	print('mapa %s: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [map.name, mapa.properties.get('name', '?'),
 			mapa.mapSize.x, mapa.mapSize.y, quantos, servidor.npcs.size(), quantosMonstros])
-	info.text = '%s (%s, %s)\nsetas/WASD/controle: andar · clique ou A/Enter/Espaço: falar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário' % [
+	info.text = '%s (%s, %s)\nsetas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito: atacar · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário' % [
 			mapa.properties.get('name', '?'), mapa.tmxPath.get_file(), 'cena montada' if pelaCena else 'montado na hora']
 
 
@@ -147,6 +333,8 @@ func _porJogador(cell: Vector2i) -> void:
 func _teleportado(map: Map, cell: Vector2i) -> void:
 	if map != servidor:
 		_carregar(map)
+	_esquecerObjetivo()
+	jogador.parar()
 	_porJogador(cell)
 
 
@@ -191,7 +379,6 @@ func _criarNpcs() -> int:
 		npc.position = mapa.cellCenter(mapa.cellAt(node.position))
 		npc.visible = node.visible
 		mapa.addBeing(npc)
-		npc.clicked.connect(_falar)
 		node.visibility_changed.connect(_sincronizar.bind(node, npc))
 		npcs.append(npc)
 	return npcs.size()
@@ -224,6 +411,9 @@ func _livre() -> bool:
 func _falar(npc: TmwNpc) -> void:
 	if not _livre():
 		return
+	_esquecerObjetivo()
+	_segurando = false
+	jogador.parar()
 	jogador.olharPara(npc.position)
 	await p1.talkNpc(npc.npcId)
 
@@ -234,6 +424,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		@warning_ignore("missing_await")
 		_falar(alvo)
+	elif event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		# consumido: o picking de física (que vem depois) não recebe o clique.
+		# Os seres só dizem se o mouse está em cima (TmwBeing.hovered).
+		get_viewport().set_input_as_handled()
+		if event.pressed:
+			_clicar(event)
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			_segurando = false
 	elif event is InputEventMouseButton and event.pressed:
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
@@ -250,6 +448,31 @@ func _unhandled_input(event: InputEvent) -> void:
 				_telaCheia(not _estaEmTelaCheia())
 			KEY_ESCAPE when _estaEmTelaCheia():
 				_telaCheia(false)
+			KEY_ESCAPE:
+				_selecionar(null)
+
+
+## Clique no mapa (fora da interface): Shift só seleciona, o esquerdo anda
+## ou vai falar com o NPC, e o direito vai atacar o monstro.
+func _clicar(event: InputEventMouseButton) -> void:
+	if not _livre():
+		return
+	var ser := _serSobMouse()
+	if event.shift_pressed:
+		_selecionar(ser)
+	elif event.button_index == MOUSE_BUTTON_RIGHT:
+		if ser is TmwMob:
+			_selecionar(ser, COR_ATAQUE)
+			_irAte(ser, Acao.ATACAR)
+	else:
+		_segurando = true
+		_apertoEm = event.position
+		_tileMouse = _tileDoMouse()
+		_seguirMouse = ser is not TmwNpc
+		if ser is TmwNpc:
+			_irAte(ser, Acao.FALAR)
+		else:
+			_andarAte(_tileMouse)
 
 
 ## Liga ou desliga a tela cheia. Na tela cheia, o zoom vai para 4x; ao sair,

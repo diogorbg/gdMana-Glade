@@ -23,6 +23,12 @@ class_name DialogBox extends PanelContainer
 ## script pedir next() ou close() sem fala nova, `waitingText` fica parado com
 ## o botão de próximo ou fechar, só para o jogador saber que deve passar.
 ##
+## Segurar o botão de avançar (ui_accept ou o botão esquerdo do mouse em cima
+## da caixa) por `holdDelay` segundos pula para o fim: a caixa avança sozinha,
+## uma página por quadro, até as opções, o "fechar" ou uma espera pelo
+## servidor. Apertar várias vezes passa só uma fala por vez, então quem aperta
+## rápido não pula sem querer uma fala curta que acabou de chegar.
+##
 ## O texto é BBCode (no lugar do mesc do eAthena): "[color=#ff6b6b]...[/color]".
 
 ## O jogador pediu para seguir depois de um begin/waitNext/waitClose.
@@ -46,6 +52,8 @@ enum _Pending { NONE, NEXT, CLOSE, OPTIONS, END }
 ## cortá-la no script (duas falas) ou com [page] (DialogChannel.PAGE_BREAK),
 ## que também serve na tradução.
 @export var warnOverflow := true
+## Segundos segurando o avançar até a caixa pular para o fim (0 = desliga).
+@export var holdDelay := 0.6
 
 @onready var nameLabel: Label = %nameLabel
 @onready var textLabel: RichTextLabel = %textLabel
@@ -78,6 +86,14 @@ var _pageChars := Vector2i.ZERO
 var _pageFrame := -10
 ## custom_minimum_size.y do textLabel na cena (ver _refresh).
 var _textMinHeight := 0.0
+## Segundos segurando o avançar (-1 = solto, ou o aperto começou com a caixa
+## fechada) e se o aperto é do mouse (senão, do ui_accept).
+var _holdTime := -1.0
+var _holdMouse := false
+## Pulou durante este aperto: o soltar não avança mais uma vez.
+var _skipped := false
+## Quadro em que o soltar de um aperto que pulou chegou (ver _onAdvanceInput).
+var _releaseFrame := -10
 
 func _ready() -> void:
 	nextButton.pressed.connect(_onAdvanceInput)
@@ -161,9 +177,44 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_onAdvanceInput()
 
+## Só observa (não consome) o apertar e o soltar, para o segurar: o aperto
+## pode ir para um botão com foco, que avança só ao soltar.
+func _input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	var mouse := button != null and button.button_index == MOUSE_BUTTON_LEFT
+	if not mouse and not (event.is_action('ui_accept') and not event.is_echo()):
+		return
+	if event.is_pressed():
+		var inside := not mouse or get_global_rect().has_point(button.position)
+		if visible and inside and _holdTime < 0.0:
+			_holdTime = 0.0
+			_holdMouse = mouse
+			_skipped = false
+	elif mouse == _holdMouse and _holdTime >= 0.0:
+		_holdTime = -1.0
+		if _skipped: _releaseFrame = Engine.get_process_frames()
+
+func _process(delta: float) -> void:
+	if _holdTime < 0.0: return
+	if not visible:
+		_holdTime = -1.0 # fechou: o próximo pulo precisa de outro aperto
+		return
+	_holdTime += delta
+	if holdDelay > 0.0 and _holdTime >= holdDelay and _canSkip():
+		_skipped = true
+		_onAdvanceInput()
+
+## O pulo avança aqui: falas e páginas na fila, a máquina de escrever ou o
+## next() do script. Para nas opções, no "fechar" e na espera pelo servidor.
+func _canSkip() -> bool:
+	return _isTyping() or _hasMorePages() or not _queue.is_empty() or _pending == _Pending.NEXT
+
 ## Clique, ui_accept ou botão: completa o texto, passa a página ou a fala, ou
 ## responde ao script.
 func _onAdvanceInput() -> void:
+	# o soltar do aperto que pulou chega a um botão com foco, que avançaria
+	# mais uma vez (talvez fechando a caixa)
+	if _releaseFrame == Engine.get_process_frames(): return
 	if _isTyping():
 		_stopTyping()
 		_refresh()

@@ -1,0 +1,122 @@
+@abstract
+class_name TmwBeing
+extends Node2D
+## O que os seres do mapa no cliente (TmwNpc e TmwMob) têm em comum: o nome,
+## que aparece com o mouse em cima, o destaque, a marca de seleção embaixo do
+## pé e a área do mouse. A origem é o pé (o centro do tile, no TMW).
+##
+## A área usa o picking de física da Godot (o ser liga o
+## [member Viewport.physics_object_picking] da viewport dele): ela só diz se o
+## mouse está em cima ([member hovered]). Quem decide o que o clique faz é a
+## cena, que pergunta isso ao ser.
+
+## Camada de física da área do mouse (a 32).
+const PICK_LAYER := 1 << 31
+const HOVER := Color(1.25, 1.25, 1.25)
+## Tamanho da marca de seleção (uma elipse em volta do pé), em pixels.
+const MARK_SIZE := Vector2(15, 7)
+
+## Nome mostrado (o que vem depois de # no nome do eAthena é escondido).
+@export var displayName := '':
+	set(value):
+		displayName = value.get_slice('#', 0)
+		if _label:
+			_label.text = displayName
+## Destaque igual ao do mouse em cima (mais claro e com o nome), ligado pela
+## cena: ex.: o NPC com quem o controle vai falar.
+var highlighted := false:
+	set(value):
+		highlighted = value
+		_refreshLook()
+## Selecionado pelo jogador: mostra o nome e a marca embaixo do pé, na cor
+## [member markColor].
+var selected := false:
+	set(value):
+		selected = value
+		_refreshLook()
+		queue_redraw()
+var markColor := Color(1, 1, 1, 0.8):
+	set(value):
+		markColor = value
+		queue_redraw()
+## O mouse está em cima (pelo picking de física).
+var hovered := false:
+	get:
+		return _hovered
+
+var _label: Label
+var _area: Area2D
+var _hovered := false
+
+
+## Põe o nome e a área do mouse do tamanho de [param rect] (o retângulo dos
+## sprites, em volta da origem). Chame no _ready, depois de criar os sprites.
+func _setupBeing(rect: Rect2) -> void:
+	_label = Label.new()
+	_label.text = displayName
+	_label.visible = false
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.add_theme_font_size_override('font_size', 11)
+	_label.add_theme_constant_override('outline_size', 3)
+	_label.add_theme_color_override('font_outline_color', Color.BLACK)
+	_label.size = Vector2(200, 16)
+	_label.position = Vector2(-100, 0)
+	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_label)
+	_refreshLook()
+
+	if not rect.has_area():
+		return
+	_area = Area2D.new()
+	# só para o mouse: o picking só acha áreas com alguma camada, e a área
+	# não procura nada (área não empurra corpos)
+	_area.collision_layer = PICK_LAYER
+	_area.collision_mask = 0
+	var shape := CollisionShape2D.new()
+	shape.shape = RectangleShape2D.new()
+	shape.shape.size = rect.size
+	shape.position = rect.get_center()
+	_area.add_child(shape)
+	add_child(_area)
+	_area.mouse_entered.connect(_hover.bind(true))
+	_area.mouse_exited.connect(_hover.bind(false))
+	get_viewport().physics_object_picking = true
+	get_viewport().physics_object_picking_first_only = true
+	_updatePickable()
+
+
+## A marca de seleção, atrás dos sprites (o _draw do nó vem antes dos filhos).
+func _draw() -> void:
+	if not selected:
+		return
+	draw_set_transform(Vector2.ZERO, 0.0, MARK_SIZE / MARK_SIZE.x)
+	draw_arc(Vector2.ZERO, MARK_SIZE.x, 0.0, TAU, 32, markColor, 2.0)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		_updatePickable()
+	elif what == NOTIFICATION_EXIT_TREE:
+		_hover(false)
+
+
+## Escondido, não recebe o mouse (a Area2D não olha a visibilidade).
+func _updatePickable() -> void:
+	if _area:
+		_area.input_pickable = is_visible_in_tree()
+		if not _area.input_pickable:
+			_hover(false)
+
+
+func _hover(on: bool) -> void:
+	if on == _hovered:
+		return
+	_hovered = on
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if on else Input.CURSOR_ARROW)
+	_refreshLook()
+
+
+func _refreshLook() -> void:
+	modulate = HOVER if _hovered or highlighted else Color.WHITE
+	if _label:
+		_label.visible = _hovered or highlighted or selected

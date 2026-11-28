@@ -1,11 +1,11 @@
 class_name TmwMob
-extends Node2D
+extends TmwBeing
 ## Monstro do TMW no cliente: desenha os sprites que o monsters.xml dá para a
 ## classe [member monster] (com a tinta) e anda pelo caminho que recebe em
 ## [method walk], de ponto em ponto, como o cliente que recebe o caminho do
-## servidor. Não decide para onde ir: quem decide é quem chama o walk. A origem
-## é o pé (o centro do tile, no TMW); para a ordem por Y, ponha o monstro no
-## mapa com [method TmxMap.addBeing].
+## servidor. Não decide para onde ir: quem decide é quem chama o walk. O nome,
+## o destaque, a seleção e a área do mouse vêm do [TmwBeing]. Para a ordem por
+## Y, ponha o monstro no mapa com [method TmxMap.addBeing].
 
 ## Chegou ao fim do caminho do [method walk].
 signal arrived(mob: TmwMob)
@@ -16,8 +16,6 @@ signal arrived(mob: TmwMob)
 ## Velocidade em pixels por segundo (no mob_db, a velocidade é em ms por tile).
 @export var speed := 32.0 / 0.15
 
-## Nome do monstro (do monsters.xml).
-var displayName := ''
 ## Direção do sprite: down, left, up ou right.
 var direction := 'down'
 
@@ -86,6 +84,7 @@ func _ready() -> void:
 		push_warning('TmwMob: monstro %d não está no monsters.xml' % monster)
 	if not displayName:
 		displayName = info.get('name', '')
+	var rect := Rect2()
 	for entry in info.get('sprites', []):
 		var s := TmwSprite.new()
 		s.variant = entry[2]
@@ -93,6 +92,8 @@ func _ready() -> void:
 		s.xmlPath = entry[0]
 		add_child(s)
 		_sprites.append(s)
+		rect = rect.merge(s.frameRect()) if rect.has_area() else s.frameRect()
+	_setupBeing(rect)
 	_play('stand')
 
 

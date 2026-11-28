@@ -27,6 +27,9 @@ var monstros: Array[TmwMob] = []
 
 ## classe → [velocidade (ms por tile), modo], do mob_db
 var _classes: Dictionary[int, Array] = {}
+## O mob_db e a linha de cada classe nele (para o descrever).
+var _tabela: TsvTable
+var _linhas: Dictionary[int, int] = {}
 ## monstro → hora (em segundos) do próximo passeio (só os que andam)
 var _proximoPasseio: Dictionary[TmwMob, float] = {}
 var _mapa: TmxMap
@@ -184,8 +187,25 @@ func _lerMobDb() -> void:
 	if mini(colId, mini(colSpeed, colMode)) < 0:
 		push_error('servidorMonstros: a tabela de monstros precisa das colunas id, speed e mode: %s' % MOB_DB)
 		return
-	for campos in tabela.rows:
+	_tabela = tabela
+	for i in tabela.rows.size():
+		var campos := tabela.rows[i]
 		_classes[int(campos[colId])] = [int(campos[colSpeed]), int(campos[colMode])]
+		_linhas[int(campos[colId])] = i
+
+
+## O que o jogador vê ao selecionar o monstro (o "investigar"): o nome e alguns
+## números do mob_db da classe dele.
+func descrever(mob: TmwMob) -> String:
+	var texto := '%s (%d)' % [mob.displayName, mob.monster]
+	if not _linhas.has(mob.monster):
+		return texto
+	var i := _linhas[mob.monster]
+	var modo := int(_tabela.value(i, 'mode'))
+	return texto + ' · nível %s · HP %s · ataque %s-%s · defesa %s · %s%s' % [
+		_tabela.value(i, 'level'), _tabela.value(i, 'hp'), _tabela.value(i, 'atk1'),
+		_tabela.value(i, 'atk2'), _tabela.value(i, 'def'),
+		'agressivo' if modo & 4 else 'passivo', '' if modo & MODE_CAN_MOVE else ', parado']
 
 
 func _agora() -> float:
