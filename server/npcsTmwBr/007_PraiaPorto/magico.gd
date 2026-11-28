@@ -71,36 +71,37 @@ func _textoLider():
 func _minhaPartida() -> int:
 	return player.temp.get('CARTOLA_partida', 0)
 
+## O menu é recalculado a cada volta (o "goto _menu" do original): o estado
+## da partida é de todos e pode mudar enquanto o jogador conversa.
 func _menu():
-	var opcoes := ['Criar nova partida.', 'Participar do jogo.', 'Opções do jogo.']
 	while true:
-		var primeira := 0
-		if cartola != 0 and partida != _minhaPartida(): primeira = 1
-		if cartola != 0 and partida == _minhaPartida(): primeira = 2
-		if cartola != 0 and lider == player.playerName: primeira = 2
-		# O menu do GM (com o Boné GM) tem a opção a mais.
+		var primeira := _primeiraOpcao()
 		match await select(
-			opcoes[primeira],
+			['Criar nova partida.', 'Participar do jogo.', 'Opções do jogo.'][primeira],
+			# O menu do GM (com o Boné GM) tem a opção a mais.
 			opIf(hasItem(Item.boneGm), 'Opções de GM'),
 			'Comprar Bilhete Mágico.',
 			'Informações sobre o jogo.',
 			'Sair',
 		):
-			0:
-				var voltar := false
-				match primeira:
-					0: voltar = await _novaPartida()
-					1: voltar = _participarPartida()
-					2: voltar = await _opcoesPartida()
-				if not voltar: return
-			1:
-				if not await _opcoesGM(): return
-			2:
-				if not await _comprarBilhete(): return
-			3:
-				if not await _info(): return
-			_:
-				return
+			0: if not await _fazerPrimeira(primeira): return
+			1: if not await _opcoesGM(): return
+			2: if not await _comprarBilhete(): return
+			3: if not await _info(): return
+			_: return
+
+## A primeira opção do menu: 0 = sem partida (criar), 1 = partida de outros
+## (participar), 2 = a minha partida ou sou o líder (opções).
+func _primeiraOpcao() -> int:
+	if cartola == 0: return 0
+	if partida == _minhaPartida() or lider == player.playerName: return 2
+	return 1
+
+func _fazerPrimeira(primeira: int) -> bool:
+	match primeira:
+		0: return await _novaPartida()
+		1: return _participarPartida()
+	return await _opcoesPartida()
 
 # Daqui para baixo, as funções que podem voltar ao menu devolvem true para
 # isso (o "goto _menu" do original) e false para encerrar.
