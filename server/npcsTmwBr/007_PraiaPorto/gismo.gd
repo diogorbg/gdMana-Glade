@@ -140,8 +140,7 @@ func _retornoGarotos():
 
 # --- OnTouch: quando o jogador se aproxima do NPC -------------------------
 
-# descobrir o comportamento destas funções
-##fixme: o gdMana ainda não tem gatilho de área (OnTouch): ninguém chama o _onTouch().
+# descobrir o comportamento destas funções (área de toque 9x9 na cena)
 func _onTouch():
 	if player.isMale(): return
 	#npctalk(any(

@@ -22,7 +22,7 @@ func cell() -> Vector2i:
 
 ## Os tiles que levam ao destino.
 func area() -> Rect2i:
-	return Rect2i(cell() - size / 2, size)
+	return Map.areaAround(cell(), size)
 
 ## Se o tile `at` está na área do warp.
 func covers(at: Vector2i) -> bool:

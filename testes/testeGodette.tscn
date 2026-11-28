@@ -19,6 +19,7 @@ script/source = "extends Map
 ##   player    quem conversa
 ##   npc       npcId: nome do nó ScriptNode (talkNpc)
 ##   item      ou um Enums.Item a usar (useItem: o script do ItemUse.setup ou o useScript)
+##   toque     true = pelo toque na área do npc (touchNpc: roda o _onTouch)
 ##   quests    estado inicial das quests do jogador ({Enums.Quest.x: valor})
 ##   items     inventário inicial do jogador ({Enums.Item.x: qtd}); padrão: vazio
 ##   itemsFim  inventário esperado no fim (opcional; diferente = falha)
@@ -54,6 +55,8 @@ func cenarios() -> Array[Dictionary]:
 		{nome = 'Godette, p2 de novo', player = p2, npc = 'npcGodette'},
 		{nome = 'Godette desligada', player = p1, npc = 'npcGodette', desliga = true, comeca = false},
 		{nome = 'Sailors', player = p1, npc = 'npcSailors'},
+		# o Sailors não tem _onTouch: como no eAthena, o toque roda o _onTalk
+		{nome = 'Sailors pelo toque', player = p1, npc = 'npcSailors', toque = true},
 		{nome = 'Elmo', player = p1, npc = 'npcElmo'},
 		{nome = 'Narrator, quest 0', player = p1, npc = 'npcNarrator'},
 		{nome = 'Narrator, quest 1', player = p1, npc = 'npcNarrator', quests = {Q.generalNarrator: 1}},
@@ -145,6 +148,7 @@ func _ready() -> void:
 		var sim: SimulatedChannel
 		if c.get('desliga', false): disableNpc(npcId)
 		if 'item' in c: sim = await player.simulateItem(c.item, escolhas, ATRASO)
+		elif c.get('toque', false): sim = await player.simulateTouch(npcId, escolhas, ATRASO)
 		else: sim = await player.simulate(npcId, escolhas, ATRASO)
 		if c.get('desliga', false): enableNpc(npcId)
 		total += 1

@@ -7,7 +7,7 @@ class_name NPC_Regras extends NpcBase
 #    primeira vez.
 
 # descobrir o comportamento destas funções
-##fixme: o gdMana ainda não tem gatilho de área (OnTouch): ninguém chama o _onTouch().
+# O original não tem OnTouch: o corpo roda no toque (área 3x3 na cena).
 func _onTouch():
 	# O original era "TUT_var & 1 == 1": o bit 0 é marcado pelo GameRules.
 	if getQuestBit(Quest.tutVar, 0): return

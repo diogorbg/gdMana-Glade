@@ -119,6 +119,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | gdMana | O que faz | eAthena |
 |---|---|---|
 | `_onInit()` / `_onTalk()` / `_onUse()` | Mapa pronto / jogador clicou no NPC / jogador usou o item. | `OnInit:` / corpo do NPC / `OnUse` do item |
+| `_onTouch()` + `touchSize` no `ScriptNode` | O jogador entrou andando na área do NPC (uma vez por entrada; andar dentro dela não repete). Sem `_onTouch`, roda o `_onTalk`. `touchSize` é a área em tiles: o `xs,ys` do cabeçalho vezes 2, mais 1. | `OnTouch:` / `script Gismo 311,4,4{` |
 | `dialog("Nome: texto", ...)` | Falas. **Não pausa.** O que vem antes de `": "` é o falante. | `mes`, `mesn`, `mesq` |
 | `narrator("texto", ...)` | Narração sem falante (legenda). **Não pausa.** | `narrator(S_LAST_NEXT, ...)` |
 | `setTextVars({'Npc': name})`, `{player}` | Variáveis `{chave}` nos textos (o valor é escapado). | `sprintf`, `strcharinfo(0)` |
@@ -180,11 +181,12 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `hasUnread()` | Há fala nova desde a última pausa? Ex.: `if hasUnread(): await close()`. |
 | `setTextVarsBBCode({chave: valor})` | Variáveis cujo valor tem BBCode de propósito (não é escapado). |
 | `[page]` no texto | Corta a fala em páginas do mesmo falante (também na tradução). |
-| `player.simulate(npcId, escolhas)` / `simulateItem(Item.x, escolhas)` | Jogador simulado: responde sozinho e devolve `ok`, `error` e o `transcript` da conversa. |
+| `player.simulate(npcId, escolhas)` / `simulateItem(Item.x, escolhas)` / `simulateTouch(npcId, escolhas)` | Jogador simulado: responde sozinho e devolve `ok`, `error` e o `transcript` da conversa. |
 | `player.cancelTalk()` | Encerra a conversa sem rodar o resto do script. |
-| `player.moveTo(cell)` / `player.cell` | O cliente avisa o tile novo do jogador (quem anda é ele), e o servidor vê se é um warp. Chegar pelo warp não conta: quem cai em cima de um warp só vai por ele depois de sair e voltar. |
+| `player.moveTo(cell)` / `player.cell` | O cliente avisa o tile novo do jogador (quem anda é ele), e o servidor vê se ali há um warp ou a área de toque de um NPC. Chegar pelo warp não conta: quem cai em cima de um warp só vai por ele depois de sair e voltar. Conversando, não toca em nada. |
+| `player.touchNpc(npcId)` | Roda o `_onTouch()` do NPC e espera, como se o jogador entrasse na área (útil em teste). |
 | `player.warped(map, cell)` | Sinal do warp, para o cliente trocar de mapa. |
-| `map.getMap(id)` / `map.warpAt(cell)` | O mapa carregado `id` (um irmão do `Map`) / o warp que cobre o tile. |
+| `map.getMap(id)` / `map.touchAt(cell)` | O mapa carregado `id` (um irmão do `Map`) / o warp ou NPC de área que cobre o tile (se as áreas se sobrepõem, vale o primeiro filho). |
 | `player.isFemale()` / `player.isMale()` | Atalhos para `player.sex == PlayerServer.Sex.FEMALE` / `MALE` (no eAthena, `Sex == 0` / `Sex == 1`). |
 | `listQuests()`, `listItems()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |
 | `ScriptLang.setup([pastas])` | Carrega os `.po` que o `l()`/`lg()` usam (no `db`: `server/locale` e `locale`). Chamar de novo relê os arquivos. |

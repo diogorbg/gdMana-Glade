@@ -8,7 +8,7 @@ class_name NPC_LimparDist extends NpcBase
 #    renasce. Chama a função global "limparDist".
 
 # descobrir o comportamento destas funções
-##fixme: o gdMana ainda não tem gatilho de área (OnTouch): ninguém chama o _onTouch().
+# O original não tem OnTouch: o corpo roda no toque (área 3x3 e 7x3 nas cenas).
 func _onTouch():
 	#callfunc("limparDist")
 	pass

@@ -248,12 +248,6 @@ script = ExtResource("2_node")
 npc = SubResource("Resource_jaime")
 sprite = 150
 
-[node name="regras" type="Node2D" parent="."]
-position = Vector2(2016, 992)
-script = ExtResource("2_node")
-npc = SubResource("Resource_regras")
-sprite = 0
-
 [node name="menirAlma" type="Node2D" parent="."]
 position = Vector2(2400, 2464)
 script = ExtResource("2_node")
@@ -265,6 +259,7 @@ position = Vector2(2400, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_menir007")
 sprite = 0
+touchSize = Vector2i(3, 3)
 
 [node name="placaHospital" type="Node2D" parent="."]
 position = Vector2(1984, 960)
@@ -285,10 +280,12 @@ npc = SubResource("Resource_placaHotelCasaGrande")
 sprite = 300
 
 [node name="paraNavio1" type="Node2D" parent="."]
+visible = false
 position = Vector2(736, 2976)
 script = ExtResource("2_node")
 npc = SubResource("Resource_paraNavio1")
 sprite = 45
+touchSize = Vector2i(1, 5)
 
 [node name="eliana" type="Node2D" parent="."]
 position = Vector2(4864, 2848)
@@ -366,6 +363,14 @@ position = Vector2(2112, 1120)
 script = ExtResource("2_node")
 npc = SubResource("Resource_gismo")
 sprite = 311
+touchSize = Vector2i(9, 9)
+
+[node name="regras" type="Node2D" parent="."]
+position = Vector2(2016, 992)
+script = ExtResource("2_node")
+npc = SubResource("Resource_regras")
+sprite = 0
+touchSize = Vector2i(3, 3)
 
 [node name="espada" type="Node2D" parent="."]
 position = Vector2(5760, 1408)

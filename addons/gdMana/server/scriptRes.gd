@@ -42,6 +42,13 @@ func _onInit() -> void: print('%s._onInit()' % name)
 func _onStart() -> void: print('%s._onStart()' % name)
 func _onTalk() -> void: print('%s._onTalk()' % name)
 func _onUse() -> void: print('%s._onUse()' % name)
+## O jogador entrou andando na área de toque do NPC (ScriptNode.touchSize):
+## o OnTouch do eAthena. Roda como uma conversa (o jogador fica parado até o
+## fim), mas a caixa só abre se houver fala. Como no eAthena, o NPC sem
+## OnTouch roda o corpo dele: o padrão é o _onTalk().
+func _onTouch() -> void:
+	@warning_ignore("redundant_await") # o _onTalk dos NPCs costuma ser corrotina
+	await _onTalk()
 
 func debugCmd(s: Variant) -> void: print_rich('[color=#66e5ff]%s[/color]' % s)
 func debugText(s: Variant) -> void: print_rich('[color=#ffeda1]%s[/color]' % s)
@@ -239,7 +246,8 @@ func formatText(text: String, plain := false) -> String:
 ## corrotinas da conversa pertencem a esta cópia: se ela for descartada, a
 ## Godot cancela os awaits pendentes e o resto do script não roda.
 ## `item` = o item usado: roda o _onUse (uso de item) em vez do _onTalk.
-func converse(withPlayer: PlayerServer, item := 0) -> void:
+## `touched` = o jogador entrou na área de toque: roda o _onTouch.
+func converse(withPlayer: PlayerServer, item := 0, touched := false) -> void:
 	_lastPause = _Pause.START # a caixa começa fechada (DialogBox.begin)
 	_shownSincePause = false
 	usedItem = item
@@ -251,6 +259,7 @@ func converse(withPlayer: PlayerServer, item := 0) -> void:
 		@warning_ignore_start("redundant_await")
 		await _onStart()
 	if asItem: await _onUse()
+	elif touched: await _onTouch()
 	else: await _onTalk()
 	@warning_ignore_restore("redundant_await")
 	player.endTalk(original)

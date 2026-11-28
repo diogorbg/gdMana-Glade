@@ -68,6 +68,7 @@ sprite = 48
 position = Vector2(3264, 640)
 script = ExtResource("2_node")
 npc = SubResource("Resource_punicaoMorte")
+touchSize = Vector2i(7, 3)
 
 [node name="bau" type="Node2D" parent="."]
 position = Vector2(3360, 896)

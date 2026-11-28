@@ -76,11 +76,19 @@ func getMap(mapId: String) -> Map:
 	if not mapId or mapId.validate_node_name() != mapId or not get_parent(): return null
 	return get_parent().get_node_or_null(mapId) as Map
 
-## O warp ligado que cobre o tile `cell` (null = nenhum). Se as áreas se
-## sobrepõem, vale o primeiro filho.
-func warpAt(cell: Vector2i) -> WarpNode:
+## Área de `size` tiles em volta do tile `cell`, como no eAthena: 1 = só o
+## tile, 5 = dois para cada lado; num tamanho par, sobra um a mais para a
+## esquerda (ou para cima). Tamanho 0 = área vazia.
+static func areaAround(cell: Vector2i, size: Vector2i) -> Rect2i:
+	return Rect2i(cell - size / 2, size)
+
+## O que o jogador toca ao entrar no tile `cell`: o warp (WarpNode) ou o NPC
+## com área de toque (ScriptNode.touchSize) ligado que cobre o tile, ou null.
+## Se as áreas se sobrepõem, vale o primeiro filho (no eAthena, o primeiro
+## carregado), e só ele.
+func touchAt(cell: Vector2i) -> Node2D:
 	for node in get_children():
-		if node is WarpNode and node.visible and node.covers(cell): return node
+		if (node is WarpNode or node is ScriptNode) and node.visible and node.covers(cell): return node
 	return null
 
 func createTimer(timeSec: float) -> SceneTreeTimer:

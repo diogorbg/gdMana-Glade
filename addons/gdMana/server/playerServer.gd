@@ -28,6 +28,9 @@ enum Sex { FEMALE, MALE }
 ## Tile onde o jogador está no mapa (o x, y do eAthena). Quem anda é o
 ## cliente: ele avisa cada tile novo com moveTo(). O warp muda direto.
 @export var cell := Vector2i.ZERO
+## O NPC (npcId) em cuja área de toque o jogador está e que já rodou o
+## _onTouch: o areanpc_id do eAthena ('' = nenhum).
+var _touchedNpc := ''
 
 ## Valor de cada quest, pelo nome no enum de quests do jogo (Registry.quests).
 var quests: Dictionary[String, int] = {}
@@ -90,7 +93,12 @@ func simulate(npcId: String, choices: Array = [], delay := 0.0) -> SimulatedChan
 func simulateItem(item: int, choices: Array = [], delay := 0.0) -> SimulatedChannel:
 	return await _simulate('', item, choices, delay)
 
-func _simulate(npcId: String, item: int, choices: Array, delay: float) -> SimulatedChannel:
+## Como simulate(), mas pelo toque na área do NPC (touchNpc: roda o _onTouch).
+##   var sim := await p1.simulateTouch('regras')
+func simulateTouch(npcId: String, choices: Array = [], delay := 0.0) -> SimulatedChannel:
+	return await _simulate(npcId, 0, choices, delay, true)
+
+func _simulate(npcId: String, item: int, choices: Array, delay: float, touched := false) -> SimulatedChannel:
 	var sim := SimulatedChannel.new(choices)
 	sim.delay = delay
 	# trocar o canal no meio de uma conversa a quebraria
@@ -105,6 +113,7 @@ func _simulate(npcId: String, item: int, choices: Array, delay: float) -> Simula
 	sim.failed.connect(cancelTalk)
 	var started: bool
 	if item: started = await useItem(item)
+	elif touched: started = await touchNpc(npcId)
 	else: started = await talkNpc(npcId)
 	questChanged.disconnect(sim.noteQuest)
 	itemChanged.disconnect(sim.noteItem)
@@ -144,27 +153,27 @@ func _mapNpc(npcId: String) -> ScriptRes:
 	return _npc
 
 ## Conversa com `_npc` (o recurso original). `item` = o item usado (roda o
-## _onUse), ou 0 (roda o _onTalk).
-func _talk(_npc: ScriptRes, item: int) -> bool:
+## _onUse), ou 0 (roda o _onTalk, ou o _onTouch se `touched`).
+func _talk(_npc: ScriptRes, item: int, touched := false) -> bool:
 	if currentNpc:
 		debugVar("%s já está conversando com '%s': '%s' ignorado." % [playerName, currentNpc.name, _npc.name])
 		return false
 	currentNpc = _npc
 	channel.reset()
 	channel.begin()
-	_start(_npc, item)
+	_start(_npc, item, touched)
 	if currentNpc == _npc:
 		await talkEnded
 	return true
 
 ## Funções separadas e sem await: assim nenhuma corrotina do jogador segura a
 ## cópia do NPC, e cancelTalk consegue liberá-la.
-func _start(npc: ScriptRes, item: int) -> void:
+func _start(npc: ScriptRes, item: int, touched: bool) -> void:
 	var copy := copyOf(npc)
 	# o script de item não é de um mapa: a cópia fica no mapa do jogador
 	if item: copy.map = get_parent() as Map
 	@warning_ignore("missing_await") # termina chamando endTalk()
-	copy.converse(self, item)
+	copy.converse(self, item, touched)
 
 ## A cópia deste jogador para o NPC original `npc` (criada na primeira vez).
 func copyOf(npc: ScriptRes) -> ScriptRes:
@@ -245,21 +254,42 @@ func isMale() -> bool: return sex == Sex.MALE
 
 # --- Posição e warp -------------------------------------------------------
 
-## O jogador entrou andando no tile `to` (no eAthena, cada passo do pc_walk).
-## Se o tile é de um warp do mapa (WarpNode), vai para o destino dele. Chegar
-## num tile pelo warp não conta: quem cai em cima de um warp só vai por ele
-## depois de sair e voltar, como no eAthena.
+## O jogador entrou andando no tile `to` (no eAthena, cada passo do pc_walk),
+## e o servidor vê o que ele toca ali (Map.touchAt), como o npc_touch_areanpc:
+## - um warp (WarpNode): vai para o destino dele, a cada entrada no tile;
+## - um NPC com área de toque (ScriptNode.touchSize): roda o _onTouch() dele,
+##   uma vez por entrada na área (andar dentro dela não repete; sair dela, ou
+##   entrar na de outro NPC, rearma).
+## Conversando, não toca em nada. Chegar num tile pelo warp não conta: quem
+## cai em cima de um warp ou de uma área só a toca depois de andar.
 func moveTo(to: Vector2i) -> void:
 	if to == cell: return
 	cell = to
 	var map := get_parent() as Map
-	var warpNode := map.warpAt(to) if map else null
-	if not warpNode: return
-	# não é erro do script: o mapa de destino só não está neste servidor
-	if not map.getMap(warpNode.destMap):
-		debugVar("warp '%s': o mapa '%s' não está carregado." % [warpNode.name, warpNode.destMap])
+	var node := map.touchAt(to) if map else null
+	if not node:
+		_touchedNpc = ''
 		return
-	warp(warpNode.destMap, warpNode.destCell.x, warpNode.destCell.y)
+	if currentNpc: return
+	if node is WarpNode:
+		var warpNode := node as WarpNode
+		# não é erro do script: o mapa de destino só não está neste servidor
+		if not map.getMap(warpNode.destMap):
+			debugVar("warp '%s': o mapa '%s' não está carregado." % [warpNode.name, warpNode.destMap])
+			return
+		warp(warpNode.destMap, warpNode.destCell.x, warpNode.destCell.y)
+	elif node.name != _touchedNpc:
+		_touchedNpc = node.name
+		@warning_ignore("missing_await") # quem anda não espera o script
+		touchNpc(node.name)
+
+## Roda o _onTouch() do NPC `npcId` do mapa e espera terminar, como se o
+## jogador tivesse entrado na área dele (o moveTo chama sozinho; útil em teste).
+## Devolve false se não rodou (já conversando, NPC inexistente ou desligado).
+func touchNpc(npcId: String) -> bool:
+	var npc := _mapNpc(npcId)
+	if not npc: return false
+	return await _talk(npc, 0, true)
 
 ## warp do eAthena: leva o jogador ao tile (x, y) do mapa `mapId` (o nome do
 ## nó Map, ex.: '007-4'), que pode ser o atual. Os mapas carregados são os
@@ -278,6 +308,7 @@ func warp(mapId: String, x: int, y: int) -> bool:
 		return false
 	if to != from:
 		_forgetOtherCopies()
+		_touchedNpc = ''
 		reparent(to, false)
 	cell = Vector2i(x, y)
 	# a próxima pausa do script não é repetida: o jogador viu o warp

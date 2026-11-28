@@ -46,7 +46,7 @@ A `testeGodette.tscn` deve sair sem `ObjectDB instances leaked`. Se voltar, `--v
 
 ### Fase 3: conforto ao escrever NPC
 
-- [ ] **Gatilho de área** (`OnTouch` dos NPCs com área, como o `#paraNavio1` do 007 e o `#punicaoMorte` do 007-4): o `PlayerServer.moveTo` já confere os `WarpNode`; falta o mesmo para um `ScriptNode` com área, rodando um `_onTouch()` (uma vez por entrada, como o `areanpc_id` do eAthena).
+- [ ] **Toque ao chegar sem andar:** no eAthena, o `pc_movepos` (empurrão de skill, teleporte de magia no mesmo mapa) também toca a área de chegada. Aqui, só o `moveTo` (o passo) toca; o `warp` não, como no `pc_setpos`.
 - [ ] **Warp:** o `"SavePoint"` e o `"Random"` do `warp`, e destino em parede (o eAthena sorteia outro tile; o servidor ainda não tem a colisão do mapa, e o `testePraiaPorto` põe no livre mais perto).
 - [ ] **Comandos de eAthena que faltam**, conforme os portes pedirem (primeiro como stubs): `savepoint`, `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`. Referência em `addons/gdMana/server/npc.txt` e `COMANDOS_HERCULES.md`.
 
