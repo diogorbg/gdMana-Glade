@@ -9,6 +9,11 @@ extends VBoxContainer
 # opções no texto) e flags abre o painel de caixas de marcar (CELL_MODE_CUSTOM
 # → custom_popup_edited → openFlags). Célula fora do tipo fica como texto,
 # para dar para corrigir digitando.
+#
+# O botão direito num título abre a lista das colunas, para esconder e mostrar
+# (o Tree não esconde coluna: ele só tem as visíveis). Por isso há dois
+# índices: a coluna do arquivo (data, colTypes, sortCol...) e a do Tree
+# (item.set_text...). "shown" leva de uma para a outra (treeCol volta).
 
 const TsvData := preload("tsvData.gd")
 const META := "tsv_editor"
@@ -19,6 +24,8 @@ const HOVER_COLOR := Color(1, 1, 1, 0.04)
 const SELECT_ALPHA := 0.22
 ## a última opção da lista do enum: apaga a célula
 const EMPTY_OPTION := "(vazio)"
+## o id de "Mostrar todas" na lista das colunas (as colunas usam o índice delas)
+const SHOW_ALL_ID := 100000
 
 var data := TsvData.new()
 ## o tipo de cada coluna (do "# @coluna(tipo):"), no último rebuild
@@ -31,6 +38,11 @@ var flagsBox: VBoxContainer
 var flagsItem: TreeItem
 var flagsCol := -1
 var flagsUpdating := false
+## as colunas escondidas, pelo nome (guardadas por arquivo nos metadados do projeto)
+var hiddenCols: Dictionary[String, bool] = {}
+## a coluna do arquivo de cada coluna do Tree, no último rebuild
+var shown := PackedInt32Array()
+var columnsMenu: PopupMenu
 ## valores repetidos da primeira coluna, no último paintAll
 var dups: Dictionary[String, int] = {}
 var hovered: TreeItem
@@ -93,13 +105,17 @@ func _ready() -> void:
 	tree.multi_selected.connect(func(_i: TreeItem, _c: int, _s: bool) -> void: queuePaint())
 	tree.gui_input.connect(onTreeInput)
 	tree.mouse_exited.connect(setHovered.bind(null))
-	tree.custom_popup_edited.connect(func(_arrow: bool) -> void: openFlags(tree.get_edited(), tree.get_edited_column()))
+	tree.custom_popup_edited.connect(func(_arrow: bool) -> void: openFlags(tree.get_edited(), shown[tree.get_edited_column()]))
 	add_child(tree)
 	flagsPopup = PopupPanel.new()
 	flagsBox = VBoxContainer.new()
 	flagsPopup.add_child(flagsBox)
 	flagsPopup.popup_hide.connect(func() -> void: flagsItem = null)
 	add_child(flagsPopup)
+	columnsMenu = PopupMenu.new()
+	columnsMenu.hide_on_checkable_item_selection = false  # dá para mudar várias de uma vez
+	columnsMenu.id_pressed.connect(onColumnsMenu)
+	add_child(columnsMenu)
 	selectColor = get_theme_color("accent_color", "Editor")
 	selectColor.a = SELECT_ALPHA
 
@@ -162,6 +178,9 @@ func openFile(p: String) -> void:
 	path = p
 	diskTime = FileAccess.get_modified_time(p)
 	sortCol = -1
+	hiddenCols.clear()
+	for column: String in EditorInterface.get_editor_settings().get_project_metadata(META, "hidden:" + p, []):
+		hiddenCols[column] = true
 	setDirty(false)
 	EditorInterface.get_editor_settings().set_project_metadata(META, "last_file", p)
 	rebuild()
@@ -210,11 +229,14 @@ func updateLabels(warning := "") -> void:
 	fileLabel.text = path + (" (*)" if dirty else "") + ("  (?)" if notes else "")
 	fileLabel.tooltip_text = notes
 	var parts := PackedStringArray()
-	var shown := tree.get_root().get_child_count() if tree.get_root() else 0
+	var visibleCount := tree.get_root().get_child_count() if tree.get_root() else 0
 	parts.append("%d linha(s)" % data.rows.size())
-	if shown != data.rows.size():
-		parts.append("%d visível(is)" % shown)
-	parts.append("%d coluna(s)" % data.columnCount())
+	if visibleCount != data.rows.size():
+		parts.append("%d visível(is)" % visibleCount)
+	if shown.size() < data.columnCount():
+		parts.append("%d coluna(s), %d escondida(s) (botão direito no título)" % [data.columnCount(), data.columnCount() - shown.size()])
+	else:
+		parts.append("%d coluna(s)" % data.columnCount())
 	if data.columnCount() > 0:
 		if not dups.is_empty():
 			parts.append("repetidos em '%s': %s" % [data.header[0], ", ".join(PackedStringArray(dups.keys()))])
@@ -240,7 +262,13 @@ func rebuild() -> void:
 	tree.clear()
 	hovered = null
 	var n := data.columnCount()
-	tree.columns = maxi(n, 1)
+	shown = PackedInt32Array()
+	for c in n:
+		if not hiddenCols.has(data.header[c]):
+			shown.append(c)
+	if shown.is_empty() and n > 0:
+		shown.append(0)  # sempre sobra uma
+	tree.columns = maxi(shown.size(), 1)
 	var root := tree.create_item()
 	colTypes.clear()
 	enumTexts.resize(n)
@@ -252,40 +280,50 @@ func rebuild() -> void:
 			texts.append(t.optionText(k))
 		texts.append(EMPTY_OPTION)
 		enumTexts[c] = ",".join(texts)
-	for c in n:
-		tree.set_column_title(c, titleOf(c))
+	for k in shown.size():
+		var c := shown[k]
+		tree.set_column_title(k, titleOf(c))
 		var doc := data.columnDoc(data.header[c])
 		var tip := data.header[c] + (" (%s)" % colTypes[c].name if colTypes[c].name else "")
-		tree.set_column_title_tooltip_text(c, tip + ("\n\n" + doc if doc else ""))
-		tree.set_column_title_alignment(c, HORIZONTAL_ALIGNMENT_LEFT)
-		tree.set_column_clip_content(c, true)
-		tree.set_column_expand(c, c == n - 1)
-		tree.set_column_custom_minimum_width(c, widthOf(c))
+		tip += "\n\n" + doc if doc else ""
+		tree.set_column_title_tooltip_text(k, tip + "\n\n(botão direito: mostrar ou esconder colunas)")
+		tree.set_column_title_alignment(k, HORIZONTAL_ALIGNMENT_LEFT)
+		tree.set_column_clip_content(k, true)
+		tree.set_column_expand(k, k == shown.size() - 1)
+		tree.set_column_custom_minimum_width(k, widthOf(c))
 	for i in visibleRows():
 		var item := tree.create_item(root)
 		item.set_metadata(0, i)
-		for c in n:
+		for c in shown:
 			setupCell(item, c)
 	paintAll()
 	updateLabels()
 
-# o modo da célula pelo tipo da coluna (ver o começo do arquivo)
+## a coluna do Tree que mostra a coluna [param c] do arquivo (-1 = escondida)
+func treeCol(c: int) -> int:
+	return shown.find(c)
+
+# o modo da célula pelo tipo da coluna (ver o começo do arquivo); c é a
+# coluna do arquivo
 func setupCell(item: TreeItem, c: int) -> void:
+	var k := treeCol(c)
+	if k < 0:
+		return
 	var i: int = item.get_metadata(0)
 	var v := data.rows[i][c]
 	var t := colTypes[c]
 	if t.name == "enum" and not t.error(v):
-		item.set_cell_mode(c, TreeItem.CELL_MODE_RANGE)
-		item.set_text(c, enumTexts[c])
-		item.set_range_config(c, 0, t.options.size(), 1)
-		item.set_range(c, t.indexOf(v) if v else t.options.size())
+		item.set_cell_mode(k, TreeItem.CELL_MODE_RANGE)
+		item.set_text(k, enumTexts[c])
+		item.set_range_config(k, 0, t.options.size(), 1)
+		item.set_range(k, t.indexOf(v) if v else t.options.size())
 	elif t.name == "flags" and not t.error(v):
-		item.set_cell_mode(c, TreeItem.CELL_MODE_CUSTOM)
-		item.set_text(c, v)
+		item.set_cell_mode(k, TreeItem.CELL_MODE_CUSTOM)
+		item.set_text(k, v)
 	else:
-		item.set_cell_mode(c, TreeItem.CELL_MODE_STRING)
-		item.set_text(c, v)
-	item.set_editable(c, true)
+		item.set_cell_mode(k, TreeItem.CELL_MODE_STRING)
+		item.set_text(k, v)
+	item.set_editable(k, true)
 
 func titleOf(col: int) -> String:
 	var t := data.header[col] if not data.header[col].is_empty() else "(coluna %d)" % (col + 1)
@@ -361,7 +399,8 @@ func queuePaint() -> void:
 func paintItem(item: TreeItem) -> void:
 	var selected := isRowSelected(item)
 	var i: int = item.get_metadata(0)
-	for c in data.columnCount():
+	for k in shown.size():
+		var c := shown[k]
 		var v := data.rows[i][c]
 		var t := colTypes[c]
 		var err := t.error(v)
@@ -382,14 +421,14 @@ func paintItem(item: TreeItem) -> void:
 			var flags := "\n".join(labels) if labels else "(nenhuma flag)"
 			tip = flags if tip.is_empty() else tip + "\n\n" + flags
 		if color.a > 0.0:
-			item.set_custom_bg_color(c, color)
+			item.set_custom_bg_color(k, color)
 		else:
-			item.clear_custom_bg_color(c)
-		item.set_tooltip_text(c, tip)
+			item.clear_custom_bg_color(k)
+		item.set_tooltip_text(k, tip)
 
 func isRowSelected(item: TreeItem) -> bool:
-	for c in data.columnCount():
-		if item.is_selected(c):
+	for k in shown.size():
+		if item.is_selected(k):
 			return true
 	return false
 
@@ -417,24 +456,26 @@ func setHovered(item: TreeItem) -> void:
 
 func onItemEdited() -> void:
 	var item := tree.get_edited()
-	var col := tree.get_edited_column()
-	match item.get_cell_mode(col):
+	var k := tree.get_edited_column()
+	var col := shown[k]
+	match item.get_cell_mode(k):
 		TreeItem.CELL_MODE_RANGE:  # a lista do enum (a última opção é o vazio)
 			var t := colTypes[col]
-			var k := int(item.get_range(col))
-			setValue(item, col, t.options[k][0] if k < t.options.size() else "")
+			var option := int(item.get_range(k))
+			setValue(item, col, t.options[option][0] if option < t.options.size() else "")
 		TreeItem.CELL_MODE_CUSTOM:  # o clique nas flags: quem muda é o painel
 			pass
 		_:
-			setValue(item, col, TsvData.clean(item.get_text(col)))
+			setValue(item, col, TsvData.clean(item.get_text(k)))
 
-# grava o valor da célula e refaz o modo dela (ex.: um enum que passou a valer
-# vira lista), a cor e a dica
+# grava o valor da célula (col é a coluna do arquivo) e refaz o modo dela
+# (ex.: um enum que passou a valer vira lista), a cor e a dica
 func setValue(item: TreeItem, col: int, v: String) -> void:
 	var i: int = item.get_metadata(0)
+	var k := treeCol(col)
 	if v == data.rows[i][col]:
-		if item.get_cell_mode(col) == TreeItem.CELL_MODE_STRING and item.get_text(col) != v:
-			item.set_text(col, v)
+		if k >= 0 and item.get_cell_mode(k) == TreeItem.CELL_MODE_STRING and item.get_text(k) != v:
+			item.set_text(k, v)
 		return
 	data.setCell(i, col, v)
 	setupCell(item, col)
@@ -518,10 +559,14 @@ func onFlagValue(value: int) -> void:
 	showFlags(value)
 	setValue(flagsItem, flagsCol, str(value))
 
-# ▲ → ▼ → ordem do arquivo
-func onTitleClicked(col: int, button: int) -> void:
+# esquerdo: ▲ → ▼ → ordem do arquivo. Direito: a lista das colunas.
+func onTitleClicked(k: int, button: int) -> void:
+	if button == MOUSE_BUTTON_RIGHT:
+		showColumnsMenu()
+		return
 	if button != MOUSE_BUTTON_LEFT:
 		return
+	var col := shown[k]
 	if col != sortCol:
 		sortCol = col
 		sortAsc = true
@@ -531,6 +576,47 @@ func onTitleClicked(col: int, button: int) -> void:
 		sortCol = -1
 	rebuild()
 
+# --- colunas visíveis ---
+
+# no mouse: "Mostrar todas" e uma caixa por coluna (a descrição dela na dica)
+func showColumnsMenu() -> void:
+	if data.columnCount() == 0:
+		return
+	fillColumnsMenu()
+	columnsMenu.reset_size()
+	columnsMenu.popup(Rect2i(Vector2i(tree.get_screen_position() + tree.get_local_mouse_position()), Vector2i.ZERO))
+
+func fillColumnsMenu() -> void:
+	columnsMenu.clear()
+	columnsMenu.add_item("Mostrar todas", SHOW_ALL_ID)
+	columnsMenu.set_item_disabled(0, shown.size() == data.columnCount())
+	columnsMenu.add_separator()
+	for c in data.columnCount():
+		var title := data.header[c] if data.header[c] else "(coluna %d)" % (c + 1)
+		columnsMenu.add_check_item(title, c)
+		var idx := columnsMenu.get_item_count() - 1
+		columnsMenu.set_item_checked(idx, treeCol(c) >= 0)
+		# a última visível não sai
+		columnsMenu.set_item_disabled(idx, shown.size() == 1 and treeCol(c) >= 0)
+		var doc := data.columnDoc(data.header[c])
+		if doc:
+			columnsMenu.set_item_tooltip(idx, doc)
+
+func onColumnsMenu(id: int) -> void:
+	if id == SHOW_ALL_ID:
+		hiddenCols.clear()
+	elif id >= 0 and id < data.columnCount():
+		var column := data.header[id]
+		if hiddenCols.has(column):
+			hiddenCols.erase(column)
+		else:
+			hiddenCols[column] = true
+		if sortCol == id and hiddenCols.has(column):
+			sortCol = -1  # ordenar por uma coluna que não aparece confunde
+	EditorInterface.get_editor_settings().set_project_metadata(META, "hidden:" + path, hiddenCols.keys())
+	rebuild()
+	fillColumnsMenu()  # o menu continua aberto: atualiza as caixas
+
 func selectedRows() -> Array[int]:
 	var out: Array[int] = []
 	var item := tree.get_next_selected(null)
@@ -539,11 +625,12 @@ func selectedRows() -> Array[int]:
 		item = tree.get_next_selected(item)
 	return out
 
-# seleciona a linha do arquivo e, se pedir, começa a editar a célula
+# seleciona a linha do arquivo e, se pedir, começa a editar a célula (col é
+# a coluna do arquivo; escondida, vai a primeira visível)
 func focusRow(row: int, col := -1) -> void:
 	for item in tree.get_root().get_children():
 		if item.get_metadata(0) == row:
-			tree.set_selected(item, maxi(col, 0))
+			tree.set_selected(item, maxi(treeCol(col), 0) if col >= 0 else 0)
 			tree.scroll_to_item(item)
 			if col >= 0:
 				editSelected.call_deferred()
