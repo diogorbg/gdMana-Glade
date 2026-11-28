@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dgj343pvnoud2" path="res://testes/testePraiaPorto.gd" id="1_teste"]
 [ext_resource type="Script" uid="uid://bp712xuxhjoaf" path="res://client/tmwBr/tmxMap.gd" id="2_tmx"]
+[ext_resource type="PackedScene" path="res://client/tmwBr/jogador.tscn" id="3_jogador"]
 
 [node name="TestePraiaPorto" type="Node2D" unique_id=1135840799]
 script = ExtResource("1_teste")
@@ -10,9 +11,7 @@ script = ExtResource("1_teste")
 script = ExtResource("2_tmx")
 tmxPath = "res://client/tmwBr/maps/007.tmx"
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1074368561]
-limit_left = 0
-limit_top = 0
+[node name="Jogador" parent="." unique_id=331789574 instance=ExtResource("3_jogador")]
 
 [node name="Interface" type="CanvasLayer" parent="." unique_id=329306352]
 
@@ -21,3 +20,20 @@ offset_left = 8.0
 offset_top = 8.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
+
+[node name="TelaCheia" type="CheckButton" parent="Interface" unique_id=1617174903]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -200.0
+offset_top = 8.0
+offset_right = -8.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "Tela cheia 4x (F11)"

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://b147sv3274r1k" path="res://client/tmwBr/jogador.gd" id="1_jogador"]
+[ext_resource type="Script" uid="uid://bp1ri38258588" path="res://client/tmwBr/tmwSprite.gd" id="2_sprite"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_pe"]
+radius = 8.0
+
+[node name="Jogador" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_jogador")
+
+[node name="Pe" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_pe")
+
+[node name="Corpo" type="Node2D" parent="."]
+script = ExtResource("2_sprite")
+xmlPath = "res://client/tmwBr/graphics/sprites/player_male_base.xml"
+
+[node name="Cabelo" type="Node2D" parent="."]
+script = ExtResource("2_sprite")
+xmlPath = "res://client/tmwBr/graphics/sprites/hairstyle2.xml"
+dye = PackedColorArray(0.54902, 0.294118, 0.254902, 1, 0.854902, 0.564706, 0.254902, 1, 1, 1, 1, 1)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+limit_left = 0
+limit_top = 0

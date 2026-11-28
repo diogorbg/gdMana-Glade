@@ -9,6 +9,16 @@ extends Node2D
 ## (alinhados pelo canto de baixo à esquerda, como no Tiled), tiles espelhados e
 ## as animações do ManaVerse (propriedades animation-frameN/animation-delayN) ou
 ## do Tiled (<animation>).
+##
+## Como no ManaVerse, a camada cujo nome começa com "collision" vira física
+## (as paredes ganham um quadrado na camada de física 0 do TileSet; a camada
+## continua com a visibilidade do Tiled), e a que começa com "fringe" é onde
+## os seres andam: ela tem Y-sort, então os filhos dela (ver [method addBeing])
+## ficam na frente ou atrás das árvores e casas pela altura do pé. O mapa
+## também ganha uma borda de física em volta.
+
+# as divisões inteiras daqui são de propósito (tiles e índices)
+@warning_ignore_start("integer_division")
 
 ## Mapa carregado no _ready (vazio = não carrega).
 @export_file("*.tmx") var tmxPath := ''
@@ -26,6 +36,16 @@ var layers: Array[TileMapLayer] = []
 var objects: Array[Dictionary] = []
 ## TileSet montado com os tilesets do mapa.
 var tileSet: TileSet
+## Camada de colisão (null se o mapa não tem).
+var collision: TileMapLayer
+## Camada onde os seres andam (null se o mapa não tem).
+var fringe: TileMapLayer
+
+## Tipos de colisão do ManaVerse (o id do tile no tileset de colisão), nos
+## mapas com a propriedade version >= 1. Nos antigos, todo tile não 0 é parede.
+enum Collision { EMPTY, WALL, AIR, WATER, GROUNDTOP, PLAYER_WALL, MONSTER_WALL }
+
+var _border: StaticBody2D
 
 const FLIP_H := 0x80000000
 const FLIP_V := 0x40000000
@@ -35,7 +55,7 @@ const GID_MASK := 0x1FFFFFFF
 const TICK := 0.01
 
 
-## Nó de XML lido pelo _readXml.
+## Nó de XML lido pelo readXml.
 class XmlNode:
 	var name := ''
 	var attrs: Dictionary[String, String] = {}
@@ -101,6 +121,11 @@ func clear() -> void:
 	for layer in layers:
 		layer.queue_free()
 	layers.clear()
+	if _border:
+		_border.queue_free()
+		_border = null
+	collision = null
+	fringe = null
 	objects.clear()
 	properties.clear()
 	_tilesets.clear()
@@ -112,7 +137,7 @@ func clear() -> void:
 ## Carrega o mapa de [param path], trocando o atual. Devolve se deu certo.
 func loadTmx(path: String) -> bool:
 	clear()
-	var map := _readXml(path)
+	var map := readXml(path)
 	if map == null or map.name != 'map':
 		push_error('TmxMap: não é um mapa do Tiled: %s' % path)
 		return false
@@ -128,6 +153,7 @@ func loadTmx(path: String) -> bool:
 	properties = map.properties()
 	tileSet = TileSet.new()
 	tileSet.tile_size = tileSize
+	tileSet.add_physics_layer()
 
 	var dir := path.get_base_dir()
 	for node in map.children:
@@ -140,7 +166,36 @@ func loadTmx(path: String) -> bool:
 				_addLayer(node)
 			'objectgroup':
 				_addObjects(node)
+	_addBorder()
 	return true
+
+
+## Põe um ser (jogador, NPC...) na camada fringe, com o Y-sort dela. Sem
+## fringe, ele vai no próprio mapa, por cima das camadas.
+func addBeing(being: Node2D) -> void:
+	var parent: Node = fringe if fringe else self
+	if being.get_parent():
+		being.reparent(parent, false)
+	else:
+		parent.add_child(being)
+
+
+## Se o tile [param cell] é parede (sem camada de colisão, nada é).
+func isWall(cell: Vector2i) -> bool:
+	if collision == null:
+		return false
+	var data := collision.get_cell_tile_data(cell)
+	return data != null and data.get_collision_polygons_count(0) > 0
+
+
+## Centro do tile [param cell], em coordenadas do mapa (é onde o TMW põe os seres).
+func cellCenter(cell: Vector2i) -> Vector2:
+	return Vector2(cell * tileSize) + Vector2(tileSize) / 2
+
+
+## Tile em que fica o ponto [param pos] (coordenadas do mapa).
+func cellAt(pos: Vector2) -> Vector2i:
+	return Vector2i((pos / Vector2(tileSize)).floor())
 
 
 func _addTileset(node: XmlNode, dir: String) -> bool:
@@ -148,7 +203,7 @@ func _addTileset(node: XmlNode, dir: String) -> bool:
 	ts.firstGid = node.attrInt('firstgid')
 	if node.attrs.has('source'):
 		var tsxPath := dir.path_join(node.attr('source')).simplify_path()
-		node = _readXml(tsxPath)
+		node = readXml(tsxPath)
 		if node == null or node.name != 'tileset':
 			push_error('TmxMap: tileset não encontrado: %s' % tsxPath)
 			return false
@@ -212,6 +267,13 @@ func _addLayer(node: XmlNode) -> void:
 	layer.position = Vector2(float(node.attr('offsetx', '0')), float(node.attr('offsety', '0')))
 	add_child(layer)
 	layers.append(layer)
+	var lowerName := layer.name.to_lower()
+	var isCollision := collision == null and lowerName.begins_with('collision')
+	if isCollision:
+		collision = layer
+	elif fringe == null and lowerName.begins_with('fringe'):
+		fringe = layer
+		layer.y_sort_enabled = true
 
 	var size := Vector2i(node.attrInt('width', mapSize.x), node.attrInt('height', mapSize.y))
 	var gids := _readData(node.child('data'), size.x * size.y)
@@ -227,8 +289,47 @@ func _addLayer(node: XmlNode) -> void:
 		if not cell:
 			cell = _cellFor(gid)
 			cache[gid] = cell
+			if isCollision and cell[0] >= 0 and _isWallGid(gid):
+				_makeWall(tileSet.get_source(cell[0]).get_tile_data(cell[1], 0))
 		if cell[0] >= 0:
 			layer.set_cell(Vector2i(i % size.x, i / size.x), cell[0], cell[1], cell[2])
+
+
+## Se o gid, na camada de colisão, é parede (para o jogador).
+func _isWallGid(gid: int) -> bool:
+	var id := gid & GID_MASK
+	var ts := _tilesetOf(id)
+	if ts == null:
+		return false
+	id -= ts.firstGid
+	if int(properties.get('version', '0')) >= 1:
+		return id == Collision.WALL or id == Collision.PLAYER_WALL
+	return id != 0
+
+
+func _makeWall(data: TileData) -> void:
+	if data.get_collision_polygons_count(0) > 0:
+		return
+	var half := Vector2(tileSize) / 2
+	data.add_collision_polygon(0)
+	data.set_collision_polygon_points(0, 0, PackedVector2Array([
+			Vector2(-half.x, -half.y), Vector2(half.x, -half.y), Vector2(half.x, half.y), Vector2(-half.x, half.y)]))
+
+
+## Paredes em volta do mapa, para ninguém sair por onde não há colisão.
+func _addBorder() -> void:
+	_border = StaticBody2D.new()
+	_border.name = 'Borda'
+	var size := Vector2(mapSize * tileSize)
+	var segments := [[Vector2.ZERO, Vector2(size.x, 0)], [Vector2(size.x, 0), size],
+			[size, Vector2(0, size.y)], [Vector2(0, size.y), Vector2.ZERO]]
+	for points in segments:
+		var shape := CollisionShape2D.new()
+		shape.shape = SegmentShape2D.new()
+		shape.shape.a = points[0]
+		shape.shape.b = points[1]
+		_border.add_child(shape)
+	add_child(_border)
 
 
 ## Os gids da camada (com os bits de espelhamento), na ordem das linhas.
@@ -270,13 +371,19 @@ func _readData(data: XmlNode, count: int) -> PackedInt64Array:
 	return gids
 
 
-## [fonte, coords no atlas, alternativo] de um gid (fonte -1 = não existe).
-func _cellFor(gid: int) -> Array:
-	var id := gid & GID_MASK
+## O tileset de um gid (sem os bits de espelhamento): o de maior firstgid <= gid.
+func _tilesetOf(id: int) -> Tileset:
 	var ts: Tileset = null
 	for t in _tilesets:
 		if t.firstGid <= id and (ts == null or t.firstGid > ts.firstGid):
 			ts = t
+	return ts
+
+
+## [fonte, coords no atlas, alternativo] de um gid (fonte -1 = não existe).
+func _cellFor(gid: int) -> Array:
+	var id := gid & GID_MASK
+	var ts := _tilesetOf(id)
 	if ts == null:
 		push_warning('TmxMap: gid sem tileset: %d' % id)
 		return [-1, Vector2i.ZERO, 0]
@@ -371,7 +478,7 @@ func _addObjects(group: XmlNode) -> void:
 
 
 ## Lê um XML inteiro numa árvore de XmlNode (devolve o elemento raiz, ou null).
-static func _readXml(path: String) -> XmlNode:
+static func readXml(path: String) -> XmlNode:
 	var xml := XMLParser.new()
 	if xml.open(path) != OK:
 		return null
