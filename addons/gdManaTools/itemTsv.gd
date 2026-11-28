@@ -53,6 +53,8 @@ func convert(data: TsvData, sourcePath: String) -> ItemTableRes:
 		for c in cols:
 			var p := cols[c]
 			var text := row[c].strip_edges()
+			if text.is_empty():
+				continue # fica o valor padrão do ItemRes
 			var value: Variant = parseCell(text, p)
 			if value == null:
 				errors.append("%s:%d: coluna '%s': '%s' %s" % [file, line, p.name, text, expected(p)])
@@ -95,7 +97,8 @@ func itemProperties() -> Dictionary[String, Dictionary]:
 			out[p.name] = p
 	return out
 
-# valor da célula para a propriedade, ou null se não serve. Vazio = padrão.
+# valor da célula para a propriedade, ou null se não serve. Vazio dá o zero do
+# tipo (o convert() nem chama com vazio: lá vale o padrão do ItemRes).
 func parseCell(text: String, p: Dictionary) -> Variant:
 	var t: int = p.type
 	if t == TYPE_INT and p.hint == PROPERTY_HINT_ENUM:

@@ -1,16 +1,15 @@
 [remap]
 
-importer="gdmana.item_table"
+importer="tsveditor.table"
 importer_version=1
 type="Resource"
 uid="uid://t5u6smd6somk"
-valid=false
+path="res://.godot/imported/mobs.tsv-6b9bd1ea043ea6a16847002d057e231a.res"
 
 [deps]
 
 source_file="res://server/npcsTmwBr/mobs.tsv"
+dest_files=["res://.godot/imported/mobs.tsv-6b9bd1ea043ea6a16847002d057e231a.res"]
 
 [params]
 
-enum_script="res://shared/db/itemIds.gd"
-enum_name="Item"

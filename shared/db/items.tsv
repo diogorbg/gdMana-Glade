@@ -1,236 +1,300 @@
-id	key	name	type	weight	price	slot	atk	def	useScript	desc
-1	gold	Gold	currency	0	1					Accepted in all stores... or almost all! Don't spend it all on sweets!
-2	crystallizedNectar	Crystallized Nectar	currency	0	100					So solid and crystalline that it looks more like a drop of glass.
-11	slimeSoap	Slime Soap	etc	2	15					It's kind of... slimy. But what if I told you it's great for your skin?
-12	johanneKey	La Johanne's Key	etc	1	0					An iron key to open La Johanne's entrance door.
-13	croconut	Croconut	usable	8	30				itemCroconut	The shell is very hard, but it can be opened.
-14	halfCroconut	Half Croconut	healing	4	12					Half of a croconut. The pulp is edible and refreshing.
-21	knife	Knife	weapon	20	50	hand	3			A small blade. Better for cutting fruits than monsters.
-22	trainingGladius	Training Gladius	weapon	60	150	hand	6			A short sword made for training. Sharp enough for a clean cut.
-23	piouSlayer	Piou Slayer	weapon	30	80	hand	4			A light blade, perfect for chasing pious away.
-24	woodenSword	Wooden Sword	weapon	50	100	hand	5			Carved from solid wood. It bruises more than it cuts.
-25	artisBacksword	Artis Backsword	weapon	90	400	hand	10			A single-edged sword forged in Artis. Heavy and reliable.
-501	bebidaCactus	Bebida de Cactus	healing	4	50					Uma bebida muito refrescante.
-502	pocaoCactus	Poção de Cactus	healing	7	70					Uma poção muito refrescante.
-503	moedasCassino	Moedas de Cassino	etc	1	150					Apenas algumas moedas de cassino.
-504	balaDecorativa	Bala Decorativa	etc	1	25					Uma bala usada na decoração do natal passado.
-505	gosmaVerme	Gosma de Verme	etc	1	8					Uma viscosa gosma de verme.
-506	doceBengala	Doce Bengala	healing	1	20					Um doce em formato de bengala.
-507	ferraoEscorpiao	Ferrão de Escorpião	etc	1	50					Um ferrão de Escorpião envenenado.
-508	boloNatal	Bolo de Natal	healing	1	110					Um bolo com o doce sabor do natal.
-509	barraChocolate	Barra de Chocolate	healing	1	60					Uma barra de chocolate feita do mais fino chocolate
-510	balinha	Balinha	healing	1	20					Uma balinha de açúcar.
-512	biscoitoGengibre	Biscoito de Gengibre	healing	1	50					Um saboroso biscoito de gengibre em forma de um bonequinho.
-513	bolo	Bolo	healing	1	30					Uma fatia de bolo.
-514	doceBengalaNatalino	Doce Bengala Natalino	healing	1	30					Um doce em formato de bengala especial de natal.
-515	presenteRosa	Presente Rosa	etc	10	50					Um dos presentes de natal perdidos.
-516	presenteAzul	Presente Azul	etc	10	60					Um dos presentes de natal perdidos.
-517	ferraoEscorpiaoVermelho	Ferrão de Escorpião Vermelho	etc	1	170					Um ferrão de Escorpião Vermelho altamente envenenado.
-518	pataInseto	Pata de Inseto	etc	1	60					Isto é uma pata de inseto. Muito utilizada para alquimia.
-519	boloCereja	Bolo de Cereja	healing	1	100					Um belo bolo de cereja.
-520	ovoPascoa	Ovo de Páscoa	healing	1	200					Um simples ovo de pascoa.
-521	adaga	Adaga	weapon	100	1000	hand	15			Uma simples adaga.
-522	facaAfiada	Faca Afiada	weapon	150	100	hand	10			Uma faca realmente afiada. Cuidado para não se ferir!
-526	bolsaMoedas	Bolsa de Moedas	etc	5	100					Uma bolsa usada para guardar moedas.
-537	chaveTesouro	Chave do Tesouro	etc	2	100					Um chave velha e enferrujada.
-564	sueterGolaAlta	Suéter de Gola Alta	armor	30	2000	body		2		Um suéter macio e confortável
-569	tocoMadeira	Toco de Madeira	etc	10	20					Um toco de madeira.
-571	setzer	Setzer	weapon	900	20000	hand	110			Uma faca afiada que leva o nome de um famoso apostador.
-586	shortAlgodao	Short de Algodão	armor	15	1000	legs		2		Um short feito de 100% algodão.
-601	escudoAco	Escudo de Aço	armor	2500	40000	shield		20		Um escudo feito de aço.
-624	sueterDecoteV	Suéter com Decote em V	armor	35	6000	body		2		Um suéter quente e macio.
-632	saiaAlgodao	Saia de Algodão	armor	10	1000	legs		2		Uma saia feita de algodão.
-661	rosaVermelha	Rosa Vermelha	etc	1	40					Uma rosa de cor vermelha. Um símbolo para amor romântico.
-662	rosaBranca	Rosa Branca	etc	1	40					Uma rosa de cor branca. Um símbolo para amor eterno.
-663	rosaVermelhaEscura	Rosa Vermelha Escura	etc	1	40					Uma Rosa vermelha escura. Um símbolo de amor não correspondido.
-664	rosaRosa	Rosa Rosa	etc	1	40					Uma rosa de cor rosa. Um símbolo para amor inocente.
-665	rosaAmarela	Rosa Amarela	etc	1	40					Uma rosa de cor amarela. Um símbolo para amor platônico e amizade.
-666	rosaPreta	Rosa Preta	etc	1	40					Uma rosa de cor preta. Um símbolo do amor que se transformou em ódio.
-667	rosaLaranja	Rosa Laranja	etc	1	40					Uma rosa de cor laranja. Um símbolo de amizade que está se transformando em amor.
-668	rosaAzul	Rosa Azul	etc	1	40					Uma rosa azul. Um símbolo do mistério ou do impossível.
-675	chapeuGraduacao	Chapéu de Graduação	armor	20	1000	head		2		Um chapéu tradicional, que um estudante universitário pode usar depois de se graduar.
-681	ervaCobalto	Erva Cobalto	etc	1	2					Um ingrediente muito usado para fazer poções.
-682	ervaGamboge	Erva Gamboge	etc	1	2					Um ingrediente muito usado para fazer poções.
-683	ervaAlizarina	Erva Alizarina	etc	1	2					Um ingrediente muito usado para fazer poções.
-688	camiseta	Camiseta	armor	10	10	body		2		Uma camisa sem manga para os dias quentes do verão.
-689	camisetaCurta	Camiseta Curta	armor	8	10	body		2		Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
-690	tintaVermelha	Tinta Vermelha	etc	10	100					Um frasco contendo tinta vermelha.
-691	tintaVerde	Tinta Verde	etc	10	2500					Um frasco contendo tinta verde.
-692	tintaAzulEscura	Tinta Azul Escura	etc	10	40000					Um frasco contendo tinta azul escura.
-693	tintaAmarela	Tinta Amarela	etc	10	100					Um frasco contendo tinta amarela.
-694	tintaAzulClara	Tinta Azul Clara	etc	10	100					Um frasco contendo tinta azul clara.
-695	tintaRosa	Tinta Rosa	etc	10	2500					Um frasco contendo tinta rosa.
-696	tintaPreta	Tinta Preta	etc	10	30000					Um frasco contendo tinta preta.
-697	tintaLaranja	Tinta Laranja	etc	10	2500					Um frasco contendo tinta laranja.
-698	tintaRoxa	Tinta Roxa	etc	10	70000					Um frasco contendo tinta roxa.
-699	tintaVerdeEscura	Tinta Verde Escura	etc	10	2000					Um frasco contendo tinta verde escura.
-700	perola	Pérola	etc	5	5000					Uma pérola, redonda e brilhante.
-720	tunicaSeda	Túnica de Seda	armor	5	8000	body		5		Uma brilhante túnica de seda.
-723	chapeuDeserto	Chapéu do Deserto	armor	20	5000	head		3		Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada..
-724	faixaAlgodao	Faixa de Algodão	armor	5	3000	head		2		Apenas uma faixa de por na cabeça feita de algodão.
-725	boneGm	Boné GM	armor	20	2000	head		5		Um boné que te identifica como GM. (proibido o uso para jogadores)
-735	botasAlgodao	Botas de Algodão	armor	10	2000	feet		1		Um par de botas de algodão de alta qualidade.
-740	raiz	Raiz	etc	5	500					Uma raiz de uma planta.
-741	luvasAlgodao	Luvas de Algodão	armor	10	2000	gloves		1		Um confortável par de luvas de algodão.
-1202	camisaAlgodao	Camisa de Algodão	armor	13	10	body		2		Uma camisa feita de 100% algodão.
-1255	orelhasLebre	Orelhas de Lebre	armor	20	7000	head		1		Um belo par de orelhas de lebre.
-2050	camisaVermelhaAlgodao	Camisa Vermelha de Algodão	armor	20	10	body		2		Uma camisa feita de 100% algodão.
-2051	camisaVerdeAlgodao	Camisa Verde de Algodão	armor	20	10	body		2		Uma camisa feita de 100% algodão.
-2052	camisaAzulEscuraAlgodao	Camisa Azul Escura de Algodão	armor	20	10	body		2		Uma camisa feita de 100% algodão.
-2053	camisaAmarelaAlgodao	Camisa Amarela de Algodão	armor	20	10	body		2		Uma camisa feita de 100% algodão.
-2054	camisaAzulClaraAlgodao	Camisa Azul Clara de Algodão	armor	20	10	body		2		Uma camisa feita de 100% algodão.
-2055	camisaRosaAlgodao	Camisa Rosa de Algodão	armor	20	10	body		2		Uma camisa feita de 100% algodão.
-2056	camisaPretaAlgodao	Camisa Preta de Algodão	armor	20	10	body		2		Uma camisa feita de 100% algodão.
-2057	camisaLaranjaAlgodao	Camisa Laranja de Algodão	armor	20	10	body		2		Uma camisa feita de 100% algodão.
-2058	camisaRoxaAlgodao	Camisa Roxa de Algodão	armor	20	10	body		2		Uma camisa feita de 100% algodão.
-2059	camisaVerdeEscuraAlgodao	Camisa Verde Escura de Algodão	armor	20	10	body		2		Uma camisa feita de 100% algodão.
-2060	sueterVermelhoDecoteV	Suéter Vermelho com Decote em V	armor	35	6000	body		8		Um suéter macio e confortável
-2061	sueterVerdeDecoteV	Suéter Verde com Decote em V	armor	35	6000	body		2		Um suéter macio e confortável
-2062	sueterAzulEscuroDecoteV	Suéter Azul Escuro com Decote em V	armor	35	6000	body		2		Um suéter macio e confortável
-2063	sueterAmareloDecoteV	Suéter Amarelo com Decote em V	armor	35	6000	body		2		Um suéter macio e confortável
-2064	sueterAzulClaroDecoteV	Suéter Azul Claro com Decote em V	armor	35	6000	body		2		Um suéter macio e confortável
-2065	sueterRosaDecoteV	Suéter Rosa com Decote em V	armor	35	6000	body		2		Um suéter macio e confortável
-2066	sueterPretoDecoteV	Suéter Preto com Decote em V	armor	35	6000	body		2		Um suéter macio e confortável
-2067	sueterLaranjaDecoteV	Suéter Laranja com Decote em V	armor	35	6000	body		2		Um suéter macio e confortável
-2068	sueterRoxoDecoteV	Suéter Roxo com Decote em V	armor	35	6000	body		2		Um suéter macio e confortável
-2069	sueterVerdeEscuroDecoteV	Suéter Verde Escuro com Decote em V	armor	35	6000	body		2		Um suéter macio e confortável
-2070	sueterVermelhoGolaAlta	Suéter Vermelho de Gola Alta	armor	35	2000	body		2		Um suéter macio e confortável
-2071	sueterVerdeGolaAlta	Suéter Verde de Gola Alta	armor	35	2000	body		2		Um suéter macio e confortável
-2072	sueterAzulEscuroGolaAlta	Suéter Azul Escuro de Gola Alta	armor	35	2000	body		2		Um suéter macio e confortável
-2073	sueterAmareloGolaAlta	Suéter Amarelo de Gola Alta	armor	35	2000	body		2		Um suéter macio e confortável
-2074	sueterAzulClaroGolaAlta	Suéter Azul Claro de Gola Alta	armor	35	2000	body		2		Um suéter macio e confortável
-2075	sueterRosaGolaAlta	Suéter Rosa de Gola Alta	armor	35	2000	body		2		Um suéter macio e confortável
-2076	sueterPretoGolaAlta	Suéter Preto de Gola Alta	armor	35	2000	body		2		Um suéter macio e confortável
-2077	sueterLaranjaGolaAlta	Suéter Laranja de Gola Alta	armor	35	2000	body		2		Um suéter macio e confortável
-2078	sueterRoxoGolaAlta	Suéter Roxo de Gola Alta	armor	35	2000	body		2		Um suéter macio e confortável
-2079	sueterVerdeEscuroGolaAlta	Suéter Verde Escuro de Gola Alta	armor	35	2000	body		2		Um suéter macio e confortável
-2080	tunicaVermelhaSeda	Túnica Vermelha de Seda	armor	30	8000	body		2		Uma brilhante túnica de seda.
-2081	tunicaVerdeSeda	Túnica Verde de Seda	armor	30	8000	body		2		Uma brilhante túnica de seda.
-2082	tunicaAzulEscuraSeda	Túnica Azul Escura de Seda	armor	30	8000	body		2		Uma brilhante túnica de seda.
-2083	tunicaAmarelaSeda	Túnica Amarela de Seda	armor	30	8000	body		2		Uma brilhante túnica de seda.
-2084	tunicaAzulClaraSeda	Túnica Azul Clara de Seda	armor	30	8000	body		2		Uma brilhante túnica de seda.
-2085	tunicaRosaSeda	Túnica Rosa de Seda	armor	30	8000	body		2		Uma brilhante túnica de seda.
-2086	tunicaPretaSeda	Túnica Preta de Seda	armor	30	8000	body		2		Uma brilhante túnica de seda.
-2087	tunicaLaranjaSeda	Túnica Laranja de Seda	armor	30	8000	body		2		Uma brilhante túnica de seda.
-2088	tunicaRoxaSeda	Túnica Roxa de Seda	armor	30	8000	body		2		Uma brilhante túnica de seda.
-2089	tunicaVerdeEscuraSeda	Túnica Verde Escura de Seda	armor	30	8000	body		2		Uma brilhante túnica de seda.
-2090	camisetaVermelha	Camiseta Vermelha	armor	12	10	body		2		Uma camisa sem manga para os dias quentes do verão.
-2091	camisetaVerde	Camiseta Verde	armor	12	10	body		2		Uma camisa sem manga para os dias quentes do verão.
-2092	camisetaAzulEscura	Camiseta Azul Escura	armor	12	10	body		2		Uma camisa sem manga para os dias quentes do verão.
-2093	camisetaAmarela	Camiseta Amarela	armor	12	10	body		2		Uma camisa sem manga para os dias quentes do verão.
-2094	camisetaAzulClara	Camiseta Azul Clara	armor	12	10	body		2		Uma camisa sem manga para os dias quentes do verão.
-2095	camisetaRosa	Camiseta Rosa	armor	12	10	body		2		Uma camisa sem manga para os dias quentes do verão.
-2096	camisetaPreta	Camiseta Preta	armor	12	10	body		2		Uma camisa sem manga para os dias quentes do verão.
-2097	camisetaLaranja	Camiseta Laranja	armor	12	10	body		2		Uma camisa sem manga para os dias quentes do verão.
-2098	camisetaRoxa	Camiseta Roxa	armor	12	10	body		2		Uma camisa sem manga para os dias quentes do verão.
-2099	camisetaVerdeEscura	Camiseta Verde Escura	armor	12	10	body		2		Uma camisa sem manga para os dias quentes do verão.
-2100	saiaVermelhaAlgodao	Saia Vermelha de Algodão	armor	20	1000	legs		2		Uma saia feita de algodão.
-2101	saiaVerdeAlgodao	Saia Verde de Algodão	armor	20	1000	legs		2		Uma saia feita de algodão.
-2102	saiaAzulEscuraAlgodao	Saia Azul Escura de Algodão	armor	20	1000	legs		2		Uma saia feita de algodão.
-2103	saiaAmarelaAlgodao	Saia Amarela de Algodão	armor	20	1000	legs		2		Uma saia feita de algodão.
-2104	saiaAzulClaraAlgodao	Saia Azul Clara de Algodão	armor	20	1000	legs		2		Uma saia feita de algodão.
-2105	saiaRosaAlgodao	Saia Rosa de Algodão	armor	20	1000	legs		2		Uma saia feita de algodão.
-2106	saiaPretaAlgodao	Saia Preta de Algodão	armor	20	1000	legs		2		Uma saia feita de algodão.
-2107	saiaLaranjaAlgodao	Saia Laranja de Algodão	armor	20	1000	legs		2		Uma saia feita de algodão.
-2108	saiaRoxaAlgodao	Saia Roxa de Algodão	armor	20	1000	legs		2		Uma saia feita de algodão.
-2109	saiaVerdeEscuraAlgodao	Saia Verde Escura de Algodão	armor	20	1000	legs		2		Uma saia feita de algodão.
-2110	shortVermelhoAlgodao	Short Vermelho de Algodão	armor	20	1000	legs		2		Um short feito de 100% algodão.
-2111	shortVerdeAlgodao	Short Verde de Algodão	armor	20	1000	legs		2		Um short feito de 100% algodão.
-2112	shortAzulEscuroAlgodao	Short Azul Escuro de Algodão	armor	20	1000	legs		2		Um short feito de 100% algodão.
-2113	shortAmareloAlgodao	Short Amarelo de Algodão	armor	20	1000	legs		2		Um short feito de 100% algodão.
-2114	shortAzulClaroAlgodao	Short Azul Claro de Algodão	armor	20	1000	legs		2		Um short feito de 100% algodão.
-2115	shortRosaAlgodao	Short Rosa de Algodão	armor	20	1000	legs		2		Um short feito de 100% algodão.
-2116	shortPretoAlgodao	Short Preto de Algodão	armor	20	1000	legs		2		Um short feito de 100% algodão.
-2117	shortLaranjaAlgodao	Short Laranja de Algodão	armor	20	1000	legs		2		Um short feito de 100% algodão.
-2118	shortRoxoAlgodao	Short Roxo de Algodão	armor	20	1000	legs		2		Um short feito de 100% algodão.
-2119	shortVerdeEscuroAlgodao	Short Verde Escuro de Algodão	armor	20	1000	legs		2		Um short feito de 100% algodão.
-2120	camisetaCurtaVermelha	Camiseta Curta Vermelha	armor	8	10	body		2		Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
-2121	camisetaCurtaVerde	Camiseta Curta Verde	armor	8	10	body		2		Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
-2122	camisetaCurtaAzulEscura	Camiseta Curta Azul Escura	armor	8	10	body		2		Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
-2123	camisetaCurtaAmarela	Camiseta Curta Amarela	armor	8	10	body		2		Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
-2124	camisetaCurtaAzulClara	Camiseta Curta Azul Clara	armor	8	10	body		2		Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
-2125	camisetaCurtaRosa	Camiseta Curta Rosa	armor	8	10	body		2		Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
-2126	camisetaCurtaPreta	Camiseta Curta Preta	armor	8	10	body		2		Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
-2127	camisetaCurtaLaranja	Camiseta Curta Laranja	armor	8	10	body		2		Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
-2128	camisetaCurtaRoxa	Camiseta Curta Roxa	armor	8	10	body		2		Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
-2129	camisetaCurtaVerdeEscura	Camiseta Curta Verde Escura	armor	8	10	body		2		Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
-2130	chapeuDesertoVermelho	Chapéu do Deserto Vermelho	armor	20	5000	head		3		Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
-2131	chapeuDesertoVerde	Chapéu do Deserto Verde	armor	20	5000	head		3		Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
-2132	chapeuDesertoAzulEscuro	Chapéu do Deserto Azul Escuro	armor	20	5000	head		3		Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
-2133	chapeuDesertoAmarelo	Chapéu do Deserto Amarelo	armor	20	5000	head		3		Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
-2134	chapeuDesertoAzulClaro	Chapéu do Deserto Azul Claro	armor	20	5000	head		3		Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
-2135	chapeuDesertoRosa	Chapéu do Deserto Rosa	armor	20	5000	head		3		Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
-2136	chapeuDesertoPreto	Chapéu do Deserto Preto	armor	20	5000	head		3		Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
-2137	chapeuDesertoLaranja	Chapéu do Deserto Laranja	armor	20	5000	head		3		Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
-2138	chapeuDesertoRoxo	Chapéu do Deserto Roxo	armor	20	5000	head		3		Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
-2139	chapeuDesertoVerdeEscuro	Chapéu do Deserto Verde Escuro	armor	20	5000	head		3		Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
-2140	faixaTradicionalVermelha	Faixa Tradicional Vermelha	armor	5	3000	head		2		Uma faixa tradicional, para usar na testa.
-2141	faixaTradicionalVerde	Faixa Tradicional Verde	armor	5	3000	head		2		Uma faixa tradicional, para usar na testa.
-2142	faixaTradicionalAzulEscura	Faixa Tradicional Azul Escura	armor	5	3000	head		2		Uma faixa tradicional, para usar na testa.
-2143	faixaTradicionalAmarela	Faixa Tradicional Amarela	armor	5	3000	head		2		Uma faixa tradicional, para usar na testa.
-2144	faixaTradicionalAzulClara	Faixa Tradicional Azul Clara	armor	5	3000	head		2		Uma faixa tradicional, para usar na testa.
-2145	faixaTradicionalRosa	Faixa Tradicional Rosa	armor	5	3000	head		2		Uma faixa tradicional, para usar na testa.
-2146	faixaTradicionalPreta	Faixa Tradicional Preta	armor	5	3000	head		2		Uma faixa tradicional, para usar na testa.
-2147	faixaTradicionalLaranja	Faixa Tradicional Laranja	armor	5	3000	head		2		Uma faixa tradicional, para usar na testa.
-2148	faixaTradicionalRoxa	Faixa Tradicional Roxa	armor	5	3000	head		2		Uma faixa tradicional, para usar na testa.
-2149	faixaTradicionalVerdeEscura	Faixa Tradicional Verde Escura	armor	5	3000	head		2		Uma faixa tradicional, para usar na testa.
-2150	botasVermelhasAlgodao	Botas Vermelhas de Algodão	armor	30	2000	feet		1		Um par de botas de algodão de alta qualidade.
-2151	botasVerdesAlgodao	Botas Verdes de Algodão	armor	30	2000	feet		1		Um par de botas de algodão de alta qualidade.
-2152	botasAzulEscurasAlgodao	Botas Azul Escuras de Algodão	armor	30	2000	feet		1		Um par de botas de algodão de alta qualidade.
-2153	botasAmarelasAlgodao	Botas Amarelas de Algodão	armor	30	2000	feet		1		Um par de botas de algodão de alta qualidade.
-2154	botasAzulClarasAlgodao	Botas Azul Claras de Algodão	armor	30	2000	feet		1		Um par de botas de algodão de alta qualidade.
-2155	botasRosasAlgodao	Botas Rosas de Algodão	armor	30	2000	feet		1		Um par de botas de algodão de alta qualidade.
-2156	botasPretasAlgodao	Botas Pretas de Algodão	armor	30	2000	feet		1		Um par de botas de algodão de alta qualidade.
-2157	botasLaranjasAlgodao	Botas Laranjas de Algodão	armor	30	2000	feet		1		Um par de botas de algodão de alta qualidade.
-2158	botasRoxasAlgodao	Botas Roxas de Algodão	armor	30	2000	feet		1		Um par de botas de algodão de alta qualidade.
-2159	botasVerdeEscurasAlgodao	Botas Verde Escuras de Algodão	armor	30	2000	feet		1		Um par de botas de algodão de alta qualidade.
-2160	luvasVermelhasAlgodao	Luvas Vermelhas de Algodão	armor	20	2000	gloves		1		Um confortável par de luvas de algodão.
-2161	luvasVerdesAlgodao	Luvas Verdes de Algodão	armor	20	2000	gloves		1		Um confortável par de luvas de algodão.
-2162	luvasAzulEscurasAlgodao	Luvas Azul Escuras de Algodão	armor	20	2000	gloves		1		Um confortável par de luvas de algodão.
-2163	luvasAmarelasAlgodao	Luvas Amarelas de Algodão	armor	20	2000	gloves		1		Um confortável par de luvas de algodão.
-2164	luvasAzulClarasAlgodao	Luvas Azul Claras de Algodão	armor	20	2000	gloves		1		Um confortável par de luvas de algodão.
-2165	luvasRosasAlgodao	Luvas Rosas de Algodão	armor	20	2000	gloves		1		Um confortável par de luvas de algodão.
-2166	luvasPretasAlgodao	Luvas Pretas de Algodão	armor	20	2000	gloves		1		Um confortável par de luvas de algodão.
-2167	luvasLaranjasAlgodao	Luvas Laranjas de Algodão	armor	20	2000	gloves		1		Um confortável par de luvas de algodão.
-2168	luvasRoxasAlgodao	Luvas Roxas de Algodão	armor	20	2000	gloves		1		Um confortável par de luvas de algodão.
-2169	luvasVerdeEscurasAlgodao	Luvas Verde Escuras de Algodão	armor	20	2000	gloves		1		Um confortável par de luvas de algodão.
-2170	miniSaiaVermelhaAlgodao	Mini Saia Vermelha de Algodão	armor	8	1000	legs		2		Uma saia curta para dias quentes de verão.
-2171	miniSaiaVerdeAlgodao	Mini Saia Verde de Algodão	armor	8	1000	legs		2		Uma saia curta para dias quentes de verão.
-2172	miniSaiaAzulEscuraAlgodao	Mini Saia Azul Escura de Algodão	armor	8	1000	legs		2		Uma saia curta para dias quentes de verão.
-2173	miniSaiaAmarelaAlgodao	Mini Saia Amarela de Algodão	armor	8	1000	legs		2		Uma saia curta para dias quentes de verão.
-2174	miniSaiaAzulClaraAlgodao	Mini Saia Azul Clara de Algodão	armor	8	1000	legs		2		Uma saia curta para dias quentes de verão.
-2175	miniSaiaRosaAlgodao	Mini Saia Rosa de Algodão	armor	8	1000	legs		2		Uma saia curta para dias quentes de verão.
-2176	miniSaiaPretaAlgodao	Mini Saia Preta de Algodão	armor	8	1000	legs		2		Uma saia curta para dias quentes de verão.
-2177	miniSaiaLaranjaAlgodao	Mini Saia Laranja de Algodão	armor	8	1000	legs		2		Uma saia curta para dias quentes de verão.
-2178	miniSaiaRoxaAlgodao	Mini Saia Roxa de Algodão	armor	8	1000	legs		2		Uma saia curta para dias quentes de verão.
-2179	miniSaiaVerdeEscuraAlgodao	Mini Saia Verde Escura de Algodão	armor	8	1000	legs		2		Uma saia curta para dias quentes de verão.
-2190	orelhasVermelhasLebre	Orelhas Vermelhas de Lebre	armor	15	7000	head		1		Um belo par de orelhas de lebre.
-2191	orelhasVerdesLebre	Orelhas Verdes de Lebre	armor	15	7000	head		1		Um belo par de orelhas de lebre.
-2192	orelhasAzulEscurasLebre	Orelhas Azul Escuras de Lebre	armor	15	7000	head		1		Um belo par de orelhas de lebre.
-2193	orelhasAmarelasLebre	Orelhas Amarelas de Lebre	armor	15	7000	head		1		Um belo par de orelhas de lebre.
-2194	orelhasAzulClarasLebre	Orelhas Azul Claras de Lebre	armor	15	7000	head		1		Um belo par de orelhas de lebre.
-2195	orelhasRosasLebre	Orelhas Rosas de Lebre	armor	15	7000	head		1		Um belo par de orelhas de lebre.
-2196	orelhasPretasLebre	Orelhas Pretas de Lebre	armor	15	7000	head		1		Um belo par de orelhas de lebre.
-2197	orelhasLaranjasLebre	Orelhas Laranjas de Lebre	armor	15	7000	head		1		Um belo par de orelhas de lebre.
-2198	orelhasRoxasLebre	Orelhas Roxas de Lebre	armor	15	7000	head		1		Um belo par de orelhas de lebre.
-2199	orelhasVerdeEscurasLebre	Orelhas Verde Escuras de Lebre	armor	15	7000	head		1		Um belo par de orelhas de lebre.
-2500	calcaVermelhaAlgodao	Calça Vermelha de Algodão	armor	20	1000	legs		2		Uma calça comprida feita de 100% algodão.
-2501	calcaVerdeAlgodao	Calça Verde de Algodão	armor	20	1000	legs		2		Uma calça comprida feita de 100% algodão.
-2502	calcaAzulEscuraAlgodao	Calça Azul Escura de Algodão	armor	20	1000	legs		2		Uma calça comprida feita de 100% algodão.
-2503	calcaAmarelaAlgodao	Calça Amarela de Algodão	armor	20	1000	legs		2		Uma calça comprida feita de 100% algodão.
-2504	calcaAzulClaraAlgodao	Calça Azul Clara de Algodão	armor	20	1000	legs		2		Uma calça comprida feita de 100% algodão.
-2505	calcaRosaAlgodao	Calça Rosa de Algodão	armor	20	1000	legs		2		Uma calça comprida feita de 100% algodão.
-2506	calcaPretaAlgodao	Calça Preta de Algodão	armor	20	1000	legs		2		Uma calça comprida feita de 100% algodão.
-2507	calcaLaranjaAlgodao	Calça Laranja de Algodão	armor	20	1000	legs		2		Uma calça comprida feita de 100% algodão.
-2508	calcaRoxaAlgodao	Calça Roxa de Algodão	armor	20	1000	legs		2		Uma calça comprida feita de 100% algodão.
-2509	calcaVerdeEscuraAlgodao	Calça Verde Escura de Algodão	armor	20	1000	legs		2		Uma calça comprida feita de 100% algodão.
-3022	chaveBau	Chave do Baú de Achados e Perdidos	etc	5	100					Camélia lhe deu esta chave para pegar algo em seu baú.
-3027	cestaMacas	Cesta de Maçãs	etc	100	20					Joana lhe pediu para entregar esta cesta de maçãs a sua prima Cornélia.
-3028	tortaMaca	Torta de Maçã	healing	10	50					Uma fatia de uma deliciosa torta de maçã.
-3029	roloMacarrao	Rolo de Macarrão	weapon	300	50	hand	30			Não chega a ser uma arma, mas é muito útil.
-3030	facao	Facão	weapon	400	100	hand	50			Um baita de um facão. Esta sim é uma boa arma.
-3048	miniSaiaAlgodao	Mini Saia de Algodão	armor	20	1200	legs		2		Uma mini saia feita de linhas de algodao.
-3090	lascaRocha	Lasca de rocha	etc	100	1					Um pequeno pedaço de rocha que emana uma estranha energia.
-3143	bilheteMagico	Bilhete Mágico	etc	1	500					Bilhete para participar do jogo da Cartola Mágica.
-3217	corda	Corda	etc	20	500					Uma corda fina e resistente muito usada pelos pescadores da ilha de fortaleza.
-3267	calcaAlgodao	Calça de Algodão	armor	15	1000	legs		2		Uma calça comprida feita de 100% algodão.
+# Tabela de itens do jogo, uma linha por item. É importada como ItemTableRes
+# pelo gdManaTools: cada coluna é uma propriedade do ItemRes, pelo nome, e a
+# célula vazia fica com o valor padrão dele.
+#
+# As colunas são as do item_db.txt do TMW-BR (eathena-data/db), que o itemdb.c
+# lê (tmw-br-dev, src/map/itemdb.c), com o nome que o jogo já usava quando a
+# coluna existia aqui (key, name, slot, useScript). As linhas "@coluna:" que
+# começam com "Servidor:" dizem o que o eAthena do TMW-BR faz com o campo
+# (conferido no pc.c, battle.c e npc.c). O gdMana, por enquanto, só usa o key,
+# o name, o desc, o type e o useScript: o resto fica guardado para quando houver
+# loja, equipamento e combate.
+#
+# Os itens de 1 a 25 são do jogo (em inglês, traduzidos no locale/pt_BR.po). Os
+# outros vieram do item_db do TMW-BR, com os ids originais.
+#
+# Do item_db, só o Slot ficou de fora: é o número de encaixes de carta, e o
+# servidor só o usa com cartas, que o TMW-BR não tem (todos os itens estão com
+# 0). O item_db tem dois cabeçalhos: vale o segundo (#ID,Name,Label,...,Mbonus,
+# Slot,...), que é o que o itemdb.c lê. O primeiro ainda tem a coluna Job, e o
+# Mbonus entrou no lugar dela.
+#
+# @id(int): ID. O número do item: é o valor no enum Item (Item.croconut) e o que os scripts, as lojas e os drops do mobs.tsv usam.
+# @id: Servidor: só lê de 1 a 19999.
+# @key(string): Name (no item_db, o nome sem espaço). É o nome no enum Item, que o importador gera: letras, números e _, sem começar por número.
+# @key: Servidor: até 23 letras. Os scripts acham o item por ele, sem diferenciar maiúscula (ex.: getitem "adaga", 1).
+# @name(string): Label. O nome que o jogador vê. Entra no POT pelo gdManaTools e é traduzido.
+# @name: Servidor: até 24 bytes (no UTF-8, letra com acento ocupa 2). Aparece em algumas mensagens dele (ex.: "%s has broken.").
+# @type(enum etc=diversos, usable=usável, healing=cura, weapon=arma, armor=armadura, ammo=munição, currency=moeda): Type.
+# @type: No item_db é um número: 0 = cura (healing), 2 = usável (usable), 3 = diversos (etc), 4 = arma (weapon), 5 = armadura (armor), 10 = flecha (ammo).
+# @type: A moeda (currency) é do jogo: no TMW, o dinheiro não era item. O eAthena também tem 6 (carta), 7 e 8 (pet) e 11 (uso demorado), que o TMW-BR não usa.
+# @type: Servidor: só o tipo 0 se usa (roda o UseScript e gasta um). O 2 nem roda o script. As armas (4) e as armaduras (5) se equipam, e as flechas (10) vão na posição de munição.
+# @price(int): Price. O preço de compra, na loja.
+# @price: Servidor: se só um dos dois (price e sell) é 0, ele sai do outro: price = sell × 2 ou sell = price / 2.
+# @sell(int): Sell. O preço de venda: quanto a loja paga ao jogador. 0 = metade do price (o ItemRes.sellPrice() faz essa conta).
+# @weight(int): Weight. O peso.
+# @weight: Servidor: o jogador tem um peso máximo, e a loja e a troca recusam o que passa dele.
+# @atk(int): ATK. O ataque da arma (e da flecha).
+# @atk: Servidor: soma ao ataque do jogador enquanto o item está equipado.
+# @def(int): DEF. A defesa.
+# @def: Servidor: soma à defesa do jogador enquanto o item está equipado.
+# @range(int): Range. O alcance do ataque da arma, em tiles (1 = corpo a corpo).
+# @range: Servidor: só vale nas armas. Com 0, o alcance fica 1. Com arco, soma o alcance da flecha.
+# @mbonus(int): Mbonus. Bônus de magia.
+# @mbonus: Servidor: soma ao poder das magias do jogador (o spellpower) enquanto o item está equipado.
+# @gender(enum 2=ambos, 0=feminino, 1=masculino): Gender. Quem pode usar ou equipar. Os valores são os do PlayerServer.Sex. Vazio = 2 (ambos).
+# @gender: No item_db, vazio valia 0 (só feminino), mas só estava vazio nos itens que não se usam nem se equipam.
+# @gender: Servidor: confere o gênero ao usar e ao equipar.
+# @slot(enum hand=arma, twoHands=arma de duas mãos, shield=escudo, head=cabeça, body=torso, legs=pernas, gloves=luvas, feet=pés, ring=anel, charm=amuleto, ammo=munição): Loc. Onde se equipa. Vazio = não se equipa.
+# @slot: No item_db são bits: 2 = arma, 34 = arma de duas mãos (2 + 32, ocupa o escudo), 32 = escudo, 256 = cabeça, 512 = torso, 1 = pernas, 4 = luvas, 64 = pés,
+# @slot: 16 e 128 = anel (os dois lugares de anel), 8 = amuleto (como o Trevo de Quatro Folhas) e 32768 = munição. No tmwa, 8 = CAPE, 16 = MISC1 e 128 = MISC2.
+# @wlv(int): wLV. O nível da arma (no eAthena, de 1 a 4; no TMW-BR, as armas têm 1).
+# @wlv: Servidor: aumenta o ataque mínimo, que sai da destreza × (80 + wlv × 20) / 100. Também entra no refino, que o TMW não usa.
+# @elv(int): eLV (no cabeçalho do item_db, Lvl). O nível mínimo do personagem para usar ou equipar. 0 = qualquer nível.
+# @view(enum 0=o id do item, 1=adaga, 2=espada, 3=espada de duas mãos, 4=lança, 5=lança de duas mãos, 6=machado, 7=machado de duas mãos, 8=maça, 9=maça de duas mãos, 10=cajado, 11=arco, 12=soqueira, 13=instrumento, 14=chicote, 15=livro, 16=katar): View.
+# @view: Nas armas, é o tipo dela (os tipos do Ragnarok). No TMW-BR: 1 nas facas e adagas, 3 na Setzer e nas foices e 11 nos arcos.
+# @view: Servidor: com o arco (11), o ataque usa a destreza no lugar da força e gasta flechas. Nos outros equipamentos, é a aparência mandada ao cliente.
+# @view: Servidor: com 0, ele usa o id do item no lugar. Nas armas isso não serve como tipo: preencha.
+# @useScript(string): UseScript. O nome do ScriptNode cujo _onUse roda ao usar o item (como o doevent "Croconut::OnUse"). Vazio = o item não se usa.
+# @useScript: No item_db, era o próprio script, entre chaves (ex.: { itemheal 15,0; } nas comidas), e não veio para cá.
+# @useScript: Servidor: gasta o item depois do script. Aqui, gastar é papel do script (delItem).
+# @equipScript(string): EquipScript. Como o useScript, para quando o item é equipado. Vazio = nenhum. Ainda não há equipamento no gdMana.
+# @equipScript: No item_db, era o próprio script (ex.: { bonus bAgi,3; }). Dos itens daqui, só o Boné GM (725) tinha um: { bonus bNoWeaponDamage, 1; bonus bNoMagicDamage, 1; }.
+# @equipScript: Servidor: roda de novo cada vez que ele recalcula os atributos do jogador, com as variáveis @slotId e @itemId.
+# @desc(string): A descrição do item. No TMW-BR, ela ficava no cliente (items.xml). Entra no POT e é traduzida.
+id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	slot	wlv	elv	view	useScript	equipScript	desc
+1	gold	Gold	currency	1		0												Accepted in all stores... or almost all! Don't spend it all on sweets!
+2	crystallizedNectar	Crystallized Nectar	currency	100		0												So solid and crystalline that it looks more like a drop of glass.
+11	slimeSoap	Slime Soap	etc	15		2												It's kind of... slimy. But what if I told you it's great for your skin?
+12	johanneKey	La Johanne's Key	etc	0		1												An iron key to open La Johanne's entrance door.
+13	croconut	Croconut	usable	30		8										itemCroconut		The shell is very hard, but it can be opened.
+14	halfCroconut	Half Croconut	healing	12		4												Half of a croconut. The pulp is edible and refreshing.
+21	knife	Knife	weapon	50		20	3					hand						A small blade. Better for cutting fruits than monsters.
+22	trainingGladius	Training Gladius	weapon	150		60	6					hand						A short sword made for training. Sharp enough for a clean cut.
+23	piouSlayer	Piou Slayer	weapon	80		30	4					hand						A light blade, perfect for chasing pious away.
+24	woodenSword	Wooden Sword	weapon	100		50	5					hand						Carved from solid wood. It bruises more than it cuts.
+25	artisBacksword	Artis Backsword	weapon	400		90	10					hand						A single-edged sword forged in Artis. Heavy and reliable.
+501	bebidaCactus	Bebida de Cactus	healing	50	25	4												Uma bebida muito refrescante.
+502	pocaoCactus	Poção de Cactus	healing	70	35	7												Uma poção muito refrescante.
+503	moedasCassino	Moedas de Cassino	etc	150	75	1												Apenas algumas moedas de cassino.
+504	balaDecorativa	Bala Decorativa	etc	25	10	1												Uma bala usada na decoração do natal passado.
+505	gosmaVerme	Gosma de Verme	etc	8	4	1												Uma viscosa gosma de verme.
+506	doceBengala	Doce Bengala	healing	20	10	1												Um doce em formato de bengala.
+507	ferraoEscorpiao	Ferrão de Escorpião	etc	50	25	1												Um ferrão de Escorpião envenenado.
+508	boloNatal	Bolo de Natal	healing	110	10	1												Um bolo com o doce sabor do natal.
+509	barraChocolate	Barra de Chocolate	healing	60	20	1												Uma barra de chocolate feita do mais fino chocolate
+510	balinha	Balinha	healing	20	10	1												Uma balinha de açúcar.
+512	biscoitoGengibre	Biscoito de Gengibre	healing	50	25	1												Um saboroso biscoito de gengibre em forma de um bonequinho.
+513	bolo	Bolo	healing	30	15	1												Uma fatia de bolo.
+514	doceBengalaNatalino	Doce Bengala Natalino	healing	30	15	1												Um doce em formato de bengala especial de natal.
+515	presenteRosa	Presente Rosa	etc	50	25	10												Um dos presentes de natal perdidos.
+516	presenteAzul	Presente Azul	etc	60	30	10												Um dos presentes de natal perdidos.
+517	ferraoEscorpiaoVermelho	Ferrão de Escorpião Vermelho	etc	170	85	1												Um ferrão de Escorpião Vermelho altamente envenenado.
+518	pataInseto	Pata de Inseto	etc	60	20	1												Isto é uma pata de inseto. Muito utilizada para alquimia.
+519	boloCereja	Bolo de Cereja	healing	100	50	1												Um belo bolo de cereja.
+520	ovoPascoa	Ovo de Páscoa	healing	200	100	1												Um simples ovo de pascoa.
+521	adaga	Adaga	weapon	1000	500	100	15		1			hand	1	1	1			Uma simples adaga.
+522	facaAfiada	Faca Afiada	weapon	100	50	150	10		1			hand	1	1	1			Uma faca realmente afiada. Cuidado para não se ferir!
+526	bolsaMoedas	Bolsa de Moedas	etc	100	50	5												Uma bolsa usada para guardar moedas.
+537	chaveTesouro	Chave do Tesouro	etc	100	50	2												Um chave velha e enferrujada.
+564	sueterGolaAlta	Suéter de Gola Alta	armor	2000	1000	30		2				body		1				Um suéter macio e confortável
+569	tocoMadeira	Toco de Madeira	etc	20	10	10												Um toco de madeira.
+571	setzer	Setzer	weapon	20000	8000	900	110		1			hand	1	50	3			Uma faca afiada que leva o nome de um famoso apostador.
+586	shortAlgodao	Short de Algodão	armor	1000	500	15		2				legs		1				Um short feito de 100% algodão.
+601	escudoAco	Escudo de Aço	armor	40000	3000	2500		20				shield		50				Um escudo feito de aço.
+624	sueterDecoteV	Suéter com Decote em V	armor	6000	3000	35		2				body		1				Um suéter quente e macio.
+632	saiaAlgodao	Saia de Algodão	armor	1000	500	10		2			0	legs		1				Uma saia feita de algodão.
+661	rosaVermelha	Rosa Vermelha	etc	40	20	1												Uma rosa de cor vermelha. Um símbolo para amor romântico.
+662	rosaBranca	Rosa Branca	etc	40	20	1												Uma rosa de cor branca. Um símbolo para amor eterno.
+663	rosaVermelhaEscura	Rosa Vermelha Escura	etc	40	20	1												Uma Rosa vermelha escura. Um símbolo de amor não correspondido.
+664	rosaRosa	Rosa Rosa	etc	40	20	1												Uma rosa de cor rosa. Um símbolo para amor inocente.
+665	rosaAmarela	Rosa Amarela	etc	40	20	1												Uma rosa de cor amarela. Um símbolo para amor platônico e amizade.
+666	rosaPreta	Rosa Preta	etc	40	20	1												Uma rosa de cor preta. Um símbolo do amor que se transformou em ódio.
+667	rosaLaranja	Rosa Laranja	etc	40	20	1												Uma rosa de cor laranja. Um símbolo de amizade que está se transformando em amor.
+668	rosaAzul	Rosa Azul	etc	40	20	1												Uma rosa azul. Um símbolo do mistério ou do impossível.
+675	chapeuGraduacao	Chapéu de Graduação	armor	1000	250	20		2				head						Um chapéu tradicional, que um estudante universitário pode usar depois de se graduar.
+681	ervaCobalto	Erva Cobalto	etc	2	1	1												Um ingrediente muito usado para fazer poções.
+682	ervaGamboge	Erva Gamboge	etc	2	1	1												Um ingrediente muito usado para fazer poções.
+683	ervaAlizarina	Erva Alizarina	etc	2	1	1												Um ingrediente muito usado para fazer poções.
+688	camiseta	Camiseta	armor	10	5	10		2				body						Uma camisa sem manga para os dias quentes do verão.
+689	camisetaCurta	Camiseta Curta	armor	10	5	8		2				body						Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
+690	tintaVermelha	Tinta Vermelha	etc	100	20	10												Um frasco contendo tinta vermelha.
+691	tintaVerde	Tinta Verde	etc	2500	1000	10												Um frasco contendo tinta verde.
+692	tintaAzulEscura	Tinta Azul Escura	etc	40000	15000	10												Um frasco contendo tinta azul escura.
+693	tintaAmarela	Tinta Amarela	etc	100	20	10												Um frasco contendo tinta amarela.
+694	tintaAzulClara	Tinta Azul Clara	etc	100	20	10												Um frasco contendo tinta azul clara.
+695	tintaRosa	Tinta Rosa	etc	2500	1000	10												Um frasco contendo tinta rosa.
+696	tintaPreta	Tinta Preta	etc	30000	25000	10												Um frasco contendo tinta preta.
+697	tintaLaranja	Tinta Laranja	etc	2500	1000	10												Um frasco contendo tinta laranja.
+698	tintaRoxa	Tinta Roxa	etc	70000	50000	10												Um frasco contendo tinta roxa.
+699	tintaVerdeEscura	Tinta Verde Escura	etc	2000	1000	10												Um frasco contendo tinta verde escura.
+700	perola	Pérola	etc	5000	3000	5												Uma pérola, redonda e brilhante.
+720	tunicaSeda	Túnica de Seda	armor	8000	4000	5		5				body		30				Uma brilhante túnica de seda.
+723	chapeuDeserto	Chapéu do Deserto	armor	5000	1000	20		3				head						Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada..
+724	faixaAlgodao	Faixa de Algodão	armor	3000	500	5		2				head						Apenas uma faixa de por na cabeça feita de algodão.
+725	boneGm	Boné GM	armor	2000	500	20		5		5		head						Um boné que te identifica como GM. (proibido o uso para jogadores)
+735	botasAlgodao	Botas de Algodão	armor	2000	500	10		1		1		feet						Um par de botas de algodão de alta qualidade.
+740	raiz	Raiz	etc	500	250	5												Uma raiz de uma planta.
+741	luvasAlgodao	Luvas de Algodão	armor	2000	500	10		1				gloves						Um confortável par de luvas de algodão.
+1202	camisaAlgodao	Camisa de Algodão	armor	10	5	13		2				body						Uma camisa feita de 100% algodão.
+1255	orelhasLebre	Orelhas de Lebre	armor	7000	5000	20		1		4		head		1				Um belo par de orelhas de lebre.
+2050	camisaVermelhaAlgodao	Camisa Vermelha de Algodão	armor	10	5	20		2				body						Uma camisa feita de 100% algodão.
+2051	camisaVerdeAlgodao	Camisa Verde de Algodão	armor	10	5	20		2				body						Uma camisa feita de 100% algodão.
+2052	camisaAzulEscuraAlgodao	Camisa Azul Escura de Algodão	armor	10	5	20		2				body						Uma camisa feita de 100% algodão.
+2053	camisaAmarelaAlgodao	Camisa Amarela de Algodão	armor	10	5	20		2				body						Uma camisa feita de 100% algodão.
+2054	camisaAzulClaraAlgodao	Camisa Azul Clara de Algodão	armor	10	5	20		2				body						Uma camisa feita de 100% algodão.
+2055	camisaRosaAlgodao	Camisa Rosa de Algodão	armor	10	5	20		2				body						Uma camisa feita de 100% algodão.
+2056	camisaPretaAlgodao	Camisa Preta de Algodão	armor	10	5	20		2				body						Uma camisa feita de 100% algodão.
+2057	camisaLaranjaAlgodao	Camisa Laranja de Algodão	armor	10	5	20		2				body						Uma camisa feita de 100% algodão.
+2058	camisaRoxaAlgodao	Camisa Roxa de Algodão	armor	10	5	20		2				body						Uma camisa feita de 100% algodão.
+2059	camisaVerdeEscuraAlgodao	Camisa Verde Escura de Algodão	armor	10	5	20		2				body						Uma camisa feita de 100% algodão.
+2060	sueterVermelhoDecoteV	Suéter Vermelho com Decote em V	armor	6000	3000	35		8				body		1				Um suéter macio e confortável
+2061	sueterVerdeDecoteV	Suéter Verde com Decote em V	armor	6000	3000	35		2				body		1				Um suéter macio e confortável
+2062	sueterAzulEscuroDecoteV	Suéter Azul Escuro com Decote em V	armor	6000	3000	35		2				body		1				Um suéter macio e confortável
+2063	sueterAmareloDecoteV	Suéter Amarelo com Decote em V	armor	6000	3000	35		2				body		1				Um suéter macio e confortável
+2064	sueterAzulClaroDecoteV	Suéter Azul Claro com Decote em V	armor	6000	3000	35		2				body		1				Um suéter macio e confortável
+2065	sueterRosaDecoteV	Suéter Rosa com Decote em V	armor	6000	3000	35		2				body		1				Um suéter macio e confortável
+2066	sueterPretoDecoteV	Suéter Preto com Decote em V	armor	6000	3000	35		2				body		1				Um suéter macio e confortável
+2067	sueterLaranjaDecoteV	Suéter Laranja com Decote em V	armor	6000	3000	35		2				body		1				Um suéter macio e confortável
+2068	sueterRoxoDecoteV	Suéter Roxo com Decote em V	armor	6000	3000	35		2				body		1				Um suéter macio e confortável
+2069	sueterVerdeEscuroDecoteV	Suéter Verde Escuro com Decote em V	armor	6000	3000	35		2				body		1				Um suéter macio e confortável
+2070	sueterVermelhoGolaAlta	Suéter Vermelho de Gola Alta	armor	2000	1000	35		2				body		1				Um suéter macio e confortável
+2071	sueterVerdeGolaAlta	Suéter Verde de Gola Alta	armor	2000	1000	35		2				body		1				Um suéter macio e confortável
+2072	sueterAzulEscuroGolaAlta	Suéter Azul Escuro de Gola Alta	armor	2000	1000	35		2				body		1				Um suéter macio e confortável
+2073	sueterAmareloGolaAlta	Suéter Amarelo de Gola Alta	armor	2000	1000	35		2				body		1				Um suéter macio e confortável
+2074	sueterAzulClaroGolaAlta	Suéter Azul Claro de Gola Alta	armor	2000	1000	35		2				body		1				Um suéter macio e confortável
+2075	sueterRosaGolaAlta	Suéter Rosa de Gola Alta	armor	2000	1000	35		2				body		1				Um suéter macio e confortável
+2076	sueterPretoGolaAlta	Suéter Preto de Gola Alta	armor	2000	1000	35		2				body		1				Um suéter macio e confortável
+2077	sueterLaranjaGolaAlta	Suéter Laranja de Gola Alta	armor	2000	1000	35		2				body		1				Um suéter macio e confortável
+2078	sueterRoxoGolaAlta	Suéter Roxo de Gola Alta	armor	2000	1000	35		2				body		1				Um suéter macio e confortável
+2079	sueterVerdeEscuroGolaAlta	Suéter Verde Escuro de Gola Alta	armor	2000	1000	35		2				body		1				Um suéter macio e confortável
+2080	tunicaVermelhaSeda	Túnica Vermelha de Seda	armor	8000	4000	30		2				body		30				Uma brilhante túnica de seda.
+2081	tunicaVerdeSeda	Túnica Verde de Seda	armor	8000	4000	30		2				body		30				Uma brilhante túnica de seda.
+2082	tunicaAzulEscuraSeda	Túnica Azul Escura de Seda	armor	8000	4000	30		2				body		30				Uma brilhante túnica de seda.
+2083	tunicaAmarelaSeda	Túnica Amarela de Seda	armor	8000	4000	30		2				body		30				Uma brilhante túnica de seda.
+2084	tunicaAzulClaraSeda	Túnica Azul Clara de Seda	armor	8000	4000	30		2				body		30				Uma brilhante túnica de seda.
+2085	tunicaRosaSeda	Túnica Rosa de Seda	armor	8000	4000	30		2				body		30				Uma brilhante túnica de seda.
+2086	tunicaPretaSeda	Túnica Preta de Seda	armor	8000	4000	30		2				body		30				Uma brilhante túnica de seda.
+2087	tunicaLaranjaSeda	Túnica Laranja de Seda	armor	8000	4000	30		2				body		30				Uma brilhante túnica de seda.
+2088	tunicaRoxaSeda	Túnica Roxa de Seda	armor	8000	4000	30		2				body		30				Uma brilhante túnica de seda.
+2089	tunicaVerdeEscuraSeda	Túnica Verde Escura de Seda	armor	8000	4000	30		2				body		30				Uma brilhante túnica de seda.
+2090	camisetaVermelha	Camiseta Vermelha	armor	10	5	12		2				body						Uma camisa sem manga para os dias quentes do verão.
+2091	camisetaVerde	Camiseta Verde	armor	10	5	12		2				body						Uma camisa sem manga para os dias quentes do verão.
+2092	camisetaAzulEscura	Camiseta Azul Escura	armor	10	5	12		2				body						Uma camisa sem manga para os dias quentes do verão.
+2093	camisetaAmarela	Camiseta Amarela	armor	10	5	12		2				body						Uma camisa sem manga para os dias quentes do verão.
+2094	camisetaAzulClara	Camiseta Azul Clara	armor	10	5	12		2				body						Uma camisa sem manga para os dias quentes do verão.
+2095	camisetaRosa	Camiseta Rosa	armor	10	5	12		2				body						Uma camisa sem manga para os dias quentes do verão.
+2096	camisetaPreta	Camiseta Preta	armor	10	5	12		2				body						Uma camisa sem manga para os dias quentes do verão.
+2097	camisetaLaranja	Camiseta Laranja	armor	10	5	12		2				body						Uma camisa sem manga para os dias quentes do verão.
+2098	camisetaRoxa	Camiseta Roxa	armor	10	5	12		2				body						Uma camisa sem manga para os dias quentes do verão.
+2099	camisetaVerdeEscura	Camiseta Verde Escura	armor	10	5	12		2				body						Uma camisa sem manga para os dias quentes do verão.
+2100	saiaVermelhaAlgodao	Saia Vermelha de Algodão	armor	1000	500	20		2			0	legs		1				Uma saia feita de algodão.
+2101	saiaVerdeAlgodao	Saia Verde de Algodão	armor	1000	500	20		2			0	legs		1				Uma saia feita de algodão.
+2102	saiaAzulEscuraAlgodao	Saia Azul Escura de Algodão	armor	1000	500	20		2			0	legs		1				Uma saia feita de algodão.
+2103	saiaAmarelaAlgodao	Saia Amarela de Algodão	armor	1000	500	20		2			0	legs		1				Uma saia feita de algodão.
+2104	saiaAzulClaraAlgodao	Saia Azul Clara de Algodão	armor	1000	500	20		2			0	legs		1				Uma saia feita de algodão.
+2105	saiaRosaAlgodao	Saia Rosa de Algodão	armor	1000	500	20		2			0	legs		1				Uma saia feita de algodão.
+2106	saiaPretaAlgodao	Saia Preta de Algodão	armor	1000	500	20		2			0	legs		1				Uma saia feita de algodão.
+2107	saiaLaranjaAlgodao	Saia Laranja de Algodão	armor	1000	500	20		2			0	legs		1				Uma saia feita de algodão.
+2108	saiaRoxaAlgodao	Saia Roxa de Algodão	armor	1000	500	20		2			0	legs		1				Uma saia feita de algodão.
+2109	saiaVerdeEscuraAlgodao	Saia Verde Escura de Algodão	armor	1000	500	20		2			0	legs		1				Uma saia feita de algodão.
+2110	shortVermelhoAlgodao	Short Vermelho de Algodão	armor	1000	500	20		2				legs		1				Um short feito de 100% algodão.
+2111	shortVerdeAlgodao	Short Verde de Algodão	armor	1000	500	20		2				legs		1				Um short feito de 100% algodão.
+2112	shortAzulEscuroAlgodao	Short Azul Escuro de Algodão	armor	1000	500	20		2				legs		1				Um short feito de 100% algodão.
+2113	shortAmareloAlgodao	Short Amarelo de Algodão	armor	1000	500	20		2				legs		1				Um short feito de 100% algodão.
+2114	shortAzulClaroAlgodao	Short Azul Claro de Algodão	armor	1000	500	20		2				legs		1				Um short feito de 100% algodão.
+2115	shortRosaAlgodao	Short Rosa de Algodão	armor	1000	500	20		2				legs		1				Um short feito de 100% algodão.
+2116	shortPretoAlgodao	Short Preto de Algodão	armor	1000	500	20		2				legs		1				Um short feito de 100% algodão.
+2117	shortLaranjaAlgodao	Short Laranja de Algodão	armor	1000	500	20		2				legs		1				Um short feito de 100% algodão.
+2118	shortRoxoAlgodao	Short Roxo de Algodão	armor	1000	500	20		2				legs		1				Um short feito de 100% algodão.
+2119	shortVerdeEscuroAlgodao	Short Verde Escuro de Algodão	armor	1000	500	20		2				legs		1				Um short feito de 100% algodão.
+2120	camisetaCurtaVermelha	Camiseta Curta Vermelha	armor	10	5	8		2				body						Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
+2121	camisetaCurtaVerde	Camiseta Curta Verde	armor	10	5	8		2				body						Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
+2122	camisetaCurtaAzulEscura	Camiseta Curta Azul Escura	armor	10	5	8		2				body						Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
+2123	camisetaCurtaAmarela	Camiseta Curta Amarela	armor	10	5	8		2				body						Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
+2124	camisetaCurtaAzulClara	Camiseta Curta Azul Clara	armor	10	5	8		2				body						Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
+2125	camisetaCurtaRosa	Camiseta Curta Rosa	armor	10	5	8		2				body						Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
+2126	camisetaCurtaPreta	Camiseta Curta Preta	armor	10	5	8		2				body						Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
+2127	camisetaCurtaLaranja	Camiseta Curta Laranja	armor	10	5	8		2				body						Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
+2128	camisetaCurtaRoxa	Camiseta Curta Roxa	armor	10	5	8		2				body						Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
+2129	camisetaCurtaVerdeEscura	Camiseta Curta Verde Escura	armor	10	5	8		2				body						Uma camisa sem manga e bem curta para os dias MUITO quentes do verão.
+2130	chapeuDesertoVermelho	Chapéu do Deserto Vermelho	armor	5000	1000	20		3				head						Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
+2131	chapeuDesertoVerde	Chapéu do Deserto Verde	armor	5000	1000	20		3				head						Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
+2132	chapeuDesertoAzulEscuro	Chapéu do Deserto Azul Escuro	armor	5000	1000	20		3				head						Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
+2133	chapeuDesertoAmarelo	Chapéu do Deserto Amarelo	armor	5000	1000	20		3				head						Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
+2134	chapeuDesertoAzulClaro	Chapéu do Deserto Azul Claro	armor	5000	1000	20		3				head						Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
+2135	chapeuDesertoRosa	Chapéu do Deserto Rosa	armor	5000	1000	20		3				head						Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
+2136	chapeuDesertoPreto	Chapéu do Deserto Preto	armor	5000	1000	20		3				head						Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
+2137	chapeuDesertoLaranja	Chapéu do Deserto Laranja	armor	5000	1000	20		3				head						Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
+2138	chapeuDesertoRoxo	Chapéu do Deserto Roxo	armor	5000	1000	20		3				head						Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
+2139	chapeuDesertoVerdeEscuro	Chapéu do Deserto Verde Escuro	armor	5000	1000	20		3				head						Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.
+2140	faixaTradicionalVermelha	Faixa Tradicional Vermelha	armor	3000	500	5		2				head						Uma faixa tradicional, para usar na testa.
+2141	faixaTradicionalVerde	Faixa Tradicional Verde	armor	3000	500	5		2				head						Uma faixa tradicional, para usar na testa.
+2142	faixaTradicionalAzulEscura	Faixa Tradicional Azul Escura	armor	3000	500	5		2				head						Uma faixa tradicional, para usar na testa.
+2143	faixaTradicionalAmarela	Faixa Tradicional Amarela	armor	3000	500	5		2				head						Uma faixa tradicional, para usar na testa.
+2144	faixaTradicionalAzulClara	Faixa Tradicional Azul Clara	armor	3000	500	5		2				head						Uma faixa tradicional, para usar na testa.
+2145	faixaTradicionalRosa	Faixa Tradicional Rosa	armor	3000	500	5		2				head						Uma faixa tradicional, para usar na testa.
+2146	faixaTradicionalPreta	Faixa Tradicional Preta	armor	3000	500	5		2				head						Uma faixa tradicional, para usar na testa.
+2147	faixaTradicionalLaranja	Faixa Tradicional Laranja	armor	3000	500	5		2				head						Uma faixa tradicional, para usar na testa.
+2148	faixaTradicionalRoxa	Faixa Tradicional Roxa	armor	3000	500	5		2				head						Uma faixa tradicional, para usar na testa.
+2149	faixaTradicionalVerdeEscura	Faixa Tradicional Verde Escura	armor	3000	500	5		2				head						Uma faixa tradicional, para usar na testa.
+2150	botasVermelhasAlgodao	Botas Vermelhas de Algodão	armor	2000	500	30		1		1		feet						Um par de botas de algodão de alta qualidade.
+2151	botasVerdesAlgodao	Botas Verdes de Algodão	armor	2000	500	30		1		1		feet						Um par de botas de algodão de alta qualidade.
+2152	botasAzulEscurasAlgodao	Botas Azul Escuras de Algodão	armor	2000	500	30		1		1		feet						Um par de botas de algodão de alta qualidade.
+2153	botasAmarelasAlgodao	Botas Amarelas de Algodão	armor	2000	500	30		1		1		feet						Um par de botas de algodão de alta qualidade.
+2154	botasAzulClarasAlgodao	Botas Azul Claras de Algodão	armor	2000	500	30		1		1		feet						Um par de botas de algodão de alta qualidade.
+2155	botasRosasAlgodao	Botas Rosas de Algodão	armor	2000	500	30		1		1		feet						Um par de botas de algodão de alta qualidade.
+2156	botasPretasAlgodao	Botas Pretas de Algodão	armor	2000	500	30		1		1		feet						Um par de botas de algodão de alta qualidade.
+2157	botasLaranjasAlgodao	Botas Laranjas de Algodão	armor	2000	500	30		1		1		feet						Um par de botas de algodão de alta qualidade.
+2158	botasRoxasAlgodao	Botas Roxas de Algodão	armor	2000	500	30		1		1		feet						Um par de botas de algodão de alta qualidade.
+2159	botasVerdeEscurasAlgodao	Botas Verde Escuras de Algodão	armor	2000	500	30		1		1		feet						Um par de botas de algodão de alta qualidade.
+2160	luvasVermelhasAlgodao	Luvas Vermelhas de Algodão	armor	2000	500	20		1				gloves						Um confortável par de luvas de algodão.
+2161	luvasVerdesAlgodao	Luvas Verdes de Algodão	armor	2000	500	20		1				gloves						Um confortável par de luvas de algodão.
+2162	luvasAzulEscurasAlgodao	Luvas Azul Escuras de Algodão	armor	2000	500	20		1				gloves						Um confortável par de luvas de algodão.
+2163	luvasAmarelasAlgodao	Luvas Amarelas de Algodão	armor	2000	500	20		1				gloves						Um confortável par de luvas de algodão.
+2164	luvasAzulClarasAlgodao	Luvas Azul Claras de Algodão	armor	2000	500	20		1				gloves						Um confortável par de luvas de algodão.
+2165	luvasRosasAlgodao	Luvas Rosas de Algodão	armor	2000	500	20		1				gloves						Um confortável par de luvas de algodão.
+2166	luvasPretasAlgodao	Luvas Pretas de Algodão	armor	2000	500	20		1				gloves						Um confortável par de luvas de algodão.
+2167	luvasLaranjasAlgodao	Luvas Laranjas de Algodão	armor	2000	500	20		1				gloves						Um confortável par de luvas de algodão.
+2168	luvasRoxasAlgodao	Luvas Roxas de Algodão	armor	2000	500	20		1				gloves						Um confortável par de luvas de algodão.
+2169	luvasVerdeEscurasAlgodao	Luvas Verde Escuras de Algodão	armor	2000	500	20		1				gloves						Um confortável par de luvas de algodão.
+2170	miniSaiaVermelhaAlgodao	Mini Saia Vermelha de Algodão	armor	1000	500	8		2			0	legs		1				Uma saia curta para dias quentes de verão.
+2171	miniSaiaVerdeAlgodao	Mini Saia Verde de Algodão	armor	1000	500	8		2			0	legs		1				Uma saia curta para dias quentes de verão.
+2172	miniSaiaAzulEscuraAlgodao	Mini Saia Azul Escura de Algodão	armor	1000	500	8		2			0	legs		1				Uma saia curta para dias quentes de verão.
+2173	miniSaiaAmarelaAlgodao	Mini Saia Amarela de Algodão	armor	1000	500	8		2			0	legs		1				Uma saia curta para dias quentes de verão.
+2174	miniSaiaAzulClaraAlgodao	Mini Saia Azul Clara de Algodão	armor	1000	500	8		2			0	legs		1				Uma saia curta para dias quentes de verão.
+2175	miniSaiaRosaAlgodao	Mini Saia Rosa de Algodão	armor	1000	500	8		2			0	legs		1				Uma saia curta para dias quentes de verão.
+2176	miniSaiaPretaAlgodao	Mini Saia Preta de Algodão	armor	1000	500	8		2			0	legs		1				Uma saia curta para dias quentes de verão.
+2177	miniSaiaLaranjaAlgodao	Mini Saia Laranja de Algodão	armor	1000	500	8		2			0	legs		1				Uma saia curta para dias quentes de verão.
+2178	miniSaiaRoxaAlgodao	Mini Saia Roxa de Algodão	armor	1000	500	8		2			0	legs		1				Uma saia curta para dias quentes de verão.
+2179	miniSaiaVerdeEscuraAlgodao	Mini Saia Verde Escura de Algodão	armor	1000	500	8		2			0	legs		1				Uma saia curta para dias quentes de verão.
+2190	orelhasVermelhasLebre	Orelhas Vermelhas de Lebre	armor	7000	5000	15		1		4		head		1				Um belo par de orelhas de lebre.
+2191	orelhasVerdesLebre	Orelhas Verdes de Lebre	armor	7000	5000	15		1		4		head		1				Um belo par de orelhas de lebre.
+2192	orelhasAzulEscurasLebre	Orelhas Azul Escuras de Lebre	armor	7000	5000	15		1		4		head		1				Um belo par de orelhas de lebre.
+2193	orelhasAmarelasLebre	Orelhas Amarelas de Lebre	armor	7000	5000	15		1		4		head		1				Um belo par de orelhas de lebre.
+2194	orelhasAzulClarasLebre	Orelhas Azul Claras de Lebre	armor	7000	5000	15		1		4		head		1				Um belo par de orelhas de lebre.
+2195	orelhasRosasLebre	Orelhas Rosas de Lebre	armor	7000	5000	15		1		4		head		1				Um belo par de orelhas de lebre.
+2196	orelhasPretasLebre	Orelhas Pretas de Lebre	armor	7000	5000	15		1		4		head		1				Um belo par de orelhas de lebre.
+2197	orelhasLaranjasLebre	Orelhas Laranjas de Lebre	armor	7000	5000	15		1		4		head		1				Um belo par de orelhas de lebre.
+2198	orelhasRoxasLebre	Orelhas Roxas de Lebre	armor	7000	5000	15		1		4		head		1				Um belo par de orelhas de lebre.
+2199	orelhasVerdeEscurasLebre	Orelhas Verde Escuras de Lebre	armor	7000	5000	15		1		4		head		1				Um belo par de orelhas de lebre.
+2500	calcaVermelhaAlgodao	Calça Vermelha de Algodão	armor	1000	500	20		2				legs		1				Uma calça comprida feita de 100% algodão.
+2501	calcaVerdeAlgodao	Calça Verde de Algodão	armor	1000	500	20		2				legs		1				Uma calça comprida feita de 100% algodão.
+2502	calcaAzulEscuraAlgodao	Calça Azul Escura de Algodão	armor	1000	500	20		2				legs		1				Uma calça comprida feita de 100% algodão.
+2503	calcaAmarelaAlgodao	Calça Amarela de Algodão	armor	1000	500	20		2				legs		1				Uma calça comprida feita de 100% algodão.
+2504	calcaAzulClaraAlgodao	Calça Azul Clara de Algodão	armor	1000	500	20		2				legs		1				Uma calça comprida feita de 100% algodão.
+2505	calcaRosaAlgodao	Calça Rosa de Algodão	armor	1000	500	20		2				legs		1				Uma calça comprida feita de 100% algodão.
+2506	calcaPretaAlgodao	Calça Preta de Algodão	armor	1000	500	20		2				legs		1				Uma calça comprida feita de 100% algodão.
+2507	calcaLaranjaAlgodao	Calça Laranja de Algodão	armor	1000	500	20		2				legs		1				Uma calça comprida feita de 100% algodão.
+2508	calcaRoxaAlgodao	Calça Roxa de Algodão	armor	1000	500	20		2				legs		1				Uma calça comprida feita de 100% algodão.
+2509	calcaVerdeEscuraAlgodao	Calça Verde Escura de Algodão	armor	1000	500	20		2				legs		1				Uma calça comprida feita de 100% algodão.
+3022	chaveBau	Chave do Baú de Achados e Perdidos	etc	100	50	5												Camélia lhe deu esta chave para pegar algo em seu baú.
+3027	cestaMacas	Cesta de Maçãs	etc	20	10	100												Joana lhe pediu para entregar esta cesta de maçãs a sua prima Cornélia.
+3028	tortaMaca	Torta de Maçã	healing	50	10	10												Uma fatia de uma deliciosa torta de maçã.
+3029	roloMacarrao	Rolo de Macarrão	weapon	50	25	300	30		1			hand	1	1	1			Não chega a ser uma arma, mas é muito útil.
+3030	facao	Facão	weapon	100	50	400	50		1			hand	1	15	1			Um baita de um facão. Esta sim é uma boa arma.
+3048	miniSaiaAlgodao	Mini Saia de Algodão	armor	1200	600	20		2			0	legs		1				Uma mini saia feita de linhas de algodao.
+3090	lascaRocha	Lasca de rocha	etc	1	1	100												Um pequeno pedaço de rocha que emana uma estranha energia.
+3143	bilheteMagico	Bilhete Mágico	etc	500	10	1												Bilhete para participar do jogo da Cartola Mágica.
+3217	corda	Corda	etc	500	250	20												Uma corda fina e resistente muito usada pelos pescadores da ilha de fortaleza.
+3267	calcaAlgodao	Calça de Algodão	armor	1000	500	15		2				legs		1				Uma calça comprida feita de 100% algodão.
