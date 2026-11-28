@@ -7,8 +7,12 @@ extends Node2D
 ## Mouse (o caminho desvia das paredes, pelo TmxMap.findPath):
 ## - clique: anda até o tile. Segurando, o destino segue o mouse.
 ## - clique num NPC: conversa (se estiver longe, vai até ele antes).
-## - botão direito num monstro: seleciona e vai até ele para atacar (ainda
-##   não há ataque: ao chegar, só avisa no Output), seguindo-o se ele andar.
+## - botão direito: mira num círculo de RAIO_MIRA tiles em volta do mouse
+##   (desenhado enquanto segura). O monstro com o corpo mais perto do centro
+##   vira o alvo (marcado em vermelho), e o jogador vai até ele para atacar
+##   (ainda não há ataque: ao chegar, só avisa no Output), seguindo-o se ele
+##   andar. Segurando, o alvo só troca quando sai do círculo. Ao soltar, o
+##   alvo fica.
 ## - Shift + clique: só seleciona (o nome e os números do monstro aparecem
 ##   embaixo das dicas); no vazio, tira a seleção (o Esc também tira).
 ## As ações move_* cancelam o caminho e o alvo.
@@ -67,6 +71,8 @@ const ALCANCE := 64.0
 const FRENTE := 24.0
 ## Alcance do ataque, em tiles (o range do eAthena: 1 = corpo a corpo).
 const ALCANCE_ATAQUE := 1
+## Raio da mira do botão direito, em tiles (ver _mirar).
+const RAIO_MIRA := 2.5
 ## O clique num NPC que se arrasta mais que isso (pixels da tela) vira um
 ## clique no chão segurado (senão, a câmera andando mudaria o tile do mouse).
 const ARRASTAR := 8.0
@@ -114,6 +120,9 @@ var _segurando := false
 var _seguirMouse := false
 var _apertoEm := Vector2.ZERO
 var _tileMouse := Vector2i.ZERO
+## Botão direito segurado: a mira (o círculo, desenhado no nó _circuloMira).
+var _mirando := false
+var _circuloMira: Node2D
 
 
 func _ready() -> void:
@@ -125,6 +134,7 @@ func _ready() -> void:
 	jogador.interrompido.connect(_interrompido)
 	_criarInventario()
 	_criarInfoSelecionado()
+	_criarCirculoMira()
 	_mostrarEquipamento()
 	p1.equipChanged.connect(jogador.equipar)
 	p1.equipChanged.connect(_atualizarInventario.unbind(3))
@@ -141,6 +151,7 @@ func _physics_process(_delta: float) -> void:
 	_destacar(_npcAlvo() if livre else null)
 	if livre:
 		_arrastarDestino()
+		_mirar()
 		_seguirObjetivo()
 		# o servidor decide se o tile é de um warp (e aí chama o _teleportado)
 		p1.moveTo(mapa.cellAt(jogador.position))
@@ -161,6 +172,61 @@ func _arrastarDestino() -> void:
 	var tile := _tileDoMouse()
 	if tile != _tileMouse or objetivo:
 		_andarAte(tile)
+
+
+## Com o botão direito segurado, a mira segue o mouse (ver _mirarEm).
+func _mirar() -> void:
+	if not _mirando:
+		return
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		_pararMira()
+		return
+	_mirarEm(get_global_mouse_position())
+
+
+## A mira com o centro em [param centro] (coordenadas globais): o alvo atual
+## fica enquanto o corpo dele está no círculo; senão, vira alvo o monstro com
+## o corpo mais perto do centro. Ninguém no círculo = sem alvo (o jogador para).
+func _mirarEm(centro: Vector2) -> void:
+	_circuloMira.global_position = centro
+	_circuloMira.visible = true
+	var raio := RAIO_MIRA * mapa.tileSize.x
+	var atual: TmwMob = objetivo as TmwMob if acao == Acao.ATACAR else null
+	if atual and atual.bodyCenter().distance_to(centro) <= raio:
+		return
+	var melhor: TmwMob = null
+	var melhorDist := raio
+	for mob in monstros.monstros:
+		var dist := mob.bodyCenter().distance_to(centro)
+		if dist <= melhorDist and mob.is_visible_in_tree():
+			melhor = mob
+			melhorDist = dist
+	if melhor:
+		_selecionar(melhor, COR_ATAQUE)
+		_irAte(melhor, Acao.ATACAR)
+	elif atual:
+		_selecionar(null)
+		_esquecerObjetivo()
+		jogador.parar()
+
+
+func _pararMira() -> void:
+	_mirando = false
+	_circuloMira.visible = false
+
+
+func _criarCirculoMira() -> void:
+	_circuloMira = Node2D.new()
+	_circuloMira.name = 'CirculoMira'
+	_circuloMira.visible = false
+	_circuloMira.z_index = 100  # por cima do mapa e dos seres
+	_circuloMira.draw.connect(_desenharCirculoMira)
+	add_child(_circuloMira)
+
+
+func _desenharCirculoMira() -> void:
+	_circuloMira.draw_arc(Vector2.ZERO, RAIO_MIRA * mapa.tileSize.x, 0.0, TAU, 48, COR_ATAQUE, 1.0)
+	_circuloMira.draw_circle(Vector2.ZERO, 1.5, COR_ATAQUE)
 
 
 ## Vai até o [member objetivo] e, perto dele, fala ou ataca.
@@ -243,6 +309,7 @@ func _esquecerObjetivo() -> void:
 func _interrompido() -> void:
 	_esquecerObjetivo()
 	_segurando = false
+	_pararMira()
 
 
 func _tileDoMouse() -> Vector2i:
@@ -293,6 +360,7 @@ func _carregar(map: Map) -> void:
 	_selecionar(null)
 	_esquecerObjetivo()
 	_segurando = false
+	_pararMira()
 	jogador.parar()
 	_limparNpcs()
 	if monstros:
@@ -319,7 +387,7 @@ func _carregar(map: Map) -> void:
 
 	print('mapa %s: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [map.name, mapa.properties.get('name', '?'),
 			mapa.mapSize.x, mapa.mapSize.y, quantos, servidor.npcs.size(), quantosMonstros])
-	info.text = '%s (%s, %s)\nsetas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito: atacar · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário' % [
+	info.text = '%s (%s, %s)\nsetas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito (segurando): mirar e atacar ·Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário' % [
 			mapa.properties.get('name', '?'), mapa.tmxPath.get_file(), 'cena montada' if pelaCena else 'montado na hora']
 
 
@@ -432,6 +500,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_clicar(event)
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			_segurando = false
+		else:
+			_pararMira()
 	elif event is InputEventMouseButton and event.pressed:
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
@@ -461,9 +531,8 @@ func _clicar(event: InputEventMouseButton) -> void:
 	if event.shift_pressed:
 		_selecionar(ser)
 	elif event.button_index == MOUSE_BUTTON_RIGHT:
-		if ser is TmwMob:
-			_selecionar(ser, COR_ATAQUE)
-			_irAte(ser, Acao.ATACAR)
+		_mirando = true
+		_mirarEm(get_global_mouse_position())
 	else:
 		_segurando = true
 		_apertoEm = event.position

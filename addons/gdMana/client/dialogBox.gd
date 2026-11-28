@@ -23,11 +23,13 @@ class_name DialogBox extends PanelContainer
 ## script pedir next() ou close() sem fala nova, `waitingText` fica parado com
 ## o botão de próximo ou fechar, só para o jogador saber que deve passar.
 ##
-## Segurar o botão de avançar (ui_accept ou o botão esquerdo do mouse em cima
-## da caixa) por `holdDelay` segundos pula para o fim: a caixa avança sozinha,
-## uma página por quadro, até as opções, o "fechar" ou uma espera pelo
-## servidor. Apertar várias vezes passa só uma fala por vez, então quem aperta
-## rápido não pula sem querer uma fala curta que acabou de chegar.
+## O avançar age ao apertar (a caixa e os botões de próximo e fechar; as
+## opções, ao soltar). Segurar o aperto (ui_accept ou o botão esquerdo do
+## mouse em cima da caixa) por `holdDelay` segundos termina a máquina de
+## escrever da fala que ele mostrou, como um segundo clique, mas nunca passa a
+## fala: com dois cliques, o segundo pode chegar depois de uma fala curta
+## terminar de escrever e pulá-la. Enquanto segura, a fala que chegar também
+## aparece inteira.
 ##
 ## O texto é BBCode (no lugar do mesc do eAthena): "[color=#ff6b6b]...[/color]".
 
@@ -52,7 +54,7 @@ enum _Pending { NONE, NEXT, CLOSE, OPTIONS, END }
 ## cortá-la no script (duas falas) ou com [page] (DialogChannel.PAGE_BREAK),
 ## que também serve na tradução.
 @export var warnOverflow := true
-## Segundos segurando o avançar até a caixa pular para o fim (0 = desliga).
+## Segundos segurando o avançar até terminar a máquina de escrever (0 = desliga).
 @export var holdDelay := 0.6
 
 @onready var nameLabel: Label = %nameLabel
@@ -90,14 +92,17 @@ var _textMinHeight := 0.0
 ## fechada) e se o aperto é do mouse (senão, do ui_accept).
 var _holdTime := -1.0
 var _holdMouse := false
-## Pulou durante este aperto: o soltar não avança mais uma vez.
-var _skipped := false
-## Quadro em que o soltar de um aperto que pulou chegou (ver _onAdvanceInput).
-var _releaseFrame := -10
 
 func _ready() -> void:
 	nextButton.pressed.connect(_onAdvanceInput)
 	closeButton.pressed.connect(_onAdvanceInput)
+	# avançam ao apertar, como o clique na caixa: o aperto passa a fala e,
+	# segurando, a máquina de escrever da seguinte termina (ver holdDelay).
+	# Sem foco: o ui_accept é da caixa (_unhandled_input), senão o botão com
+	# foco avançaria de novo.
+	for b: Button in [nextButton, closeButton]:
+		b.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+		b.focus_mode = Control.FOCUS_NONE
 	textLabel.bbcode_enabled = true
 	# a página é escolhida por código (scroll_to_line): sem barra nem roda do mouse
 	textLabel.scroll_active = false
@@ -178,7 +183,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_onAdvanceInput()
 
 ## Só observa (não consome) o apertar e o soltar, para o segurar: o aperto
-## pode ir para um botão com foco, que avança só ao soltar.
+## pode ir para a caixa, para um botão com foco ou para o _unhandled_input.
 func _input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	var mouse := button != null and button.button_index == MOUSE_BUTTON_LEFT
@@ -189,32 +194,22 @@ func _input(event: InputEvent) -> void:
 		if visible and inside and _holdTime < 0.0:
 			_holdTime = 0.0
 			_holdMouse = mouse
-			_skipped = false
-	elif mouse == _holdMouse and _holdTime >= 0.0:
+	elif mouse == _holdMouse:
 		_holdTime = -1.0
-		if _skipped: _releaseFrame = Engine.get_process_frames()
 
 func _process(delta: float) -> void:
 	if _holdTime < 0.0: return
 	if not visible:
-		_holdTime = -1.0 # fechou: o próximo pulo precisa de outro aperto
+		_holdTime = -1.0 # fechou: a próxima vez precisa de outro aperto
 		return
 	_holdTime += delta
-	if holdDelay > 0.0 and _holdTime >= holdDelay and _canSkip():
-		_skipped = true
-		_onAdvanceInput()
-
-## O pulo avança aqui: falas e páginas na fila, a máquina de escrever ou o
-## next() do script. Para nas opções, no "fechar" e na espera pelo servidor.
-func _canSkip() -> bool:
-	return _isTyping() or _hasMorePages() or not _queue.is_empty() or _pending == _Pending.NEXT
+	if holdDelay > 0.0 and _holdTime >= holdDelay and _isTyping():
+		_stopTyping()
+		_refresh()
 
 ## Clique, ui_accept ou botão: completa o texto, passa a página ou a fala, ou
 ## responde ao script.
 func _onAdvanceInput() -> void:
-	# o soltar do aperto que pulou chega a um botão com foco, que avançaria
-	# mais uma vez (talvez fechando a caixa)
-	if _releaseFrame == Engine.get_process_frames(): return
 	if _isTyping():
 		_stopTyping()
 		_refresh()
@@ -454,11 +449,9 @@ func _refresh() -> void:
 	# pergunta seria cortada, e refazer a página tiraria as opções de novo
 	textLabel.custom_minimum_size.y = maxf(_textMinHeight, textLabel.size.y) if wantOptions else _textMinHeight
 	nameLabel.visible = nameLabel.text != ''
-	# foco para o teclado (ui_accept) cair no botão certo
-	if not visible: return
-	if wantOptions: (options.get_child(0) as Button).grab_focus.call_deferred()
-	elif nextButton.visible: nextButton.grab_focus.call_deferred()
-	elif closeButton.visible: closeButton.grab_focus.call_deferred()
+	# foco para o direcional escolher a opção (o próximo e o fechar não
+	# precisam: o ui_accept vai para a caixa)
+	if visible and wantOptions: (options.get_child(0) as Button).grab_focus.call_deferred()
 
 func _buildOptions() -> void:
 	for i in _optionTexts.size():

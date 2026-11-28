@@ -47,11 +47,20 @@ var hovered := false:
 var _label: Label
 var _area: Area2D
 var _hovered := false
+## O retângulo dos sprites (ver _setupBeing).
+var _rect := Rect2()
+
+
+## O centro do corpo (dos sprites), em coordenadas globais: é para onde o
+## jogador aponta o mouse. Sem sprite, o pé.
+func bodyCenter() -> Vector2:
+	return to_global(_rect.get_center())
 
 
 ## Põe o nome e a área do mouse do tamanho de [param rect] (o retângulo dos
 ## sprites, em volta da origem). Chame no _ready, depois de criar os sprites.
 func _setupBeing(rect: Rect2) -> void:
+	_rect = rect
 	_label = Label.new()
 	_label.text = displayName
 	_label.visible = false
