@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://bnpy0dbflt7wv"]
+
+[ext_resource type="Script" uid="uid://dgj343pvnoud2" path="res://testes/testePraiaPorto.gd" id="1_teste"]
+[ext_resource type="Script" uid="uid://bp712xuxhjoaf" path="res://client/tmwBr/tmxMap.gd" id="2_tmx"]
+
+[node name="TestePraiaPorto" type="Node2D" unique_id=1135840799]
+script = ExtResource("1_teste")
+
+[node name="Mapa" type="Node2D" parent="." unique_id=1829171401]
+script = ExtResource("2_tmx")
+tmxPath = "res://client/tmwBr/maps/007.tmx"
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1074368561]
+limit_left = 0
+limit_top = 0
+
+[node name="Interface" type="CanvasLayer" parent="." unique_id=329306352]
+
+[node name="Info" type="Label" parent="Interface" unique_id=39788940]
+offset_left = 8.0
+offset_top = 8.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4

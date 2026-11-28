@@ -1,0 +1,394 @@
+class_name TmxMap
+extends Node2D
+## Carrega um mapa do Tiled (.tmx) do TMW em tempo de execução: monta um
+## TileSet com os tilesets do mapa e cria uma TileMapLayer por camada, na
+## mesma ordem do Tiled.
+##
+## Suporta mapas ortogonais e finitos, camadas em base64 (gzip, zlib ou sem
+## compressão), CSV ou XML, tilesets externos (.tsx), tiles maiores que a grade
+## (alinhados pelo canto de baixo à esquerda, como no Tiled), tiles espelhados e
+## as animações do ManaVerse (propriedades animation-frameN/animation-delayN) ou
+## do Tiled (<animation>).
+
+## Mapa carregado no _ready (vazio = não carrega).
+@export_file("*.tmx") var tmxPath := ''
+
+## Tamanho do mapa, em tiles.
+var mapSize := Vector2i.ZERO
+## Tamanho da grade, em pixels.
+var tileSize := Vector2i.ZERO
+## Propriedades do mapa (name, music, minimap...).
+var properties: Dictionary[String, String] = {}
+## Camadas de tiles, na ordem de desenho.
+var layers: Array[TileMapLayer] = []
+## Objetos dos objectgroups, só como dados (warps, scripts...):
+## {group, name, type, rect: Rect2, properties: Dictionary[String, String]}.
+var objects: Array[Dictionary] = []
+## TileSet montado com os tilesets do mapa.
+var tileSet: TileSet
+
+const FLIP_H := 0x80000000
+const FLIP_V := 0x40000000
+const FLIP_D := 0x20000000
+const GID_MASK := 0x1FFFFFFF
+## O animation-delay do ManaVerse é em ticks de 10 ms.
+const TICK := 0.01
+
+
+## Nó de XML lido pelo _readXml.
+class XmlNode:
+	var name := ''
+	var attrs: Dictionary[String, String] = {}
+	var children: Array[XmlNode] = []
+	var text := ''
+
+	func attr(key: String, default := '') -> String:
+		return attrs.get(key, default)
+
+	func attrInt(key: String, default := 0) -> int:
+		return int(attrs[key]) if attrs.has(key) else default
+
+	func child(childName: String) -> XmlNode:
+		for c in children:
+			if c.name == childName:
+				return c
+		return null
+
+	func properties() -> Dictionary[String, String]:
+		var props: Dictionary[String, String] = {}
+		var node := child('properties')
+		if node:
+			for p in node.children:
+				if p.name == 'property':
+					props[p.attr('name')] = p.attr('value', p.text)
+		return props
+
+
+## Um tileset do mapa e a fonte (TileSetAtlasSource) que ele virou.
+class Tileset:
+	var firstGid := 0
+	var name := ''
+	var tileSize := Vector2i.ZERO
+	var columns := 0
+	var margin := 0
+	var spacing := 0
+	var texture: Texture2D
+	var source: TileSetAtlasSource
+	var sourceId := -1
+	## id do tile → [[id do quadro, segundos], ...]
+	var animations: Dictionary[int, Array] = {}
+	## id do tile → [fonte montada para a animação dele, coords do tile nela].
+	var animSources: Dictionary[int, Array] = {}
+
+	func coordsOf(id: int) -> Vector2i:
+		return Vector2i(id % columns, id / columns)
+
+	func regionOf(id: int) -> Rect2i:
+		var c := coordsOf(id)
+		return Rect2i(Vector2i(margin, margin) + c * (tileSize + Vector2i(spacing, spacing)), tileSize)
+
+
+var _tilesets: Array[Tileset] = []
+
+
+func _ready() -> void:
+	if tmxPath:
+		loadTmx(tmxPath)
+
+
+## Apaga o mapa carregado.
+func clear() -> void:
+	for layer in layers:
+		layer.queue_free()
+	layers.clear()
+	objects.clear()
+	properties.clear()
+	_tilesets.clear()
+	tileSet = null
+	mapSize = Vector2i.ZERO
+	tileSize = Vector2i.ZERO
+
+
+## Carrega o mapa de [param path], trocando o atual. Devolve se deu certo.
+func loadTmx(path: String) -> bool:
+	clear()
+	var map := _readXml(path)
+	if map == null or map.name != 'map':
+		push_error('TmxMap: não é um mapa do Tiled: %s' % path)
+		return false
+	if map.attr('orientation', 'orthogonal') != 'orthogonal':
+		push_error('TmxMap: só mapas ortogonais (%s): %s' % [map.attr('orientation'), path])
+		return false
+	if map.attr('infinite') == '1':
+		push_error('TmxMap: mapa infinito não é suportado: %s' % path)
+		return false
+
+	mapSize = Vector2i(map.attrInt('width'), map.attrInt('height'))
+	tileSize = Vector2i(map.attrInt('tilewidth'), map.attrInt('tileheight'))
+	properties = map.properties()
+	tileSet = TileSet.new()
+	tileSet.tile_size = tileSize
+
+	var dir := path.get_base_dir()
+	for node in map.children:
+		match node.name:
+			'tileset':
+				if not _addTileset(node, dir):
+					clear()
+					return false
+			'layer':
+				_addLayer(node)
+			'objectgroup':
+				_addObjects(node)
+	return true
+
+
+func _addTileset(node: XmlNode, dir: String) -> bool:
+	var ts := Tileset.new()
+	ts.firstGid = node.attrInt('firstgid')
+	if node.attrs.has('source'):
+		var tsxPath := dir.path_join(node.attr('source')).simplify_path()
+		node = _readXml(tsxPath)
+		if node == null or node.name != 'tileset':
+			push_error('TmxMap: tileset não encontrado: %s' % tsxPath)
+			return false
+		dir = tsxPath.get_base_dir()
+	ts.name = node.attr('name')
+	ts.tileSize = Vector2i(node.attrInt('tilewidth'), node.attrInt('tileheight'))
+	ts.margin = node.attrInt('margin')
+	ts.spacing = node.attrInt('spacing')
+
+	var image := node.child('image')
+	if image == null:
+		push_error('TmxMap: tileset sem imagem (coleção de imagens não é suportada): %s' % ts.name)
+		return false
+	var imagePath := dir.path_join(image.attr('source')).simplify_path()
+	ts.texture = load(imagePath) as Texture2D
+	if ts.texture == null:
+		push_error('TmxMap: imagem do tileset não encontrada: %s' % imagePath)
+		return false
+	var width := image.attrInt('width', ts.texture.get_width())
+	ts.columns = node.attrInt('columns', (width - 2 * ts.margin + ts.spacing) / (ts.tileSize.x + ts.spacing))
+
+	for tile in node.children:
+		if tile.name == 'tile':
+			var frames := _readAnimation(tile)
+			if frames:
+				ts.animations[tile.attrInt('id')] = frames
+
+	ts.source = TileSetAtlasSource.new()
+	ts.source.resource_name = ts.name
+	ts.source.texture = ts.texture
+	ts.source.texture_region_size = ts.tileSize
+	ts.source.margins = Vector2i(ts.margin, ts.margin)
+	ts.source.separation = Vector2i(ts.spacing, ts.spacing)
+	ts.sourceId = tileSet.add_source(ts.source)
+	_tilesets.append(ts)
+	return true
+
+
+## Quadros da animação de um tile, no formato do ManaVerse ou do Tiled.
+func _readAnimation(tile: XmlNode) -> Array:
+	var frames := []
+	var props := tile.properties()
+	var i := 0
+	while props.has('animation-frame%d' % i) and props.has('animation-delay%d' % i):
+		frames.append([int(props['animation-frame%d' % i]), int(props['animation-delay%d' % i]) * TICK])
+		i += 1
+	var animation := tile.child('animation')
+	if not frames and animation:
+		for frame in animation.children:
+			if frame.name == 'frame':
+				frames.append([frame.attrInt('tileid'), frame.attrInt('duration') / 1000.0])
+	return frames
+
+
+func _addLayer(node: XmlNode) -> void:
+	var layer := TileMapLayer.new()
+	layer.name = node.attr('name')
+	layer.tile_set = tileSet
+	layer.visible = node.attr('visible', '1') != '0'
+	layer.modulate.a = float(node.attr('opacity', '1'))
+	layer.position = Vector2(float(node.attr('offsetx', '0')), float(node.attr('offsety', '0')))
+	add_child(layer)
+	layers.append(layer)
+
+	var size := Vector2i(node.attrInt('width', mapSize.x), node.attrInt('height', mapSize.y))
+	var gids := _readData(node.child('data'), size.x * size.y)
+	if gids.is_empty():
+		push_error('TmxMap: camada sem dados: %s' % layer.name)
+		return
+	var cache := {}  # gid → [fonte, coords, alternativo]
+	for i in gids.size():
+		var gid := gids[i]
+		if gid == 0:
+			continue
+		var cell: Array = cache.get(gid, [])
+		if not cell:
+			cell = _cellFor(gid)
+			cache[gid] = cell
+		if cell[0] >= 0:
+			layer.set_cell(Vector2i(i % size.x, i / size.x), cell[0], cell[1], cell[2])
+
+
+## Os gids da camada (com os bits de espelhamento), na ordem das linhas.
+func _readData(data: XmlNode, count: int) -> PackedInt64Array:
+	var gids := PackedInt64Array()
+	if data == null:
+		return gids
+	match data.attr('encoding'):
+		'base64':
+			var bytes := Marshalls.base64_to_raw(data.text.strip_edges())
+			match data.attr('compression'):
+				'gzip':
+					bytes = bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+				'zlib':
+					bytes = bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_DEFLATE)
+				'zstd':
+					bytes = bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_ZSTD)
+				'':
+					pass
+				var other:
+					push_error('TmxMap: compressão desconhecida: %s' % other)
+					return gids
+			gids.resize(bytes.size() / 4)
+			for i in gids.size():
+				gids[i] = bytes.decode_u32(i * 4)
+		'csv':
+			for value in data.text.split(',', false):
+				gids.append(int(value.strip_edges()))
+		'':
+			for tile in data.children:
+				if tile.name == 'tile':
+					gids.append(tile.attrInt('gid'))
+		var other:
+			push_error('TmxMap: codificação desconhecida: %s' % other)
+			return gids
+	if gids.size() != count:
+		push_error('TmxMap: camada com %d tiles, esperava %d' % [gids.size(), count])
+		gids.resize(count)
+	return gids
+
+
+## [fonte, coords no atlas, alternativo] de um gid (fonte -1 = não existe).
+func _cellFor(gid: int) -> Array:
+	var id := gid & GID_MASK
+	var ts: Tileset = null
+	for t in _tilesets:
+		if t.firstGid <= id and (ts == null or t.firstGid > ts.firstGid):
+			ts = t
+	if ts == null:
+		push_warning('TmxMap: gid sem tileset: %d' % id)
+		return [-1, Vector2i.ZERO, 0]
+	id -= ts.firstGid
+
+	var alternative := 0
+	if gid & FLIP_H:
+		alternative |= TileSetAtlasSource.TRANSFORM_FLIP_H
+	if gid & FLIP_V:
+		alternative |= TileSetAtlasSource.TRANSFORM_FLIP_V
+	if gid & FLIP_D:
+		alternative |= TileSetAtlasSource.TRANSFORM_TRANSPOSE
+
+	if ts.animations.has(id):
+		var anim := _animSource(ts, id)
+		if anim:
+			return [anim[0], anim[1], alternative]
+
+	var coords := ts.coordsOf(id)
+	if not ts.source.has_tile(coords):
+		if not ts.source.has_room_for_tile(coords, Vector2i.ONE, 1, Vector2i.ZERO, 1):
+			push_warning('TmxMap: tile %d fora da imagem do tileset %s' % [id, ts.name])
+			return [-1, Vector2i.ZERO, 0]
+		ts.source.create_tile(coords)
+		_alignTile(ts.source.get_tile_data(coords, 0), ts.tileSize)
+	return [ts.sourceId, coords, alternative]
+
+
+## A Godot centraliza o tile na célula; o Tiled alinha pelo canto de baixo à esquerda.
+func _alignTile(data: TileData, size: Vector2i) -> void:
+	data.texture_origin = Vector2i(-(size.x - tileSize.x) / 2, (size.y - tileSize.y) / 2)
+
+
+## Fonte com uma animação só, porque a Godot exige os quadros vizinhos no atlas
+## a partir do próprio tile (no TMW, o tile animado é outro, e os quadros podem
+## ser usados soltos no mapa). Quadros seguidos na mesma linha usam a textura
+## do tileset; senão, eles são copiados lado a lado numa textura nova.
+## Devolve [fonte, coords], ou [] se não deu para montar (o tile fica parado).
+func _animSource(ts: Tileset, id: int) -> Array:
+	if ts.animSources.has(id):
+		return ts.animSources[id]
+	var frames: Array = ts.animations[id]
+	var first: int = frames[0][0]
+	var inRow := ts.coordsOf(first).x + frames.size() <= ts.columns
+	for i in frames.size():
+		inRow = inRow and frames[i][0] == first + i
+
+	var source := TileSetAtlasSource.new()
+	source.resource_name = '%s #%d' % [ts.name, id]
+	source.texture_region_size = ts.tileSize
+	var coords := Vector2i.ZERO
+	if inRow:
+		source.texture = ts.texture
+		source.margins = Vector2i(ts.margin, ts.margin)
+		source.separation = Vector2i(ts.spacing, ts.spacing)
+		coords = ts.coordsOf(first)
+	else:
+		var image := ts.texture.get_image()
+		if image == null:
+			push_warning('TmxMap: sem a imagem do tileset %s para montar a animação do tile %d' % [ts.name, id])
+			ts.animations.erase(id)
+			return []
+		if image.is_compressed():
+			image.decompress()
+		image.convert(Image.FORMAT_RGBA8)
+		var strip := Image.create_empty(ts.tileSize.x * frames.size(), ts.tileSize.y, false, Image.FORMAT_RGBA8)
+		for i in frames.size():
+			strip.blit_rect(image, ts.regionOf(frames[i][0]), Vector2i(i * ts.tileSize.x, 0))
+		source.texture = ImageTexture.create_from_image(strip)
+	source.create_tile(coords)
+	source.set_tile_animation_frames_count(coords, frames.size())
+	for i in frames.size():
+		source.set_tile_animation_frame_duration(coords, i, maxf(frames[i][1], 0.01))
+	_alignTile(source.get_tile_data(coords, 0), ts.tileSize)
+	ts.animSources[id] = [tileSet.add_source(source), coords]
+	return ts.animSources[id]
+
+
+func _addObjects(group: XmlNode) -> void:
+	var groupName := group.attr('name')
+	for node in group.children:
+		if node.name != 'object':
+			continue
+		objects.append({
+			'group': groupName,
+			'name': node.attr('name'),
+			'type': node.attr('type', node.attr('class')),
+			'rect': Rect2(float(node.attr('x', '0')), float(node.attr('y', '0')),
+					float(node.attr('width', '0')), float(node.attr('height', '0'))),
+			'properties': node.properties(),
+		})
+
+
+## Lê um XML inteiro numa árvore de XmlNode (devolve o elemento raiz, ou null).
+static func _readXml(path: String) -> XmlNode:
+	var xml := XMLParser.new()
+	if xml.open(path) != OK:
+		return null
+	var root := XmlNode.new()
+	var stack: Array[XmlNode] = [root]
+	while xml.read() == OK:
+		match xml.get_node_type():
+			XMLParser.NODE_ELEMENT:
+				var node := XmlNode.new()
+				node.name = xml.get_node_name()
+				for i in xml.get_attribute_count():
+					node.attrs[xml.get_attribute_name(i)] = xml.get_attribute_value(i)
+				stack.back().children.append(node)
+				if not xml.is_empty():
+					stack.append(node)
+			XMLParser.NODE_ELEMENT_END:
+				stack.pop_back()
+			XMLParser.NODE_TEXT:
+				stack.back().text += xml.get_node_data()
+	return root.children[0] if root.children else null
