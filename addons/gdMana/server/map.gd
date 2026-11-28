@@ -1,5 +1,13 @@
 extends Node
 class_name Map
+## Um mapa do servidor. O nome do nó é o id do mapa (o do eAthena, ex.: '007-4'),
+## e os mapas carregados são os irmãos dele (ver getMap e PlayerServer.warp).
+## Os filhos são os NPCs (ScriptNode), os warps (WarpNode) e os jogadores
+## (PlayerServer).
+
+## Tamanho do tile, em pixels: a posição dos ScriptNode e WarpNode é o canto
+## do tile (x * TILE_SIZE, y * TILE_SIZE).
+const TILE_SIZE := 32
 
 var npcs: Dictionary[String, ScriptRes]
 ## NPCs que já rodaram o _onInit, pelo npcId.
@@ -55,6 +63,25 @@ func _npcNode(npcId: String, caller: String) -> ScriptNode:
 		var where := ScriptRes.scriptLocation()
 		push_error("%s: NPC '%s' não existe no mapa.%s" % [caller, npcId, '\n    em ' + where if where else ''])
 	return node
+
+## O tile da posição `pos` de um nó do mapa (o canto do tile, ver TILE_SIZE).
+static func cellOf(pos: Vector2) -> Vector2i:
+	return Vector2i((pos / TILE_SIZE).floor())
+
+## O mapa carregado `mapId` (um irmão deste com esse nome; ele mesmo, se for o
+## nome dele). null = não está carregado.
+func getMap(mapId: String) -> Map:
+	if mapId == name: return self
+	# um id com '/' ou '..' não é nome de nó: não sai procurando pela árvore
+	if not mapId or mapId.validate_node_name() != mapId or not get_parent(): return null
+	return get_parent().get_node_or_null(mapId) as Map
+
+## O warp ligado que cobre o tile `cell` (null = nenhum). Se as áreas se
+## sobrepõem, vale o primeiro filho.
+func warpAt(cell: Vector2i) -> WarpNode:
+	for node in get_children():
+		if node is WarpNode and node.visible and node.covers(cell): return node
+	return null
 
 func createTimer(timeSec: float) -> SceneTreeTimer:
 	return get_tree().create_timer(timeSec)

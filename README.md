@@ -20,6 +20,7 @@ O projeto é experimental e explora duas frentes:
 |---|---|
 | `testes/testeGodette.tscn` | Sistema de NPCs. Roda cenários de simulação (ex.: "Narrator, quest 1", "Croconut com faca"): um jogador simulado responde sozinho e o caminho de cada conversa aparece no painel **Saída**, com um resumo no fim. |
 | `testes/testeRede.tscn` | Conversa pela rede (ENet, só local): um servidor com os NPCs e clientes que só mostram a caixa de diálogo. Rode duas instâncias (*Depurar > Personalizar Instâncias de Execução*, argumentos `--servidor` e `--cliente`) ou escolha o papel pelos botões. |
+| `testes/testePraiaPorto.tscn` | Mapas 007 (Praia do Porto) e 007-4 (Vila dos Pescadores) do TMW-BR, com os NPCs e os monstros: o jogador anda, conversa e passa pelos warps entre os dois. |
 | `teste_3d/ilhaPirata_3D.tscn` | Mapa 3D da ilha pirata com shader de máscara de textura e player andando sobre NavMesh (WASD / setas / controle). |
 | `perspectiva/perspectiva.tscn` | Sprites billboard em câmera perspectiva com escala de pixel exata (3x). |
 | `teste_depth/teste_depth.tscn`, `testes/shader_depth.tscn` | Testes de profundidade com shaders. |
@@ -31,7 +32,7 @@ As pastas são separadas pelo destino: `shared/` vai para o cliente e o servidor
 ```
 addons/gdMana/        módulo gdMana, independente do jogo
   shared/             DialogChannel, NetDialog, Registry, ItemRes, ItemTableRes
-  server/             ScriptRes, ScriptNode, Option, Map, PlayerServer, Server, ConsoleChannel, SimulatedChannel, NetChannel
+  server/             ScriptRes, ScriptNode, WarpNode, Option, Map, PlayerServer, Server, ConsoleChannel, SimulatedChannel, NetChannel
   client/             DialogBox, UiChannel, NetDialogClient
 addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela)
 addons/gdManaTools/   plugin de editor (importa o items.tsv como ItemTableRes, gera o enum Item e extrai as chaves de tradução dos itens para o POT; gera o POT do servidor em Projeto > Ferramentas)
@@ -151,6 +152,8 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.temp['x']` | Variáveis temporárias do personagem: valem para todos os NPCs até o logout e não são salvas. | `@x` |
 | `map.disableNpc(id)` / `map.enableNpc(id)` | Desliga / liga o NPC (o `visible` do `ScriptNode`). Desligado, não começa conversa; ligar pela primeira vez roda o `_onInit()`. | `disablenpc` / `enablenpc` |
 | `map.players()` | Jogadores no mapa (`players().size()` conta). | `getmapusers` |
+| `player.warp('007-4', x, y)` | Leva o jogador ao tile (x, y) do mapa (o nome do nó `Map`, que pode ser o atual). O script e a conversa continuam. Devolve `false` se o mapa não está carregado. | `warp` |
+| Nó `WarpNode` no mapa (`destMap`, `destCell`, `size`) | Warp de tile: quem entra na área andando vai para o destino. `size` é o `xs,ys` + 2 (`-1,-1` = 1x1). | `warp` dos `_warps.txt` |
 | `error(msg)` | Erro com arquivo e linha do script do NPC. | `consolemes`, `debugmes` |
 
 ### Exclusivos do gdMana
@@ -179,6 +182,9 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `[page]` no texto | Corta a fala em páginas do mesmo falante (também na tradução). |
 | `player.simulate(npcId, escolhas)` / `simulateItem(Item.x, escolhas)` | Jogador simulado: responde sozinho e devolve `ok`, `error` e o `transcript` da conversa. |
 | `player.cancelTalk()` | Encerra a conversa sem rodar o resto do script. |
+| `player.moveTo(cell)` / `player.cell` | O cliente avisa o tile novo do jogador (quem anda é ele), e o servidor vê se é um warp. Chegar pelo warp não conta: quem cai em cima de um warp só vai por ele depois de sair e voltar. |
+| `player.warped(map, cell)` | Sinal do warp, para o cliente trocar de mapa. |
+| `map.getMap(id)` / `map.warpAt(cell)` | O mapa carregado `id` (um irmão do `Map`) / o warp que cobre o tile. |
 | `player.isFemale()` / `player.isMale()` | Atalhos para `player.sex == PlayerServer.Sex.FEMALE` / `MALE` (no eAthena, `Sex == 0` / `Sex == 1`). |
 | `listQuests()`, `listItems()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |
 | `ScriptLang.setup([pastas])` | Carrega os `.po` que o `l()`/`lg()` usam (no `db`: `server/locale` e `locale`). Chamar de novo relê os arquivos. |

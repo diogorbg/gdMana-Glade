@@ -17,7 +17,7 @@ Na tabela "Estrutura" do CLAUDE.md.
 ### 1.2 Cópias por jogador
 
 - **Cada jogador conversa com uma cópia** do NPC (= `.@vars`); `original` é o recurso compartilhado (= `.vars`).
-- **Quem guarda as cópias é o jogador**, e nenhum Resource guarda `self` (`original` é getter): senão forma ciclo e vaza. Ao trocar de mapa, `player.forgetCopies()`.
+- **Quem guarda as cópias é o jogador**, e nenhum Resource guarda `self` (`original` é getter): senão forma ciclo e vaza. Ao trocar de mapa, o `player.warp` esquece as cópias, menos a da conversa atual (o script segue depois do warp).
 
 ### 1.3 Pausar não é paginar
 
@@ -46,7 +46,9 @@ A `testeGodette.tscn` deve sair sem `ObjectDB instances leaked`. Se voltar, `--v
 
 ### Fase 3: conforto ao escrever NPC
 
-- [ ] **Comandos de eAthena que faltam**, conforme os portes pedirem (primeiro como stubs): `warp`, `savepoint`, `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`. Referência em `addons/gdMana/server/npc.txt` e `COMANDOS_HERCULES.md`.
+- [ ] **Gatilho de área** (`OnTouch` dos NPCs com área, como o `#paraNavio1` do 007 e o `#punicaoMorte` do 007-4): o `PlayerServer.moveTo` já confere os `WarpNode`; falta o mesmo para um `ScriptNode` com área, rodando um `_onTouch()` (uma vez por entrada, como o `areanpc_id` do eAthena).
+- [ ] **Warp:** o `"SavePoint"` e o `"Random"` do `warp`, e destino em parede (o eAthena sorteia outro tile; o servidor ainda não tem a colisão do mapa, e o `testePraiaPorto` põe no livre mais perto).
+- [ ] **Comandos de eAthena que faltam**, conforme os portes pedirem (primeiro como stubs): `savepoint`, `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`. Referência em `addons/gdMana/server/npc.txt` e `COMANDOS_HERCULES.md`.
 
 ### Ferramentas (opcionais)
 

@@ -20,7 +20,7 @@ func _onTalk():
 ## Passagem dos desenvolvedores (o _warp do original).
 func _passagem():
 	match await select('Subir', 'Descer', 'Esquerda', 'Direita'):
-		0: pass #warp("007", 160, 63)
-		1: pass #warp("007", 154, 70)
-		2: pass #warp("007", 153, 59)
-		3: pass #warp("007", 157, 72)
+		0: player.warp("007", 160, 63)
+		1: player.warp("007", 154, 70)
+		2: player.warp("007", 153, 59)
+		3: player.warp("007", 157, 72)

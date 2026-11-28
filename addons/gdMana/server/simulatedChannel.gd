@@ -46,6 +46,10 @@ func noteQuest(questName: String, before: Variant, after: Variant) -> void:
 func noteItem(item: int, before: int, after: int) -> void:
 	note('[item] %s: %d → %d' % [Registry.itemName(item), before, after], 'a1ffe0')
 
+## Ligado ao PlayerServer.warped.
+func noteWarp(map: Map, cell: Vector2i) -> void:
+	note('[warp] %s (%d, %d)' % [map.name, cell.x, cell.y], 'a1ffe0')
+
 ## Chamado por PlayerServer.simulate() ao fim da conversa.
 func finish(started: bool) -> void:
 	if not started: _recordError('a conversa não começou')

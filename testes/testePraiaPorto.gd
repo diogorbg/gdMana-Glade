@@ -17,14 +17,20 @@ extends Node2D
 ##
 ## Os monstros vêm do _mobs.txt do mapa: o servidorMonstros.gd faz o papel do
 ## servidor (spawn e passeio aleatório do tmwa), e cada um é um TmwMob.
+##
+## Warps: o servidor tem os mapas 007 e 007-4 (Vila dos Pescadores, o interior
+## das casas), irmãos em Servidor, com os warps (WarpNode) dos _warps.txt. A
+## cada tile novo do jogador, a cena avisa o servidor (p1.moveTo), que decide
+## se é um warp. No sinal p1.warped, a cena troca o .tmx, os NPCs e os
+## monstros pelos do mapa em que o p1 está agora (client/tmwBr/maps/<id>.tmx
+## e o _mobs.txt ao lado da cena do Map). O jogador começa no p1.cell, na
+## frente do hospital.
 
 const ServidorMonstros := preload("res://testes/servidorMonstros.gd")
-const MOBS_TXT := 'res://server/npcsTmwBr/007_PraiaPorto/_mobs.txt'
+const TMX := 'res://client/tmwBr/maps/%s.tmx'
 const ZOOM_MIN := 0.125
 const ZOOM_MAX := 8.0
 const ZOOM_TELA_CHEIA := 4.0
-## Onde o jogador começa: na frente do hospital.
-const INICIO := Vector2i(63, 31)
 ## Distância máxima (do pé do jogador ao do NPC) para falar sem o mouse: 2 tiles.
 const ALCANCE := 64.0
 ## O ponto que decide o NPC mais perto fica esta distância à frente do jogador,
@@ -34,45 +40,78 @@ const FRENTE := 24.0
 @onready var mapa: TmxMap = $Mapa
 @onready var jogador: CharacterBody2D = $Jogador
 @onready var camera: Camera2D = $Jogador/Camera2D
-@onready var servidor: Map = $Servidor
-@onready var p1: PlayerServer = $Servidor/p1
+@onready var p1: PlayerServer = $"Servidor/007/p1"
 @onready var box: DialogBox = $Interface/DialogBox
 @onready var info: Label = $Interface/Info
 @onready var botaoTelaCheia: CheckButton = $Interface/TelaCheia
 
+## O mapa do servidor que está na tela (o do p1).
+var servidor: Map
 ## Zoom da janela, para voltar a ele quando sai da tela cheia.
 var zoomJanela := Vector2.ONE
 ## Os NPCs criados por _criarNpcs.
 var npcs: Array[TmwNpc] = []
 ## O NPC destacado, com quem a ação interact fala (null = ninguém perto).
 var alvo: TmwNpc
+## O servidor de monstros do mapa da tela (um por mapa).
+var monstros: ServidorMonstros
 
 
 func _ready() -> void:
-	var tamanho := mapa.mapSize * mapa.tileSize
-	camera.limit_right = tamanho.x
-	camera.limit_bottom = tamanho.y
-	mapa.addBeing(jogador)
-	jogador.position = mapa.cellCenter(_livreMaisPerto(INICIO))
 	botaoTelaCheia.toggled.connect(_telaCheia)
-
 	p1.channel = UiChannel.new(box)
 	p1.lang = TranslationServer.get_locale()
-	var quantos := _criarNpcs()
-	var monstros := ServidorMonstros.new()
-	monstros.name = 'Monstros'
-	add_child(monstros)
-	var quantosMonstros := monstros.iniciar(mapa, MOBS_TXT)
-
-	print('mapa: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [mapa.properties.get('name', '?'),
-			mapa.mapSize.x, mapa.mapSize.y, quantos, servidor.npcs.size(), quantosMonstros])
-	info.text = '%s (%s)\nsetas/WASD/controle: andar · clique ou A/Enter/Espaço: falar · roda: zoom · 0: zoom 1 · F11: tela cheia' % [
-			mapa.properties.get('name', '?'), mapa.tmxPath.get_file()]
+	p1.warped.connect(_teleportado)
+	_carregar(p1.get_parent() as Map)
+	_porJogador(p1.cell)
 
 
 func _physics_process(_delta: float) -> void:
 	jogador.podeAndar = _livre()
 	_destacar(_npcAlvo() if _livre() else null)
+	# o servidor decide se o tile é de um warp (e aí chama o _teleportado)
+	if _livre():
+		p1.moveTo(mapa.cellAt(jogador.position))
+
+
+## Mostra o mapa do servidor [param map]: o .tmx dele, os NPCs e os monstros.
+func _carregar(map: Map) -> void:
+	_limparNpcs()
+	if monstros:
+		monstros.queue_free()
+	# o jogador está na fringe, que sai junto com o mapa antigo
+	if jogador.get_parent() != self:
+		jogador.reparent(self, false)
+	servidor = map
+	mapa.loadTmx(TMX % map.name)
+	var tamanho := mapa.mapSize * mapa.tileSize
+	camera.limit_right = tamanho.x
+	camera.limit_bottom = tamanho.y
+	mapa.addBeing(jogador)
+
+	var quantos := _criarNpcs()
+	monstros = ServidorMonstros.new()
+	monstros.name = 'Monstros'
+	add_child(monstros)
+	var quantosMonstros := monstros.iniciar(mapa, map.scene_file_path.get_base_dir().path_join('_mobs.txt'))
+
+	print('mapa %s: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [map.name, mapa.properties.get('name', '?'),
+			mapa.mapSize.x, mapa.mapSize.y, quantos, servidor.npcs.size(), quantosMonstros])
+	info.text = '%s (%s)\nsetas/WASD/controle: andar · clique ou A/Enter/Espaço: falar · roda: zoom · 0: zoom 1 · F11: tela cheia' % [
+			mapa.properties.get('name', '?'), mapa.tmxPath.get_file()]
+
+
+## Põe o jogador no tile [param cell] (ou no livre mais perto dele).
+func _porJogador(cell: Vector2i) -> void:
+	jogador.position = mapa.cellCenter(_livreMaisPerto(cell))
+	camera.reset_smoothing()
+
+
+## O servidor levou o p1 (warp de tile ou do script de um NPC).
+func _teleportado(map: Map, cell: Vector2i) -> void:
+	if map != servidor:
+		_carregar(map)
+	_porJogador(cell)
 
 
 ## O NPC visível mais perto do ponto à frente do jogador, até ALCANCE dele.
@@ -124,6 +163,22 @@ func _criarNpcs() -> int:
 
 func _sincronizar(node: ScriptNode, npc: TmwNpc) -> void:
 	npc.visible = node.visible
+
+
+## Tira os NPCs do mapa da tela e as ligações deles com os ScriptNode.
+func _limparNpcs() -> void:
+	_destacar(null)
+	for npc in npcs:
+		npc.queue_free()
+	npcs.clear()
+	if not servidor:
+		return
+	for node in servidor.get_children():
+		if node is not ScriptNode:
+			continue
+		for conexao in node.visibility_changed.get_connections():
+			if conexao.callable.get_object() == self:
+				node.visibility_changed.disconnect(conexao.callable)
 
 
 func _livre() -> bool:

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://server/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn" id="4_servidor"]
 [ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://addons/gdMana/server/playerServer.gd" id="5_player"]
 [ext_resource type="PackedScene" uid="uid://coxxebolpxxnm" path="res://addons/gdMana/client/dialogBox.tscn" id="6_box"]
+[ext_resource type="PackedScene" path="res://server/npcsTmwBr/007-4_VilaPescadores/vilaPescadores.tscn" id="7_vila"]
 
 [node name="TestePraiaPorto" type="Node2D" unique_id=1135840799]
 script = ExtResource("1_teste")
@@ -16,12 +17,17 @@ tmxPath = "res://client/tmwBr/maps/007.tmx"
 
 [node name="Jogador" parent="." unique_id=331789574 instance=ExtResource("3_jogador")]
 
-[node name="Servidor" parent="." unique_id=1113763129 instance=ExtResource("4_servidor")]
+[node name="Servidor" type="Node" parent="." unique_id=1113763129]
 
-[node name="p1" type="Node2D" parent="Servidor" unique_id=2052800334]
+[node name="007" parent="Servidor" unique_id=1450339517 instance=ExtResource("4_servidor")]
+
+[node name="p1" type="Node2D" parent="Servidor/007" unique_id=2052800334]
 script = ExtResource("5_player")
 playerName = "Jogador 1"
 sex = 1
+cell = Vector2i(63, 31)
+
+[node name="007-4" parent="Servidor" unique_id=708436211 instance=ExtResource("7_vila")]
 
 [node name="Interface" type="CanvasLayer" parent="." unique_id=329306352]
 

@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://by8jeemvswlvf" path="res://server/npcsTmwBr/007-4_VilaPescadores/camelia.gd" id="9_camelia"]
 [ext_resource type="Script" uid="uid://cc48x0a2218ov" path="res://server/npcsTmwBr/007-4_VilaPescadores/cornelia.gd" id="10_cornelia"]
 [ext_resource type="Script" uid="uid://b00paj7wayyj0" path="res://server/npcsTmwBr/007-4_VilaPescadores/arautoPremiador.gd" id="11_arauto"]
+[ext_resource type="Script" uid="uid://d4c8skujb3sfi" path="res://addons/gdMana/server/warpNode.gd" id="12_warp"]
 
 [sub_resource type="Resource" id="Resource_jonas"]
 script = ExtResource("3_jonas")
@@ -48,18 +49,20 @@ name = "Cornélia"
 script = ExtResource("11_arauto")
 name = "Arauto Premiador"
 
-[node name="vilaPescadores" type="Node"]
+[node name="007-4" type="Node"]
 script = ExtResource("1_map")
 
 [node name="banqueiroJonas" type="Node2D" parent="."]
 position = Vector2(2176, 1824)
 script = ExtResource("2_node")
 npc = SubResource("Resource_jonas")
+sprite = 150
 
 [node name="estoquistaEstevao" type="Node2D" parent="."]
 position = Vector2(1824, 1824)
 script = ExtResource("2_node")
 npc = SubResource("Resource_estevao")
+sprite = 48
 
 [node name="punicaoMorte" type="Node2D" parent="."]
 position = Vector2(3264, 640)
@@ -70,28 +73,70 @@ npc = SubResource("Resource_punicaoMorte")
 position = Vector2(3360, 896)
 script = ExtResource("2_node")
 npc = SubResource("Resource_bau")
+sprite = 111
 
 [node name="tathin" type="Node2D" parent="."]
 position = Vector2(2016, 832)
 script = ExtResource("2_node")
 npc = SubResource("Resource_tathin")
+sprite = 107
 
 [node name="oraculo" type="Node2D" parent="."]
 position = Vector2(3232, 2048)
 script = ExtResource("2_node")
 npc = SubResource("Resource_oraculo")
+sprite = 324
 
 [node name="camelia" type="Node2D" parent="."]
 position = Vector2(3104, 832)
 script = ExtResource("2_node")
 npc = SubResource("Resource_camelia")
+sprite = 119
 
 [node name="cornelia" type="Node2D" parent="."]
 position = Vector2(672, 864)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cornelia")
+sprite = 140
 
 [node name="arautoPremiador" type="Node2D" parent="."]
 position = Vector2(2016, 1824)
 script = ExtResource("2_node")
 npc = SubResource("Resource_arauto")
+sprite = 315
+
+[node name="sairHospital" type="Node2D" parent="."]
+position = Vector2(3200, 1024)
+script = ExtResource("12_warp")
+destMap = "007"
+destCell = Vector2i(63, 29)
+
+[node name="sair1" type="Node2D" parent="."]
+position = Vector2(864, 1024)
+script = ExtResource("12_warp")
+destMap = "007"
+destCell = Vector2i(37, 38)
+
+[node name="sair2" type="Node2D" parent="."]
+position = Vector2(2016, 1024)
+script = ExtResource("12_warp")
+destMap = "007"
+destCell = Vector2i(30, 67)
+
+[node name="sair3" type="Node2D" parent="."]
+position = Vector2(832, 2176)
+script = ExtResource("12_warp")
+destMap = "007"
+destCell = Vector2i(134, 108)
+
+[node name="sairComercio1" type="Node2D" parent="."]
+position = Vector2(2016, 2176)
+script = ExtResource("12_warp")
+destMap = "007"
+destCell = Vector2i(85, 74)
+
+[node name="sair4" type="Node2D" parent="."]
+position = Vector2(3168, 2176)
+script = ExtResource("12_warp")
+destMap = "007"
+destCell = Vector2i(73, 47)

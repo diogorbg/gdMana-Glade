@@ -116,12 +116,16 @@ func _ready() -> void:
 		loadTmx(tmxPath)
 
 
-## Apaga o mapa carregado.
+## Apaga o mapa carregado. Os seres postos com [method addBeing] saem junto
+## com a camada fringe: tire antes os que ficam (ex.: o jogador, num warp).
 func clear() -> void:
+	# sai da árvore já, para as camadas do próximo mapa ficarem com os mesmos nomes
 	for layer in layers:
+		remove_child(layer)
 		layer.queue_free()
 	layers.clear()
 	if _border:
+		remove_child(_border)
 		_border.queue_free()
 		_border = null
 	collision = null
@@ -134,9 +138,11 @@ func clear() -> void:
 	tileSize = Vector2i.ZERO
 
 
-## Carrega o mapa de [param path], trocando o atual. Devolve se deu certo.
+## Carrega o mapa de [param path], trocando o atual (ver [method clear]).
+## Devolve se deu certo.
 func loadTmx(path: String) -> bool:
 	clear()
+	tmxPath = path
 	var map := readXml(path)
 	if map == null or map.name != 'map':
 		push_error('TmxMap: não é um mapa do Tiled: %s' % path)

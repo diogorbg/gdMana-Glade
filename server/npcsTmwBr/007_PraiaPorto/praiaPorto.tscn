@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://b1vvhfty5ojhy" path="res://addons/gdMana/server/map.gd" id="1_map"]
+[ext_resource type="Script" uid="uid://d4c8skujb3sfi" path="res://addons/gdMana/server/warpNode.gd" id="29_warp"]
 [ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://addons/gdMana/server/scriptNode.gd" id="2_node"]
 [ext_resource type="Script" uid="uid://0n4coxj8tiwx" path="res://server/npcsTmwBr/007_PraiaPorto/gaspar.gd" id="3_gaspar"]
 [ext_resource type="Script" uid="uid://mqycuoc7yjcd" path="res://server/npcsTmwBr/007_PraiaPorto/guardaDoNavio.gd" id="4_guarda"]
@@ -214,7 +215,7 @@ numero = 7
 puft = true
 name = "Nº 7#puft"
 
-[node name="praiaPorto" type="Node"]
+[node name="007" type="Node"]
 script = ExtResource("1_map")
 
 [node name="gaspar" type="Node2D" parent="."]
@@ -461,3 +462,108 @@ position = Vector2(2048, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola7Puft")
 sprite = 334
+
+[node name="paraDir" type="Node2D" parent="."]
+position = Vector2(5760, 3008)
+script = ExtResource("29_warp")
+destMap = "008"
+destCell = Vector2i(20, 94)
+
+[node name="paraPraia" type="Node2D" parent="."]
+position = Vector2(2528, 608)
+script = ExtResource("29_warp")
+destMap = "004"
+destCell = Vector2i(79, 119)
+size = Vector2i(5, 1)
+
+[node name="paraFazenda" type="Node2D" parent="."]
+position = Vector2(3488, 640)
+script = ExtResource("29_warp")
+destMap = "004"
+destCell = Vector2i(108, 120)
+size = Vector2i(2, 1)
+
+[node name="paraHospital" type="Node2D" parent="."]
+position = Vector2(2016, 928)
+script = ExtResource("29_warp")
+destMap = "007-4"
+destCell = Vector2i(100, 31)
+
+[node name="paraCabana1" type="Node2D" parent="."]
+position = Vector2(1184, 1216)
+script = ExtResource("29_warp")
+destMap = "007-4"
+destCell = Vector2i(27, 31)
+
+[node name="paraCabana2" type="Node2D" parent="."]
+position = Vector2(960, 2144)
+script = ExtResource("29_warp")
+destMap = "007-4"
+destCell = Vector2i(63, 31)
+
+[node name="paraCabana3" type="Node2D" parent="."]
+position = Vector2(4288, 3456)
+script = ExtResource("29_warp")
+destMap = "007-4"
+destCell = Vector2i(26, 67)
+
+[node name="paraMercado1" type="Node2D" parent="."]
+position = Vector2(2720, 2368)
+script = ExtResource("29_warp")
+destMap = "007-4"
+destCell = Vector2i(63, 67)
+
+[node name="paraCabana4" type="Node2D" parent="."]
+position = Vector2(2336, 1504)
+script = ExtResource("29_warp")
+destMap = "007-4"
+destCell = Vector2i(99, 68)
+
+[node name="paraCaverna" type="Node2D" parent="."]
+position = Vector2(5408, 2400)
+script = ExtResource("29_warp")
+destMap = "007-1"
+destCell = Vector2i(44, 56)
+
+[node name="caraCaverna" type="Node2D" parent="."]
+position = Vector2(5728, 2496)
+script = ExtResource("29_warp")
+destMap = "007-1"
+destCell = Vector2i(54, 59)
+
+[node name="paraCaverna2" type="Node2D" parent="."]
+position = Vector2(4736, 832)
+script = ExtResource("29_warp")
+destMap = "008-1"
+destCell = Vector2i(44, 72)
+
+[node name="paraCaverna3" type="Node2D" parent="."]
+position = Vector2(4544, 1056)
+script = ExtResource("29_warp")
+destMap = "008-1"
+destCell = Vector2i(38, 79)
+
+[node name="paraCaverna4" type="Node2D" parent="."]
+position = Vector2(4096, 1440)
+script = ExtResource("29_warp")
+destMap = "008-1"
+destCell = Vector2i(24, 91)
+
+[node name="paraCaptao" type="Node2D" parent="."]
+position = Vector2(736, 3008)
+script = ExtResource("29_warp")
+destMap = "navio007"
+destCell = Vector2i(20, 24)
+size = Vector2i(1, 2)
+
+[node name="paraConves" type="Node2D" parent="."]
+position = Vector2(352, 2944)
+script = ExtResource("29_warp")
+destMap = "navio007"
+destCell = Vector2i(51, 24)
+
+[node name="para(008-6,112,171)" type="Node2D" parent="."]
+position = Vector2(5728, 2848)
+script = ExtResource("29_warp")
+destMap = "008-6"
+destCell = Vector2i(112, 171)

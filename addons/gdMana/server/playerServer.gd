@@ -6,6 +6,9 @@ signal talkEnded(npc: ScriptRes, cancelled: bool)
 signal questChanged(questName: String, before: Variant, after: Variant)
 ## Item alterado por addItem/delItem/delItemAll/changeItems (0 = não tinha / acabou).
 signal itemChanged(item: int, before: int, after: int)
+## O jogador foi levado (warp) ao tile `cell` do mapa `map`, que pode ser o
+## mesmo de antes. É a deixa do cliente para trocar o mapa e pôr o jogador lá.
+signal warped(map: Map, cell: Vector2i)
 
 ## Os valores são os do Sex do Hercules (0 = feminino). Ver ScriptRes.g().
 enum Sex { FEMALE, MALE }
@@ -22,6 +25,9 @@ enum Sex { FEMALE, MALE }
 @export var maxHp: int = 100
 @export var sp: int = 100
 @export var maxSp: int = 100
+## Tile onde o jogador está no mapa (o x, y do eAthena). Quem anda é o
+## cliente: ele avisa cada tile novo com moveTo(). O warp muda direto.
+@export var cell := Vector2i.ZERO
 
 ## Valor de cada quest, pelo nome no enum de quests do jogo (Registry.quests).
 var quests: Dictionary[String, int] = {}
@@ -95,12 +101,14 @@ func _simulate(npcId: String, item: int, choices: Array, delay: float) -> Simula
 	channel = sim
 	questChanged.connect(sim.noteQuest)
 	itemChanged.connect(sim.noteItem)
+	warped.connect(sim.noteWarp)
 	sim.failed.connect(cancelTalk)
 	var started: bool
 	if item: started = await useItem(item)
 	else: started = await talkNpc(npcId)
 	questChanged.disconnect(sim.noteQuest)
 	itemChanged.disconnect(sim.noteItem)
+	warped.disconnect(sim.noteWarp)
 	channel = previous
 	sim.finish(started)
 	return sim
@@ -234,6 +242,53 @@ func isDead() -> bool: return hp <= 0
 ## Atalhos para conferir o sex (no eAthena, Sex == 0 / Sex == 1).
 func isFemale() -> bool: return sex == Sex.FEMALE
 func isMale() -> bool: return sex == Sex.MALE
+
+# --- Posição e warp -------------------------------------------------------
+
+## O jogador entrou andando no tile `to` (no eAthena, cada passo do pc_walk).
+## Se o tile é de um warp do mapa (WarpNode), vai para o destino dele. Chegar
+## num tile pelo warp não conta: quem cai em cima de um warp só vai por ele
+## depois de sair e voltar, como no eAthena.
+func moveTo(to: Vector2i) -> void:
+	if to == cell: return
+	cell = to
+	var map := get_parent() as Map
+	var warpNode := map.warpAt(to) if map else null
+	if not warpNode: return
+	# não é erro do script: o mapa de destino só não está neste servidor
+	if not map.getMap(warpNode.destMap):
+		debugVar("warp '%s': o mapa '%s' não está carregado." % [warpNode.name, warpNode.destMap])
+		return
+	warp(warpNode.destMap, warpNode.destCell.x, warpNode.destCell.y)
+
+## warp do eAthena: leva o jogador ao tile (x, y) do mapa `mapId` (o nome do
+## nó Map, ex.: '007-4'), que pode ser o atual. Os mapas carregados são os
+## irmãos do mapa do jogador (Map.getMap). Devolve false se o mapa não está
+## carregado (o jogador fica onde está).
+##
+## Como no eAthena, o script continua depois do warp, e a conversa também:
+## a próxima fala aparece no mapa novo. Trocando de mapa, as cópias dos outros
+## NPCs são esquecidas (a próxima conversa com eles roda _onStart de novo).
+## O "SavePoint" e o "Random" do eAthena ainda não existem.
+func warp(mapId: String, x: int, y: int) -> bool:
+	var from := get_parent() as Map
+	var to := from.getMap(mapId) if from else null
+	if not to:
+		_error("warp: o mapa '%s' não está carregado." % mapId)
+		return false
+	if to != from:
+		_forgetOtherCopies()
+		reparent(to, false)
+	cell = Vector2i(x, y)
+	# a próxima pausa do script não é repetida: o jogador viu o warp
+	if currentNpc and currentNpc in copies: copies[currentNpc]._markShown()
+	warped.emit(to, cell)
+	return true
+
+## Esquece as cópias dos NPCs, menos a da conversa atual (ver warp).
+func _forgetOtherCopies() -> void:
+	for npc in copies.keys():
+		if npc != currentNpc: copies.erase(npc)
 
 # --- Quests ---------------------------------------------------------------
 

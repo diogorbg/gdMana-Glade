@@ -72,8 +72,8 @@ func _destruir():
 	#setTextVars({'arma': getItemName(arma) if arma != -1 else 'apenas sua coragem e sem qualquer arma'})
 	setTextVars({'arma': 'apenas sua coragem e sem qualquer arma'})
 	narrator('Com {arma} em mãos, você tenta destruir a espada.')
-	#var x := rand(162, 170) # para onde a espada empurra o jogador
-	#var y := rand(44, 46)
+	var x := rand(162, 170) # para onde a espada empurra o jogador
+	var y := rand(44, 46)
 
 	match [stats, equip]:
 		[0, 0]: # L_LONGE
@@ -82,7 +82,8 @@ func _destruir():
 				'Neste momento o poder da espada é tão superior que te puxa violentamente em direção ao centro de sua energia e te lança para o outro lado do lago!',
 			)
 			await close()
-			#warp("008", 30, 43)
+			##fixme: o mapa 008 ainda não está no servidor
+			#player.warp("008", 30, 43)
 			#message(strcharinfo(0), "Você bateu a cabeça em cheio na árvore!")
 			player.percentHeal(-100, 0)
 		[0, 3]: # L_STATS
@@ -91,7 +92,7 @@ func _destruir():
 				'Mas mesmo usando toda sua força, você consegue dar apenas um leve toque na espada, incapaz de causar qualquer estrago. E ao atingir a espada uma grande quantidade de energia parece vir em sua direção...',
 			)
 			await close()
-			#warp("007", x, y)
+			player.warp("007", x, y)
 			player.percentHeal(-60, 0)
 			#message(strcharinfo(0), "Você ainda é pouco saudável, e toda aquela energia não faz mais do que te machucar, te empurrando vários metros para trás!")
 		[1, 3]: # L_STR
@@ -108,7 +109,7 @@ func _destruir():
 			)
 			await close()
 			player.percentHeal(-40, 0)
-			#warp("007", x, y)
+			player.warp("007", x, y)
 			#message(strcharinfo(0), "Aproveitando-se de sua fragilidade e falta de saúde, a força de reação da espada conseguiu impedir seu movimento, te atingindo em cheio e te lançando vários metros para trás...")
 		[3, 0]: # L_EQUIP
 			narrator('Você se sente forte o bastante para quebrar a espada em vários pedaços e suficientemente saudável para suportar sua reação!')
@@ -128,13 +129,13 @@ func _destruir():
 		[0, 1]: # L_SETSTATS
 			narrator('Você se sente protegido com seu equipamento e isso te deixa bastante confiante.')
 			await close()
-			#warp("007", x, y)
+			player.warp("007", x, y)
 			player.percentHeal(-60, 0)
 			#message(strcharinfo(0), "Mas ao receber a reação da espada você é empurrado com violência e percebe que não é suficientemente forte e saudável! E sua arma? Ela pareceu tomar vida própria, tremendo e se movimentando estranhamente à medida em que se aproximava do alvo.")
 		[0, 2]: # L_ESCSTATS
 			narrator('Você sente bastante confiança em sua arma, pois sabe que ela atingirá o seu destino sem misericórdia.')
 			await close()
-			#warp("007", x, y)
+			player.warp("007", x, y)
 			player.percentHeal(-80, 0)
 			#message(strcharinfo(0), "Ao sentir a reação da espada você é empurrado com violência e percebe que não é suficientemente forte e saudável... Até mesmo seu equipamento de proteção parece ter sofrido as conseqüencias, não sendo completamente destruído por muito pouco!")
 		[1, 1]: # L_STRSET
@@ -154,7 +155,7 @@ func _destruir():
 		[2, 1]: # L_VITSET
 			narrator('Você se sente protegido por seu equipamento e tem bastante confiança em sua força bruta, por isso parte para cima do seu alvo sem misericórdia!')
 			await close()
-			#warp("007", x, y)
+			player.warp("007", x, y)
 			player.percentHeal(-60, 0)
 			#message(strcharinfo(0), "Mas, ao tentar se defender da reação da espada, você é violentamente empurrado e percebe que mesmo com seu bom equipamento o dano ao seu corpo ainda é muito grande, pois sua saúde não é boa o suficiente...")
 			#message(strcharinfo(0), "E mesmo que conseguisse continuar atacando, sua arma provavelmente não conseguiria acertar o alvo, pois ela se comporta de modo bastante estranho ao se aproximar da espada...")
@@ -162,7 +163,7 @@ func _destruir():
 			narrator('Você tem bastante confiança em sua força bruta, e sabe que sua arma não vai te decepcionar!')
 			await close()
 			player.percentHeal(-90, 0)
-			#warp("007", x, y)
+			player.warp("007", x, y)
 			#message(strcharinfo(0), "Mas, ao investir com todo seu esforço contra a espada, você é atingido pela força de reação da espada pouco antes de concretizar o seu golpe e é violentamente empurrado para trás.")
 			#message(strcharinfo(0), "Com pouca saúde e protegido apenas por um frágil equipamento, você sofre um golpe praticamente fatal!")
 
