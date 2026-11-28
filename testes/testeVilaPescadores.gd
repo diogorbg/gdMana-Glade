@@ -3,7 +3,8 @@ extends Node
 ## Teste com interface dos NPCs da Vila dos Pescadores (007-4 do TMW-BR). Rode
 ## com F6: um botão por NPC do mapa e botões para preparar o jogador (dinheiro,
 ## itens de quest, pular as esperas). À direita, o inventário e as quests do
-## jogador, atualizados a cada mudança.
+## jogador, atualizados a cada mudança. Os itens aparecem como o cliente os
+## mostra (o ícone e o nome do items.xml, com a descrição na dica).
 ## Na caixa, clique (ou Enter/Espaço) para completar o texto e passar as falas.
 
 const Item = Enums.Item
@@ -13,7 +14,7 @@ const Quest = Enums.Quest
 @onready var p1: PlayerServer = $mapa/p1
 @onready var box: DialogBox = %dialogBox
 @onready var menu: VBoxContainer = %menu
-@onready var estado: Label = %estado
+@onready var estado: RichTextLabel = %estado
 
 func _ready() -> void:
 	p1.channel = UiChannel.new(box)
@@ -79,15 +80,32 @@ func _zerar() -> void:
 	_atualizarEstado()
 
 func _atualizarEstado() -> void:
-	var linhas: PackedStringArray = ['%s  (HP %d/%d)' % [p1.playerName, p1.hp, p1.maxHp], '', 'Itens:']
-	if p1.items.is_empty(): linhas.append('  (nenhum)')
+	estado.clear()
+	estado.add_text('%s  (HP %d/%d)\n\nItens:\n' % [p1.playerName, p1.hp, p1.maxHp])
+	if p1.items.is_empty(): estado.add_text('  (nenhum)\n')
 	for id in p1.items:
-		linhas.append('  %s x%d' % [tr(Registry.getItem(id).name), p1.items[id]])
-	linhas.append_array(['', 'Quests:'])
+		_linhaItem(id, p1.items[id])
+	var linhas: PackedStringArray = ['', 'Quests:']
 	if p1.quests.is_empty(): linhas.append('  (nenhuma)')
 	for quest in p1.quests:
 		var linha := '  %s = %d' % [quest, p1.quests[quest]]
 		var hora: int = p1.questTimes.get(quest, 0)
 		if hora > 0: linha += '  (há %d min)' % floori((ScriptRes.now() - hora) / 60.0)
 		linhas.append(linha)
-	estado.text = '\n'.join(linhas)
+	estado.add_text('\n'.join(linhas))
+
+## Um item como o cliente mostra: o ícone e o nome do items.xml (sem ele, o
+## name do servidor), com a descrição na dica.
+func _linhaItem(id: int, qtd: int) -> void:
+	var nome := TmwItems.nameOf(id)
+	if not nome: nome = Registry.getItem(id).name
+	estado.add_text('  ')
+	# sem ícone, um vazio do mesmo tamanho (os nomes ficam alinhados)
+	var icone := TmwItems.iconOf(id)
+	if not icone: icone = ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8))
+	estado.add_image(icone, 32, 32)
+	var descricao := TmwItems.descriptionOf(id)
+	if descricao: estado.push_hint(tr(descricao))
+	estado.add_text(' %s x%d' % [tr(nome), qtd])
+	if descricao: estado.pop()
+	estado.add_text('\n')

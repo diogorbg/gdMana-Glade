@@ -22,8 +22,10 @@ unique_name_in_owner = true
 offset_left = 16.0
 offset_top = 16.0
 
-[node name="estado" type="Label" parent="ui" unique_id=1256968530]
+[node name="estado" type="RichTextLabel" parent="ui" unique_id=1256968530]
 unique_name_in_owner = true
+fit_content = true
+scroll_active = false
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0

@@ -139,7 +139,7 @@ func _updateDye() -> void:
 			elif slot[1] == ':':
 				palette = slot.substr(2)
 			if channel >= 0 and palette and not byChannel.has(channel):
-				byChannel[channel] = _readPalette(palette)
+				byChannel[channel] = readPalette(palette)
 	if byChannel.is_empty():
 		material = null
 		return
@@ -148,7 +148,7 @@ func _updateDye() -> void:
 	for channel in byChannel:
 		mask |= 1 << channel
 		for x in 256:
-			image.set_pixel(x, channel, _paletteColor(byChannel[channel], x))
+			image.set_pixel(x, channel, paletteColor(byChannel[channel], x))
 	var shader := ShaderMaterial.new()
 	shader.shader = DYE_SHADER
 	shader.set_shader_parameter('palettes', ImageTexture.create_from_image(image))
@@ -156,9 +156,52 @@ func _updateDye() -> void:
 	material = shader
 
 
+## Aplica a tinta numa cópia de [param image], com a mesma regra do
+## dye.gdshader (ver lá), para quando não dá para usar o shader (ex.: o ícone
+## de um item num controle). [param slots] são os canais já com a paleta, como
+## no image do items.xml, separados por ; (ex.: "G:#22ff22" ou
+## "W:#ffffff,000000;R:#ff0000"). Sem canal com paleta, devolve a imagem igual.
+static func dyeImage(image: Image, slots: String) -> Image:
+	var byChannel: Dictionary[int, PackedColorArray] = {}
+	for slot in slots.split(';', false):
+		var channel := DYE_CHANNELS.find(slot.left(1))
+		if channel >= 0 and slot.length() > 2 and slot[1] == ':' and not byChannel.has(channel):
+			byChannel[channel] = readPalette(slot.substr(2))
+	if byChannel.is_empty():
+		return image
+	# as cores das 256 intensidades de cada canal, calculadas uma vez
+	var tables: Dictionary[int, PackedColorArray] = {}
+	for channel in byChannel:
+		var table := PackedColorArray()
+		for x in 256:
+			table.append(paletteColor(byChannel[channel], x))
+		tables[channel] = table
+	var out := image.duplicate() as Image
+	if out.is_compressed():
+		out.decompress()
+	out.convert(Image.FORMAT_RGBA8)
+	for y in out.get_height():
+		for x in out.get_width():
+			var c := out.get_pixel(x, y)
+			var r := c.r8
+			var g := c.g8
+			var b := c.b8
+			var cmax := maxi(r, maxi(g, b))
+			var cmin := mini(r, mini(g, b))
+			var total := r + g + b
+			if cmax == 0 or not (cmin == cmax or (cmin == 0 and (total == cmax or total == 2 * cmax))):
+				continue
+			var i := int(r > 0) | (int(g > 0) << 1) | (int(b > 0) << 2)
+			if tables.has(i - 1):
+				var color := tables[i - 1][cmax]
+				color.a = c.a
+				out.set_pixel(x, y, color)
+	return out
+
+
 ## As cores de uma paleta ("#8c4b41,da9041,ffffff"). As paletas com nome
 ## (sem #) do ManaVerse não são suportadas.
-static func _readPalette(text: String) -> PackedColorArray:
+static func readPalette(text: String) -> PackedColorArray:
 	var colors := PackedColorArray()
 	if not text.begins_with('#'):
 		push_warning('TmwSprite: paleta com nome não é suportada: %s' % text)
@@ -170,7 +213,7 @@ static func _readPalette(text: String) -> PackedColorArray:
 
 ## A cor da paleta na intensidade 0 a 255 (como o DyePalette::getColor do
 ## ManaVerse): a paleta começa no preto, e a cor k (de 1 a N) fica em 255 * k / N.
-static func _paletteColor(colors: PackedColorArray, intensity: int) -> Color:
+static func paletteColor(colors: PackedColorArray, intensity: int) -> Color:
 	if colors.is_empty() or intensity <= 0:
 		return Color.BLACK
 	var scaled := intensity * colors.size()

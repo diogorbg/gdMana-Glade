@@ -194,7 +194,7 @@ São duas traduções separadas:
   Os dois usam as configurações `gdmana/translation/server_pot` (o `.pot`) e `gdmana/translation/server_pot_sources` (as pastas lidas), no `project.godot`.
 
   Depois, atualize o `.po` a partir do `server.pot` (Poedit: *Traduzir > Atualizar a partir do arquivo POT*, ou `msgmerge -U --no-wrap server/locale/pt_BR.po server/locale/server.pot`). NPC novo entra sozinho: o comando lê as pastas inteiras.
-- **Interface e itens** (cliente): `tr()` e `locale/pt_BR.po`, com o POT da Godot (*Localização > Modelo POT*). Os nomes dos itens ficam na tabela `shared/db/items.tsv`: com o plugin gdManaTools ativo e a tabela listada no Modelo POT, eles entram direto no POT. As descrições ficam no `client/tmwBr/items.xml` (como no cliente do TMW), que ainda não é lido nem traduzido. O servidor também carrega esse `.po`, para o `getItemName()` dar o nome do item no idioma do jogador.
+- **Interface e itens** (cliente): `tr()` e `locale/pt_BR.po`, com o POT da Godot (*Localização > Modelo POT*). Os nomes dos itens ficam na tabela `shared/db/items.tsv`: com o plugin gdManaTools ativo e a tabela listada no Modelo POT, eles entram direto no POT. As descrições ficam no `client/tmwBr/items.xml` (como no cliente do TMW), lido pelo `TmwItems`, e ainda não entram no POT. O servidor também carrega esse `.po`, para o `getItemName()` dar o nome do item no idioma do jogador.
 
 ## Créditos
 
