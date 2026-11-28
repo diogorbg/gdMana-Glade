@@ -4,27 +4,38 @@ class_name ItemRes
 
 # Os itens vêm de uma tabela (.tsv) importada como ItemTableRes: cada coluna é
 # uma propriedade exportada daqui, pelo nome. Campo novo aqui = coluna nova lá.
-# Célula vazia = o valor padrão daqui. Os campos são os do item_db do eAthena
-# (a descrição de cada um está no topo do shared/db/items.tsv). Por enquanto, o
-# gdMana só usa o useScript: o resto fica guardado para quando houver loja,
-# equipamento e combate.
+# Os campos e os valores são os do item_db.txt do eAthena (a descrição de cada
+# um está no topo do shared/db/items.tsv). Célula vazia vale 0, como o atoi do
+# eAthena. A descrição do item não é do servidor: fica no items.xml do cliente.
+# Por enquanto, o gdMana só usa o key, o name e o useScript: o resto fica
+# guardado para quando houver loja, equipamento e combate.
 
-enum Type { ETC, USABLE, HEALING, WEAPON, ARMOR, AMMO, CURRENCY }
+## Os tipos do item_db (Type), com os mesmos números.
+enum Type {
+	HEALING = 0, ## cura: o único tipo que o servidor deixa usar
+	USABLE = 2,
+	ETC = 3,
+	WEAPON = 4,
+	ARMOR = 5,
+	CARD = 6,
+	PET_EGG = 7,
+	PET_EQUIP = 8,
+	ARROW = 10,
+	DELAYED_USE = 11, ## uso demorado
+}
 
 ## Id do item (o valor no enum do jogo).
 @export var id: int
 ## Nome no enum do jogo (Item.croconut).
 @export var key: String
+## O Label do item_db.
 @export var name: String
-@export_multiline var desc: String
 @export var type: Type
-@export var weight: int
 ## Preço de compra (na loja).
 @export var price: int
 ## Preço de venda (0 = metade do price, como no eAthena). Ver sellPrice().
 @export var sell: int
-## Onde se equipa ('' = não se equipa).
-@export var slot: String
+@export var weight: int
 @export var atk: int
 @export var def: int
 ## Alcance do ataque da arma, em tiles.
@@ -33,11 +44,13 @@ enum Type { ETC, USABLE, HEALING, WEAPON, ARMOR, AMMO, CURRENCY }
 @export var mbonus: int
 ## Quem pode usar: os valores do PlayerServer.Sex (0 = feminino, 1 = masculino)
 ## e 2 = os dois.
-@export var gender: int = 2
+@export var gender: int
+## Onde se equipa (o Loc do item_db): a soma dos bits. 0 = não se equipa.
+@export_flags("Pernas:1", "Arma:2", "Luvas:4", "Capa:8", "Acessório 1:16", "Escudo:32", "Pés:64", "Acessório 2:128", "Cabeça:256", "Torso:512", "Munição:32768") var loc: int
 ## Nível da arma (o wLV do item_db).
 @export var wlv: int
 ## Nível mínimo do personagem para usar ou equipar (0 = qualquer um).
-@export var elv: int
+@export var lvl: int
 ## Tipo da arma, ou a aparência do equipamento (o View do item_db; 0 = o id).
 @export var view: int
 ## Nome do ScriptNode cujo script roda ao usar o item (o _onUse dele), como o
@@ -51,33 +64,25 @@ enum Type { ETC, USABLE, HEALING, WEAPON, ARMOR, AMMO, CURRENCY }
 func sellPrice() -> int:
 	return sell if sell > 0 else floori(price / 2.0)
 
-func printKeys() -> String:
-	return "'%s': '%s'" % [name, desc]
-
 func _to_string() -> String:
-	return "{name: '%s': desc: '%s'}" % [tr(name), tr(desc)]
+	return "{name: '%s'}" % tr(name)
 
-# só no editor: mostra no Inspector as traduções de name/desc (somente leitura, não são salvas)
+# só no editor: mostra no Inspector as traduções do name (somente leitura, não são salvas)
 func _get_property_list() -> Array[Dictionary]:
 	if not Engine.is_editor_hint():
 		return []
 	var _list: Array[Dictionary] = [{name = "Traduções", type = TYPE_NIL, usage = PROPERTY_USAGE_GROUP, hint_string = "tr_"}]
 	for _t in _translations():
-		var _u := PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY
-		_list.append({name = "tr_%s_name" % _t.locale, type = TYPE_STRING, usage = _u})
-		_list.append({name = "tr_%s_desc" % _t.locale, type = TYPE_STRING, hint = PROPERTY_HINT_MULTILINE_TEXT, usage = _u})
+		_list.append({name = "tr_%s_name" % _t.locale, type = TYPE_STRING, usage = PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_READ_ONLY})
 	return _list
 
 func _get(prop: StringName) -> Variant:
 	if not Engine.is_editor_hint() or not prop.begins_with("tr_"):
 		return null
 	for _t in _translations():
-		var _orig: String
-		if prop == "tr_%s_name" % _t.locale: _orig = name
-		elif prop == "tr_%s_desc" % _t.locale: _orig = desc
-		else: continue
-		var _msg := String(_t.get_message(_orig))
-		return _msg if not _msg.is_empty() else "(sem tradução)"
+		if prop == "tr_%s_name" % _t.locale:
+			var _msg := String(_t.get_message(name))
+			return _msg if not _msg.is_empty() else "(sem tradução)"
 	return null
 
 # lê direto os .po do projeto (funciona mesmo com a prévia de tradução desligada)

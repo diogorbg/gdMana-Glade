@@ -1,8 +1,9 @@
 @tool
 extends EditorTranslationParserPlugin
 
-# Extrai name e desc dos itens da tabela de itens (.tsv importado como
-# ItemTableRes) listada em translations_pot_files. Outros .tsv não geram chaves.
+# Extrai o name dos itens da tabela de itens (.tsv importado como ItemTableRes)
+# listada em translations_pot_files. Outros .tsv não geram chaves. A descrição
+# não está na tabela: fica no items.xml do cliente.
 
 const IMPORTER_NAME := preload("importer.gd").IMPORTER_NAME
 
@@ -19,8 +20,6 @@ func _parse_file(path: String) -> Array[PackedStringArray]:
 		var item := table.items[id]
 		var linha := linhaDe(linhas, id)
 		ret.append(PackedStringArray([item.name, '', '', 'nome do item (%s)' % item.key, linha]))
-		if not item.desc.is_empty():
-			ret.append(PackedStringArray([item.desc, '', '', 'descrição do item (%s)' % item.key, linha]))
 	return ret
 
 # confere se alguma tabela de itens (.tsv importado por este plugin) ficou

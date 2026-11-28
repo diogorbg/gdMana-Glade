@@ -16,14 +16,12 @@ func listItems(items: Array[Enums.Item] = []) -> void:
 		for id in items:
 			var iName = Enums.Item.find_key(id)
 			var item = ItemTable.ITEMS.get(id) as ItemRes
-			#print_rich("[color=#a1ffe0][%d.%s][/color]: '%s': [color=#ffeda1]'%s'[/color]" % [id, iName, item.name, item.desc])
-			print_rich("[color=#a1ffe0][%d.%s][/color]: '%s': [color=#ffeda1]'%s'[/color]" % [id, iName, tr(item.name), tr(item.desc)])
+			print_rich("[color=#a1ffe0][%d.%s][/color]: '%s'" % [id, iName, tr(item.name)])
 	else:
 		for id in ItemTable.ITEMS:
 			var iName = Enums.Item.find_key(id)
 			var item = ItemTable.ITEMS.get(id) as ItemRes
-			#print_rich("[color=#a1ffe0][%d.%s][/color]: '%s': [color=#ffeda1]'%s'[/color]" % [id, iName, item.name, item.desc])
-			print_rich("[color=#a1ffe0][%d.%s][/color]: '%s': [color=#ffeda1]'%s'[/color]" % [id, iName, tr(item.name), tr(item.desc)])
+			print_rich("[color=#a1ffe0][%d.%s][/color]: '%s'" % [id, iName, tr(item.name)])
 
 func getItem(item: Enums.Item) -> ItemRes:
 	return ItemTable.ITEMS.get(item)

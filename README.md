@@ -35,7 +35,7 @@ addons/gdMana/        módulo gdMana, independente do jogo
   client/             DialogBox, UiChannel, NetDialogClient
 addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela)
 addons/gdManaTools/   plugin de editor (importa o items.tsv como ItemTableRes, gera o enum Item e extrai as chaves de tradução dos itens para o POT; gera o POT do servidor em Projeto > Ferramentas)
-shared/db/            items.tsv (a tabela de itens), itemIds.gd (enum Item, gerado) e ItemTable
+shared/db/            items.tsv (a tabela de itens, no formato do item_db do TMW-BR), itemIds.gd (enum Item, gerado) e ItemTable
 server/npcs/          o jogo no servidor: Enums, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original); os NPCs ficam embutidos nos nós ScriptNode das cenas
 server/locale/        tradução das falas dos NPCs (server.pot, pt_BR.po)
 server/server.tscn    autoload server
@@ -194,7 +194,7 @@ São duas traduções separadas:
   Os dois usam as configurações `gdmana/translation/server_pot` (o `.pot`) e `gdmana/translation/server_pot_sources` (as pastas lidas), no `project.godot`.
 
   Depois, atualize o `.po` a partir do `server.pot` (Poedit: *Traduzir > Atualizar a partir do arquivo POT*, ou `msgmerge -U --no-wrap server/locale/pt_BR.po server/locale/server.pot`). NPC novo entra sozinho: o comando lê as pastas inteiras.
-- **Interface e itens** (cliente): `tr()` e `locale/pt_BR.po`, com o POT da Godot (*Localização > Modelo POT*). Os nomes e descrições de itens ficam na tabela `shared/db/items.tsv`: com o plugin gdManaTools ativo e a tabela listada no Modelo POT, eles entram direto no POT. O servidor também carrega esse `.po`, para o `getItemName()` dar o nome do item no idioma do jogador.
+- **Interface e itens** (cliente): `tr()` e `locale/pt_BR.po`, com o POT da Godot (*Localização > Modelo POT*). Os nomes dos itens ficam na tabela `shared/db/items.tsv`: com o plugin gdManaTools ativo e a tabela listada no Modelo POT, eles entram direto no POT. As descrições ficam no `client/tmwBr/items.xml` (como no cliente do TMW), que ainda não é lido nem traduzido. O servidor também carrega esse `.po`, para o `getItemName()` dar o nome do item no idioma do jogador.
 
 ## Créditos
 

@@ -53,8 +53,6 @@ func convert(data: TsvData, sourcePath: String) -> ItemTableRes:
 		for c in cols:
 			var p := cols[c]
 			var text := row[c].strip_edges()
-			if text.is_empty():
-				continue # fica o valor padrão do ItemRes
 			var value: Variant = parseCell(text, p)
 			if value == null:
 				errors.append("%s:%d: coluna '%s': '%s' %s" % [file, line, p.name, text, expected(p)])
@@ -97,8 +95,8 @@ func itemProperties() -> Dictionary[String, Dictionary]:
 			out[p.name] = p
 	return out
 
-# valor da célula para a propriedade, ou null se não serve. Vazio dá o zero do
-# tipo (o convert() nem chama com vazio: lá vale o padrão do ItemRes).
+# valor da célula para a propriedade, ou null se não serve. Vazio = padrão.
+# O enum aceita o nome (usable) ou o número (2), como no item_db.
 func parseCell(text: String, p: Dictionary) -> Variant:
 	var t: int = p.type
 	if t == TYPE_INT and p.hint == PROPERTY_HINT_ENUM:
@@ -107,7 +105,7 @@ func parseCell(text: String, p: Dictionary) -> Variant:
 		var want := normalize(text)
 		for opt in String(p.hint_string).split(","):
 			var kv := opt.split(":")
-			if normalize(kv[0]) == want:
+			if normalize(kv[0]) == want or (text.is_valid_int() and kv[1].to_int() == text.to_int()):
 				return kv[1].to_int()
 		return null
 	match t:
@@ -130,8 +128,9 @@ func expected(p: Dictionary) -> String:
 	if p.type == TYPE_INT and p.hint == PROPERTY_HINT_ENUM:
 		var names := PackedStringArray()
 		for opt in String(p.hint_string).split(","):
-			names.append(normalize(opt.split(":")[0]))
-		return "não é um valor válido (use: %s)" % ", ".join(names)
+			var kv := opt.split(":")
+			names.append("%s = %s" % [kv[1], normalize(kv[0])])
+		return "não é um valor válido (use o número ou o nome: %s)" % ", ".join(names)
 	match int(p.type):
 		TYPE_INT: return "não é um número inteiro"
 		TYPE_FLOAT: return "não é um número"
