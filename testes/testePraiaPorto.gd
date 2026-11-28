@@ -5,6 +5,10 @@ extends Node2D
 ## com ele, a roda dá zoom, o 0 volta para o zoom 1 e o F11 (ou o botão) liga a
 ## tela cheia com zoom 4x.
 ##
+## Sem mouse, a ação interact (A do controle, Enter ou Espaço) fala com o NPC
+## destacado: o mais perto da frente do jogador, até ALCANCE. Na conversa, o
+## direcional escolhe a opção e o A (que também está na ui_accept) avança.
+##
 ## Os NPCs são os do servidor (server/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn,
 ## um Map do gdMana com o jogador p1): para cada ScriptNode com aparência, a cena
 ## cria um TmwNpc (só o visual e o clique) no tile dele, que some e aparece
@@ -16,6 +20,11 @@ const ZOOM_MAX := 8.0
 const ZOOM_TELA_CHEIA := 4.0
 ## Onde o jogador começa: na frente do hospital.
 const INICIO := Vector2i(63, 31)
+## Distância máxima (do pé do jogador ao do NPC) para falar sem o mouse: 2 tiles.
+const ALCANCE := 64.0
+## O ponto que decide o NPC mais perto fica esta distância à frente do jogador,
+## para preferir quem está na frente a quem está atrás.
+const FRENTE := 24.0
 
 @onready var mapa: TmxMap = $Mapa
 @onready var jogador: CharacterBody2D = $Jogador
@@ -28,6 +37,10 @@ const INICIO := Vector2i(63, 31)
 
 ## Zoom da janela, para voltar a ele quando sai da tela cheia.
 var zoomJanela := Vector2.ONE
+## Os NPCs criados por _criarNpcs.
+var npcs: Array[TmwNpc] = []
+## O NPC destacado, com quem a ação interact fala (null = ninguém perto).
+var alvo: TmwNpc
 
 
 func _ready() -> void:
@@ -44,17 +57,42 @@ func _ready() -> void:
 
 	print('mapa: %s, %dx%d tiles, %d NPCs com sprite de %d' % [mapa.properties.get('name', '?'),
 			mapa.mapSize.x, mapa.mapSize.y, quantos, servidor.npcs.size()])
-	info.text = '%s (%s)\nsetas/WASD/controle: andar · clique: falar · roda: zoom · 0: zoom 1 · F11: tela cheia' % [
+	info.text = '%s (%s)\nsetas/WASD/controle: andar · clique ou A/Enter/Espaço: falar · roda: zoom · 0: zoom 1 · F11: tela cheia' % [
 			mapa.properties.get('name', '?'), mapa.tmxPath.get_file()]
 
 
 func _physics_process(_delta: float) -> void:
 	jogador.podeAndar = _livre()
+	_destacar(_npcAlvo() if _livre() else null)
+
+
+## O NPC visível mais perto do ponto à frente do jogador, até ALCANCE dele.
+func _npcAlvo() -> TmwNpc:
+	var ponto: Vector2 = jogador.position + jogador.frente() * FRENTE
+	var melhor: TmwNpc = null
+	var melhorDist := INF
+	for npc in npcs:
+		if not npc.is_visible_in_tree() or jogador.position.distance_to(npc.position) > ALCANCE:
+			continue
+		var dist := ponto.distance_squared_to(npc.position)
+		if dist < melhorDist:
+			melhor = npc
+			melhorDist = dist
+	return melhor
+
+
+func _destacar(npc: TmwNpc) -> void:
+	if npc == alvo:
+		return
+	if alvo:
+		alvo.highlighted = false
+	alvo = npc
+	if alvo:
+		alvo.highlighted = true
 
 
 ## Um TmwNpc por ScriptNode do servidor que tem sprite. Devolve quantos.
 func _criarNpcs() -> int:
-	var quantos := 0
 	for node in servidor.get_children():
 		if node is not ScriptNode:
 			continue
@@ -71,8 +109,8 @@ func _criarNpcs() -> int:
 		mapa.addBeing(npc)
 		npc.clicked.connect(_falar)
 		node.visibility_changed.connect(_sincronizar.bind(node, npc))
-		quantos += 1
-	return quantos
+		npcs.append(npc)
+	return npcs.size()
 
 
 func _sincronizar(node: ScriptNode, npc: TmwNpc) -> void:
@@ -91,7 +129,12 @@ func _falar(npc: TmwNpc) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
+	# a DialogBox recebe antes (é filha) e consome a ui_accept enquanto aberta
+	if event.is_action_pressed('interact') and alvo and _livre():
+		get_viewport().set_input_as_handled()
+		@warning_ignore("missing_await")
+		_falar(alvo)
+	elif event is InputEventMouseButton and event.pressed:
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
 				camera.zoom = (camera.zoom * (2.0 if event.ctrl_pressed else 1.25)).clampf(ZOOM_MIN, ZOOM_MAX)

@@ -22,6 +22,12 @@ signal clicked(npc: TmwNpc)
 			_label.text = displayName
 ## Identificador livre para a cena (ex.: o npcId do servidor).
 var npcId := ''
+## Destaque igual ao do mouse em cima (mais claro e com o nome), ligado pela
+## cena: ex.: o NPC com quem o controle vai falar.
+var highlighted := false:
+	set(value):
+		highlighted = value
+		_refreshLook()
 
 const NPCS_XML := 'res://client/tmwBr/npcs.xml'
 const HOVER := Color(1.25, 1.25, 1.25)
@@ -33,6 +39,7 @@ static var _db: Dictionary[int, Array] = {}
 
 var _label: Label
 var _area: Area2D
+var _hovered := false
 
 
 ## Sprites de uma aparência: [[xml, variante], ...] (vazio = sem sprite, como
@@ -84,6 +91,7 @@ func _ready() -> void:
 	_label.position = Vector2(-100, 0)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_label)
+	_refreshLook()
 
 	if not rect.has_area():
 		return
@@ -120,9 +128,18 @@ func _updatePickable() -> void:
 
 
 func _hover(on: bool) -> void:
-	modulate = HOVER if on else Color.WHITE
-	_label.visible = on
+	if on == _hovered:
+		return
+	_hovered = on
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if on else Input.CURSOR_ARROW)
+	_refreshLook()
+
+
+func _refreshLook() -> void:
+	var on := _hovered or highlighted
+	modulate = HOVER if on else Color.WHITE
+	if _label:
+		_label.visible = on
 
 
 func _onInput(_viewport: Node, event: InputEvent, _shapeIdx: int) -> void:

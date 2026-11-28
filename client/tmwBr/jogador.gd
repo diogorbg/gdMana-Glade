@@ -38,6 +38,15 @@ func olharPara(ponto: Vector2) -> void:
 		direcao = ('left' if d.x < 0 else 'right') if absf(d.x) > absf(d.y) else ('up' if d.y < 0 else 'down')
 
 
+## Para onde o jogador está virado, como vetor de tamanho 1.
+func frente() -> Vector2:
+	match direcao:
+		'left': return Vector2.LEFT
+		'right': return Vector2.RIGHT
+		'up': return Vector2.UP
+	return Vector2.DOWN
+
+
 ## Na diagonal, mantém a direção atual se ela é uma das duas; no analógico, o
 ## eixo mais inclinado decide.
 func _direcaoDe(entrada: Vector2) -> String:
