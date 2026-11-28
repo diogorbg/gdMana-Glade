@@ -1,11 +1,15 @@
 extends CharacterBody2D
-## Jogador do TMW andando livre pelo mapa com o teclado (setas ou WASD), com o
-## corpo e o cabelo dos sprites do TMW. A origem do nó é o pé (no TMW, o centro
-## do tile), e a colisão é um círculo pequeno nele. Para ficar na frente ou atrás
-## das árvores e casas, ponha o jogador no mapa com [method TmxMap.addBeing].
+## Jogador do TMW andando livre pelo mapa, pelas ações move_left/right/up/down
+## do projeto (teclado e controle, com o analógico), com o corpo e o cabelo dos
+## sprites do TMW. A origem do nó é o pé (no TMW, o centro do tile), e a colisão
+## é um círculo pequeno nele. Para ficar na frente ou atrás das árvores e casas,
+## ponha o jogador no mapa com [method TmxMap.addBeing].
 
-## Velocidade em pixels por segundo (no TMW, 1 tile a cada 150 ms).
+## Velocidade em pixels por segundo (no TMW, 1 tile a cada 150 ms). Com o
+## analógico, inclinar pouco anda mais devagar.
 @export var velocidade := 32.0 / 0.15
+## Desligado, o jogador fica parado (ex.: durante uma conversa).
+@export var podeAndar := true
 
 @onready var corpo: TmwSprite = $Corpo
 @onready var cabelo: TmwSprite = $Cabelo
@@ -16,10 +20,8 @@ var direcao := 'down'
 
 
 func _physics_process(_delta: float) -> void:
-	var entrada := Vector2(
-			_tecla(KEY_RIGHT, KEY_D) - _tecla(KEY_LEFT, KEY_A),
-			_tecla(KEY_DOWN, KEY_S) - _tecla(KEY_UP, KEY_W))
-	velocity = entrada.normalized() * velocidade
+	var entrada := Input.get_vector('move_left', 'move_right', 'move_up', 'move_down') if podeAndar else Vector2.ZERO
+	velocity = entrada * velocidade
 	move_and_slide()
 	if entrada:
 		direcao = _direcaoDe(entrada)
@@ -29,15 +31,18 @@ func _physics_process(_delta: float) -> void:
 	cabelo.play(acao, direcao)
 
 
-func _tecla(seta: Key, letra: Key) -> int:
-	return int(Input.is_physical_key_pressed(seta) or Input.is_physical_key_pressed(letra))
+## Vira para um ponto do mapa (ex.: o NPC com quem vai conversar).
+func olharPara(ponto: Vector2) -> void:
+	var d := ponto - position
+	if d:
+		direcao = ('left' if d.x < 0 else 'right') if absf(d.x) > absf(d.y) else ('up' if d.y < 0 else 'down')
 
 
-## Na diagonal, mantém a direção atual se ela é uma das duas.
+## Na diagonal, mantém a direção atual se ela é uma das duas; no analógico, o
+## eixo mais inclinado decide.
 func _direcaoDe(entrada: Vector2) -> String:
-	var pressionadas := {'left': entrada.x < 0, 'right': entrada.x > 0, 'up': entrada.y < 0, 'down': entrada.y > 0}
-	if pressionadas[direcao]:
+	var horizontal := 'left' if entrada.x < 0 else 'right'
+	var vertical := 'up' if entrada.y < 0 else 'down'
+	if absf(absf(entrada.x) - absf(entrada.y)) < 0.2 and direcao in [horizontal, vertical]:
 		return direcao
-	if entrada.x:
-		return 'left' if entrada.x < 0 else 'right'
-	return 'up' if entrada.y < 0 else 'down'
+	return horizontal if absf(entrada.x) > absf(entrada.y) else vertical

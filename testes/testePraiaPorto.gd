@@ -1,7 +1,15 @@
 extends Node2D
 ## Abre o mapa 007 (Praia do Porto) do TMW-BR pelo TmxMap, com o jogador
-## andando e colidindo. Setas/WASD andam, a roda dá zoom, o 0 volta para o
-## zoom 1 e o F11 (ou o botão) liga a tela cheia com zoom 4x.
+## andando e colidindo e os NPCs do mapa. As ações move_* do projeto (setas,
+## WASD, direcional ou analógico do controle) andam, o clique num NPC conversa
+## com ele, a roda dá zoom, o 0 volta para o zoom 1 e o F11 (ou o botão) liga a
+## tela cheia com zoom 4x.
+##
+## Os NPCs são os do servidor (server/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn,
+## um Map do gdMana com o jogador p1): para cada ScriptNode com aparência, a cena
+## cria um TmwNpc (só o visual e o clique) no tile dele, que some e aparece
+## junto com o ScriptNode (disableNpc/enableNpc). A conversa vai para a
+## DialogBox pelo UiChannel, e o jogador não anda enquanto ela está aberta.
 
 const ZOOM_MIN := 0.125
 const ZOOM_MAX := 8.0
@@ -12,6 +20,9 @@ const INICIO := Vector2i(63, 31)
 @onready var mapa: TmxMap = $Mapa
 @onready var jogador: CharacterBody2D = $Jogador
 @onready var camera: Camera2D = $Jogador/Camera2D
+@onready var servidor: Map = $Servidor
+@onready var p1: PlayerServer = $Servidor/p1
+@onready var box: DialogBox = $Interface/DialogBox
 @onready var info: Label = $Interface/Info
 @onready var botaoTelaCheia: CheckButton = $Interface/TelaCheia
 
@@ -27,14 +38,56 @@ func _ready() -> void:
 	jogador.position = mapa.cellCenter(_livreMaisPerto(INICIO))
 	botaoTelaCheia.toggled.connect(_telaCheia)
 
-	var camadas: PackedStringArray = []
-	for camada in mapa.layers:  # entre parênteses as escondidas, como a de colisão
-		camadas.append(camada.name if camada.visible else '(%s)' % camada.name)
-	print('mapa: %s, %dx%d tiles, %d fontes no TileSet, %d objetos' % [mapa.properties.get('name', '?'),
-			mapa.mapSize.x, mapa.mapSize.y, mapa.tileSet.get_source_count(), mapa.objects.size()])
-	print('camadas: ', ', '.join(camadas))
-	info.text = '%s (%s)\nsetas/WASD: andar · roda: zoom · 0: zoom 1 · F11: tela cheia' % [
+	p1.channel = UiChannel.new(box)
+	p1.lang = TranslationServer.get_locale()
+	var quantos := _criarNpcs()
+
+	print('mapa: %s, %dx%d tiles, %d NPCs com sprite de %d' % [mapa.properties.get('name', '?'),
+			mapa.mapSize.x, mapa.mapSize.y, quantos, servidor.npcs.size()])
+	info.text = '%s (%s)\nsetas/WASD/controle: andar · clique: falar · roda: zoom · 0: zoom 1 · F11: tela cheia' % [
 			mapa.properties.get('name', '?'), mapa.tmxPath.get_file()]
+
+
+func _physics_process(_delta: float) -> void:
+	jogador.podeAndar = _livre()
+
+
+## Um TmwNpc por ScriptNode do servidor que tem sprite. Devolve quantos.
+func _criarNpcs() -> int:
+	var quantos := 0
+	for node in servidor.get_children():
+		if node is not ScriptNode:
+			continue
+		var npc := TmwNpc.new()
+		npc.sprite = node.sprite
+		if not npc.hasSprite():
+			npc.free()  # gatilhos (#regras) e warps não aparecem
+			continue
+		npc.name = node.name
+		npc.npcId = node.name
+		npc.displayName = node.npc.name
+		npc.position = mapa.cellCenter(mapa.cellAt(node.position))
+		npc.visible = node.visible
+		mapa.addBeing(npc)
+		npc.clicked.connect(_falar)
+		node.visibility_changed.connect(_sincronizar.bind(node, npc))
+		quantos += 1
+	return quantos
+
+
+func _sincronizar(node: ScriptNode, npc: TmwNpc) -> void:
+	npc.visible = node.visible
+
+
+func _livre() -> bool:
+	return not p1.currentNpc and not box.visible
+
+
+func _falar(npc: TmwNpc) -> void:
+	if not _livre():
+		return
+	jogador.olharPara(npc.position)
+	await p1.talkNpc(npc.npcId)
 
 
 func _unhandled_input(event: InputEvent) -> void:

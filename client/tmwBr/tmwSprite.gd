@@ -14,6 +14,13 @@ extends Node2D
 		xmlPath = value
 		if is_inside_tree():
 			_load()
+## Variante do sprite (o variant do npcs.xml): nos XML com variants, soma
+## variante * variant_offset aos índices dos quadros.
+@export var variant := 0:
+	set(value):
+		variant = value
+		if is_inside_tree():
+			_load()
 ## Cores da tinta (canal W do TMW, como no hair.xml), do escuro para o claro.
 ## Vazio = sem tinta.
 @export var dye := PackedColorArray():
@@ -63,6 +70,16 @@ func play(newAction: String, newDirection := direction, restart := false) -> voi
 	_pick()
 
 
+## Retângulo do quadro atual, nas coordenadas do nó (vazio sem quadro).
+func frameRect() -> Rect2:
+	if _frames.is_empty():
+		return Rect2()
+	var frame := _frames[_index]
+	var iset := frame.imageset
+	var pos := Vector2(-iset.size.x / 2.0, -iset.size.y) + iset.offset + frame.offset
+	return Rect2(pos.floor(), iset.size)
+
+
 func _process(delta: float) -> void:
 	if _frames.size() < 2 or _frames[_index].delay <= 0.0:
 		return
@@ -85,8 +102,7 @@ func _draw() -> void:
 	var frame := _frames[_index]
 	var iset := frame.imageset
 	var cell := Vector2i(frame.index % iset.columns, frame.index / iset.columns)
-	var pos := Vector2(-iset.size.x / 2.0, -iset.size.y) + iset.offset + frame.offset
-	draw_texture_rect_region(iset.texture, Rect2(pos.floor(), iset.size), Rect2(cell * iset.size, iset.size))
+	draw_texture_rect_region(iset.texture, frameRect(), Rect2(cell * iset.size, iset.size))
 
 
 func _pick() -> void:
@@ -133,6 +149,8 @@ func _readFile(path: String, imagesets: Dictionary[String, Imageset]) -> void:
 		return
 	# os src são relativos à raiz dos dados (a pasta que tem a graphics/)
 	var dataRoot := path.left(path.rfind('/graphics/') + 1)
+	var variants := root.attrInt('variants')
+	var variantOffset := (variant % variants) * root.attrInt('variant_offset') if variants > 0 else 0
 	for node in root.children:
 		match node.name:
 			'imageset':
@@ -159,11 +177,11 @@ func _readFile(path: String, imagesets: Dictionary[String, Imageset]) -> void:
 				var anims := {}
 				for anim in node.children:
 					if anim.name == 'animation':
-						anims[anim.attr('direction', 'default')] = _readAnimation(anim, iset)
+						anims[anim.attr('direction', 'default')] = _readAnimation(anim, iset, variantOffset)
 				_actions[actionName] = anims
 
 
-func _readAnimation(anim: TmxMap.XmlNode, iset: Imageset) -> Dictionary:
+func _readAnimation(anim: TmxMap.XmlNode, iset: Imageset, variantOffset: int) -> Dictionary:
 	var frames: Array[Frame] = []
 	var end := false
 	for node in anim.children:
@@ -171,10 +189,10 @@ func _readAnimation(anim: TmxMap.XmlNode, iset: Imageset) -> Dictionary:
 		var delay := node.attrInt('delay') / 1000.0
 		match node.name:
 			'frame':
-				frames.append(_frame(iset, node.attrInt('index'), offset, delay))
+				frames.append(_frame(iset, node.attrInt('index') + variantOffset, offset, delay))
 			'sequence':
 				for i in range(node.attrInt('start'), node.attrInt('end') + 1):
-					frames.append(_frame(iset, i, offset, delay))
+					frames.append(_frame(iset, i + variantOffset, offset, delay))
 			'end':
 				end = true
 	return {'frames': frames, 'end': end}

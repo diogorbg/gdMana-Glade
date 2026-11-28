@@ -221,96 +221,115 @@ script = ExtResource("1_map")
 position = Vector2(5600, 2976)
 script = ExtResource("2_node")
 npc = SubResource("Resource_gaspar")
+sprite = 160
 
 [node name="guardaDoNavio" type="Node2D" parent="."]
 position = Vector2(640, 3168)
 script = ExtResource("2_node")
 npc = SubResource("Resource_guarda")
+sprite = 302
 
 [node name="jornaleiro" type="Node2D" parent="."]
 position = Vector2(3040, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_jornaleiro")
+sprite = 130
 
 [node name="luiz" type="Node2D" parent="."]
 position = Vector2(2400, 1184)
 script = ExtResource("2_node")
 npc = SubResource("Resource_luiz")
+sprite = 100
 
 [node name="jaime" type="Node2D" parent="."]
 position = Vector2(1952, 1184)
 script = ExtResource("2_node")
 npc = SubResource("Resource_jaime")
+sprite = 150
 
 [node name="regras" type="Node2D" parent="."]
 position = Vector2(2016, 992)
 script = ExtResource("2_node")
 npc = SubResource("Resource_regras")
+sprite = 0
 
 [node name="menirAlma" type="Node2D" parent="."]
 position = Vector2(2400, 2464)
 script = ExtResource("2_node")
 npc = SubResource("Resource_menir")
+sprite = 144
 
 [node name="menir007" type="Node2D" parent="."]
 position = Vector2(2400, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_menir007")
+sprite = 0
 
 [node name="placaHospital" type="Node2D" parent="."]
 position = Vector2(1984, 960)
 script = ExtResource("2_node")
 npc = SubResource("Resource_placaHospital")
+sprite = 300
 
 [node name="placaHotelCabana" type="Node2D" parent="."]
 position = Vector2(3296, 1984)
 script = ExtResource("2_node")
 npc = SubResource("Resource_placaHotelCabana")
+sprite = 300
 
 [node name="placaHotelCasaGrande" type="Node2D" parent="."]
 position = Vector2(4352, 2528)
 script = ExtResource("2_node")
 npc = SubResource("Resource_placaHotelCasaGrande")
+sprite = 300
 
 [node name="paraNavio1" type="Node2D" parent="."]
 position = Vector2(736, 2976)
 script = ExtResource("2_node")
 npc = SubResource("Resource_paraNavio1")
+sprite = 45
 
 [node name="eliana" type="Node2D" parent="."]
 position = Vector2(4864, 2848)
 script = ExtResource("2_node")
 npc = SubResource("Resource_eliana")
+sprite = 108
 
 [node name="operario" type="Node2D" parent="."]
 position = Vector2(5184, 2080)
 script = ExtResource("2_node")
 npc = SubResource("Resource_operario")
+sprite = 155
 
 [node name="igor" type="Node2D" parent="."]
 position = Vector2(2624, 1664)
 script = ExtResource("2_node")
 npc = SubResource("Resource_igor")
+sprite = 102
 
 [node name="animadora" type="Node2D" parent="."]
 position = Vector2(1984, 1536)
 script = ExtResource("2_node")
 npc = SubResource("Resource_animadora")
+sprite = 165
 
 [node name="bardoDoDeserto" type="Node2D" parent="."]
 position = Vector2(4448, 2592)
 script = ExtResource("2_node")
 npc = SubResource("Resource_bardo")
+sprite = 152
 
 [node name="veronica" type="Node2D" parent="."]
 position = Vector2(2688, 1696)
 script = ExtResource("2_node")
 npc = SubResource("Resource_veronica")
+sprite = 106
 
 [node name="negociante" type="Node2D" parent="."]
 position = Vector2(2304, 1824)
 script = ExtResource("2_node")
 npc = SubResource("Resource_negociante")
+sprite = 115
 
 [node name="reiComerciantes" type="Node2D" parent="."]
 visible = false
@@ -321,103 +340,124 @@ npc = SubResource("Resource_rei")
 position = Vector2(4192, 3616)
 script = ExtResource("2_node")
 npc = SubResource("Resource_pescador")
+sprite = 311
 
 [node name="fred" type="Node2D" parent="."]
 position = Vector2(1888, 1152)
 script = ExtResource("2_node")
 npc = SubResource("Resource_fred")
+sprite = 102
 
 [node name="pablo" type="Node2D" parent="."]
 position = Vector2(640, 1408)
 script = ExtResource("2_node")
 npc = SubResource("Resource_pablo")
+sprite = 310
 
 [node name="selim" type="Node2D" parent="."]
 position = Vector2(3296, 2784)
 script = ExtResource("2_node")
 npc = SubResource("Resource_selim")
+sprite = 128
 
 [node name="gismo" type="Node2D" parent="."]
 position = Vector2(2112, 1120)
 script = ExtResource("2_node")
 npc = SubResource("Resource_gismo")
+sprite = 311
 
 [node name="espada" type="Node2D" parent="."]
 position = Vector2(5760, 1408)
 script = ExtResource("2_node")
 npc = SubResource("Resource_espada")
+sprite = 402
 
 [node name="miraj" type="Node2D" parent="."]
 position = Vector2(1856, 2400)
 script = ExtResource("2_node")
 npc = SubResource("Resource_miraj")
+sprite = 323
 
 [node name="cartola1" type="Node2D" parent="."]
 position = Vector2(1664, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola1")
+sprite = 333
 
 [node name="cartola2" type="Node2D" parent="."]
 position = Vector2(1728, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola2")
+sprite = 333
 
 [node name="cartola3" type="Node2D" parent="."]
 position = Vector2(1792, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola3")
+sprite = 333
 
 [node name="cartola4" type="Node2D" parent="."]
 position = Vector2(1856, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola4")
+sprite = 333
 
 [node name="cartola5" type="Node2D" parent="."]
 position = Vector2(1920, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola5")
+sprite = 333
 
 [node name="cartola6" type="Node2D" parent="."]
 position = Vector2(1984, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola6")
+sprite = 333
 
 [node name="cartola7" type="Node2D" parent="."]
 position = Vector2(2048, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola7")
+sprite = 333
 
 [node name="cartola1Puft" type="Node2D" parent="."]
 position = Vector2(1664, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola1Puft")
+sprite = 334
 
 [node name="cartola2Puft" type="Node2D" parent="."]
 position = Vector2(1728, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola2Puft")
+sprite = 334
 
 [node name="cartola3Puft" type="Node2D" parent="."]
 position = Vector2(1792, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola3Puft")
+sprite = 334
 
 [node name="cartola4Puft" type="Node2D" parent="."]
 position = Vector2(1856, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola4Puft")
+sprite = 334
 
 [node name="cartola5Puft" type="Node2D" parent="."]
 position = Vector2(1920, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola5Puft")
+sprite = 334
 
 [node name="cartola6Puft" type="Node2D" parent="."]
 position = Vector2(1984, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola6Puft")
+sprite = 334
 
 [node name="cartola7Puft" type="Node2D" parent="."]
 position = Vector2(2048, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola7Puft")
+sprite = 334
