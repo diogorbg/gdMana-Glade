@@ -53,14 +53,23 @@ class Imageset:
 	var offset := Vector2.ZERO
 	var columns := 1
 
-## ação → direção → {frames: Array[Frame], end: bool}
+## O que sai da leitura de um XML (com os incluídos), guardado para os outros
+## sprites iguais: só é lido, ninguém muda.
+class Parsed:
+	var actions: Dictionary[String, Dictionary] = {}
+	var dyeSlots: Array[PackedStringArray] = []
+
+## "xml#variante" → o XML já lido (cada um é lido do disco uma vez só)
+static var _parsed: Dictionary[String, Parsed] = {}
+
+## ação → direção → {frames: Array[Frame], end: bool} (compartilhado: não mude)
 var _actions: Dictionary[String, Dictionary] = {}
 var _frames: Array[Frame] = []
 var _end := false
 var _index := 0
 var _time := 0.0
 ## Os canais de tinta de cada imageset, como no src: "W", ou já com a paleta
-## ("W:#ffffff,000000").
+## ("W:#ffffff,000000"). Compartilhado: não mude.
 var _dyeSlots: Array[PackedStringArray] = []
 
 
@@ -226,18 +235,28 @@ static func paletteColor(colors: PackedColorArray, intensity: int) -> Color:
 
 
 func _load() -> void:
-	_actions.clear()
-	_dyeSlots.clear()
-	if xmlPath:
-		var imagesets: Dictionary[String, Imageset] = {}
-		_readFile(xmlPath, imagesets)
+	var parsed := _parse(xmlPath, variant) if xmlPath else Parsed.new()
+	_actions = parsed.actions
+	_dyeSlots = parsed.dyeSlots
 	_pick()
 	_updateDye()
 
 
+## O XML [param path] lido com a variante [param variantNumber] (do disco só
+## na primeira vez; as outras pegam o guardado).
+static func _parse(path: String, variantNumber: int) -> Parsed:
+	var key := '%s#%d' % [path, variantNumber]
+	if not _parsed.has(key):
+		var parsed := Parsed.new()
+		var imagesets: Dictionary[String, Imageset] = {}
+		_readFile(path, variantNumber, imagesets, parsed)
+		_parsed[key] = parsed
+	return _parsed[key]
+
+
 ## Lê um XML do sprite (e os incluídos). Como no ManaVerse, o primeiro
 ## imageset e a primeira ação com um nome valem; os repetidos são ignorados.
-func _readFile(path: String, imagesets: Dictionary[String, Imageset]) -> void:
+static func _readFile(path: String, variantNumber: int, imagesets: Dictionary[String, Imageset], parsed: Parsed) -> void:
 	var root := TmxMap.readXml(path)
 	if root == null or root.name != 'sprite':
 		push_error('TmwSprite: não é um sprite do TMW: %s' % path)
@@ -245,7 +264,7 @@ func _readFile(path: String, imagesets: Dictionary[String, Imageset]) -> void:
 	# os src são relativos à raiz dos dados (a pasta que tem a graphics/)
 	var dataRoot := path.left(path.rfind('/graphics/') + 1)
 	var variants := root.attrInt('variants')
-	var variantOffset := (variant % variants) * root.attrInt('variant_offset') if variants > 0 else 0
+	var variantOffset := (variantNumber % variants) * root.attrInt('variant_offset') if variants > 0 else 0
 	for node in root.children:
 		match node.name:
 			'imageset':
@@ -256,7 +275,7 @@ func _readFile(path: String, imagesets: Dictionary[String, Imageset]) -> void:
 				# o que vem depois do | são os canais da tinta
 				var src := node.attr('src').get_slice('|', 0)
 				if node.attr('src').contains('|'):
-					_dyeSlots.append(node.attr('src').get_slice('|', 1).split(';', false))
+					parsed.dyeSlots.append(node.attr('src').get_slice('|', 1).split(';', false))
 				iset.texture = load(dataRoot + src) as Texture2D
 				if iset.texture == null:
 					push_error('TmwSprite: imagem não encontrada: %s' % (dataRoot + src))
@@ -266,20 +285,20 @@ func _readFile(path: String, imagesets: Dictionary[String, Imageset]) -> void:
 				iset.columns = maxi(1, iset.texture.get_width() / iset.size.x)
 				imagesets[isetName] = iset
 			'include':
-				_readFile(path.get_base_dir().path_join(node.attr('file')), imagesets)
+				_readFile(path.get_base_dir().path_join(node.attr('file')), variantNumber, imagesets, parsed)
 			'action':
 				var actionName := node.attr('name')
 				var iset: Imageset = imagesets.get(node.attr('imageset'))
-				if _actions.has(actionName) or iset == null:
+				if parsed.actions.has(actionName) or iset == null:
 					continue
 				var anims := {}
 				for anim in node.children:
 					if anim.name == 'animation':
 						anims[anim.attr('direction', 'default')] = _readAnimation(anim, iset, variantOffset)
-				_actions[actionName] = anims
+				parsed.actions[actionName] = anims
 
 
-func _readAnimation(anim: TmxMap.XmlNode, iset: Imageset, variantOffset: int) -> Dictionary:
+static func _readAnimation(anim: TmxMap.XmlNode, iset: Imageset, variantOffset: int) -> Dictionary:
 	var frames: Array[Frame] = []
 	var end := false
 	for node in anim.children:
@@ -296,7 +315,7 @@ func _readAnimation(anim: TmxMap.XmlNode, iset: Imageset, variantOffset: int) ->
 	return {'frames': frames, 'end': end}
 
 
-func _frame(iset: Imageset, index: int, offset: Vector2, delay: float) -> Frame:
+static func _frame(iset: Imageset, index: int, offset: Vector2, delay: float) -> Frame:
 	var frame := Frame.new()
 	frame.imageset = iset
 	frame.index = index

@@ -110,6 +110,11 @@ class Tileset:
 
 var _tilesets: Array[Tileset] = []
 
+## caminho → textura dos tilesets já carregados. Sem isso, a textura sai da
+## memória junto com o mapa (o clear solta o TileSet), e voltar ao mapa a lê
+## do disco de novo.
+static var _textures: Dictionary[String, Texture2D] = {}
+
 
 func _ready() -> void:
 	if tmxPath:
@@ -226,7 +231,11 @@ func _addTileset(node: XmlNode, dir: String) -> bool:
 		push_error('TmxMap: tileset sem imagem (coleção de imagens não é suportada): %s' % ts.name)
 		return false
 	var imagePath := dir.path_join(image.attr('source')).simplify_path()
-	ts.texture = load(imagePath) as Texture2D
+	if not _textures.has(imagePath):
+		var texture := load(imagePath) as Texture2D
+		if texture:
+			_textures[imagePath] = texture
+	ts.texture = _textures.get(imagePath)
 	if ts.texture == null:
 		push_error('TmxMap: imagem do tileset não encontrada: %s' % imagePath)
 		return false
