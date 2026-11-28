@@ -1,7 +1,8 @@
 extends SceneTree
-## Monta a cena da Godot (.tscn) de cada mapa do Tiled: o TmxMap já com as
-## camadas, o TileSet e a borda, salvo ao lado do .tmx (maps/007.tmx →
-## maps/007.tscn). O TmxMap.loadScene carrega a cena no lugar do loadTmx, sem
+## Monta a cena da Godot de cada mapa do Tiled: o TmxMap já com as camadas, o
+## TileSet e a borda, salvo ao lado do .tmx (maps/007.tmx → maps/007.scn).
+## A cena é binária (.scn) porque as células das camadas são dados binários: em
+## texto, ela fica enorme e a Godot avisa ao salvar. O TmxMap.loadScene carrega a cena no lugar do loadTmx, sem
 ## ler o XML nem montar nada na hora. As texturas dos tilesets ficam como
 ## referências aos .png importados.
 ##
@@ -45,7 +46,7 @@ func _montar(id: String) -> bool:
 	if err != OK:
 		push_error('bakeTmx: não deu para montar a cena de %s (%s)' % [tmx, error_string(err)])
 		return false
-	var path := MAPS + id + '.tscn'
+	var path := MAPS + id + '.scn'
 	err = ResourceSaver.save(scene, path)
 	if err != OK:
 		push_error('bakeTmx: não deu para salvar %s (%s)' % [path, error_string(err)])

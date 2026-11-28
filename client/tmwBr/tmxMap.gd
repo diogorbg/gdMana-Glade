@@ -112,13 +112,10 @@ class Tileset:
 
 var _tilesets: Array[Tileset] = []
 
-## caminho → textura dos tilesets já carregados. Sem isso, a textura sai da
-## memória junto com o mapa (o clear solta o TileSet), e voltar ao mapa a lê
-## do disco de novo.
-static var _textures: Dictionary[String, Texture2D] = {}
 
-
-## caminho → cena montada (.tscn do bakeTmx.gd) já carregada.
+## caminho → cena montada (.scn do bakeTmx.gd) já carregada. Guardar a cena é
+## o que segura as texturas dela na memória (a Godot só mantém um recurso
+## enquanto alguém tem referência a ele), então voltar ao mapa não lê do disco.
 static var _scenes: Dictionary[String, PackedScene] = {}
 
 
@@ -288,11 +285,7 @@ func _addTileset(node: XmlNode, dir: String) -> bool:
 		push_error('TmxMap: tileset sem imagem (coleção de imagens não é suportada): %s' % ts.name)
 		return false
 	var imagePath := dir.path_join(image.attr('source')).simplify_path()
-	if not _textures.has(imagePath):
-		var texture := load(imagePath) as Texture2D
-		if texture:
-			_textures[imagePath] = texture
-	ts.texture = _textures.get(imagePath)
+	ts.texture = load(imagePath) as Texture2D
 	if ts.texture == null:
 		push_error('TmxMap: imagem do tileset não encontrada: %s' % imagePath)
 		return false

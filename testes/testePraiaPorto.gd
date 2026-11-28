@@ -29,7 +29,7 @@ extends Node2D
 const ServidorMonstros := preload("res://testes/servidorMonstros.gd")
 const TMX := 'res://client/tmwBr/maps/%s.tmx'
 ## A cena montada pelo client/tmwBr/bakeTmx.gd (ver usarCena).
-const CENA := 'res://client/tmwBr/maps/%s.tscn'
+const CENA := 'res://client/tmwBr/maps/%s.scn'
 
 ## Carrega o mapa pela cena montada (CENA), se ela existe; desligado, monta
 ## na hora pelo .tmx (TMX). Para comparar o tempo da troca de mapa.
