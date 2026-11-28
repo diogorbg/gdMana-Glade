@@ -143,6 +143,11 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `itemHeal(hp, sp)` (no `useScript`) | Comando do `useScript` da tabela de itens: soma vida e mana. Por enquanto cura de uma vez (no eAthena, a cura vem aos poucos). | `itemheal` |
 | `addItem(Item.x, n)` (no `useScript`) | Comando do `useScript`: dá itens (ex.: o frasco vazio de volta). | `getitem` |
 | `ItemUse.setup({Item.x: ITEM_X})` | Os itens que se usam por um script (`ITEM_*`, um NPC sem mapa, com o `_onUse`): os que conversam ou esperam. Gastar o item é papel do script. O `usedItem` do script diz qual item foi usado. | `doevent "X::OnUse"` / `callfunc` no `item_db` |
+| `player.equip(Item.x)` | Equipa o item (o jogador precisa ter) nas posições do `loc` dele, tirando o que estava lá (a arma de duas mãos tira o escudo, e vice-versa). Confere o gênero; ignora o pedido durante a conversa e com o jogador morto. O item equipado continua no inventário. | `pc_equipitem` (o pedido do cliente) |
+| `player.unequip(Item.x)` | Tira o item do corpo (ele fica no inventário). Também ignorado durante a conversa e com o jogador morto. | `pc_unequipitem` |
+| `player.nude()` | Tira todo o equipamento (para o NPC: não confere nada). | `nude` |
+| `player.getEquipId(Loc.WEAPON)` | O item equipado na posição (`ItemRes.Loc`), ou **0** se ela está vazia (no eAthena, -1). `equip_hand1` = `Loc.WEAPON`, `equip_hand2` = `Loc.SHIELD`. | `getequipid` |
+| `player.isEquipped(Item.x)` | Se o item está equipado. | `isequipped` (Hercules, com um item) |
 | `await sleep(1000)` | Espera um tempo (em milissegundos), com o jogador ainda na conversa. Não espera a leitura. | `sleep2(1000)` |
 | `await askYesNo()` | Opções "Yes."/"No." prontas; devolve `true` no sim. | `askyesno` (ML) |
 | `rand(n)` / `rand(a, b)` | Número sorteado de 0 a n - 1 / de a a b (inclusive). | `rand` |
@@ -186,6 +191,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.moveTo(cell)` / `player.cell` | O cliente avisa o tile novo do jogador (quem anda é ele), e o servidor vê se ali há um warp ou a área de toque de um NPC. Chegar pelo warp não conta: quem cai em cima de um warp só vai por ele depois de sair e voltar. Conversando, não toca em nada. |
 | `player.touchNpc(npcId)` | Roda o `_onTouch()` do NPC e espera, como se o jogador entrasse na área (útil em teste). |
 | `player.warped(map, cell)` | Sinal do warp, para o cliente trocar de mapa. |
+| `player.equipChanged(item, pos, equipado)` / `player.equipment` | Sinal do equipamento (equipar, tirar, ou o `delItem` do último item equipado), para o cliente trocar o sprite / o item de cada posição (um bit de `ItemRes.Loc` por chave). |
 | `map.getMap(id)` / `map.touchAt(cell)` | O mapa carregado `id` (um irmão do `Map`) / o warp ou NPC de área que cobre o tile (se as áreas se sobrepõem, vale o primeiro filho). |
 | `player.isFemale()` / `player.isMale()` | Atalhos para `player.sex == PlayerServer.Sex.FEMALE` / `MALE` (no eAthena, `Sex == 0` / `Sex == 1`). |
 | `listQuests()`, `listItems()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |

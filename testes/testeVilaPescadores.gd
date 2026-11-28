@@ -73,6 +73,7 @@ func _zerar() -> void:
 	p1.forgetCopies()
 	p1.quests.clear()
 	p1.questTimes.clear()
+	p1.nude()
 	p1.items.clear()
 	p1.temp.clear()
 	p1.hp = p1.maxHp

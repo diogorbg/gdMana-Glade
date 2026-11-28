@@ -41,8 +41,14 @@ A `testeGodette.tscn` deve sair sem `ObjectDB instances leaked`. Se voltar, `--v
 
 ### Fase 4: dados do jogador (próxima)
 
-- [ ] **Salvar e carregar** quests e itens (pelo nome do enum). ⚠️ O JSON da Godot lê números como `float`: bits 53 a 63 perdem precisão. Use `ConfigFile`/`var_to_str` ou grave as quests como texto.
+- [ ] **Salvar e carregar** quests, itens e equipamento (pelo nome do enum). ⚠️ O JSON da Godot lê números como `float`: bits 53 a 63 perdem precisão. Use `ConfigFile`/`var_to_str` ou grave as quests como texto.
 - [ ] Limite de itens no inventário.
+- [ ] **Equipamento, o que falta** (o `PlayerServer.equip` já equipa e o jogador já veste):
+  - Nível do jogador, para conferir o `lvl` do item no `equip` (o `pc_isequip`). A espada da rocha também espera o `BaseLevel`.
+  - Atributos (`atk`, `def`, `mbonus` somados e o `equipScript` rodando, como o `pc_calcstatus`), e o `readparam` da espada.
+  - Flechas: o arco (`view` 11) equipa a munição sozinho, e cada tiro gasta uma.
+  - Sprite da arma no ataque: no TMW, a maioria das armas só tem a ação `attack` (ex.: a adaga), então só aparece quando o jogador atacar.
+  - Equipar pela rede (o pedido do cliente e o `equipChanged` para os outros jogadores), junto com o resto da Fase 8.
 
 ### Fase 3: conforto ao escrever NPC
 

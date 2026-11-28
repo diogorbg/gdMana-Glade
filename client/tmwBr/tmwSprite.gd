@@ -86,6 +86,18 @@ func play(newAction: String, newDirection := direction, restart := false) -> voi
 	_pick()
 
 
+## Mostra o mesmo quadro de [param other] (a ação, a direção e o tempo), para
+## uma camada que entrou no meio da animação (ex.: a roupa equipada andando)
+## não ficar fora de passo com o corpo.
+func syncTo(other: TmwSprite) -> void:
+	action = other.action
+	direction = other.direction
+	_pick()
+	if not _frames.is_empty():
+		_index = mini(other._index, _frames.size() - 1)
+		_time = other._time
+
+
 ## Retângulo do quadro atual, nas coordenadas do nó (vazio sem quadro).
 func frameRect() -> Rect2:
 	if _frames.is_empty():
@@ -285,7 +297,10 @@ static func _readFile(path: String, variantNumber: int, imagesets: Dictionary[St
 				iset.columns = maxi(1, iset.texture.get_width() / iset.size.x)
 				imagesets[isetName] = iset
 			'include':
-				_readFile(path.get_base_dir().path_join(node.attr('file')), variantNumber, imagesets, parsed)
+				# como no ManaVerse, relativo à graphics/sprites/, e não à pasta
+				# do XML (ex.: o equipment/leg/long-pants-male.xml inclui o
+				# player_male_base.xml)
+				_readFile(dataRoot.path_join('graphics/sprites').path_join(node.attr('file')), variantNumber, imagesets, parsed)
 			'action':
 				var actionName := node.attr('name')
 				var iset: Imageset = imagesets.get(node.attr('imageset'))

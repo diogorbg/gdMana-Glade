@@ -6,6 +6,10 @@ signal talkEnded(npc: ScriptRes, cancelled: bool)
 signal questChanged(questName: String, before: Variant, after: Variant)
 ## Item alterado por addItem/delItem/delItemAll/changeItems (0 = não tinha / acabou).
 signal itemChanged(item: int, before: int, after: int)
+## Item equipado ou desequipado (equip, unequip, nude, ou o delItem que tirou o
+## último): `pos` são as posições que ele ocupa (ou ocupava), a soma dos bits
+## de ItemRes.Loc. É a deixa do cliente para trocar o sprite.
+signal equipChanged(item: int, pos: int, equipped: bool)
 ## O jogador foi levado (warp) ao tile `cell` do mapa `map`, que pode ser o
 ## mesmo de antes. É a deixa do cliente para trocar o mapa e pôr o jogador lá.
 signal warped(map: Map, cell: Vector2i)
@@ -47,6 +51,13 @@ var temp: Dictionary = {}
 ## Inventário: quantidade de cada item, pelo id (só itens com quantidade > 0).
 ## Começa vazio: o inventário inicial é do jogo, não do gdMana.
 var items: Dictionary[int, int] = {}
+
+## O que está equipado: o id do item em cada posição, por um bit de
+## ItemRes.Loc. A arma de duas mãos aparece nas duas posições dela (WEAPON e
+## SHIELD). Como no eAthena, o item equipado continua no inventário (items): o
+## countItem conta ele, e o delItem que tira o último o desequipa antes.
+## Mude pelo equip/unequip/nude, que avisam o cliente (equipChanged).
+var equipment: Dictionary[int, int] = {}
 
 ## Por onde passam as conversas deste jogador (console, simulador, UI, rede).
 var channel: DialogChannel = ConsoleChannel.new()
@@ -109,6 +120,7 @@ func _simulate(npcId: String, item: int, choices: Array, delay: float, touched :
 	channel = sim
 	questChanged.connect(sim.noteQuest)
 	itemChanged.connect(sim.noteItem)
+	equipChanged.connect(sim.noteEquip)
 	warped.connect(sim.noteWarp)
 	sim.failed.connect(cancelTalk)
 	var started: bool
@@ -117,6 +129,7 @@ func _simulate(npcId: String, item: int, choices: Array, delay: float, touched :
 	else: started = await talkNpc(npcId)
 	questChanged.disconnect(sim.noteQuest)
 	itemChanged.disconnect(sim.noteItem)
+	equipChanged.disconnect(sim.noteEquip)
 	warped.disconnect(sim.noteWarp)
 	channel = previous
 	sim.finish(started)
@@ -224,8 +237,8 @@ func listItems() -> void:
 	if items.is_empty(): print('(nenhum)')
 	for id in items:
 		var item := Registry.getItem(id)
-		print_rich('[color=#a1ffe0][%d.%s][/color] x%d: %s' % [id, Registry.itemName(id),
-			items[id], tr(item.name) if item else '?'])
+		print_rich('[color=#a1ffe0][%d.%s][/color] x%d: %s%s' % [id, Registry.itemName(id),
+			items[id], tr(item.name) if item else '?', ' (equipado)' if isEquipped(id) else ''])
 
 # --- Vida e mana ----------------------------------------------------------
 # Funções do personagem ficam só aqui, sem atalho no ScriptRes: o NPC chama
@@ -530,7 +543,10 @@ func _changeItem(item: int, delta: int) -> void:
 	var before: int = items.get(item, 0)
 	var after := before + delta
 	if after > 0: items[item] = after
-	else: items.erase(item)
+	else:
+		items.erase(item)
+		# como o pc_delitem: o último item sai do corpo antes de sair do inventário
+		if isEquipped(item): _unequip(item)
 	debugVar('%s %s= %d -> %d' % [_itemKey(item), '+' if delta > 0 else '-', absi(delta), after])
 	itemChanged.emit(item, before, after)
 
@@ -548,6 +564,111 @@ func _canUseItem(item: int) -> bool:
 		debugVar("%s está conversando com '%s': uso de %s ignorado." % [playerName, currentNpc.name, _itemKey(item)])
 		return false
 	return true
+
+# --- Equipamento ----------------------------------------------------------
+# Como no eAthena, o pedido do cliente (equipar, tirar) é ignorado durante a
+# conversa e com o jogador morto (o clif_parse_EquipItem). O NPC tira o
+# equipamento pelo nude(), que não confere nada.
+
+## pc_equipitem do eAthena: equipa `item`, que o jogador precisa ter, nas
+## posições do ItemRes.loc dele. O que estava nelas sai antes (a arma de duas
+## mãos tira o escudo, e o escudo tira a arma de duas mãos). Devolve se o item
+## ficou equipado (já estar equipado conta). Não equipa, sem erro: sem o item,
+## com o gênero do item diferente do jogador, conversando ou morto. O item que
+## não se equipa (loc 0) é erro.
+## Ainda não confere o nível mínimo (ItemRes.lvl), porque o jogador não tem
+## nível, nem roda o equipScript.
+func equip(item: int) -> bool:
+	if not _validItem(item, 'equip'): return false
+	var res := Registry.getItem(item)
+	if not res.loc:
+		_error('equip: %s não se equipa (loc 0).' % _itemKey(item))
+		return false
+	if not _canChangeEquip(item, 'equip'): return false
+	if items.get(item, 0) <= 0:
+		debugVar('%s não tem %s: equip ignorado.' % [playerName, _itemKey(item)])
+		return false
+	# 2 = os dois (os outros são os valores de Sex)
+	if res.gender != 2 and res.gender != sex:
+		debugVar('%s não é para %s (gênero %d): equip ignorado.' % [_itemKey(item), playerName, res.gender])
+		return false
+	if isEquipped(item):
+		debugVar('%s já está equipado.' % _itemKey(item))
+		return true
+	for bit in _locBits(res.loc):
+		if bit in equipment: _unequip(equipment[bit])
+	for bit in _locBits(res.loc):
+		equipment[bit] = item
+	debugVar('%s equipou %s (loc %d)' % [playerName, _itemKey(item), res.loc])
+	equipChanged.emit(item, res.loc, true)
+	return true
+
+## pc_unequipitem do eAthena (pelo item, e não pela posição no inventário):
+## tira `item` do corpo, que continua no inventário. Devolve false se não
+## tirou: não estava equipado, ou o jogador está conversando ou morto.
+func unequip(item: int) -> bool:
+	if not _validItem(item, 'unequip'): return false
+	if not isEquipped(item):
+		debugVar('%s não está equipado: unequip ignorado.' % _itemKey(item))
+		return false
+	if not _canChangeEquip(item, 'unequip'): return false
+	_unequip(item)
+	return true
+
+## nude do eAthena: tira todo o equipamento. Para o NPC: não confere a
+## conversa nem a vida.
+func nude() -> void:
+	for item in _equippedItems():
+		_unequip(item)
+
+## getequipid do eAthena: o item equipado na posição `loc` (um valor de
+## ItemRes.Loc), ou 0 se ela está vazia (o eAthena devolve -1). O equip_hand1
+## de lá é Loc.WEAPON, e o equip_hand2, Loc.SHIELD.
+##   if player.getEquipId(Loc.WEAPON) == Item.setzer: ...
+func getEquipId(loc: int) -> int:
+	if loc not in ItemRes.Loc.values():
+		_error('getEquipId: %d não é uma posição de ItemRes.Loc.' % loc)
+		return 0
+	var item: int = equipment.get(loc, 0)
+	debugVar('equip %s -> %s' % [ItemRes.Loc.find_key(loc), _itemKey(item) if item else 'nada'])
+	return item
+
+## isequipped do Hercules (com um item só): se `item` está equipado.
+func isEquipped(item: int) -> bool:
+	return item in equipment.values()
+
+## Os itens equipados, sem repetir (a arma de duas mãos ocupa duas posições).
+func _equippedItems() -> Array[int]:
+	var out: Array[int] = []
+	for bit in equipment:
+		if equipment[bit] not in out: out.append(equipment[bit])
+	return out
+
+func _unequip(item: int) -> void:
+	var pos := 0
+	for bit in equipment.keys():
+		if equipment[bit] == item:
+			pos |= bit
+			equipment.erase(bit)
+	debugVar('%s tirou %s (loc %d)' % [playerName, _itemKey(item), pos])
+	equipChanged.emit(item, pos, false)
+
+## O pedido de equipar ou tirar pode ser atendido agora? Não é erro do script.
+func _canChangeEquip(item: int, caller: String) -> bool:
+	if currentNpc:
+		debugVar("%s está conversando com '%s': %s de %s ignorado." % [playerName, currentNpc.name, caller, _itemKey(item)])
+		return false
+	if isDead():
+		debugVar('%s está morto: %s de %s ignorado.' % [playerName, caller, _itemKey(item)])
+		return false
+	return true
+
+## Os bits de ItemRes.Loc ligados em `loc`.
+static func _locBits(loc: int) -> Array[int]:
+	var out: Array[int] = []
+	for bit: int in ItemRes.Loc.values():
+		if loc & bit: out.append(bit)
+	return out
 
 func _validItem(item: Variant, caller: String) -> bool:
 	if Registry.itemName(item): return true

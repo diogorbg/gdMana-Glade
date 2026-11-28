@@ -3,6 +3,10 @@
 ## a sua base (ex.: NpcBase) que dá nome aos enums (Item.x, Quest.x).
 @abstract class_name ScriptRes extends Resource
 
+## As posições de equipamento (o equip_* do eAthena), para o
+## player.getEquipId(Loc.WEAPON).
+const Loc = ItemRes.Loc
+
 var map: Map
 var player: PlayerServer
 ## No _onUse, o item usado (um script de item pode servir vários itens, ver

@@ -6,9 +6,9 @@
 # as células vazias) são os de lá. Célula vazia vale 0, como no eAthena (ele lê
 # com atoi). As linhas "@coluna:" que começam com "Servidor:" dizem o que o
 # eAthena do TMW-BR faz com o campo (conferido no itemdb.c, pc.c, battle.c e
-# npc.c, do tmw-br-dev). O gdMana, por enquanto, só usa o key, o name e o
-# useScript: o resto fica guardado para quando houver loja, equipamento e
-# combate.
+# npc.c, do tmw-br-dev). O gdMana, por enquanto, só usa o key, o name, o
+# useScript, o loc e o gender (PlayerServer.equip): o resto fica guardado para
+# quando houver loja, atributos e combate.
 #
 # A descrição não é do servidor: fica no items.xml do cliente
 # (client/tmwBr/items.xml), com o ícone e o nome que o jogador vê.
@@ -57,7 +57,8 @@
 # @gender: Vazio vale 0 (só feminino), mas no item_db ele só está vazio nos itens que não se usam nem se equipam.
 # @gender: Servidor: confere o gênero ao usar e ao equipar.
 # @loc(flags 1=pernas, 2=arma, 4=luvas, 8=capa, 16=acessório 1, 32=escudo, 64=pés, 128=acessório 2, 256=cabeça, 512=torso, 32768=munição): Loc. Onde se equipa: a soma das posições. Vazio = não se equipa.
-# @loc: A arma de duas mãos é 34 (arma + escudo). No TMW-BR, os anéis e colares usam 16 ou 128 e os amuletos (como o Trevo de Quatro Folhas), 8. Os nomes são os do tmwa (CAPE, MISC1 e MISC2).
+# @loc: A arma de duas mãos é 34 (arma + escudo). No TMW-BR, os anéis e colares usam 16 ou 128 e os amuletos (como o Trevo de Quatro Folhas), 8. Os nomes são os do tmwa (CAPE, MISC1 e MISC2), e são os do enum ItemRes.Loc.
+# @loc: Servidor: o item ocupa todas as posições do loc, e o que estava nelas sai. O equip_hand1 dos scripts é a arma (2), e o equip_hand2, o escudo (32).
 # @wlv(int): wLV. O nível da arma (no eAthena, de 1 a 4; no TMW-BR, as armas têm 1).
 # @wlv: Servidor: aumenta o ataque mínimo, que sai da destreza × (80 + wlv × 20) / 100. Também entra no refino, que o TMW não usa.
 # @lvl(int): Lvl (no itemdb.c, elv). O nível mínimo do personagem para usar ou equipar. 0 = qualquer nível.
@@ -69,7 +70,7 @@
 # @useScript: No item_db, é o script entre chaves (ex.: { itemheal 15,0; } nas comidas). Os comandos são os do ItemUse.Commands: itemHeal(hp, sp) e addItem(Item.x, quantidade), o getitem. Os itens vão pelo nome no enum (Item.x). A importação confere o texto, os comandos e os itens.
 # @useScript: O uso que conversa, espera ou decide (o doevent e o callfunc do item_db) não fica aqui: é um script ITEM_* (um NPC sem mapa), ligado ao item no useScripts do server/npcs/itemDb.gd. Ex.: o Croconut.
 # @useScript: Servidor: roda o script e gasta o item. O itemheal positivo cura aos poucos (a cada 0,5 s); aqui, por enquanto, cura de uma vez.
-# @equipScript(string): EquipScript. Como o useScript, para quando o item é equipado. Vazio = nenhum. Ainda não há equipamento no gdMana nem comandos para ele, e a importação não confere esta coluna.
+# @equipScript(string): EquipScript. Como o useScript, para quando o item é equipado. Vazio = nenhum. O gdMana já equipa (PlayerServer.equip), mas ainda não roda esta coluna (o jogador não tem atributos), e a importação não a confere.
 # @equipScript: No item_db, era o próprio script (ex.: { bonus bAgi,3; }). Dos itens daqui, só o Boné GM (725) tinha um: { bonus bNoWeaponDamage, 1; bonus bNoMagicDamage, 1; }.
 # @equipScript: Servidor: roda de novo cada vez que ele recalcula os atributos do jogador, com as variáveis @slotId e @itemId.
 id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	useScript	equipScript

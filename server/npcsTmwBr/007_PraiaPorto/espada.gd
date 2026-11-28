@@ -50,13 +50,12 @@ func _onTalk():
 
 ## L_DEST
 func _destruir():
-	# descobrir o comportamento destas funções
-	##fixme: o PlayerServer ainda não tem atributos nem equipamento (readparam, getequipid)
-	var equip := NADA
+	# equip_hand2 = Loc.SHIELD e equip_hand1 = Loc.WEAPON
+	var escudo := player.getEquipId(Loc.SHIELD) == Item.escudoAco
+	var setzer := player.getEquipId(Loc.WEAPON) == Item.setzer
+	var equip := int(setzer) * 2 + int(escudo)
+	##fixme: o PlayerServer ainda não tem atributos (readparam)
 	var stats := NADA
-	#var escudo := getequipid(equip_hand2) == Item.escudoAco
-	#var setzer := getequipid(equip_hand1) == Item.setzer
-	#equip = int(setzer) * 2 + int(escudo)
 	#var forte := readparam(bStr) >= 90
 	#var saudavel := readparam(bVit) >= 94
 	#stats = int(forte) * 2 + int(saudavel)
@@ -68,9 +67,8 @@ func _destruir():
 	# Só força ou só vitalidade, sem nenhum equipamento: o original não trata e só fecha.
 	if equip == NADA and stats in [1, 2]: return
 
-	#var arma := getequipid(equip_hand1)
-	#setTextVars({'arma': getItemName(arma) if arma != -1 else 'apenas sua coragem e sem qualquer arma'})
-	setTextVars({'arma': 'apenas sua coragem e sem qualquer arma'})
+	var arma := player.getEquipId(Loc.WEAPON)
+	setTextVars({'arma': getItemName(arma as Item) if arma else 'apenas sua coragem e sem qualquer arma'})
 	narrator('Com {arma} em mãos, você tenta destruir a espada.')
 	var x := rand(162, 170) # para onde a espada empurra o jogador
 	var y := rand(44, 46)

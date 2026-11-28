@@ -7,8 +7,8 @@ class_name ItemRes
 # Os campos e os valores são os do item_db.txt do eAthena (a descrição de cada
 # um está no topo do shared/db/items.tsv). Célula vazia vale 0, como o atoi do
 # eAthena. A descrição do item não é do servidor: fica no items.xml do cliente.
-# Por enquanto, o gdMana só usa o key, o name e o useScript: o resto fica
-# guardado para quando houver loja, equipamento e combate.
+# Por enquanto, o gdMana só usa o key, o name, o useScript, o loc e o gender
+# (equipamento): o resto fica guardado para quando houver loja e combate.
 
 ## Os tipos do item_db (Type), com os mesmos números.
 enum Type {
@@ -22,6 +22,23 @@ enum Type {
 	PET_EQUIP = 8,
 	ARROW = 10,
 	DELAYED_USE = 11, ## uso demorado
+}
+
+## As posições de equipamento (os bits do Loc do item_db), com os nomes do
+## tmwa. Um item ocupa a soma das posições dele (a arma de duas mãos é
+## WEAPON | SHIELD = 34). Ver PlayerServer.equip().
+enum Loc {
+	LEGS = 1,
+	WEAPON = 2,
+	GLOVES = 4,
+	CAPE = 8,
+	MISC1 = 16,
+	SHIELD = 32,
+	SHOES = 64,
+	MISC2 = 128,
+	HEAD = 256,
+	TORSO = 512,
+	ARROW = 32768, ## munição
 }
 
 ## Id do item (o valor no enum do jogo).
@@ -45,7 +62,7 @@ enum Type {
 ## Quem pode usar: os valores do PlayerServer.Sex (0 = feminino, 1 = masculino)
 ## e 2 = os dois.
 @export var gender: int
-## Onde se equipa (o Loc do item_db): a soma dos bits. 0 = não se equipa.
+## Onde se equipa (o Loc do item_db): a soma dos bits de Loc. 0 = não se equipa.
 @export_flags("Pernas:1", "Arma:2", "Luvas:4", "Capa:8", "Acessório 1:16", "Escudo:32", "Pés:64", "Acessório 2:128", "Cabeça:256", "Torso:512", "Munição:32768") var loc: int
 ## Nível da arma (o wLV do item_db).
 @export var wlv: int
@@ -58,7 +75,7 @@ enum Type {
 ## '' = o item não se usa, ou se usa por um script (ItemUse.setup).
 @export var useScript: String
 ## Como o useScript, para quando o item é equipado (o EquipScript do item_db).
-## '' = nenhum. Ainda não há equipamento no gdMana.
+## '' = nenhum. Ainda não roda: o PlayerServer equipa, mas não tem atributos.
 @export var equipScript: String
 
 ## o preço de venda (o sell, ou metade do price se ele é 0)
