@@ -1,12 +1,12 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://mpxfsuqgpwwk"]
 
-[ext_resource type="Script" path="res://client/tmwBr/tmxMap.gd" id="1_8ce0w"]
-[ext_resource type="Texture2D" path="res://client/tmwBr/graphics/tiles/collision.png" id="2_sjram"]
-[ext_resource type="Texture2D" path="res://client/tmwBr/graphics/tiles/cabana_in.png" id="3_u1n7b"]
-[ext_resource type="Texture2D" path="res://client/tmwBr/graphics/tiles/cabana_in_x3.png" id="4_wdtc2"]
-[ext_resource type="Texture2D" path="res://client/tmwBr/graphics/tiles/woodland_indoor.png" id="5_7r1m6"]
-[ext_resource type="Texture2D" path="res://client/tmwBr/graphics/tiles/woodland_indoor_x3.png" id="6_211lo"]
-[ext_resource type="Texture2D" path="res://client/tmwBr/graphics/tiles/Pots_x2.png" id="7_udil8"]
+[ext_resource type="Script" uid="uid://bp712xuxhjoaf" path="res://client/tmwBr/tmxMap.gd" id="1_8ce0w"]
+[ext_resource type="Texture2D" uid="uid://clw177msgibk4" path="res://client/tmwBr/graphics/tiles/collision.png" id="2_sjram"]
+[ext_resource type="Texture2D" uid="uid://yyg67ka3c4kj" path="res://client/tmwBr/graphics/tiles/cabana_in.png" id="3_u1n7b"]
+[ext_resource type="Texture2D" uid="uid://jdioto8i4ofa" path="res://client/tmwBr/graphics/tiles/cabana_in_x3.png" id="4_wdtc2"]
+[ext_resource type="Texture2D" uid="uid://7q74r21i120x" path="res://client/tmwBr/graphics/tiles/woodland_indoor.png" id="5_7r1m6"]
+[ext_resource type="Texture2D" uid="uid://ccd76b6s44ndk" path="res://client/tmwBr/graphics/tiles/woodland_indoor_x3.png" id="6_211lo"]
+[ext_resource type="Texture2D" uid="uid://bj2euvv3sbx26" path="res://client/tmwBr/graphics/tiles/Pots_x2.png" id="7_udil8"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vqomi"]
 resource_name = "colision"
