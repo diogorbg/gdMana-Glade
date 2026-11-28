@@ -53,11 +53,12 @@ enum Type {
 @export var lvl: int
 ## Tipo da arma, ou a aparência do equipamento (o View do item_db; 0 = o id).
 @export var view: int
-## Nome do ScriptNode cujo script roda ao usar o item (o _onUse dele), como o
-## doevent "Croconut::OnUse" do item_db. '' = o item não se usa.
+## O que o item faz ao ser usado, como o UseScript do item_db: comandos no
+## formato da GDScript, separados por ";" (ex.: "itemHeal(15, 0)"). Ver ItemUse.
+## '' = o item não se usa, ou se usa por um script (ItemUse.setup).
 @export var useScript: String
-## Nome do ScriptNode cujo script roda ao equipar (como o useScript, para o
-## EquipScript do item_db). '' = nenhum. Ainda não há equipamento no gdMana.
+## Como o useScript, para quando o item é equipado (o EquipScript do item_db).
+## '' = nenhum. Ainda não há equipamento no gdMana.
 @export var equipScript: String
 
 ## o preço de venda (o sell, ou metade do price se ele é 0)

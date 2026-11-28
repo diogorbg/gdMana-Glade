@@ -5,6 +5,9 @@
 
 var map: Map
 var player: PlayerServer
+## No _onUse, o item usado (um script de item pode servir vários itens, ver
+## ItemUse.setup). 0 numa conversa com NPC.
+var usedItem := 0
 
 ## Variáveis {chave} das falas, já prontas para o texto BBCode: o valor
 ## escapado (setTextVars) ou como veio (setTextVarsBBCode). Ver formatText().
@@ -235,10 +238,12 @@ func formatText(text: String, plain := false) -> String:
 ## do jogador (player.copyOf(original)), nunca no recurso original. Todas as
 ## corrotinas da conversa pertencem a esta cópia: se ela for descartada, a
 ## Godot cancela os awaits pendentes e o resto do script não roda.
-## `asItem` = roda o _onUse (uso de item) em vez do _onTalk.
-func converse(withPlayer: PlayerServer, asItem: bool) -> void:
+## `item` = o item usado: roda o _onUse (uso de item) em vez do _onTalk.
+func converse(withPlayer: PlayerServer, item := 0) -> void:
 	_lastPause = _Pause.START # a caixa começa fechada (DialogBox.begin)
 	_shownSincePause = false
+	usedItem = item
+	var asItem := item != 0
 	if not player:
 		player = withPlayer
 		_setTextVar('player', withPlayer.playerName, false)

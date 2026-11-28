@@ -7,7 +7,6 @@
 [ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://server/npcs/sailors.gd" id="5_xhalr"]
 [ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://server/npcs/narrator.gd" id="6_6in8p"]
 [ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://server/npcs/elmoSailors.gd" id="7_wp1d2"]
-[ext_resource type="Script" uid="uid://bc20blj87gar7" path="res://server/npcs/items/croconut.gd" id="8_kuo0j"]
 [ext_resource type="PackedScene" uid="uid://coxxebolpxxnm" path="res://addons/gdMana/client/dialogBox.tscn" id="9_tjuyp"]
 
 [sub_resource type="Resource" id="Resource_c41ji"]
@@ -29,11 +28,6 @@ desc = "Narrator explain to the player that he is dreaming."
 script = ExtResource("7_wp1d2")
 name = "Elmo 5"
 desc = "..."
-
-[sub_resource type="Resource" id="Resource_htrfu"]
-script = ExtResource("8_kuo0j")
-name = "Croconut"
-desc = "The shell is very hard, but it can be opened."
 
 [node name="testeDialogo" type="Node" unique_id=1956966180]
 script = ExtResource("1_sj4fa")
@@ -58,10 +52,6 @@ npc = SubResource("Resource_vwb6e")
 [node name="npcElmo" type="Node2D" parent="." unique_id=306393855]
 script = ExtResource("3_j8ius")
 npc = SubResource("Resource_hbf8l")
-
-[node name="itemCroconut" type="Node2D" parent="." unique_id=474996783]
-script = ExtResource("3_j8ius")
-npc = SubResource("Resource_htrfu")
 
 [node name="ui" type="CanvasLayer" parent="." unique_id=1527455137]
 

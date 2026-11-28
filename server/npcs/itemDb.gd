@@ -1,10 +1,19 @@
 @tool
 class_name ItemDb extends Node
 
-# Entrega ao gdMana os enums e a tabela de itens do jogo e as traduções dos
-# scripts. É um autoload, então roda antes de qualquer mapa ou NPC.
+## Os itens que se usam por um script (ITEM_*, um NPC sem mapa, em
+## server/npcs/items/): os que conversam, esperam ou decidem. Os outros se
+## usam pelos comandos do useScript, no items.tsv (ex.: itemHeal(15, 0)).
+## É var, e não const: o nome de uma classe global não conta como constante.
+var useScripts: Dictionary[Enums.Item, Script] = {
+	Enums.Item.croconut: ITEM_Croconut,
+}
+
+# Entrega ao gdMana os enums e a tabela de itens do jogo, os scripts de uso e
+# as traduções dos scripts. É um autoload, então roda antes de qualquer mapa ou NPC.
 func _init() -> void:
 	Registry.setup(Enums.Quest, Enums.Item, ItemTable.ITEMS)
+	ItemUse.setup(useScripts)
 	# As falas dos NPCs (server/locale) e, para o getItemName(), os nomes dos
 	# itens (locale, o .po do projeto).
 	ScriptLang.setup(['res://server/locale', 'res://locale'])

@@ -137,7 +137,10 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `countItem(Item.x)` | Quantidade do item no inventário. | `countitem` |
 | `addItem(Item.x, n)` / `delItem(Item.x, n)` | Dá / tira itens (`delItem` sem itens suficientes não tira nada e devolve `false`). | `getitem` / `delitem` |
 | `getItemName(Item.x)` | Nome traduzido do item. | `getitemname` |
-| `player.useItem(Item.x)` | Roda o `_onUse()` do `ScriptNode` em `ItemRes.useScript`. | `doevent "X::OnUse"` no `item_db` |
+| `player.useItem(Item.x)` | Usa o item: roda o `_onUse()` do script dele (`ItemUse.setup`) ou os comandos do `ItemRes.useScript`, e aí gasta um. | `pc_useitem` (o `UseScript` do `item_db`) |
+| `itemHeal(hp, sp)` (no `useScript`) | Comando do `useScript` da tabela de itens: soma vida e mana. Por enquanto cura de uma vez (no eAthena, a cura vem aos poucos). | `itemheal` |
+| `addItem(Item.x, n)` (no `useScript`) | Comando do `useScript`: dá itens (ex.: o frasco vazio de volta). | `getitem` |
+| `ItemUse.setup({Item.x: ITEM_X})` | Os itens que se usam por um script (`ITEM_*`, um NPC sem mapa, com o `_onUse`): os que conversam ou esperam. Gastar o item é papel do script. O `usedItem` do script diz qual item foi usado. | `doevent "X::OnUse"` / `callfunc` no `item_db` |
 | `await sleep(1000)` | Espera um tempo (em milissegundos), com o jogador ainda na conversa. Não espera a leitura. | `sleep2(1000)` |
 | `await askYesNo()` | Opções "Yes."/"No." prontas; devolve `true` no sim. | `askyesno` (ML) |
 | `rand(n)` / `rand(a, b)` | Número sorteado de 0 a n - 1 / de a a b (inclusive). | `rand` |

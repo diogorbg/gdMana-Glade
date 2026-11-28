@@ -56,35 +56,39 @@ func _ready() -> void:
 ## ScriptNode (não o `name` do ScriptRes, que é o mostrado).
 ## Devolve false se a conversa nem começou (já conversando, NPC inexistente).
 func talkNpc(npcId: String) -> bool:
-	return await _talk(npcId, false)
+	var npc := _mapNpc(npcId)
+	if not npc: return false
+	return await _talk(npc, 0)
 
-## Usa um item do inventário: roda o _onUse do script de uso (o ScriptNode
-## indicado em ItemRes.useScript, como o doevent "Croconut::OnUse" do item_db) e
-## espera terminar. Devolve false se não começou (o jogador não tem o item,
-## item sem script de uso, já conversando).
+## Usa um item do inventário e espera terminar (o pc_useitem do eAthena).
+## Se o jogo deu um script ao item (ItemUse.setup), roda o _onUse dele, e
+## gastar o item é papel do script. Senão, roda os comandos do ItemRes.useScript
+## e gasta um. Devolve false se não usou: o jogador não tem o item, o item não
+## se usa, o jogador está conversando ou o useScript tem erro.
 func useItem(item: int) -> bool:
-	var npcId := _itemUseScript(item)
-	if not npcId: return false
-	return await _talk(npcId, true)
+	if not _canUseItem(item): return false
+	var npc := ItemUse.scriptOf(item)
+	if npc: return await _talk(npc, item)
+	return ItemUse.run(self, item)
 
 ## Roda uma conversa com um jogador simulado, que responde sozinho a partir
 ## de `choices` (índices das opções mostradas, em ordem), e espera ela
 ## terminar. Devolve o canal, com `transcript`, `ok` e `error`.
 ##   var sim := await p1.simulate('npcNarrator', [0, 2, 1])
 func simulate(npcId: String, choices: Array = [], delay := 0.0) -> SimulatedChannel:
-	return await _simulate(npcId, false, choices, delay)
+	return await _simulate(npcId, 0, choices, delay)
 
-## Como simulate(), mas usando um item (useItem).
+## Como simulate(), mas usando um item (useItem). Num item de useScript, não
+## há conversa: o transcript tem só as mudanças de itens e quests.
 ##   var sim := await p1.simulateItem(Item.croconut, [0, 1])
 func simulateItem(item: int, choices: Array = [], delay := 0.0) -> SimulatedChannel:
-	return await _simulate(_itemUseScript(item), true, choices, delay)
+	return await _simulate('', item, choices, delay)
 
-func _simulate(npcId: String, asItem: bool, choices: Array, delay: float) -> SimulatedChannel:
+func _simulate(npcId: String, item: int, choices: Array, delay: float) -> SimulatedChannel:
 	var sim := SimulatedChannel.new(choices)
 	sim.delay = delay
-	# sem NPC (item sem uso ou que o jogador não tem) ou trocar o canal no meio
-	# de uma conversa, que a quebraria
-	if not npcId or currentNpc:
+	# trocar o canal no meio de uma conversa a quebraria
+	if currentNpc:
 		sim.finish(false)
 		return sim
 	var previous := channel
@@ -92,7 +96,9 @@ func _simulate(npcId: String, asItem: bool, choices: Array, delay: float) -> Sim
 	questChanged.connect(sim.noteQuest)
 	itemChanged.connect(sim.noteItem)
 	sim.failed.connect(cancelTalk)
-	var started := await _talk(npcId, asItem)
+	var started: bool
+	if item: started = await useItem(item)
+	else: started = await talkNpc(npcId)
 	questChanged.disconnect(sim.noteQuest)
 	itemChanged.disconnect(sim.noteItem)
 	channel = previous
@@ -116,32 +122,41 @@ func cancelTalk() -> void:
 		push_warning("%s: a cópia de '%s' ainda está referenciada e não foi liberada." % [name, _npc.name])
 	endTalk(_npc, true)
 
-func _talk(npcId: String, asItem: bool) -> bool:
+## O NPC `npcId` do mapa do jogador (null se não existe ou está desligado).
+func _mapNpc(npcId: String) -> ScriptRes:
 	var map := get_parent() as Map
-	var _npc := map.getNpc(npcId)
+	var _npc := map.getNpc(npcId) if map else null
 	if not _npc:
 		_error("NPC '%s' não existe no mapa." % npcId)
-		return false
+		return null
 	# não é erro: o cliente pode clicar no NPC no instante em que ele some
 	if not map.isNpcEnabled(npcId):
 		debugVar("'%s' está desligado: conversa de %s ignorada." % [npcId, playerName])
-		return false
+		return null
+	return _npc
+
+## Conversa com `_npc` (o recurso original). `item` = o item usado (roda o
+## _onUse), ou 0 (roda o _onTalk).
+func _talk(_npc: ScriptRes, item: int) -> bool:
 	if currentNpc:
 		debugVar("%s já está conversando com '%s': '%s' ignorado." % [playerName, currentNpc.name, _npc.name])
 		return false
 	currentNpc = _npc
 	channel.reset()
 	channel.begin()
-	_start(_npc, asItem)
+	_start(_npc, item)
 	if currentNpc == _npc:
 		await talkEnded
 	return true
 
 ## Funções separadas e sem await: assim nenhuma corrotina do jogador segura a
 ## cópia do NPC, e cancelTalk consegue liberá-la.
-func _start(npc: ScriptRes, asItem: bool) -> void:
+func _start(npc: ScriptRes, item: int) -> void:
+	var copy := copyOf(npc)
+	# o script de item não é de um mapa: a cópia fica no mapa do jogador
+	if item: copy.map = get_parent() as Map
 	@warning_ignore("missing_await") # termina chamando endTalk()
-	copyOf(npc).converse(self, asItem)
+	copy.converse(self, item)
 
 ## A cópia deste jogador para o NPC original `npc` (criada na primeira vez).
 func copyOf(npc: ScriptRes) -> ScriptRes:
@@ -433,18 +448,20 @@ func _changeItem(item: int, delta: int) -> void:
 	debugVar('%s %s= %d -> %d' % [_itemKey(item), '+' if delta > 0 else '-', absi(delta), after])
 	itemChanged.emit(item, before, after)
 
-## Nome do ScriptNode que roda o uso de `item` ('' se não dá para usar).
-## Não ter o item não é erro do script (o cliente pode pedir qualquer coisa).
-func _itemUseScript(item: int) -> String:
-	if not _validItem(item, 'useItem'): return ''
-	var res := Registry.getItem(item)
-	if not res or not res.useScript:
-		_error('useItem: %s não tem script de uso (ItemRes.useScript).' % _itemKey(item))
-		return ''
+## O jogador pode usar `item` agora? Não ter o item ou estar conversando não
+## é erro do script (o cliente pode pedir qualquer coisa a qualquer hora).
+func _canUseItem(item: int) -> bool:
+	if not _validItem(item, 'useItem'): return false
+	if not ItemUse.canUse(item):
+		_error('useItem: %s não se usa (não tem script no ItemUse.setup nem ItemRes.useScript).' % _itemKey(item))
+		return false
 	if items.get(item, 0) <= 0:
 		debugVar('%s não tem %s: uso ignorado.' % [playerName, _itemKey(item)])
-		return ''
-	return res.useScript
+		return false
+	if currentNpc:
+		debugVar("%s está conversando com '%s': uso de %s ignorado." % [playerName, currentNpc.name, _itemKey(item)])
+		return false
+	return true
 
 func _validItem(item: Variant, caller: String) -> bool:
 	if Registry.itemName(item): return true

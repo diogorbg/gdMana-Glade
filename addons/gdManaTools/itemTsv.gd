@@ -74,6 +74,13 @@ func convert(data: TsvData, sourcePath: String) -> ItemTableRes:
 		idLine[item.id] = line
 		keyLine[item.key] = line
 		items[item.id] = item
+	# os comandos do useScript, com os itens desta tabela (e não os do Registry,
+	# que ainda é a tabela anterior)
+	for id in items:
+		var use := items[id].useScript
+		if use.is_empty(): continue
+		var err := ItemUse.check(use, keyLine)
+		if err: errors.append("%s:%d: useScript: %s" % [file, idLine[id], err])
 	if not errors.is_empty():
 		return null
 	table.items = items

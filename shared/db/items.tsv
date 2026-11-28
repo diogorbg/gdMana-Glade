@@ -21,7 +21,9 @@
 #   com cartas, que o TMW-BR não tem (todos os itens estão com 0). Para voltar
 #   ao formato do item_db, ele entra vazio entre o mbonus e o gender.
 # - useScript e equipScript: no item_db são o próprio script, entre chaves. Aqui
-#   são o nome de um ScriptNode, e os scripts de lá não vieram (ver as colunas).
+#   são comandos no formato da GDScript (itemHeal(15, 0) no lugar do
+#   { itemheal 15,0; }). O uso que conversa ou espera não fica aqui (ver as
+#   colunas).
 # - Os itens de 1 a 25 não existem no TMW-BR: são experimentos do jogo (em
 #   inglês, traduzidos no locale/pt_BR.po). As armas seguem o padrão da Adaga.
 #
@@ -63,10 +65,11 @@
 # @view: Nas armas, é o tipo dela (os tipos do Ragnarok). No TMW-BR: 1 nas facas e adagas, 3 na Setzer e nas foices e 11 nos arcos.
 # @view: Servidor: com o arco (11), o ataque usa a destreza no lugar da força e gasta flechas. Nos outros equipamentos, é a aparência mandada ao cliente.
 # @view: Servidor: com 0, ele usa o id do item no lugar. Nas armas isso não serve como tipo: preencha.
-# @useScript(string): UseScript. O nome do ScriptNode cujo _onUse roda ao usar o item (como o doevent "Croconut::OnUse"). Vazio = o item não se usa.
-# @useScript: No item_db, era o próprio script, entre chaves (ex.: { itemheal 15,0; } nas comidas), e não veio para cá.
-# @useScript: Servidor: gasta o item depois do script. Aqui, gastar é papel do script (delItem).
-# @equipScript(string): EquipScript. Como o useScript, para quando o item é equipado. Vazio = nenhum. Ainda não há equipamento no gdMana.
+# @useScript(string): UseScript. O que o item faz ao ser usado: comandos separados por ";", no formato da GDScript (ex.: itemHeal(250, 0); addItem(Item.garrafaVazia, 1)). Depois deles, um item é gasto. Vazio = o item não se usa, ou se usa por um script.
+# @useScript: No item_db, é o script entre chaves (ex.: { itemheal 15,0; } nas comidas). Os comandos são os do ItemUse.Commands: itemHeal(hp, sp) e addItem(Item.x, quantidade), o getitem. Os itens vão pelo nome no enum (Item.x). A importação confere o texto, os comandos e os itens.
+# @useScript: O uso que conversa, espera ou decide (o doevent e o callfunc do item_db) não fica aqui: é um script ITEM_* (um NPC sem mapa), ligado ao item no useScripts do server/npcs/itemDb.gd. Ex.: o Croconut.
+# @useScript: Servidor: roda o script e gasta o item. O itemheal positivo cura aos poucos (a cada 0,5 s); aqui, por enquanto, cura de uma vez.
+# @equipScript(string): EquipScript. Como o useScript, para quando o item é equipado. Vazio = nenhum. Ainda não há equipamento no gdMana nem comandos para ele, e a importação não confere esta coluna.
 # @equipScript: No item_db, era o próprio script (ex.: { bonus bAgi,3; }). Dos itens daqui, só o Boné GM (725) tinha um: { bonus bNoWeaponDamage, 1; bonus bNoMagicDamage, 1; }.
 # @equipScript: Servidor: roda de novo cada vez que ele recalcula os atributos do jogador, com as variáveis @slotId e @itemId.
 id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	useScript	equipScript
@@ -74,32 +77,32 @@ id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	
 2	crystallizedNectar	Crystallized Nectar	3	100		0
 11	slimeSoap	Slime Soap	3	15		2
 12	johanneKey	La Johanne's Key	3	0		1
-13	croconut	Croconut	2	30		8					2			0		itemCroconut
+13	croconut	Croconut	2	30		8					2			0
 14	halfCroconut	Half Croconut	0	12		4					2			0
 21	knife	Knife	4	50		20	3		1		2	2	1	1	1
 22	trainingGladius	Training Gladius	4	150		60	6		1		2	2	1	1	1
 23	piouSlayer	Piou Slayer	4	80		30	4		1		2	2	1	1	1
 24	woodenSword	Wooden Sword	4	100		50	5		1		2	2	1	1	1
 25	artisBacksword	Artis Backsword	4	400		90	10		1		2	2	1	1	1
-501	bebidaCactus	Bebida de Cactus	0	50	25	4					2			0
-502	pocaoCactus	Poção de Cactus	0	70	35	7					2			0
+501	bebidaCactus	Bebida de Cactus	0	50	25	4					2			0		itemHeal(15, 0)
+502	pocaoCactus	Poção de Cactus	0	70	35	7					2			0		itemHeal(25, 0)
 503	moedasCassino	Moedas de Cassino	3	150	75	1
 504	balaDecorativa	Bala Decorativa	3	25	10	1
 505	gosmaVerme	Gosma de Verme	3	8	4	1
-506	doceBengala	Doce Bengala	0	20	10	1					2			0
+506	doceBengala	Doce Bengala	0	20	10	1					2			0		itemHeal(5, 0)
 507	ferraoEscorpiao	Ferrão de Escorpião	3	50	25	1
-508	boloNatal	Bolo de Natal	0	110	10	1					2			0
-509	barraChocolate	Barra de Chocolate	0	60	20	1					2			0
-510	balinha	Balinha	0	20	10	1					2			0
-512	biscoitoGengibre	Biscoito de Gengibre	0	50	25	1					2			0
-513	bolo	Bolo	0	30	15	1					2			0
-514	doceBengalaNatalino	Doce Bengala Natalino	0	30	15	1					2			0
+508	boloNatal	Bolo de Natal	0	110	10	1					2			0		itemHeal(10, 0)
+509	barraChocolate	Barra de Chocolate	0	60	20	1					2			0		itemHeal(20, 0)
+510	balinha	Balinha	0	20	10	1					2			0		itemHeal(5, 0)
+512	biscoitoGengibre	Biscoito de Gengibre	0	50	25	1					2			0		itemHeal(25, 0)
+513	bolo	Bolo	0	30	15	1					2			0		itemHeal(15, 0)
+514	doceBengalaNatalino	Doce Bengala Natalino	0	30	15	1					2			0		itemHeal(10, 0)
 515	presenteRosa	Presente Rosa	3	50	25	10
 516	presenteAzul	Presente Azul	3	60	30	10
 517	ferraoEscorpiaoVermelho	Ferrão de Escorpião Vermelho	3	170	85	1
 518	pataInseto	Pata de Inseto	3	60	20	1
-519	boloCereja	Bolo de Cereja	0	100	50	1					2			0
-520	ovoPascoa	Ovo de Pascoa	0	200	100	1					2			0
+519	boloCereja	Bolo de Cereja	0	100	50	1					2			0		itemHeal(35, 0)
+520	ovoPascoa	Ovo de Pascoa	0	200	100	1					2			0		itemHeal(100, 0)
 521	adaga	Adaga	4	1000	500	100	15		1		2	2	1	1	1
 522	facaAfiada	Faca Afiada	4	100	50	150	10		1		2	2	1	1	1
 526	bolsaMoedas	Bolsa de Moedas	3	100	50	5
@@ -297,7 +300,7 @@ id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	
 2509	calcaVerdeEscuraAlgodao	calcaAlgodaoVerdeEscuro	5	1000	500	20		2			2	1		1	0
 3022	chaveBau	chaveBau	3	100	50	5
 3027	cestaMacas	Cesta de Maçãs	3	20	10	100
-3028	tortaMaca	Torta de Maçã	0	50	10	10					2			0
+3028	tortaMaca	Torta de Maçã	0	50	10	10					2			0		itemHeal(75, 0)
 3029	roloMacarrao	Rolo de Macarrão	4	50	25	300	30		1		2	2	1	1	1
 3030	facao	Facão	4	100	50	350	28		1		2	2	1	15	1
 3048	miniSaiaAlgodao	Mini Saia	5	1200	600	20		2			0	1		1	0

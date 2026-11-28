@@ -6,7 +6,6 @@
 [ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://server/npcs/sailors.gd" id="4_niolm"]
 [ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://server/npcs/narrator.gd" id="5_5dcop"]
 [ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://server/npcs/elmoSailors.gd" id="6_y8v1q"]
-[ext_resource type="Script" uid="uid://bc20blj87gar7" path="res://server/npcs/items/croconut.gd" id="7_niolm"]
 [ext_resource type="Script" uid="uid://btcjbp58kogbc" path="res://server/npcs/npcTopicos.gd" id="8_tpc"]
 [ext_resource type="Script" uid="uid://csdnvxiwkrh0n" path="res://server/npcs/npcIdioma.gd" id="9_idm"]
 
@@ -19,10 +18,12 @@ script/source = "extends Map
 ##   nome      título (e filtro do SO)
 ##   player    quem conversa
 ##   npc       npcId: nome do nó ScriptNode (talkNpc)
-##   item      ou um Enums.Item a usar (useItem; o ScriptNode vem de ItemRes.useScript)
+##   item      ou um Enums.Item a usar (useItem: o script do ItemUse.setup ou o useScript)
 ##   quests    estado inicial das quests do jogador ({Enums.Quest.x: valor})
 ##   items     inventário inicial do jogador ({Enums.Item.x: qtd}); padrão: vazio
 ##   itemsFim  inventário esperado no fim (opcional; diferente = falha)
+##   hp        vida do jogador no começo (padrão: o máximo)
+##   hpFim     vida esperada no fim (opcional)
 ##   escolhas  índices das opções mostradas, em ordem
 ##   contem    linhas que o transcript deve ter, nesta ordem (opcional)
 ##   comeca    false = espera que a conversa nem comece (padrão: true)
@@ -71,6 +72,12 @@ func cenarios() -> Array[Dictionary]:
 			items = {I.croconut: 1}, escolhas = [0, 0]},
 		{nome = 'Croconut sem ter o item', player = p1, item = I.croconut,
 			items = {I.knife: 1}, comeca = false},
+		# useScript: itemHeal(15, 0), sem conversa, e gasta um
+		{nome = 'Bebida de Cactus cura', player = p1, item = I.bebidaCactus,
+			items = {I.bebidaCactus: 2}, hp = 50, hpFim = 65,
+			itemsFim = {I.bebidaCactus: 1}, contem = ['[item] bebidaCactus: 2 → 1']},
+		{nome = 'Bebida de Cactus sem ter', player = p1, item = I.bebidaCactus,
+			hp = 50, hpFim = 50, comeca = false},
 		# 9 tópicos, 5 por vez: o lido some, o próximo entra e o Tchau fica no fim
 		{nome = 'Tópicos, lê todos', player = p1, npc = 'npcTopicos',
 			escolhas = [2, 4, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -119,9 +126,9 @@ func _ready() -> void:
 	for c in cenarios():
 		if SO and not String(c.nome).containsn(SO): continue
 		var player: PlayerServer = c.player
-		var npcId: String = c.npc if 'npc' in c else (ItemTable.ITEMS[c.item] as ItemRes).useScript
-		var npcNode := get_node(npcId) as ScriptNode
-		if not player.visible or not npcNode.visible: continue
+		# no uso de item, o nome do item (o script dele não é um nó do mapa)
+		var npcId: String = c.npc if 'npc' in c else Enums.Item.find_key(c.item)
+		if not player.visible or ('npc' in c and not isNpcEnabled(npcId)): continue
 		player.quests.clear()
 		player.questTimes.clear()
 		player.temp.clear()
@@ -131,6 +138,7 @@ func _ready() -> void:
 		var items: Dictionary = c.get('items', {})
 		for i in items: player.items[i] = items[i]
 		player.lang = c.get('lang', IDIOMA)
+		player.hp = c.get('hp', player.maxHp)
 
 		print_rich('[b]=== %s (%s → %s) ===[/b]' % [c.nome, player.name, npcId])
 		var escolhas: Array = c.get('escolhas', [])
@@ -143,7 +151,10 @@ func _ready() -> void:
 		var naoComecou := sim.error == 'a conversa não começou'
 		if c.get('comeca', true) == false:
 			if not naoComecou: falhas.append('%s: a conversa começou (%s)' % [c.nome, sim.error if sim.error else 'ok'])
+			elif 'hpFim' in c and player.hp != c.hpFim: falhas.append('%s: hp %d, esperado %d' % [c.nome, player.hp, c.hpFim])
 		elif not sim.ok: falhas.append('%s: %s' % [c.nome, sim.error])
+		elif 'hpFim' in c and player.hp != c.hpFim:
+			falhas.append('%s: hp %d, esperado %d' % [c.nome, player.hp, c.hpFim])
 		elif 'itemsFim' in c and player.items != c.itemsFim:
 			falhas.append('%s: itens %s, esperado %s' % [c.nome, _nomesItens(player.items), _nomesItens(c.itemsFim)])
 		elif 'langFim' in c and player.lang != c.langFim:
@@ -203,12 +214,6 @@ name = "Elmo 5"
 desc = "..."
 metadata/_custom_type_script = "uid://chopgeomfr6b"
 
-[sub_resource type="Resource" id="Resource_77tjt"]
-script = ExtResource("7_niolm")
-name = "Croconut"
-desc = "The shell is very hard, but it can be opened."
-metadata/_custom_type_script = "uid://bc20blj87gar7"
-
 [sub_resource type="Resource" id="Resource_tpc01"]
 script = ExtResource("8_tpc")
 name = "Guia"
@@ -257,11 +262,6 @@ metadata/_custom_type_script = "uid://bs1tse6yspicf"
 [node name="npcElmo" type="Node2D" parent="." unique_id=1651612062]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_y8v1q")
-metadata/_custom_type_script = "uid://bs1tse6yspicf"
-
-[node name="itemCroconut" type="Node2D" parent="." unique_id=2071294865]
-script = ExtResource("2_5dcop")
-npc = SubResource("Resource_77tjt")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
 [node name="npcTopicos" type="Node2D" parent="." unique_id=1437702291]
