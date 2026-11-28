@@ -403,8 +403,9 @@ func queuePaint() -> void:
 		paintAll.call_deferred()
 
 # fundo de cada célula, do mais importante para o menos: fora do tipo,
-# repetido (só a primeira coluna), linha selecionada, linha sob o mouse. A
-# única dica de célula é a das flags (os nomes dos bits ligados).
+# repetido (só a primeira coluna), linha selecionada, linha sob o mouse. Só
+# têm dica as células com problema (o erro, o repetido) e as de flags (os
+# nomes dos bits ligados).
 func paintItem(item: TreeItem) -> void:
 	var selected := isRowSelected(item)
 	var i: int = item.get_metadata(0)
@@ -417,15 +418,18 @@ func paintItem(item: TreeItem) -> void:
 		var color := Color.TRANSPARENT
 		if err:
 			color = INVALID_COLOR
+			tip = "'%s' %s (a coluna é %s)" % [v, err, t.name]
 		elif c == 0 and dups.has(v):
 			color = DUP_COLOR
+			tip = "'%s' aparece %d vezes" % [v, dups[v]]
 		elif selected:
 			color = selectColor
 		elif item == hovered:
 			color = HOVER_COLOR
 		if not err and t.name == "flags" and v:
 			var labels := t.flagLabels(v.to_int())
-			tip = "\n".join(labels) if labels else "(nenhuma flag)"
+			var flags := "\n".join(labels) if labels else "(nenhuma flag)"
+			tip = flags if tip.is_empty() else tip + "\n\n" + flags
 		if color.a > 0.0:
 			item.set_custom_bg_color(k, color)
 		else:
