@@ -181,6 +181,8 @@ func updateLabels(warning := "") -> void:
 		var dups := data.duplicates(0)
 		if not dups.is_empty():
 			parts.append("repetidos em '%s': %s" % [data.header[0], ", ".join(PackedStringArray(dups.keys()))])
+	if data.movedComments > 0:
+		parts.append("%d comentário(s) fora do topo: vão para o topo ao salvar" % data.movedComments)
 	if data.longRows > 0:
 		parts.append("%d linha(s) com colunas a mais que o cabeçalho" % data.longRows)
 	if not warning.is_empty():

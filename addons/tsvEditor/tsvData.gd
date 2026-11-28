@@ -5,24 +5,32 @@ extends RefCounted
 # Lê UTF-8 (com ou sem BOM), com LF ou CRLF. Grava UTF-8, LF, sem aspas e com
 # quebra de linha no fim. Não depende do editor, para o importador reusar.
 #
-# Antes do cabeçalho pode haver comentários: linhas que começam com #. Eles
-# voltam iguais ao gravar. "# @coluna: texto" descreve uma coluna (várias
-# linhas da mesma coluna se juntam com quebra de linha): ver columnDoc().
-# Se uma planilha regravou o arquivo, os tabs sobrando no fim e as aspas em
-# volta da linha do comentário são tirados.
+# Comentários são as linhas que começam com # (ex.: uma linha de dados
+# desativada) e ficam no topo, antes do cabeçalho. Achados em outro lugar,
+# eles vão para o fim dos comentários do topo, na ordem em que aparecem, e é
+# lá que são gravados. Fora isso, voltam iguais ao gravar. "# @coluna: texto"
+# descreve uma coluna (várias linhas da mesma coluna se juntam com quebra de
+# linha): ver columnDoc(). Se uma planilha regravou o arquivo, os tabs sobrando
+# no fim e as aspas em volta da linha do comentário são tirados.
 
 var header := PackedStringArray()
 var rows: Array[PackedStringArray] = []
-## os comentários do topo, sem o # do começo (o resto da linha fica como está)
+## os comentários, sem o # do começo (o resto da linha fica como está)
 var comments := PackedStringArray()
+## quantos comentários estavam fora do topo (vão para o topo ao gravar)
+var movedComments := 0
 ## linhas que vieram com mais colunas que o cabeçalho (ganharam colunas sem nome)
 var longRows := 0
+## a linha do arquivo lido (a partir de 1) de cada linha da tabela
+var _rowLines := PackedInt32Array()
 
 func columnCount() -> int:
 	return header.size()
 
-## linha do arquivo (a partir de 1) da linha [param row] da tabela
+## linha do arquivo lido (a partir de 1) da linha [param row] da tabela
 func lineOf(row: int) -> int:
+	if row < _rowLines.size():
+		return _rowLines[row]
 	return comments.size() + row + 2
 
 ## descrição da coluna pelas linhas "# @coluna: texto" ('' se não tem)
@@ -56,27 +64,32 @@ func fromText(text: String) -> void:
 	header = PackedStringArray()
 	rows.clear()
 	comments = PackedStringArray()
+	movedComments = 0
 	longRows = 0
+	_rowLines = PackedInt32Array()
 	if text.begins_with("﻿"):
 		text = text.substr(1)
 	var lines := text.split("\n")
 	# a quebra de linha do fim deixa linhas vazias
 	while not lines.is_empty() and lines[lines.size() - 1].trim_suffix("\r").is_empty():
 		lines.remove_at(lines.size() - 1)
-	while not lines.is_empty():
-		var comment: Variant = commentOf(lines[0].trim_suffix("\r"))
-		if comment == null:
-			break
-		comments.append(comment)
-		lines.remove_at(0)
-	if lines.is_empty():
-		return
 	var n := 0
-	var cells: Array[PackedStringArray] = []
-	for line in lines:
-		var c := line.trim_suffix("\r").split("\t")
+	var cells: Array[PackedStringArray] = []  # o cabeçalho e as linhas
+	for i in lines.size():
+		var line := lines[i].trim_suffix("\r")
+		var comment: Variant = commentOf(line)
+		if comment != null:
+			comments.append(comment)
+			if not cells.is_empty():
+				movedComments += 1
+			continue
+		var c := line.split("\t")
 		cells.append(c)
 		n = maxi(n, c.size())
+		if cells.size() > 1:
+			_rowLines.append(i + 1)
+	if cells.is_empty():
+		return
 	header = cells[0]
 	for i in range(1, cells.size()):
 		if cells[i].size() > header.size():

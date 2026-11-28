@@ -2,34 +2,69 @@
 # MODIFICADO: 14/01/2012 12:14 AM
 #
 # Convertido do mob_db.txt do TMW-BR (eathena-data/db) para TSV, com as colunas
-# na mesma ordem. As linhas "@coluna:" abaixo são os comentários originais de
-# cada campo, começando pelo nome que ele tinha no cabeçalho original.
+# na mesma ordem. As linhas "@coluna:" descrevem cada coluna: começam pelo nome
+# que ela tinha no cabeçalho original e pelo comentário original. As linhas
+# "Servidor:" foram conferidas no código do eAthena do TMW-BR (tmw-br-dev,
+# src/map/mob.c e battle.c).
+#
+# As colunas depois do drop8Per (de mexp a unused2) seguem o que o servidor lê,
+# e não o cabeçalho original. Ele listava ali Item1, Item2, MEXP, ExpPer,
+# MVP1id..., mas o mob.c lê o MEXP logo depois do Drop8per e ignora as duas
+# últimas antes das mutações (unused1 e unused2). Em todos os monstros, essas
+# colunas estão vazias ou com 0.
 #
 # @id: ID.
+# @id: Servidor: o número do monstro (a classe), que os spawns (_mobs.txt) e os scripts usam. Só lê de 1001 a 2000.
+# @id: No cliente, o monsters.xml usa o id menos 1002 (o offset dele).
 # @key: NomeSumonico. Sem espaço e nem caracteres especiais. Exemplo: "CapitaoDaGuarda"
+# @key: É o mesmo nome do summon do monsters.xml do cliente.
+# @key: Servidor: até 23 letras (ele copia 24 bytes).
 # @name: NomeTítulo. Pode haver espaço e caracteres especiais no formato UTF-8. Exemplo: "Capitão da Guarda"
+# @name: Servidor: até 24 bytes (no UTF-8, letra com acento ocupa 2). Os nomes maiores são cortados, como "Trasgo de Fogo Mutante (M.Boss)".
 # @level: LVL. Qual o nível do monstros. Exemplo: É preferivel que Jogadores LVL30 enfrente Monstros LVL30.
 # @level: Monstros acima de nível maximo (LVL99) são BOSS.
+# @level: Servidor: também entra na conta da EXP automática (exp = 0) e pode mudar com as mutações.
 # @hp: HP. São os pontos de saúde do monstro.
+# @hp: Servidor: pode mudar com as mutações. Com 1 ou menos, a EXP automática é 1.
 # @sp: SP. São os pontos de magia do monstro, que definem quantas vezes o monstro pode usar uma determinada magia.
 # @exp: EXP. Quanto de Experiencia o Monstro dará ao jogador quando for vencido.
 # @exp: Se for 0 a experiencia oferecida é calculada automaticamente.
+# @exp: Servidor: multiplicada pelo base_exp_rate do battle_athena.conf. A automática (mob_gen_exp) sai do HP, da defesa, da sorte, do ataque, da força, da destreza, do intervalo de ataque, do nível, da agilidade, do alcance, da velocidade e dos bits 1 e 4 do mode.
 # @jobExp: JobEXP.
+# @jobExp: Servidor: a experiência de job que o jogador ganha ao vencer, multiplicada pelo job_exp_rate.
 # @range1: Alcance1.
+# @range1: Alcance do ataque, em tiles (1 = corpo a corpo). Também entra na EXP automática.
 # @atk1: AtaqMin.
+# @atk1: Ataque mínimo: o dano base sai entre atk1 e atk2. Pode mudar com as mutações.
 # @atk2: AtaqMax.
+# @atk2: Ataque máximo (ver atk1). Pode mudar com as mutações.
 # @def: DEF.
+# @def: Servidor: defesa física em porcentagem. O dano físico que o monstro leva é multiplicado por (100 - def) / 100. Pode mudar com as mutações.
 # @mdef: MagDEF.
+# @mdef: Servidor: defesa mágica em porcentagem. O dano mágico que o monstro leva é multiplicado por (100 - mdef) / 100. Pode mudar com as mutações.
 # @str: Força.
+# @str: Aumenta o dano do ataque. Pode mudar com as mutações.
 # @agi: Agilidade.
+# @agi: Aumenta a esquiva. Pode mudar com as mutações.
 # @vit: Vitalidade.
+# @vit: Aumenta a defesa física. Pode mudar com as mutações.
 # @int: Inteligência.
+# @int: Aumenta a defesa mágica. Pode mudar com as mutações.
 # @dex: Destresa.
+# @dex: Aumenta a precisão (chance de acertar). Pode mudar com as mutações.
 # @luk: Sorte.
+# @luk: Aumenta o crítico e a esquiva perfeita. Pode mudar com as mutações.
 # @range2: Alcance2.
+# @range2: Alcance de visão (a distância em que o monstro nota o jogador).
+# @range2: Servidor: lido, mas não usado nesta versão. O monstro agressivo procura o jogador a menos de 9 tiles, fixo no código.
 # @range3: Alcance3.
+# @range3: Alcance da perseguição (até onde o monstro segue o alvo).
+# @range3: Servidor: lido, mas não usado nesta versão. O limite é fixo no código.
 # @scale: Escala. 0 se a sua pequena, 1 se a sua média, 2 se o seu grande
+# @scale: Ou seja, o tamanho: 0 = pequeno, 1 = médio, 2 = grande. Muda o dano de algumas armas (como no Ragnarok). O servidor também manda o tamanho ao cliente.
 # @race: Raça. 0 = sem forma, 1 = mortos-vivos, 2 = animais, 3 = planta, 4 = inseto, 5 = peixe, 6 = demônio, 7 Demihuman = 8 = anjo, 9 = dragão.
+# @race: Correção: 7 = humanoide (Demihuman) e 8 = anjo.
+# @race: Servidor: os insetos (4) e os demônios (6) enxergam o jogador escondido.
 # @element: Elemento. Esta é a parte complicada. O número de elementos tem 2 partes, vamos chamá-los:
 # @element: XY: X = nível do elemento, e Y = número do elemento
 # @element: X: 2 = LVL1, 4 = LVL2, 6 = LVL3, 8 = LVL4.
@@ -38,45 +73,76 @@
 # @element: o número do elemento que você quer que seja. Vamos dizer que queremos um Monstros de fogo lvl 3.
 # @element: Capturamos o 6 para o primeiro número e os 3 para o segundo, sendo 6=lvl3, e 3=fogo.
 # @element: Será algo como = 63
+# @element: Servidor: o tipo é o resto da divisão por 10, e o nível é o valor / 20 (o mesmo que X / 2). Ex.: 20 = Neutro nível 1, 21 = Água nível 1, 63 = Fogo nível 3.
 # @mode: Modo. Define o comportamento do Monstro. Os números são estes:
 # @mode: 1=SeMovimeta, 2=ColetaNoChão, 4=Agressivo, 8=AuxiliaEspecie, 16=MultiAdversario, 32=Boss, 64=Planta, 128=PodeRevidar, 256=Detector, 512=EscolheAlvo
 # @mode: Exemplos:
 # @mode: * 133(A Morte)=128(PodeRevidar)+4(Agressivo)+1(SeMovimeta).
 # @mode: * 135(LimoVermelho)=128(PodeRevidar)+4(Agressivo)+2(ColetaNoChão)+1(SeMovimeta)
 # @mode: * 137(FadaGuardia)=128(PodeRevidar)+8(AuxiliaEspecie)+1(SeMovimeta)
+# @mode: Servidor: os bits que ele usa são estes. 1 = anda. 2 = pega os itens do chão. 4 = agressivo (ataca sem ser atacado).
+# @mode: 8 = quando é atacado, chama os da mesma espécie. 32 = chefe: escapa de alguns efeitos e enxerga o jogador escondido.
+# @mode: 64 = planta: cada golpe físico tira só 1 de vida. 128 = ataca (sem ele, só apanha).
+# @mode: 16, 256 e 512 não são usados nesta versão (o 16 só aparece em código comentado).
 # @speed: Velocidade. Velocidade de caminhada da mob. 1 é o mais rápido, 3000 é o menor. 1000 é o caminhar normal de velocidade.
+# @speed: Servidor: é o tempo de um passo, em milissegundos por tile (o Verme, com 2000, leva 2 s por tile). Pode mudar com as mutações.
 # @adelay: IntervaloAtaque.
+# @adelay: O tempo entre um ataque e o próximo, em milissegundos. Pode mudar com as mutações.
 # @amotion: Amotion.
+# @amotion: O tempo da animação do ataque, em milissegundos: o dano aparece depois dele.
 # @dmotion: Dmotion.
+# @dmotion: O tempo em que o monstro fica travado depois de levar um golpe, em milissegundos.
 # @drop1Id: Drop1id.
+# @drop1Id: O id do item que o monstro pode largar ao morrer (0 = nenhum). Cada um dos 8 drops é sorteado à parte.
 # @drop1Per: Drop1per.
-# @drop2Id: Drop2id.
-# @drop2Per: Drop2per.
-# @drop3Id: Drop3id.
-# @drop3Per: Drop3per.
-# @drop4Id: Drop4id.
-# @drop4Per: Drop4per.
-# @drop5Id: Drop5id.
-# @drop5Per: Drop5per.
-# @drop6Id: Drop6id.
-# @drop6Per: Drop6per.
-# @drop7Id: Drop7id.
-# @drop7Per: Drop7per.
-# @drop8Id: Drop8id.
-# @drop8Per: Drop8per.
-# @item1: Item1.
-# @item2: Item2.
-# @mexp: MEXP.
-# @expPer: ExpPer.
-# @mvp1Id: MVP1id.
-# @mvp1Per: MVP1per.
-# @mvp2Id: MVP2id.
-# @mvp2Per: MVP2per.
-# @mvp3Id: MVP3id.
-# @mvp3Per: MVP3per.
+# @drop1Per: Servidor: a chance do drop, em 1/10000 (100 = 1%, 10000 = sempre). É multiplicada pela taxa do tipo do item no battle_athena.conf (item_rate_*) e fica entre o mínimo e o máximo dela.
+# @drop2Id: Drop2id. Como o drop1Id.
+# @drop2Per: Drop2per. Como o drop1Per.
+# @drop3Id: Drop3id. Como o drop1Id.
+# @drop3Per: Drop3per. Como o drop1Per.
+# @drop4Id: Drop4id. Como o drop1Id.
+# @drop4Per: Drop4per. Como o drop1Per.
+# @drop5Id: Drop5id. Como o drop1Id.
+# @drop5Per: Drop5per. Como o drop1Per.
+# @drop6Id: Drop6id. Como o drop1Id.
+# @drop6Per: Drop6per. Como o drop1Per.
+# @drop7Id: Drop7id. Como o drop1Id.
+# @drop7Per: Drop7per. Como o drop1Per.
+# @drop8Id: Drop8id. Como o drop1Id.
+# @drop8Per: Drop8per. Como o drop1Per.
+# @mexp: MEXP (no cabeçalho original, esta coluna era o Item1).
+# @mexp: Servidor: a EXP de MVP. Quem mais causou dano ganha esta EXP a mais, multiplicada pelo mvp_exp_rate. 0 = o monstro não é MVP.
+# @expPer: ExpPer (no cabeçalho original, esta coluna era o Item2).
+# @expPer: Servidor: lido, mas não usado. A EXP de MVP sai sempre.
+# @mvp1Id: MVP1id (no cabeçalho original, esta coluna era o MEXP).
+# @mvp1Id: Servidor: um item de prêmio do MVP. Ao vencer, um dos três (mvp1, mvp2, mvp3) é sorteado e sai com a chance dele.
+# @mvp1Per: MVP1per (no cabeçalho original, esta coluna era o ExpPer).
+# @mvp1Per: Servidor: a chance do item de MVP, em 1/10000, multiplicada pelo mvp_item_rate.
+# @mvp2Id: MVP2id (no cabeçalho original, esta coluna era o MVP1id). Como o mvp1Id.
+# @mvp2Per: MVP2per (no cabeçalho original, esta coluna era o MVP1per). Como o mvp1Per.
+# @mvp3Id: MVP3id (no cabeçalho original, esta coluna era o MVP2id). Como o mvp1Id.
+# @mvp3Per: MVP3per (no cabeçalho original, esta coluna era o MVP2per). Como o mvp1Per.
+# @unused1: No cabeçalho original, esta coluna era o MVP3id.
+# @unused1: Servidor: não é lida (ele lê 57 colunas, mas pula esta).
+# @unused2: No cabeçalho original, esta coluna era o MVP3per.
+# @unused2: Servidor: não é lida (ele lê 57 colunas, mas pula esta).
 # @mutationCount: mutiation count.
+# @mutationCount: Servidor: quantas mutações o monstro sofre ao nascer. Cada uma sorteia um atributo (level, hp, str, agi, vit, int, dex, luk, atk1, atk2, adelay, def, mdef ou speed) e o muda para mais ou para menos. A EXP acompanha a mudança. 0 = sem mutação.
 # @mutationStrength: mutation strength.
-id	key	name	level	hp	sp	exp	jobExp	range1	atk1	atk2	def	mdef	str	agi	vit	int	dex	luk	range2	range3	scale	race	element	mode	speed	adelay	amotion	dmotion	drop1Id	drop1Per	drop2Id	drop2Per	drop3Id	drop3Per	drop4Id	drop4Per	drop5Id	drop5Per	drop6Id	drop6Per	drop7Id	drop7Per	drop8Id	drop8Per	item1	item2	mexp	expPer	mvp1Id	mvp1Per	mvp2Id	mvp2Per	mvp3Id	mvp3Per	mutationCount	mutationStrength
+# @mutationStrength: Servidor: a força de cada mutação, em porcentagem: o tamanho dela é sorteado até este valor (ajustado pela escala de cada atributo).
+#
+# Monstros desativados no original (para reativar, tire o # do começo):
+#1311	cachorro	Cachorro	30	10	0	0	1	1	15	25	101	5	1	1	1	1	20	25	1	1	1	3	22	131	800	1872	672	480	775	300	0	0	0	0	0	0	0	0	0	0	0	0	0	0											1	50
+#
+# Cópias temporárias de monstros para o hlw, desativadas no original só com o id e a key:
+#1353	esqueletoGuerreiro2
+#1354	ladyEsqueleto2
+#1355	cavaleiroDemoniaco
+#1356	esqueletoArqueiro2
+#1357	caveiraFogo2
+#1358	caveiraEnvenenada2
+#1359	piron2
+id	key	name	level	hp	sp	exp	jobExp	range1	atk1	atk2	def	mdef	str	agi	vit	int	dex	luk	range2	range3	scale	race	element	mode	speed	adelay	amotion	dmotion	drop1Id	drop1Per	drop2Id	drop2Per	drop3Id	drop3Per	drop4Id	drop4Per	drop5Id	drop5Per	drop6Id	drop6Per	drop7Id	drop7Per	drop8Id	drop8Per	mexp	expPer	mvp1Id	mvp1Per	mvp2Id	mvp2Per	mvp3Id	mvp3Per	unused1	unused2	mutationCount	mutationStrength
 1002	verme	Verme	5	50	0	0	2	2	5	10	0	5	1	1	1	1	6	5	1	1	1	3	21	129	2000	1872	672	480	505	800	501	150	518	400	533	150	502	70	522	10	0	0	0	0											0	0
 1003	escorpiao	Escorpião	10	100	0	0	4	1	10	15	0	5	1	1	1	0	15	5	1	1	1	3	25	129	1000	1872	672	480	507	700	510	100	509	50	518	700	0	0	0	0	0	0	0	0											0	0
 1004	escorpiaoVermelho	Escorpião Vermelho	90	550	0	0	145	1	50	55	4	6	8	8	10	10	30	10	1	1	1	0	25	129	1000	1872	672	480	517	2000	509	100	518	500	1200	10	1199	760	1201	540	524	25	0	0											1	50
