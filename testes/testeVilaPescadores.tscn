@@ -24,8 +24,6 @@ offset_top = 16.0
 
 [node name="estado" type="RichTextLabel" parent="ui" unique_id=1256968530]
 unique_name_in_owner = true
-fit_content = true
-scroll_active = false
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -33,6 +31,8 @@ offset_left = -400.0
 offset_top = 16.0
 offset_right = -16.0
 grow_horizontal = 0
+fit_content = true
+scroll_active = false
 
 [node name="dialogBox" parent="ui" unique_id=1873924165 instance=ExtResource("4_box")]
 unique_name_in_owner = true

@@ -90,7 +90,7 @@ func _menu():
 				var voltar := false
 				match primeira:
 					0: voltar = await _novaPartida()
-					1: voltar = await _participarPartida()
+					1: voltar = _participarPartida()
 					2: voltar = await _opcoesPartida()
 				if not voltar: return
 			1:
