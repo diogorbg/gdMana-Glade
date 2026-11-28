@@ -1,0 +1,16 @@
+[remap]
+
+importer="gdmana.item_table"
+importer_version=1
+type="Resource"
+uid="uid://t5u6smd6somk"
+valid=false
+
+[deps]
+
+source_file="res://server/npcsTmwBr/mobs.tsv"
+
+[params]
+
+enum_script="res://shared/db/itemIds.gd"
+enum_name="Item"

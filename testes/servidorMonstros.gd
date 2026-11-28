@@ -1,6 +1,6 @@
 extends Node
 ## Faz o papel do servidor para os monstros de um mapa, enquanto o gdMana não
-## tem monstros. Lê os spawns do eAthena (o _mobs.txt do mapa) e, do mob_db.tsv,
+## tem monstros. Lê os spawns do eAthena (o _mobs.txt do mapa) e, do mobs.tsv,
 ## a velocidade e o modo de cada classe. Cria um TmwMob por monstro, num tile
 ## sorteado na área do spawn (como o mob_spawn do tmwa), e faz o passeio
 ## aleatório do tmwa (mob_randomwalk): de 3 a 6 s depois de chegar, o monstro
@@ -11,7 +11,7 @@ extends Node
 ##
 ## Só anda: sem ataque, sem perseguir o jogador e sem morrer.
 
-const MOB_DB := 'res://server/npcsTmwBr/mob_db.tsv'
+const MOB_DB := 'res://server/npcsTmwBr/mobs.tsv'
 ## Bit do modo (mob_db) de quem anda.
 const MODE_CAN_MOVE := 1
 ## Distância máxima do passeio, em tiles (o d do mob_randomwalk).
@@ -171,29 +171,21 @@ func _lerSpawns(path: String) -> Array[Dictionary]:
 	return spawns
 
 
-## Do mob_db.tsv, só o que o passeio usa: as colunas id, speed e mode (pelo
-## nome, no cabeçalho). As linhas que começam com # são comentários (ex.:
-## monstros desativados).
+## Do mobs.tsv (importado como TsvTable, sem os comentários), só o que o
+## passeio usa: as colunas id, speed e mode.
 func _lerMobDb() -> void:
-	var file := FileAccess.open(MOB_DB, FileAccess.READ)
-	if file == null:
-		push_error('servidorMonstros: mob_db não encontrado: %s' % MOB_DB)
+	var tabela := load(MOB_DB) as TsvTable
+	if tabela == null:
+		push_error('servidorMonstros: tabela de monstros não encontrada (importada como Tabela TSV?): %s' % MOB_DB)
 		return
-	var linha := file.get_line()
-	while linha.begins_with('#') and not file.eof_reached():
-		linha = file.get_line()
-	var cabecalho := linha.split('\t')
-	var colId := cabecalho.find('id')
-	var colSpeed := cabecalho.find('speed')
-	var colMode := cabecalho.find('mode')
+	var colId := tabela.columnIndex('id')
+	var colSpeed := tabela.columnIndex('speed')
+	var colMode := tabela.columnIndex('mode')
 	if mini(colId, mini(colSpeed, colMode)) < 0:
-		push_error('servidorMonstros: o mob_db precisa das colunas id, speed e mode: %s' % MOB_DB)
+		push_error('servidorMonstros: a tabela de monstros precisa das colunas id, speed e mode: %s' % MOB_DB)
 		return
-	while not file.eof_reached():
-		var linhaDados := file.get_line()
-		var campos := linhaDados.split('\t')
-		if not linhaDados.begins_with('#') and campos.size() == cabecalho.size():
-			_classes[int(campos[colId])] = [int(campos[colSpeed]), int(campos[colMode])]
+	for campos in tabela.rows:
+		_classes[int(campos[colId])] = [int(campos[colSpeed]), int(campos[colMode])]
 
 
 func _agora() -> float:

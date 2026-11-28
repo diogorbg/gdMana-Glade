@@ -4,15 +4,22 @@ extends EditorPlugin
 # Aba "TSV" na tela principal do editor (ao lado de 2D/3D/Script).
 
 const TsvPanel := preload("tsvPanel.gd")
+const TableImporter := preload("tableImporter.gd")
 
 var panel: TsvPanel
+var importer: TableImporter
 
 func _enter_tree() -> void:
+	importer = TableImporter.new()
+	add_import_plugin(importer)
 	panel = TsvPanel.new()
 	EditorInterface.get_editor_main_screen().add_child(panel)
 	_make_visible(false)
 
 func _exit_tree() -> void:
+	if importer:
+		remove_import_plugin(importer)
+		importer = null
 	if panel:
 		panel.queue_free()
 
@@ -25,8 +32,8 @@ func _get_plugin_name() -> String:
 func _get_plugin_icon() -> Texture2D:
 	return EditorInterface.get_editor_theme().get_icon("FileList", "EditorIcons")
 
-# um .tsv só aparece no FileSystem se algum importador o reconhece; aí o
-# duplo clique nele abre aqui
+# um .tsv importado (Tabela TSV, Tabela de itens...) abre aqui com o duplo
+# clique no FileSystem
 func _handles(object: Object) -> bool:
 	return object is Resource and (object as Resource).resource_path.get_extension() == "tsv"
 
