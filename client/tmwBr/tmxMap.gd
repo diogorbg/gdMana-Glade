@@ -173,7 +173,9 @@ func loadTmx(path: String) -> bool:
 ## Põe um ser (jogador, NPC...) na camada fringe, com o Y-sort dela. Sem
 ## fringe, ele vai no próprio mapa, por cima das camadas.
 func addBeing(being: Node2D) -> void:
-	var parent: Node = fringe if fringe else self
+	var parent: Node = self
+	if fringe:
+		parent = fringe
 	if being.get_parent():
 		being.reparent(parent, false)
 	else:

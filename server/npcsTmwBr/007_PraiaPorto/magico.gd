@@ -74,13 +74,13 @@ func _minhaPartida() -> int:
 func _menu():
 	var opcoes := ['Criar nova partida.', 'Participar do jogo.', 'Opções do jogo.']
 	while true:
-		var op := 0
-		if cartola != 0 and partida != _minhaPartida(): op = 1
-		if cartola != 0 and partida == _minhaPartida(): op = 2
-		if cartola != 0 and lider == player.playerName: op = 2
+		var primeira := 0
+		if cartola != 0 and partida != _minhaPartida(): primeira = 1
+		if cartola != 0 and partida == _minhaPartida(): primeira = 2
+		if cartola != 0 and lider == player.playerName: primeira = 2
 		# O menu do GM (com o Boné GM) tem a opção a mais.
 		match await select(
-			opcoes[op],
+			opcoes[primeira],
 			opIf(hasItem(Item.boneGm), 'Opções de GM'),
 			'Comprar Bilhete Mágico.',
 			'Informações sobre o jogo.',
@@ -88,7 +88,7 @@ func _menu():
 		):
 			0:
 				var voltar := false
-				match op:
+				match primeira:
 					0: voltar = await _novaPartida()
 					1: voltar = await _participarPartida()
 					2: voltar = await _opcoesPartida()
@@ -186,7 +186,7 @@ func _participarPartida() -> bool:
 	if cartola >= 17:
 		dialog('Miraj, o mágico: O número máximo de jogadores foi atingido. Aguarde a próxima partida.')
 		return false
-	if not await _digitarSenha(): return false
+	if not _digitarSenha(): return false
 	_subParticiparPartida()
 	dialog(
 		'Miraj, o mágico: Você está participando do jogo. Aguarde até que o líder dê início à partida.',
