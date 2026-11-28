@@ -21,9 +21,12 @@ extends Node2D
 		variant = value
 		if is_inside_tree():
 			_load()
-## Cores da tinta (canal W do TMW, como no hair.xml), do escuro para o claro.
-## Vazio = sem tinta.
-@export var dye := PackedColorArray():
+## Tinta, no formato do hair.xml e do monsters.xml (o que vem depois do | do
+## sprite): uma paleta por canal, separadas por ;, com as cores do escuro para
+## o claro (ex.: "#8c4b41,da9041,ffffff"). As paletas vão, na ordem, para os
+## canais que o imageset pede no src (ex.: "monster-flower.png|R"), como no
+## Dye::instantiate do ManaVerse. Vazio = sem tinta.
+@export var dye := '':
 	set(value):
 		dye = value
 		_updateDye()
@@ -34,6 +37,8 @@ var action := 'stand'
 var direction := 'down'
 
 const DYE_SHADER := preload("res://client/tmwBr/dye.gdshader")
+## Os canais da tinta, na ordem das linhas das paletas do dye.gdshader.
+const DYE_CHANNELS := 'RGYBMCW'
 
 ## Um quadro: o imageset, o índice nele, o deslocamento e o tempo (0 = fica parado).
 class Frame:
@@ -54,11 +59,13 @@ var _frames: Array[Frame] = []
 var _end := false
 var _index := 0
 var _time := 0.0
+## Os canais de tinta de cada imageset, como no src: "W", ou já com a paleta
+## ("W:#ffffff,000000").
+var _dyeSlots: Array[PackedStringArray] = []
 
 
 func _ready() -> void:
 	_load()
-	_updateDye()
 
 
 ## Troca a ação e a direção. Só recomeça a animação se mudou (ou com [param restart]).
@@ -115,29 +122,74 @@ func _pick() -> void:
 	queue_redraw()
 
 
+## Monta o material da tinta: liga as paletas aos canais dos imagesets (no
+## primeiro imageset que pede um canal, ele vale) e desenha as paletas numa
+## textura de 256 x 7 para o dye.gdshader.
 func _updateDye() -> void:
-	if dye.is_empty():
+	var palettes := dye.trim_prefix('|').split(';')
+	var byChannel: Dictionary[int, PackedColorArray] = {}
+	for slots in _dyeSlots:
+		var next := 0  # a paleta do dye que vai para o próximo canal sem cor
+		for slot in slots:
+			var channel := DYE_CHANNELS.find(slot.left(1))
+			var palette := ''
+			if slot.length() == 1:
+				palette = palettes[next] if dye and next < palettes.size() else ''
+				next += 1
+			elif slot[1] == ':':
+				palette = slot.substr(2)
+			if channel >= 0 and palette and not byChannel.has(channel):
+				byChannel[channel] = _readPalette(palette)
+	if byChannel.is_empty():
 		material = null
 		return
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0])
-	gradient.colors = PackedColorArray([Color.BLACK])
-	for i in dye.size():
-		gradient.add_point(float(i + 1) / dye.size(), dye[i])
-	var texture := GradientTexture1D.new()
-	texture.gradient = gradient
+	var image := Image.create_empty(256, DYE_CHANNELS.length(), false, Image.FORMAT_RGB8)
+	var mask := 0
+	for channel in byChannel:
+		mask |= 1 << channel
+		for x in 256:
+			image.set_pixel(x, channel, _paletteColor(byChannel[channel], x))
 	var shader := ShaderMaterial.new()
 	shader.shader = DYE_SHADER
-	shader.set_shader_parameter('palette', texture)
+	shader.set_shader_parameter('palettes', ImageTexture.create_from_image(image))
+	shader.set_shader_parameter('channels', mask)
 	material = shader
+
+
+## As cores de uma paleta ("#8c4b41,da9041,ffffff"). As paletas com nome
+## (sem #) do ManaVerse não são suportadas.
+static func _readPalette(text: String) -> PackedColorArray:
+	var colors := PackedColorArray()
+	if not text.begins_with('#'):
+		push_warning('TmwSprite: paleta com nome não é suportada: %s' % text)
+		return colors
+	for hex in text.substr(1).split(','):
+		colors.append(Color.html(hex.strip_edges().left(6)))
+	return colors
+
+
+## A cor da paleta na intensidade 0 a 255 (como o DyePalette::getColor do
+## ManaVerse): a paleta começa no preto, e a cor k (de 1 a N) fica em 255 * k / N.
+static func _paletteColor(colors: PackedColorArray, intensity: int) -> Color:
+	if colors.is_empty() or intensity <= 0:
+		return Color.BLACK
+	var scaled := intensity * colors.size()
+	var i := scaled / 255
+	var t := scaled % 255
+	if t == 0:
+		return colors[i - 1]
+	var previous := colors[i - 1] if i > 0 else Color.BLACK
+	return previous.lerp(colors[i], t / 255.0)
 
 
 func _load() -> void:
 	_actions.clear()
+	_dyeSlots.clear()
 	if xmlPath:
 		var imagesets: Dictionary[String, Imageset] = {}
 		_readFile(xmlPath, imagesets)
 	_pick()
+	_updateDye()
 
 
 ## Lê um XML do sprite (e os incluídos). Como no ManaVerse, o primeiro
@@ -158,7 +210,10 @@ func _readFile(path: String, imagesets: Dictionary[String, Imageset]) -> void:
 				if imagesets.has(isetName):
 					continue
 				var iset := Imageset.new()
-				var src := node.attr('src').get_slice('|', 0)  # o que vem depois do | é a tinta
+				# o que vem depois do | são os canais da tinta
+				var src := node.attr('src').get_slice('|', 0)
+				if node.attr('src').contains('|'):
+					_dyeSlots.append(node.attr('src').get_slice('|', 1).split(';', false))
 				iset.texture = load(dataRoot + src) as Texture2D
 				if iset.texture == null:
 					push_error('TmwSprite: imagem não encontrada: %s' % (dataRoot + src))

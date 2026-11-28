@@ -1,0 +1,130 @@
+class_name TmwMob
+extends Node2D
+## Monstro do TMW no cliente: desenha os sprites que o monsters.xml dá para a
+## classe [member monster] (com a tinta) e anda pelo caminho que recebe em
+## [method walk], de ponto em ponto, como o cliente que recebe o caminho do
+## servidor. Não decide para onde ir: quem decide é quem chama o walk. A origem
+## é o pé (o centro do tile, no TMW); para a ordem por Y, ponha o monstro no
+## mapa com [method TmxMap.addBeing].
+
+## Chegou ao fim do caminho do [method walk].
+signal arrived(mob: TmwMob)
+
+## Classe do monstro: o id do mob_db (ex.: 1002 = Verme). O monsters.xml soma
+## o offset dele aos ids.
+@export var monster := -1
+## Velocidade em pixels por segundo (no mob_db, a velocidade é em ms por tile).
+@export var speed := 32.0 / 0.15
+
+## Nome do monstro (do monsters.xml).
+var displayName := ''
+## Direção do sprite: down, left, up ou right.
+var direction := 'down'
+
+const MONSTERS_XML := 'res://client/tmwBr/monsters.xml'
+
+## classe → {name, sprites: [[xml, tinta, variante], ...]} (lido uma vez)
+static var _db: Dictionary[int, Dictionary] = {}
+
+var _sprites: Array[TmwSprite] = []
+var _path := PackedVector2Array()
+
+
+## Dados de uma classe: {name, sprites: [[xml, tinta, variante], ...]}
+## (vazio = o monsters.xml não tem).
+static func infoOf(id: int) -> Dictionary:
+	if _db.is_empty():
+		_loadDb()
+	return _db.get(id, {})
+
+
+static func _loadDb() -> void:
+	var root := TmxMap.readXml(MONSTERS_XML)
+	if root == null:
+		push_error('TmwMob: monsters.xml não encontrado: %s' % MONSTERS_XML)
+		return
+	var offset := root.attrInt('offset')
+	var spritesDir := MONSTERS_XML.get_base_dir().path_join('graphics/sprites')
+	for node in root.children:
+		if node.name != 'monster':
+			continue
+		var sprites := []
+		for s in node.children:
+			if s.name == 'sprite':
+				var text := s.text.strip_edges()
+				sprites.append([spritesDir.path_join(text.get_slice('|', 0)),
+						text.get_slice('|', 1) if text.contains('|') else '', s.attrInt('variant')])
+		_db[node.attrInt('id') + offset] = {'name': node.attr('name'), 'sprites': sprites}
+
+
+## Se a classe tem sprite no monsters.xml.
+func hasSprite() -> bool:
+	return not infoOf(monster).get('sprites', []).is_empty()
+
+
+## Se está andando (tem caminho pela frente).
+func isWalking() -> bool:
+	return not _path.is_empty()
+
+
+## Anda pelos pontos de [param path] (coordenadas do mapa), em linha reta de um
+## para o outro, e avisa no fim com [signal arrived]. Troca o caminho atual.
+func walk(path: PackedVector2Array) -> void:
+	_path = path
+	if _path.is_empty():
+		_play('stand')
+
+
+## Para onde está.
+func stop() -> void:
+	walk(PackedVector2Array())
+
+
+func _ready() -> void:
+	var info := infoOf(monster)
+	if info.is_empty():
+		push_warning('TmwMob: monstro %d não está no monsters.xml' % monster)
+	if not displayName:
+		displayName = info.get('name', '')
+	for entry in info.get('sprites', []):
+		var s := TmwSprite.new()
+		s.variant = entry[2]
+		s.dye = entry[1]
+		s.xmlPath = entry[0]
+		add_child(s)
+		_sprites.append(s)
+	_play('stand')
+
+
+func _process(delta: float) -> void:
+	if _path.is_empty():
+		return
+	var step := speed * delta
+	while step > 0.0 and not _path.is_empty():
+		var d := _path[0] - position
+		if d:
+			direction = _directionOf(d)
+		if d.length() <= step:
+			position = _path[0]
+			step -= d.length()
+			_path.remove_at(0)
+		else:
+			position += d.normalized() * step
+			step = 0.0
+	if _path.is_empty():
+		_play('stand')
+		arrived.emit(self)
+	else:
+		_play('walk')
+
+
+## Como no ManaVerse, na diagonal o sprite olha para cima ou para baixo.
+static func _directionOf(d: Vector2) -> String:
+	if absf(d.y) > 0.01:
+		return 'up' if d.y < 0 else 'down'
+	return 'left' if d.x < 0 else 'right'
+
+
+func _play(action: String) -> void:
+	for s in _sprites:
+		s.play(action, direction)

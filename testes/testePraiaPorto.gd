@@ -14,7 +14,12 @@ extends Node2D
 ## cria um TmwNpc (só o visual e o clique) no tile dele, que some e aparece
 ## junto com o ScriptNode (disableNpc/enableNpc). A conversa vai para a
 ## DialogBox pelo UiChannel, e o jogador não anda enquanto ela está aberta.
+##
+## Os monstros vêm do _mobs.txt do mapa: o servidorMonstros.gd faz o papel do
+## servidor (spawn e passeio aleatório do tmwa), e cada um é um TmwMob.
 
+const ServidorMonstros := preload("res://testes/servidorMonstros.gd")
+const MOBS_TXT := 'res://server/npcsTmwBr/007_PraiaPorto/_mobs.txt'
 const ZOOM_MIN := 0.125
 const ZOOM_MAX := 8.0
 const ZOOM_TELA_CHEIA := 4.0
@@ -54,9 +59,13 @@ func _ready() -> void:
 	p1.channel = UiChannel.new(box)
 	p1.lang = TranslationServer.get_locale()
 	var quantos := _criarNpcs()
+	var monstros := ServidorMonstros.new()
+	monstros.name = 'Monstros'
+	add_child(monstros)
+	var quantosMonstros := monstros.iniciar(mapa, MOBS_TXT)
 
-	print('mapa: %s, %dx%d tiles, %d NPCs com sprite de %d' % [mapa.properties.get('name', '?'),
-			mapa.mapSize.x, mapa.mapSize.y, quantos, servidor.npcs.size()])
+	print('mapa: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [mapa.properties.get('name', '?'),
+			mapa.mapSize.x, mapa.mapSize.y, quantos, servidor.npcs.size(), quantosMonstros])
 	info.text = '%s (%s)\nsetas/WASD/controle: andar · clique ou A/Enter/Espaço: falar · roda: zoom · 0: zoom 1 · F11: tela cheia' % [
 			mapa.properties.get('name', '?'), mapa.tmxPath.get_file()]
 
