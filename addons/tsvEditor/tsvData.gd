@@ -11,14 +11,95 @@ extends RefCounted
 # lá que são gravados. Fora isso, voltam iguais ao gravar. "# @coluna: texto"
 # descreve uma coluna (várias linhas da mesma coluna se juntam com quebra de
 # linha): ver columnDoc(). Ela também pode dar o tipo da coluna, entre
-# parênteses: "# @speed(int): texto" (ver TYPES e columnType()). Se uma
-# planilha regravou o arquivo, os tabs sobrando no fim e as aspas em volta da
-# linha do comentário são tirados.
+# parênteses: "# @speed(int): texto" (ver TYPES e columnType()). O enum e o
+# flags levam as opções, separadas por vírgula, com o valor gravado na tabela
+# antes do = e o rótulo depois (sem o =, o rótulo é o próprio valor):
+# "# @race(enum 0=sem forma, 1=mortos-vivos): texto" e
+# "# @mode(flags 1=anda, 2=pega itens): texto". No flags, os valores são os
+# bits (1, 2, 4...) e a célula guarda a soma deles. Os rótulos não podem ter
+# vírgula. Se uma planilha regravou o arquivo, os tabs sobrando no fim e as
+# aspas em volta da linha do comentário são tirados.
 
 ## os tipos de coluna: célula vazia vale em todos. bool aceita os mesmos
 ## valores do importador de itens (1/0, true/false, sim/não).
-const TYPES := ["int", "float", "bool", "string"]
+const TYPES := ["int", "float", "bool", "string", "enum", "flags"]
 const BOOL_VALUES := ["0", "1", "false", "true", "não", "nao", "sim"]
+
+## o tipo de uma coluna: o nome (um dos TYPES, ou '' = sem tipo) e, no enum e
+## no flags, as opções [valor, rótulo], na ordem da descrição
+class ColumnType:
+	var name := ""
+	var options: Array[PackedStringArray] = []
+
+	## o rótulo do valor ('' se não é uma das opções)
+	func labelOf(value: String) -> String:
+		for o in options:
+			if o[0] == value:
+				return o[1]
+		return ""
+
+	## o índice da opção com o valor (-1 se não tem)
+	func indexOf(value: String) -> int:
+		for i in options.size():
+			if options[i][0] == value:
+				return i
+		return -1
+
+	## como a opção aparece: "valor = rótulo", ou só o valor se é igual
+	func optionText(i: int) -> String:
+		var o := options[i]
+		return o[0] if o[0] == o[1] else "%s = %s" % [o[0], o[1]]
+
+	## a soma dos bits que têm nome (flags)
+	func mask() -> int:
+		var m := 0
+		for o in options:
+			m |= o[0].to_int()
+		return m
+
+	## os rótulos dos bits ligados no valor (flags), na ordem da descrição
+	func flagLabels(value: int) -> PackedStringArray:
+		var out := PackedStringArray()
+		for o in options:
+			var bit := o[0].to_int()
+			if bit != 0 and value & bit == bit:
+				out.append(o[1])
+		return out
+
+	## o que há de errado no valor ('' = serve; vazio sempre serve)
+	func error(text: String) -> String:
+		if text.is_empty():
+			return ""
+		match name:
+			"int":
+				return "" if text.is_valid_int() else "não é um número inteiro"
+			"float":
+				return "" if text.is_valid_float() else "não é um número"
+			"bool":
+				return "" if text.to_lower() in BOOL_VALUES else "não é sim/não (1/0, true/false, sim/não)"
+			"enum":
+				return "" if indexOf(text) >= 0 else "não é uma das opções"
+			"flags":
+				if not text.is_valid_int() or text.to_int() < 0:
+					return "não é uma soma de flags (número inteiro)"
+				var extra := text.to_int() & ~mask()
+				return "" if extra == 0 else "tem bits sem nome (%d)" % extra
+		return ""
+
+## lê o que está nos parênteses de "@coluna(tipo): texto"
+static func parseType(spec: String) -> ColumnType:
+	var t := ColumnType.new()
+	spec = spec.strip_edges()
+	t.name = spec.get_slice(" ", 0).to_lower()
+	for part in spec.substr(t.name.length()).split(",", false):
+		part = part.strip_edges()
+		if part.is_empty():
+			continue
+		if part.contains("="):
+			t.options.append(PackedStringArray([part.get_slice("=", 0).strip_edges(), part.substr(part.find("=") + 1).strip_edges()]))
+		else:
+			t.options.append(PackedStringArray([part, part]))
+	return t
 
 var header := PackedStringArray()
 var rows: Array[PackedStringArray] = []
@@ -49,48 +130,53 @@ func columnDoc(column: String) -> String:
 			out.append(doc[2])
 	return "\n".join(out)
 
-## tipo da coluna, de "# @coluna(tipo): texto" ('' se não tem: não confere)
+## nome do tipo da coluna, de "# @coluna(tipo): texto" ('' se não tem: não confere)
 func columnType(column: String) -> String:
+	return columnTypeInfo(column).name
+
+## o tipo da coluna com as opções (o primeiro "@coluna(tipo):" vale)
+func columnTypeInfo(column: String) -> ColumnType:
 	for c in comments:
 		var doc := docOf(c)
 		if doc and doc[0] == column and doc[1]:
-			return doc[1]
-	return ""
+			return parseType(doc[1])
+	return ColumnType.new()
 
-## os tipos que não estão em TYPES: coluna → tipo
-func unknownTypes() -> Dictionary[String, String]:
+## os problemas nos tipos: coluna → mensagem (tipo desconhecido, enum ou
+## flags sem opções, flag que não é um bit)
+func typeProblems() -> Dictionary[String, String]:
 	var out: Dictionary[String, String] = {}
 	for c in comments:
 		var doc := docOf(c)
-		if doc and doc[1] and doc[1] not in TYPES:
-			out[doc[0]] = doc[1]
+		if not doc or not doc[1]:
+			continue
+		var t := parseType(doc[1])
+		if t.name not in TYPES:
+			out[doc[0]] = "tipo desconhecido '%s' (use %s)" % [t.name, ", ".join(TYPES)]
+		elif t.name in ["enum", "flags"] and t.options.is_empty():
+			out[doc[0]] = "%s sem opções" % t.name
+		elif t.name == "flags":
+			for o in t.options:
+				var bit := o[0].to_int()
+				if not o[0].is_valid_int() or bit <= 0 or bit & (bit - 1) != 0:
+					out[doc[0]] = "flag '%s' não é um bit (1, 2, 4, 8...)" % o[0]
 	return out
 
-## o que há de errado no valor para o tipo ('' = serve; vazio sempre serve)
-static func cellError(type: String, text: String) -> String:
-	if text.is_empty():
-		return ""
-	match type:
-		"int":
-			return "" if text.is_valid_int() else "não é um número inteiro"
-		"float":
-			return "" if text.is_valid_float() else "não é um número"
-		"bool":
-			return "" if text.to_lower() in BOOL_VALUES else "não é sim/não (1/0, true/false, sim/não)"
-	return ""
-
 ## a descrição de uma linha de comentário: [coluna, tipo, texto], ou [] se
-## ela não começa com @coluna:
+## ela não começa com @coluna: (o tipo vai até o "):", então os rótulos do
+## enum podem ter : e parênteses)
 static func docOf(comment: String) -> Array:
 	var c := comment.strip_edges()
-	if not c.begins_with("@") or not c.contains(":"):
+	var colon := c.find(":")
+	if not c.begins_with("@") or colon < 0:
 		return []
-	var column := c.get_slice(":", 0).substr(1).strip_edges()
-	var type := ""
-	if column.ends_with(")") and column.contains("("):
-		type = column.get_slice("(", 1).trim_suffix(")").strip_edges().to_lower()
-		column = column.get_slice("(", 0).strip_edges()
-	return [column, type, c.substr(c.find(":") + 1).strip_edges()]
+	var open := c.find("(")
+	if open >= 0 and open < colon:
+		var close := c.find("):", open)
+		if close < 0:
+			return []
+		return [c.substr(1, open - 1).strip_edges(), c.substr(open + 1, close - open - 1).strip_edges(), c.substr(close + 2).strip_edges()]
+	return [c.substr(1, colon - 1).strip_edges(), "", c.substr(colon + 1).strip_edges()]
 
 ## os comentários sem as descrições de coluna
 func generalComments() -> String:
@@ -196,7 +282,7 @@ func emptyRow() -> PackedStringArray:
 ## coluna só com números (ignora vazias); precisa de pelo menos um valor.
 ## Com tipo int ou float, é numérica pelo tipo.
 func isNumeric(col: int) -> bool:
-	if columnType(header[col]) in ["int", "float"]:
+	if columnType(header[col]) in ["int", "float", "flags"]:
 		return true
 	var any := false
 	for r in rows:

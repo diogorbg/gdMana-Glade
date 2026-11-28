@@ -59,9 +59,9 @@
 # @dex: Aumenta a precisão (chance de acertar). Pode mudar com as mutações.
 # @luk(int): Sorte.
 # @luk: Aumenta o crítico e a esquiva perfeita. Pode mudar com as mutações.
-# @scale(int): Escala. 0 se a sua pequena, 1 se a sua média, 2 se o seu grande
+# @scale(enum 0=pequeno, 1=médio, 2=grande): Escala. 0 se a sua pequena, 1 se a sua média, 2 se o seu grande
 # @scale: Ou seja, o tamanho: 0 = pequeno, 1 = médio, 2 = grande. Muda o dano de algumas armas (como no Ragnarok). O servidor também manda o tamanho ao cliente.
-# @race(int): Raça. 0 = sem forma, 1 = mortos-vivos, 2 = animais, 3 = planta, 4 = inseto, 5 = peixe, 6 = demônio, 7 Demihuman = 8 = anjo, 9 = dragão.
+# @race(enum 0=sem forma, 1=morto-vivo, 2=animal, 3=planta, 4=inseto, 5=peixe, 6=demônio, 7=humanoide, 8=anjo, 9=dragão): Raça. 0 = sem forma, 1 = mortos-vivos, 2 = animais, 3 = planta, 4 = inseto, 5 = peixe, 6 = demônio, 7 Demihuman = 8 = anjo, 9 = dragão.
 # @race: Correção: 7 = humanoide (Demihuman) e 8 = anjo.
 # @race: Servidor: os insetos (4) e os demônios (6) enxergam o jogador escondido.
 # @element(int): Elemento. Esta é a parte complicada. O número de elementos tem 2 partes, vamos chamá-los:
@@ -73,7 +73,7 @@
 # @element: Capturamos o 6 para o primeiro número e os 3 para o segundo, sendo 6=lvl3, e 3=fogo.
 # @element: Será algo como = 63
 # @element: Servidor: o tipo é o resto da divisão por 10, e o nível é o valor / 20 (o mesmo que X / 2). Ex.: 20 = Neutro nível 1, 21 = Água nível 1, 63 = Fogo nível 3.
-# @mode(int): Modo. Define o comportamento do Monstro. Os números são estes:
+# @mode(flags 1=anda, 2=pega itens do chão, 4=agressivo, 8=chama a espécie, 16=MultiAdversario (sem uso), 32=chefe, 64=planta, 128=ataca, 256=Detector (sem uso), 512=EscolheAlvo (sem uso)): Modo. Define o comportamento do Monstro. Os números são estes:
 # @mode: 1=SeMovimeta, 2=ColetaNoChão, 4=Agressivo, 8=AuxiliaEspecie, 16=MultiAdversario, 32=Boss, 64=Planta, 128=PodeRevidar, 256=Detector, 512=EscolheAlvo
 # @mode: Exemplos:
 # @mode: * 133(A Morte)=128(PodeRevidar)+4(Agressivo)+1(SeMovimeta).

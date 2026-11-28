@@ -5,6 +5,10 @@ extends VBoxContainer
 # Ordenar e filtrar só mudam a visão: o arquivo é gravado na ordem original.
 # No modo de seleção múltipla, o Tree só pinta a célula clicada: o fundo da
 # linha selecionada e o da linha sob o mouse são pintados aqui (paintItem).
+# Pelo tipo da coluna (setupCell): enum é uma lista (CELL_MODE_RANGE com as
+# opções no texto) e flags abre o painel de caixas de marcar (CELL_MODE_CUSTOM
+# → custom_popup_edited → openFlags). Célula fora do tipo fica como texto,
+# para dar para corrigir digitando.
 
 const TsvData := preload("tsvData.gd")
 const META := "tsv_editor"
@@ -13,10 +17,20 @@ const INVALID_COLOR := Color(1.0, 0.55, 0.1, 0.4)
 const HOVER_COLOR := Color(1, 1, 1, 0.04)
 ## a cor de destaque do editor com esta transparência
 const SELECT_ALPHA := 0.22
+## a última opção da lista do enum: apaga a célula
+const EMPTY_OPTION := "(vazio)"
 
 var data := TsvData.new()
 ## o tipo de cada coluna (do "# @coluna(tipo):"), no último rebuild
-var types := PackedStringArray()
+var colTypes: Array[TsvData.ColumnType] = []
+## o texto da lista de cada coluna enum (as opções separadas por vírgula)
+var enumTexts := PackedStringArray()
+## o painel das flags e a célula que ele está mudando
+var flagsPopup: PopupPanel
+var flagsBox: VBoxContainer
+var flagsItem: TreeItem
+var flagsCol := -1
+var flagsUpdating := false
 ## valores repetidos da primeira coluna, no último paintAll
 var dups: Dictionary[String, int] = {}
 var hovered: TreeItem
@@ -79,7 +93,13 @@ func _ready() -> void:
 	tree.multi_selected.connect(func(_i: TreeItem, _c: int, _s: bool) -> void: queuePaint())
 	tree.gui_input.connect(onTreeInput)
 	tree.mouse_exited.connect(setHovered.bind(null))
+	tree.custom_popup_edited.connect(func(_arrow: bool) -> void: openFlags(tree.get_edited(), tree.get_edited_column()))
 	add_child(tree)
+	flagsPopup = PopupPanel.new()
+	flagsBox = VBoxContainer.new()
+	flagsPopup.add_child(flagsBox)
+	flagsPopup.popup_hide.connect(func() -> void: flagsItem = null)
+	add_child(flagsPopup)
 	selectColor = get_theme_color("accent_color", "Editor")
 	selectColor.a = SELECT_ALPHA
 
@@ -201,9 +221,9 @@ func updateLabels(warning := "") -> void:
 	var invalid := invalidCells()
 	if invalid > 0:
 		parts.append("%d célula(s) fora do tipo da coluna (em laranja)" % invalid)
-	var unknown := data.unknownTypes()
-	for col in unknown:
-		parts.append("tipo desconhecido '%s' na coluna '%s' (use %s)" % [unknown[col], col, ", ".join(TsvData.TYPES)])
+	var problems := data.typeProblems()
+	for col in problems:
+		parts.append("coluna '%s': %s" % [col, problems[col]])
 	if data.movedComments > 0:
 		parts.append("%d comentário(s) fora do topo: vão para o topo ao salvar" % data.movedComments)
 	if data.longRows > 0:
@@ -215,17 +235,27 @@ func updateLabels(warning := "") -> void:
 # --- tabela ---
 
 func rebuild() -> void:
+	if flagsPopup.visible:
+		flagsPopup.hide()  # a linha dele vai deixar de existir
 	tree.clear()
 	hovered = null
 	var n := data.columnCount()
 	tree.columns = maxi(n, 1)
 	var root := tree.create_item()
-	types.resize(n)
+	colTypes.clear()
+	enumTexts.resize(n)
 	for c in n:
-		types[c] = data.columnType(data.header[c])
+		var t := data.columnTypeInfo(data.header[c])
+		colTypes.append(t)
+		var texts := PackedStringArray()
+		for k in t.options.size():
+			texts.append(t.optionText(k))
+		texts.append(EMPTY_OPTION)
+		enumTexts[c] = ",".join(texts)
+	for c in n:
 		tree.set_column_title(c, titleOf(c))
 		var doc := data.columnDoc(data.header[c])
-		var tip := data.header[c] + (" (%s)" % types[c] if types[c] else "")
+		var tip := data.header[c] + (" (%s)" % colTypes[c].name if colTypes[c].name else "")
 		tree.set_column_title_tooltip_text(c, tip + ("\n\n" + doc if doc else ""))
 		tree.set_column_title_alignment(c, HORIZONTAL_ALIGNMENT_LEFT)
 		tree.set_column_clip_content(c, true)
@@ -235,10 +265,27 @@ func rebuild() -> void:
 		var item := tree.create_item(root)
 		item.set_metadata(0, i)
 		for c in n:
-			item.set_text(c, data.rows[i][c])
-			item.set_editable(c, true)
+			setupCell(item, c)
 	paintAll()
 	updateLabels()
+
+# o modo da célula pelo tipo da coluna (ver o começo do arquivo)
+func setupCell(item: TreeItem, c: int) -> void:
+	var i: int = item.get_metadata(0)
+	var v := data.rows[i][c]
+	var t := colTypes[c]
+	if t.name == "enum" and not t.error(v):
+		item.set_cell_mode(c, TreeItem.CELL_MODE_RANGE)
+		item.set_text(c, enumTexts[c])
+		item.set_range_config(c, 0, t.options.size(), 1)
+		item.set_range(c, t.indexOf(v) if v else t.options.size())
+	elif t.name == "flags" and not t.error(v):
+		item.set_cell_mode(c, TreeItem.CELL_MODE_CUSTOM)
+		item.set_text(c, v)
+	else:
+		item.set_cell_mode(c, TreeItem.CELL_MODE_STRING)
+		item.set_text(c, v)
+	item.set_editable(c, true)
 
 func titleOf(col: int) -> String:
 	var t := data.header[col] if not data.header[col].is_empty() else "(coluna %d)" % (col + 1)
@@ -253,6 +300,14 @@ func widthOf(col: int) -> int:
 	var w := font.get_string_size(titleOf(col) + "  ▲", HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
 	for i in mini(data.rows.size(), 300):
 		w = maxf(w, font.get_string_size(data.rows[i][col], HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x)
+	var t := colTypes[col]
+	if t.name in ["enum", "flags"]:
+		# a seta da lista ocupa espaço; no enum, a célula mostra o rótulo
+		var arrow := tree.get_theme_icon("select_arrow").get_width()
+		if t.name == "enum":
+			for k in t.options.size():
+				w = maxf(w, font.get_string_size(t.optionText(k), HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x)
+		w += arrow
 	var scale := EditorInterface.get_editor_scale()
 	return clampi(int(w + 20 * scale), int(40 * scale), int(320 * scale))
 
@@ -300,17 +355,21 @@ func queuePaint() -> void:
 		paintAll.call_deferred()
 
 # fundo e dica de cada célula, do mais importante para o menos: fora do tipo,
-# repetido (só a primeira coluna), linha selecionada, linha sob o mouse
+# repetido (só a primeira coluna), linha selecionada, linha sob o mouse. A
+# dica só aparece quando diz algo além do que está na célula (o erro, o
+# repetido, as flags em texto).
 func paintItem(item: TreeItem) -> void:
 	var selected := isRowSelected(item)
+	var i: int = item.get_metadata(0)
 	for c in data.columnCount():
-		var v := item.get_text(c)
-		var err := TsvData.cellError(types[c], v)
-		var tip := v
+		var v := data.rows[i][c]
+		var t := colTypes[c]
+		var err := t.error(v)
+		var tip := ""
 		var color := Color.TRANSPARENT
 		if err:
 			color = INVALID_COLOR
-			tip = "'%s' %s (a coluna é %s)" % [v, err, types[c]]
+			tip = "'%s' %s (a coluna é %s)" % [v, err, t.name]
 		elif c == 0 and dups.has(v):
 			color = DUP_COLOR
 			tip = "'%s' aparece %d vezes" % [v, dups[v]]
@@ -318,6 +377,10 @@ func paintItem(item: TreeItem) -> void:
 			color = selectColor
 		elif item == hovered:
 			color = HOVER_COLOR
+		if not err and t.name == "flags" and v:
+			var labels := t.flagLabels(v.to_int())
+			var flags := "\n".join(labels) if labels else "(nenhuma flag)"
+			tip = flags if tip.is_empty() else tip + "\n\n" + flags
 		if color.a > 0.0:
 			item.set_custom_bg_color(c, color)
 		else:
@@ -333,8 +396,8 @@ func isRowSelected(item: TreeItem) -> bool:
 func invalidCells() -> int:
 	var count := 0
 	for r in data.rows:
-		for c in mini(r.size(), types.size()):
-			if TsvData.cellError(types[c], r[c]):
+		for c in mini(r.size(), colTypes.size()):
+			if colTypes[c].error(r[c]):
 				count += 1
 	return count
 
@@ -355,18 +418,105 @@ func setHovered(item: TreeItem) -> void:
 func onItemEdited() -> void:
 	var item := tree.get_edited()
 	var col := tree.get_edited_column()
+	match item.get_cell_mode(col):
+		TreeItem.CELL_MODE_RANGE:  # a lista do enum (a última opção é o vazio)
+			var t := colTypes[col]
+			var k := int(item.get_range(col))
+			setValue(item, col, t.options[k][0] if k < t.options.size() else "")
+		TreeItem.CELL_MODE_CUSTOM:  # o clique nas flags: quem muda é o painel
+			pass
+		_:
+			setValue(item, col, TsvData.clean(item.get_text(col)))
+
+# grava o valor da célula e refaz o modo dela (ex.: um enum que passou a valer
+# vira lista), a cor e a dica
+func setValue(item: TreeItem, col: int, v: String) -> void:
 	var i: int = item.get_metadata(0)
-	var v := TsvData.clean(item.get_text(col))
-	if v != item.get_text(col):
-		item.set_text(col, v)
 	if v == data.rows[i][col]:
+		if item.get_cell_mode(col) == TreeItem.CELL_MODE_STRING and item.get_text(col) != v:
+			item.set_text(col, v)
 		return
 	data.setCell(i, col, v)
+	setupCell(item, col)
 	if col == 0:
 		paintAll()
 	else:
 		paintItem(item)
 	setDirty(true)
+
+# --- painel das flags ---
+
+# uma caixa de marcar por flag e o número (a soma) embaixo, que também aceita
+# bits sem nome; muda a célula na hora
+func openFlags(item: TreeItem, col: int) -> void:
+	if item == null or col < 0 or colTypes[col].name != "flags":
+		return
+	flagsItem = item
+	flagsCol = col
+	for child in flagsBox.get_children():
+		flagsBox.remove_child(child)  # o queue_free só apaga no fim do quadro
+		child.queue_free()
+	var t := colTypes[col]
+	var title := Label.new()
+	title.text = data.header[col]
+	title.add_theme_color_override("font_color", get_theme_color("accent_color", "Editor"))
+	flagsBox.add_child(title)
+	for o in t.options:
+		var check := CheckBox.new()
+		check.text = "%s  (%s)" % [o[1], o[0]]
+		check.set_meta("bit", o[0].to_int())
+		check.toggled.connect(func(_on: bool) -> void: onFlagToggled())
+		flagsBox.add_child(check)
+	flagsBox.add_child(HSeparator.new())
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = "Valor:"
+	row.add_child(label)
+	var spin := SpinBox.new()
+	spin.name = "Valor"
+	spin.max_value = 2147483647
+	spin.size_flags_horizontal = SIZE_EXPAND_FILL
+	spin.value_changed.connect(func(value: float) -> void: onFlagValue(int(value)))
+	row.add_child(spin)
+	flagsBox.add_child(row)
+	showFlags(currentFlags())
+	# abaixo da célula, como a lista do enum
+	var rect := tree.get_custom_popup_rect()
+	var pos := tree.get_screen_position() + (Vector2(rect.position) - tree.get_global_position())
+	flagsPopup.reset_size()
+	flagsPopup.popup(Rect2i(Vector2i(pos), Vector2i(maxi(rect.size.x, 0), 0)))
+
+func currentFlags() -> int:
+	var i: int = flagsItem.get_metadata(0)
+	return data.rows[i][flagsCol].to_int()
+
+# marca as caixas e o número sem disparar as mudanças
+func showFlags(value: int) -> void:
+	flagsUpdating = true
+	for child in flagsBox.get_children():
+		if child is CheckBox:
+			var bit: int = child.get_meta("bit")
+			child.button_pressed = value & bit == bit
+	var spin: SpinBox = flagsBox.find_child("Valor", true, false)
+	spin.value = value
+	flagsUpdating = false
+
+func onFlagToggled() -> void:
+	if flagsUpdating or flagsItem == null:
+		return
+	# os bits sem nome que já estavam no valor continuam
+	var value := currentFlags() & ~colTypes[flagsCol].mask()
+	for child in flagsBox.get_children():
+		if child is CheckBox and child.button_pressed:
+			value |= child.get_meta("bit")
+	showFlags(value)
+	setValue(flagsItem, flagsCol, str(value))
+
+func onFlagValue(value: int) -> void:
+	if flagsUpdating or flagsItem == null:
+		return
+	showFlags(value)
+	setValue(flagsItem, flagsCol, str(value))
 
 # ▲ → ▼ → ordem do arquivo
 func onTitleClicked(col: int, button: int) -> void:
