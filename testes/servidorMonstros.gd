@@ -1,6 +1,6 @@
 extends Node
 ## Faz o papel do servidor para os monstros de um mapa, enquanto o gdMana não
-## tem monstros. Lê os spawns do eAthena (o _mobs.txt do mapa) e, do mob_db.txt,
+## tem monstros. Lê os spawns do eAthena (o _mobs.txt do mapa) e, do mob_db.tsv,
 ## a velocidade e o modo de cada classe. Cria um TmwMob por monstro, num tile
 ## sorteado na área do spawn (como o mob_spawn do tmwa), e faz o passeio
 ## aleatório do tmwa (mob_randomwalk): de 3 a 6 s depois de chegar, o monstro
@@ -11,7 +11,7 @@ extends Node
 ##
 ## Só anda: sem ataque, sem perseguir o jogador e sem morrer.
 
-const MOB_DB := 'res://server/npcsTmwBr/mob_db.txt'
+const MOB_DB := 'res://server/npcsTmwBr/mob_db.tsv'
 ## Bit do modo (mob_db) de quem anda.
 const MODE_CAN_MOVE := 1
 ## Distância máxima do passeio, em tiles (o d do mob_randomwalk).
@@ -171,20 +171,24 @@ func _lerSpawns(path: String) -> Array[Dictionary]:
 	return spawns
 
 
-## Do mob_db.txt (ID,Nome,Título,LVL,...,Modo,Velocidade,...), só o que o
-## passeio usa: a velocidade (campo 25) e o modo (campo 24).
+## Do mob_db.tsv, só o que o passeio usa: as colunas id, speed e mode (pelo
+## nome, no cabeçalho).
 func _lerMobDb() -> void:
 	var file := FileAccess.open(MOB_DB, FileAccess.READ)
 	if file == null:
 		push_error('servidorMonstros: mob_db não encontrado: %s' % MOB_DB)
 		return
+	var cabecalho := file.get_line().split('\t')
+	var colId := cabecalho.find('id')
+	var colSpeed := cabecalho.find('speed')
+	var colMode := cabecalho.find('mode')
+	if mini(colId, mini(colSpeed, colMode)) < 0:
+		push_error('servidorMonstros: o mob_db precisa das colunas id, speed e mode: %s' % MOB_DB)
+		return
 	while not file.eof_reached():
-		var linha := file.get_line().strip_edges()
-		if linha.is_empty() or linha.begins_with('//'):
-			continue
-		var campos := linha.split(',')
-		if campos.size() > 25:
-			_classes[int(campos[0])] = [int(campos[25]), int(campos[24])]
+		var campos := file.get_line().split('\t')
+		if campos.size() == cabecalho.size():
+			_classes[int(campos[colId])] = [int(campos[colSpeed]), int(campos[colMode])]
 
 
 func _agora() -> float:
