@@ -40,10 +40,9 @@ func _onTalk():
 				"Ao examinar a base da rocha você percebe uma inscrição. Letras quase apagadas, provavelmente cravadas na rocha há seculos... Com dificuldade, você finalmente entende a inscrição, que diz: 'BRAVO GUERREIRO, PROTEJA-SE COM AÇO E MERGULHE SUA LANÇA EM ESSENCIA DE MONSTRO. MUITO CUIDADO E BOA SORTE.'",
 			)
 		1:
-			##fixme: o PlayerServer ainda não tem nível (BaseLevel)
-			#if player.baseLevel >= 80:
-				#narrator('Você é incapaz de retirar a espada, mas sente que possui o potencial necessário para superá-la.')
-				#return
+			if player.baseLevel >= 80:
+				narrator('Você é incapaz de retirar a espada, mas sente que possui o potencial necessário para superá-la.')
+				return
 			narrator('A espada está definitivamente cravada na rocha. Você é absolutamente incapaz de retirá-la.')
 		2:
 			await _destruir()
@@ -54,11 +53,9 @@ func _destruir():
 	var escudo := player.getEquipId(Loc.SHIELD) == Item.escudoAco
 	var setzer := player.getEquipId(Loc.WEAPON) == Item.setzer
 	var equip := int(setzer) * 2 + int(escudo)
-	##fixme: o PlayerServer ainda não tem atributos (readparam)
-	var stats := NADA
-	#var forte := readparam(bStr) >= 90
-	#var saudavel := readparam(bVit) >= 94
-	#stats = int(forte) * 2 + int(saudavel)
+	var forte := player.readParam(Param.STR) >= 90
+	var saudavel := player.readParam(Param.VIT) >= 94
+	var stats := int(forte) * 2 + int(saudavel)
 	narrator('Você assume uma posição ofensiva e se prepara investir contra a espada.')
 
 	if stats == TUDO and equip == TUDO:

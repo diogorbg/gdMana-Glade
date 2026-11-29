@@ -24,6 +24,7 @@ script = ExtResource("2_tmx")
 script = ExtResource("5_player")
 playerName = "Jogador 1"
 sex = 1
+baseLevel = 50
 cell = Vector2i(63, 31)
 
 [node name="007-4" parent="Servidor" unique_id=708436211 instance=ExtResource("7_vila")]

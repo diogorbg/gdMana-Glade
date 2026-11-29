@@ -16,6 +16,9 @@ signal warped(map: Map, cell: Vector2i)
 
 ## Os valores são os do Sex do Hercules (0 = feminino). Ver ScriptRes.g().
 enum Sex { FEMALE, MALE }
+## Os atributos do personagem (os params do eAthena: bStr, bAgi...), na ordem
+## de lá. Ver readParam().
+enum Param { STR, AGI, VIT, INT, DEX, LUK }
 
 @export var playerName: String
 @export var sex := Sex.FEMALE
@@ -25,10 +28,84 @@ enum Sex { FEMALE, MALE }
 ##   var lang := await requestLang()   # no NPC
 ##   if lang: player.lang = lang
 @export var lang := ''
+## Vida e mana. O máximo (maxHp, maxSp) sai do calcStatus(), e o que passa
+## dele é cortado.
 @export var hp: int = 100
-@export var maxHp: int = 100
 @export var sp: int = 100
-@export var maxSp: int = 100
+
+@export_group('Atributos')
+## Nível do personagem (o BaseLevel do eAthena). Ainda não há exp nem subida
+## de nível: quem muda é o script ou a cena. Mudar recalcula o status.
+@export_range(1, 255) var baseLevel := 1:
+	set(value):
+		baseLevel = value
+		_statusChanged()
+## Os atributos base (o status.str... do eAthena), sem os bônus. Começam em 5:
+## lá, o personagem novo reparte 30 pontos, de 1 a 9 em cada. Mudar qualquer
+## um recalcula o status. Ver readParam().
+@export_range(1, 99) var strength := 5:
+	set(value):
+		strength = value
+		_statusChanged()
+@export_range(1, 99) var agility := 5:
+	set(value):
+		agility = value
+		_statusChanged()
+@export_range(1, 99) var vitality := 5:
+	set(value):
+		vitality = value
+		_statusChanged()
+@export_range(1, 99) var intelligence := 5:
+	set(value):
+		intelligence = value
+		_statusChanged()
+@export_range(1, 99) var dexterity := 5:
+	set(value):
+		dexterity = value
+		_statusChanged()
+@export_range(1, 99) var luck := 5:
+	set(value):
+		luck = value
+		_statusChanged()
+@export_group('')
+
+# O status calculado (o pc_calcstatus do eAthena, ver calcStatus()): sai do
+# nível, dos atributos e do equipamento. Não mude direto, porque o próximo
+# calcStatus() desfaz. Os nomes são os da map_session_data de lá.
+
+## Vida e mana máximas.
+var maxHp := 1
+var maxSp := 1
+## Ataque do equipamento (o watk): a soma do ItemRes.atk das armas e roupas.
+var watk := 0
+## Ataque dos atributos (o base_atk): força + (força / 10)² + destreza / 5 +
+## sorte / 5. Com arco, a força e a destreza trocam de papel.
+var baseAtk := 1
+## Defesa do equipamento (o def: a soma do ItemRes.def) e a da vitalidade (o def2).
+var def := 0
+var def2 := 1
+## Acerto (o hit: destreza + nível) e esquiva (o flee: agilidade + nível).
+var hit := 1
+var flee := 1
+## Esquiva perfeita (o flee2: sorte + 10), em décimos de %.
+var flee2 := 10
+## Chance de crítico (o critical: sorte × 3 + 10, mais destreza × 1,5 sem
+## arco), em décimos de %. No golpe, o eAthena tira a sorte dela de novo
+## (o battle_get_critical).
+var critical := 10
+## Alcance do ataque, em tiles (o attackrange: o ItemRes.range da arma, e no
+## mínimo 1).
+var attackRange := 1
+## O tipo da arma na mão (o status.weapon: o ItemRes.view dela; 0 = sem arma).
+var weaponType := 0
+## Velocidade de ataque (o aspd), em ms: o tempo do golpe (amotion) e metade
+## do tempo entre dois golpes (adelay, o battle_get_adelay).
+var aspd := 0
+var amotion := 0
+var adelay := 0
+## Quanto tempo o golpe recebido segura o jogador (o dmotion), em ms.
+var dmotion := 0
+
 ## Tile onde o jogador está no mapa (o x, y do eAthena). Quem anda é o
 ## cliente: ele avisa cada tile novo com moveTo(). O warp muda direto.
 @export var cell := Vector2i.ZERO
@@ -71,6 +148,7 @@ var copies: Dictionary[ScriptRes, ScriptRes] = {}
 
 func _ready() -> void:
 	if not playerName: playerName = name
+	calcStatus()
 
 ## Conversa com um NPC do mapa e espera ela terminar. `npcId` é o nome do nó
 ## ScriptNode (não o `name` do ScriptRes, que é o mostrado).
@@ -260,6 +338,116 @@ func percentHeal(hpPercent: int, spPercent := 0) -> void:
 
 ## Sem vida (o ispcdead do Evol).
 func isDead() -> bool: return hp <= 0
+
+# --- Atributos e status ---------------------------------------------------
+
+## Os dados da classe do personagem, do job_db1.txt do TMW-BR: a classe 0
+## (Novice), a única do TMW. O hp_coefficient (0) entra no _hpSigma().
+const JOB_HP_COEFFICIENT := 0
+const JOB_HP_COEFFICIENT2 := 500
+const JOB_SP_COEFFICIENT := 100
+## A velocidade de ataque base (o aspd_base), em ms, por tipo de arma (o
+## ItemRes.view: 0 = sem arma, 1 = adaga, 3 = espada de duas mãos, 11 = arco...).
+const JOB_ASPD_BASE: Array[int] = [650, 700, 750, 600, 2000, 2000, 800, 2000, 700, 700, 650, 900, 2000, 2000, 2000, 2000, 2000]
+## Do battle_athena.conf do TMW-BR: max_hp, max_sp e max_aspd (190 lá, que o
+## servidor guarda como 2000 - 190 × 10 = 100 ms, o golpe mais rápido).
+const MAX_HP := 32500
+const MAX_SP := 32500
+const MIN_ASPD := 100
+
+## readparam do eAthena, para os atributos: o valor base, sem os bônus (como lá).
+##   if player.readParam(Param.STR) >= 90: ...
+func readParam(param: Param) -> int:
+	match param:
+		Param.STR: return strength
+		Param.AGI: return agility
+		Param.VIT: return vitality
+		Param.INT: return intelligence
+		Param.DEX: return dexterity
+		Param.LUK: return luck
+	_error('readParam: %s não é um PlayerServer.Param.' % param)
+	return 0
+
+## Algum atributo mudou: recalcula, se o jogador já está pronto (na carga da
+## cena, quem calcula é o _ready, depois de todos os valores).
+func _statusChanged() -> void:
+	if is_node_ready(): calcStatus()
+
+@warning_ignore_start("integer_division")
+## pc_calcstatus do eAthena do TMW-BR: recalcula o status (maxHp, watk, hit,
+## aspd...) pelo nível, pelos atributos e pelo equipamento. Roda sozinho no
+## _ready, ao mudar um atributo ou o nível e ao equipar ou tirar um item.
+## As contas são as de lá, só do caminho que o TMW-BR percorre: sem
+## habilidades, sem estados (veneno, bênção...), sem refino e sem cartas.
+## Ainda faltam os bônus do equipScript (os atributos são só os base), a
+## magia (matk, mdef) e as flechas (o ataque e o alcance delas).
+func calcStatus() -> void:
+	# o equipamento: cada item conta uma vez (a arma de duas mãos ocupa duas
+	# posições), e a flecha fica de fora (lá, ela soma ao arrow_atk)
+	watk = 0
+	def = 0
+	attackRange = 0
+	for item in _equippedItems():
+		var res := Registry.getItem(item)
+		if not res or res.loc & ItemRes.Loc.ARROW: continue
+		def += res.def
+		if res.type == ItemRes.Type.WEAPON:
+			watk += res.atk
+			attackRange += res.range
+		elif res.type == ItemRes.Type.ARMOR:
+			watk += res.atk
+	def = maxi(def, 0)
+	attackRange = maxi(attackRange, 1)
+	var weapon := Registry.getItem(equipment.get(ItemRes.Loc.WEAPON, 0))
+	weaponType = weapon.view if weapon else 0
+
+	# com arco (11), instrumento (13) e chicote (14), a força e a destreza trocam
+	var str_ := strength
+	var dex_ := dexterity
+	critical = 0
+	if weaponType in [11, 13, 14]:
+		str_ = dexterity
+		dex_ = strength
+	else:
+		critical += (dex_ * 3) >> 1
+	var dstr := str_ / 10
+	baseAtk = maxi(str_ + dstr * dstr + dex_ / 5 + luck / 5, 1)
+	hit = maxi(dexterity + baseLevel, 1)
+	flee = maxi(agility + baseLevel, 1)
+	def2 = maxi(vitality, 1)
+	flee2 = maxi(luck + 10, 10)
+	critical = maxi(critical + luck * 3 + 10, 10)
+
+	# o tipo de arma acima de 16 é de duas armas, uma em cada mão: o TMW-BR não tem
+	var aspdBase: int = JOB_ASPD_BASE[weaponType] if weaponType < JOB_ASPD_BASE.size() else JOB_ASPD_BASE[0]
+	aspd = maxi(aspdBase - (agility * 4 + dexterity) * aspdBase / 1000, MIN_ASPD)
+	amotion = aspd
+	adelay = aspd * 2
+	dmotion = maxi(800 - agility * 4, 400)
+
+	maxHp = clampi((3500 + baseLevel * JOB_HP_COEFFICIENT2 + _hpSigma(baseLevel)) / 100 * (100 + vitality) / 100, 1, MAX_HP)
+	maxSp = (JOB_SP_COEFFICIENT * baseLevel + 1000) / 100 * (100 + intelligence) / 100
+	# assim mesmo no original: a mana negativa também vira o máximo
+	if maxSp < 0 or maxSp > MAX_SP: maxSp = MAX_SP
+	hp = mini(hp, maxHp)
+	sp = mini(sp, maxSp)
+
+## O hp_sigma_val do eAthena (o pc_calc_sigma) no nível `level`: a vida que a
+## classe ganha por nível, arredondada para baixo em centenas a cada nível.
+static func _hpSigma(level: int) -> int:
+	var k := 0
+	for j in range(2, level + 1):
+		k += JOB_HP_COEFFICIENT * j + 50
+		k -= k % 100
+	return k
+@warning_ignore_restore("integer_division")
+
+## O status calculado, para depuração.
+func listStatus() -> void:
+	print_rich('[color=#a1ffe0]%s: nível %d · for %d agi %d vit %d int %d des %d sor %d[/color]' % [
+		playerName, baseLevel, strength, agility, vitality, intelligence, dexterity, luck])
+	print_rich('[color=#a1ffe0]  hp %d/%d · sp %d/%d · atk %d + %d · def %d + %d · hit %d · flee %d (%d) · crítico %d · alcance %d · arma %d · aspd %d · dmotion %d[/color]' % [
+		hp, maxHp, sp, maxSp, baseAtk, watk, def, def2, hit, flee, flee2, critical, attackRange, weaponType, aspd, dmotion])
 
 ## Atalhos para conferir o sex (no eAthena, Sex == 0 / Sex == 1).
 func isFemale() -> bool: return sex == Sex.FEMALE
@@ -574,10 +762,10 @@ func _canUseItem(item: int) -> bool:
 ## posições do ItemRes.loc dele. O que estava nelas sai antes (a arma de duas
 ## mãos tira o escudo, e o escudo tira a arma de duas mãos). Devolve se o item
 ## ficou equipado (já estar equipado conta). Não equipa, sem erro: sem o item,
-## com o gênero do item diferente do jogador, conversando ou morto. O item que
-## não se equipa (loc 0) é erro.
-## Ainda não confere o nível mínimo (ItemRes.lvl), porque o jogador não tem
-## nível, nem roda o equipScript.
+## com o gênero do item diferente do jogador, abaixo do nível mínimo dele
+## (ItemRes.lvl, como o pc_isequip), conversando ou morto. O item que não se
+## equipa (loc 0) é erro. Depois, recalcula o status (calcStatus).
+## Ainda não roda o equipScript.
 func equip(item: int) -> bool:
 	if not _validItem(item, 'equip'): return false
 	var res := Registry.getItem(item)
@@ -592,6 +780,9 @@ func equip(item: int) -> bool:
 	if res.gender != 2 and res.gender != sex:
 		debugVar('%s não é para %s (gênero %d): equip ignorado.' % [_itemKey(item), playerName, res.gender])
 		return false
+	if res.lvl > 0 and baseLevel < res.lvl:
+		debugVar('%s pede o nível %d (%s tem %d): equip ignorado.' % [_itemKey(item), res.lvl, playerName, baseLevel])
+		return false
 	if isEquipped(item):
 		debugVar('%s já está equipado.' % _itemKey(item))
 		return true
@@ -600,6 +791,7 @@ func equip(item: int) -> bool:
 	for bit in _locBits(res.loc):
 		equipment[bit] = item
 	debugVar('%s equipou %s (loc %d)' % [playerName, _itemKey(item), res.loc])
+	calcStatus()
 	equipChanged.emit(item, res.loc, true)
 	return true
 
@@ -651,6 +843,7 @@ func _unequip(item: int) -> void:
 			pos |= bit
 			equipment.erase(bit)
 	debugVar('%s tirou %s (loc %d)' % [playerName, _itemKey(item), pos])
+	calcStatus()
 	equipChanged.emit(item, pos, false)
 
 ## O pedido de equipar ou tirar pode ser atendido agora? Não é erro do script.

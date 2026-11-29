@@ -77,10 +77,10 @@ func cenarios() -> Array[Dictionary]:
 			items = {I.knife: 1}, comeca = false},
 		# useScript: itemHeal(15, 0), sem conversa, e gasta um
 		{nome = 'Bebida de Cactus cura', player = p1, item = I.bebidaCactus,
-			items = {I.bebidaCactus: 2}, hp = 50, hpFim = 65,
+			items = {I.bebidaCactus: 2}, hp = 20, hpFim = 35,
 			itemsFim = {I.bebidaCactus: 1}, contem = ['[item] bebidaCactus: 2 → 1']},
 		{nome = 'Bebida de Cactus sem ter', player = p1, item = I.bebidaCactus,
-			hp = 50, hpFim = 50, comeca = false},
+			hp = 20, hpFim = 20, comeca = false},
 		# 9 tópicos, 5 por vez: o lido some, o próximo entra e o Tchau fica no fim
 		{nome = 'Tópicos, lê todos', player = p1, npc = 'npcTopicos',
 			escolhas = [2, 4, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -244,7 +244,6 @@ script = ExtResource("1_25dbc")
 playerName = "Jogador 2"
 sex = 1
 hp = 50
-maxHp = 230
 metadata/_custom_type_script = "uid://b4x8f3n1d254v"
 
 [node name="npcGodette" type="Node2D" parent="." unique_id=960913009]

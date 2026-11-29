@@ -45,7 +45,8 @@ extends Node2D
 const Item = Enums.Item
 const ServidorMonstros := preload("res://testes/servidorMonstros.gd")
 ## Para testar o equipamento: um de cada posição, a Setzer e o Escudo de Aço da
-## espada da rocha, e a saia, que é só feminina (o p1 é masculino).
+## espada da rocha (os dois pedem o nível 50, e o p1 começa nele), e a saia,
+## que é só feminina (o p1 é masculino).
 const ITENS_INICIAIS: Dictionary[Item, int] = {
 	Item.sueterVermelhoDecoteV: 1, Item.camisetaAzulClara: 1, Item.calcaAzulEscuraAlgodao: 1,
 	Item.shortAlgodao: 1, Item.botasPretasAlgodao: 1, Item.luvasAlgodao: 1,

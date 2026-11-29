@@ -215,10 +215,9 @@ func _minutosFaltando(espera: int) -> int:
 # --- Cura e funções diversas ----------------------------------------------
 
 func _curar():
-	##fixme: o PlayerServer ainda não tem nível (BaseLevel)
-	#if player.baseLevel > 10:
-		#await _temPagar()
-		#return
+	if player.baseLevel > 10:
+		await _temPagar()
+		return
 	dialog(
 		'Enfermeira Camélia: Você realmente não me pacere bem.',
 		'Enfermeira Camélia: Mas essa agulhada vai resolver!',

@@ -8,10 +8,9 @@ class_name NPC_Fred extends NpcBase
 #    original guarda o texto em inglês do TMW nos comentários.
 
 func _onTalk():
-	##fixme: o PlayerServer ainda não tem nível (BaseLevel)
-	#if getQuestBit(Quest.tutVar, 0) and not getQuestBit(Quest.tutVar, 1) and player.baseLevel >= 10:
-		#_graduacao()
-		#return
+	if getQuestBit(Quest.tutVar, 0) and not getQuestBit(Quest.tutVar, 1) and player.baseLevel >= 10:
+		_graduacao()
+		return
 
 	#mes "\"Would you like to know about something?\"";
 	dialog('Fred o Guia: Sobre o quê você gostaria de obter mais informações?')

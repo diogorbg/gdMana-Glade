@@ -43,12 +43,22 @@ A `testeGodette.tscn` deve sair sem `ObjectDB instances leaked`. Se voltar, `--v
 
 - [ ] **Salvar e carregar** quests, itens e equipamento (pelo nome do enum). ⚠️ O JSON da Godot lê números como `float`: bits 53 a 63 perdem precisão. Use `ConfigFile`/`var_to_str` ou grave as quests como texto.
 - [ ] Limite de itens no inventário.
-- [ ] **Equipamento, o que falta** (o `PlayerServer.equip` já equipa e o jogador já veste):
-  - Nível do jogador, para conferir o `lvl` do item no `equip` (o `pc_isequip`). A espada da rocha também espera o `BaseLevel`.
-  - Atributos (`atk`, `def`, `mbonus` somados e o `equipScript` rodando, como o `pc_calcstatus`), e o `readparam` da espada.
+- [ ] **Equipamento, o que falta** (o `PlayerServer.equip` já equipa, confere o nível e soma o `atk`/`def` no `calcStatus`, e o jogador já veste):
+  - O `equipScript` rodando (os bônus de atributo, como o `bonus bStr` do eAthena) e o `mbonus` (a magia).
   - Flechas: o arco (`view` 11) equipa a munição sozinho, e cada tiro gasta uma.
   - Sprite da arma no ataque: no TMW, a maioria das armas só tem a ação `attack` (ex.: a adaga), então só aparece quando o jogador atacar.
   - Equipar pela rede (o pedido do cliente e o `equipChanged` para os outros jogadores), junto com o resto da Fase 8.
+
+### Combate
+
+Já feito: os atributos e o status do jogador (`PlayerServer.calcStatus`) e o estado de combate dos monstros (`testes/statusMonstro.gd`). Começa no `testes/servidorMonstros.gd` e vai para o gdMana quando funcionar (as funções gerais no gdMana, as contas do TMW-BR vindas do jogo, como a "fachada fina" da Fase 9). As fórmulas são as do eAthena do TMW-BR (`battle.c`, `pc.c`, `mob.c`), só o ataque normal, conferidas linha a linha.
+
+- [ ] **O jogador ataca:** ao chegar no alcance (`attackRange`), um golpe a cada `adelay`. Acerto contra esquiva, crítico, esquiva perfeita e dano pelo `battle_calc_pc_weapon_attack` (o `battle_get_critical` tira a sorte do `critical` de novo). No cliente: a ação `attack` (e o sprite da arma), o número do dano e o monstro parado pelo `dmotion`.
+- [ ] **O monstro morre:** a ação `dead`, some e renasce pelo `delay1`/`delay2` do `_mobs.txt`. A exp (`baseExp` × `xpBonus` / 1024) e os drops (`dropNPer`), primeiro direto no inventário.
+- [ ] **O monstro revida:** quem levou dano persegue e ataca quem bateu, e o agressivo (bit 4 do `mode`) ataca quem chega perto (o `mob_ai_sub_hard`). Dano pelo `battle_calc_mob_weapon_attack`.
+- [ ] **O jogador morre:** a ação `dead` e a volta ao hospital (o `#punicaoMorte` do 007-4), com o `savepoint`.
+- [ ] **Subir de nível:** a tabela do `exp.txt` do TMW-BR e os pontos de atributo (`statpoint.txt`).
+- [ ] **Interface:** barras de vida, mana e exp, e a vida do alvo selecionado.
 
 ### Fase 3: conforto ao escrever NPC
 

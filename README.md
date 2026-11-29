@@ -143,7 +143,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `itemHeal(hp, sp)` (no `useScript`) | Comando do `useScript` da tabela de itens: soma vida e mana. Por enquanto cura de uma vez (no eAthena, a cura vem aos poucos). | `itemheal` |
 | `addItem(Item.x, n)` (no `useScript`) | Comando do `useScript`: dá itens (ex.: o frasco vazio de volta). | `getitem` |
 | `ItemUse.setup({Item.x: ITEM_X})` | Os itens que se usam por um script (`ITEM_*`, um NPC sem mapa, com o `_onUse`): os que conversam ou esperam. Gastar o item é papel do script. O `usedItem` do script diz qual item foi usado. | `doevent "X::OnUse"` / `callfunc` no `item_db` |
-| `player.equip(Item.x)` | Equipa o item (o jogador precisa ter) nas posições do `loc` dele, tirando o que estava lá (a arma de duas mãos tira o escudo, e vice-versa). Confere o gênero; ignora o pedido durante a conversa e com o jogador morto. O item equipado continua no inventário. | `pc_equipitem` (o pedido do cliente) |
+| `player.equip(Item.x)` | Equipa o item (o jogador precisa ter) nas posições do `loc` dele, tirando o que estava lá (a arma de duas mãos tira o escudo, e vice-versa). Confere o gênero e o nível mínimo (`lvl`); ignora o pedido durante a conversa e com o jogador morto. O item equipado continua no inventário. | `pc_equipitem` (o pedido do cliente) |
 | `player.unequip(Item.x)` | Tira o item do corpo (ele fica no inventário). Também ignorado durante a conversa e com o jogador morto. | `pc_unequipitem` |
 | `player.nude()` | Tira todo o equipamento (para o NPC: não confere nada). | `nude` |
 | `player.getEquipId(Loc.WEAPON)` | O item equipado na posição (`ItemRes.Loc`), ou **0** se ela está vazia (no eAthena, -1). `equip_hand1` = `Loc.WEAPON`, `equip_hand2` = `Loc.SHIELD`. | `getequipid` |
@@ -155,6 +155,9 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `g(fem, masc)` | Texto pelo sexo do jogador (`player.sex`); o feminino vem primeiro. | `g` (ML) |
 | `player.heal(hp, sp)` / `player.percentHeal(hp%, sp%)` | Soma (ou tira, se negativo) vida e mana, sem passar do máximo nem de 0. | `heal` / `percentheal` |
 | `player.isDead()` | Sem vida. | `ispcdead` (Evol) |
+| `player.baseLevel` | Nível do personagem. Mudar recalcula o status. | `BaseLevel` |
+| `player.readParam(Param.STR)` | Atributo base, sem bônus (`STR`, `AGI`, `VIT`, `INT`, `DEX`, `LUK`). Os mesmos valores estão em `player.strength`, `agility`... | `readparam(bStr)` |
+| `player.calcStatus()` | Recalcula a vida e a mana máximas, o ataque, a defesa, o acerto, a esquiva e a velocidade de ataque pelo nível, pelos atributos e pelo equipamento. Roda sozinho ao mudar qualquer um deles. | `pc_calcstatus` |
 | `player.temp['x']` | Variáveis temporárias do personagem: valem para todos os NPCs até o logout e não são salvas. | `@x` |
 | `map.disableNpc(id)` / `map.enableNpc(id)` | Desliga / liga o NPC (o `visible` do `ScriptNode`). Desligado, não começa conversa; ligar pela primeira vez roda o `_onInit()`. | `disablenpc` / `enablenpc` |
 | `map.players()` | Jogadores no mapa (`players().size()` conta). | `getmapusers` |
@@ -194,7 +197,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.equipChanged(item, pos, equipado)` / `player.equipment` | Sinal do equipamento (equipar, tirar, ou o `delItem` do último item equipado), para o cliente trocar o sprite / o item de cada posição (um bit de `ItemRes.Loc` por chave). |
 | `map.getMap(id)` / `map.touchAt(cell)` | O mapa carregado `id` (um irmão do `Map`) / o warp ou NPC de área que cobre o tile (se as áreas se sobrepõem, vale o primeiro filho). |
 | `player.isFemale()` / `player.isMale()` | Atalhos para `player.sex == PlayerServer.Sex.FEMALE` / `MALE` (no eAthena, `Sex == 0` / `Sex == 1`). |
-| `listQuests()`, `listItems()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |
+| `listQuests()`, `listItems()`, `player.listStatus()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |
 | `ScriptLang.setup([pastas])` | Carrega os `.po` que o `l()`/`lg()` usam (no `db`: `server/locale` e `locale`). Chamar de novo relê os arquivos. |
 | `ScriptLang.exportPot(pot, [pastas])` | Gera o `.pot` com os textos de `l()` e `lg()` dos scripts (ver "Tradução"). |
 

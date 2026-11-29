@@ -6,6 +6,9 @@
 ## As posições de equipamento (o equip_* do eAthena), para o
 ## player.getEquipId(Loc.WEAPON).
 const Loc = ItemRes.Loc
+## Os atributos do personagem (o bStr... do eAthena), para o
+## player.readParam(Param.STR).
+const Param = PlayerServer.Param
 
 var map: Map
 var player: PlayerServer

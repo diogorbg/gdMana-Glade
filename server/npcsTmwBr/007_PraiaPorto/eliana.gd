@@ -9,10 +9,9 @@ class_name NPC_Eliana extends NpcBase
 #    tenha um nível superior a 10.
 
 func _onTalk():
-	##fixme: o PlayerServer ainda não tem nível (BaseLevel)
-	#if player.baseLevel > 10:
-		#_semCura()
-		#return
+	if player.baseLevel > 10:
+		_semCura()
+		return
 
 	dialog(any(
 		'Eliana: Você não parece muito bem, deixe-me tratar suas feridas.',

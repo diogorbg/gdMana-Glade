@@ -1,19 +1,22 @@
 extends Node
 ## Faz o papel do servidor para os monstros de um mapa, enquanto o gdMana não
 ## tem monstros. Lê os spawns do eAthena (o _mobs.txt do mapa) e, do mobs.tsv,
-## a velocidade e o modo de cada classe. Cria um TmwMob por monstro, num tile
-## sorteado na área do spawn (como o mob_spawn do tmwa), e faz o passeio
-## aleatório do tmwa (mob_randomwalk): de 3 a 6 s depois de chegar, o monstro
-## sorteia um tile a até 12 tiles de distância e vai até lá pelo caminho
-## "fácil" do path_search (diagonal primeiro, depois reto, e desiste se bater
-## numa parede). Monstro sem o bit CAN_MOVE no modo (ex.: Colmeia e Flor) fica
-## parado.
+## os dados de cada classe. Cria um TmwMob por monstro, num tile sorteado na
+## área do spawn (como o mob_spawn do tmwa), com o estado de combate dele
+## (StatusMonstro: atributos com as mutações sorteadas e a vida), e faz o
+## passeio aleatório do tmwa (mob_randomwalk): de 3 a 6 s depois de chegar, o
+## monstro sorteia um tile a até 12 tiles de distância e vai até lá pelo
+## caminho "fácil" do path_search (diagonal primeiro, depois reto, e desiste se
+## bater numa parede). Monstro sem o bit CAN_MOVE no modo (ex.: Colmeia e Flor)
+## fica parado.
 ##
 ## Só anda: sem ataque, sem perseguir o jogador e sem morrer.
 
 const MOB_DB := 'res://server/npcsTmwBr/mobs.tsv'
 ## Bit do modo (mob_db) de quem anda.
 const MODE_CAN_MOVE := 1
+## Bit do modo de quem ataca o jogador que chega perto.
+const MODE_AGGRESSIVE := 4
 ## Distância máxima do passeio, em tiles (o d do mob_randomwalk).
 const RAIO := 12
 ## Sorteios de destino antes de desistir até a próxima vez.
@@ -24,12 +27,11 @@ const ESPERA_SORTEADA := 3.0
 
 ## Os monstros criados.
 var monstros: Array[TmwMob] = []
+## O estado de combate de cada monstro.
+var status: Dictionary[TmwMob, StatusMonstro] = {}
 
-## classe → [velocidade (ms por tile), modo], do mob_db
-var _classes: Dictionary[int, Array] = {}
-## O mob_db e a linha de cada classe nele (para o descrever).
-var _tabela: TsvTable
-var _linhas: Dictionary[int, int] = {}
+## classe → os dados dela no mob_db (StatusMonstro.lerClasse)
+var _classes: Dictionary[int, Dictionary] = {}
 ## monstro → hora (em segundos) do próximo passeio (só os que andam)
 var _proximoPasseio: Dictionary[TmwMob, float] = {}
 var _mapa: TmxMap
@@ -45,8 +47,7 @@ func iniciar(mapa: TmxMap, mobsTxt: String) -> int:
 		if not _classes.has(classe):
 			push_warning('servidorMonstros: classe %d não está no mob_db' % classe)
 			continue
-		var velocidade: int = _classes[classe][0]
-		var anda: bool = _classes[classe][1] & MODE_CAN_MOVE != 0
+		var anda: bool = _classes[classe]['mode'] & MODE_CAN_MOVE != 0
 		for i in spawn['quantidade']:
 			var mob := TmwMob.new()
 			mob.monster = classe
@@ -54,11 +55,14 @@ func iniciar(mapa: TmxMap, mobsTxt: String) -> int:
 				push_warning('servidorMonstros: classe %d sem sprite no monsters.xml' % classe)
 				mob.free()
 				break
+			var st := StatusMonstro.new(_classes[classe])
 			mob.name = '%s_%d' % [spawn['nome'].validate_node_name(), monstros.size()]
-			mob.speed = _mapa.tileSize.x * 1000.0 / maxi(velocidade, 1)
+			# a velocidade é a do monstro, que a mutação pode mudar
+			mob.speed = _mapa.tileSize.x * 1000.0 / maxi(st.speed, 1)
 			mob.position = _mapa.cellCenter(_sortearTile(spawn['area']))
 			_mapa.addBeing(mob)
 			monstros.append(mob)
+			status[mob] = st
 			if anda:
 				# no tmwa, o primeiro passeio é 5 s depois do spawn; aqui é
 				# sorteado, para eles não saírem todos juntos
@@ -174,38 +178,33 @@ func _lerSpawns(path: String) -> Array[Dictionary]:
 	return spawns
 
 
-## Do mobs.tsv (importado como TsvTable, sem os comentários), só o que o
-## passeio usa: as colunas id, speed e mode.
+## Do mobs.tsv (importado como TsvTable, sem os comentários), os dados de cada
+## classe que o combate usa (StatusMonstro.COLUNAS).
 func _lerMobDb() -> void:
 	var tabela := load(MOB_DB) as TsvTable
 	if tabela == null:
 		push_error('servidorMonstros: tabela de monstros não encontrada (importada como Tabela TSV?): %s' % MOB_DB)
 		return
-	var colId := tabela.columnIndex('id')
-	var colSpeed := tabela.columnIndex('speed')
-	var colMode := tabela.columnIndex('mode')
-	if mini(colId, mini(colSpeed, colMode)) < 0:
-		push_error('servidorMonstros: a tabela de monstros precisa das colunas id, speed e mode: %s' % MOB_DB)
-		return
-	_tabela = tabela
+	for coluna in StatusMonstro.COLUNAS:
+		if tabela.columnIndex(coluna) < 0:
+			push_error('servidorMonstros: a tabela de monstros não tem a coluna %s: %s' % [coluna, MOB_DB])
+			return
 	for i in tabela.rows.size():
-		var campos := tabela.rows[i]
-		_classes[int(campos[colId])] = [int(campos[colSpeed]), int(campos[colMode])]
-		_linhas[int(campos[colId])] = i
+		var dados := StatusMonstro.lerClasse(tabela, i)
+		_classes[dados['id']] = dados
 
 
-## O que o jogador vê ao selecionar o monstro (o "investigar"): o nome e alguns
-## números do mob_db da classe dele.
+## O que o jogador vê ao selecionar o monstro (o "investigar"): o nome e os
+## números de combate dele (com as mutações).
 func descrever(mob: TmwMob) -> String:
 	var texto := '%s (%d)' % [mob.displayName, mob.monster]
-	if not _linhas.has(mob.monster):
+	var st: StatusMonstro = status.get(mob)
+	if st == null:
 		return texto
-	var i := _linhas[mob.monster]
-	var modo := int(_tabela.value(i, 'mode'))
-	return texto + ' · nível %s · HP %s · ataque %s-%s · defesa %s · %s%s' % [
-		_tabela.value(i, 'level'), _tabela.value(i, 'hp'), _tabela.value(i, 'atk1'),
-		_tabela.value(i, 'atk2'), _tabela.value(i, 'def'),
-		'agressivo' if modo & 4 else 'passivo', '' if modo & MODE_CAN_MOVE else ', parado']
+	return texto + ' · nível %d · HP %d/%d · ataque %d-%d · defesa %d · %s%s' % [
+		st.level, st.hp, st.maxHp, st.atk1, st.atk2, st.def,
+		'agressivo' if st.mode & MODE_AGGRESSIVE else 'passivo',
+		'' if st.mode & MODE_CAN_MOVE else ', parado']
 
 
 func _agora() -> float:

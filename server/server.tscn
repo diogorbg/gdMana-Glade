@@ -21,7 +21,6 @@ metadata/_custom_type_script = "uid://b4x8f3n1d254v"
 visible = false
 script = ExtResource("1_lcgsk")
 hp = 50
-maxHp = 200
 metadata/_custom_type_script = "uid://b4x8f3n1d254v"
 
 [node name="000-0-1" type="Node" parent="."]
