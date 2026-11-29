@@ -29,6 +29,10 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 - [ ] Warp: `"Random"` e destino em parede.
 - [ ] Comandos que faltam: `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`.
 
+## Arquivos grandes
+
+- [ ] Dividir o `testePraiaPorto.gd` (1100 linhas) em nós filhos (interface, NPCs, combate, fade). Cuidado com o vazamento pela ordem dos tipos (`docs/cenas-de-teste.md`, "Vazamento na saída").
+
 ## Ferramentas (opcionais)
 
 - [ ] Testes automáticos comparando o `sim.transcript`.

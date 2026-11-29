@@ -1,0 +1,239 @@
+class_name PlayerBase extends Node2D
+## O começo do jogador do servidor: os sinais, os dados (quests, inventário,
+## equipamento, conversa) e as quests. O PlayerServer é dividido em camadas,
+## cada uma em cima da anterior: PlayerBase → PlayerStatus (atributos e status)
+## → PlayerItems (inventário e equipamento) → PlayerLife (vida, morte e warp)
+## → PlayerServer (conversa e andar). Use sempre o PlayerServer: as outras só
+## separam o código.
+
+## Fim de uma conversa, normal ou cancelada.
+signal talkEnded(npc: ScriptRes, cancelled: bool)
+## Quest alterada por setQuest/delQuest (null = não existia / apagada).
+signal questChanged(questName: String, before: Variant, after: Variant)
+## Item alterado por addItem/delItem/delItemAll/changeItems (0 = não tinha / acabou).
+signal itemChanged(item: int, before: int, after: int)
+## Item equipado ou desequipado (equip, unequip, nude, ou o delItem que tirou o
+## último): `pos` são as posições que ele ocupa (ou ocupava), a soma dos bits
+## de ItemRes.Loc. É a deixa do cliente para trocar o sprite.
+signal equipChanged(item: int, pos: int, equipped: bool)
+## O jogador foi levado (warp) ao tile `cell` do mapa `map`, que pode ser o
+## mesmo de antes. É a deixa do cliente para trocar o mapa e pôr o jogador lá.
+signal warped(map: Map, cell: Vector2i)
+## O jogador morreu (takeDamage, ou heal até 0): a deixa do cliente para a
+## ação dead e o aviso de morte, que pede o respawn().
+signal died
+## O jogador morto voltou (respawn), antes do warp para o ponto de retorno.
+signal respawned
+## O jogador subiu para o nível [param level] (o clif_misceffect do eAthena):
+## a deixa do cliente para o efeito.
+signal leveledUp(level: int)
+
+## Os valores são os do Sex do Hercules (0 = feminino). Ver ScriptRes.g().
+enum Sex { FEMALE, MALE }
+## Os atributos do personagem (os params do eAthena: bStr, bAgi...), na ordem
+## de lá. Ver readParam().
+enum Param { STR, AGI, VIT, INT, DEX, LUK }
+
+@export var playerName: String
+@export var sex := Sex.FEMALE
+## Idioma do jogador (locale da Godot, ex.: 'pt_BR'), como a variável Lang do
+## Evol: é por ele que o l() e o lg() dos NPCs traduzem (ver ScriptLang).
+## Vazio = o idioma em que os scripts foram escritos (inglês).
+##   var lang := await requestLang()   # no NPC
+##   if lang: player.lang = lang
+@export var lang := ''
+## Vida e mana. O máximo (maxHp, maxSp) sai do calcStatus(), e o que passa
+## dele é cortado.
+@export var hp: int = 100
+@export var sp: int = 100
+
+## Valor de cada quest, pelo nome no enum de quests do jogo (Registry.quests).
+var quests: Dictionary[String, int] = {}
+## Hora guardada em cada quest (segundos Unix), pelo nome, como o tempo do
+## getq/setq do Evol. Fica à parte do valor: mudar um não mexe no outro.
+var questTimes: Dictionary[String, int] = {}
+
+## Variáveis temporárias do personagem (as @vars do eAthena): valem para todos
+## os NPCs e mapas até o logout e não são salvas. As variáveis da cópia do NPC
+## são só daquele NPC, e as quests são salvas.
+##   player.temp['viuCena'] = true
+var temp: Dictionary = {}
+
+## Inventário: quantidade de cada item, pelo id (só itens com quantidade > 0).
+## Começa vazio: o inventário inicial é do jogo, não do gdMana.
+var items: Dictionary[int, int] = {}
+
+## O que está equipado: o id do item em cada posição, por um bit de
+## ItemRes.Loc. A arma de duas mãos aparece nas duas posições dela (WEAPON e
+## SHIELD). Como no eAthena, o item equipado continua no inventário (items): o
+## countItem conta ele, e o delItem que tira o último o desequipa antes.
+## Mude pelo equip/unequip/nude, que avisam o cliente (equipChanged).
+var equipment: Dictionary[int, int] = {}
+
+## Por onde passam as conversas deste jogador (console, simulador, UI, rede).
+var channel: DialogChannel = ConsoleChannel.new()
+## NPC (recurso do mapa) com quem está conversando. null = livre.
+var currentNpc: ScriptRes
+## A cópia de cada NPC deste jogador, pelo recurso original. É o jogador (um
+## Node) quem guarda as cópias: quando ele sai da árvore (desconexão, fim da
+## tela dividida), as cópias são liberadas junto. Dura entre conversas (as
+## variáveis comuns do script, como as .@vars do eAthena).
+var copies: Dictionary[ScriptRes, ScriptRes] = {}
+
+func debugVar(s: Variant) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
+
+## push_error com o arquivo e a linha do script do NPC que chamou.
+func _error(msg: String) -> void:
+	var where := ScriptRes.scriptLocation()
+	push_error('%s: %s%s' % [name, msg, '\n    em ' + where if where else ''])
+
+## Sem vida (o ispcdead do Evol).
+func isDead() -> bool: return hp <= 0
+
+## Atalhos para conferir o sex (no eAthena, Sex == 0 / Sex == 1).
+func isFemale() -> bool: return sex == Sex.FEMALE
+func isMale() -> bool: return sex == Sex.MALE
+
+## isequipped do Hercules (com um item só): se `item` está equipado.
+func isEquipped(item: int) -> bool:
+	return item in equipment.values()
+
+## Os itens equipados, sem repetir (a arma de duas mãos ocupa duas posições).
+func _equippedItems() -> Array[int]:
+	var out: Array[int] = []
+	for bit in equipment:
+		if equipment[bit] not in out: out.append(equipment[bit])
+	return out
+
+func _validItem(item: Variant, caller: String) -> bool:
+	if Registry.itemName(item): return true
+	_error('%s: item %s não existe em Registry.items.%s' % [caller, item, Registry.setupHint()])
+	return false
+
+func _itemKey(item: int) -> String:
+	return '[%d.%s]' % [item, Registry.itemName(item)]
+
+# --- Quests ---------------------------------------------------------------
+
+func hasQuest(quest: int) -> bool:
+	var qName := _questName(quest, 'hasQuest')
+	if not qName: return false
+	var bSet := qName in quests
+	if bSet: debugVar('%s is set' % qName)
+	else: debugVar('%s ... ?' % qName)
+	return bSet
+
+func getQuest(quest: int, def := 0) -> int:
+	var qName := _questName(quest, 'getQuest')
+	if not qName: return def
+	if qName in quests:
+		debugVar('%s -> %s' % [qName, quests[qName]])
+		return quests[qName]
+	debugVar('%s -> def %s' % [qName, def])
+	return def
+
+func setQuest(quest: int, value: int) -> int:
+	var qName := _questName(quest, 'setQuest')
+	if not qName: return value
+	var before: Variant = quests.get(qName)
+	quests[qName] = value
+	debugVar('set %s: %s' % [qName, value])
+	questChanged.emit(qName, before, value)
+	return value
+
+## O `bit` (0 a 63) do valor da quest está ligado? Quest inexistente = 0.
+## Serve para guardar vários sim/não numa quest só (as flags):
+##   if not getQuestBit(Quest.x, 3): ...
+func getQuestBit(quest: int, bit: int) -> bool:
+	var qName := _questName(quest, 'getQuestBit')
+	if not qName or not _validBit(bit, 'getQuestBit'): return false
+	var isOn := ((int(quests.get(qName, 0)) >> bit) & 1) == 1
+	debugVar('%s bit %d -> %s' % [qName, bit, isOn])
+	return isOn
+
+## Liga (ou desliga) o `bit` (0 a 63) do valor da quest, sem mexer nos outros.
+## Cria a quest se não existe. Devolve o valor novo da quest.
+func setQuestBit(quest: int, bit: int, on := true) -> int:
+	var qName := _questName(quest, 'setQuestBit')
+	if not qName or not _validBit(bit, 'setQuestBit'): return 0
+	var before: int = quests.get(qName, 0)
+	var after := before | (1 << bit) if on else before & ~(1 << bit)
+	if after == before and qName in quests:
+		debugVar('%s bit %d: %s (já estava)' % [qName, bit, on])
+		return before
+	return setQuest(quest, after)
+
+## compareandsetq do ML: muda a quest para `value` só se ela vale `expected`
+## (quest inexistente vale 0). Evita pular etapa, como duas recompensas pela
+## mesma entrega. Devolve se mudou.
+func compareAndSetQuest(quest: int, expected: int, value: int) -> bool:
+	var qName := _questName(quest, 'compareAndSetQuest')
+	if not qName: return false
+	var current: int = quests.get(qName, 0)
+	if current != expected:
+		debugVar('%s: %d, esperado %d ... não mudou' % [qName, current, expected])
+		return false
+	setQuest(quest, value)
+	return true
+
+## getqtime: a hora guardada na quest, em segundos Unix (0 = nunca guardou).
+## Ver ScriptRes.hasElapsed(), timeLeft() e isToday().
+func getQuestTime(quest: int) -> int:
+	var qName := _questName(quest, 'getQuestTime')
+	if not qName: return 0
+	var time: int = questTimes.get(qName, 0)
+	debugVar('%s time -> %s' % [qName, _timeText(time)])
+	return time
+
+## setqtime: guarda `time` (segundos Unix; padrão: agora) na quest, sem mexer
+## no valor dela. 0 apaga o tempo. Devolve o tempo guardado.
+func setQuestTime(quest: int, time := ScriptRes.now()) -> int:
+	var qName := _questName(quest, 'setQuestTime')
+	if not qName: return 0
+	if time < 0:
+		_error('setQuestTime: tempo negativo (%s: %d).' % [qName, time])
+		return 0
+	if time == 0: questTimes.erase(qName)
+	else: questTimes[qName] = time
+	debugVar('set %s time: %s' % [qName, _timeText(time)])
+	return time
+
+func _timeText(time: int) -> String:
+	if time <= 0: return 'nunca'
+	return '%d (%s UTC)' % [time, Time.get_datetime_string_from_unix_time(time, true)]
+
+## Apaga o valor e o tempo da quest.
+func delQuest(quest: int) -> void:
+	var qName := _questName(quest, 'delQuest')
+	if not qName: return
+	questTimes.erase(qName)
+	var before: Variant = quests.get(qName)
+	if quests.erase(qName):
+		debugVar('%s deleted' % qName)
+		questChanged.emit(qName, before, null)
+	else:
+		debugVar('del %s ... ?' % qName)
+
+## Nome da quest no enum do jogo ('' e erro se não existe).
+func _questName(quest: Variant, caller: String) -> String:
+	var qName := Registry.questName(quest)
+	if not qName:
+		_error('%s: quest %s não existe em Registry.quests.%s' % [caller, quest, Registry.setupHint()])
+	return qName
+
+func _validBit(bit: int, caller: String) -> bool:
+	if bit >= 0 and bit <= 63: return true
+	_error('%s: bit %d fora de 0 a 63.' % [caller, bit])
+	return false
+
+## Listagem de depuração (como db.listItems e map.listNpcs).
+func listQuests() -> void:
+	print('=== Quests de %s ===' % playerName)
+	if quests.is_empty() and questTimes.is_empty(): print('(nenhuma)')
+	var names := quests.keys()
+	for qName in questTimes:
+		if qName not in quests: names.append(qName)
+	for qName: String in names:
+		var value: String = str(quests[qName]) if qName in quests else '-'
+		var time := ', tempo %s' % _timeText(questTimes[qName]) if qName in questTimes else ''
+		print_rich('[color=#a1ffe0]%s[/color]: %s%s' % [qName, value, time])

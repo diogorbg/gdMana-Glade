@@ -49,6 +49,15 @@ Mapa 007 com o jogador e os NPCs, e o 007-4 pelos warps. O combate e os monstros
 - A troca de mapa é feita com a tela escura: um fade de `FADE` (0,15 s) para escurecer e outro para clarear (um `ColorRect` preto num `CanvasLayer` de layer 100). Enquanto escurece, o `_livre()` é falso: o jogador continua andando no mapa antigo (pelo teclado ou pelo caminho do clique), mas não avisa o servidor nem clica. Logo depois da troca, ele já anda no mapa novo, enquanto a tela clareia. Se vier outro warp enquanto escurece, a troca vai para o destino mais novo; enquanto clareia, o fade novo substitui o que estava em andamento. O warp dentro do mesmo mapa não tem fade.
 - `medirTroca` (export, ligado): mostra no console o tempo do `_carregar`, por partes (mapa, NPCs, monstros), e o tempo até o fim do primeiro quadro desenhado com o mapa novo (`RenderingServer.frame_post_draw`; no headless, sem renderização, essa linha não aparece).
 
+### Vazamento na saída pela ordem dos tipos (bug da Godot?)
+
+Ao dividir o `testePraiaPorto.gd` em nós filhos (tentativa de 2026-11-29, desfeita), a cena passou a sair com `1407 ObjectDB instances leaked` e `315 resources still in use`. O que vaza: os scripts do gdMana, o `tmxMap.gd`, o `npcBase.gd` e o `croconut.gd`, e os dados presos nos `static var` deles (os `ItemRes` do `items.tsv`, a cena do mapa no `TmxMap._scenes`). Nenhum nó vaza. O `--import` também mostra o aviso, porque o editor reabre as cenas que estavam abertas.
+
+- **Causa:** a ordem das variáveis tipadas no script da cena. Uma variável `TmwBeing` declarada **antes** de qualquer uma de uma classe filha (`TmwMob`, `TmwNpc`) faz vazar. O script antigo tinha `var alvo: TmwNpc` antes do `var selecionado: TmwBeing`, e por isso não vazava. O novo tinha só o `selecionado`.
+- **Reprodução mínima:** uma cena com um `Node` e o script `extends Node`, `var b: TmwBeing`, `var c: TmwMob` vaza (279 objetos). Com as duas linhas trocadas, não vaza. Ainda não foi conferido se isso já acontece no commit `1da0423` (antes da divisão do `PlayerServer`).
+- **Hipótese:** nenhum ciclo nosso explica isso (o `TmwMob` nem cita o gdMana). Parece que a limpeza da saída (`GDScriptLanguage::finish`, `modules/gdscript/gdscript.cpp:2228` da 4.7.2) pula scripts da `script_list` quando liberar um deles libera outros, e a ordem da lista é a ordem de carga.
+- **Ao retomar a divisão:** declare o tipo filho antes do `TmwBeing` (ou não tipe com o `TmwBeing` no script da cena) e confira a saída da cena e do `--import`.
+
 ### Testar no headless
 
 - Chame `_andarAte(tile)`, `_irAte(ser, Acao.FALAR/ATACAR)` e `_mirarEm(centroGlobal)` (o mouse do headless não anda) e espere.

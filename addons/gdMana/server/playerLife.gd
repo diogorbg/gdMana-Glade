@@ -1,0 +1,208 @@
+class_name PlayerLife extends PlayerItems
+## A vida e a mana do jogador, a morte, a invencibilidade, o ponto de retorno
+## e o warp. Uma camada do PlayerServer (ver PlayerBase).
+
+## Tile onde o jogador está no mapa (o x, y do eAthena). Quem anda é o
+## cliente: ele avisa cada tile novo com moveTo(). O warp muda direto.
+@export var cell := Vector2i.ZERO
+## O ponto de retorno (o save_point do eAthena): o mapa (o nome do nó Map) e
+## o tile para onde o jogador volta no respawn() e no warp('SavePoint'). Muda
+## pelo savePoint(). Vazio = o respawn deixa o jogador onde está.
+@export var saveMap := ''
+@export var saveCell := Vector2i.ZERO
+## Até quando (Time.get_ticks_msec()) os monstros ignoram o jogador: o
+## invincible_timer do eAthena, de INVINCIBLE_TIME ao entrar no jogo e ao
+## chegar pelo warp (e pelo respawn). Acaba antes se ele anda (moveTo), usa um
+## item ou ataca (quem ataca chama o endInvincible()). Ver isInvincible().
+var invincibleUntil := 0
+## O NPC (npcId) em cuja área de toque o jogador está e que já rodou o
+## _onTouch: o areanpc_id do eAthena ('' = nenhum).
+var _touchedNpc := ''
+## Quando (Time.get_ticks_msec()) o jogador entrou no último tile andando (o
+## moveTo): é por ele que o servidor sabe se ele está andando (_isWalking()).
+var _movedAt := -WALK_STEP * 2
+## A vida que volta sozinha: o tempo parado acumulado (o hp_sub), o da mana (o
+## sp_sub) e a hora da última conta (ver _process).
+var _hpSub := 0
+var _spSub := 0
+var _healTick := 0
+
+# --- Vida e mana ----------------------------------------------------------
+# Funções do personagem ficam só aqui, sem atalho no ScriptRes: o NPC chama
+# player.heal(...). Serão muitas, e o ScriptRes não precisa repetir todas.
+
+## heal do eAthena (o pc_heal): soma `hpAmount` à vida e `spAmount` à mana
+## (negativo tira), sem passar do máximo nem de 0. A vida que chega a 0 mata
+## (como lá). O morto não é curado: quem o traz de volta é o respawn().
+func heal(hpAmount: int, spAmount := 0) -> void:
+	if isDead():
+		debugVar('%s está morto: heal ignorado.' % playerName)
+		return
+	var hpBefore := hp
+	var spBefore := sp
+	hp = clampi(hp + hpAmount, 0, maxHp)
+	sp = clampi(sp + spAmount, 0, maxSp)
+	debugVar('hp %d -> %d/%d, sp %d -> %d/%d' % [hpBefore, hp, maxHp, spBefore, sp, maxSp])
+	if hp == 0: _die()
+
+## percentheal do eAthena: como heal(), em porcentagem do máximo
+## (100 = enche, -50 = tira metade).
+func percentHeal(hpPercent: int, spPercent := 0) -> void:
+	heal(int(maxHp * hpPercent / 100.0), int(maxSp * spPercent / 100.0))
+
+## Do battle_athena.conf do TMW-BR: o death_penalty_type 1 tira, de quem morre
+## do nível 20 em diante, death_penalty_base / 10000 da exp do próximo nível
+## (50%). E o player_invincible_time, em ms.
+const DEATH_PENALTY_LEVEL := 20
+const DEATH_PENALTY_BASE := 5000
+const INVINCIBLE_TIME := 5000
+
+## O pc_damage do eAthena: o golpe de um monstro (ou de outro jogador) tira
+## `amount` da vida. Sem vida, o jogador morre (sinal died), e quem tem o nível
+## DEATH_PENALTY_LEVEL ou mais perde exp. O morto não leva dano.
+## Diferente de lá, não para o jogador: quem anda é o cliente.
+func takeDamage(amount: int) -> void:
+	if isDead() or amount <= 0: return
+	hp -= amount
+	if hp <= 0: _die()
+
+## A parte da morte do pc_damage.
+func _die() -> void:
+	hp = 0
+	if baseLevel >= DEATH_PENALTY_LEVEL:
+		var before := baseExp
+		# como no C, a conta é em double e corta para inteiro
+		baseExp = maxi(int(baseExp - nextBaseExp() * DEATH_PENALTY_BASE / 10000.0), 0)
+		debugVar('%s: exp %d -> %d (penalidade da morte)' % [playerName, before, baseExp])
+	debugVar('%s morreu.' % playerName)
+	died.emit()
+
+## O "reviver" do aviso de morte do cliente (o clif_parse_Restart do eAthena):
+## o jogador morto volta com metade da vida (a regra do Novice, com o
+## restart_hp_rate 0 do TMW-BR) e a mana que tinha, e vai para o ponto de
+## retorno (saveMap, saveCell; sem ele, fica onde está). Devolve false se ele
+## não está morto (ou se o mapa do ponto não está carregado: aí ele revive onde está).
+func respawn() -> bool:
+	if not isDead():
+		debugVar('%s não está morto: respawn ignorado.' % playerName)
+		return false
+	@warning_ignore("integer_division")
+	hp = maxi(maxHp / 2, 1)
+	debugVar('%s reviveu (hp %d/%d).' % [playerName, hp, maxHp])
+	respawned.emit()
+	if saveMap and warp(saveMap, saveCell.x, saveCell.y):
+		return true
+	_setInvincible()
+	return not saveMap
+
+## savepoint do eAthena: guarda o ponto de retorno (saveMap, saveCell), o
+## tile (x, y) do mapa `mapId` (o nome do nó Map). Como lá, não confere se o
+## mapa existe: quem confere é o warp, na hora de voltar.
+func savePoint(mapId: String, x: int, y: int) -> void:
+	saveMap = mapId
+	saveCell = Vector2i(x, y)
+	debugVar('%s: ponto de retorno %s (%d, %d)' % [playerName, mapId, x, y])
+
+## Se os monstros ignoram o jogador agora (ver invincibleUntil).
+func isInvincible() -> bool:
+	return Time.get_ticks_msec() < invincibleUntil
+
+## Acaba a invencibilidade (o pc_delinvincibletimer): o jogador andou, usou
+## um item ou atacou.
+func endInvincible() -> void:
+	invincibleUntil = 0
+
+func _setInvincible() -> void:
+	invincibleUntil = Time.get_ticks_msec() + INVINCIBLE_TIME
+
+## A vida e a mana que voltam com o tempo (o natural_heal do eAthena), em ms:
+## a conta roda a cada NATURAL_HEAL_INTERVAL (o do map.h), e, do
+## battle_athena.conf do TMW-BR, a vida volta a cada NATURAL_HEAL_HP_INTERVAL
+## parado, e a mana, a cada NATURAL_HEAL_SP_INTERVAL (andando também).
+const NATURAL_HEAL_INTERVAL := 500
+const NATURAL_HEAL_HP_INTERVAL := 6000
+const NATURAL_HEAL_SP_INTERVAL := 8000
+## O passo do jogador, em ms por tile (o DEFAULT_WALK_SPEED do eAthena). Quem
+## anda é o cliente, então o servidor só sabe do passo pelo moveTo: o jogador
+## está andando se entrou num tile há menos de 2 passos (o da diagonal é 1,4).
+const WALK_STEP := 150
+
+## O pc_natural_heal_sub do eAthena, a cada NATURAL_HEAL_INTERVAL (o [param diff]
+## é o tempo desde a última vez, em ms): o tempo parado se acumula (o hp_sub),
+## e cada NATURAL_HEAL_HP_INTERVAL dele devolve nhealHp de vida. Andar zera a
+## conta da vida (o walktimer), mas não a da mana, que devolve nhealSp a cada
+## NATURAL_HEAL_SP_INTERVAL. Com a vida (ou a mana) cheia, a conta dela zera.
+## Morto, nada volta. Ainda não há o peso (o natural_heal_weight_rate: lá, com
+## metade do peso máximo, nada volta), sentar (que dobra) nem os estados.
+func _naturalHeal(diff: int) -> void:
+	if isDead():
+		_hpSub = 0
+		_spSub = 0
+		return
+	if hp >= maxHp or _isWalking():
+		_hpSub = 0
+	else:
+		_hpSub += diff
+		while _hpSub >= NATURAL_HEAL_HP_INTERVAL:
+			_hpSub -= NATURAL_HEAL_HP_INTERVAL
+			if hp + nhealHp <= maxHp:
+				hp += nhealHp
+			else:
+				hp = maxHp
+				_hpSub = 0
+	if sp >= maxSp:
+		_spSub = 0
+	else:
+		_spSub += diff
+		while _spSub >= NATURAL_HEAL_SP_INTERVAL:
+			_spSub -= NATURAL_HEAL_SP_INTERVAL
+			if sp + nhealSp <= maxSp:
+				sp += nhealSp
+			else:
+				sp = maxSp
+				_spSub = 0
+
+## Se o jogador está andando (o walktimer do eAthena), pelo último moveTo.
+func _isWalking() -> bool:
+	return Time.get_ticks_msec() - _movedAt < WALK_STEP * 2
+
+# --- Warp -----------------------------------------------------------------
+
+## warp do eAthena: leva o jogador ao tile (x, y) do mapa `mapId` (o nome do
+## nó Map, ex.: '007-4'), que pode ser o atual. Os mapas carregados são os
+## irmãos do mapa do jogador (Map.getMap). Devolve false se o mapa não está
+## carregado (o jogador fica onde está).
+##
+## Como no eAthena, o script continua depois do warp, e a conversa também:
+## a próxima fala aparece no mapa novo. Trocando de mapa, as cópias dos outros
+## NPCs são esquecidas (a próxima conversa com eles roda _onStart de novo).
+## O mapa "SavePoint" (ou "Save") leva ao ponto de retorno (saveMap, saveCell;
+## o x e o y são ignorados). O "Random" do eAthena ainda não existe.
+## Quem chega fica invencível por INVINCIBLE_TIME (ver invincibleUntil).
+func warp(mapId: String, x: int, y: int) -> bool:
+	if mapId in ['SavePoint', 'Save']:
+		if not saveMap:
+			_error('warp: %s não tem ponto de retorno (saveMap).' % playerName)
+			return false
+		return warp(saveMap, saveCell.x, saveCell.y)
+	var from := get_parent() as Map
+	var to := from.getMap(mapId) if from else null
+	if not to:
+		_error("warp: o mapa '%s' não está carregado." % mapId)
+		return false
+	if to != from:
+		_forgetOtherCopies()
+		_touchedNpc = ''
+		reparent(to, false)
+	cell = Vector2i(x, y)
+	# o clif_parse_LoadEndAck, quando o cliente termina de carregar o mapa
+	_setInvincible()
+	# a próxima pausa do script não é repetida: o jogador viu o warp
+	if currentNpc and currentNpc in copies: copies[currentNpc]._markShown()
+	warped.emit(to, cell)
+	return true
+
+## Esquece as cópias dos NPCs, menos a da conversa atual (ver warp).
+func _forgetOtherCopies() -> void:
+	for npc in copies.keys():
+		if npc != currentNpc: copies.erase(npc)
