@@ -153,17 +153,21 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `rand(n)` / `rand(a, b)` | Número sorteado de 0 a n - 1 / de a a b (inclusive). | `rand` |
 | `any(a, b, ...)` | Um dos valores, sorteado. | `any` (ML) |
 | `g(fem, masc)` | Texto pelo sexo do jogador (`player.sex`); o feminino vem primeiro. | `g` (ML) |
-| `player.heal(hp, sp)` / `player.percentHeal(hp%, sp%)` | Soma (ou tira, se negativo) vida e mana, sem passar do máximo nem de 0. | `heal` / `percentheal` |
+| `player.heal(hp, sp)` / `player.percentHeal(hp%, sp%)` | Soma (ou tira, se negativo) vida e mana, sem passar do máximo nem de 0. A vida que chega a 0 mata; o morto não é curado. | `heal` / `percentheal` |
 | `player.isDead()` | Sem vida. | `ispcdead` (Evol) |
 | `player.baseLevel` | Nível do personagem. Mudar recalcula o status. | `BaseLevel` |
 | `player.baseExp` / `player.jobExp` | A exp do nível e a da profissão. | `BaseExp` / `JobExp` |
-| `player.getExp(base, job)` | Dá exp ao jogador (o monstro morto dá as duas). O jogador morto não ganha. Ainda não sobe de nível. | `getexp` |
+| `player.getExp(base, job)` | Dá exp ao jogador (o monstro morto dá as duas) e sobe quantos níveis ela alcançar (pelo `exp.txt`; a exp que chegaria à do nível seguinte perde 10% até não chegar). O jogador morto não ganha. | `getexp` |
+| `player.nextBaseExp()` | A exp que o nível pede para o próximo (0 no último). | `readparam(NextBaseExp)` |
+| `player.statusPoint` / `player.statusUp(Param.VIT)` | Os pontos de atributo (cada nível dá (nível + 14) / 4) / sobe 1 no atributo, pagando (valor + 9) / 10 + 1 pontos (`statusUpCost`). | `StatusPoint` / `statusup` |
+| `player.resetStatus()` | Os atributos voltam a 1, com os pontos do nível no `statpoint.txt`. | `resetstatus` |
+| `player.savePoint('007-4', x, y)` | Guarda o ponto de retorno (`player.saveMap`, `saveCell`), para onde o jogador volta ao reviver. | `savepoint` |
 | `player.readParam(Param.STR)` | Atributo base, sem bônus (`STR`, `AGI`, `VIT`, `INT`, `DEX`, `LUK`). Os mesmos valores estão em `player.strength`, `agility`... | `readparam(bStr)` |
 | `player.calcStatus()` | Recalcula a vida e a mana máximas, o ataque, a defesa, o acerto, a esquiva e a velocidade de ataque pelo nível, pelos atributos e pelo equipamento. Roda sozinho ao mudar qualquer um deles. | `pc_calcstatus` |
 | `player.temp['x']` | Variáveis temporárias do personagem: valem para todos os NPCs até o logout e não são salvas. | `@x` |
 | `map.disableNpc(id)` / `map.enableNpc(id)` | Desliga / liga o NPC (o `visible` do `ScriptNode`). Desligado, não começa conversa; ligar pela primeira vez roda o `_onInit()`. | `disablenpc` / `enablenpc` |
 | `map.players()` | Jogadores no mapa (`players().size()` conta). | `getmapusers` |
-| `player.warp('007-4', x, y)` | Leva o jogador ao tile (x, y) do mapa (o nome do nó `Map`, que pode ser o atual). O script e a conversa continuam. Devolve `false` se o mapa não está carregado. | `warp` |
+| `player.warp('007-4', x, y)` | Leva o jogador ao tile (x, y) do mapa (o nome do nó `Map`, que pode ser o atual). O script e a conversa continuam. Devolve `false` se o mapa não está carregado. `'SavePoint'` (ou `'Save'`) leva ao ponto de retorno. Quem chega fica 5 s invencível. | `warp` |
 | Nó `WarpNode` no mapa (`destMap`, `destCell`, `size`) | Warp de tile: quem entra na área andando vai para o destino. `size` é o `xs,ys` + 2 (`-1,-1` = 1x1). | `warp` dos `_warps.txt` |
 | `error(msg)` | Erro com arquivo e linha do script do NPC. | `consolemes`, `debugmes` |
 
@@ -199,6 +203,11 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.equipChanged(item, pos, equipado)` / `player.equipment` | Sinal do equipamento (equipar, tirar, ou o `delItem` do último item equipado), para o cliente trocar o sprite / o item de cada posição (um bit de `ItemRes.Loc` por chave). |
 | `map.getMap(id)` / `map.touchAt(cell)` | O mapa carregado `id` (um irmão do `Map`) / o warp ou NPC de área que cobre o tile (se as áreas se sobrepõem, vale o primeiro filho). |
 | `player.isFemale()` / `player.isMale()` | Atalhos para `player.sex == PlayerServer.Sex.FEMALE` / `MALE` (no eAthena, `Sex == 0` / `Sex == 1`). |
+| `player.takeDamage(dano)` / `player.died` | O golpe recebido (o `pc_damage` do eAthena): tira da vida e, sem ela, mata (sinal `died`; do nível 20 em diante, perde metade da exp do nível). |
+| `player.respawn()` / `player.respawned` | O "reviver" do cliente: o morto volta com metade da vida, no ponto de retorno (sinal `respawned` antes do warp). |
+| `player.leveledUp(nivel)` | Sinal da subida de nível, para o efeito do cliente. |
+| `player.isInvincible()` / `player.endInvincible()` | Os monstros ignoram o jogador 5 s depois de entrar no jogo, do warp e do respawn; andar, usar um item ou atacar acaba antes. |
+| `PlayerServer.setupLevels(exp.txt, statpoint.txt)` | Lê as tabelas de nível do jogo, no formato do eAthena (no `db`: as do TMW-BR, em `server/npcsTmwBr/`). |
 | `listQuests()`, `listItems()`, `player.listStatus()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |
 | `ScriptLang.setup([pastas])` | Carrega os `.po` que o `l()`/`lg()` usam (no `db`: `server/locale` e `locale`). Chamar de novo relê os arquivos. |
 | `ScriptLang.exportPot(pot, [pastas])` | Gera o `.pot` com os textos de `l()` e `lg()` dos scripts (ver "Tradução"). |

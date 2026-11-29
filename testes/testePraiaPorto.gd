@@ -30,8 +30,15 @@ extends Node2D
 ## DialogBox pelo UiChannel, e o jogador não anda enquanto ela está aberta.
 ##
 ## Os monstros vêm do _mobs.txt do mapa: o servidorMonstros.gd faz o papel do
-## servidor (spawn, passeio aleatório do tmwa, golpes, morte, exp, drops e
-## renascimento), e cada um é um TmwMob.
+## servidor (spawn, passeio aleatório do tmwa, golpes, morte, exp, drops,
+## renascimento e a IA: o revide e o agressivo, que persegue e ataca), e cada
+## um é um TmwMob. O golpe do monstro (sinal golpeNoJogador) mostra a animação
+## dele e o número em cima do jogador.
+##
+## Morte: no p1.died, o jogador fica deitado e aparece o aviso, com o botão
+## Reviver (p1.respawn), que o leva ao ponto de retorno, o hospital (p1.saveMap,
+## no 007-4). Embaixo, à esquerda, as barras de vida, mana e exp do p1, com o
+## nível e os pontos de atributo; o p1.leveledUp mostra o nível novo em cima dele.
 ##
 ## Warps: o servidor tem os mapas 007 e 007-4 (Vila dos Pescadores, o interior
 ## das casas), irmãos em Servidor, com os warps (WarpNode) dos _warps.txt. A
@@ -90,6 +97,24 @@ const COR_ATAQUE := Color(1, 0.3, 0.2, 0.9)
 const COR_DANO := Color('#00ff00')
 const COR_CRITICO := Color('#ff0000')
 const COR_ERROU := Color('#00ffa6')
+## E as do golpe do monstro no jogador: o golpe, o que errou (o crítico e o
+## "desviou" são o COR_CRITICO, como lá).
+const COR_DANO_NO_JOGADOR := Color('#ff3232')
+const COR_ERROU_NO_JOGADOR := Color('#ffff00')
+const COR_NIVEL := Color.GOLD
+## As cores das barras (vida, mana e exp).
+const COR_VIDA := Color('#c83232')
+const COR_MANA := Color('#3264dc')
+const COR_EXP := Color('#d2b432')
+## As frases do aviso de morte (algumas do deadmessages.xml do ManaVerse).
+const FRASES_MORTE: Array[String] = [
+	'Você morreu.',
+	'Lamentamos informar que o seu personagem morreu em combate.',
+	'Você não está mais tão vivo assim.',
+	'Fim de jogo!',
+	'Insira uma moeda para continuar.',
+	'Você não morreu. Só está descansando.',
+]
 
 ## O que o jogador vai fazer ao chegar perto do [member objetivo].
 enum Acao { FALAR, ATACAR }
@@ -143,6 +168,15 @@ var _tweenFade: Tween
 var _trocando := false
 var _destinoMapa: Map
 var _destinoCell := Vector2i.ZERO
+## As barras do p1 (ver _criarBarras): vida, mana e exp, e o texto do nível.
+var barraVida: ProgressBar
+var barraMana: ProgressBar
+var barraExp: ProgressBar
+var textoNivel: Label
+## O aviso de morte, com a frase e o botão Reviver (ver _criarAvisoMorte).
+var avisoMorte: PanelContainer
+var _fraseMorte: Label
+var _botaoReviver: Button
 
 
 func _ready() -> void:
@@ -150,10 +184,15 @@ func _ready() -> void:
 	p1.channel = UiChannel.new(box)
 	p1.lang = TranslationServer.get_locale()
 	p1.warped.connect(_teleportado)
+	p1.died.connect(_jogadorMorreu)
+	p1.respawned.connect(_jogadorReviveu)
+	p1.leveledUp.connect(_subiuDeNivel)
 	jogador.genero = 'female' if p1.isFemale() else 'male'
 	jogador.interrompido.connect(_interrompido)
 	_criarInventario()
 	_criarInfoSelecionado()
+	_criarBarras()
+	_criarAvisoMorte()
 	_criarCirculoMira()
 	_criarFade()
 	_mostrarEquipamento()
@@ -177,6 +216,10 @@ func _physics_process(_delta: float) -> void:
 		_seguirObjetivo()
 		# o servidor decide se o tile é de um warp (e aí chama o _teleportado)
 		p1.moveTo(mapa.cellAt(jogador.position))
+
+
+func _process(_delta: float) -> void:
+	_atualizarBarras()
 
 
 ## Com o botão esquerdo segurado, o destino vai para o tile do mouse (que muda
@@ -318,18 +361,70 @@ func _golpe(jogadorServidor: PlayerServer, mob: TmwMob, dano: int, tipo: Batalha
 	if jogadorServidor == p1:
 		jogador.atacar(mob.position, p1.amotion / 1000.0)
 	var cor := COR_CRITICO if tipo == Batalha.Golpe.CRITICO else COR_ERROU if tipo == Batalha.Golpe.ERROU else COR_DANO
-	var numero := NumeroDano.new(str(dano) if dano else 'errou', cor)
-	# 16 pixels acima do pé, como o ManaVerse
-	numero.position = mob.position + Vector2(0, -16)
-	add_child(numero)
+	_mostrarTexto(str(dano) if dano else 'errou', cor, mob.position)
 	if mob == selecionado:
 		_atualizarInfoSelecionado()
+
+
+## Um monstro golpeou um jogador (sinal golpeNoJogador): o monstro mostra a
+## animação, e, se foi no p1, o número pula do jogador, nas cores do ManaVerse.
+func _golpeNoJogador(mob: TmwMob, jogadorServidor: PlayerServer, dano: int, tipo: Batalha.Golpe) -> void:
+	if jogadorServidor != p1:
+		return
+	mob.attack(jogador.position, monstros.status[mob].amotion / 1000.0)
+	var texto := str(dano) if dano else 'desviou' if tipo == Batalha.Golpe.DESVIOU else 'errou'
+	var cor := COR_DANO_NO_JOGADOR
+	if tipo in [Batalha.Golpe.CRITICO, Batalha.Golpe.DESVIOU]:
+		cor = COR_CRITICO
+	elif tipo == Batalha.Golpe.ERROU:
+		cor = COR_ERROU_NO_JOGADOR
+	_mostrarTexto(texto, cor, jogador.position)
+	if mob == selecionado:
+		_atualizarInfoSelecionado()
+
+
+## O texto que pula de cima do pé [param pe] (o NumeroDano).
+func _mostrarTexto(texto: String, cor: Color, pe: Vector2) -> void:
+	var numero := NumeroDano.new(texto, cor)
+	# 16 pixels acima do pé, como o ManaVerse
+	numero.position = pe + Vector2(0, -16)
+	add_child(numero)
 
 
 ## O monstro morreu (sinal morreu): sai da seleção.
 func _morreu(mob: TmwMob) -> void:
 	if mob == selecionado:
 		_selecionar(null)
+
+
+## O p1 morreu (p1.died): o jogador deita, esquece o que ia fazer, e o aviso
+## de morte aparece, com uma frase sorteada.
+func _jogadorMorreu() -> void:
+	_esquecerObjetivo()
+	_segurando = false
+	_pararMira()
+	jogador.morrer()
+	_fraseMorte.text = FRASES_MORTE.pick_random()
+	avisoMorte.visible = true
+	# o A do controle (a ui_accept) e o Enter apertam o botão com o foco
+	_botaoReviver.grab_focus()
+
+
+## O botão Reviver: pede ao servidor. A volta vem pelo p1.respawned, e a troca
+## de mapa, pelo p1.warped.
+func _reviver() -> void:
+	p1.respawn()
+
+
+## O p1 voltou (p1.respawned): o jogador levanta, e o aviso some.
+func _jogadorReviveu() -> void:
+	avisoMorte.visible = false
+	jogador.reviver()
+
+
+## O p1 subiu de nível (p1.leveledUp): o nível novo pula de cima da cabeça dele.
+func _subiuDeNivel(nivel: int) -> void:
+	_mostrarTexto('nível %d!' % nivel, COR_NIVEL, jogador.position + Vector2(0, -32))
 
 
 ## As ações move_* cancelaram o caminho: esquece o objetivo e o mouse segurado.
@@ -382,6 +477,101 @@ func _criarInfoSelecionado() -> void:
 	info.add_sibling(infoSelecionado)
 
 
+## As barras do p1, embaixo à esquerda: o nível e os pontos de atributo, e a
+## vida, a mana e a exp, com os números por cima (como a janela de status do
+## ManaVerse). Atualizadas a cada quadro (_atualizarBarras).
+func _criarBarras() -> void:
+	var painel := PanelContainer.new()
+	painel.name = 'Barras'
+	painel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	painel.offset_left = 8.0
+	painel.offset_bottom = -8.0
+	painel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var caixa := VBoxContainer.new()
+	caixa.add_theme_constant_override('separation', 2)
+	painel.add_child(caixa)
+	textoNivel = Label.new()
+	caixa.add_child(textoNivel)
+	barraVida = _criarBarra(caixa, COR_VIDA)
+	barraMana = _criarBarra(caixa, COR_MANA)
+	barraExp = _criarBarra(caixa, COR_EXP)
+	$Interface.add_child(painel)
+	# atrás da caixa de diálogo
+	$Interface.move_child(painel, box.get_index())
+	_atualizarBarras()
+
+
+func _criarBarra(caixa: VBoxContainer, cor: Color) -> ProgressBar:
+	var barra := ProgressBar.new()
+	barra.custom_minimum_size = Vector2(220, 16)
+	barra.show_percentage = false
+	barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fundo := StyleBoxFlat.new()
+	fundo.bg_color = Color(0, 0, 0, 0.6)
+	var cheio := StyleBoxFlat.new()
+	cheio.bg_color = cor
+	barra.add_theme_stylebox_override('background', fundo)
+	barra.add_theme_stylebox_override('fill', cheio)
+	var texto := Label.new()
+	texto.name = 'Texto'
+	texto.set_anchors_preset(Control.PRESET_FULL_RECT)
+	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	texto.add_theme_font_size_override('font_size', 11)
+	texto.add_theme_constant_override('outline_size', 3)
+	texto.add_theme_color_override('font_outline_color', Color.BLACK)
+	barra.add_child(texto)
+	caixa.add_child(barra)
+	return barra
+
+
+func _atualizarBarras() -> void:
+	if not barraVida:
+		return
+	var proximo := p1.nextBaseExp()
+	textoNivel.text = 'Nível %d · %d pontos de atributo%s' % [p1.baseLevel, p1.statusPoint,
+			' · invencível' if p1.isInvincible() else '']
+	_mostrarBarra(barraVida, p1.hp, p1.maxHp, 'Vida %d/%d' % [p1.hp, p1.maxHp])
+	_mostrarBarra(barraMana, p1.sp, p1.maxSp, 'Mana %d/%d' % [p1.sp, p1.maxSp])
+	if proximo > 0:
+		_mostrarBarra(barraExp, p1.baseExp, proximo, 'Exp %d/%d (%.1f%%)' % [p1.baseExp, proximo, 100.0 * p1.baseExp / proximo])
+	else:
+		_mostrarBarra(barraExp, 1, 1, 'Exp %d (nível máximo)' % p1.baseExp)
+
+
+func _mostrarBarra(barra: ProgressBar, valor: int, maximo: int, texto: String) -> void:
+	barra.max_value = maxi(maximo, 1)
+	barra.value = valor
+	(barra.get_node('Texto') as Label).text = texto
+
+
+## O aviso de morte, no meio da tela (o OkDialog do ManaVerse): a frase e o
+## botão Reviver. Escondido até o p1 morrer.
+func _criarAvisoMorte() -> void:
+	avisoMorte = PanelContainer.new()
+	avisoMorte.name = 'AvisoMorte'
+	avisoMorte.visible = false
+	avisoMorte.set_anchors_preset(Control.PRESET_CENTER)
+	avisoMorte.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	avisoMorte.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var caixa := VBoxContainer.new()
+	caixa.add_theme_constant_override('separation', 8)
+	avisoMorte.add_child(caixa)
+	_fraseMorte = Label.new()
+	_fraseMorte.custom_minimum_size = Vector2(260, 0)
+	_fraseMorte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_fraseMorte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caixa.add_child(_fraseMorte)
+	_botaoReviver = Button.new()
+	_botaoReviver.name = 'Reviver'
+	_botaoReviver.text = 'Reviver'
+	_botaoReviver.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_botaoReviver.pressed.connect(_reviver)
+	caixa.add_child(_botaoReviver)
+	$Interface.add_child(avisoMorte)
+
+
 ## Mostra o mapa do servidor [param map]: o .tmx dele, os NPCs e os monstros.
 func _carregar(map: Map) -> void:
 	var inicio := Time.get_ticks_usec()
@@ -414,6 +604,7 @@ func _carregar(map: Map) -> void:
 	monstros.name = 'Monstros'
 	monstros.mapaServidor = map
 	monstros.golpe.connect(_golpe)
+	monstros.golpeNoJogador.connect(_golpeNoJogador)
 	monstros.morreu.connect(_morreu)
 	add_child(monstros)
 	var quantosMonstros := monstros.iniciar(mapa, map.scene_file_path.get_base_dir().path_join('_mobs.txt'))
@@ -560,7 +751,7 @@ func _limparNpcs() -> void:
 
 
 func _livre() -> bool:
-	return not _trocando and _semConversa()
+	return not _trocando and _semConversa() and not p1.isDead()
 
 
 func _semConversa() -> bool:

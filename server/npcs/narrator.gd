@@ -63,8 +63,8 @@ func setQuest_1():
 	#delItemAll(Item.johanneKey) # jogadores não podem possuir a chave neste momento
 	setQuest(Quest.generalNarrator, 1)
 	setQuest(Quest.shipQuests_nard, 6)
-	#savepoint("001-2-22", 50, 38)
-	#warp("SavePoint", 0, 0)
+	player.savePoint('001-2-22', 50, 38)
+	#warp("SavePoint", 0, 0) # o mapa 001-2-22 não está no servidor
 
 func travelToArgaes():
 	narrator(
@@ -95,8 +95,8 @@ func travelToArgaes():
 func setQuest_2():
 	if getQuest(Quest.generalNarrator) == 1:
 		setQuest(Quest.generalNarrator, 2)
-		#savepoint('008-1-1', 33, 63)
-		#warp('SavePoint', 0, 0)
+		player.savePoint('008-1-1', 33, 63)
+		#warp('SavePoint', 0, 0) # o mapa 008-1-1 não está no servidor
 		setTextVars({'Woodlands': l('Woodlands')})
 		displayBottom(l('After a tiring, yet fast travel by ship, you arrive at {Woodlands}.'))
 	#else: questStateError(Quest.generalNarrator, 'setQuest_2')

@@ -9,11 +9,14 @@ var useScripts: Dictionary[Enums.Item, Script] = {
 	Enums.Item.croconut: ITEM_Croconut,
 }
 
-# Entrega ao gdMana os enums e a tabela de itens do jogo, os scripts de uso e
-# as traduções dos scripts. É um autoload, então roda antes de qualquer mapa ou NPC.
+# Entrega ao gdMana os enums e a tabela de itens do jogo, os scripts de uso,
+# as tabelas de nível e as traduções dos scripts. É um autoload, então roda
+# antes de qualquer mapa ou NPC.
 func _init() -> void:
 	Registry.setup(Enums.Quest, Enums.Item, ItemTable.ITEMS)
 	ItemUse.setup(useScripts)
+	# a exp de cada nível e os pontos de atributo, os do TMW-BR (db/ do eAthena)
+	PlayerServer.setupLevels('res://server/npcsTmwBr/exp.txt', 'res://server/npcsTmwBr/statpoint.txt')
 	# As falas dos NPCs (server/locale) e, para o getItemName(), os nomes dos
 	# itens (locale, o .po do projeto).
 	ScriptLang.setup(['res://server/locale', 'res://locale'])

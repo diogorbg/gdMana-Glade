@@ -18,11 +18,19 @@ extends Node
 ## mais causou dano: ainda não há item no chão), deixa o corpo no chão (como o
 ## ManaVerse) e renasce noutro tile da área do spawn, com mutações novas.
 ##
-## Ainda não revida, não persegue o jogador e não ataca sozinho (o agressivo).
+## A IA é a do mob_ai_sub_hard do eAthena, pensando a cada 100 ms (ver
+## _pensar): o monstro que apanha revida, o agressivo ataca quem chega a menos
+## de 9 tiles, e os dois perseguem o alvo (pelo caminho de verdade, o
+## TmxMap.findPath) até ele se afastar demais. No alcance, golpeiam a cada
+## adelay (sinal golpeNoJogador), e o PlayerServer.takeDamage pode matar o
+## jogador. Quem não tem o bit PODE_ATACAR no modo não ataca nunca.
 
 ## Um golpe do [param jogador] no [param mob] (até o que errou, com dano 0): o
 ## clif_damage do eAthena, a deixa do cliente.
 signal golpe(jogador: PlayerServer, mob: TmwMob, dano: int, tipo: Batalha.Golpe)
+## Um golpe do [param mob] no [param jogador] (até o que errou ou ele desviou,
+## com dano 0), já descontado da vida dele: o clif_damage do monstro.
+signal golpeNoJogador(mob: TmwMob, jogador: PlayerServer, dano: int, tipo: Batalha.Golpe)
 ## O [param mob] morreu. Ele fica escondido até renascer (no mesmo nó).
 signal morreu(mob: TmwMob)
 
@@ -31,6 +39,8 @@ const MOB_DB := 'res://server/npcsTmwBr/mobs.tsv'
 const MODE_CAN_MOVE := 1
 ## Bit do modo de quem ataca o jogador que chega perto.
 const MODE_AGGRESSIVE := 4
+## Bit do modo de quem ataca (sem ele, nem revida).
+const MODE_PODE_ATACAR := 0x80
 ## Distância máxima do passeio, em tiles (o d do mob_randomwalk).
 const RAIO := 12
 ## Sorteios de destino antes de desistir até a próxima vez.
@@ -49,24 +59,45 @@ const BONUS_GRUPO: Array[float] = [1.0, 1.0, 2.0, 2.5, 2.75, 2.9, 3.0]
 ## O pedido de ataque no meio da espera do golpe anterior espera por ela, se
 ## ela termina em menos disso (em segundos, como o pc_attack). Senão, golpeia na hora.
 const ESPERA_MAX_GOLPE := 2.0
+## A IA pensa a cada PENSAR segundos (o MIN_MOBTHINKTIME, 100 ms).
+const PENSAR := 0.1
+## O agressivo vê o jogador a menos disso, em tiles (o activesearch), e só vai
+## atrás de quem ele alcança a até ALCANCE_PROCURA tiles de caminho (o mob_can_reach).
+const VISAO := 9
+const ALCANCE_PROCURA := 12
+## A perseguição: começa em PERSEGUIR tiles (o min_chase), e o revide aumenta
+## pela distância até PERSEGUIR_MAX. O revide esquece quem está a REVIDE_MAX
+## tiles ou mais.
+const PERSEGUIR := 13
+const PERSEGUIR_MAX := 26
+const REVIDE_MAX := 32
+## O agressivo com alvo troca por quem bateu nele com esta chance, em %.
+const TROCA_ALVO := 25
+## Perseguindo, refaz o caminho até este tempo depois do último (o
+## next_walktime + 500 ms do mob_ai_sub_hard).
+const REFAZER_CAMINHO := 0.5
+## O mob_check_attack: o alvo a esta distância, ou mais, é esquecido.
+const ATAQUE_MAX := 13
 
 ## Os monstros criados (os vivos e os que esperam para renascer).
 var monstros: Array[TmwMob] = []
 ## O estado de combate de cada monstro.
 var status: Dictionary[TmwMob, StatusMonstro] = {}
-## O mapa do servidor dos monstros (o Map do gdMana): só ganha exp quem está nele.
+## O mapa do servidor dos monstros (o Map do gdMana): só ganha exp e só é
+## atacado quem está nele.
 var mapaServidor: Map
 
 ## classe → os dados dela no mob_db (StatusMonstro.lerClasse)
 var _classes: Dictionary[int, Dictionary] = {}
-## monstro → hora (em segundos) do próximo passeio (só os vivos que andam)
+## monstro → hora (em segundos) do próximo passeio (o next_walktime; só os que andam)
 var _proximoPasseio: Dictionary[TmwMob, float] = {}
 ## monstro → o spawn dele (do _lerSpawns), a hora em que nasceu e a hora em que renasce
 var _spawnDe: Dictionary[TmwMob, Dictionary] = {}
 var _nasceuEm: Dictionary[TmwMob, float] = {}
 var _renasceEm: Dictionary[TmwMob, float] = {}
 ## jogador → o ataque contínuo dele (o attacktimer do eAthena): {alvo: TmwMob,
-## quando: hora do próximo golpe}
+## quando: hora do próximo golpe, golpe: o resultado do último (o
+## attacktarget_lv; -1 = ainda não golpeou)}
 var _ataques: Dictionary[PlayerServer, Dictionary] = {}
 ## jogador → a hora em que ele pode golpear de novo (o attackabletime)
 var _podeGolpear: Dictionary[PlayerServer, float] = {}
@@ -100,8 +131,8 @@ func iniciar(mapa: TmxMap, mobsTxt: String) -> int:
 
 
 ## O mob_spawn: o [param mob] nasce (ou renasce) num tile sorteado da área do
-## spawn dele, com um StatusMonstro novo (mutações novas e vida cheia). O
-## primeiro passeio é [param primeiroPasseio] segundos depois.
+## spawn dele, com um StatusMonstro novo (mutações novas, vida cheia e sem
+## alvo). O primeiro passeio é [param primeiroPasseio] segundos depois.
 func _nascer(mob: TmwMob, primeiroPasseio: float) -> void:
 	var st := StatusMonstro.new(_classes[mob.monster])
 	status[mob] = st
@@ -112,6 +143,8 @@ func _nascer(mob: TmwMob, primeiroPasseio: float) -> void:
 	mob.visible = true
 	var agora := _agora()
 	_nasceuEm[mob] = agora
+	# os pensamentos espalhados, para não pensarem todos no mesmo quadro
+	st.pensarEm = agora + randf() * PENSAR
 	if st.mode & MODE_CAN_MOVE:
 		_proximoPasseio[mob] = agora + primeiroPasseio
 
@@ -123,9 +156,15 @@ func morto(mob: TmwMob) -> bool:
 
 func _process(_delta: float) -> void:
 	var agora := _agora()
-	for mob in _proximoPasseio:
-		if agora >= _proximoPasseio[mob] and not mob.isWalking():
-			_proximoPasseio[mob] = agora + ESPERA + randf() * ESPERA_SORTEADA + _passear(mob)
+	for mob in monstros:
+		if morto(mob):
+			continue
+		var st := status[mob]
+		if st.atacando and agora >= st.proximoGolpe:
+			_golpeDoMonstro(mob, st)
+		if agora >= st.pensarEm:
+			st.pensarEm = agora + PENSAR
+			_pensar(mob, st)
 	for p in _ataques.keys():
 		if p in _ataques and agora >= _ataques[p]['quando']:
 			_golpear(p)
@@ -135,18 +174,254 @@ func _process(_delta: float) -> void:
 			_nascer(mob, PRIMEIRO_PASSEIO + randf() * 0.05)
 
 
+# --- IA do monstro -------------------------------------------------------------
+
+## O mob_ai_sub_hard do eAthena (sem habilidades, lacaios, saque nem os
+## monstros que chamam os outros): a cada PENSAR, o [param mob] escolhe o alvo
+## (quem bateu nele, ou, se é agressivo, um jogador que ele vê), persegue até
+## o alcance e começa a atacar (os golpes são do _golpeDoMonstro). Sem alvo,
+## passeia.
+func _pensar(mob: TmwMob, st: StatusMonstro) -> void:
+	var agora := _agora()
+	if not st.mode & MODE_PODE_ATACAR:
+		st.alvo = null
+	_revidar(mob, st)
+	if not st.alvo and st.mode & MODE_AGGRESSIVE:
+		_procurar(mob, st)
+	if st.alvo:
+		_seguirAlvo(mob, st)
+		return
+	# o passeio, de quem anda e não está segurado pelo dmotion
+	if st.mode & MODE_CAN_MOVE and agora >= st.podeAndarEm and agora >= _proximoPasseio.get(mob, INF) \
+			and not mob.isWalking():
+		_proximoPasseio[mob] = agora + ESPERA + randf() * ESPERA_SORTEADA + _passear(mob)
+
+
+## O revide (o attacked_id): quem bateu no [param mob] vira o alvo, se ele não
+## tem outro (o agressivo troca com TROCA_ALVO% de chance), e a perseguição vai
+## até a distância dele mais PERSEGUIR (no máximo PERSEGUIR_MAX).
+func _revidar(mob: TmwMob, st: StatusMonstro) -> void:
+	if not st.mode or not st.atacadoPor:
+		return
+	if st.alvo and not (st.mode & MODE_AGGRESSIVE and randi() % 100 < TROCA_ALVO):
+		return
+	var p := st.atacadoPor
+	st.atacadoPor = null
+	if not _atacavel(p):
+		return
+	var d := _distancia(mob, p)
+	if d >= REVIDE_MAX:
+		return
+	st.alvo = p
+	st.revide = true
+	st.perseguir = mini(d + PERSEGUIR, PERSEGUIR_MAX)
+
+
+## O mob_ai_sub_hard_activesearch: o agressivo escolhe, com chances iguais, um
+## dos jogadores do mapa que ele vê (a menos de VISAO tiles) e alcança.
+func _procurar(mob: TmwMob, st: StatusMonstro) -> void:
+	var vistos := 0
+	for p in _jogadores():
+		if not _atacavel(p) or _distancia(mob, p) >= VISAO or not _podeAlcancar(mob, p, ALCANCE_PROCURA):
+			continue
+		vistos += 1
+		# o sorteio de lá: o n-ésimo fica com chance 1/n
+		@warning_ignore("integer_division")
+		if randi() % 1000 < 1000 / vistos:
+			st.alvo = p
+			st.revide = false
+			st.perseguir = PERSEGUIR
+
+
+## A parte do mob_ai_sub_hard com alvo: longe demais, esquece; fora do alcance,
+## persegue (quem anda) ou esquece (quem não anda); no alcance, para e ataca.
+func _seguirAlvo(mob: TmwMob, st: StatusMonstro) -> void:
+	var agora := _agora()
+	var p := st.alvo
+	var d := _distancia(mob, p) if _noMapa(p) else 0
+	if not _noMapa(p) or d >= st.perseguir:
+		_soltarAlvo(mob, st)
+		return
+	if not _alcanca(_mapa.cellAt(mob.position), p.cell, st.attackRange):
+		if not st.mode & MODE_CAN_MOVE:
+			_soltarAlvo(mob, st)
+			return
+		if agora < st.podeAndarEm:
+			return
+		# já está a caminho: não refaz enquanto o destino está perto do alvo, nem
+		# depois do REFAZER_CAMINHO (assim mesmo no original)
+		if mob.isWalking() and not st.atacando and (agora > _proximoPasseio.get(mob, 0.0) \
+				or _tiles(_mapa.cellAt(mob.destination()), p.cell) < 2):
+			return
+		if not _podeAlcancar(mob, p, maxi(st.perseguir, PERSEGUIR)):
+			_soltarAlvo(mob, st)
+			return
+		_proximoPasseio[mob] = agora + REFAZER_CAMINHO
+		_perseguir(mob, p)
+		return
+	if mob.isWalking():
+		mob.stopAtNextTile()
+	if not st.atacando:
+		_comecarAtaque(st)
+
+
+## O mob_unlocktarget: esquece o alvo e volta a passear daqui a 3 a 6 s.
+func _soltarAlvo(mob: TmwMob, st: StatusMonstro) -> void:
+	st.alvo = null
+	st.revide = false
+	st.atacando = false
+	if mob in _proximoPasseio:
+		_proximoPasseio[mob] = _agora() + ESPERA + randf() * ESPERA_SORTEADA
+
+
+## O passo da perseguição do mob_ai_sub_hard: vai até o tile vizinho do alvo
+## do lado de cá; não dando, até um tile sorteado em volta dele (até 5
+## tentativas ao todo); e, sem caminho nenhum, recua 2 tiles.
+func _perseguir(mob: TmwMob, p: PlayerServer) -> void:
+	var de := _mapa.cellAt(mob.position)
+	var d := Vector2i.ZERO
+	for i in 5:
+		if i == 0:
+			d = p.cell - de
+			d -= d.sign()
+		else:
+			d = p.cell - de + Vector2i(randi() % 3 - 1, randi() % 3 - 1)
+		if _andarAte(mob, de + d):
+			return
+	_andarAte(mob, de - d.sign() * 2)
+
+
+## O mob_walktoxy (com o caminho de verdade): anda até [param para], se há
+## caminho. Devolve se andou.
+func _andarAte(mob: TmwMob, para: Vector2i) -> bool:
+	var de := _mapa.cellAt(mob.position)
+	if para == de or not _livre(para):
+		return false
+	var caminho := _caminho(de, para)
+	if caminho.is_empty():
+		return false
+	var pontos := PackedVector2Array()
+	for cell in caminho:
+		pontos.append(_mapa.cellCenter(cell))
+	mob.walk(pontos)
+	return true
+
+
+## O mob_changestate(MS_ATTACK): o primeiro golpe espera o anterior, se ele
+## termina em menos de ESPERA_MAX_GOLPE; senão, o do revide espera o amotion
+## (o tempo do golpe), e o do agressivo é na hora.
+func _comecarAtaque(st: StatusMonstro) -> void:
+	var agora := _agora()
+	var falta := st.podeGolpearEm - agora
+	if falta <= 0.0 or falta >= ESPERA_MAX_GOLPE:
+		st.podeGolpearEm = agora + (st.amotion / 1000.0 if st.revide else 0.001)
+	st.atacando = true
+	st.proximoGolpe = st.podeGolpearEm
+
+
+## O mob_attack (com o mob_check_attack): um golpe do [param mob] no alvo, se
+## ainda dá. O alvo morto, invencível, fora do mapa ou a ATAQUE_MAX tiles é
+## esquecido; fora do alcance (um tile a mais, para quem anda), o ataque para
+## e a IA volta a perseguir.
+func _golpeDoMonstro(mob: TmwMob, st: StatusMonstro) -> void:
+	st.atacando = false
+	var p := st.alvo
+	if not p or not st.mode & MODE_PODE_ATACAR or not _atacavel(p) or _distancia(mob, p) >= ATAQUE_MAX:
+		st.alvo = null
+		return
+	var tile := _mapa.cellAt(mob.position)
+	var distancia := _tiles(tile, p.cell)
+	if distancia > st.attackRange + (1 if st.mode & MODE_CAN_MOVE else 0):
+		return
+	var agora := _agora()
+	st.podeGolpearEm = agora + st.adelay / 1000.0
+	st.proximoGolpe = st.podeGolpearEm
+	st.atacando = true
+	# parede no meio (o battle_check_range do battle_weapon_attack): não golpeia,
+	# mas continua tentando
+	if distancia >= 2 and _caminhoFacil(tile, p.cell).is_empty():
+		return
+	var r := Batalha.ataqueDoMonstro(st, p, _outrosNoJogador(p, mob))
+	st.ultimoGolpe = r['golpe']
+	golpeNoJogador.emit(mob, p, r['dano'], r['golpe'])
+	p.takeDamage(r['dano'])
+
+
+## Se o monstro pode atacar [param p] (o que o mob_target e o
+## mob_check_attack conferem): no mapa, vivo e sem a invencibilidade da chegada.
+func _atacavel(p: PlayerServer) -> bool:
+	return is_instance_valid(p) and _noMapa(p) and not p.isDead() and not p.isInvincible()
+
+
+## O mob_can_reach: [param p] está a até [param alcance] tiles e há caminho até
+## ele (ou até um tile vizinho dele).
+func _podeAlcancar(mob: TmwMob, p: PlayerServer, alcance: int) -> bool:
+	var de := _mapa.cellAt(mob.position)
+	if alcance > 0 and _tiles(de, p.cell) > alcance:
+		return false
+	if de == p.cell or not _caminho(de, p.cell).is_empty():
+		return true
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			var vizinho := p.cell + Vector2i(x, y)
+			if vizinho == de or (_livre(vizinho) and not _caminho(de, vizinho).is_empty()):
+				return true
+	return false
+
+
+## O battle_check_range: [param para] está a até [param alcance] tiles de
+## [param de] e, a 2 ou mais, sem parede no meio (o caminho fácil).
+func _alcanca(de: Vector2i, para: Vector2i, alcance: int) -> bool:
+	var d := _tiles(de, para)
+	if d > alcance:
+		return false
+	return d < 2 or not _caminhoFacil(de, para).is_empty()
+
+
+## O caminho de verdade (o path_search sem o "fácil"), pelo findPath do mapa.
+## Vazio = não chega em [param para].
+func _caminho(de: Vector2i, para: Vector2i) -> Array[Vector2i]:
+	var caminho := _mapa.findPath(de, para)
+	if caminho.is_empty() or caminho[-1] != para:
+		return []
+	caminho.remove_at(0)  # o tile em que ele já está
+	return caminho
+
+
+## Os jogadores do mapa do servidor.
+func _jogadores() -> Array[PlayerServer]:
+	var lista: Array[PlayerServer] = []
+	if mapaServidor:
+		for node in mapaServidor.get_children():
+			if node is PlayerServer:
+				lista.append(node)
+	return lista
+
+
+## A distância (a maior entre x e y, em tiles) do [param mob] ao [param p].
+func _distancia(mob: TmwMob, p: PlayerServer) -> int:
+	return _tiles(_mapa.cellAt(mob.position), p.cell)
+
+
+static func _tiles(a: Vector2i, b: Vector2i) -> int:
+	var d := (a - b).abs()
+	return maxi(d.x, d.y)
+
+
 # --- Ataque do jogador -------------------------------------------------------
 
 ## O pc_attack do eAthena, com o ataque contínuo: o [param p] passa a golpear o
 ## [param mob] a cada adelay, enquanto estiver no alcance. Se ele sai do
 ## alcance, o ataque para (como lá), e quem pede de novo é o cliente, ao chegar
-## perto. Trocar de alvo troca o ataque.
+## perto. Trocar de alvo troca o ataque. Atacar acaba a invencibilidade (o
+## clif_parse_ActionRequest).
 func atacar(p: PlayerServer, mob: TmwMob) -> void:
 	if not status.has(mob) or morto(mob) or p.isDead():
 		return
+	p.endInvincible()
 	var agora := _agora()
 	var falta: float = _podeGolpear.get(p, 0.0) - agora
-	_ataques[p] = {'alvo': mob, 'quando': agora + falta if falta > 0.0 and falta < ESPERA_MAX_GOLPE else agora}
+	_ataques[p] = {'alvo': mob, 'quando': agora + falta if falta > 0.0 and falta < ESPERA_MAX_GOLPE else agora, 'golpe': -1}
 	if _ataques[p]['quando'] <= agora:
 		_golpear(p)
 
@@ -165,13 +440,12 @@ func alvoDe(p: PlayerServer) -> TmwMob:
 func _golpear(p: PlayerServer) -> void:
 	var mob: TmwMob = _ataques[p]['alvo']
 	if not is_instance_valid(p) or not is_instance_valid(mob) or morto(mob) or p.isDead() \
-			or (mapaServidor and p.get_parent() != mapaServidor):
+			or not _noMapa(p):
 		_ataques.erase(p)
 		return
 	var agora := _agora()
 	var tileMob := _mapa.cellAt(mob.position)
-	var d := (tileMob - p.cell).abs()
-	var distancia := maxi(d.x, d.y)
+	var distancia := _tiles(tileMob, p.cell)
 	# o servidor aceita um tile a mais que o alcance, menos com arco
 	var alcance := p.attackRange + (0 if p.weaponType == Batalha.ARCO else 1)
 	if distancia > alcance:
@@ -187,9 +461,10 @@ func _golpear(p: PlayerServer) -> void:
 		_ataques.erase(p)
 		return
 	var st := status[mob]
-	var r := Batalha.ataqueDoJogador(p, st, distancia)
+	var r := Batalha.ataqueDoJogador(p, st, distancia, _outrosNoMonstro(mob, p))
 	_podeGolpear[p] = agora + adelay
 	_ataques[p]['quando'] = _podeGolpear[p]
+	_ataques[p]['golpe'] = r['golpe']
 	golpe.emit(p, mob, r['dano'], r['golpe'])
 	_danificar(mob, p, r['dano'])
 
@@ -205,18 +480,51 @@ func _gastarFlecha(p: PlayerServer) -> bool:
 	return true
 
 
+## Os outros jogadores que atacam o [param mob] além do [param p] (o
+## mob_counttargeted), para a penalidade de quem apanha de muitos:
+## [para a esquiva, para a defesa] (Batalha.CONTA_ESQUIVA e CONTA_DEFESA).
+func _outrosNoMonstro(mob: TmwMob, p: PlayerServer) -> Array[int]:
+	var conta: Array[int] = [0, 0]
+	for outro in _ataques:
+		if outro != p and _ataques[outro]['alvo'] == mob:
+			_contar(conta, _ataques[outro]['golpe'])
+	return conta
+
+
+## Os outros monstros que atacam o [param p] além do [param mob] (o
+## pc_counttargeted), como no _outrosNoMonstro.
+func _outrosNoJogador(p: PlayerServer, mob: TmwMob) -> Array[int]:
+	var conta: Array[int] = [0, 0]
+	for outro in monstros:
+		var st := status[outro]
+		if outro != mob and not morto(outro) and st.alvo == p and st.atacando:
+			_contar(conta, st.ultimoGolpe)
+	return conta
+
+
+static func _contar(conta: Array[int], ultimo: int) -> void:
+	if ultimo in Batalha.CONTA_ESQUIVA:
+		conta[0] += 1
+	if ultimo in Batalha.CONTA_DEFESA:
+		conta[1] += 1
+
+
 # --- Dano, morte e renascimento ------------------------------------------------
 
-## O mob_damage do eAthena: o [param mob] leva [param dano] do [param p]. O
-## dano que passa da vida não conta para a exp. Sem vida, ele morre.
+## O mob_damage do eAthena: o [param mob] leva [param dano] do [param p], que
+## a IA vai ver (o attacked_id, ver _revidar). O dano que passa da vida não
+## conta para a exp. Sem vida, ele morre.
 func _danificar(mob: TmwMob, p: PlayerServer, dano: int) -> void:
 	var st := status[mob]
 	# o mob_stop_walking(md, 3): termina o passo e fica parado pelo dmotion
 	mob.stopAtNextTile()
-	if mob in _proximoPasseio:
-		_proximoPasseio[mob] = maxf(_proximoPasseio[mob], _agora() + st.dmotion / 1000.0)
+	var agora := _agora()
+	if st.podeAndarEm < agora:
+		st.podeAndarEm = agora + st.dmotion / 1000.0
 	dano = mini(dano, st.hp)
 	st.danos[p] = st.danos.get(p, 0) + dano
+	if not st.atacadoPor:
+		st.atacadoPor = p
 	st.hp -= dano
 	if st.hp <= 0:
 		_morrer(mob, p)
@@ -230,6 +538,8 @@ func _morrer(mob: TmwMob, matador: PlayerServer) -> void:
 	for p in _ataques.keys():
 		if _ataques[p]['alvo'] == mob:
 			_ataques.erase(p)
+	st.alvo = null
+	st.atacando = false
 	_proximoPasseio.erase(mob)
 	mob.stop()
 	# o corpo é do cliente; o monstro sai do mapa na hora
@@ -420,10 +730,11 @@ func descrever(mob: TmwMob) -> String:
 	var st: StatusMonstro = status.get(mob)
 	if st == null:
 		return texto
-	return texto + ' · nível %d · HP %d/%d · ataque %d-%d · defesa %d · %s%s' % [
+	return texto + ' · nível %d · HP %d/%d · ataque %d-%d · defesa %d · %s%s%s' % [
 		st.level, st.hp, st.maxHp, st.atk1, st.atk2, st.def,
-		'agressivo' if st.mode & MODE_AGGRESSIVE else 'passivo',
-		'' if st.mode & MODE_CAN_MOVE else ', parado']
+		'agressivo' if st.mode & MODE_AGGRESSIVE else 'passivo' if st.mode & MODE_PODE_ATACAR else 'não ataca',
+		'' if st.mode & MODE_CAN_MOVE else ', parado',
+		' · atacando %s' % st.alvo.playerName if st.alvo else '']
 
 
 func _agora() -> float:

@@ -67,6 +67,8 @@ var _parado := 0.0
 ## Até quando (Time.get_ticks_msec(), em ms) a animação do golpe fica na tela
 ## (ver atacar).
 var _golpeAte := 0
+## Morto (ver morrer): deitado na ação dead, sem andar.
+var morto := false
 
 ## Andando pelo caminho e sem sair do lugar por este tempo (ex.: preso num
 ## canto de parede), desiste do caminho.
@@ -88,6 +90,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if morto:
+		return
 	var entrada := Input.get_vector('move_left', 'move_right', 'move_up', 'move_down') if podeAndar else Vector2.ZERO
 	if entrada and _caminho:
 		_caminho.clear()
@@ -121,6 +125,24 @@ func atacar(ponto: Vector2, duracao: float) -> void:
 	_golpeAte = Time.get_ticks_msec() + roundi(duracao * 1000.0)
 	for sprite in _sprites:
 		sprite.play('attack', direcao, true, duracao)
+
+
+## O servidor disse que ele morreu (PlayerServer.died): esquece o caminho e
+## fica deitado (a ação dead), sem andar, até o [method reviver].
+func morrer() -> void:
+	morto = true
+	parar()
+	velocity = Vector2.ZERO
+	_golpeAte = 0
+	for sprite in _sprites:
+		sprite.play('dead', direcao)
+
+
+## Volta a ficar de pé (o PlayerServer.respawned).
+func reviver() -> void:
+	morto = false
+	for sprite in _sprites:
+		sprite.play('stand', direcao)
 
 
 ## Anda sozinho pelos [param pontos] (coordenadas do mapa, ex.: os centros dos

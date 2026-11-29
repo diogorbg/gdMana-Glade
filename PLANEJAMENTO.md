@@ -18,17 +18,16 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 
 ## Combate
 
-- [ ] Ataque e morte: penalidade de 3+ atacantes, flechas, obstáculo, item no chão.
-- [ ] O monstro revida (e o agressivo ataca quem chega perto).
-- [ ] O jogador morre e volta ao hospital.
-- [ ] Subir de nível (`exp.txt`, `statpoint.txt`).
-- [ ] Interface: barras de vida, mana e exp.
+- [ ] Ataque e morte: flechas, obstáculo, item no chão.
+- [ ] Vida e mana que voltam com o tempo (`natural_heal`).
+- [ ] Nível da profissão e os pontos de habilidade.
+- [ ] Interface: gastar os pontos de atributo (`statusUp`).
 
 ## Fase 3: conforto ao escrever NPC
 
 - [ ] Toque ao chegar sem andar (o `pc_movepos` do eAthena).
-- [ ] Warp: `"SavePoint"`, `"Random"` e destino em parede.
-- [ ] Comandos que faltam: `savepoint`, `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`.
+- [ ] Warp: `"Random"` e destino em parede.
+- [ ] Comandos que faltam: `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`.
 
 ## Ferramentas (opcionais)
 

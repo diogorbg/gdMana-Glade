@@ -33,6 +33,10 @@ Só se ele existe no `item_db.txt`. `@export var` no `ItemRes` (int, float, bool
 - As colunas depois do `drop8Per` seguem o que o `mob.c` lê (o `mob_readdb`), e não o cabeçalho original (`mexp` onde ele dizia `Item1`). As 5 que o servidor não usa foram tiradas (`range2`, `range3`, `expPer` e as duas antes das mutações), e todas as colunas têm tipo.
 - É importado como "Tabela TSV" (`TsvTable`, do tsvEditor).
 
+## `server/npcsTmwBr/exp.txt` e `statpoint.txt`
+
+Cópias sem mudança do `db/` do eAthena do TMW-BR (`themanaworld-br/eathena-data/db/`): a exp de cada nível (14 colunas por linha, uma por classe; o gdMana só lê a 1ª, a do Novice; o nível com 0 é o último, o 99) e os pontos de atributo de cada nível (um por linha, para o `resetStatus`). O autoload `db` passa os dois ao `PlayerServer.setupLevels` (`docs/gdmana.md`, "Personagem").
+
 ## NPCs do TMW-BR (`server/npcsTmwBr/`)
 
 Mapas 007 e 007-4, versão de 16/06/2012, com o `.conf` original ao lado. Uma cena `Map` por pasta (a raiz se chama como o mapa, `007` e `007-4`, e tem os `WarpNode` do `_warps.txt`). Falas em pt-BR sem `l()`; os itens deles estão no `items.tsv` (ids originais) e as quests no `Enums` (com o enum `Mask1`, os bits do `questMask1`).

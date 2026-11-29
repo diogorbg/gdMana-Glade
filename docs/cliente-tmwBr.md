@@ -23,7 +23,7 @@ Mapas do TMW-BR (`tmwdata` de 2013): `maps/007.tmx` (Praia do Porto), `maps/007-
 ## Seres
 
 - **`TmwBeing`** (`tmwBeing.gd`, `@abstract`): a base do `TmwNpc` e do `TmwMob`, com o `displayName`, o `highlighted`, o `selected` (nome à mostra e uma elipse embaixo do pé, na cor `markColor`) e a área do mouse (Area2D na camada de física 32 + `physics_object_picking`), que só diz se o mouse está em cima (`hovered`): quem decide o clique é a cena. A subclasse cria os sprites no `_ready` e chama `_setupBeing(rect)`.
-- **`TmwMob`** (`tmwMob.gd`): o visual de um monstro pela classe do mob_db (`monster`, ex.: 1002) no `monsters.xml` (com o `offset`), que anda pelo caminho que recebe em `walk(pontos)` (sinal `arrived`; `stopAtNextTile()` termina o passo e para, `corpse()` dá o corpo morto e `corpseTime(msPorTile)` o tempo dele na tela). Não decide para onde ir.
+- **`TmwMob`** (`tmwMob.gd`): o visual de um monstro pela classe do mob_db (`monster`, ex.: 1002) no `monsters.xml` (com o `offset`), que anda pelo caminho que recebe em `walk(pontos)` (sinal `arrived`; `stopAtNextTile()` termina o passo e para, `destination()` é o fim do caminho, `corpse()` dá o corpo morto e `corpseTime(msPorTile)` o tempo dele na tela). `attack(ponto, duracao)` mostra o golpe (a ação `attack`, esticada para a `duracao`, o `amotion`; sem ela, a `stand`), e andar o interrompe. Não decide para onde ir.
 - **`TmwNpc`** (`tmwNpc.gd`, um `TmwBeing`): o visual de um NPC pela aparência do `npcs.xml` (com `variant`). Não conhece o servidor.
 
 ## Jogador (`jogador.tscn`)
@@ -31,6 +31,7 @@ Mapas do TMW-BR (`tmwdata` de 2013): `maps/007.tmx` (Praia do Porto), `maps/007-
 - `CharacterBody2D` com corpo, cabelo e câmera, andando pelas ações `move_left/right/up/down` do projeto (teclado e controle), ou sozinho pelos pontos de `andarPor(pontos)` (sinal `chegou`; `parar()`, `andandoSozinho()`, `destino()`).
 - As ações têm a preferência e cancelam o caminho (sinal `interrompido`), e preso numa parede por `TRAVADO` segundos ele desiste (e avisa o `chegou`).
 - `atacar(ponto, duracao)` mostra um golpe: a ação `attack` de todas as camadas (a arma só aparece nela), esticada para durar a `duracao` (o `amotion`), a não ser que ele ande.
+- `morrer()` (a deixa é o `PlayerServer.died`) deita o jogador na ação `dead` e esquece o caminho; com `morto`, ele não anda até o `reviver()` (o `PlayerServer.respawned`).
 - **Equipamento** em camadas (um `TmwSprite` por posição, criados no `_ready`), na ordem de desenho do ManaVerse com o tmwa: corpo, pés, pernas, torso, acessórios, cabelo, cabeça, capa, luvas, arma e escudo. `equipar(item, pos, equipado)` põe na camada o sprite do `items.xml` do `genero` (`"male"`/`"female"`, que troca também o corpo) e sincroniza o quadro com o corpo (`TmwSprite.syncTo`). Os sprites de equipamento no projeto são só os dos itens do `items.tsv` (copiados do `tmwdata`).
 
 ## Itens (`TmwItems`, `tmwItems.gd`)

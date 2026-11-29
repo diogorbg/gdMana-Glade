@@ -18,7 +18,9 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | Nosso código | Original | Portado | Falta ou difere |
 |---|---|---|---|
 | `Batalha.ataqueDoJogador` (`testes/batalha.gd`) | `map/battle.c:2670` `battle_calc_pc_weapon_attack` | ataque normal: acerto, crítico, defesa, planta leva 1 | habilidades, cartas, refino |
-| (penalidade de atacantes) | `map/battle.c:2097` `agi_penaly_type`/`vit_penaly_type` | — | não portado (3 ou mais atacantes) |
+| `Batalha.ataqueDoMonstro` | `map/battle.c:2013` `battle_calc_mob_weapon_attack` | ataque normal: força, crítico, defesa, acerto de 5% a 95%, esquiva perfeita do jogador (`:2605`) | habilidades, estados, cartas do jogador |
+| `Batalha.penalidade` (3 ou mais atacantes) | `map/battle.c:2097` (esquiva) e `:2438` (defesa) `agi_penaly_type`/`vit_penaly_type`; na conta do jogador, `:2766` e `:3561` | os dois do tipo 1 | — |
+| `_outrosNoMonstro` / `_outrosNoJogador` | `map/mob.c:3590` `mob_counttargeted`, `map/pc.c:430` `pc_counttargeted` (o `target_lv`, `ATK_*` em `map/map.h:569`) | pelo último golpe de cada atacante | o `AREA_SIZE` (todos do mapa contam) |
 | `Batalha.attrFix` | `map/battle.c:1592` `battle_attr_fix` + `db/attr_fix.txt` | só o ataque neutro (0) | os outros elementos |
 | crítico no golpe | `map/battle.c:525` `battle_get_critical` | a sorte tirada de novo no golpe | — |
 | `hit`, `flee`, `flee2` | `map/battle.c:449`, `:410`, `:488` `battle_get_hit/flee/flee2` | jogador e monstro, sem estados | — |
@@ -52,7 +54,15 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `_passear` | `map/mob.c:1884` `mob_randomwalk` (`tmwa/mob.cpp:1734`) | 3 a 6 s parado (`:1876`), até 12 tiles | — |
 | `TmwMob.stopAtNextTile` | `map/mob.c:1359` `mob_stop_walking` (tipo 3 em `:2647`) | termina o passo e espera o `dmotion` | — |
 | `CAN_MOVE` | `map/mob.c:674` `mob_can_move` | bit do `mode` | — |
-| `_danificar` | `map/mob.c:2583` `mob_damage` | `dmglog` (`:2665`) | revidar, perseguir, atacar sozinho |
+| `_danificar` | `map/mob.c:2583` `mob_damage` | `dmglog` (`:2665`), `attacked_id` (`:2686`), o `canmove_tick` do `dmotion` (`mob_stop_walking` tipo 2, `:1392`) | — |
+| `_pensar` (a cada 100 ms) | `map/mob.c:1940` `mob_ai_sub_hard` (`MIN_MOBTHINKTIME` em `:34`) | revide (`:1999`), agressivo (`:2034`), perseguição (`:2090`), ataque (`:2167`), passeio | habilidades, lacaios, saque, ligação (bit 8), o `mob_ai_lazy` |
+| `_procurar` | `map/mob.c:1560` `mob_ai_sub_hard_activesearch` | a menos de 9 tiles, chance igual entre os vistos | — |
+| `_perseguir`, `_andarAte` | `map/mob.c:2115` (dentro do `mob_ai_sub_hard`), `mob_walktoxy` | o vizinho do alvo, 4 sorteios, recuo de 2 | o caminho é o `TmxMap.findPath` (o `path_search` de verdade) |
+| `_podeAlcancar` | `map/mob.c:1407` `mob_can_reach` | — | — |
+| `_soltarAlvo` | `map/mob.c:1869` `mob_unlocktarget` | passeio em 3 a 6 s | — |
+| `_comecarAtaque` | `map/mob.c:966` `mob_changestate` (`MS_ATTACK`) | o revide espera o `amotion` | — |
+| `_golpeDoMonstro` | `map/mob.c:908` `mob_attack`, `:811` `mob_check_attack` | um golpe a cada `adelay`, alcance + 1 de quem anda | — |
+| `_atacavel`, `MODE_PODE_ATACAR` | `map/mob.c:1498` `mob_target`, o `mode & 0x80` | vivo, no mapa, sem invencibilidade | esconder-se, GM |
 | `_darExp` (fórmula do Fate) | `map/mob.c:2933` (dentro do `mob_damage`); bônus de grupo `damage_bonus_factor` em `:2575` | | a fórmula do jAthena (`:2920`) está comentada lá |
 | `_sortearDrops` | `map/mob.c:2998` (dentro do `mob_damage`) | direto no inventário de quem deu mais dano | item no chão (`mob_delay_item_drop`, `:2426`), drops de MVP |
 | `_morrer` (hora de renascer) | `map/mob.c:1156` `mob_setdelayspawn` | `delay1`/`delay2` do `_mobs.txt`, mínimo 5 s | — |
@@ -64,7 +74,16 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `PlayerServer.calcStatus` | `map/pc.c:1263` `pc_calcstatus` | o caminho do TMW-BR; `attackrange` em `:1579` | bônus do `equipScript`, `matk`/`mdef` |
 | vida pelo nível | `map/pc.c:8991` `pc_calc_sigma` (`hp_sigma_val`) | — | — |
 | dados da classe (`JOB_*`) | `db/job_db1.txt`, lido em `map/pc.c:8678` `pc_readdb` | só Novice | — |
-| `getExp` | `map/pc.c:5224` `pc_gainexp` | — | subir de nível |
+| `getExp` | `map/pc.c:5224` `pc_gainexp` (o `multi_level_up` em `:5261`) | sobe de nível | o nível da profissão (`pc_checkjoblevelup`, `:5184`) |
+| `_checkBaseLevelUp`, `nextBaseExp` | `map/pc.c:5104` `pc_checkbaselevelup`, `:5343` `pc_nextbaseexp` | pontos (nível + 14) / 4, vida e mana cheias | — |
+| `setupLevels` (`expTable`, `statPointTable`) | `db/exp.txt` lido em `map/pc.c:8678` `pc_readdb`, `db/statpoint.txt` em `:9008` `pc_statpointdb` | só a coluna do Novice | — |
+| `statusUp`, `statusUpCost` | `map/script.c:3776` `buildin_statusup`, `map/pc.c:5473` `pc_statusup`, `:5451` `pc_need_status_point` | até o `max_parameter` (99) | — |
+| `resetStatus` | `map/script.c:5121` `buildin_resetstatus`, `map/pc.c:5791` `pc_resetstate` | os pontos do `statpoint.txt` | — |
+| `takeDamage`, `_die` | `map/pc.c:5869` `pc_damage` | penalidade da morte (`death_penalty_type 1`, `:5983`) | parar o jogador, os eventos `OnDieEvent`/`OnPCKilledEvent`, PvP |
+| `heal` (a morte) | `map/pc.c:6411` `pc_heal` | a vida até 0 mata | — |
+| `respawn` | `map/clif.c:7439` `clif_parse_Restart`, `map/pc.c:325` `pc_setrestartvalue` | metade da vida (Novice) | — |
+| `savePoint` | `map/script.c:4185` `buildin_savepoint` | — | — |
+| `isInvincible`, `endInvincible` | `map/pc.c:193` `pc_setinvincibletimer` (no `clif_parse_LoadEndAck`, `map/clif.c:6803`) | 5 s; acaba ao andar, usar item ou atacar (`map/clif.c:7008`, `:7687`, `:7413`) | — |
 | `addItem` / `delItem` | `map/pc.c:3446` `pc_additem`, `:3511` `pc_delitem` | o item zerado sai do corpo antes | — |
 | `useItem` / `ItemUse` | `map/pc.c:3718` `pc_useitem` | gasta um depois dos comandos | — |
 | `itemHeal` | `map/script.c:2392` `buildin_itemheal` | a cura entra de uma vez | lá vem aos poucos (0,5 s) |
@@ -80,6 +99,6 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `WarpNode` (`_warps.txt`) | `map/npc.c:1310` `npc_parse_warp` | área `xs,ys` + 2 | — |
 | `ScriptNode.touchSize` | `map/npc.c:1547` `npc_parse_script` (o `xs,ys` do cabeçalho) | `xs,ys` × 2 + 1 | — |
 | `moveTo` → `touchAt` | `map/pc.c:4359` `pc_walk`, `map/npc.c:805` `npc_touch_areanpc` | `_touchedNpc` = `areanpc_id` | — |
-| `player.warp` | `map/script.c:2256` `buildin_warp` | — | `SavePoint` e `Random` |
+| `player.warp` | `map/script.c:2256` `buildin_warp` | `SavePoint` e `Save` | `Random`; o `noreturn` do mapa |
 | `_caminhoFacil` (monstros) | `map/path.c:271` `path_search` (`tmwa/path.cpp`) | diagonal até alinhar, depois reto | — |
 | `_podeMover`, `TmxMap.findPath` (diagonal) | `map/path.c:196` `can_move` (`tmwa/path.cpp:227`) | diagonal só com os dois vizinhos livres | o `findPath` usa o `AStarGrid2D` |

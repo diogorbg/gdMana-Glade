@@ -43,7 +43,7 @@ func _onTalk() -> void:
 	#delQuest(TQuest.generalNarrator)
 	#addtimer(45000,"Magic Arpan::OnSlow")
 	#warp( "000-2-1", 50, 38)
-	#savepoint ("000-2-1", 50, 38)
+	player.savePoint('000-2-1', 50, 38)
 	player.percentHeal(100, 100)
 
 func onSlow():

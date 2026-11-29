@@ -47,5 +47,15 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 |---|---|---|
 | a cor de cada golpe | `being/being.cpp:670` `Being::takeDamage` (a escolha em `:690`–`:735`) | crítico, errou e acerto no monstro, para o jogador local |
 | `COR_DANO`, `COR_CRITICO`, `COR_ERROU` | `gui/userpalette.cpp:360` (`HIT_LOCAL_PLAYER_MONSTER` `0x00ff00`), `:354` (`HIT_CRITICAL` `0xff0000`), `:372` (`HIT_LOCAL_PLAYER_MISS` `0x00ffa6`) | os valores padrão |
+| `COR_DANO_NO_JOGADOR`, `COR_ERROU_NO_JOGADOR` | `gui/userpalette.cpp:342` (`HIT_MONSTER_PLAYER` `0xff3232`), `:378` (`MISS` `0xffff00`); o crítico e o "desviou" (`AttackType::FLEE`) do monstro são o `HIT_CRITICAL` (`being/being.cpp:688`) | o golpe do monstro no jogador |
+| "errou" / "desviou" | `being/being.cpp:801` (`_("dodge")` no `FLEE`, senão `_("miss")`) | o texto do dano 0 |
 | 16 pixels acima do pé | `being/being.cpp:805` (`mPixelY - 16`) | — |
+
+## Morte do jogador (`testes/testePraiaPorto.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| o aviso de morte com o Reviver | `gui/dialogsmanager.cpp:143` `DialogsManager::playerDeath` (um `OkDialog` com `_("Revive")`) | a frase sorteada e o botão |
+| `FRASES_MORTE` | `data/perserver/default/deadmessages.xml` (o `DeadDB`) | algumas, traduzidas |
+| `TmwMob.attack` | `being/being.cpp:1930` (ação `ATTACK`), como no jogador | o golpe esticado pelo `amotion` |
 | sobe, cai, quica e some em 2 s | `particle/particleengine.cpp:279` `ParticleEngine::addTextSplashEffect`; a física em `particle/particle.cpp:130` `Particle::updateSelf` | a velocidade sorteada, a gravidade 0,1 e o passo de 10 ms |

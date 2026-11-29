@@ -13,6 +13,14 @@ signal equipChanged(item: int, pos: int, equipped: bool)
 ## O jogador foi levado (warp) ao tile `cell` do mapa `map`, que pode ser o
 ## mesmo de antes. É a deixa do cliente para trocar o mapa e pôr o jogador lá.
 signal warped(map: Map, cell: Vector2i)
+## O jogador morreu (takeDamage, ou heal até 0): a deixa do cliente para a
+## ação dead e o aviso de morte, que pede o respawn().
+signal died
+## O jogador morto voltou (respawn), antes do warp para o ponto de retorno.
+signal respawned
+## O jogador subiu para o nível [param level] (o clif_misceffect do eAthena):
+## a deixa do cliente para o efeito.
+signal leveledUp(level: int)
 
 ## Os valores são os do Sex do Hercules (0 = feminino). Ver ScriptRes.g().
 enum Sex { FEMALE, MALE }
@@ -34,8 +42,9 @@ enum Param { STR, AGI, VIT, INT, DEX, LUK }
 @export var sp: int = 100
 
 @export_group('Atributos')
-## Nível do personagem (o BaseLevel do eAthena). Ainda não há exp nem subida
-## de nível: quem muda é o script ou a cena. Mudar recalcula o status.
+## Nível do personagem (o BaseLevel do eAthena). Sobe com a exp (getExp, pela
+## tabela do setupLevels), e o script ou a cena também podem mudar. Mudar
+## recalcula o status.
 @export_range(1, 255) var baseLevel := 1:
 	set(value):
 		baseLevel = value
@@ -70,6 +79,9 @@ enum Param { STR, AGI, VIT, INT, DEX, LUK }
 ## A exp do nível e a da profissão (o BaseExp e o JobExp do eAthena). Ver getExp().
 @export var baseExp := 0
 @export var jobExp := 0
+## Os pontos para subir os atributos (o StatusPoint do eAthena): cada nível
+## novo dá (nível + 14) / 4. Ver statusUp().
+@export var statusPoint := 0
 @export_group('')
 
 # O status calculado (o pc_calcstatus do eAthena, ver calcStatus()): sai do
@@ -112,6 +124,16 @@ var dmotion := 0
 ## Tile onde o jogador está no mapa (o x, y do eAthena). Quem anda é o
 ## cliente: ele avisa cada tile novo com moveTo(). O warp muda direto.
 @export var cell := Vector2i.ZERO
+## O ponto de retorno (o save_point do eAthena): o mapa (o nome do nó Map) e
+## o tile para onde o jogador volta no respawn() e no warp('SavePoint'). Muda
+## pelo savePoint(). Vazio = o respawn deixa o jogador onde está.
+@export var saveMap := ''
+@export var saveCell := Vector2i.ZERO
+## Até quando (Time.get_ticks_msec()) os monstros ignoram o jogador: o
+## invincible_timer do eAthena, de INVINCIBLE_TIME ao entrar no jogo e ao
+## chegar pelo warp (e pelo respawn). Acaba antes se ele anda (moveTo), usa um
+## item ou ataca (quem ataca chama o endInvincible()). Ver isInvincible().
+var invincibleUntil := 0
 ## O NPC (npcId) em cuja área de toque o jogador está e que já rodou o
 ## _onTouch: o areanpc_id do eAthena ('' = nenhum).
 var _touchedNpc := ''
@@ -152,6 +174,8 @@ var copies: Dictionary[ScriptRes, ScriptRes] = {}
 func _ready() -> void:
 	if not playerName: playerName = name
 	calcStatus()
+	# como o clif_parse_LoadEndAck: o jogador que acabou de entrar não é atacado
+	_setInvincible()
 
 ## Conversa com um NPC do mapa e espera ela terminar. `npcId` é o nome do nó
 ## ScriptNode (não o `name` do ScriptRes, que é o mostrado).
@@ -165,9 +189,11 @@ func talkNpc(npcId: String) -> bool:
 ## Se o jogo deu um script ao item (ItemUse.setup), roda o _onUse dele, e
 ## gastar o item é papel do script. Senão, roda os comandos do ItemRes.useScript
 ## e gasta um. Devolve false se não usou: o jogador não tem o item, o item não
-## se usa, o jogador está conversando ou o useScript tem erro.
+## se usa, o jogador está conversando ou morto, ou o useScript tem erro. Usar
+## acaba a invencibilidade (como o clif_parse_UseItem).
 func useItem(item: int) -> bool:
 	if not _canUseItem(item): return false
+	endInvincible()
 	var npc := ItemUse.scriptOf(item)
 	if npc: return await _talk(npc, item)
 	return ItemUse.run(self, item)
@@ -325,14 +351,19 @@ func listItems() -> void:
 # Funções do personagem ficam só aqui, sem atalho no ScriptRes: o NPC chama
 # player.heal(...). Serão muitas, e o ScriptRes não precisa repetir todas.
 
-## heal do eAthena: soma `hpAmount` à vida e `spAmount` à mana (negativo
-## tira), sem passar do máximo nem de 0. Chegar a 0 ainda não mata.
+## heal do eAthena (o pc_heal): soma `hpAmount` à vida e `spAmount` à mana
+## (negativo tira), sem passar do máximo nem de 0. A vida que chega a 0 mata
+## (como lá). O morto não é curado: quem o traz de volta é o respawn().
 func heal(hpAmount: int, spAmount := 0) -> void:
+	if isDead():
+		debugVar('%s está morto: heal ignorado.' % playerName)
+		return
 	var hpBefore := hp
 	var spBefore := sp
 	hp = clampi(hp + hpAmount, 0, maxHp)
 	sp = clampi(sp + spAmount, 0, maxSp)
 	debugVar('hp %d -> %d/%d, sp %d -> %d/%d' % [hpBefore, hp, maxHp, spBefore, sp, maxSp])
+	if hp == 0: _die()
 
 ## percentheal do eAthena: como heal(), em porcentagem do máximo
 ## (100 = enche, -50 = tira metade).
@@ -341,6 +372,71 @@ func percentHeal(hpPercent: int, spPercent := 0) -> void:
 
 ## Sem vida (o ispcdead do Evol).
 func isDead() -> bool: return hp <= 0
+
+## Do battle_athena.conf do TMW-BR: o death_penalty_type 1 tira, de quem morre
+## do nível 20 em diante, death_penalty_base / 10000 da exp do próximo nível
+## (50%). E o player_invincible_time, em ms.
+const DEATH_PENALTY_LEVEL := 20
+const DEATH_PENALTY_BASE := 5000
+const INVINCIBLE_TIME := 5000
+
+## O pc_damage do eAthena: o golpe de um monstro (ou de outro jogador) tira
+## `amount` da vida. Sem vida, o jogador morre (sinal died), e quem tem o nível
+## DEATH_PENALTY_LEVEL ou mais perde exp. O morto não leva dano.
+## Diferente de lá, não para o jogador: quem anda é o cliente.
+func takeDamage(amount: int) -> void:
+	if isDead() or amount <= 0: return
+	hp -= amount
+	if hp <= 0: _die()
+
+## A parte da morte do pc_damage.
+func _die() -> void:
+	hp = 0
+	if baseLevel >= DEATH_PENALTY_LEVEL:
+		var before := baseExp
+		# como no C, a conta é em double e corta para inteiro
+		baseExp = maxi(int(baseExp - nextBaseExp() * DEATH_PENALTY_BASE / 10000.0), 0)
+		debugVar('%s: exp %d -> %d (penalidade da morte)' % [playerName, before, baseExp])
+	debugVar('%s morreu.' % playerName)
+	died.emit()
+
+## O "reviver" do aviso de morte do cliente (o clif_parse_Restart do eAthena):
+## o jogador morto volta com metade da vida (a regra do Novice, com o
+## restart_hp_rate 0 do TMW-BR) e a mana que tinha, e vai para o ponto de
+## retorno (saveMap, saveCell; sem ele, fica onde está). Devolve false se ele
+## não está morto (ou se o mapa do ponto não está carregado: aí ele revive onde está).
+func respawn() -> bool:
+	if not isDead():
+		debugVar('%s não está morto: respawn ignorado.' % playerName)
+		return false
+	@warning_ignore("integer_division")
+	hp = maxi(maxHp / 2, 1)
+	debugVar('%s reviveu (hp %d/%d).' % [playerName, hp, maxHp])
+	respawned.emit()
+	if saveMap and warp(saveMap, saveCell.x, saveCell.y):
+		return true
+	_setInvincible()
+	return not saveMap
+
+## savepoint do eAthena: guarda o ponto de retorno (saveMap, saveCell), o
+## tile (x, y) do mapa `mapId` (o nome do nó Map). Como lá, não confere se o
+## mapa existe: quem confere é o warp, na hora de voltar.
+func savePoint(mapId: String, x: int, y: int) -> void:
+	saveMap = mapId
+	saveCell = Vector2i(x, y)
+	debugVar('%s: ponto de retorno %s (%d, %d)' % [playerName, mapId, x, y])
+
+## Se os monstros ignoram o jogador agora (ver invincibleUntil).
+func isInvincible() -> bool:
+	return Time.get_ticks_msec() < invincibleUntil
+
+## Acaba a invencibilidade (o pc_delinvincibletimer): o jogador andou, usou
+## um item ou atacou.
+func endInvincible() -> void:
+	invincibleUntil = 0
+
+func _setInvincible() -> void:
+	invincibleUntil = Time.get_ticks_msec() + INVINCIBLE_TIME
 
 # --- Atributos e status ---------------------------------------------------
 
@@ -371,17 +467,126 @@ func readParam(param: Param) -> int:
 	_error('readParam: %s não é um PlayerServer.Param.' % param)
 	return 0
 
+## O maior valor de um atributo base (o max_parameter do battle_athena.conf).
+const MAX_PARAMETER := 99
+
+## A exp que cada nível pede para o próximo (o exp.txt do eAthena, a coluna
+## do Novice): o índice é o nível - 1, e 0 = o último nível. Vazia (o jogo não
+## chamou o setupLevels), ninguém sobe de nível.
+static var expTable := PackedInt64Array()
+## Os pontos de atributo de cada nível (o statpoint.txt; índice = nível - 1),
+## que o resetStatus() devolve.
+static var statPointTable := PackedInt32Array()
+
+## O pc_readdb e o pc_statpointdb do eAthena: lê as tabelas de nível do jogo,
+## nos formatos de lá. [param expTxt] tem 14 números por linha (a 1ª coluna é
+## a do Novice), e [param statPointTxt], um por linha. O jogo chama uma vez, ao
+## iniciar (como o Registry.setup).
+##   PlayerServer.setupLevels('res://db/exp.txt', 'res://db/statpoint.txt')
+static func setupLevels(expTxt: String, statPointTxt: String) -> void:
+	expTable.clear()
+	for line in _readLines(expTxt):
+		var fields := line.split(',')
+		if line.begins_with('//') or fields.size() != 14: continue
+		expTable.append(int(fields[0]))
+	statPointTable.clear()
+	for line in _readLines(statPointTxt):
+		statPointTable.append(int(line))
+
+static func _readLines(path: String) -> PackedStringArray:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_error('PlayerServer.setupLevels: arquivo não encontrado: %s' % path)
+		return PackedStringArray()
+	return file.get_as_text().replace('\r', '').split('\n', false)
+
+## A exp que falta acumular no nível atual para subir (o pc_nextbaseexp, o
+## readparam(NextBaseExp)). 0 = o último nível (ou sem tabela).
+func nextBaseExp() -> int:
+	if baseLevel < 1 or baseLevel > expTable.size(): return 0
+	return expTable[baseLevel - 1]
+
+## A do nível seguinte (o pc_nextbaseafter).
+func _nextBaseAfter() -> int:
+	if baseLevel < 1 or baseLevel >= expTable.size(): return 0
+	return expTable[baseLevel]
+
 ## getexp do eAthena (o pc_gainexp): soma [param base] à exp do nível e
-## [param job] à da profissão (o monstro morto dá as duas). O jogador morto
-## não ganha nada. Ainda não sobe de nível (falta a tabela do exp.txt), nem
-## diminui a exp que pularia dois níveis de uma vez (o multi_level_up).
+## [param job] à da profissão (o monstro morto dá as duas), e sobe quantos
+## níveis a exp alcançar (o pc_checkbaselevelup). Como o multi_level_up do
+## TMW-BR é "no", a exp que chegaria à do nível seguinte perde 10% até não
+## chegar mais (a conta de lá, que compara a exp acumulada com a do nível
+## seguinte). O jogador morto não ganha nada.
+## A profissão não tem nível: o TMW-BR o usa para os pontos de habilidade, que
+## não existem aqui.
 func getExp(base: int, job := 0) -> void:
 	if isDead():
 		return
 	var antes := baseExp
+	var after := _nextBaseAfter()
+	while base > 0 and after > 0 and baseExp + base >= after and baseExp <= nextBaseExp():
+		base = int(base * 0.9)
 	baseExp = maxi(baseExp + base, 0)
 	jobExp = maxi(jobExp + job, 0)
 	debugVar('%s: exp %d -> %d, exp de profissão +%d' % [playerName, antes, baseExp, job])
+	while _checkBaseLevelUp(): pass
+
+## O pc_checkbaselevelup: com a exp do nível, sobe um: a exp dele sai, o
+## jogador ganha os pontos de atributo, a vida e a mana enchem e o cliente
+## recebe o leveledUp. Devolve se subiu.
+func _checkBaseLevelUp() -> bool:
+	var next := nextBaseExp()
+	if next <= 0 or baseExp < next: return false
+	baseExp -= next
+	baseLevel += 1 # o setter recalcula o status
+	@warning_ignore("integer_division")
+	statusPoint += (baseLevel + 14) / 4
+	hp = maxHp
+	sp = maxSp
+	debugVar('%s subiu para o nível %d (%d pontos de atributo)' % [playerName, baseLevel, statusPoint])
+	leveledUp.emit(baseLevel)
+	return true
+
+## Quantos pontos (statusPoint) o próximo +1 em `param` custa (o
+## pc_need_status_point): (valor + 9) / 10 + 1, ou seja, 2 do 1 ao 10, 3 do 11 ao 20...
+func statusUpCost(param: Param) -> int:
+	@warning_ignore("integer_division")
+	return (readParam(param) + 9) / 10 + 1
+
+## statusup do eAthena (o pc_statusup): sobe 1 no atributo `param`, pagando o
+## statusUpCost() com os statusPoint. Devolve false se faltam pontos ou se o
+## atributo já está em MAX_PARAMETER. Recalcula o status.
+##   player.statusUp(Param.VIT)
+func statusUp(param: Param) -> bool:
+	var value := readParam(param)
+	var cost := statusUpCost(param)
+	if cost > statusPoint or value >= MAX_PARAMETER:
+		debugVar('%s: statusUp de %s ignorado (custa %d, tem %d pontos; valor %d)' % [
+			playerName, Param.find_key(param), cost, statusPoint, value])
+		return false
+	statusPoint -= cost
+	_setParam(param, value + 1)
+	debugVar('%s: %s %d -> %d (%d pontos restantes)' % [playerName, Param.find_key(param), value, value + 1, statusPoint])
+	return true
+
+## resetstatus do eAthena (o pc_resetstate): os atributos voltam a 1, e os
+## pontos passam a ser os do nível no statpoint.txt (statPointTable; sem ele,
+## ficam como estão).
+func resetStatus() -> void:
+	if baseLevel <= statPointTable.size():
+		statusPoint = statPointTable[baseLevel - 1]
+	for param: Param in Param.values():
+		_setParam(param, 1)
+	debugVar('%s: atributos zerados (%d pontos)' % [playerName, statusPoint])
+
+func _setParam(param: Param, value: int) -> void:
+	match param:
+		Param.STR: strength = value
+		Param.AGI: agility = value
+		Param.VIT: vitality = value
+		Param.INT: intelligence = value
+		Param.DEX: dexterity = value
+		Param.LUK: luck = value
 
 ## Algum atributo mudou: recalcula, se o jogador já está pronto (na carga da
 ## cena, quem calcula é o _ready, depois de todos os valores).
@@ -459,8 +664,8 @@ static func _hpSigma(level: int) -> int:
 
 ## O status calculado, para depuração.
 func listStatus() -> void:
-	print_rich('[color=#a1ffe0]%s: nível %d (exp %d, profissão %d) · for %d agi %d vit %d int %d des %d sor %d[/color]' % [
-		playerName, baseLevel, baseExp, jobExp, strength, agility, vitality, intelligence, dexterity, luck])
+	print_rich('[color=#a1ffe0]%s: nível %d (exp %d/%d, profissão %d) · for %d agi %d vit %d int %d des %d sor %d (%d pontos)[/color]' % [
+		playerName, baseLevel, baseExp, nextBaseExp(), jobExp, strength, agility, vitality, intelligence, dexterity, luck, statusPoint])
 	print_rich('[color=#a1ffe0]  hp %d/%d · sp %d/%d · atk %d + %d · def %d + %d · hit %d · flee %d (%d) · crítico %d · alcance %d · arma %d · aspd %d · dmotion %d[/color]' % [
 		hp, maxHp, sp, maxSp, baseAtk, watk, def, def2, hit, flee, flee2, critical, attackRange, weaponType, aspd, dmotion])
 
@@ -478,9 +683,11 @@ func isMale() -> bool: return sex == Sex.MALE
 ##   entrar na de outro NPC, rearma).
 ## Conversando, não toca em nada. Chegar num tile pelo warp não conta: quem
 ## cai em cima de um warp ou de uma área só a toca depois de andar.
+## Andar acaba a invencibilidade (como o clif_parse_WalkToXY).
 func moveTo(to: Vector2i) -> void:
 	if to == cell: return
 	cell = to
+	endInvincible()
 	var map := get_parent() as Map
 	var node := map.touchAt(to) if map else null
 	if not node:
@@ -515,8 +722,15 @@ func touchNpc(npcId: String) -> bool:
 ## Como no eAthena, o script continua depois do warp, e a conversa também:
 ## a próxima fala aparece no mapa novo. Trocando de mapa, as cópias dos outros
 ## NPCs são esquecidas (a próxima conversa com eles roda _onStart de novo).
-## O "SavePoint" e o "Random" do eAthena ainda não existem.
+## O mapa "SavePoint" (ou "Save") leva ao ponto de retorno (saveMap, saveCell;
+## o x e o y são ignorados). O "Random" do eAthena ainda não existe.
+## Quem chega fica invencível por INVINCIBLE_TIME (ver invincibleUntil).
 func warp(mapId: String, x: int, y: int) -> bool:
+	if mapId in ['SavePoint', 'Save']:
+		if not saveMap:
+			_error('warp: %s não tem ponto de retorno (saveMap).' % playerName)
+			return false
+		return warp(saveMap, saveCell.x, saveCell.y)
 	var from := get_parent() as Map
 	var to := from.getMap(mapId) if from else null
 	if not to:
@@ -527,6 +741,8 @@ func warp(mapId: String, x: int, y: int) -> bool:
 		_touchedNpc = ''
 		reparent(to, false)
 	cell = Vector2i(x, y)
+	# o clif_parse_LoadEndAck, quando o cliente termina de carregar o mapa
+	_setInvincible()
 	# a próxima pausa do script não é repetida: o jogador viu o warp
 	if currentNpc and currentNpc in copies: copies[currentNpc]._markShown()
 	warped.emit(to, cell)
@@ -762,6 +978,9 @@ func _canUseItem(item: int) -> bool:
 		return false
 	if items.get(item, 0) <= 0:
 		debugVar('%s não tem %s: uso ignorado.' % [playerName, _itemKey(item)])
+		return false
+	if isDead():
+		debugVar('%s está morto: uso de %s ignorado.' % [playerName, _itemKey(item)])
 		return false
 	if currentNpc:
 		debugVar("%s está conversando com '%s': uso de %s ignorado." % [playerName, currentNpc.name, _itemKey(item)])

@@ -106,6 +106,30 @@ var mdef2 := 0
 ## O tempo entre dois golpes, em ms (o adelay, mutado).
 var adelay := 0
 
+# O estado da IA (os campos do mob_data que o mob_ai_sub_hard usa), em
+# segundos do servidorMonstros._agora(). Ver servidorMonstros._pensar.
+## O jogador que ele persegue e ataca (o target_id; null = nenhum).
+var alvo: PlayerServer
+## Quem bateu nele e ainda não foi visto pela IA (o attacked_id): vira o alvo
+## no próximo pensamento.
+var atacadoPor: PlayerServer
+## O alvo veio do revide (o attack_type): o primeiro golpe espera o amotion.
+var revide := false
+## Até que distância (em tiles) ele persegue o alvo (o min_chase).
+var perseguir := 13
+## Atacando (o MS_ATTACK): o próximo golpe é em proximoGolpe.
+var atacando := false
+var proximoGolpe := 0.0
+## Quando pode golpear de novo (o attackabletime) e andar de novo, depois de
+## apanhar (o canmove_tick, pelo dmotion).
+var podeGolpearEm := 0.0
+var podeAndarEm := 0.0
+## O próximo pensamento (a IA pensa a cada 100 ms, o MIN_MOBTHINKTIME).
+var pensarEm := 0.0
+## O resultado do último golpe dele (o target_lv), para a penalidade de quem
+## apanha de muitos (Batalha.CONTA_ESQUIVA). -1 = ainda não golpeou.
+var ultimoGolpe := -1
+
 
 # as contas são as do C, com divisão de inteiros
 @warning_ignore_start("integer_division")

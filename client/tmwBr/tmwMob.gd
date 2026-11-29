@@ -26,6 +26,8 @@ static var _db: Dictionary[int, Dictionary] = {}
 
 var _sprites: Array[TmwSprite] = []
 var _path := PackedVector2Array()
+## Até quando (Time.get_ticks_msec()) a animação do golpe fica na tela (ver attack).
+var _attackUntil := 0
 
 
 ## Dados de uma classe: {name, sprites: [[xml, tinta, variante], ...]}
@@ -84,6 +86,23 @@ func stopAtNextTile() -> void:
 		walk(PackedVector2Array([_path[0]]))
 
 
+## O ponto final do caminho (a própria posição, parado).
+func destination() -> Vector2:
+	return _path[-1] if isWalking() else position
+
+
+## Mostra um golpe na direção do [param point] (coordenadas do mapa), com a
+## ação attack esticada para durar [param length] segundos (o amotion do
+## servidor). Monstro sem a ação attack fica na stand. Andar interrompe.
+func attack(point: Vector2, length: float) -> void:
+	var d := point - position
+	if d:
+		direction = _directionOf(d)
+	_attackUntil = Time.get_ticks_msec() + roundi(length * 1000.0)
+	for s in _sprites:
+		s.play('attack', direction, true, length)
+
+
 ## O corpo do monstro morto: um nó só com os sprites dele na ação dead, na
 ## mesma posição e direção, sem nome nem área do mouse (não é mais um ser). É
 ## o cliente quem o mostra e tira, como no ManaVerse: o servidor tira o monstro
@@ -135,7 +154,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _path.is_empty():
+		if _attackUntil and Time.get_ticks_msec() >= _attackUntil:
+			_attackUntil = 0
+			_play('stand')
 		return
+	_attackUntil = 0
 	var step := speed * delta
 	while step > 0.0 and not _path.is_empty():
 		var d := _path[0] - position
