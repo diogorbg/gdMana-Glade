@@ -1,0 +1,51 @@
+# Referência: o que usamos do ManaVerse
+
+Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela está no ManaVerse. Assim dá para ir direto à função, sem procurar de novo.
+
+**Onde está:** `~/.local/src/manaverse/src/` (só leitura), commit `b2d5a13` (06/11/2026). Os caminhos abaixo são relativos a essa pasta, e as linhas são as do começo da função (ou do trecho citado). Os dados do cliente (sprites, `items.xml`, `monsters.xml`, mapas) vêm do `themanaworld-br/tmwdata/`, e não do ManaVerse.
+
+## Mapas (`client/tmwBr/tmxMap.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| camada `collision*` vira física | `resources/mapreader.cpp:883` `MapReader::readLayer` (o prefixo em `:897`) | o nome que começa com "collision" |
+| tipos de colisão (tile 1 = parede) | `resources/mapreader.cpp:559` `setTile` (os tipos em `:593`) | o id do tile no tileset de colisão: vazio, parede, ar... |
+| camada `fringe*` com Y-sort | `resources/mapreader.cpp:896` (`isFringeLayer`) | o nome que começa com "fringe" |
+| animação de tile | `resources/mapreader.cpp:1222` (`animation-frameN`/`animation-delayN`), `resources/map/map.cpp:1653` `Map::addAnimation` | o atraso em ticks de 10 ms |
+
+## Sprites e tinta (`client/tmwBr/tmwSprite.gd`, `dye.gdshader`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| leitura do XML do sprite | `resources/sprite/spritedef.cpp:328` `SpriteDef::loadAnimation` | ações, direções, quadros e `delay` |
+| `<include>` | `resources/sprite/spritedef.cpp:488` `SpriteDef::includeSprite` | o caminho relativo à `graphics/sprites/`; o primeiro imageset e a primeira ação com um nome valem |
+| tinta do `src` do imageset (`png|R`) | `resources/sprite/spritedef.cpp:252` e `resources/dye/dye.cpp:97` `Dye::instantiate` | as paletas vão, na ordem, para os canais pedidos |
+| canais R, G, Y, B, M, C, W | `resources/dye/dye.cpp:43` `Dye::Dye` | as letras e a ordem (o S, o A e as paletas com nome, sem `#`, ficam de fora) |
+| pintura do pixel (shader e `dyeImage`) | `resources/dye/dye.cpp:158` `Dye::normalDye` | o canal pelas componentes que estão no máximo, a intensidade pelo máximo |
+| `paletteColor` | `resources/dye/dyepalette.cpp:152` `DyePalette::getColor`; leitura das cores em `:68` e `:125` | começa no preto; a cor k de N em 255 × k / N |
+| `play(..., length)` esticado pelo `amotion` | `being/being.cpp:1930` (ação `ATTACK` no `Being::logic`), `mAttackSpeed` vindo do `net/tmwa/playerhandler.cpp:476` | a animação do golpe dura o tempo do servidor |
+
+## Seres (`tmwBeing.gd`, `tmwMob.gd`, `tmwNpc.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| `displayName` esconde o que vem depois de `#` | `being/being.cpp:1159` `Being::setName` | `name.substr(0, name.find('#'))` |
+| na diagonal, olha para cima ou para baixo (`TmwMob._directionOf`) | `being/being.cpp:1713` `Being::setDirection` | — |
+| `corpseTime` | `being/being.cpp:1996` (no `Being::logic`; o `removeDeadBeings` do tmwa) | `speed` × max(quadros da ação `dead`, 10) ms |
+| o corpo é do cliente | idem | o servidor tira o monstro na hora; o cliente o mostra até o tempo acabar |
+
+## Jogador (`client/tmwBr/jogador.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| `CAMADAS` (ordem de desenho) | `net/tmwa/sprite.h` (os `SPRITE_*`) | corpo, pés, pernas, torso, acessórios, cabelo, cabeça, capa, luvas, arma, escudo |
+| sprite do item por gênero | `resources/db/itemdb.cpp:966` `loadSpriteRef` | o `<sprite gender="...">` do `items.xml` |
+
+## Número do dano (`testes/testePraiaPorto.gd`, `NumeroDano`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| a cor de cada golpe | `being/being.cpp:670` `Being::takeDamage` (a escolha em `:690`–`:735`) | crítico, errou e acerto no monstro, para o jogador local |
+| `COR_DANO`, `COR_CRITICO`, `COR_ERROU` | `gui/userpalette.cpp:360` (`HIT_LOCAL_PLAYER_MONSTER` `0x00ff00`), `:354` (`HIT_CRITICAL` `0xff0000`), `:372` (`HIT_LOCAL_PLAYER_MISS` `0x00ffa6`) | os valores padrão |
+| 16 pixels acima do pé | `being/being.cpp:805` (`mPixelY - 16`) | — |
+| sobe, cai, quica e some em 2 s | `particle/particleengine.cpp:279` `ParticleEngine::addTextSplashEffect`; a física em `particle/particle.cpp:130` `Particle::updateSelf` | a velocidade sorteada, a gravidade 0,1 e o passo de 10 ms |

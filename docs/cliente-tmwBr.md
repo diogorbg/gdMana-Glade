@@ -1,0 +1,38 @@
+# Cliente do TMW-BR (`client/tmwBr/`)
+
+Mapas do TMW-BR (`tmwdata` de 2013): `maps/007.tmx` (Praia do Porto), `maps/007-4.tmx` (Vila dos Pescadores) e os tilesets em `graphics/tiles/`, na mesma estrutura do original (o `.tmx` abre no Tiled). Onde cada regra está no ManaVerse: `docs/ref-manaverse.md`.
+
+## `TmxMap` (`tmxMap.gd`)
+
+- Lê o `.tmx` em tempo de execução e cria uma `TileMapLayer` por camada (tiles altos alinhados como no Tiled, animações do ManaVerse).
+- Como no ManaVerse, a camada `collision*` vira física (tile 1 = parede) e a `fringe*` tem Y-sort: os seres entram nela com `map.addBeing(no)`.
+- Os objetos (warps) ficam só como dados em `objects` (quem leva é o servidor, pelos `WarpNode`).
+- `findPath(de, para)` dá os tiles do caminho desviando das paredes (o `AStarGrid2D` da Godot, 8 direções, só corta na diagonal com os dois vizinhos livres, como o `can_move` do tmwa; parede ou lugar sem acesso = até o tile mais perto). A grade é montada na primeira busca de cada mapa.
+- O `loadTmx` troca o mapa carregado, e os seres da fringe saem junto: tire antes os que ficam (o jogador).
+- **Cena assada:** o `bakeTmx.gd` (`godot --headless --path . --script res://client/tmwBr/bakeTmx.gd -- 007 007-4`; sem argumentos, todos) monta a cena de cada mapa (`maps/<id>.scn`, binária porque as células são dados binários; o `TmxMap` com as camadas e o TileSet, os dados do mapa em `@export_storage`), e o `loadScene(path)` a carrega no lugar do `loadTmx`. Rode de novo quando o `.tmx` mudar.
+- A cena fica guardada em `_scenes`, e é isso que segura as texturas dela na memória (a Godot só mantém um recurso enquanto há referência), para voltar a um mapa não ler do disco de novo (~400 ms no 007). Não guarde as texturas à parte.
+
+## `TmwSprite` (`tmwSprite.gd`)
+
+- Desenha um sprite pelo XML original do TMW (`graphics/sprites/`), com a origem no pé.
+- Cada XML é lido uma vez por variante e guardado em `TmwSprite._parsed`, compartilhado pelos sprites iguais: não mude o `_actions` nem o `_dyeSlots`.
+- O `<include>` dos XML é relativo à `graphics/sprites/`, como no ManaVerse (a calça comprida inclui o `player_male_base.xml`).
+- **Tinta** pelo `dye.gdshader` (os canais R, G, Y, B, M, C e W do ManaVerse; `dye` = o texto depois do `|` no `hair.xml`/`monsters.xml`, ex.: `"#8c4b41,da9041,ffffff"`, com as paletas indo, na ordem, para os canais que o `src` do imageset pede, como `monster-flower.png|R`). Para usar a tinta fora de um `TmwSprite` (ex.: um ícone num controle), `TmwSprite.dyeImage(imagem, "G:#22ff22")` pinta uma cópia da imagem com a mesma regra do shader.
+- `play(acao, direcao, restart, length)` estica ou aperta a animação para durar `length` segundos (`speedScale`; `duration()` e `frameCountOf(acao)` dão o tempo e os quadros do XML). `syncTo` sincroniza o quadro com outro sprite.
+
+## Seres
+
+- **`TmwBeing`** (`tmwBeing.gd`, `@abstract`): a base do `TmwNpc` e do `TmwMob`, com o `displayName`, o `highlighted`, o `selected` (nome à mostra e uma elipse embaixo do pé, na cor `markColor`) e a área do mouse (Area2D na camada de física 32 + `physics_object_picking`), que só diz se o mouse está em cima (`hovered`): quem decide o clique é a cena. A subclasse cria os sprites no `_ready` e chama `_setupBeing(rect)`.
+- **`TmwMob`** (`tmwMob.gd`): o visual de um monstro pela classe do mob_db (`monster`, ex.: 1002) no `monsters.xml` (com o `offset`), que anda pelo caminho que recebe em `walk(pontos)` (sinal `arrived`; `stopAtNextTile()` termina o passo e para, `corpse()` dá o corpo morto e `corpseTime(msPorTile)` o tempo dele na tela). Não decide para onde ir.
+- **`TmwNpc`** (`tmwNpc.gd`, um `TmwBeing`): o visual de um NPC pela aparência do `npcs.xml` (com `variant`). Não conhece o servidor.
+
+## Jogador (`jogador.tscn`)
+
+- `CharacterBody2D` com corpo, cabelo e câmera, andando pelas ações `move_left/right/up/down` do projeto (teclado e controle), ou sozinho pelos pontos de `andarPor(pontos)` (sinal `chegou`; `parar()`, `andandoSozinho()`, `destino()`).
+- As ações têm a preferência e cancelam o caminho (sinal `interrompido`), e preso numa parede por `TRAVADO` segundos ele desiste (e avisa o `chegou`).
+- `atacar(ponto, duracao)` mostra um golpe: a ação `attack` de todas as camadas (a arma só aparece nela), esticada para durar a `duracao` (o `amotion`), a não ser que ele ande.
+- **Equipamento** em camadas (um `TmwSprite` por posição, criados no `_ready`), na ordem de desenho do ManaVerse com o tmwa: corpo, pés, pernas, torso, acessórios, cabelo, cabeça, capa, luvas, arma e escudo. `equipar(item, pos, equipado)` põe na camada o sprite do `items.xml` do `genero` (`"male"`/`"female"`, que troca também o corpo) e sincroniza o quadro com o corpo (`TmwSprite.syncTo`). Os sprites de equipamento no projeto são só os dos itens do `items.tsv` (copiados do `tmwdata`).
+
+## Itens (`TmwItems`, `tmwItems.gd`)
+
+Só `static`. Lê o `items.xml` (cópia do tmwdata, mais as entradas dos ids ≤ 25) na primeira consulta e dá a parte do item que não vem do servidor: `infoOf(id)` (`TmwItems.Info`: `name`, `description`, `effect`, `type`, `weight`, `weaponType`, `image`, `imageDye` e `sprites` `[[xml, tinta, gênero], ...]`), `nameOf`, `descriptionOf` e `iconOf(id)` (o ícone de `graphics/items/`, já com a tinta do `image`, guardado; null sem ícone). Os textos vêm crus (quem mostra passa pelo `tr()`). Só estão no projeto os ícones dos itens do `items.tsv`.

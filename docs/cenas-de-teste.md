@@ -1,0 +1,55 @@
+# Cenas de teste
+
+Cada cena roda sozinha (F6 no editor; não há `run/main_scene`). Os comandos gerais do headless estão no `CLAUDE.md`, "Executando".
+
+## `testes/testeGodette.tscn`: sistema de NPCs
+
+O script embutido (estende `Map`) roda **cenários de simulação** nomeados (`cenarios()`) e termina com um resumo `N cenário(s) ok` ou a lista das falhas. `SO` filtra pelo nome; cenários com player ou NPC invisível são pulados. Use `--quit-after 3000` (o Godette espera um timer de 1 s). Sai **sem** `ObjectDB instances leaked` nem `resources still in use at exit` (ver `CLAUDE.md`).
+
+## `testes/testeDialogo.tscn`: caixa de diálogo
+
+Botão por NPC, uso do Croconut e cancelamento. Para testá-la no headless, rode um `--script` que chame `Registry.setup(...)`, instancie a cena e acione `box._onAdvanceInput()`/`box._onOptionPressed(i)`.
+
+## `testes/testeVilaPescadores.tscn`: NPCs do TMW-BR com interface
+
+Instancia o mapa `vilaPescadores.tscn` com o jogador `p1` dentro dele, um botão por NPC, botões para dar GP/itens de quest, pular as esperas e zerar o jogador, e o inventário e as quests à direita. Os itens aparecem como no cliente, com o ícone e o nome do `items.xml` e a descrição na dica.
+
+## `testes/testeRede.tscn`: rede
+
+Servidor e cliente ENet em `127.0.0.1:6901`, a mesma cena nos dois lados, porque as RPCs precisam do mesmo `NodePath`.
+
+- O papel vem dos argumentos depois de `--`: `--servidor` (instancia o `testeRedeMapa.tscn` com os NPCs; `--sair-vazio` fecha quando o último jogador sai), `--cliente` ou `--porta=N`. Sem argumento, a cena mostra botões (headless = servidor).
+- No editor: *Depurar > Personalizar Instâncias de Execução*, 2 instâncias.
+- No WSL: `godot --headless --path . res://testes/testeRede.tscn -- --servidor --sair-vazio &` e um cliente `--script` que instancia a cena (com `-- --cliente`), espera o `ready` e dirige a `DialogBox` como no `testeDialogo`.
+- Rode os dois no mesmo lado (Windows ou WSL): o WSL2 não repassa UDP do `localhost`.
+
+## `testes/testePraiaPorto.tscn`: mapa do TMW-BR
+
+Mapa 007 com o jogador e os NPCs, e o 007-4 pelos warps. O combate e os monstros estão em `docs/combate.md`; as classes do cliente (`TmxMap`, `TmwSprite`, `jogador.tscn`...), em `docs/cliente-tmwBr.md`.
+
+### Controles
+
+- As ações `move_*` andam, a roda dá zoom, F11 = tela cheia com zoom 4x. As ações `move_*` cancelam o caminho e o alvo (`jogador.interrompido`).
+- **Clique:** anda até o tile pelo `mapa.findPath` (segurando, o destino segue o mouse, também quando a câmera anda). O clique num NPC vai até ele e conversa (perto, conversa na hora; arrastar mais de `ARRASTAR` vira o clique segurado).
+- **Botão direito:** faz do monstro com o corpo (`TmwBeing.bodyCenter()`) mais perto do mouse, até `RAIO_MIRA` tiles (2,0), o alvo, marcado em vermelho (sem monstro no círculo, nada muda). O círculo só aparece, enquanto segura, com *Depurar > Formas de Colisão Visíveis* (`get_tree().debug_collisions_hint`; no terminal, `--debug-collisions`). O jogador vai até o alvo e o segue, e no alcance da arma (`p1.attackRange`) a cena pede o ataque ao servidor (o `_esquecerObjetivo` chama o `pararAtaque`).
+- Cada golpe (sinal `monstros.golpe`): o `jogador.atacar` mostra a animação, e o `NumeroDano` (classe interna da cena) pula do monstro como o `addTextSplashEffect` do ManaVerse (2 s, com as cores dele: verde, vermelho no crítico, verde-água no "errou").
+- **Shift + clique** só seleciona (o `infoSelecionado` mostra o `monstros.descrever(mob)`; no vazio ou com Esc, tira a seleção).
+- A cena consome os cliques dos botões esquerdo e direito no `_unhandled_input` (o picking de física não os recebe) e pergunta a cada ser se o mouse está em cima (`TmwBeing.hovered`).
+- **Sem mouse:** a ação `interact` do projeto (A do controle, Enter, Espaço) fala com o NPC destacado (o mais perto da frente do jogador, até 2 tiles). Na conversa, o direcional escolhe a opção (as `ui_up/down` padrão já têm o controle) e o A avança: a `ui_accept` está sobrescrita no `project.godot` com o A, porque a padrão da 4.7.2 não tem botão de controle.
+- **Inventário** à direita (tecla I): o clique equipa, tira ou usa o item, e o `p1` começa com os `ITENS_INICIAIS` (roupas de cada posição, a Setzer e o Escudo de Aço da espada da rocha, que pedem o nível 50, o do `p1`, e a saia, que o `p1` masculino não veste).
+
+### Servidor e mapas
+
+- O servidor é o nó `Servidor`, com os mapas `007` (`praiaPorto.tscn` do `server/npcsTmwBr`, com o `p1`) e `007-4` (`vilaPescadores.tscn`), e a cena cria um `TmwNpc` para cada `ScriptNode` com sprite do mapa em que o `p1` está.
+- A cada tile novo do jogador, a cena chama `p1.moveTo(tile)`. No sinal `p1.warped`, troca o `.tmx` (`client/tmwBr/maps/<id do mapa>.tmx`), os NPCs e os monstros (o `_mobs.txt` ao lado da cena do `Map`). Usa a cena assada do mapa se ela existe (`usarCena`).
+
+### Testar no headless
+
+- Chame `_andarAte(tile)`, `_irAte(ser, Acao.FALAR/ATACAR)` e `_mirarEm(centroGlobal)` (o mouse do headless não anda) e espere.
+- Para o warp, mude a `position` do `Jogador` para o centro do tile do warp e espere uns quadros de física. O nó do jogador fica na fringe do mapa: pegue pela variável `jogador` da cena, e não por `$Jogador`.
+- Eventos simulados com `Input.parse_input_event` (teclas, `InputEventJoypadMotion`, mouse) chegam às ações e ao picking de física.
+- No WSL dá para renderizar de verdade pelo WSLg (`godot --path . --rendering-driver opengl3 --script <captura.gd>` salvando `root.get_texture().get_image()`).
+
+## Renderização 2.5D
+
+`teste_3d/ilhaPirata_3D.tscn` (mais recente), `perspectiva/perspectiva.tscn`, `teste_depth/teste_depth.tscn`, `testes/viewport_teste.tscn`, `testes/shader_depth.tscn`. No `perspectiva/`, `pixel_size = 0.0313` e câmera a `z = 7.331` dão escala exata de 3x.

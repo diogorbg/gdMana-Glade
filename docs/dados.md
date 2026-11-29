@@ -1,0 +1,38 @@
+# Tabelas de dados (`items.tsv` e `mobs.tsv`)
+
+Os dois são TSV editados na aba **TSV** do editor (`docs/ferramentas.md`). As fontes da verdade são o `item_db.txt` e o `mob_db.txt` do TMW-BR (`~/.local/src/themanaworld-br/eathena-data/db/`).
+
+## `shared/db/items.tsv`
+
+- Tabela de itens, uma linha por item, importada como `ItemTableRes` (pelo importador do `gdManaTools`).
+- O `item_db.txt` do TMW-BR é a fonte da verdade: as colunas são as dele, na mesma ordem, em camelCase (menos o `Slot` das cartas), e os valores dos itens do TMW-BR são os de lá, inclusive as células vazias (vazio = 0, como o `atoi`). Coluna que não existe no item_db não entra (a descrição do item fica no `client/tmwBr/items.xml`).
+- As colunas ficam descritas e tipadas no topo como `# @coluna(tipo):`, com as linhas "Servidor:" conferidas no `itemdb.c`/`pc.c`.
+- O `type` e o `loc` são os números do item_db (`ItemRes.Type` tem os mesmos valores; o importador aceita o número ou o nome).
+- **Exceções:** o `key` é o nome no enum (o `Name` de lá em camelCase, porque alguns nem são identificadores), e o `useScript`/`equipScript` são comandos no formato da GDScript no lugar do script do eAthena (`itemHeal(15, 0)` no lugar do `{ itemheal 15,0; }`; ver `docs/gdmana.md`, "Uso de item"). O `equipScript` ainda não roda nem é conferido.
+- Os ids ≤ 25 são experimentos do jogo, fora do TMW-BR.
+- Gerados pela importação: `itemIds.gd` (enum `Item`; não edite) e `ItemTable` (a tabela importada).
+
+### Novo item
+
+Adicionar uma linha em `shared/db/items.tsv` (no editor, aba TSV → **Linha**; o id vem preenchido) com `key` (nome no enum), `name` e o resto (os valores do `item_db.txt`, se o item é do TMW-BR; se ele se usa, `useScript` = os comandos, como `itemHeal(15, 0)`, ou, se o uso conversa, um script `ITEM_*` no `useScripts` do `server/npcs/itemDb.gd`) → salvar.
+
+- A descrição e o ícone vão no `client/tmwBr/items.xml`.
+- A reimportação regera `shared/db/itemIds.gd`, e `Item.<key>` passa a existir. Fora do editor, rode `godot --headless --path . --import`.
+- Depois regere o POT e atualize o `.po`.
+- Tabela com erro não é importada (o recurso e o enum ficam como estavam), e os erros saem no Output com `items.tsv:linha`.
+- O `itemParser` só existe dentro do editor (classe de editor): não dá para instanciá-lo em `--script`.
+
+### Novo campo de item
+
+Só se ele existe no `item_db.txt`. `@export var` no `ItemRes` (int, float, bool, String ou enum) + coluna com o mesmo nome no `items.tsv`. Enum se escreve pelo número ou pelo nome, sem diferenciar caixa (`2` ou `usable`). Coluna que o `ItemRes` não tem é erro. Célula vazia vale 0 (o zero do tipo). Descreva a coluna no topo do `items.tsv` (`# @campo(tipo): texto`). Ao mudar o formato do recurso importado, suba `_get_format_version()` no `importer.gd`.
+
+## `server/npcsTmwBr/mobs.tsv`
+
+- O `mob_db.txt` do TMW-BR em TSV: uma linha por monstro, as colunas na ordem do eAthena em camelCase, com `key` no lugar do `Name`.
+- Os comentários originais estão no topo, como `# @coluna:`, completados pelo código do eAthena do TMW-BR (`~/.local/src/tmw-br-dev/eathena/src/map/mob.c`, linhas "Servidor:"). Os monstros desativados no original estão lá como `#1311...`.
+- As colunas depois do `drop8Per` seguem o que o `mob.c` lê (o `mob_readdb`), e não o cabeçalho original (`mexp` onde ele dizia `Item1`). As 5 que o servidor não usa foram tiradas (`range2`, `range3`, `expPer` e as duas antes das mutações), e todas as colunas têm tipo.
+- É importado como "Tabela TSV" (`TsvTable`, do tsvEditor).
+
+## NPCs do TMW-BR (`server/npcsTmwBr/`)
+
+Mapas 007 e 007-4, versão de 16/06/2012, com o `.conf` original ao lado. Uma cena `Map` por pasta (a raiz se chama como o mapa, `007` e `007-4`, e tem os `WarpNode` do `_warps.txt`). Falas em pt-BR sem `l()`; os itens deles estão no `items.tsv` (ids originais) e as quests no `Enums` (com o enum `Mask1`, os bits do `questMask1`).

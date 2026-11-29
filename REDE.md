@@ -2,7 +2,7 @@
 
 Plano da tarefa "Rede por módulos" (Fase 8 do `PLANEJAMENTO.md`): agrupar por quadro, isolar falhas e aceitar versões diferentes de cliente e servidor.
 
-Ponto de partida: a primeira versão, só local (`testes/testeRede.tscn`), com um `NetDialog` para todos os jogadores (ver CLAUDE.md, "Canal de diálogo").
+Ponto de partida: a primeira versão, só local (`testes/testeRede.tscn`), com um `NetDialog` para todos os jogadores (ver `docs/gdmana.md`, "Canal de diálogo e caixa").
 
 ## Por quê
 

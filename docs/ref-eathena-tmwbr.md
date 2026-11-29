@@ -1,0 +1,85 @@
+# Referência: o que usamos do eAthena do TMW-BR
+
+Tabela de consulta rápida: para cada coisa portada, onde está o original. Assim dá para ir direto à função, sem procurar de novo.
+
+**Onde estão os originais** (clones só para leitura em `~/.local/src/`; a história dos repositórios está em `docs/TMW-BR.md`):
+
+| Atalho | Caminho | Versão |
+|---|---|---|
+| `map/` | `tmw-br-dev/eathena/src/map/` (o servidor C do TMW-BR) | `6880640`, 02/02/2012 |
+| `db/` | `themanaworld-br/eathena-data/db/` (`item_db.txt`, `mob_db.txt`, `job_db1.txt`, `exp.txt`) | 09/2013 |
+| `conf/` | `themanaworld-br/eathena-data/conf/` (`battle_athena.conf`) | 09/2013 |
+| `tmwa/` | `tmwa/src/map/` (tmwAthena atual, C++; o mesmo ramo do eAthena do TMW) | `552e58f`, 12/11/2026 |
+
+As linhas são as do começo da função. Os comandos de script (`mes`, `getitem`, `warp`...) não estão aqui: a tabela "Comandos: gdMana × eAthena" fica no `README.md`, e os do Hercules/Evol, em `docs/COMANDOS_HERCULES.md`.
+
+## Combate
+
+| Nosso código | Original | Portado | Falta ou difere |
+|---|---|---|---|
+| `Batalha.ataqueDoJogador` (`testes/batalha.gd`) | `map/battle.c:2670` `battle_calc_pc_weapon_attack` | ataque normal: acerto, crítico, defesa, planta leva 1 | habilidades, cartas, refino |
+| (penalidade de atacantes) | `map/battle.c:2097` `agi_penaly_type`/`vit_penaly_type` | — | não portado (3 ou mais atacantes) |
+| `Batalha.attrFix` | `map/battle.c:1592` `battle_attr_fix` + `db/attr_fix.txt` | só o ataque neutro (0) | os outros elementos |
+| crítico no golpe | `map/battle.c:525` `battle_get_critical` | a sorte tirada de novo no golpe | — |
+| `hit`, `flee`, `flee2` | `map/battle.c:449`, `:410`, `:488` `battle_get_hit/flee/flee2` | jogador e monstro, sem estados | — |
+| `def2`, `baseAtk` | `map/battle.c:873`, `:563` `battle_get_def2/baseatk` | idem | — |
+| `adelay`, `amotion`, `dmotion` | `map/battle.c:996`, `:1070`, `:1133` `battle_get_adelay/amotion/dmotion` | idem; `monster_max_aspd` em `:1063` | — |
+| alcance e parede no meio (no `_golpear`) | `map/battle.c:5387` `battle_check_range` | o caminho "fácil" | — |
+| limites (`MAX_HP`, `MIN_ASPD`...) | `conf/battle_athena.conf`, lido em `map/battle.c:5449` `battle_config_read` | constantes no `PlayerServer`/`StatusMonstro` | — |
+
+## Ataque do jogador
+
+| Nosso código | Original | Portado | Falta ou difere |
+|---|---|---|---|
+| `atacar` (`testes/servidorMonstros.gd`) | `map/pc.c:4978` `pc_attack` | ataque contínuo | — |
+| `_golpear` (um golpe a cada `adelay`) | `map/pc.c:4829` `pc_attack_timer` | um tile a mais que o `attackRange` | — |
+| `pararAtaque` | `map/pc.c:5021` `pc_stopattack` | — | — |
+| `_gastarFlecha` | `map/battle.c:4749` (`arrow_decrement`), `map/clif.c:2790` `clif_arrow_fail` | gasta uma por tiro; sem flecha não atira | o dano da flecha |
+| sinal `golpe` | `map/clif.c:3746` `clif_damage` | a deixa do cliente | — |
+
+## Monstros
+
+| Nosso código | Original | Portado | Falta ou difere |
+|---|---|---|---|
+| `mobs.tsv`, `StatusMonstro.lerClasse` | `db/mob_db.txt`, lido em `map/mob.c:4538` `mob_readdb` | as colunas que o `mob_readdb` lê | 5 colunas sem uso tiradas |
+| `_lerSpawns` (`_mobs.txt`) | `map/npc.c:1933` `npc_parse_mob` | — | — |
+| `_nascer`, `_sortearTile` | `map/mob.c:1211` `mob_spawn` | tile sorteado na área; 1º passeio 5 s depois (`:1285`) | — |
+| `StatusMonstro._init` (`testes/statusMonstro.gd`) | `map/mob.c:293` `mob_init` | mutações, vida cheia | — |
+| `StatusMonstro._mutar` | `map/mob.c:188` `mob_mutate` (tabelas logo acima) | inclusive o `xpBonus` | — |
+| `StatusMonstro._calcular` | os `battle_get_*` da seção "Combate" | sem estados | — |
+| `StatusMonstro._mrand` | `MRAND` (`rand() % n`) | com n = 0 dá 0 (lá divide por zero) | — |
+| `StatusMonstro.gerarExp` | `map/mob.c:263` `mob_gen_exp` | exp 0 no mob_db | — |
+| `_passear` | `map/mob.c:1884` `mob_randomwalk` (`tmwa/mob.cpp:1734`) | 3 a 6 s parado (`:1876`), até 12 tiles | — |
+| `TmwMob.stopAtNextTile` | `map/mob.c:1359` `mob_stop_walking` (tipo 3 em `:2647`) | termina o passo e espera o `dmotion` | — |
+| `CAN_MOVE` | `map/mob.c:674` `mob_can_move` | bit do `mode` | — |
+| `_danificar` | `map/mob.c:2583` `mob_damage` | `dmglog` (`:2665`) | revidar, perseguir, atacar sozinho |
+| `_darExp` (fórmula do Fate) | `map/mob.c:2933` (dentro do `mob_damage`); bônus de grupo `damage_bonus_factor` em `:2575` | | a fórmula do jAthena (`:2920`) está comentada lá |
+| `_sortearDrops` | `map/mob.c:2998` (dentro do `mob_damage`) | direto no inventário de quem deu mais dano | item no chão (`mob_delay_item_drop`, `:2426`), drops de MVP |
+| `_morrer` (hora de renascer) | `map/mob.c:1156` `mob_setdelayspawn` | `delay1`/`delay2` do `_mobs.txt`, mínimo 5 s | — |
+
+## Jogador: status, itens e equipamento
+
+| Nosso código | Original | Portado | Falta ou difere |
+|---|---|---|---|
+| `PlayerServer.calcStatus` | `map/pc.c:1263` `pc_calcstatus` | o caminho do TMW-BR; `attackrange` em `:1579` | bônus do `equipScript`, `matk`/`mdef` |
+| vida pelo nível | `map/pc.c:8991` `pc_calc_sigma` (`hp_sigma_val`) | — | — |
+| dados da classe (`JOB_*`) | `db/job_db1.txt`, lido em `map/pc.c:8678` `pc_readdb` | só Novice | — |
+| `getExp` | `map/pc.c:5224` `pc_gainexp` | — | subir de nível |
+| `addItem` / `delItem` | `map/pc.c:3446` `pc_additem`, `:3511` `pc_delitem` | o item zerado sai do corpo antes | — |
+| `useItem` / `ItemUse` | `map/pc.c:3718` `pc_useitem` | gasta um depois dos comandos | — |
+| `itemHeal` | `map/script.c:2392` `buildin_itemheal` | a cura entra de uma vez | lá vem aos poucos (0,5 s) |
+| `equip` / `unequip` | `map/pc.c:7445` `pc_equipitem`, `:7622` `pc_unequipitem` | todas as posições do `loc` | regra dos acessórios `0x88` |
+| sexo e nível do item | `map/pc.c:630` `pc_isequip` | `gender`, `lvl` | — |
+| pedido ignorado na conversa ou morto | `map/clif.c:7696` `clif_parse_EquipItem` | — | — |
+| `items.tsv` | `db/item_db.txt`, lido em `map/itemdb.c:295` `itemdb_readdb` | as colunas na ordem de lá | `equipScript` não roda |
+
+## Mapa, caminho e toque
+
+| Nosso código | Original | Portado | Falta ou difere |
+|---|---|---|---|
+| `WarpNode` (`_warps.txt`) | `map/npc.c:1310` `npc_parse_warp` | área `xs,ys` + 2 | — |
+| `ScriptNode.touchSize` | `map/npc.c:1547` `npc_parse_script` (o `xs,ys` do cabeçalho) | `xs,ys` × 2 + 1 | — |
+| `moveTo` → `touchAt` | `map/pc.c:4359` `pc_walk`, `map/npc.c:805` `npc_touch_areanpc` | `_touchedNpc` = `areanpc_id` | — |
+| `player.warp` | `map/script.c:2256` `buildin_warp` | — | `SavePoint` e `Random` |
+| `_caminhoFacil` (monstros) | `map/path.c:271` `path_search` (`tmwa/path.cpp`) | diagonal até alinhar, depois reto | — |
+| `_podeMover`, `TmxMap.findPath` (diagonal) | `map/path.c:196` `can_move` (`tmwa/path.cpp:227`) | diagonal só com os dois vizinhos livres | o `findPath` usa o `AStarGrid2D` |

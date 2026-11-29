@@ -1,0 +1,39 @@
+# Plugins de editor (`tsvEditor` e `gdManaTools`)
+
+## `addons/tsvEditor/`
+
+### Aba TSV e importador
+
+- Aba **TSV** na tela principal, que edita `.tsv` como tabela (`tsvData.gd` lê e grava, sem depender do editor). Ao salvar, reimporta o arquivo.
+- Também é o importador **"Tabela TSV"** (`tableImporter.gd`, `tsveditor.table`): um `.tsv` qualquer vira um `TsvTable` (`tsvTable.gd`: `header`, `rows`, `comments`, `columnIndex()`, `value(linha, coluna)`), que o jogo lê com `load()` (o `.tsv` em si não vai na exportação). É o padrão dos `.tsv` novos (prioridade 2, acima da do importador de itens), e o `items.tsv` continua com o de itens porque o `.import` dele diz qual usar.
+- Só um `.tsv` importado abre com o duplo clique no FileSystem: com "Manter arquivo" (`keep`), a Godot recusa antes de perguntar aos plugins.
+
+### Comentários e descrição das colunas
+
+- Comentários são as linhas com `#` (ex.: uma linha de dados desativada) e ficam no topo, antes do cabeçalho (`TsvData.comments`). Achados no meio ou no fim, vão para o fim dos comentários do topo e são gravados lá (`movedComments`, avisado na barra de status). Fora isso, voltam iguais ao salvar.
+- `# @coluna: texto` descreve a coluna (`columnDoc()`, várias linhas se juntam), e a aba mostra isso como dica no título dela. Os outros comentários aparecem como dica no nome do arquivo (com `(?)`).
+- Se uma planilha regravou o arquivo, as aspas em volta da linha do comentário e os tabs do fim são tirados.
+- A linha da tabela no arquivo lido é `lineOf(i)`, e não `i + 2`.
+
+### Tipos das colunas
+
+- A descrição também dá o tipo: `# @speed(int): texto` (`columnType()`/`columnTypeInfo()`, que devolve um `TsvData.ColumnType`; tipos em `TsvData.TYPES`: `int`, `float`, `bool` com os valores do importador de itens, `string`, `enum` e `flags`; vazio sempre vale).
+- O `enum` e o `flags` levam as opções separadas por vírgula, com o valor gravado antes do `=` e o rótulo depois: `# @race(enum 0=sem forma, 1=morto-vivo): texto`, `# @mode(flags 1=anda, 2=pega itens): texto` (no flags, os valores são bits e a célula guarda a soma). Os rótulos não podem ter vírgula nem `):`.
+- Na aba, o enum vira uma lista suspensa só com os rótulos (`CELL_MODE_RANGE`, com a opção `(vazio)` no fim), e o flags, uma célula com seta que abre um painel de caixas de marcar com o número embaixo (`CELL_MODE_CUSTOM`). A célula continua com o número, e a dica mostra as flags em texto.
+- Célula fora do tipo fica como texto, laranja, com a contagem na barra de status. Com o mouse em cima de uma célula fora do tipo ou repetida, o problema dela aparece no começo da barra de status (`updateCellMessage`).
+- Só têm dica as células com problema (o erro ou o repetido) e as de flags. O `auto_tooltip` do `Tree` está desligado, senão a célula sem dica mostraria o próprio texto (no enum, a lista de opções inteira).
+- As colunas `int`, `float` e `flags` ordenam como número.
+
+### Seleção e colunas escondidas
+
+- No modo de seleção múltipla, o `Tree` só pinta a célula clicada: o fundo da linha selecionada (cor de destaque do editor) e o da linha sob o mouse (discreto) são pintados pelo `paintItem` do painel.
+- O botão direito num título abre a lista das colunas (caixas de marcar, com a descrição na dica, e "Mostrar todas"), e a última visível não sai. As escondidas ficam por arquivo nos metadados do projeto (`tsv_editor/hidden:<caminho>`).
+- O `Tree` não esconde coluna, então ele só tem as visíveis: no painel, `c`/`col` é a coluna do arquivo e `k` a do `Tree` (`shown[k]` e `treeCol(c)`).
+
+## `addons/gdManaTools/`
+
+Plugin de editor do gdMana (`gdManaTools.gd`; antes `itemImporter`). Não depende do jogo; usa o `tsvData.gd` do `tsvEditor` (a pasta precisa existir, o plugin não precisa estar ativo).
+
+- Em **Projeto > Ferramentas**, "Gerar POT do servidor" chama o `ScriptLang.exportPotFromSettings()` (aviso no Output, toast no editor) e dá o tipo das configurações `gdmana/translation/*` (os valores ficam no `project.godot`, sem `set_initial_value`, senão o valor igual ao inicial não é gravado e o comando de terminal não o veria).
+- Importador de `.tsv` → `ItemTableRes` (o nome do importador continua `gdmana.item_table`). As colunas são as propriedades exportadas do `ItemRes`, pelo nome (`itemTsv.gd`). Valida a tabela (erros com `arquivo:linha`) e gera o enum das keys (opção `enum_script`, padrão `res://shared/db/itemIds.gd`).
+- Registra o `EditorTranslationParserPlugin` (`itemParser.gd`) que extrai `name`/`desc` da tabela para o POT e avisa se algum `.tsv` importado por ele ficou fora de `translations_pot_files`.

@@ -4,7 +4,7 @@ Objetivo: escrever NPCs em GDScript **com a mesma cara de um script eAthena** (d
 
 **Decisão de arquitetura:** _escrever_ como eAthena, _executar_ como Godot. A API imita o eAthena e o `await` faz o papel da corrotina. O NPC só conversa com um **canal de diálogo**: **o script roda no servidor e o cliente só mostra**.
 
-Versão: **Godot 4.7.2**. O que já está feito fica no CLAUDE.md e no histórico do git; aqui fica o que falta.
+Versão: **Godot 4.7.2**. O que já está feito fica no CLAUDE.md, em `docs/` e no histórico do git; aqui fica o que falta.
 
 ---
 
@@ -63,7 +63,7 @@ Já feito: os atributos e o status do jogador (`PlayerServer.calcStatus`), o est
 
 - [ ] **Toque ao chegar sem andar:** no eAthena, o `pc_movepos` (empurrão de skill, teleporte de magia no mesmo mapa) também toca a área de chegada. Aqui, só o `moveTo` (o passo) toca; o `warp` não, como no `pc_setpos`.
 - [ ] **Warp:** o `"SavePoint"` e o `"Random"` do `warp`, e destino em parede (o eAthena sorteia outro tile; o servidor ainda não tem a colisão do mapa, e o `testePraiaPorto` põe no livre mais perto).
-- [ ] **Comandos de eAthena que faltam**, conforme os portes pedirem (primeiro como stubs): `savepoint`, `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`. Referência em `addons/gdMana/server/npc.txt` e `COMANDOS_HERCULES.md`.
+- [ ] **Comandos de eAthena que faltam**, conforme os portes pedirem (primeiro como stubs): `savepoint`, `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`. Referência em `addons/gdMana/server/npc.txt` e `docs/COMANDOS_HERCULES.md`.
 
 ### Ferramentas (opcionais)
 
@@ -156,8 +156,8 @@ Objetivo: o jogador conecta no servidor gdMana com o cliente oficial (Mana 0.8, 
 
   O BBCode vira os códigos de cor do cliente (`##1`...`##0`), e o falante vai como uma linha `[Nome]`. Input de número e de texto existe no protocolo (conferir os IDs).
 - [ ] **Dados do cliente:** a URL do `0x0063` é uma pasta HTTP com os arquivos. Os ids do `items.tsv` são os mesmos do `items.xml` do cliente, e os nomes dos mapas também. A colisão vem da camada de colisão dos `.tmx`, lida como grade (a mesma da Fase 9). Os dados do TMW são livres (GPL/CC-BY-SA): dá para reaproveitar com os créditos e com outro nome.
-- [ ] **Segurança do login.** Com os clientes oficiais, a proteção da senha no caminho depende do protocolo; só um cliente Godot próprio com TLS resolve. A análise fica em `SEGURANCA.local.md`, **fora do git**. O servidor faz o resto direito:
-  - **PBKDF2-HMAC-SHA256 no formato do evol-hercules do ML** (64 hex: 16 bytes de sal + 16 do PBKDF2, 100 mil iterações), sobre o `Crypto.hmac_digest`, sal de `generate_random_bytes(16)` e `constant_time_compare`. Já testado (RFC 7914 e OpenSSL, ~180 ms por login); o código está no `SEGURANCA.local.md`. Assim, contas do ML entram sem trocar a senha.
+- [ ] **Segurança do login.** Com os clientes oficiais, a proteção da senha no caminho depende do protocolo; só um cliente Godot próprio com TLS resolve. A análise fica em `docs/SEGURANCA.local.md`, **fora do git**. O servidor faz o resto direito:
+  - **PBKDF2-HMAC-SHA256 no formato do evol-hercules do ML** (64 hex: 16 bytes de sal + 16 do PBKDF2, 100 mil iterações), sobre o `Crypto.hmac_digest`, sal de `generate_random_bytes(16)` e `constant_time_compare`. Já testado (RFC 7914 e OpenSSL, ~180 ms por login); o código está no `docs/SEGURANCA.local.md`. Assim, contas do ML entram sem trocar a senha.
   - Toda conta nova nasce em PBKDF2, inclusive a criada pelo login (`nome_M`/`nome_F`). Contas importadas em outros formatos são conferidas no primeiro login e regravadas em PBKDF2.
   - Nunca registrar a senha no log, nem a errada. Limitar tentativas por IP e por conta.
   - Com um cliente próprio: `StreamPeerTLS`, `wss://` ou ENet com DTLS, numa porta separada da clássica.
