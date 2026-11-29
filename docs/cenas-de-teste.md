@@ -72,3 +72,11 @@ Ao dividir o `testePraiaPorto.gd` em nós filhos (tentativa de 2026-11-29, desfe
 ## Renderização 2.5D
 
 `teste_3d/ilhaPirata_3D.tscn` (mais recente), `perspectiva/perspectiva.tscn`, `teste_depth/teste_depth.tscn`, `testes/viewport_teste.tscn`, `testes/shader_depth.tscn`. No `perspectiva/`, `pixel_size = 0.0313` e câmera a `z = 7.331` dão escala exata de 3x.
+
+### `testes/testePraiaPorto3d.tscn`: o mapa 007 em 3D
+
+- As camadas do `TmxMap` viram malhas (uma `MeshInstance3D` por camada, uma superfície por fonte do TileSet): antes da fringe, deitadas (o chão, transparente, na ordem das camadas pelo `render_priority`); a fringe de pé, com *alpha scissor* (a profundidade faz o papel do Y-sort); as de depois (Top, Top2) de pé, sem teste de profundidade, sempre por cima. Os tiles animados usam um shader que anda o UV de quadro em quadro.
+- De pé, o tile é esticado no Y por √2: visto a 45 graus, ele volta a ter um pixel da tela por pixel (vezes o zoom). `esticarChao` (tecla E) estica também o chão no Z por √2, e o mapa fica igual ao 2D; sem ele, o chão fica com 70% da altura.
+- Câmera a 45 graus, perspectiva, FOV 10, à distância `altura da tela / (2·tan(fov/2)·zoom·32)` (~42,9 com 720 px e zoom 3x). A roda muda o zoom (1 a 8).
+- O jogador é o `jogador.tscn`, andando e colidindo no mapa 2D escondido (camadas invisíveis) dentro do SubViewport `Mundo2D`, que desenha só ele; a textura vai num `Sprite3D` de pé, com o pé em `PE_Y`. O clique anda (raio até `y = 0` → `findPath`). Sem NPCs nem monstros.
+- Ver no WSL: `godot --path . res://testes/testePraiaPorto3d.tscn --resolution 1280x720 --write-movie <pasta>/f.png --fixed-fps 30 --quit-after 40` grava os quadros em PNG (pelo WSLg, com o llvmpipe).
