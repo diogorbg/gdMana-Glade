@@ -67,6 +67,9 @@ enum Param { STR, AGI, VIT, INT, DEX, LUK }
 	set(value):
 		luck = value
 		_statusChanged()
+## A exp do nível e a da profissão (o BaseExp e o JobExp do eAthena). Ver getExp().
+@export var baseExp := 0
+@export var jobExp := 0
 @export_group('')
 
 # O status calculado (o pc_calcstatus do eAthena, ver calcStatus()): sai do
@@ -368,6 +371,18 @@ func readParam(param: Param) -> int:
 	_error('readParam: %s não é um PlayerServer.Param.' % param)
 	return 0
 
+## getexp do eAthena (o pc_gainexp): soma [param base] à exp do nível e
+## [param job] à da profissão (o monstro morto dá as duas). O jogador morto
+## não ganha nada. Ainda não sobe de nível (falta a tabela do exp.txt), nem
+## diminui a exp que pularia dois níveis de uma vez (o multi_level_up).
+func getExp(base: int, job := 0) -> void:
+	if isDead():
+		return
+	var antes := baseExp
+	baseExp = maxi(baseExp + base, 0)
+	jobExp = maxi(jobExp + job, 0)
+	debugVar('%s: exp %d -> %d, exp de profissão +%d' % [playerName, antes, baseExp, job])
+
 ## Algum atributo mudou: recalcula, se o jogador já está pronto (na carga da
 ## cena, quem calcula é o _ready, depois de todos os valores).
 func _statusChanged() -> void:
@@ -444,8 +459,8 @@ static func _hpSigma(level: int) -> int:
 
 ## O status calculado, para depuração.
 func listStatus() -> void:
-	print_rich('[color=#a1ffe0]%s: nível %d · for %d agi %d vit %d int %d des %d sor %d[/color]' % [
-		playerName, baseLevel, strength, agility, vitality, intelligence, dexterity, luck])
+	print_rich('[color=#a1ffe0]%s: nível %d (exp %d, profissão %d) · for %d agi %d vit %d int %d des %d sor %d[/color]' % [
+		playerName, baseLevel, baseExp, jobExp, strength, agility, vitality, intelligence, dexterity, luck])
 	print_rich('[color=#a1ffe0]  hp %d/%d · sp %d/%d · atk %d + %d · def %d + %d · hit %d · flee %d (%d) · crítico %d · alcance %d · arma %d · aspd %d · dmotion %d[/color]' % [
 		hp, maxHp, sp, maxSp, baseAtk, watk, def, def2, hit, flee, flee2, critical, attackRange, weaponType, aspd, dmotion])
 

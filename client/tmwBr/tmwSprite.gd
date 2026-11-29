@@ -68,6 +68,8 @@ var _frames: Array[Frame] = []
 var _end := false
 var _index := 0
 var _time := 0.0
+## A velocidade da animação (2 = o dobro). O play() a ajusta.
+var speedScale := 1.0
 ## Os canais de tinta de cada imageset, como no src: "W", ou já com a paleta
 ## ("W:#ffffff,000000"). Compartilhado: não mude.
 var _dyeSlots: Array[PackedStringArray] = []
@@ -78,12 +80,35 @@ func _ready() -> void:
 
 
 ## Troca a ação e a direção. Só recomeça a animação se mudou (ou com [param restart]).
-func play(newAction: String, newDirection := direction, restart := false) -> void:
+## Com [param length] (em segundos), a animação é esticada ou apertada para
+## durar isso (ex.: o golpe, que dura o amotion do servidor, como no ManaVerse);
+## sem, ela anda no tempo do XML.
+func play(newAction: String, newDirection := direction, restart := false, length := 0.0) -> void:
 	if newAction == action and newDirection == direction and not restart:
 		return
 	action = newAction
 	direction = newDirection
 	_pick()
+	var total := duration()
+	speedScale = total / length if length > 0.0 and total > 0.0 else 1.0
+
+
+## Quanto a animação atual dura no tempo do XML, em segundos (a soma dos
+## tempos dos quadros; 0 = quadro parado).
+func duration() -> float:
+	var total := 0.0
+	for frame in _frames:
+		total += frame.delay
+	return total
+
+
+## Quantos quadros a animação da ação [param actionName] tem na direção
+## [param dir] (sem mudar o que o sprite mostra; ação que não existe = a stand,
+## como no play).
+func frameCountOf(actionName: String, dir := direction) -> int:
+	var anims: Dictionary = _actions.get(actionName, _actions.get('stand', {}))
+	var anim: Dictionary = anims.get(dir, anims.get('default', {}))
+	return anim.get('frames', []).size()
 
 
 ## Mostra o mesmo quadro de [param other] (a ação, a direção e o tempo), para
@@ -93,6 +118,7 @@ func syncTo(other: TmwSprite) -> void:
 	action = other.action
 	direction = other.direction
 	_pick()
+	speedScale = other.speedScale
 	if not _frames.is_empty():
 		_index = mini(other._index, _frames.size() - 1)
 		_time = other._time
@@ -111,7 +137,7 @@ func frameRect() -> Rect2:
 func _process(delta: float) -> void:
 	if _frames.size() < 2 or _frames[_index].delay <= 0.0:
 		return
-	_time += delta
+	_time += delta * speedScale
 	while _time >= _frames[_index].delay:
 		_time -= _frames[_index].delay
 		if _index + 1 < _frames.size():

@@ -9,9 +9,12 @@ extends Node2D
 ## - clique num NPC: conversa (se estiver longe, vai até ele antes).
 ## - botão direito: o monstro com o corpo mais perto do mouse, até RAIO_MIRA
 ##   tiles, vira o alvo (marcado em vermelho), e o jogador vai até ele para
-##   atacar (ainda não há ataque: ao chegar, só avisa no Output), seguindo-o
-##   se ele andar. Sem monstro no círculo, nada muda. O círculo só aparece
-##   (enquanto segura) com Depurar > Formas de Colisão Visíveis.
+##   atacar, seguindo-o se ele andar. No alcance da arma (p1.attackRange), a
+##   cena pede o ataque ao servidor (monstros.atacar), que golpeia enquanto ele
+##   estiver perto. A cada golpe (sinal golpe), o jogador mostra a animação, e
+##   o número do dano pula do monstro (NumeroDano). Sem monstro no círculo,
+##   nada muda. O círculo só aparece (enquanto segura) com Depurar > Formas de
+##   Colisão Visíveis.
 ## - Shift + clique: só seleciona (o nome e os números do monstro aparecem
 ##   embaixo das dicas); no vazio, tira a seleção (o Esc também tira).
 ## As ações move_* cancelam o caminho e o alvo.
@@ -27,7 +30,8 @@ extends Node2D
 ## DialogBox pelo UiChannel, e o jogador não anda enquanto ela está aberta.
 ##
 ## Os monstros vêm do _mobs.txt do mapa: o servidorMonstros.gd faz o papel do
-## servidor (spawn e passeio aleatório do tmwa), e cada um é um TmwMob.
+## servidor (spawn, passeio aleatório do tmwa, golpes, morte, exp, drops e
+## renascimento), e cada um é um TmwMob.
 ##
 ## Warps: o servidor tem os mapas 007 e 007-4 (Vila dos Pescadores, o interior
 ## das casas), irmãos em Servidor, com os warps (WarpNode) dos _warps.txt. A
@@ -69,8 +73,6 @@ const ALCANCE := 64.0
 ## O ponto que decide o NPC mais perto fica esta distância à frente do jogador,
 ## para preferir quem está na frente a quem está atrás.
 const FRENTE := 24.0
-## Alcance do ataque, em tiles (o range do eAthena: 1 = corpo a corpo).
-const ALCANCE_ATAQUE := 1
 ## Raio da mira do botão direito, em tiles (ver _mirarEm).
 const RAIO_MIRA := 2.0
 ## O clique num NPC que se arrasta mais que isso (pixels da tela) vira um
@@ -78,6 +80,11 @@ const RAIO_MIRA := 2.0
 const ARRASTAR := 8.0
 const COR_SELECAO := Color(1, 1, 1, 0.8)
 const COR_ATAQUE := Color(1, 0.3, 0.2, 0.9)
+## As cores do número do dano do jogador no monstro, as do ManaVerse
+## (o UserPalette): o golpe, o crítico e o que errou.
+const COR_DANO := Color('#00ff00')
+const COR_CRITICO := Color('#ff0000')
+const COR_ERROU := Color('#00ffa6')
 
 ## O que o jogador vai fazer ao chegar perto do [member objetivo].
 enum Acao { FALAR, ATACAR }
@@ -111,7 +118,8 @@ var infoSelecionado: Label
 var objetivo: TmwBeing
 var acao := Acao.FALAR
 var _tileObjetivo := Vector2i.ZERO
-## Já avisou do ataque ao chegar perto (de novo só se o monstro se afastar).
+## Já pediu o ataque ao chegar perto (de novo só se o monstro se afastar: aí o
+## servidor para o ataque).
 var _noAlcance := false
 ## Botão esquerdo segurado desde um clique no mapa: o destino segue o mouse
 ## (o tile do último caminho em _tileMouse). No clique num NPC, só depois de
@@ -231,7 +239,7 @@ func _seguirObjetivo() -> void:
 			_falar(npc)
 		elif not _noAlcance:
 			_noAlcance = true
-			print('atacar: %s (ainda não há ataque)' % objetivo.displayName)
+			monstros.atacar(p1, objetivo as TmwMob)
 		return
 	_noAlcance = false
 	var tileObjetivo := mapa.cellAt(objetivo.position)
@@ -248,7 +256,7 @@ func _perto(tile: Vector2i) -> bool:
 	if acao == Acao.FALAR:
 		return mapa.cellCenter(tile).distance_to(objetivo.position) <= ALCANCE
 	var d := (mapa.cellAt(objetivo.position) - tile).abs()
-	return maxi(d.x, d.y) <= ALCANCE_ATAQUE
+	return maxi(d.x, d.y) <= p1.attackRange
 
 
 ## Anda até o [param tile] (desviando das paredes), esquecendo o objetivo.
@@ -284,6 +292,28 @@ func _caminharAte(tile: Vector2i) -> void:
 func _esquecerObjetivo() -> void:
 	objetivo = null
 	_noAlcance = false
+	if monstros:
+		monstros.pararAtaque(p1)
+
+
+## O servidor deu um golpe (sinal golpe): o do p1 mostra a animação no jogador,
+## e todo golpe mostra o número em cima do monstro ("errou" no dano 0).
+func _golpe(jogadorServidor: PlayerServer, mob: TmwMob, dano: int, tipo: Batalha.Golpe) -> void:
+	if jogadorServidor == p1:
+		jogador.atacar(mob.position, p1.amotion / 1000.0)
+	var cor := COR_CRITICO if tipo == Batalha.Golpe.CRITICO else COR_ERROU if tipo == Batalha.Golpe.ERROU else COR_DANO
+	var numero := NumeroDano.new(str(dano) if dano else 'errou', cor)
+	# 16 pixels acima do pé, como o ManaVerse
+	numero.position = mob.position + Vector2(0, -16)
+	add_child(numero)
+	if mob == selecionado:
+		_atualizarInfoSelecionado()
+
+
+## O monstro morreu (sinal morreu): sai da seleção.
+func _morreu(mob: TmwMob) -> void:
+	if mob == selecionado:
+		_selecionar(null)
 
 
 ## As ações move_* cancelaram o caminho: esquece o objetivo e o mouse segurado.
@@ -363,6 +393,9 @@ func _carregar(map: Map) -> void:
 	var quantos := _criarNpcs()
 	monstros = ServidorMonstros.new()
 	monstros.name = 'Monstros'
+	monstros.mapaServidor = map
+	monstros.golpe.connect(_golpe)
+	monstros.morreu.connect(_morreu)
 	add_child(monstros)
 	var quantosMonstros := monstros.iniciar(mapa, map.scene_file_path.get_base_dir().path_join('_mobs.txt'))
 
@@ -623,6 +656,61 @@ func _mostrarEquipamento() -> void:
 	for item in posicoes:
 		jogador.equipar(item, posicoes[item])
 	_atualizarInventario()
+
+
+## O número do dano que pula de cima do ser, como o addTextSplashEffect do
+## ManaVerse: sobe, cai, quica e some em 2 s, desbotando no último segundo.
+## As contas são as da partícula de lá, que anda 100 vezes por segundo.
+class NumeroDano extends Node2D:
+	const PASSO := 0.01
+	const VIDA := 2.0
+	const DESBOTAR := 1.0
+	const GRAVIDADE := 0.1
+	const QUIQUE := 0.5
+	const SIN45 := 0.707106781
+
+	## A posição (x, y no chão e z de altura) e a velocidade por passo.
+	var _pos := Vector3.ZERO
+	var _vel := Vector3.ZERO
+	var _tempo := 0.0
+	var _resto := 0.0
+	var _texto: Label
+
+	func _init(texto: String, cor: Color) -> void:
+		z_index = 100  # por cima do mapa e dos seres
+		_vel = Vector3((randi() % 100 - 50) / 200.0, (randi() % 100 - 50) / 200.0, (randi() % 100) / 200.0 + 4.0)
+		_texto = Label.new()
+		_texto.text = texto
+		_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_texto.add_theme_font_size_override('font_size', 11)
+		_texto.add_theme_color_override('font_color', cor)
+		_texto.add_theme_constant_override('outline_size', 3)
+		_texto.add_theme_color_override('font_outline_color', Color.BLACK)
+		_texto.size = Vector2(80, 16)
+		_texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_texto)
+		_mostrar()
+
+	func _process(delta: float) -> void:
+		_tempo += delta
+		_resto += delta
+		while _resto >= PASSO:
+			_resto -= PASSO
+			_vel.z -= GRAVIDADE
+			_pos += Vector3(_vel.x, _vel.y * SIN45, _vel.z * SIN45)
+			if _pos.z < 0.0:
+				_pos.z *= -QUIQUE
+				_vel *= QUIQUE
+				_vel.z = -_vel.z
+		if _tempo >= VIDA:
+			queue_free()
+			return
+		modulate.a = clampf((VIDA - _tempo) / DESBOTAR, 0.0, 1.0)
+		_mostrar()
+
+	## O texto centrado no ponto, subindo com a altura.
+	func _mostrar() -> void:
+		_texto.position = Vector2(_pos.x - _texto.size.x / 2.0, _pos.y - _pos.z - _texto.size.y)
 
 
 ## O tile sem parede mais perto de [param cell] (procura em quadrados crescentes).

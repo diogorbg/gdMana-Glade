@@ -64,6 +64,9 @@ var _sprites: Array[TmwSprite] = []
 var _caminho := PackedVector2Array()
 ## Segundos andando pelo caminho sem sair do lugar (ver TRAVADO).
 var _parado := 0.0
+## Até quando (Time.get_ticks_msec(), em ms) a animação do golpe fica na tela
+## (ver atacar).
+var _golpeAte := 0
 
 ## Andando pelo caminho e sem sair do lugar por este tempo (ex.: preso num
 ## canto de parede), desiste do caminho.
@@ -101,9 +104,23 @@ func _physics_process(delta: float) -> void:
 		if _parado >= TRAVADO:
 			parar()
 			chegou.emit()
-	# contra a parede, sem deslizar, ele fica parado (como no TMW)
+	# contra a parede, sem deslizar, ele fica parado (como no TMW). O golpe
+	# fica até o fim, a não ser que ele ande
+	if andou or Time.get_ticks_msec() >= _golpeAte:
+		_golpeAte = 0
+		for sprite in _sprites:
+			sprite.play('walk' if andou else 'stand', direcao)
+
+
+## Mostra um golpe na direção do [param ponto] (coordenadas do mapa), com a ação
+## attack de todas as camadas (a da arma, no TMW, quase sempre só tem essa
+## ação), esticada para durar [param duracao] segundos (o amotion do servidor).
+## Quem chama é a deixa do servidor de que o golpe aconteceu (até o que errou).
+func atacar(ponto: Vector2, duracao: float) -> void:
+	olharPara(ponto)
+	_golpeAte = Time.get_ticks_msec() + roundi(duracao * 1000.0)
 	for sprite in _sprites:
-		sprite.play('walk' if andou else 'stand', direcao)
+		sprite.play('attack', direcao, true, duracao)
 
 
 ## Anda sozinho pelos [param pontos] (coordenadas do mapa, ex.: os centros dos

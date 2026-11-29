@@ -78,6 +78,42 @@ func stop() -> void:
 	walk(PackedVector2Array())
 
 
+## Termina o passo até o próximo ponto do caminho e para lá (parado, fica).
+func stopAtNextTile() -> void:
+	if isWalking():
+		walk(PackedVector2Array([_path[0]]))
+
+
+## O corpo do monstro morto: um nó só com os sprites dele na ação dead, na
+## mesma posição e direção, sem nome nem área do mouse (não é mais um ser). É
+## o cliente quem o mostra e tira, como no ManaVerse: o servidor tira o monstro
+## na hora, e ele pode renascer com o corpo ainda no chão. Quanto tempo ele fica
+## é o corpseTime().
+func corpse() -> Node2D:
+	var node := Node2D.new()
+	node.name = '%s_morto' % name
+	node.position = position
+	for s in _sprites:
+		var copy := TmwSprite.new()
+		copy.variant = s.variant
+		copy.dye = s.dye
+		copy.xmlPath = s.xmlPath
+		copy.action = 'dead'
+		copy.direction = direction
+		node.add_child(copy)
+	return node
+
+
+## O tempo do corpo na tela, em segundos, como o ManaVerse (o
+## removeDeadBeings): [param msPerTile] (a velocidade do monstro, em ms por
+## tile) vezes os quadros da ação dead, no mínimo 10.
+func corpseTime(msPerTile: int) -> float:
+	var frames := 1
+	for s in _sprites:
+		frames = maxi(frames, s.frameCountOf('dead'))
+	return msPerTile * maxi(frames, 10) / 1000.0
+
+
 func _ready() -> void:
 	var info := infoOf(monster)
 	if info.is_empty():

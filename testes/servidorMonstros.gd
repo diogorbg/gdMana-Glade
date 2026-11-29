@@ -10,7 +10,21 @@ extends Node
 ## bater numa parede). Monstro sem o bit CAN_MOVE no modo (ex.: Colmeia e Flor)
 ## fica parado.
 ##
-## Só anda: sem ataque, sem perseguir o jogador e sem morrer.
+## O jogador ataca pelo atacar() (o pc_attack do eAthena, com o ataque
+## contínuo): um golpe a cada adelay enquanto ele está no alcance, com o dano da
+## Batalha. A cada golpe, o sinal golpe (a deixa do cliente para a animação e o
+## número). O monstro sem vida morre (sinal morreu): dá a exp a quem causou o
+## dano (pelo dano de cada um), sorteia os drops (direto no inventário de quem
+## mais causou dano: ainda não há item no chão), deixa o corpo no chão (como o
+## ManaVerse) e renasce noutro tile da área do spawn, com mutações novas.
+##
+## Ainda não revida, não persegue o jogador e não ataca sozinho (o agressivo).
+
+## Um golpe do [param jogador] no [param mob] (até o que errou, com dano 0): o
+## clif_damage do eAthena, a deixa do cliente.
+signal golpe(jogador: PlayerServer, mob: TmwMob, dano: int, tipo: Batalha.Golpe)
+## O [param mob] morreu. Ele fica escondido até renascer (no mesmo nó).
+signal morreu(mob: TmwMob)
 
 const MOB_DB := 'res://server/npcsTmwBr/mobs.tsv'
 ## Bit do modo (mob_db) de quem anda.
@@ -24,16 +38,38 @@ const TENTATIVAS := 20
 ## Espera depois de chegar: 3 s mais até 3 s sorteados.
 const ESPERA := 3.0
 const ESPERA_SORTEADA := 3.0
+## O renascimento mais cedo, depois da morte (o mob_setdelayspawn: 5 s).
+const RENASCER_MIN := 5.0
+## O primeiro passeio de quem renasce (o next_walktime do mob_spawn: 5 s e
+## até 50 ms).
+const PRIMEIRO_PASSEIO := 5.0
+## O bônus de exp de quando vários jogadores batem no mesmo monstro, pelo
+## número deles (o damage_bonus_factor do mob.c; até 6).
+const BONUS_GRUPO: Array[float] = [1.0, 1.0, 2.0, 2.5, 2.75, 2.9, 3.0]
+## O pedido de ataque no meio da espera do golpe anterior espera por ela, se
+## ela termina em menos disso (em segundos, como o pc_attack). Senão, golpeia na hora.
+const ESPERA_MAX_GOLPE := 2.0
 
-## Os monstros criados.
+## Os monstros criados (os vivos e os que esperam para renascer).
 var monstros: Array[TmwMob] = []
 ## O estado de combate de cada monstro.
 var status: Dictionary[TmwMob, StatusMonstro] = {}
+## O mapa do servidor dos monstros (o Map do gdMana): só ganha exp quem está nele.
+var mapaServidor: Map
 
 ## classe → os dados dela no mob_db (StatusMonstro.lerClasse)
 var _classes: Dictionary[int, Dictionary] = {}
-## monstro → hora (em segundos) do próximo passeio (só os que andam)
+## monstro → hora (em segundos) do próximo passeio (só os vivos que andam)
 var _proximoPasseio: Dictionary[TmwMob, float] = {}
+## monstro → o spawn dele (do _lerSpawns), a hora em que nasceu e a hora em que renasce
+var _spawnDe: Dictionary[TmwMob, Dictionary] = {}
+var _nasceuEm: Dictionary[TmwMob, float] = {}
+var _renasceEm: Dictionary[TmwMob, float] = {}
+## jogador → o ataque contínuo dele (o attacktimer do eAthena): {alvo: TmwMob,
+## quando: hora do próximo golpe}
+var _ataques: Dictionary[PlayerServer, Dictionary] = {}
+## jogador → a hora em que ele pode golpear de novo (o attackabletime)
+var _podeGolpear: Dictionary[PlayerServer, float] = {}
 var _mapa: TmxMap
 
 
@@ -41,13 +77,11 @@ var _mapa: TmxMap
 func iniciar(mapa: TmxMap, mobsTxt: String) -> int:
 	_mapa = mapa
 	_lerMobDb()
-	var agora := _agora()
 	for spawn in _lerSpawns(mobsTxt):
 		var classe: int = spawn['classe']
 		if not _classes.has(classe):
 			push_warning('servidorMonstros: classe %d não está no mob_db' % classe)
 			continue
-		var anda: bool = _classes[classe]['mode'] & MODE_CAN_MOVE != 0
 		for i in spawn['quantidade']:
 			var mob := TmwMob.new()
 			mob.monster = classe
@@ -55,19 +89,36 @@ func iniciar(mapa: TmxMap, mobsTxt: String) -> int:
 				push_warning('servidorMonstros: classe %d sem sprite no monsters.xml' % classe)
 				mob.free()
 				break
-			var st := StatusMonstro.new(_classes[classe])
 			mob.name = '%s_%d' % [spawn['nome'].validate_node_name(), monstros.size()]
-			# a velocidade é a do monstro, que a mutação pode mudar
-			mob.speed = _mapa.tileSize.x * 1000.0 / maxi(st.speed, 1)
-			mob.position = _mapa.cellCenter(_sortearTile(spawn['area']))
 			_mapa.addBeing(mob)
 			monstros.append(mob)
-			status[mob] = st
-			if anda:
-				# no tmwa, o primeiro passeio é 5 s depois do spawn; aqui é
-				# sorteado, para eles não saírem todos juntos
-				_proximoPasseio[mob] = agora + randf_range(0.0, 6.0)
+			_spawnDe[mob] = spawn
+			# no tmwa, o primeiro passeio é 5 s depois do spawn; aqui é
+			# sorteado, para eles não saírem todos juntos
+			_nascer(mob, randf_range(0.0, 6.0))
 	return monstros.size()
+
+
+## O mob_spawn: o [param mob] nasce (ou renasce) num tile sorteado da área do
+## spawn dele, com um StatusMonstro novo (mutações novas e vida cheia). O
+## primeiro passeio é [param primeiroPasseio] segundos depois.
+func _nascer(mob: TmwMob, primeiroPasseio: float) -> void:
+	var st := StatusMonstro.new(_classes[mob.monster])
+	status[mob] = st
+	# a velocidade é a do monstro, que a mutação pode mudar
+	mob.speed = _mapa.tileSize.x * 1000.0 / maxi(st.speed, 1)
+	mob.position = _mapa.cellCenter(_sortearTile(_spawnDe[mob]['area']))
+	mob.stop()
+	mob.visible = true
+	var agora := _agora()
+	_nasceuEm[mob] = agora
+	if st.mode & MODE_CAN_MOVE:
+		_proximoPasseio[mob] = agora + primeiroPasseio
+
+
+## Se o [param mob] está morto (esperando para renascer).
+func morto(mob: TmwMob) -> bool:
+	return mob in _renasceEm
 
 
 func _process(_delta: float) -> void:
@@ -75,6 +126,170 @@ func _process(_delta: float) -> void:
 	for mob in _proximoPasseio:
 		if agora >= _proximoPasseio[mob] and not mob.isWalking():
 			_proximoPasseio[mob] = agora + ESPERA + randf() * ESPERA_SORTEADA + _passear(mob)
+	for p in _ataques.keys():
+		if p in _ataques and agora >= _ataques[p]['quando']:
+			_golpear(p)
+	for mob in _renasceEm.keys():
+		if agora >= _renasceEm[mob]:
+			_renasceEm.erase(mob)
+			_nascer(mob, PRIMEIRO_PASSEIO + randf() * 0.05)
+
+
+# --- Ataque do jogador -------------------------------------------------------
+
+## O pc_attack do eAthena, com o ataque contínuo: o [param p] passa a golpear o
+## [param mob] a cada adelay, enquanto estiver no alcance. Se ele sai do
+## alcance, o ataque para (como lá), e quem pede de novo é o cliente, ao chegar
+## perto. Trocar de alvo troca o ataque.
+func atacar(p: PlayerServer, mob: TmwMob) -> void:
+	if not status.has(mob) or morto(mob) or p.isDead():
+		return
+	var agora := _agora()
+	var falta: float = _podeGolpear.get(p, 0.0) - agora
+	_ataques[p] = {'alvo': mob, 'quando': agora + falta if falta > 0.0 and falta < ESPERA_MAX_GOLPE else agora}
+	if _ataques[p]['quando'] <= agora:
+		_golpear(p)
+
+
+## O pc_stopattack: o [param p] para de atacar.
+func pararAtaque(p: PlayerServer) -> void:
+	_ataques.erase(p)
+
+
+## O alvo do ataque contínuo do [param p] (null = não está atacando).
+func alvoDe(p: PlayerServer) -> TmwMob:
+	return _ataques[p]['alvo'] if p in _ataques else null
+
+
+## O pc_attack_timer: um golpe do [param p] no alvo dele, se ainda dá.
+func _golpear(p: PlayerServer) -> void:
+	var mob: TmwMob = _ataques[p]['alvo']
+	if not is_instance_valid(p) or not is_instance_valid(mob) or morto(mob) or p.isDead() \
+			or (mapaServidor and p.get_parent() != mapaServidor):
+		_ataques.erase(p)
+		return
+	var agora := _agora()
+	var tileMob := _mapa.cellAt(mob.position)
+	var d := (tileMob - p.cell).abs()
+	var distancia := maxi(d.x, d.y)
+	# o servidor aceita um tile a mais que o alcance, menos com arco
+	var alcance := p.attackRange + (0 if p.weaponType == Batalha.ARCO else 1)
+	if distancia > alcance:
+		_ataques.erase(p)
+		return
+	var adelay := p.adelay / 1000.0
+	if distancia >= 2 and _caminhoFacil(p.cell, tileMob).is_empty():
+		# parede no meio (o battle_check_range): tenta de novo no próximo golpe
+		_podeGolpear[p] = agora + adelay
+		_ataques[p]['quando'] = _podeGolpear[p]
+		return
+	if p.weaponType == Batalha.ARCO and not _gastarFlecha(p):
+		_ataques.erase(p)
+		return
+	var st := status[mob]
+	var r := Batalha.ataqueDoJogador(p, st, distancia)
+	_podeGolpear[p] = agora + adelay
+	_ataques[p]['quando'] = _podeGolpear[p]
+	golpe.emit(p, mob, r['dano'], r['golpe'])
+	_danificar(mob, p, r['dano'])
+
+
+## O arco precisa da flecha equipada (o equip_index[10]), e cada tiro gasta uma
+## (o arrow_decrement do TMW-BR). Sem flecha, não atira (o clif_arrow_fail).
+func _gastarFlecha(p: PlayerServer) -> bool:
+	var flecha: int = p.equipment.get(ItemRes.Loc.ARROW, 0)
+	if not flecha:
+		p.debugVar('%s: sem flechas.' % p.playerName)
+		return false
+	p.delItem(flecha, 1)
+	return true
+
+
+# --- Dano, morte e renascimento ------------------------------------------------
+
+## O mob_damage do eAthena: o [param mob] leva [param dano] do [param p]. O
+## dano que passa da vida não conta para a exp. Sem vida, ele morre.
+func _danificar(mob: TmwMob, p: PlayerServer, dano: int) -> void:
+	var st := status[mob]
+	# o mob_stop_walking(md, 3): termina o passo e fica parado pelo dmotion
+	mob.stopAtNextTile()
+	if mob in _proximoPasseio:
+		_proximoPasseio[mob] = maxf(_proximoPasseio[mob], _agora() + st.dmotion / 1000.0)
+	dano = mini(dano, st.hp)
+	st.danos[p] = st.danos.get(p, 0) + dano
+	st.hp -= dano
+	if st.hp <= 0:
+		_morrer(mob, p)
+
+
+## A parte da morte do mob_damage: a exp, os drops, o corpo e a hora de renascer.
+func _morrer(mob: TmwMob, matador: PlayerServer) -> void:
+	var st := status[mob]
+	var mvp := _darExp(st, matador)
+	_sortearDrops(st, mvp)
+	for p in _ataques.keys():
+		if _ataques[p]['alvo'] == mob:
+			_ataques.erase(p)
+	_proximoPasseio.erase(mob)
+	mob.stop()
+	# o corpo é do cliente; o monstro sai do mapa na hora
+	var corpo := mob.corpse()
+	_mapa.addBeing(corpo)
+	get_tree().create_timer(mob.corpseTime(st.speed)).timeout.connect(corpo.queue_free)
+	mob.visible = false
+	# o mob_setdelayspawn: o mais tarde entre o nascimento + delay1, a morte +
+	# delay2 e daqui a 5 s
+	var agora := _agora()
+	var spawn := _spawnDe[mob]
+	_renasceEm[mob] = maxf(maxf(_nasceuEm[mob] + spawn['delay1'] / 1000.0, agora + spawn['delay2'] / 1000.0), agora + RENASCER_MIN)
+	morreu.emit(mob)
+
+
+@warning_ignore_start("integer_division")
+## A exp do mob_damage (a fórmula do Fate, do TMW): cada jogador do mapa ganha
+## pela parte da vida que tirou (256 = toda), com o bônus de grupo, e no máximo
+## o dobro. Devolve quem causou mais dano (o mvp_sd; sem ninguém no mapa, o
+## [param matador]), que é quem fica com os drops.
+func _darExp(st: StatusMonstro, matador: PlayerServer) -> PlayerServer:
+	var validos: Array[PlayerServer] = []
+	for p in st.danos:
+		if is_instance_valid(p):
+			validos.append(p)
+	var mvp := matador
+	var mvpDano := 0
+	for p in validos:
+		if _noMapa(p) and not p.isDead() and st.danos[p] > mvpDano:
+			mvp = p
+			mvpDano = st.danos[p]
+	for p in validos:
+		if not _noMapa(p):
+			continue
+		var per := float(st.danos[p]) * 256 / st.maxHp
+		per *= BONUS_GRUPO[mini(validos.size(), BONUS_GRUPO.size() - 1)]
+		per = clampf(per, 1, 512)
+		var base := maxi(int(((st.baseExp * st.xpBonus) >> 10) * per / 256), 1)
+		var job := maxi(int(st.jobExp * per / 256), 1)
+		p.getExp(base, job)
+	return mvp
+@warning_ignore_restore("integer_division")
+
+
+## O sorteio dos drops do mob_damage: cada um sai com a chance dele (em
+## centésimos de %). No original, o item cai no chão (meio segundo depois), e
+## quem mais causou dano pega primeiro. Aqui, vai direto para o inventário
+## dele. Item que não está no items.tsv só é avisado.
+func _sortearDrops(st: StatusMonstro, dono: PlayerServer) -> void:
+	for drop in st.drops:
+		if drop[1] <= randi() % 10000:
+			continue
+		if not Registry.itemName(drop[0]):
+			print('servidorMonstros: drop %d (do monstro %d) fora do items.tsv' % [drop[0], st.classe])
+		elif is_instance_valid(dono):
+			dono.addItem(drop[0])
+
+
+func _noMapa(p: PlayerServer) -> bool:
+	return mapaServidor == null or p.get_parent() == mapaServidor
 
 
 ## O mob_randomwalk: tenta TENTATIVAS destinos e anda até o primeiro que tem
@@ -153,7 +368,9 @@ func _sortearTile(area: Rect2i) -> Vector2i:
 
 ## Os spawns do arquivo, no formato do eAthena:
 ## mapa.gat,x,y,xs,ys<tab>monster<tab>nome<tab>classe,quantidade,delay1,delay2,evento
-## Devolve [{nome, classe, quantidade, area: Rect2i(x, y, xs, ys)}, ...].
+## Devolve [{nome, classe, quantidade, area: Rect2i(x, y, xs, ys), delay1,
+## delay2}, ...]. Os delays são o tempo do renascimento, em ms: o monstro
+## renasce no mínimo delay1 depois de nascer e delay2 depois de morrer.
 func _lerSpawns(path: String) -> Array[Dictionary]:
 	var spawns: Array[Dictionary] = []
 	var file := FileAccess.open(path, FileAccess.READ)
@@ -174,6 +391,8 @@ func _lerSpawns(path: String) -> Array[Dictionary]:
 			'classe': int(dados[0]),
 			'quantidade': int(dados[1]),
 			'area': Rect2i(int(pos[1]), int(pos[2]), int(pos[3]), int(pos[4])),
+			'delay1': int(dados[2]) if dados.size() > 2 else 0,
+			'delay2': int(dados[3]) if dados.size() > 3 else 0,
 		})
 	return spawns
 

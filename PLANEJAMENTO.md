@@ -51,10 +51,9 @@ A `testeGodette.tscn` deve sair sem `ObjectDB instances leaked`. Se voltar, `--v
 
 ### Combate
 
-Já feito: os atributos e o status do jogador (`PlayerServer.calcStatus`) e o estado de combate dos monstros (`testes/statusMonstro.gd`). Começa no `testes/servidorMonstros.gd` e vai para o gdMana quando funcionar (as funções gerais no gdMana, as contas do TMW-BR vindas do jogo, como a "fachada fina" da Fase 9). As fórmulas são as do eAthena do TMW-BR (`battle.c`, `pc.c`, `mob.c`), só o ataque normal, conferidas linha a linha.
+Já feito: os atributos e o status do jogador (`PlayerServer.calcStatus`), o estado de combate dos monstros (`testes/statusMonstro.gd`), o ataque do jogador (`testes/batalha.gd`) e a morte dos monstros, com exp, drops e renascimento (`testes/servidorMonstros.gd`). Começa no `testes/servidorMonstros.gd` e vai para o gdMana quando funcionar (as funções gerais no gdMana, as contas do TMW-BR vindas do jogo, como a "fachada fina" da Fase 9). As fórmulas são as do eAthena do TMW-BR (`battle.c`, `pc.c`, `mob.c`), só o ataque normal, conferidas linha a linha.
 
-- [ ] **O jogador ataca:** ao chegar no alcance (`attackRange`), um golpe a cada `adelay`. Acerto contra esquiva, crítico, esquiva perfeita e dano pelo `battle_calc_pc_weapon_attack` (o `battle_get_critical` tira a sorte do `critical` de novo). No cliente: a ação `attack` (e o sprite da arma), o número do dano e o monstro parado pelo `dmotion`.
-- [ ] **O monstro morre:** a ação `dead`, some e renasce pelo `delay1`/`delay2` do `_mobs.txt`. A exp (`baseExp` × `xpBonus` / 1024) e os drops (`dropNPer`), primeiro direto no inventário.
+- [ ] **O que falta do ataque e da morte:** a penalidade de 3 ou mais atacantes no mesmo monstro (o `agi_penaly`/`vit_penaly`, que diminuem a esquiva e a defesa dele), o ataque e o alcance das flechas, o obstáculo pelo tile vizinho (o segundo `path_search` do `battle_check_range`) e o item no chão (os drops caem meio segundo depois, e quem mais causou dano pega primeiro).
 - [ ] **O monstro revida:** quem levou dano persegue e ataca quem bateu, e o agressivo (bit 4 do `mode`) ataca quem chega perto (o `mob_ai_sub_hard`). Dano pelo `battle_calc_mob_weapon_attack`.
 - [ ] **O jogador morre:** a ação `dead` e a volta ao hospital (o `#punicaoMorte` do 007-4), com o `savepoint`.
 - [ ] **Subir de nível:** a tabela do `exp.txt` do TMW-BR e os pontos de atributo (`statpoint.txt`).

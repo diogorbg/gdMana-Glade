@@ -156,6 +156,8 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.heal(hp, sp)` / `player.percentHeal(hp%, sp%)` | Soma (ou tira, se negativo) vida e mana, sem passar do máximo nem de 0. | `heal` / `percentheal` |
 | `player.isDead()` | Sem vida. | `ispcdead` (Evol) |
 | `player.baseLevel` | Nível do personagem. Mudar recalcula o status. | `BaseLevel` |
+| `player.baseExp` / `player.jobExp` | A exp do nível e a da profissão. | `BaseExp` / `JobExp` |
+| `player.getExp(base, job)` | Dá exp ao jogador (o monstro morto dá as duas). O jogador morto não ganha. Ainda não sobe de nível. | `getexp` |
 | `player.readParam(Param.STR)` | Atributo base, sem bônus (`STR`, `AGI`, `VIT`, `INT`, `DEX`, `LUK`). Os mesmos valores estão em `player.strength`, `agility`... | `readparam(bStr)` |
 | `player.calcStatus()` | Recalcula a vida e a mana máximas, o ataque, a defesa, o acerto, a esquiva e a velocidade de ataque pelo nível, pelos atributos e pelo equipamento. Roda sozinho ao mudar qualquer um deles. | `pc_calcstatus` |
 | `player.temp['x']` | Variáveis temporárias do personagem: valem para todos os NPCs até o logout e não são salvas. | `@x` |

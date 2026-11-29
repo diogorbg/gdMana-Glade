@@ -15,8 +15,14 @@ enum Atributo { LV, MAX_HP, STR, AGI, VIT, INT, DEX, LUK, ATK1, ATK2, ADELAY, DE
 
 ## As colunas do mob_db que o combate usa (todas números).
 const COLUNAS: Array[String] = ['id', 'level', 'hp', 'exp', 'jobExp', 'range1', 'atk1', 'atk2',
-	'def', 'mdef', 'str', 'agi', 'vit', 'int', 'dex', 'luk', 'mode', 'speed', 'adelay', 'amotion',
-	'dmotion', 'mutationCount', 'mutationStrength']
+	'def', 'mdef', 'str', 'agi', 'vit', 'int', 'dex', 'luk', 'element', 'mode', 'speed', 'adelay',
+	'amotion', 'dmotion', 'mutationCount', 'mutationStrength',
+	'drop1Id', 'drop1Per', 'drop2Id', 'drop2Per', 'drop3Id', 'drop3Per', 'drop4Id', 'drop4Per',
+	'drop5Id', 'drop5Per', 'drop6Id', 'drop6Per', 'drop7Id', 'drop7Per', 'drop8Id', 'drop8Per']
+## Os limites da chance de drop, em centésimos de % (o item_drop_*_min/max do
+## battle_athena.conf do TMW-BR: os mesmos para todos os tipos de item).
+const DROP_MIN := 1
+const DROP_MAX := 10000
 ## A coluna de cada Atributo, na mesma ordem.
 const COLUNA_DO_ATRIBUTO: Array[String] = ['level', 'hp', 'str', 'agi', 'vit', 'int', 'dex', 'luk',
 	'atk1', 'atk2', 'adelay', 'def', 'mdef', 'speed']
@@ -69,8 +75,17 @@ var attackRange := 1
 ## (dmotion), em ms.
 var amotion := 0
 var dmotion := 0
-## Os bits de comportamento (o mode: 1 = anda, 4 = agressivo...).
+## Os bits de comportamento (o mode: 1 = anda, 4 = agressivo, 0x40 = planta,
+## que só leva 1 de dano...).
 var mode := 0
+## O elemento (o element do mob_db: o tipo é o resto da divisão por 10, e o
+## nível, o valor / 20). Ver Batalha.attrFix().
+var element := 0
+## Os drops: [[id do item, chance em centésimos de %], ...] (já com os limites).
+var drops: Array = []
+## Quanto de dano cada jogador causou (o dmglog): é o que divide a exp. O dano
+## que passa da vida não conta.
+var danos: Dictionary[PlayerServer, int] = {}
 ## A exp que ele dá (o exp do mob_db, ou a calculada por gerarExp() se lá é 0)
 ## e a de profissão, antes do xpBonus.
 var baseExp := 0
@@ -108,6 +123,8 @@ func _init(dados: Dictionary) -> void:
 	amotion = maxi(dados['amotion'], MIN_ASPD)
 	dmotion = dados['dmotion']
 	mode = dados['mode']
+	element = dados['element']
+	drops = dados['drops']
 	baseExp = dados['exp']
 	jobExp = dados['jobExp']
 	var potencia: int = dados['mutationStrength']
@@ -189,13 +206,21 @@ static func _mrand(n: int) -> int:
 
 
 ## A linha [param i] do mob_db [param tabela] como um Dictionary com as COLUNAS
-## (números; vazio = 0, como o atoi). A exp 0 vira a calculada (gerarExp).
+## (números; vazio = 0, como o atoi). A exp 0 vira a calculada (gerarExp), e
+## os drops vão juntos em 'drops' ([[id, chance], ...], como o mob_readdb: a
+## chance fica entre DROP_MIN e DROP_MAX, e o id 0 não entra).
 static func lerClasse(tabela: TsvTable, i: int) -> Dictionary:
 	var dados := {}
 	for coluna in COLUNAS:
 		dados[coluna] = int(tabela.value(i, coluna))
 	if dados['exp'] == 0:
 		dados['exp'] = gerarExp(dados)
+	var lista := []
+	for n in range(1, 9):
+		var id: int = dados['drop%dId' % n]
+		if id > 0:
+			lista.append([id, clampi(dados['drop%dPer' % n], DROP_MIN, DROP_MAX)])
+	dados['drops'] = lista
 	return dados
 
 
