@@ -699,11 +699,11 @@ func _atualizarInventario() -> void:
 			icone = ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8))
 		var i := listaItens.add_item(texto, icone)
 		listaItens.set_item_metadata(i, id)
-		var info := TmwItems.infoOf(id)
-		if info:
-			var dica := tr(info.description)
-			if info.effect:
-				dica += '\n' + info.effect
+		var dados := TmwItems.infoOf(id)
+		if dados:
+			var dica := tr(dados.description)
+			if dados.effect:
+				dica += '\n' + dados.effect
 			listaItens.set_item_tooltip(i, dica)
 		if p1.isEquipped(id):
 			listaItens.set_item_custom_fg_color(i, Color.GOLD)
