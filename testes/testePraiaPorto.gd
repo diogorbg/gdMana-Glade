@@ -4,12 +4,21 @@ extends Node2D
 ## WASD, direcional ou analógico do controle) andam, a roda dá zoom, o 0 volta
 ## para o zoom 1 e o F11 (ou o botão) liga a tela cheia com zoom 4x.
 ##
+## Segurar o botão repete o comando (o destino segue o mouse, a mira passa ao
+## próximo monstro, o Z pega o que vai ficando perto), e o Shift "prende" o
+## comando: liga o automático (ver Auto), que segue sozinho até acabar o que
+## fazer em volta do jogador (RAIO_AUTO tiles).
+##
 ## Mouse (o caminho desvia das paredes, pelo TmxMap.findPath):
 ## - clique: anda até o tile. Segurando, o destino segue o mouse.
-## - clique num NPC: conversa (se estiver longe, vai até ele antes).
+## - clique num NPC: conversa (se estiver longe, vai até ele antes; se não dá
+##   para chegar perto, como atrás de um balcão, fala do tile mais perto a que
+##   chegou, a até AREA_NPC tiles).
 ## - botão direito: um monstro com o corpo até RAIO_MIRA tiles do mouse vira o
 ##   alvo (marcado em vermelho): o já marcado, senão quem está atacando o p1,
-##   senão um agressivo, senão o mais perto do mouse (ver _prioridade). O
+##   senão um agressivo, senão o mais perto do mouse (ver _prioridade). O Ctrl
+##   (o keyTargetAttack do ManaVerse) e o X do controle fazem o mesmo em volta
+##   do jogador (RAIO_AUTO), e segurados passam ao próximo. O
 ##   jogador vai até ele para atacar, seguindo-o se ele andar. No alcance da
 ##   arma (p1.attackRange), a cena pede o ataque ao servidor (monstros.atacar),
 ##   que golpeia enquanto ele estiver perto. A cada golpe (sinal golpe), o
@@ -18,16 +27,21 @@ extends Node2D
 ##   Segurando o botão, sem alvo (ele morreu), mira de novo no mouse. O
 ##   círculo só aparece (enquanto segura) com Depurar > Formas de Colisão
 ##   Visíveis.
-## - Shift + clique: só seleciona (o nome e os números do monstro aparecem
-##   embaixo das dicas); no vazio, tira a seleção (o Esc também tira).
+## - Shift + clique direito: o ataque automático (o próximo monstro em volta,
+##   pela _prioridade, até acabarem).
 ## - clique num item no chão: vai até ele (a até 1 tile) e pede ao servidor
-##   para pegar (monstros.chao.pegar). O Z pega o item do tile do jogador ou,
-##   sem ele, um em volta (como o ManaVerse).
-## As ações move_* cancelam o caminho e o alvo.
+##   para pegar (monstros.chao.pegar). A ação pickup (o Z do ManaVerse e o A do
+##   controle) pega o item do tile do jogador ou, sem ele, um em volta;
+##   segurada, continua pegando. Shift + clique no item: pega todos em volta.
+## - Shift + clique no resto: só seleciona (o nome e os números do monstro
+##   aparecem embaixo das dicas); no vazio, tira a seleção (o Esc também tira,
+##   e desliga o automático).
+## As ações move_* cancelam o caminho, o alvo e o automático.
 ##
 ## Sem mouse, a ação interact (A do controle, Enter ou Espaço) fala com o NPC
-## destacado: o mais perto da frente do jogador, até ALCANCE. Na conversa, o
-## direcional escolhe a opção e o A (que também está na ui_accept) avança.
+## destacado: o mais perto da frente do jogador, até ALCANCE tiles (sem NPC, o
+## A pega o item, pela pickup). Na conversa, o direcional escolhe a opção e o A
+## (que também está na ui_accept) avança.
 ##
 ## Os NPCs são os do servidor (server/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn,
 ## um Map do gdMana com o jogador p1): para cada ScriptNode com aparência, a cena
@@ -50,7 +64,8 @@ extends Node2D
 ## Warps: o servidor tem os mapas 007 e 007-4 (Vila dos Pescadores, o interior
 ## das casas), irmãos em Servidor, com os warps (WarpNode) dos _warps.txt. A
 ## cada tile novo do jogador, a cena avisa o servidor (p1.moveTo), que decide
-## se é um warp. No sinal p1.warped, a cena (com a tela escura) troca o .tmx, os NPCs e os
+## se é um warp. No sinal p1.warped, a cena (com a tela escura, num furo
+## redondo que fecha em volta do jogador: fadeCircular) troca o .tmx, os NPCs e os
 ## monstros pelos do mapa em que o p1 está agora (client/tmwBr/maps/<id>.tmx
 ## e o _mobs.txt ao lado da cena do Map). O jogador começa no p1.cell, na
 ## frente do hospital.
@@ -83,18 +98,33 @@ const CENA := 'res://client/tmwBr/maps/%s.scn'
 ## Mostra no console quanto a troca de mapa levou: o _carregar (por partes) e
 ## até o primeiro quadro do mapa novo ser desenhado.
 @export var medirTroca := true
-## Duração do fade da troca de mapa, em segundos (para escurecer e para clarear).
+## O escuro da troca de mapa é um furo redondo em volta do jogador, que fecha
+## ao entrar e abre ao sair (o testes/fadeCircular.gdshader). Desligado, a tela
+## toda escurece de uma vez.
+@export var fadeCircular := true
+## Duração do fade da troca de mapa, em segundos (para escurecer e para
+## clarear), e a do furo redondo (ver fadeCircular).
 const FADE := 0.15
+const FADE_CIRCULO := 0.35
 const ZOOM_MIN := 0.125
 const ZOOM_MAX := 8.0
 const ZOOM_TELA_CHEIA := 4.0
-## Distância máxima (do pé do jogador ao do NPC) para falar sem o mouse: 2 tiles.
-const ALCANCE := 64.0
+## Distância máxima, em tiles (no quadrado em volta, como o tmwa conta), do
+## jogador ao NPC para falar com ele.
+const ALCANCE := 2
+## O NPC aonde não dá para chegar perto (atrás de um balcão): parado no tile
+## mais perto a que chegou, o jogador fala dali, se está a até isso (o
+## npc_checknear do eAthena, AREA_SIZE + 1, com o area_size padrão 14; o
+## ManaVerse não confere).
+const AREA_NPC := 15
 ## O ponto que decide o NPC mais perto fica esta distância à frente do jogador,
 ## para preferir quem está na frente a quem está atrás.
 const FRENTE := 24.0
 ## Raio da mira do botão direito, em tiles (ver _mirarEm).
 const RAIO_MIRA := 2.0
+## Raio em volta do jogador, em tiles, do Ctrl (o alvo mais perto) e do
+## automático (o próximo monstro ou item).
+const RAIO_AUTO := 9.0
 ## O clique num NPC que se arrasta mais que isso (pixels da tela) vira um
 ## clique no chão segurado (senão, a câmera andando mudaria o tile do mouse).
 const ARRASTAR := 8.0
@@ -128,6 +158,10 @@ const FRASES_MORTE: Array[String] = [
 
 ## O que o jogador vai fazer ao chegar perto do [member objetivo].
 enum Acao { FALAR, ATACAR, PEGAR }
+## O automático (o comando "preso" pelo Shift, ver _seguirAuto): sem objetivo,
+## vai sozinho ao próximo monstro (ATACAR) ou item no chão (PEGAR) a até
+## RAIO_AUTO tiles do jogador, e desliga quando não há mais nenhum.
+enum Auto { NADA, ATACAR, PEGAR }
 
 @onready var mapa: TmxMap = $Mapa
 @onready var jogador: CharacterBody2D = $Jogador
@@ -171,13 +205,21 @@ var _tileMouse := Vector2i.ZERO
 ## Botão direito segurado desde um clique no mapa: sem alvo, mira de novo
 ## (ver _mirarSegurando).
 var _segurandoDireito := false
-## O último ser até onde não deu para chegar: segurando o botão direito, a
-## mira não volta a ele (senão, tentaria a cada quadro).
-var _semCaminho: TmwBeing
+## O automático ligado (Auto.NADA = desligado) e o centro do raio dele (o
+## ponto do clique, em coordenadas globais): fixo, para o jogador não ir
+## vagando pelo mapa de um monstro ou item para o seguinte.
+var auto := Auto.NADA
+var _centroAuto := Vector2.ZERO
+## Os seres que o comando repetido (segurando) e o automático pulam: até onde
+## não deu para chegar, e o item que o servidor não deu (senão, tentariam a
+## cada quadro). Esvazia a cada comando novo.
+var _pulados: Array[TmwBeing] = []
 ## O círculo da mira, para depurar (ver _mirarEm).
 var _circuloMira: Node2D
-## O preto do fade, por cima de tudo (ver _teleportado).
+## O preto do fade, por cima de tudo (ver _teleportado), e o material dele (o
+## fadeCircular.gdshader).
 var _fade: ColorRect
+var _materialFade: ShaderMaterial
 var _tweenFade: Tween
 ## Trocando de mapa (no fade): o jogador não anda nem clica. O destino é o do
 ## último warp, se vier outro no meio do fade.
@@ -232,6 +274,9 @@ func _physics_process(_delta: float) -> void:
 		_seguirObjetivo()
 		# depois do _seguirObjetivo, que esquece o alvo morto
 		_mirarSegurando()
+		_atacarSegurando()
+		_pegarSegurando()
+		_seguirAuto()
 		# o servidor decide se o tile é de um warp (e aí chama o _teleportado)
 		p1.moveTo(mapa.cellAt(jogador.position))
 
@@ -257,33 +302,47 @@ func _arrastarDestino() -> void:
 		_andarAte(tile)
 
 
-## O clique direito em [param centro] (coordenadas globais): vira alvo um
-## monstro com o corpo até RAIO_MIRA tiles do centro, o de menor _prioridade
-## e, entre eles, o mais perto do centro, menos o [param ignorar]. Ninguém no
-## círculo = nada muda. Com Depurar > Formas de Colisão Visíveis, mostra o
-## círculo até soltar o botão.
-func _mirarEm(centro: Vector2, ignorar: TmwBeing = null) -> void:
-	_circuloMira.global_position = centro
-	_circuloMira.visible = get_tree().debug_collisions_hint
-	var raio := RAIO_MIRA * mapa.tileSize.x
+## Vira alvo um monstro com o corpo até [param raio] tiles do [param centro]
+## (coordenadas globais): o de menor _prioridade e, entre eles, o mais perto do
+## [param de] (sem ele, do centro), menos os _pulados. Devolve se achou
+## (ninguém no círculo = nada muda).
+func _mirarEm(centro: Vector2, raio: float, de := Vector2.INF) -> bool:
+	var raioPx := raio * mapa.tileSize.x
+	if de == Vector2.INF:
+		de = centro
 	var melhor: TmwMob = null
 	var melhorDist := INF
 	var melhorPrioridade := 99
 	for mob in monstros.monstros:
-		var dist := mob.bodyCenter().distance_to(centro)
-		if dist > raio or mob == ignorar or not mob.is_visible_in_tree():
+		if mob.bodyCenter().distance_to(centro) > raioPx or mob in _pulados or not mob.is_visible_in_tree():
 			continue
+		var dist := mob.bodyCenter().distance_to(de)
 		var prioridade := _prioridade(mob)
 		if prioridade < melhorPrioridade or (prioridade == melhorPrioridade and dist < melhorDist):
 			melhor = mob
 			melhorDist = dist
 			melhorPrioridade = prioridade
 	if not melhor:
-		return
+		return false
 	_selecionar(melhor, COR_ATAQUE)
 	# o mesmo alvo: segue o ataque, sem pedir de novo ao servidor
 	if objetivo != melhor or acao != Acao.ATACAR:
 		_irAte(melhor, Acao.ATACAR)
+	return true
+
+
+## A mira do botão direito: no mouse, com o RAIO_MIRA. Com Depurar > Formas de
+## Colisão Visíveis, mostra o círculo até soltar o botão.
+func _mirarNoMouse() -> bool:
+	var centro := get_global_mouse_position()
+	_circuloMira.global_position = centro
+	_circuloMira.visible = get_tree().debug_collisions_hint
+	return _mirarEm(centro, RAIO_MIRA)
+
+
+## A do Ctrl e do automático: em volta do jogador, com o RAIO_AUTO.
+func _mirarPerto() -> bool:
+	return _mirarEm(jogador.global_position, RAIO_AUTO)
 
 
 ## A preferência da mira (menor = melhor): 0 é o já marcado (o alvo, ou o do
@@ -309,7 +368,71 @@ func _mirarSegurando() -> void:
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		_pararMira()
 	elif not objetivo:
-		_mirarEm(get_global_mouse_position(), _semCaminho)
+		_mirarNoMouse()
+
+
+## Com a ação attack (Ctrl ou X do controle) segurada e sem alvo, mira de novo
+## em volta do jogador a cada quadro.
+func _atacarSegurando() -> void:
+	if Input.is_action_pressed('attack') and not objetivo:
+		_mirarPerto()
+
+
+## Com a ação pickup (Z ou A do controle) segurada, pega o que fica perto (o
+## jogador andando, ou os itens que caem em volta).
+func _pegarSegurando() -> void:
+	if Input.is_action_pressed('pickup') and not objetivo:
+		_pegarPerto()
+
+
+## O automático (Shift + clique): sem objetivo, vai ao próximo monstro (pela
+## _prioridade) ou ao item mais perto do jogador, a até RAIO_AUTO tiles do
+## _centroAuto. Sem nenhum (ou só os _pulados), desliga.
+func _seguirAuto() -> void:
+	if auto == Auto.NADA or objetivo:
+		return
+	if auto == Auto.ATACAR and _mirarEm(_centroAuto, RAIO_AUTO, jogador.global_position):
+		return
+	if auto == Auto.PEGAR:
+		var item := _itemPerto()
+		if item:
+			_irAte(item, Acao.PEGAR)
+			return
+	print('automático: nada mais em volta')
+	_pararAuto()
+
+
+## Liga o automático [param modo] em volta do [param centro] (coordenadas
+## globais), com os _pulados zerados.
+func _ligarAuto(modo: Auto, centro: Vector2) -> void:
+	auto = modo
+	_centroAuto = centro
+	_pulados.clear()
+	_atualizarInfoSelecionado()
+
+
+func _pararAuto() -> void:
+	if auto == Auto.NADA:
+		return
+	auto = Auto.NADA
+	_atualizarInfoSelecionado()
+
+
+## O item no chão mais perto do jogador, a até RAIO_AUTO tiles do _centroAuto,
+## menos os _pulados (null = nenhum).
+func _itemPerto() -> TmwFloorItem:
+	var tile := mapa.cellAt(jogador.position)
+	var centro := mapa.cellAt(mapa.to_local(_centroAuto))
+	var melhor: TmwFloorItem = null
+	var melhorDist := INF
+	for item in monstros.chao.itens:
+		if _distancia(item.cell, centro) > RAIO_AUTO or item in _pulados or not item.is_visible_in_tree():
+			continue
+		var dist := Vector2(item.cell - tile).length_squared()
+		if dist < melhorDist:
+			melhor = item
+			melhorDist = dist
+	return melhor
 
 
 func _pararMira() -> void:
@@ -338,7 +461,7 @@ func _seguirObjetivo() -> void:
 	if not objetivo:
 		return
 	var tile := mapa.cellAt(jogador.position)
-	if _perto(tile):
+	if _perto(tile) or _falarDaqui(tile):
 		# termina o passo no centro do tile, como no TMW
 		if jogador.andandoSozinho() and jogador.destino() != mapa.cellCenter(tile):
 			jogador.andarPor(PackedVector2Array([mapa.cellCenter(tile)]))
@@ -353,7 +476,8 @@ func _seguirObjetivo() -> void:
 		elif acao == Acao.PEGAR:
 			var item := objetivo as TmwFloorItem
 			_esquecerObjetivo()
-			monstros.chao.pegar(p1, item)
+			if not monstros.chao.pegar(p1, item):
+				_pulados.append(item)  # de outro dono: o automático passa ao próximo
 		elif not _noAlcance:
 			_noAlcance = true
 			monstros.atacar(p1, objetivo as TmwMob)
@@ -365,17 +489,32 @@ func _seguirObjetivo() -> void:
 	elif not jogador.andandoSozinho():
 		# chegou ao fim do caminho e não ficou perto: não tem como chegar
 		print('não dá para chegar até %s' % objetivo.displayName)
-		_semCaminho = objetivo
+		_pulados.append(objetivo)
 		_esquecerObjetivo()
 
 
 ## Se do [param tile] o jogador já alcança o objetivo (para a ação dele).
 func _perto(tile: Vector2i) -> bool:
-	if acao == Acao.FALAR:
-		return mapa.cellCenter(tile).distance_to(objetivo.position) <= ALCANCE
-	var d := (_tileDe(objetivo) - tile).abs()
 	# o item se pega a até 1 tile (o clif_parse_TakeItem)
-	return maxi(d.x, d.y) <= (1 if acao == Acao.PEGAR else p1.attackRange)
+	var alcance: int = ALCANCE if acao == Acao.FALAR else 1 if acao == Acao.PEGAR else p1.attackRange
+	return _distancia(tile, _tileDe(objetivo)) <= alcance
+
+
+## O NPC aonde não dá para chegar perto (atrás de um balcão, ou noutra parte do
+## mapa): parado no fim do caminho, se o [param tile] já é o mais perto a que
+## se chega (o fim de um caminho novo dali), fala dali, a até AREA_NPC tiles.
+func _falarDaqui(tile: Vector2i) -> bool:
+	if acao != Acao.FALAR or jogador.andandoSozinho() or _distancia(tile, _tileDe(objetivo)) > AREA_NPC:
+		return false
+	var caminho := mapa.findPath(tile, _tileDe(objetivo))
+	return caminho.is_empty() or caminho[-1] == tile
+
+
+## A distância em tiles como o tmwa conta: o maior dos dois eixos (o quadrado
+## em volta).
+func _distancia(a: Vector2i, b: Vector2i) -> int:
+	var d := (a - b).abs()
+	return maxi(d.x, d.y)
 
 
 ## O tile do [param ser] (o do item no chão é o dele: a origem fica no alto).
@@ -477,19 +616,32 @@ func _naoPegou(jogadorServidor: PlayerServer, _item: int) -> void:
 		_mostrarTexto('O item é de outra pessoa.', COR_PEGOU, jogador.position + Vector2(0, -32))
 
 
-## O Z (o pickUpItems do ManaVerse): pede o item do tile do jogador ou, sem
-## ele, o primeiro em volta (a até 1 tile).
+## A ação pickup (o Z do pickUpItems do ManaVerse): pede o item do tile do
+## jogador ou, sem ele, o primeiro em volta (a até 1 tile), menos os _pulados.
+## O que o servidor não dá (de outro dono) entra nos _pulados, para a ação
+## segurada não pedir de novo a cada quadro.
 func _pegarPerto() -> void:
 	if not _livre():
 		return
 	var tile := mapa.cellAt(jogador.position)
-	var item := monstros.chao.itemEm(tile)
+	var item: TmwFloorItem = null
+	for celula in [tile] + _vizinhos(tile):
+		var achado := monstros.chao.itemEm(celula)
+		if achado and achado not in _pulados:
+			item = achado
+			break
+	if item and not monstros.chao.pegar(p1, item):
+		_pulados.append(item)
+
+
+## Os 8 tiles em volta do [param tile].
+func _vizinhos(tile: Vector2i) -> Array[Vector2i]:
+	var lista: Array[Vector2i] = []
 	for y in range(-1, 2):
 		for x in range(-1, 2):
-			if not item:
-				item = monstros.chao.itemEm(tile + Vector2i(x, y))
-	if item:
-		monstros.chao.pegar(p1, item)
+			if x or y:
+				lista.append(tile + Vector2i(x, y))
+	return lista
 
 
 ## O p1 morreu (p1.died): o jogador deita, esquece o que ia fazer, e o aviso
@@ -498,6 +650,7 @@ func _jogadorMorreu() -> void:
 	_esquecerObjetivo()
 	_segurando = false
 	_pararMira()
+	_pararAuto()
 	jogador.morrer()
 	_fraseMorte.text = FRASES_MORTE.pick_random()
 	avisoMorte.visible = true
@@ -522,11 +675,13 @@ func _subiuDeNivel(nivel: int) -> void:
 	_mostrarTexto('nível %d!' % nivel, COR_NIVEL, jogador.position + Vector2(0, -32))
 
 
-## As ações move_* cancelaram o caminho: esquece o objetivo e o mouse segurado.
+## As ações move_* cancelaram o caminho: esquece o objetivo, o mouse segurado
+## e o automático.
 func _interrompido() -> void:
 	_esquecerObjetivo()
 	_segurando = false
 	_pararMira()
+	_pararAuto()
 
 
 func _tileDoMouse() -> Vector2i:
@@ -568,6 +723,8 @@ func _atualizarInfoSelecionado() -> void:
 		infoSelecionado.text = 'Selecionado: item no chão %s (%d)' % [selecionado.displayName, (selecionado as TmwFloorItem).item]
 	else:
 		infoSelecionado.text = 'Selecionado: NPC %s' % selecionado.displayName
+	if auto != Auto.NADA:
+		infoSelecionado.text += '\nAutomático: %s em volta (Esc desliga)' % ('atacando' if auto == Auto.ATACAR else 'pegando os itens')
 
 
 func _criarInfoSelecionado() -> void:
@@ -679,6 +836,7 @@ func _carregar(map: Map) -> void:
 	_esquecerObjetivo()
 	_segurando = false
 	_pararMira()
+	_pararAuto()
 	jogador.parar()
 	_limparNpcs()
 	if monstros:
@@ -719,7 +877,7 @@ func _carregar(map: Map) -> void:
 				(fimMapa - inicio) / 1000.0, (fimNpcs - fimMapa) / 1000.0, (fim - fimNpcs) / 1000.0])
 		@warning_ignore("missing_await")
 		_medirPrimeiroQuadro(inicio)
-	info.text = '%s (%s, %s)\nsetas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito: atacar (segurando, o próximo) · clique no item ou Z: pegar · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário' % [
+	info.text = '%s (%s, %s)\nsetas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · segurando: repete · Shift + direito/item: automático · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário' % [
 			mapa.properties.get('name', '?'), mapa.tmxPath.get_file(), 'cena montada' if pelaCena else 'montado na hora']
 
 
@@ -749,6 +907,7 @@ func _teleportado(map: Map, cell: Vector2i) -> void:
 	_esquecerObjetivo()
 	_segurando = false
 	_pararMira()
+	_pararAuto()
 	if map == servidor:
 		jogador.parar()
 		_porJogador(cell)
@@ -764,15 +923,36 @@ func _teleportado(map: Map, cell: Vector2i) -> void:
 	_escurecer(0.0)
 
 
-## Leva o preto do fade até a opacidade [param alfa]: FADE segundos do
-## transparente ao preto (menos, se começar no meio). Um novo fade substitui o
-## que estiver em andamento (um warp enquanto a tela clareia).
+## Leva o preto do fade até [param alfa] (0 = aberto, 1 = tudo preto): FADE
+## segundos (FADE_CIRCULO com o fadeCircular, o furo fechando ou abrindo em
+## volta do jogador) de um ao outro (menos, se começar no meio). Um novo fade
+## substitui o que estiver em andamento (um warp enquanto a tela clareia).
 func _escurecer(alfa: float) -> void:
 	if _tweenFade:
 		_tweenFade.kill()
+	_materialFade.set_shader_parameter('circular', fadeCircular)
+	var atual: float = _materialFade.get_shader_parameter('progresso')
 	_tweenFade = create_tween()
-	_tweenFade.tween_property(_fade, 'color:a', alfa, FADE * absf(alfa - _fade.color.a))
+	var passo := _tweenFade.tween_method(_progressoFade, atual, alfa, (FADE_CIRCULO if fadeCircular else FADE) * absf(alfa - atual))
+	if fadeCircular:
+		# rápido no começo do furo grande (quase todo fora da tela) e devagar
+		# perto do jogador, ao fechar e ao abrir
+		passo.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if alfa > atual else Tween.EASE_IN)
 	await _tweenFade.finished
+
+
+func _progressoFade(valor: float) -> void:
+	_materialFade.set_shader_parameter('progresso', valor)
+	_centralizarFade()
+
+
+## O furo do fadeCircular fica no meio do corpo do jogador (16 pixels acima do
+## pé), na tela, que muda com a câmera e o jogador andando.
+func _centralizarFade() -> void:
+	if not _materialFade or _materialFade.get_shader_parameter('progresso') <= 0.0:
+		return
+	_materialFade.set_shader_parameter('centro', jogador.get_global_transform_with_canvas() * Vector2(0, -16))
+	_materialFade.set_shader_parameter('tamanho', _fade.size)
 
 
 func _criarFade() -> void:
@@ -780,20 +960,24 @@ func _criarFade() -> void:
 	camada.name = 'Fade'
 	camada.layer = 100  # por cima da Interface (layer 1)
 	_fade = ColorRect.new()
-	_fade.color = Color(0, 0, 0, 0)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_materialFade = ShaderMaterial.new()
+	_materialFade.shader = preload('res://testes/fadeCircular.gdshader')
+	_materialFade.set_shader_parameter('progresso', 0.0)
+	_fade.material = _materialFade
 	camada.add_child(_fade)
 	add_child(camada)
 
 
-## O NPC visível mais perto do ponto à frente do jogador, até ALCANCE dele.
+## O NPC visível mais perto do ponto à frente do jogador, até ALCANCE tiles dele.
 func _npcAlvo() -> TmwNpc:
 	var ponto: Vector2 = jogador.position + jogador.frente() * FRENTE
+	var tile := mapa.cellAt(jogador.position)
 	var melhor: TmwNpc = null
 	var melhorDist := INF
 	for npc in npcs:
-		if not npc.is_visible_in_tree() or jogador.position.distance_to(npc.position) > ALCANCE:
+		if not npc.is_visible_in_tree() or _distancia(tile, mapa.cellAt(npc.position)) > ALCANCE:
 			continue
 		var dist := ponto.distance_squared_to(npc.position)
 		if dist < melhorDist:
@@ -877,6 +1061,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		@warning_ignore("missing_await")
 		_falar(alvo)
+	elif event.is_action_pressed('attack') and _livre():
+		# o alvo marcado (se está perto), senão o melhor em volta do jogador; a
+		# ação segurada passa ao próximo (_atacarSegurando)
+		get_viewport().set_input_as_handled()
+		_pulados.clear()
+		_mirarPerto()
+	elif event.is_action_pressed('pickup') and _livre():
+		# depois da interact: o A do controle perto de um NPC fala com ele
+		get_viewport().set_input_as_handled()
+		_pulados.clear()
+		_pegarPerto()
 	elif event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		# consumido: o picking de física (que vem depois) não recebe o clique.
 		# Os seres só dizem se o mouse está em cima (TmwBeing.hovered).
@@ -889,39 +1084,51 @@ func _unhandled_input(event: InputEvent) -> void:
 			_pararMira()
 	elif event is InputEventMouseButton and event.pressed:
 		match event.button_index:
+			# o Alt acelera (o Ctrl é o ataque)
 			MOUSE_BUTTON_WHEEL_UP:
-				camera.zoom = (camera.zoom * (2.0 if event.ctrl_pressed else 1.25)).clampf(ZOOM_MIN, ZOOM_MAX)
+				camera.zoom = (camera.zoom * (2.0 if event.alt_pressed else 1.25)).clampf(ZOOM_MIN, ZOOM_MAX)
 			MOUSE_BUTTON_WHEEL_DOWN:
-				camera.zoom = (camera.zoom * (0.5 if event.ctrl_pressed else 0.8)).clampf(ZOOM_MIN, ZOOM_MAX)
+				camera.zoom = (camera.zoom * (0.5 if event.alt_pressed else 0.8)).clampf(ZOOM_MIN, ZOOM_MAX)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_0, KEY_KP_0:
 				camera.zoom = Vector2.ONE
 			KEY_I:
 				inventario.visible = not inventario.visible
-			KEY_Z:
-				_pegarPerto()
 			KEY_F11:
 				_telaCheia(not _estaEmTelaCheia())
 			KEY_ESCAPE when _estaEmTelaCheia():
 				_telaCheia(false)
 			KEY_ESCAPE:
 				_selecionar(null)
+				_pararAuto()
 
 
-## Clique no mapa (fora da interface): Shift só seleciona, o esquerdo anda
-## ou vai falar com o NPC, e o direito vai atacar o monstro.
+## Clique no mapa (fora da interface): o esquerdo anda, vai falar com o NPC ou
+## pegar o item, e o direito vai atacar o monstro. Com o Shift, o direito e o
+## esquerdo num item ligam o automático, e o esquerdo no resto só seleciona.
+## Sem o Shift, o clique desliga o automático.
 func _clicar(event: InputEventMouseButton) -> void:
 	if not _livre():
 		return
 	var ser := _serSobMouse()
-	if event.shift_pressed:
+	if event.shift_pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		# o monstro do mouse; sem ele, o _seguirAuto escolhe em volta do clique
+		_ligarAuto(Auto.ATACAR, get_global_mouse_position())
+		if not _mirarNoMouse():
+			_esquecerObjetivo()
+	elif event.shift_pressed and ser is TmwFloorItem:
+		_ligarAuto(Auto.PEGAR, get_global_mouse_position())
+		_irAte(ser, Acao.PEGAR)
+	elif event.shift_pressed:
 		_selecionar(ser)
 	elif event.button_index == MOUSE_BUTTON_RIGHT:
+		_pararAuto()
 		_segurandoDireito = true
-		_semCaminho = null
-		_mirarEm(get_global_mouse_position())
+		_pulados.clear()
+		_mirarNoMouse()
 	else:
+		_pararAuto()
 		_pararMira()
 		_segurando = true
 		_apertoEm = event.position

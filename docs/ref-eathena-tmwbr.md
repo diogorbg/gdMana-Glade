@@ -112,6 +112,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `WarpNode` (`_warps.txt`) | `map/npc.c:1310` `npc_parse_warp` | área `xs,ys` + 2 | — |
 | `ScriptNode.touchSize` | `map/npc.c:1547` `npc_parse_script` (o `xs,ys` do cabeçalho) | `xs,ys` × 2 + 1 | — |
 | `moveTo` → `touchAt` | `map/pc.c:4359` `pc_walk`, `map/npc.c:805` `npc_touch_areanpc` | `_touchedNpc` = `areanpc_id` | — |
+| `AREA_NPC` (`testePraiaPorto._falarDaqui`) | `map/npc.c:881` `npc_checknear` (o `area_size` 14 em `map/battle.c:5647`) | fala com o NPC a até `AREA_SIZE + 1` tiles | quem confere é a cena (o cliente), e não o `talkNpc` |
 | `player.warp` | `map/script.c:2256` `buildin_warp` | `SavePoint` e `Save` | `Random`; o `noreturn` do mapa |
 | `_caminhoFacil` (monstros) | `map/path.c:271` `path_search` (`tmwa/path.cpp`) | diagonal até alinhar, depois reto | — |
 | `_podeMover`, `TmxMap.findPath` (diagonal) | `map/path.c:196` `can_move` (`tmwa/path.cpp:227`) | diagonal só com os dois vizinhos livres | o `findPath` usa o `AStarGrid2D` |

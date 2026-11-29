@@ -41,7 +41,8 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `TmwFloorItem.place` | `being/flooritem.cpp:83` `FloorItem::postInit` (o `- 8` do tmwAthena em `:103`) | o ícone no tile, deslocado pelo `subx`/`suby` do servidor - 8 |
 | a origem no alto do tile | `being/flooritem.cpp:114` (`mYDiff = 31`) e `being/actor.h:99` `getSortPixelY` | na ordem por Y, o item fica atrás dos seres do mesmo tile |
 | `Acao.PEGAR` (a até 1 tile) | `being/localplayer.cpp:514` `LocalPlayer::pickUp` (o 3x3 em `:521`) | perto, pega; longe, anda até o item e pega ao chegar |
-| o Z (`_pegarPerto`) | `being/localplayer.cpp:1612` `LocalPlayer::pickUpItems` | o item do tile do jogador; sem ele, um em volta |
+| a ação `pickup` (`_pegarPerto`) | `being/localplayer.cpp:1612` `LocalPlayer::pickUpItems`; a tecla em `input/inputactionmap.h:277` (`keyPickup`) | o item do tile do jogador; sem ele, um em volta. A tecla Z (o botão 1 do controle de lá vira o A daqui) |
+| a ação `attack` (`_mirarPerto`) | `actions/actions.cpp:915` `targetAttack` (`progs/manaverse/`); a tecla em `input/inputactionmap.h:119` (`keyTargetAttack`, o LCtrl) | o alvo marcado, senão o monstro vivo mais perto (lá, até 90 tiles; aqui, `RAIO_AUTO`, e pela `_prioridade`). O X do controle é nosso |
 | `COR_PEGOU` e o aviso | `being/localplayer.cpp:972` e `:1011` (`addMessageToQueue` com o `PICKUP_INFO`), `gui/userpalette.cpp:245` (`0x28dc28`); a recusa em `:942` | o nome do item pego e o "Item belongs to someone else." traduzido |
 
 ## Jogador (`client/tmwBr/jogador.gd`)
