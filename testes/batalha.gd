@@ -45,7 +45,10 @@ const BONUS_DISTANCIA := 80
 ## maior entre x e y). Devolve {dano, golpe (Golpe)}.
 ## [param outros] são os outros atacantes do monstro (o battle_counttargeted):
 ## [quantos contam para a esquiva, quantos para a defesa] (ver CONTA_ESQUIVA).
-## Faltam as flechas (o ataque e o acerto delas).
+## Com arco, soma o ataque da flecha (o arrow_atk, PlayerServer.arrowAtk): no
+## crítico, inteiro; no golpe normal, um sorteio de 0 a ele, antes da defesa.
+## O acerto e o crítico da flecha (arrow_hit e arrow_cri) vêm do equipScript,
+## que ainda não roda (as flechas do TMW-BR não têm).
 static func ataqueDoJogador(p: PlayerServer, alvo: StatusMonstro, distancia: int, outros: Array[int] = [0, 0]) -> Dictionary:
 	# o acerto: 80% com acerto e esquiva iguais, menos a distância (1 tile já tira 2%)
 	var hitrate := p.hit - penalidade(alvo.flee, outros[0], PENALIDADE_ESQUIVA, 1) + 80
@@ -76,9 +79,13 @@ static func ataqueDoJogador(p: PlayerServer, alvo: StatusMonstro, distancia: int
 	var golpe := Golpe.ACERTO
 	if randi() % 1000 < cri:
 		dano += atkmax
+		if arco:
+			dano += p.arrowAtk
 		golpe = Golpe.CRITICO
 	else:
 		dano += atkmin + randi() % (atkmax - atkmin + 1) if atkmax > atkmin else atkmin
+		if arco and p.arrowAtk > 0:
+			dano += randi() % (p.arrowAtk + 1)
 		dano = _defesa(dano, alvo.def, alvo.def2, alvo.vitality, outros[1])
 	dano = maxi(dano, 1)
 	hitrate = maxi(hitrate, 5)

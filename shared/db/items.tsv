@@ -107,10 +107,14 @@ id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	
 521	adaga	Adaga	4	1000	500	100	15		1		2	2	1	1	1
 522	facaAfiada	Faca Afiada	4	100	50	150	10		1		2	2	1	1	1
 526	bolsaMoedas	Bolsa de Moedas	3	100	50	5
+529	flechaFerro	Flecha de Ferro	10	5	2	1	50				2	32768
+530	arcoCurtoAlcance	Arco de Curto Alcançe	4	3000	1500	600	50		4		2	34	1	20	11
 537	chaveTesouro	Chave do Tesouro	3	100	50	2
+545	arcoFloresta	Arco da Floresta	4	5000	2500	1200	70		5		2	34	1	30	11
 564	sueterGolaAlta	Suéter de Gola Alta	5	2000	1000	30		2			2	512		1	0
 569	tocoMadeira	Toco de Madeira	3	20	10	10
 571	setzer	Setzer	4	20000	8000	900	110		1		2	2	1	50	3
+575	arcoDeserto	Arco do Deserto	4	8000	4000	1150	100		7		2	34	1	45	11
 586	shortAlgodao	Short de Algodão	5	1000	500	15		2			2	1		1	0
 601	escudoAco	Escudo de Aço	5	40000	3000	2500		20			2	32		50	0
 624	sueterDecoteV	Suéter com Decote em V	5	6000	3000	35		2			2	512		1	0
@@ -147,6 +151,9 @@ id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	
 735	botasAlgodao	Botas de Algodão	5	2000	500	10		1		1	2	64		0	0
 740	raiz	Raiz	3	500	250	5
 741	luvasAlgodao	Luvas de Algodão	5	2000	500	10		1			2	4		0	0
+762	flechaTerranite	Flecha de Terranite	10	3	1	1	25	0	0		2	32768
+1199	flecha	Flecha	10	3	1	1	25	0	0		2	32768
+1200	arco	Arco	4	1000	500	20	20		5		2	34	1	1	11
 1202	camisaAlgodao	Camisa de Algodão	5	10	5	13		2			2	512		0	0
 1255	orelhasLebre	Orelhas de Lebre	5	7000	5000	20		1		4	2	256		1	0
 2050	camisaVermelhaAlgodao	Camisa Vermelha de Algodão	5	10	5	20		2			2	512		0	0
@@ -309,3 +316,5 @@ id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	
 3143	bilheteMagico	bilheteMagico	3	500	10	1
 3217	corda	Corda	3	500	250	20
 3267	calcaAlgodao	calcaAlgodao	5	1000	500	15		2			2	1		1	0
+3418	flechaEnvenenada	Flecha (Envenenada)	10	10	3	1	75	0	0		2	32768
+3419	flechaFerroEnvenenada	Flecha de Ferro (Envenenada)	10	15	5	1	100	0	0		2	32768

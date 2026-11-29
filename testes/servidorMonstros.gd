@@ -14,9 +14,9 @@ extends Node
 ## contínuo): um golpe a cada adelay enquanto ele está no alcance, com o dano da
 ## Batalha. A cada golpe, o sinal golpe (a deixa do cliente para a animação e o
 ## número). O monstro sem vida morre (sinal morreu): dá a exp a quem causou o
-## dano (pelo dano de cada um), sorteia os drops (direto no inventário de quem
-## mais causou dano: ainda não há item no chão), deixa o corpo no chão (como o
-## ManaVerse) e renasce noutro tile da área do spawn, com mutações novas.
+## dano (pelo dano de cada um), sorteia os drops (que caem no chão meio segundo
+## depois, no chao, com a vez de quem causou mais dano), deixa o corpo no chão
+## (como o ManaVerse) e renasce noutro tile da área do spawn, com mutações novas.
 ##
 ## A IA é a do mob_ai_sub_hard do eAthena, pensando a cada 100 ms (ver
 ## _pensar): o monstro que apanha revida, o agressivo ataca quem chega a menos
@@ -34,6 +34,7 @@ signal golpeNoJogador(mob: TmwMob, jogador: PlayerServer, dano: int, tipo: Batal
 ## O [param mob] morreu. Ele fica escondido até renascer (no mesmo nó).
 signal morreu(mob: TmwMob)
 
+const ItensNoChao := preload('res://testes/itensNoChao.gd')
 const MOB_DB := 'res://server/npcsTmwBr/mobs.tsv'
 ## Bit do modo (mob_db) de quem anda.
 const MODE_CAN_MOVE := 1
@@ -79,8 +80,14 @@ const REFAZER_CAMINHO := 0.5
 ## O mob_check_attack: o alvo a esta distância, ou mais, é esquecido.
 const ATAQUE_MAX := 13
 
+## O drop cai no chão este tempo depois da morte (os 500 ms do add_timer do
+## mob_delay_item_drop), mais 1 ms por drop.
+const DROP_ATRASO := 0.5
+
 ## Os monstros criados (os vivos e os que esperam para renascer).
 var monstros: Array[TmwMob] = []
+## Os itens no chão do mapa (criado no iniciar), onde caem os drops.
+var chao: ItensNoChao
 ## O estado de combate de cada monstro.
 var status: Dictionary[TmwMob, StatusMonstro] = {}
 ## O mapa do servidor dos monstros (o Map do gdMana): só ganha exp e só é
@@ -107,6 +114,11 @@ var _mapa: TmxMap
 ## Cria os monstros dos spawns de [param mobsTxt] em [param mapa]. Devolve quantos.
 func iniciar(mapa: TmxMap, mobsTxt: String) -> int:
 	_mapa = mapa
+	chao = ItensNoChao.new()
+	chao.name = 'Chao'
+	chao.monstros = self
+	chao.iniciar(mapa)
+	add_child(chao)
 	_lerMobDb()
 	for spawn in _lerSpawns(mobsTxt):
 		var classe: int = spawn['classe']
@@ -339,7 +351,7 @@ func _golpeDoMonstro(mob: TmwMob, st: StatusMonstro) -> void:
 	st.atacando = true
 	# parede no meio (o battle_check_range do battle_weapon_attack): não golpeia,
 	# mas continua tentando
-	if distancia >= 2 and _caminhoFacil(tile, p.cell).is_empty():
+	if distancia >= 2 and not _semObstaculo(tile, p.cell):
 		return
 	var r := Batalha.ataqueDoMonstro(st, p, _outrosNoJogador(p, mob))
 	st.ultimoGolpe = r['golpe']
@@ -370,12 +382,27 @@ func _podeAlcancar(mob: TmwMob, p: PlayerServer, alcance: int) -> bool:
 
 
 ## O battle_check_range: [param para] está a até [param alcance] tiles de
-## [param de] e, a 2 ou mais, sem parede no meio (o caminho fácil).
+## [param de] e, a 2 ou mais, sem parede no meio (o _semObstaculo).
 func _alcanca(de: Vector2i, para: Vector2i, alcance: int) -> bool:
 	var d := _tiles(de, para)
 	if d > alcance:
 		return false
-	return d < 2 or not _caminhoFacil(de, para).is_empty()
+	return d < 2 or _semObstaculo(de, para)
+
+
+## O teste de parede no meio do battle_check_range (para 2 tiles ou mais): o
+## caminho fácil de [param de] até [param para] ou, sem ele, o de um tile ao
+## lado de cada um (um passo de [param de] para o alvo até um passo antes de
+## [param para]), que deixa golpear em volta da quina da parede.
+## Assim mesmo no eAthena do TMW-BR: o passo sai da distância sem o sinal (o
+## abs), então vai sempre para +x e +y a partir de [param de] (e para -x e -y a
+## partir de [param para]), e só ajuda quem golpeia para baixo e para a direita.
+## O tmwa corrigiu o sinal.
+func _semObstaculo(de: Vector2i, para: Vector2i) -> bool:
+	if not _caminhoFacil(de, para).is_empty():
+		return true
+	var passo := (para - de).abs().sign()
+	return not _caminhoFacil(de + passo, para - passo).is_empty()
 
 
 ## O caminho de verdade (o path_search sem o "fácil"), pelo findPath do mapa.
@@ -452,7 +479,7 @@ func _golpear(p: PlayerServer) -> void:
 		_ataques.erase(p)
 		return
 	var adelay := p.adelay / 1000.0
-	if distancia >= 2 and _caminhoFacil(p.cell, tileMob).is_empty():
+	if distancia >= 2 and not _semObstaculo(p.cell, tileMob):
 		# parede no meio (o battle_check_range): tenta de novo no próximo golpe
 		_podeGolpear[p] = agora + adelay
 		_ataques[p]['quando'] = _podeGolpear[p]
@@ -533,8 +560,8 @@ func _danificar(mob: TmwMob, p: PlayerServer, dano: int) -> void:
 ## A parte da morte do mob_damage: a exp, os drops, o corpo e a hora de renascer.
 func _morrer(mob: TmwMob, matador: PlayerServer) -> void:
 	var st := status[mob]
-	var mvp := _darExp(st, matador)
-	_sortearDrops(st, mvp)
+	var donos := _darExp(st, matador)
+	_sortearDrops(st, donos, _mapa.cellAt(mob.position))
 	for p in _ataques.keys():
 		if _ataques[p]['alvo'] == mob:
 			_ataques.erase(p)
@@ -558,18 +585,21 @@ func _morrer(mob: TmwMob, matador: PlayerServer) -> void:
 @warning_ignore_start("integer_division")
 ## A exp do mob_damage (a fórmula do Fate, do TMW): cada jogador do mapa ganha
 ## pela parte da vida que tirou (256 = toda), com o bônus de grupo, e no máximo
-## o dobro. Devolve quem causou mais dano (o mvp_sd; sem ninguém no mapa, o
-## [param matador]), que é quem fica com os drops.
-func _darExp(st: StatusMonstro, matador: PlayerServer) -> PlayerServer:
+## o dobro. Devolve os donos dos drops: [o mvp_sd, o second_sd, o third_sd].
+## O mvp é quem causou mais dano (sem ninguém no mapa, o [param matador]).
+## Assim mesmo no original: o segundo e o terceiro não são os do 2º e do 3º
+## maior dano, e sim os que eram o mvp antes de outro passar (na ordem do
+## dmglog, que aqui é a do primeiro golpe de cada um).
+func _darExp(st: StatusMonstro, matador: PlayerServer) -> Array[PlayerServer]:
 	var validos: Array[PlayerServer] = []
 	for p in st.danos:
 		if is_instance_valid(p):
 			validos.append(p)
-	var mvp := matador
+	var donos: Array[PlayerServer] = [matador, null, null]
 	var mvpDano := 0
 	for p in validos:
 		if _noMapa(p) and not p.isDead() and st.danos[p] > mvpDano:
-			mvp = p
+			donos = [p, donos[0], donos[1]]
 			mvpDano = st.danos[p]
 	for p in validos:
 		if not _noMapa(p):
@@ -580,22 +610,24 @@ func _darExp(st: StatusMonstro, matador: PlayerServer) -> PlayerServer:
 		var base := maxi(int(((st.baseExp * st.xpBonus) >> 10) * per / 256), 1)
 		var job := maxi(int(st.jobExp * per / 256), 1)
 		p.getExp(base, job)
-	return mvp
+	return donos
 @warning_ignore_restore("integer_division")
 
 
 ## O sorteio dos drops do mob_damage: cada um sai com a chance dele (em
-## centésimos de %). No original, o item cai no chão (meio segundo depois), e
-## quem mais causou dano pega primeiro. Aqui, vai direto para o inventário
-## dele. Item que não está no items.tsv só é avisado.
-func _sortearDrops(st: StatusMonstro, dono: PlayerServer) -> void:
-	for drop in st.drops:
+## centésimos de %) e cai no chão (o chao) em volta do [param tile] do monstro
+## DROP_ATRASO depois (o mob_delay_item_drop; o item_auto_get do TMW-BR é "no"),
+## com a vez dos [param donos] (ver _darExp). Item que não está no items.tsv
+## só é avisado.
+func _sortearDrops(st: StatusMonstro, donos: Array[PlayerServer], tile: Vector2i) -> void:
+	for i in st.drops.size():
+		var drop: Array = st.drops[i]
 		if drop[1] <= randi() % 10000:
 			continue
 		if not Registry.itemName(drop[0]):
 			print('servidorMonstros: drop %d (do monstro %d) fora do items.tsv' % [drop[0], st.classe])
-		elif is_instance_valid(dono):
-			dono.addItem(drop[0])
+			continue
+		get_tree().create_timer(DROP_ATRASO + i / 1000.0).timeout.connect(chao.soltar.bind(drop[0], 1, tile, donos))
 
 
 func _noMapa(p: PlayerServer) -> bool:

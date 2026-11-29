@@ -26,7 +26,8 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `hit`, `flee`, `flee2` | `map/battle.c:449`, `:410`, `:488` `battle_get_hit/flee/flee2` | jogador e monstro, sem estados | — |
 | `def2`, `baseAtk` | `map/battle.c:873`, `:563` `battle_get_def2/baseatk` | idem | — |
 | `adelay`, `amotion`, `dmotion` | `map/battle.c:996`, `:1070`, `:1133` `battle_get_adelay/amotion/dmotion` | idem; `monster_max_aspd` em `:1063` | — |
-| alcance e parede no meio (no `_golpear`) | `map/battle.c:5387` `battle_check_range` | o caminho "fácil" | — |
+| alcance e parede no meio (`_alcanca`, `_semObstaculo`) | `map/battle.c:5387` `battle_check_range` | o caminho "fácil" e, sem ele, o do tile vizinho (`:5424`), com o passo sem sinal de lá (o `tmwa/battle.cpp:2322` corrige) | — |
+| flecha no dano (`Batalha.ataqueDoJogador`) | `map/battle.c:2831` (`state.arrow_atk` com arco), crítico em `:2952`, golpe normal em `:3005` | o `arrow_atk` inteiro no crítico, sorteado no normal | `arrow_hit`, `arrow_cri`, `arrow_ele` (vêm do `equipScript`) |
 | limites (`MAX_HP`, `MIN_ASPD`...) | `conf/battle_athena.conf`, lido em `map/battle.c:5449` `battle_config_read` | constantes no `PlayerServer`/`StatusMonstro` | — |
 
 ## Ataque do jogador
@@ -36,7 +37,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `atacar` (`testes/servidorMonstros.gd`) | `map/pc.c:4978` `pc_attack` | ataque contínuo | — |
 | `_golpear` (um golpe a cada `adelay`) | `map/pc.c:4829` `pc_attack_timer` | um tile a mais que o `attackRange` | — |
 | `pararAtaque` | `map/pc.c:5021` `pc_stopattack` | — | — |
-| `_gastarFlecha` | `map/battle.c:4749` (`arrow_decrement`), `map/clif.c:2790` `clif_arrow_fail` | gasta uma por tiro; sem flecha não atira | o dano da flecha |
+| `_gastarFlecha` | `map/battle.c:4749` (`arrow_decrement`), `map/clif.c:2790` `clif_arrow_fail` | gasta uma por tiro, antes do dano; sem flecha não atira | — |
 | sinal `golpe` | `map/clif.c:3746` `clif_damage` | a deixa do cliente | — |
 
 ## Monstros
@@ -63,15 +64,27 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `_comecarAtaque` | `map/mob.c:966` `mob_changestate` (`MS_ATTACK`) | o revide espera o `amotion` | — |
 | `_golpeDoMonstro` | `map/mob.c:908` `mob_attack`, `:811` `mob_check_attack` | um golpe a cada `adelay`, alcance + 1 de quem anda | — |
 | `_atacavel`, `MODE_PODE_ATACAR` | `map/mob.c:1498` `mob_target`, o `mode & 0x80` | vivo, no mapa, sem invencibilidade | esconder-se, GM |
-| `_darExp` (fórmula do Fate) | `map/mob.c:2933` (dentro do `mob_damage`); bônus de grupo `damage_bonus_factor` em `:2575` | | a fórmula do jAthena (`:2920`) está comentada lá |
-| `_sortearDrops` | `map/mob.c:2998` (dentro do `mob_damage`) | direto no inventário de quem deu mais dano | item no chão (`mob_delay_item_drop`, `:2426`), drops de MVP |
+| `_darExp` (fórmula do Fate) | `map/mob.c:2933` (dentro do `mob_damage`); bônus de grupo `damage_bonus_factor` em `:2575` | os donos dos drops (`mvp_sd`, `second_sd`, `third_sd`, `:2890`) | a fórmula do jAthena (`:2920`) está comentada lá |
+| `_sortearDrops` | `map/mob.c:2998` (dentro do `mob_damage`), o timer em `:3034`, `:2426` `mob_delay_item_drop` | no chão 500 ms + 1 ms por drop depois, com os 3 donos (`item_auto_get: no`) | drops de MVP, `drops_by_luk` (0 no TMW-BR) |
+
+## Itens no chão (`testes/itensNoChao.gd`)
+
+| Nosso código | Original | Portado | Falta ou difere |
+|---|---|---|---|
+| `soltar` | `map/map.c:927` `map_addflooritem` → `:865` `map_addflooritem_any` | a vez dos donos (`item_first/second/third_get_time` do `conf/battle_athena.conf:81`), o `subx`/`suby` | o `type` 1 (drop de MVP) |
+| tile do item | `map/map.c:815` `map_searchrandfreecell` | o sorteio no 3x3 | — |
+| `TEMPO_NO_CHAO`, `_tirar` | `flooritem_lifetime` (`conf/battle_athena.conf:78`), `map/map.c:788` `map_clearflooritem_timer` | 120 s | — |
+| `pegar` | `map/clif.c:7603` `clif_parse_TakeItem`, `map/pc.c:3621` `pc_takeitem` | vivo, sem NPC, a até 1 tile; os donos repetidos; para o ataque | peso (`pc_additem` falha) |
+| `_podePegarDe` | `map/pc.c:3583` `can_pick_item_up_from` | ninguém, ele mesmo, fora do jogo ou do mapa, a mais de 20 tiles (`drop_pickup_safety_zone`, o padrão em `map/battle.c:5478`) | grupo e casamento |
 | `_morrer` (hora de renascer) | `map/mob.c:1156` `mob_setdelayspawn` | `delay1`/`delay2` do `_mobs.txt`, mínimo 5 s | — |
 
 ## Jogador: status, itens e equipamento
 
 | Nosso código | Original | Portado | Falta ou difere |
 |---|---|---|---|
-| `PlayerServer.calcStatus` | `map/pc.c:1263` `pc_calcstatus` | o caminho do TMW-BR; `attackrange` em `:1579` | bônus do `equipScript`, `matk`/`mdef` |
+| `PlayerServer.calcStatus` | `map/pc.c:1263` `pc_calcstatus` | o caminho do TMW-BR; `attackrange` em `:1579`; `arrow_atk` em `:1653`; `nhealhp`/`nhealsp` em `:1987` | bônus do `equipScript` (com eles, `arrow_hit`, `arrow_cri` e `arrow_range`, `:2551`), `matk`/`mdef` |
+| `_naturalHeal` (no `_process`) | `map/pc.c:8474` `pc_natural_heal` (a cada `NATURAL_HEAL_INTERVAL`, `map/map.h:40`), `:8393` `pc_natural_heal_sub`, `:8062` `pc_natural_heal_hp`, `:8186` `pc_natural_heal_sp`; os intervalos em `conf/battle_athena.conf:329` | a vida só parado (o `walktimer`), a mana sempre; a conta zera com a barra cheia | peso, sentar, estados, habilidades, a cura aos poucos do `itemheal` (o `quick_regeneration`) |
+| `_isWalking`, `WALK_STEP` | o `walktimer`; `DEFAULT_WALK_SPEED` (150) em `tmw-br-dev/eathena/src/common/mmo.h:33` | andando = entrou num tile há menos de 2 passos | o servidor não tem o caminho |
 | vida pelo nível | `map/pc.c:8991` `pc_calc_sigma` (`hp_sigma_val`) | — | — |
 | dados da classe (`JOB_*`) | `db/job_db1.txt`, lido em `map/pc.c:8678` `pc_readdb` | só Novice | — |
 | `getExp` | `map/pc.c:5224` `pc_gainexp` (o `multi_level_up` em `:5261`) | sobe de nível | o nível da profissão (`pc_checkjoblevelup`, `:5184`) |

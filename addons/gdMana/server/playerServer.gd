@@ -120,6 +120,15 @@ var amotion := 0
 var adelay := 0
 ## Quanto tempo o golpe recebido segura o jogador (o dmotion), em ms.
 var dmotion := 0
+## O ataque da flecha equipada (o arrow_atk: o ItemRes.atk dela), que só conta
+## com arco. O acerto, o crítico e o alcance da flecha (arrow_hit, arrow_cri,
+## arrow_range) vêm do equipScript, que ainda não roda (no TMW-BR, as flechas
+## não têm script).
+var arrowAtk := 0
+## A vida e a mana que voltam sozinhas a cada vez (o nhealhp e o nhealsp; ver
+## _naturalHeal()).
+var nhealHp := 1
+var nhealSp := 1
 
 ## Tile onde o jogador está no mapa (o x, y do eAthena). Quem anda é o
 ## cliente: ele avisa cada tile novo com moveTo(). O warp muda direto.
@@ -137,6 +146,14 @@ var invincibleUntil := 0
 ## O NPC (npcId) em cuja área de toque o jogador está e que já rodou o
 ## _onTouch: o areanpc_id do eAthena ('' = nenhum).
 var _touchedNpc := ''
+## Quando (Time.get_ticks_msec()) o jogador entrou no último tile andando (o
+## moveTo): é por ele que o servidor sabe se ele está andando (_isWalking()).
+var _movedAt := -WALK_STEP * 2
+## A vida que volta sozinha: o tempo parado acumulado (o hp_sub), o da mana (o
+## sp_sub) e a hora da última conta (ver _process).
+var _hpSub := 0
+var _spSub := 0
+var _healTick := 0
 
 ## Valor de cada quest, pelo nome no enum de quests do jogo (Registry.quests).
 var quests: Dictionary[String, int] = {}
@@ -176,6 +193,15 @@ func _ready() -> void:
 	calcStatus()
 	# como o clif_parse_LoadEndAck: o jogador que acabou de entrar não é atacado
 	_setInvincible()
+	_healTick = Time.get_ticks_msec()
+
+## O pc_natural_heal do eAthena: a cada NATURAL_HEAL_INTERVAL, a vida e a mana
+## que voltam sozinhas, pelo tempo que passou desde a última vez.
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_msec()
+	if now - _healTick >= NATURAL_HEAL_INTERVAL:
+		_naturalHeal(now - _healTick)
+		_healTick = now
 
 ## Conversa com um NPC do mapa e espera ela terminar. `npcId` é o nome do nó
 ## ScriptNode (não o `name` do ScriptRes, que é o mostrado).
@@ -438,6 +464,57 @@ func endInvincible() -> void:
 func _setInvincible() -> void:
 	invincibleUntil = Time.get_ticks_msec() + INVINCIBLE_TIME
 
+## A vida e a mana que voltam com o tempo (o natural_heal do eAthena), em ms:
+## a conta roda a cada NATURAL_HEAL_INTERVAL (o do map.h), e, do
+## battle_athena.conf do TMW-BR, a vida volta a cada NATURAL_HEAL_HP_INTERVAL
+## parado, e a mana, a cada NATURAL_HEAL_SP_INTERVAL (andando também).
+const NATURAL_HEAL_INTERVAL := 500
+const NATURAL_HEAL_HP_INTERVAL := 6000
+const NATURAL_HEAL_SP_INTERVAL := 8000
+## O passo do jogador, em ms por tile (o DEFAULT_WALK_SPEED do eAthena). Quem
+## anda é o cliente, então o servidor só sabe do passo pelo moveTo: o jogador
+## está andando se entrou num tile há menos de 2 passos (o da diagonal é 1,4).
+const WALK_STEP := 150
+
+## O pc_natural_heal_sub do eAthena, a cada NATURAL_HEAL_INTERVAL (o [param diff]
+## é o tempo desde a última vez, em ms): o tempo parado se acumula (o hp_sub),
+## e cada NATURAL_HEAL_HP_INTERVAL dele devolve nhealHp de vida. Andar zera a
+## conta da vida (o walktimer), mas não a da mana, que devolve nhealSp a cada
+## NATURAL_HEAL_SP_INTERVAL. Com a vida (ou a mana) cheia, a conta dela zera.
+## Morto, nada volta. Ainda não há o peso (o natural_heal_weight_rate: lá, com
+## metade do peso máximo, nada volta), sentar (que dobra) nem os estados.
+func _naturalHeal(diff: int) -> void:
+	if isDead():
+		_hpSub = 0
+		_spSub = 0
+		return
+	if hp >= maxHp or _isWalking():
+		_hpSub = 0
+	else:
+		_hpSub += diff
+		while _hpSub >= NATURAL_HEAL_HP_INTERVAL:
+			_hpSub -= NATURAL_HEAL_HP_INTERVAL
+			if hp + nhealHp <= maxHp:
+				hp += nhealHp
+			else:
+				hp = maxHp
+				_hpSub = 0
+	if sp >= maxSp:
+		_spSub = 0
+	else:
+		_spSub += diff
+		while _spSub >= NATURAL_HEAL_SP_INTERVAL:
+			_spSub -= NATURAL_HEAL_SP_INTERVAL
+			if sp + nhealSp <= maxSp:
+				sp += nhealSp
+			else:
+				sp = maxSp
+				_spSub = 0
+
+## Se o jogador está andando (o walktimer do eAthena), pelo último moveTo.
+func _isWalking() -> bool:
+	return Time.get_ticks_msec() - _movedAt < WALK_STEP * 2
+
 # --- Atributos e status ---------------------------------------------------
 
 ## Os dados da classe do personagem, do job_db1.txt do TMW-BR: a classe 0
@@ -599,17 +676,21 @@ func _statusChanged() -> void:
 ## _ready, ao mudar um atributo ou o nível e ao equipar ou tirar um item.
 ## As contas são as de lá, só do caminho que o TMW-BR percorre: sem
 ## habilidades, sem estados (veneno, bênção...), sem refino e sem cartas.
-## Ainda faltam os bônus do equipScript (os atributos são só os base), a
-## magia (matk, mdef) e as flechas (o ataque e o alcance delas).
+## Ainda faltam os bônus do equipScript (os atributos são só os base, e a
+## flecha só tem o ataque) e a magia (matk, mdef).
 func calcStatus() -> void:
 	# o equipamento: cada item conta uma vez (a arma de duas mãos ocupa duas
-	# posições), e a flecha fica de fora (lá, ela soma ao arrow_atk)
+	# posições), e a flecha fica de fora (ela soma ao arrowAtk)
 	watk = 0
 	def = 0
 	attackRange = 0
+	arrowAtk = 0
 	for item in _equippedItems():
 		var res := Registry.getItem(item)
-		if not res or res.loc & ItemRes.Loc.ARROW: continue
+		if not res: continue
+		if res.loc & ItemRes.Loc.ARROW:
+			arrowAtk += res.atk
+			continue
 		def += res.def
 		if res.type == ItemRes.Type.WEAPON:
 			watk += res.atk
@@ -651,6 +732,10 @@ func calcStatus() -> void:
 	if maxSp < 0 or maxSp > MAX_SP: maxSp = MAX_SP
 	hp = mini(hp, maxHp)
 	sp = mini(sp, maxSp)
+	# o que volta sozinho a cada vez (o _naturalHeal)
+	nhealHp = 1 + vitality / 5 + maxHp / 200
+	nhealSp = 1 + intelligence / 6 + maxSp / 100
+	if intelligence >= 120: nhealSp += ((intelligence - 120) >> 1) + 4
 
 ## O hp_sigma_val do eAthena (o pc_calc_sigma) no nível `level`: a vida que a
 ## classe ganha por nível, arredondada para baixo em centenas a cada nível.
@@ -666,8 +751,8 @@ static func _hpSigma(level: int) -> int:
 func listStatus() -> void:
 	print_rich('[color=#a1ffe0]%s: nível %d (exp %d/%d, profissão %d) · for %d agi %d vit %d int %d des %d sor %d (%d pontos)[/color]' % [
 		playerName, baseLevel, baseExp, nextBaseExp(), jobExp, strength, agility, vitality, intelligence, dexterity, luck, statusPoint])
-	print_rich('[color=#a1ffe0]  hp %d/%d · sp %d/%d · atk %d + %d · def %d + %d · hit %d · flee %d (%d) · crítico %d · alcance %d · arma %d · aspd %d · dmotion %d[/color]' % [
-		hp, maxHp, sp, maxSp, baseAtk, watk, def, def2, hit, flee, flee2, critical, attackRange, weaponType, aspd, dmotion])
+	print_rich('[color=#a1ffe0]  hp %d/%d (+%d) · sp %d/%d (+%d) · atk %d + %d (flecha %d) · def %d + %d · hit %d · flee %d (%d) · crítico %d · alcance %d · arma %d · aspd %d · dmotion %d[/color]' % [
+		hp, maxHp, nhealHp, sp, maxSp, nhealSp, baseAtk, watk, arrowAtk, def, def2, hit, flee, flee2, critical, attackRange, weaponType, aspd, dmotion])
 
 ## Atalhos para conferir o sex (no eAthena, Sex == 0 / Sex == 1).
 func isFemale() -> bool: return sex == Sex.FEMALE
@@ -687,6 +772,7 @@ func isMale() -> bool: return sex == Sex.MALE
 func moveTo(to: Vector2i) -> void:
 	if to == cell: return
 	cell = to
+	_movedAt = Time.get_ticks_msec()
 	endInvincible()
 	var map := get_parent() as Map
 	var node := map.touchAt(to) if map else null

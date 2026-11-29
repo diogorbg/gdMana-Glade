@@ -34,6 +34,16 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `corpseTime` | `being/being.cpp:1996` (no `Being::logic`; o `removeDeadBeings` do tmwa) | `speed` × max(quadros da ação `dead`, 10) ms |
 | o corpo é do cliente | idem | o servidor tira o monstro na hora; o cliente o mostra até o tempo acabar |
 
+## Item no chão (`client/tmwBr/tmwFloorItem.gd`, `testes/testePraiaPorto.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| `TmwFloorItem.place` | `being/flooritem.cpp:83` `FloorItem::postInit` (o `- 8` do tmwAthena em `:103`) | o ícone no tile, deslocado pelo `subx`/`suby` do servidor - 8 |
+| a origem no alto do tile | `being/flooritem.cpp:114` (`mYDiff = 31`) e `being/actor.h:99` `getSortPixelY` | na ordem por Y, o item fica atrás dos seres do mesmo tile |
+| `Acao.PEGAR` (a até 1 tile) | `being/localplayer.cpp:514` `LocalPlayer::pickUp` (o 3x3 em `:521`) | perto, pega; longe, anda até o item e pega ao chegar |
+| o Z (`_pegarPerto`) | `being/localplayer.cpp:1612` `LocalPlayer::pickUpItems` | o item do tile do jogador; sem ele, um em volta |
+| `COR_PEGOU` e o aviso | `being/localplayer.cpp:972` e `:1011` (`addMessageToQueue` com o `PICKUP_INFO`), `gui/userpalette.cpp:245` (`0x28dc28`); a recusa em `:942` | o nome do item pego e o "Item belongs to someone else." traduzido |
+
 ## Jogador (`client/tmwBr/jogador.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |

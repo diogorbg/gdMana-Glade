@@ -22,9 +22,10 @@ Mapas do TMW-BR (`tmwdata` de 2013): `maps/007.tmx` (Praia do Porto), `maps/007-
 
 ## Seres
 
-- **`TmwBeing`** (`tmwBeing.gd`, `@abstract`): a base do `TmwNpc` e do `TmwMob`, com o `displayName`, o `highlighted`, o `selected` (nome à mostra e uma elipse embaixo do pé, na cor `markColor`) e a área do mouse (Area2D na camada de física 32 + `physics_object_picking`), que só diz se o mouse está em cima (`hovered`): quem decide o clique é a cena. A subclasse cria os sprites no `_ready` e chama `_setupBeing(rect)`.
+- **`TmwBeing`** (`tmwBeing.gd`, `@abstract`): a base do `TmwNpc`, do `TmwMob` e do `TmwFloorItem`, com o `displayName`, o `highlighted`, o `selected` (nome à mostra e uma elipse embaixo do pé, na cor `markColor`) e a área do mouse (Area2D na camada de física 32 + `physics_object_picking`), que só diz se o mouse está em cima (`hovered`): quem decide o clique é a cena. A subclasse cria os sprites no `_ready` e chama `_setupBeing(rect)`.
 - **`TmwMob`** (`tmwMob.gd`): o visual de um monstro pela classe do mob_db (`monster`, ex.: 1002) no `monsters.xml` (com o `offset`), que anda pelo caminho que recebe em `walk(pontos)` (sinal `arrived`; `stopAtNextTile()` termina o passo e para, `destination()` é o fim do caminho, `corpse()` dá o corpo morto e `corpseTime(msPorTile)` o tempo dele na tela). `attack(ponto, duracao)` mostra o golpe (a ação `attack`, esticada para a `duracao`, o `amotion`; sem ela, a `stand`), e andar o interrompe. Não decide para onde ir.
 - **`TmwNpc`** (`tmwNpc.gd`, um `TmwBeing`): o visual de um NPC pela aparência do `npcs.xml` (com `variant`). Não conhece o servidor.
+- **`TmwFloorItem`** (`tmwFloorItem.gd`, um `TmwBeing`): um item no chão (o `FloorItem` do ManaVerse), com o ícone do `TmwItems` (sem ícone, um quadrado amarelo) e o nome com a quantidade. `place(mapa, tile, sub)` põe no tile com o deslocamento do servidor (o `subx`/`suby` - 8, como o ManaVerse com o tmwAthena) e guarda o `cell`. A origem fica no alto do tile (o ícone, `ICON_Y` abaixo): na ordem por Y, o item fica atrás dos seres do mesmo tile. Quem cria e tira é o servidor (`testes/itensNoChao.gd`, `docs/combate.md`).
 
 ## Jogador (`jogador.tscn`)
 

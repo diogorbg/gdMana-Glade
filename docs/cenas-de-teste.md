@@ -37,9 +37,10 @@ Mapa 007 com o jogador e os NPCs, e o 007-4 pelos warps. O combate e os monstros
 - **Barras** embaixo, à esquerda (`_criarBarras`, atualizadas a cada quadro): o nível, os pontos de atributo e o "invencível", e a vida, a mana e a exp do `p1` (a exp contra o `nextBaseExp()`). O `p1.leveledUp` mostra o "nível N!" em cima dele.
 - **Morte:** no `p1.died`, o jogador deita (`jogador.morrer`), o objetivo é esquecido e o aviso de morte aparece no meio da tela (uma frase sorteada e o botão Reviver, com o foco: o A do controle e o Enter apertam). Morto, não anda nem clica (`_livre`). O Reviver chama o `p1.respawn()`: o `p1.respawned` levanta o jogador, e o warp para o hospital (`saveMap` `007-4`) troca o mapa com o fade.
 - **Shift + clique** só seleciona (o `infoSelecionado` mostra o `monstros.descrever(mob)`, com o alvo do monstro; no vazio ou com Esc, tira a seleção).
+- **Item no chão** (os drops, `docs/combate.md`): o clique vai até ele (`Acao.PEGAR`, a até 1 tile; o tile é o `TmwFloorItem.cell`, pelo `_tileDe`) e pede `monstros.chao.pegar(p1, item)`. O **Z** pega o item do tile do jogador ou, sem ele, um em volta (o `pickUpItems` do ManaVerse). O nome do item pego sobe de cima do jogador, na cor do aviso do ManaVerse (`COR_PEGOU`), e o item de outro dono avisa "O item é de outra pessoa.".
 - A cena consome os cliques dos botões esquerdo e direito no `_unhandled_input` (o picking de física não os recebe) e pergunta a cada ser se o mouse está em cima (`TmwBeing.hovered`).
 - **Sem mouse:** a ação `interact` do projeto (A do controle, Enter, Espaço) fala com o NPC destacado (o mais perto da frente do jogador, até 2 tiles). Na conversa, o direcional escolhe a opção (as `ui_up/down` padrão já têm o controle) e o A avança: a `ui_accept` está sobrescrita no `project.godot` com o A, porque a padrão da 4.7.2 não tem botão de controle.
-- **Inventário** à direita (tecla I): o clique equipa, tira ou usa o item, e o `p1` começa com os `ITENS_INICIAIS` (roupas de cada posição, a Setzer e o Escudo de Aço da espada da rocha, que pedem o nível 50, o do `p1`, e a saia, que o `p1` masculino não veste).
+- **Inventário** à direita (tecla I): o clique equipa, tira ou usa o item, e o `p1` começa com os `ITENS_INICIAIS` (roupas de cada posição, a Setzer e o Escudo de Aço da espada da rocha, que pedem o nível 50, o do `p1`, a saia, que o `p1` masculino não veste, e o Arco da Floresta com flechas e flechas de ferro).
 
 ### Servidor e mapas
 
@@ -52,6 +53,7 @@ Mapa 007 com o jogador e os NPCs, e o 007-4 pelos warps. O combate e os monstros
 
 - Chame `_andarAte(tile)`, `_irAte(ser, Acao.FALAR/ATACAR)` e `_mirarEm(centroGlobal)` (o mouse do headless não anda) e espere.
 - Para o monstro atacar: chame `p1.endInvincible()` (o `p1` nasce invencível por 5 s), ponha o monstro perto (`mob.position`) e marque `monstros.status[mob].atacadoPor = p1` (o revide), ou use um agressivo (o Limo Vermelho, 1008, no 007). O Verme é lento (2 s por tile e um golpe a cada 1,9 s): espere com prazo. Para morrer e reviver: `p1.takeDamage(99999)` e `_reviver()`.
+- Para os drops: troque o `monstros.status[mob].drops` (ex.: `[[Item.flecha, 10000]]`, 100%), mate com `monstros._danificar(mob, p1, 999999)` e espere 0,6 s; os itens ficam em `monstros.chao.itens` (nó → dados, com `tile`, `donos` e `vezAte`). Para a vida que volta, desligue os monstros (`monstros.set_process(false)`), baixe o `p1.hp` e espere 6 s parado.
 - Para o warp, mude a `position` do `Jogador` para o centro do tile do warp e espere uns quadros de física. O nó do jogador fica na fringe do mapa: pegue pela variável `jogador` da cena, e não por `$Jogador`.
 - Eventos simulados com `Input.parse_input_event` (teclas, `InputEventJoypadMotion`, mouse) chegam às ações e ao picking de física.
 - No WSL dá para renderizar de verdade pelo WSLg (`godot --path . --rendering-driver opengl3 --script <captura.gd>` salvando `root.get_texture().get_image()`).

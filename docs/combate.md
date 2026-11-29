@@ -25,24 +25,33 @@ Com 3 ou mais no mesmo alvo (o `agi_penaly` e o `vit_penaly` do TMW-BR, nos dois
 
 ## Ataque do jogador
 
-- É o `pc_attack` contínuo do eAthena: a cena pede `monstros.atacar(p1, mob)` uma vez por chegada, e o servidor golpeia sozinho enquanto ele está perto, um golpe a cada `p1.adelay`, e para quando ele se afasta (`pararAtaque`). Aceita um tile a mais que o `attackRange` (menos com arco, que precisa de flecha equipada e gasta uma por tiro), e parede no meio (o caminho fácil) espera o próximo golpe.
+- É o `pc_attack` contínuo do eAthena: a cena pede `monstros.atacar(p1, mob)` uma vez por chegada, e o servidor golpeia sozinho enquanto ele está perto, um golpe a cada `p1.adelay`, e para quando ele se afasta (`pararAtaque`). Aceita um tile a mais que o `attackRange` (menos com arco, que precisa de flecha equipada e gasta uma por tiro), e parede no meio espera o próximo golpe.
+- **Parede no meio** (`_semObstaculo`, o `battle_check_range`, também no golpe e na perseguição do monstro): a 2 tiles ou mais, passa o caminho fácil ou, sem ele, o de um tile ao lado de cada um (um passo a partir de quem golpeia, até um passo antes do alvo), que deixa golpear em volta da quina. Como no eAthena do TMW-BR, esse passo sai da distância sem o sinal: vai sempre para +x e +y, e só ajuda quem golpeia para baixo e para a direita (o tmwa corrigiu).
 - Cada golpe sai no sinal `monstros.golpe(jogador, mob, dano, tipo)` (o `clif_damage`).
 - **Dano** (`testes/batalha.gd`): `Batalha.ataqueDoJogador(p, status, distancia, outros)` é o `battle_calc_pc_weapon_attack` do TMW-BR, só o ataque normal, com acerto, crítico, defesa, o `attrFix` do ataque neutro, a planta que só leva 1 e a penalidade de muitos atacantes (abaixo). Devolve `{dano, golpe}`, com `Batalha.Golpe` `ACERTO`/`CRITICO`/`ERROU` (e `DESVIOU`, só no golpe do monstro).
 - Atacar acaba a invencibilidade do jogador (`endInvincible`).
-- Falta o ataque das flechas.
+- **Flechas:** com arco, o dano soma o ataque da flecha equipada (`p1.arrowAtk`, o `atk` dela no `items.tsv`): no crítico, inteiro; no golpe normal, um sorteio de 0 a ele, antes da defesa. A flecha é gasta antes da conta, como lá: o tiro com a última já sai sem o ataque dela. O acerto, o crítico e o alcance da flecha vêm do `equipScript` (as do TMW-BR não têm). O `items.tsv` tem os arcos (`view` 11) e as flechas do TMW-BR (`type` 10, `loc` 32768), e a `testePraiaPorto` dá ao `p1` o Arco da Floresta, flechas e flechas de ferro.
 - O golpe faz o monstro terminar o passo e esperar o `dmotion` (`TmwMob.stopAtNextTile`).
 
 ## Morte e renascimento
 
 - Sem vida, ele morre (sinal `monstros.morreu(mob)`, e `monstros.morto(mob)`).
 - **Exp:** vai para cada jogador do `mapaServidor` pela parte da vida que tirou (o `StatusMonstro.danos`, o `dmglog`; a fórmula do Fate, com o `xpBonus` e o bônus de grupo, via `player.getExp`).
-- **Drops** (`dropNPer`, em centésimos de %): vão direto para o inventário de quem causou mais dano. Ainda não há item no chão; drop fora do `items.tsv` só é avisado.
+- **Drops** (`dropNPer`, em centésimos de %): caem no chão meio segundo depois (mais 1 ms por drop, o `mob_delay_item_drop`), em volta do tile do monstro (abaixo). Os donos são três (o `mvp_sd`, o `second_sd` e o `third_sd`, que o `_darExp` devolve): o primeiro é quem causou mais dano (sem ninguém no mapa, quem matou), e os outros, como lá, são os que eram o primeiro antes de outro passar, e não o 2º e o 3º maior dano. Drop fora do `items.tsv` só é avisado.
 - **Corpo:** fica no chão (`TmwMob.corpse()`, um `Node2D` só com os sprites na ação `dead`, pelo `corpseTime`: `speed` × max(quadros, 10) ms, como o ManaVerse).
 - O nó do monstro fica escondido até renascer, no mesmo nó, noutro tile da área e com mutações novas (o `mob_setdelayspawn`: o mais tarde entre o nascimento + `delay1`, a morte + `delay2` do `_mobs.txt` e 5 s).
 
+## Itens no chão (`testes/itensNoChao.gd`)
+
+O flooritem do eAthena, enquanto o gdMana não tem. O `servidorMonstros` cria um por mapa (`monstros.chao`), e cada item é o nó do cliente (`TmwFloorItem`, em `chao.itens`, com os dados do servidor: item, quantidade, tile, donos, a vez de cada um e a hora de sumir).
+
+- **Cair** (`chao.soltar(item, quantidade, tile, donos)`, o `map_addflooritem`): num tile livre sorteado no 3x3 em volta (o `map_searchrandfreecell`), com o deslocamento sorteado no tile (o `subx`/`suby`). Some em 120 s (o `flooritem_lifetime`).
+- **Pegar** (`chao.pegar(p, item)`, o `clif_parse_TakeItem` e o `pc_takeitem`): vivo, sem conversar, no mapa e a até 1 tile do item. A vez dos donos vem do `battle_athena.conf` do TMW-BR: até 15 s depois de cair, só o primeiro; até 25 s, o segundo também; até 30 s, o terceiro; depois, qualquer um. O dono fora do mapa, que saiu do jogo ou a mais de 20 tiles (o `drop_pickup_safety_zone`) não segura o item. Pegar para o ataque. Sinais `pegou(jogador, item, quantidade)` e `naoPegou(jogador, item)` (o "Item belongs to someone else." do ManaVerse).
+- Faltam o peso e o limite do inventário, o grupo e o casamento (que dividem a vez) e largar item do inventário (o `pc_dropitem`).
+
 ## Morte do jogador
 
-O `PlayerServer` (`docs/gdmana.md`, "Personagem"): `takeDamage` mata, o sinal `died` é a deixa do cliente, e o `respawn()` leva ao ponto de retorno com metade da vida. Na `testePraiaPorto`, o `p1` tem o ponto no hospital (`saveMap` `007-4`, `saveCell` (101, 20), o `start_point` comentado do `char_athena.conf` do TMW-BR), e o aviso de morte tem o botão Reviver. Os monstros esquecem o morto no próximo golpe deles (o `mob_check_attack`), como lá. Ainda não há a vida e a mana que voltam com o tempo (o `natural_heal`).
+O `PlayerServer` (`docs/gdmana.md`, "Personagem"): `takeDamage` mata, o sinal `died` é a deixa do cliente, e o `respawn()` leva ao ponto de retorno com metade da vida. Na `testePraiaPorto`, o `p1` tem o ponto no hospital (`saveMap` `007-4`, `saveCell` (101, 20), o `start_point` comentado do `char_athena.conf` do TMW-BR), e o aviso de morte tem o botão Reviver. Os monstros esquecem o morto no próximo golpe deles (o `mob_check_attack`), como lá. A vida e a mana voltam com o tempo (o `natural_heal`, no `PlayerServer`: `docs/gdmana.md`).
 
 ## Status do monstro (`testes/statusMonstro.gd`)
 

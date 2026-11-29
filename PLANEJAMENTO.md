@@ -18,8 +18,8 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 
 ## Combate
 
-- [ ] Ataque e morte: flechas, obstáculo, item no chão.
-- [ ] Vida e mana que voltam com o tempo (`natural_heal`).
+- [ ] Largar item do inventário no chão (`pc_dropitem`) e a flecha voando no tiro (o `missile-particle` do `items.xml`).
+- [ ] Peso: o máximo, a vida que não volta com metade dele, o item do chão que não cabe.
 - [ ] Nível da profissão e os pontos de habilidade.
 - [ ] Interface: gastar os pontos de atributo (`statusUp`).
 

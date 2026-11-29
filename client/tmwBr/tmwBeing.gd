@@ -1,7 +1,7 @@
 @abstract
 class_name TmwBeing
 extends Node2D
-## O que os seres do mapa no cliente (TmwNpc e TmwMob) têm em comum: o nome,
+## O que os seres do mapa no cliente (TmwNpc, TmwMob e TmwFloorItem) têm em comum: o nome,
 ## que aparece com o mouse em cima, o destaque, a marca de seleção embaixo do
 ## pé e a área do mouse. A origem é o pé (o centro do tile, no TMW).
 ##

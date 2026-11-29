@@ -17,6 +17,9 @@ extends Node2D
 ##   Colisão Visíveis.
 ## - Shift + clique: só seleciona (o nome e os números do monstro aparecem
 ##   embaixo das dicas); no vazio, tira a seleção (o Esc também tira).
+## - clique num item no chão: vai até ele (a até 1 tile) e pede ao servidor
+##   para pegar (monstros.chao.pegar). O Z pega o item do tile do jogador ou,
+##   sem ele, um em volta (como o ManaVerse).
 ## As ações move_* cancelam o caminho e o alvo.
 ##
 ## Sem mouse, a ação interact (A do controle, Enter ou Espaço) fala com o NPC
@@ -33,7 +36,8 @@ extends Node2D
 ## servidor (spawn, passeio aleatório do tmwa, golpes, morte, exp, drops,
 ## renascimento e a IA: o revide e o agressivo, que persegue e ataca), e cada
 ## um é um TmwMob. O golpe do monstro (sinal golpeNoJogador) mostra a animação
-## dele e o número em cima do jogador.
+## dele e o número em cima do jogador. Os drops caem no chão (TmwFloorItem, no
+## monstros.chao), e quem mais bateu tem a vez de pegar.
 ##
 ## Morte: no p1.died, o jogador fica deitado e aparece o aviso, com o botão
 ## Reviver (p1.respawn), que o leva ao ponto de retorno, o hospital (p1.saveMap,
@@ -56,13 +60,14 @@ extends Node2D
 const Item = Enums.Item
 const ServidorMonstros := preload("res://testes/servidorMonstros.gd")
 ## Para testar o equipamento: um de cada posição, a Setzer e o Escudo de Aço da
-## espada da rocha (os dois pedem o nível 50, e o p1 começa nele), e a saia,
-## que é só feminina (o p1 é masculino).
+## espada da rocha (os dois pedem o nível 50, e o p1 começa nele), a saia,
+## que é só feminina (o p1 é masculino), e o arco com dois tipos de flecha.
 const ITENS_INICIAIS: Dictionary[Item, int] = {
 	Item.sueterVermelhoDecoteV: 1, Item.camisetaAzulClara: 1, Item.calcaAzulEscuraAlgodao: 1,
 	Item.shortAlgodao: 1, Item.botasPretasAlgodao: 1, Item.luvasAlgodao: 1,
 	Item.chapeuDesertoVerde: 1, Item.orelhasLebre: 1, Item.boneGm: 1,
 	Item.setzer: 1, Item.escudoAco: 1, Item.adaga: 1, Item.saiaAlgodao: 1,
+	Item.arcoFloresta: 1, Item.flecha: 30, Item.flechaFerro: 10,
 	Item.croconut: 2,
 }
 const TMX := 'res://client/tmwBr/maps/%s.tmx'
@@ -102,6 +107,8 @@ const COR_ERROU := Color('#00ffa6')
 const COR_DANO_NO_JOGADOR := Color('#ff3232')
 const COR_ERROU_NO_JOGADOR := Color('#ffff00')
 const COR_NIVEL := Color.GOLD
+## O aviso do item pego (o PICKUP_INFO do ManaVerse).
+const COR_PEGOU := Color('#28dc28')
 ## As cores das barras (vida, mana e exp).
 const COR_VIDA := Color('#c83232')
 const COR_MANA := Color('#3264dc')
@@ -117,7 +124,7 @@ const FRASES_MORTE: Array[String] = [
 ]
 
 ## O que o jogador vai fazer ao chegar perto do [member objetivo].
-enum Acao { FALAR, ATACAR }
+enum Acao { FALAR, ATACAR, PEGAR }
 
 @onready var mapa: TmxMap = $Mapa
 @onready var jogador: CharacterBody2D = $Jogador
@@ -296,12 +303,16 @@ func _seguirObjetivo() -> void:
 			_esquecerObjetivo()
 			@warning_ignore("missing_await")
 			_falar(npc)
+		elif acao == Acao.PEGAR:
+			var item := objetivo as TmwFloorItem
+			_esquecerObjetivo()
+			monstros.chao.pegar(p1, item)
 		elif not _noAlcance:
 			_noAlcance = true
 			monstros.atacar(p1, objetivo as TmwMob)
 		return
 	_noAlcance = false
-	var tileObjetivo := mapa.cellAt(objetivo.position)
+	var tileObjetivo := _tileDe(objetivo)
 	if tileObjetivo != _tileObjetivo:
 		_caminharAte(tileObjetivo)
 	elif not jogador.andandoSozinho():
@@ -314,8 +325,14 @@ func _seguirObjetivo() -> void:
 func _perto(tile: Vector2i) -> bool:
 	if acao == Acao.FALAR:
 		return mapa.cellCenter(tile).distance_to(objetivo.position) <= ALCANCE
-	var d := (mapa.cellAt(objetivo.position) - tile).abs()
-	return maxi(d.x, d.y) <= p1.attackRange
+	var d := (_tileDe(objetivo) - tile).abs()
+	# o item se pega a até 1 tile (o clif_parse_TakeItem)
+	return maxi(d.x, d.y) <= (1 if acao == Acao.PEGAR else p1.attackRange)
+
+
+## O tile do [param ser] (o do item no chão é o dele: a origem fica no alto).
+func _tileDe(ser: TmwBeing) -> Vector2i:
+	return (ser as TmwFloorItem).cell if ser is TmwFloorItem else mapa.cellAt(ser.position)
 
 
 ## Anda até o [param tile] (desviando das paredes), esquecendo o objetivo.
@@ -325,12 +342,12 @@ func _andarAte(tile: Vector2i) -> void:
 	_caminharAte(tile)
 
 
-## Vai até o [param ser] para a [param novaAcao] (falar ou atacar).
+## Vai até o [param ser] para a [param novaAcao] (falar, atacar ou pegar).
 func _irAte(ser: TmwBeing, novaAcao: Acao) -> void:
 	objetivo = ser
 	acao = novaAcao
 	_noAlcance = false
-	_tileObjetivo = mapa.cellAt(ser.position)
+	_tileObjetivo = _tileDe(ser)
 	if not _perto(mapa.cellAt(jogador.position)):
 		_caminharAte(_tileObjetivo)
 
@@ -397,6 +414,36 @@ func _morreu(mob: TmwMob) -> void:
 		_selecionar(null)
 
 
+## O servidor deu o item do chão a um jogador (sinal chao.pegou): no p1, o
+## nome do item sobe de cima dele (o aviso do ManaVerse).
+func _pegou(jogadorServidor: PlayerServer, item: int, quantidade: int) -> void:
+	if jogadorServidor != p1:
+		return
+	var nome := tr(TmwItems.nameOf(item) if TmwItems.has(item) else Registry.getItem(item).name)
+	_mostrarTexto(nome + (' x%d' % quantidade if quantidade > 1 else ''), COR_PEGOU, jogador.position + Vector2(0, -32))
+
+
+## O item ainda é de outro dono (sinal chao.naoPegou).
+func _naoPegou(jogadorServidor: PlayerServer, _item: int) -> void:
+	if jogadorServidor == p1:
+		_mostrarTexto('O item é de outra pessoa.', COR_PEGOU, jogador.position + Vector2(0, -32))
+
+
+## O Z (o pickUpItems do ManaVerse): pede o item do tile do jogador ou, sem
+## ele, o primeiro em volta (a até 1 tile).
+func _pegarPerto() -> void:
+	if not _livre():
+		return
+	var tile := mapa.cellAt(jogador.position)
+	var item := monstros.chao.itemEm(tile)
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			if not item:
+				item = monstros.chao.itemEm(tile + Vector2i(x, y))
+	if item:
+		monstros.chao.pegar(p1, item)
+
+
 ## O p1 morreu (p1.died): o jogador deita, esquece o que ia fazer, e o aviso
 ## de morte aparece, com uma frase sorteada.
 func _jogadorMorreu() -> void:
@@ -447,6 +494,9 @@ func _serSobMouse() -> TmwBeing:
 		for mob in monstros.monstros:
 			if mob.hovered:
 				return mob
+		for item in monstros.chao.itens:
+			if item.hovered:
+				return item
 	return null
 
 
@@ -466,6 +516,8 @@ func _atualizarInfoSelecionado() -> void:
 		infoSelecionado.text = ''
 	elif selecionado is TmwMob:
 		infoSelecionado.text = 'Selecionado: monstro %s' % monstros.descrever(selecionado)
+	elif selecionado is TmwFloorItem:
+		infoSelecionado.text = 'Selecionado: item no chão %s (%d)' % [selecionado.displayName, (selecionado as TmwFloorItem).item]
 	else:
 		infoSelecionado.text = 'Selecionado: NPC %s' % selecionado.displayName
 
@@ -608,6 +660,8 @@ func _carregar(map: Map) -> void:
 	monstros.morreu.connect(_morreu)
 	add_child(monstros)
 	var quantosMonstros := monstros.iniciar(mapa, map.scene_file_path.get_base_dir().path_join('_mobs.txt'))
+	monstros.chao.pegou.connect(_pegou)
+	monstros.chao.naoPegou.connect(_naoPegou)
 	var fim := Time.get_ticks_usec()
 
 	print('mapa %s: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [map.name, mapa.properties.get('name', '?'),
@@ -617,7 +671,7 @@ func _carregar(map: Map) -> void:
 				(fimMapa - inicio) / 1000.0, (fimNpcs - fimMapa) / 1000.0, (fim - fimNpcs) / 1000.0])
 		@warning_ignore("missing_await")
 		_medirPrimeiroQuadro(inicio)
-	info.text = '%s (%s, %s)\nsetas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito: atacar · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário' % [
+	info.text = '%s (%s, %s)\nsetas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito: atacar · clique no item ou Z: pegar · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário' % [
 			mapa.properties.get('name', '?'), mapa.tmxPath.get_file(), 'cena montada' if pelaCena else 'montado na hora']
 
 
@@ -796,6 +850,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				camera.zoom = Vector2.ONE
 			KEY_I:
 				inventario.visible = not inventario.visible
+			KEY_Z:
+				_pegarPerto()
 			KEY_F11:
 				_telaCheia(not _estaEmTelaCheia())
 			KEY_ESCAPE when _estaEmTelaCheia():
@@ -818,9 +874,11 @@ func _clicar(event: InputEventMouseButton) -> void:
 		_segurando = true
 		_apertoEm = event.position
 		_tileMouse = _tileDoMouse()
-		_seguirMouse = ser is not TmwNpc
+		_seguirMouse = ser is not TmwNpc and ser is not TmwFloorItem
 		if ser is TmwNpc:
 			_irAte(ser, Acao.FALAR)
+		elif ser is TmwFloorItem:
+			_irAte(ser, Acao.PEGAR)
 		else:
 			_andarAte(_tileMouse)
 
