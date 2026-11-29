@@ -11,6 +11,15 @@ Mapas do TMW-BR (`tmwdata` de 2013): `maps/007.tmx` (Praia do Porto), `maps/007-
 - O `loadTmx` troca o mapa carregado, e os seres da fringe saem junto: tire antes os que ficam (o jogador).
 - **Cena assada:** o `bakeTmx.gd` (`godot --headless --path . --script res://client/tmwBr/bakeTmx.gd -- 007 007-4`; sem argumentos, todos) monta a cena de cada mapa (`maps/<id>.scn`, binária porque as células são dados binários; o `TmxMap` com as camadas e o TileSet, os dados do mapa em `@export_storage`), e o `loadScene(path)` a carrega no lugar do `loadTmx`. Rode de novo quando o `.tmx` mudar.
 - A cena fica guardada em `_scenes`, e é isso que segura as texturas dela na memória (a Godot só mantém um recurso enquanto há referência), para voltar a um mapa não ler do disco de novo (~400 ms no 007). Não guarde as texturas à parte.
+- O `bakeTmx.gd` salva as cenas comprimidas (`ResourceSaver.FLAG_COMPRESS`, como o editor): sem isso, o `007.scn` vai de ~100 KB para ~660 KB.
+
+## `TmxMap3D` (`tmxMap3d.gd`)
+
+- O mapa (um `TmxMap` carregado) em 3D, para uma câmera a 45 graus: as camadas antes da fringe deitadas no chão (transparentes, na ordem das camadas pelo `render_priority`, cada uma `ENTRE_CAMADAS` acima), a fringe de pé com *alpha scissor* (a profundidade faz o papel do Y-sort), e as de depois (Top, Top2) de pé, sem teste de profundidade, sempre por cima. A colisão e as camadas invisíveis no Tiled não entram.
+- Uma `MeshInstance3D` por camada, com uma superfície por fonte do TileSet. Os tiles animados usam um shader (criado no código) que anda o UV de quadro em quadro. Os espelhamentos do Tiled vão no UV (a Godot transpõe e depois espelha).
+- Unidades: 1 = um tile de largura; o pixel (x, y) do mapa fica em `(x, 0, y) / tileSize.x` (`toLocal3d`/`toMap`).
+- De pé, o tile é esticado no Y por √2 (`ESTICA`): visto a 45 graus, ele volta a ter um pixel da tela por pixel (vezes o zoom). `esticarChao` estica o nó no Z por √2 (a escala dele: o que fica de pé não muda), e o mapa fica igual ao 2D; sem ele, o chão fica com 70% da altura, e os tiles de pé de linhas vizinhas podem se cobrir.
+- **Cena assada:** o `bakeTmx.gd` salva também `maps/<id>_3d.scn` (`scenePathOf`), e o `TmxMap3D.forMap(mapa)` a carrega (guardada em `_scenes`), ou monta na hora (`build`) se ela não existe.
 
 ## `TmwSprite` (`tmwSprite.gd`)
 
@@ -18,6 +27,7 @@ Mapas do TMW-BR (`tmwdata` de 2013): `maps/007.tmx` (Praia do Porto), `maps/007-
 - Cada XML é lido uma vez por variante e guardado em `TmwSprite._parsed`, compartilhado pelos sprites iguais: não mude o `_actions` nem o `_dyeSlots`.
 - O `<include>` dos XML é relativo à `graphics/sprites/`, como no ManaVerse (a calça comprida inclui o `player_male_base.xml`).
 - **Tinta** pelo `dye.gdshader` (os canais R, G, Y, B, M, C e W do ManaVerse; `dye` = o texto depois do `|` no `hair.xml`/`monsters.xml`, ex.: `"#8c4b41,da9041,ffffff"`, com as paletas indo, na ordem, para os canais que o `src` do imageset pede, como `monster-flower.png|R`). Para usar a tinta fora de um `TmwSprite` (ex.: um ícone num controle), `TmwSprite.dyeImage(imagem, "G:#22ff22")` pinta uma cópia da imagem com a mesma regra do shader.
+- O quadro atual: `frameTexture()`, `frameRegion()` (a região dele na textura) e `frameRect()` (onde ele fica, em volta da origem). É o que o `_draw` usa, e o que o `testes/espelho3d.gd` copia para um `Sprite3D`. A tinta em 3D é o `dye3d.gdshader` (a mesma regra, lendo a textura crua e passando só a cor final para o linear).
 - `play(acao, direcao, restart, length)` estica ou aperta a animação para durar `length` segundos (`speedScale`; `duration()` e `frameCountOf(acao)` dão o tempo e os quadros do XML). `syncTo` sincroniza o quadro com outro sprite.
 
 ## Seres

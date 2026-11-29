@@ -134,6 +134,22 @@ func frameRect() -> Rect2:
 	return Rect2(pos.floor(), iset.size)
 
 
+## Textura do quadro atual (null sem quadro). Com o [method frameRegion], é o
+## que o _draw desenha no [method frameRect] (ex.: para copiar o quadro num Sprite3D).
+func frameTexture() -> Texture2D:
+	return null if _frames.is_empty() else _frames[_index].imageset.texture
+
+
+## Região do quadro atual na [method frameTexture], em pixels (vazia sem quadro).
+func frameRegion() -> Rect2:
+	if _frames.is_empty():
+		return Rect2()
+	var frame := _frames[_index]
+	var iset := frame.imageset
+	var cell := Vector2i(frame.index % iset.columns, frame.index / iset.columns)
+	return Rect2(cell * iset.size, iset.size)
+
+
 func _process(delta: float) -> void:
 	if _frames.size() < 2 or _frames[_index].delay <= 0.0:
 		return
@@ -153,10 +169,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _frames.is_empty():
 		return
-	var frame := _frames[_index]
-	var iset := frame.imageset
-	var cell := Vector2i(frame.index % iset.columns, frame.index / iset.columns)
-	draw_texture_rect_region(iset.texture, frameRect(), Rect2(cell * iset.size, iset.size))
+	draw_texture_rect_region(frameTexture(), frameRect(), frameRegion())
 
 
 func _pick() -> void:
