@@ -2,7 +2,7 @@ extends Node2D
 ## Abre o mapa 007 (Praia do Porto) do TMW-BR pelo TmxMap, com o jogador
 ## andando e colidindo e os NPCs do mapa. As ações move_* do projeto (setas,
 ## WASD, direcional ou analógico do controle) andam, a roda dá zoom, o 0 volta
-## para o zoom 1 e o F11 (ou o botão) liga a tela cheia com zoom 4x.
+## para o zoom 1 e o F11 (ou o botão) liga a tela cheia com zoom 3x.
 ##
 ## Segurar o botão repete o comando (o destino segue o mouse, a mira passa ao
 ## próximo monstro, o Z pega o que vai ficando perto), e o Shift "prende" o
@@ -106,7 +106,7 @@ const CENA := 'res://client/tmwBr/maps/%s.scn'
 const FADE := 0.15
 const ZOOM_MIN := 0.125
 const ZOOM_MAX := 8.0
-const ZOOM_TELA_CHEIA := 4.0
+const ZOOM_TELA_CHEIA := 3.0
 ## Distância máxima, em tiles (no quadrado em volta, como o tmwa conta), do
 ## jogador ao NPC para falar com ele.
 const ALCANCE := 2
