@@ -64,8 +64,8 @@ extends Node2D
 ## Warps: o servidor tem os mapas 007 e 007-4 (Vila dos Pescadores, o interior
 ## das casas), irmãos em Servidor, com os warps (WarpNode) dos _warps.txt. A
 ## cada tile novo do jogador, a cena avisa o servidor (p1.moveTo), que decide
-## se é um warp. No sinal p1.warped, a cena (com a tela escura, fora do
-## círculo em volta do jogador antes: fadeCircular) troca o .tmx, os NPCs e os
+## se é um warp. No sinal p1.warped, a cena (com a tela escura, num círculo
+## que fecha em volta do jogador: fadeCircular) troca o .tmx, os NPCs e os
 ## monstros pelos do mapa em que o p1 está agora (client/tmwBr/maps/<id>.tmx
 ## e o _mobs.txt ao lado da cena do Map). O jogador começa no p1.cell, na
 ## frente do hospital.
@@ -98,9 +98,9 @@ const CENA := 'res://client/tmwBr/maps/%s.scn'
 ## Mostra no console quanto a troca de mapa levou: o _carregar (por partes) e
 ## até o primeiro quadro do mapa novo ser desenhado.
 @export var medirTroca := true
-## Na troca de mapa, além da tela toda escurecer, fora de um círculo em volta
-## do jogador (do diâmetro da altura da tela) escurece mais rápido, e clareia
-## mais devagar (o testes/fadeCircular.gdshader). Desligado, só a tela toda.
+## Na troca de mapa, um círculo em volta do jogador (do diâmetro da altura da
+## tela) fecha ao entrar e abre ao sair, enquanto fora dele escurece e clareia
+## (o testes/fadeCircular.gdshader). Desligado, a tela toda escurece de uma vez.
 @export var fadeCircular := true
 ## Duração do fade da troca de mapa, em segundos (para escurecer e para clarear).
 const FADE := 0.15
