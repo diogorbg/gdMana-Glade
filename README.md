@@ -64,7 +64,7 @@ func _onTalk():
 	await close()
 ```
 
-`dialog()` não pausa; `next()`, `close()`, `select()`, `menu()` e `sleep()` pausam e exigem `await`. Veja `server/npcs/npcGodette.gd` para um exemplo completo e o [PLANEJAMENTO.md](PLANEJAMENTO.md) para o funcionamento e as próximas fases.
+`dialog()` não pausa; `next()`, `close()`, `select()`, `menu()` e `sleep()` pausam e exigem `await`. Veja `server/npcs/npcGodette.gd` para um exemplo completo o [docs/gdmana.md](docs/gdmana.md) para o funcionamento e o [PLANEJAMENTO.md](PLANEJAMENTO.md) para as próximas fases.
 
 ### Cuidado: `goto` não é chamada de função
 
