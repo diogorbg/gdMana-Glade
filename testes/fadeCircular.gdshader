@@ -1,21 +1,24 @@
 shader_type canvas_item;
-// O preto da troca de mapa do testePraiaPorto: um furo redondo em volta do
-// jogador, que fecha (progresso de 0 a 1) ao entrar na porta e abre ao sair.
-// Sem o circular, a tela toda só escurece.
+// O preto da troca de mapa do testePraiaPorto (progresso de 0 a 1 ao entrar
+// na porta e de 1 a 0 ao sair): a tela toda escurece e, com o circular, fora
+// de um círculo em volta do jogador (do diâmetro da altura da tela) escurece
+// no dobro da velocidade, ficando opaco na metade do fade.
 
 uniform float progresso : hint_range(0.0, 1.0) = 0.0;
 uniform bool circular = true;
-// O centro do furo e o tamanho do retângulo, em pixels dele.
+// O centro do círculo e o tamanho do retângulo, em pixels dele.
 uniform vec2 centro = vec2(0.0);
 uniform vec2 tamanho = vec2(1.0);
+// A borda do círculo, que vai de transparente a opaco, em fração do raio.
+uniform float borda : hint_range(0.0, 1.0) = 0.15;
 
 void fragment() {
 	float alfa = progresso;
 	if (circular) {
-		// o raio que cobre a tela toda é o do canto mais longe do centro
-		float raioMax = length(max(centro, tamanho - centro)) + 1.0;
-		float raio = mix(raioMax, -1.0, progresso);
-		alfa = smoothstep(raio - 1.0, raio + 1.0, length(UV * tamanho - centro));
+		float raio = tamanho.y * 0.5;
+		float distancia = length(UV * tamanho - centro);
+		float fora = smoothstep(raio * (1.0 - borda), raio, distancia);
+		alfa = max(alfa, fora * min(progresso * 2.0, 1.0));
 	}
 	COLOR = vec4(0.0, 0.0, 0.0, alfa);
 }

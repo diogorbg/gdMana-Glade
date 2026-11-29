@@ -64,8 +64,8 @@ extends Node2D
 ## Warps: o servidor tem os mapas 007 e 007-4 (Vila dos Pescadores, o interior
 ## das casas), irmãos em Servidor, com os warps (WarpNode) dos _warps.txt. A
 ## cada tile novo do jogador, a cena avisa o servidor (p1.moveTo), que decide
-## se é um warp. No sinal p1.warped, a cena (com a tela escura, num furo
-## redondo que fecha em volta do jogador: fadeCircular) troca o .tmx, os NPCs e os
+## se é um warp. No sinal p1.warped, a cena (com a tela escura, fora do
+## círculo em volta do jogador antes: fadeCircular) troca o .tmx, os NPCs e os
 ## monstros pelos do mapa em que o p1 está agora (client/tmwBr/maps/<id>.tmx
 ## e o _mobs.txt ao lado da cena do Map). O jogador começa no p1.cell, na
 ## frente do hospital.
@@ -98,14 +98,12 @@ const CENA := 'res://client/tmwBr/maps/%s.scn'
 ## Mostra no console quanto a troca de mapa levou: o _carregar (por partes) e
 ## até o primeiro quadro do mapa novo ser desenhado.
 @export var medirTroca := true
-## O escuro da troca de mapa é um furo redondo em volta do jogador, que fecha
-## ao entrar e abre ao sair (o testes/fadeCircular.gdshader). Desligado, a tela
-## toda escurece de uma vez.
+## Na troca de mapa, além da tela toda escurecer, fora de um círculo em volta
+## do jogador (do diâmetro da altura da tela) escurece mais rápido, e clareia
+## mais devagar (o testes/fadeCircular.gdshader). Desligado, só a tela toda.
 @export var fadeCircular := true
-## Duração do fade da troca de mapa, em segundos (para escurecer e para
-## clarear), e a do furo redondo (ver fadeCircular).
+## Duração do fade da troca de mapa, em segundos (para escurecer e para clarear).
 const FADE := 0.15
-const FADE_CIRCULO := 0.35
 const ZOOM_MIN := 0.125
 const ZOOM_MAX := 8.0
 const ZOOM_TELA_CHEIA := 4.0
@@ -924,20 +922,15 @@ func _teleportado(map: Map, cell: Vector2i) -> void:
 
 
 ## Leva o preto do fade até [param alfa] (0 = aberto, 1 = tudo preto): FADE
-## segundos (FADE_CIRCULO com o fadeCircular, o furo fechando ou abrindo em
-## volta do jogador) de um ao outro (menos, se começar no meio). Um novo fade
-## substitui o que estiver em andamento (um warp enquanto a tela clareia).
+## segundos de um ao outro (menos, se começar no meio). Um novo fade substitui
+## o que estiver em andamento (um warp enquanto a tela clareia).
 func _escurecer(alfa: float) -> void:
 	if _tweenFade:
 		_tweenFade.kill()
 	_materialFade.set_shader_parameter('circular', fadeCircular)
 	var atual: float = _materialFade.get_shader_parameter('progresso')
 	_tweenFade = create_tween()
-	var passo := _tweenFade.tween_method(_progressoFade, atual, alfa, (FADE_CIRCULO if fadeCircular else FADE) * absf(alfa - atual))
-	if fadeCircular:
-		# rápido no começo do furo grande (quase todo fora da tela) e devagar
-		# perto do jogador, ao fechar e ao abrir
-		passo.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT if alfa > atual else Tween.EASE_IN)
+	_tweenFade.tween_method(_progressoFade, atual, alfa, FADE * absf(alfa - atual))
 	await _tweenFade.finished
 
 
@@ -946,7 +939,7 @@ func _progressoFade(valor: float) -> void:
 	_centralizarFade()
 
 
-## O furo do fadeCircular fica no meio do corpo do jogador (16 pixels acima do
+## O círculo do fadeCircular fica no meio do corpo do jogador (16 pixels acima do
 ## pé), na tela, que muda com a câmera e o jogador andando.
 func _centralizarFade() -> void:
 	if not _materialFade or _materialFade.get_shader_parameter('progresso') <= 0.0:
