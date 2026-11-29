@@ -42,6 +42,8 @@ Mapa 007 com o jogador e os NPCs, e o 007-4 pelos warps. O combate e os monstros
 
 - O servidor é o nó `Servidor`, com os mapas `007` (`praiaPorto.tscn` do `server/npcsTmwBr`, com o `p1`) e `007-4` (`vilaPescadores.tscn`), e a cena cria um `TmwNpc` para cada `ScriptNode` com sprite do mapa em que o `p1` está.
 - A cada tile novo do jogador, a cena chama `p1.moveTo(tile)`. No sinal `p1.warped`, troca o `.tmx` (`client/tmwBr/maps/<id do mapa>.tmx`), os NPCs e os monstros (o `_mobs.txt` ao lado da cena do `Map`). Usa a cena assada do mapa se ela existe (`usarCena`).
+- A troca de mapa é feita com a tela escura: um fade de `FADE` (0,15 s) para escurecer e outro para clarear (um `ColorRect` preto num `CanvasLayer` de layer 100). Enquanto escurece, o `_livre()` é falso: o jogador continua andando no mapa antigo (pelo teclado ou pelo caminho do clique), mas não avisa o servidor nem clica. Logo depois da troca, ele já anda no mapa novo, enquanto a tela clareia. Se vier outro warp enquanto escurece, a troca vai para o destino mais novo; enquanto clareia, o fade novo substitui o que estava em andamento. O warp dentro do mesmo mapa não tem fade.
+- `medirTroca` (export, ligado): mostra no console o tempo do `_carregar`, por partes (mapa, NPCs, monstros), e o tempo até o fim do primeiro quadro desenhado com o mapa novo (`RenderingServer.frame_post_draw`; no headless, sem renderização, essa linha não aparece).
 
 ### Testar no headless
 

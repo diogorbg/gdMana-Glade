@@ -36,7 +36,7 @@ extends Node2D
 ## Warps: o servidor tem os mapas 007 e 007-4 (Vila dos Pescadores, o interior
 ## das casas), irmãos em Servidor, com os warps (WarpNode) dos _warps.txt. A
 ## cada tile novo do jogador, a cena avisa o servidor (p1.moveTo), que decide
-## se é um warp. No sinal p1.warped, a cena troca o .tmx, os NPCs e os
+## se é um warp. No sinal p1.warped, a cena (com a tela escura) troca o .tmx, os NPCs e os
 ## monstros pelos do mapa em que o p1 está agora (client/tmwBr/maps/<id>.tmx
 ## e o _mobs.txt ao lado da cena do Map). O jogador começa no p1.cell, na
 ## frente do hospital.
@@ -65,6 +65,11 @@ const CENA := 'res://client/tmwBr/maps/%s.scn'
 ## Carrega o mapa pela cena montada (CENA), se ela existe; desligado, monta
 ## na hora pelo .tmx (TMX). Para comparar o tempo da troca de mapa.
 @export var usarCena := true
+## Mostra no console quanto a troca de mapa levou: o _carregar (por partes) e
+## até o primeiro quadro do mapa novo ser desenhado.
+@export var medirTroca := true
+## Duração do fade da troca de mapa, em segundos (para escurecer e para clarear).
+const FADE := 0.15
 const ZOOM_MIN := 0.125
 const ZOOM_MAX := 8.0
 const ZOOM_TELA_CHEIA := 4.0
@@ -130,6 +135,14 @@ var _apertoEm := Vector2.ZERO
 var _tileMouse := Vector2i.ZERO
 ## O círculo da mira, para depurar (ver _mirarEm).
 var _circuloMira: Node2D
+## O preto do fade, por cima de tudo (ver _teleportado).
+var _fade: ColorRect
+var _tweenFade: Tween
+## Trocando de mapa (no fade): o jogador não anda nem clica. O destino é o do
+## último warp, se vier outro no meio do fade.
+var _trocando := false
+var _destinoMapa: Map
+var _destinoCell := Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -142,6 +155,7 @@ func _ready() -> void:
 	_criarInventario()
 	_criarInfoSelecionado()
 	_criarCirculoMira()
+	_criarFade()
 	_mostrarEquipamento()
 	p1.equipChanged.connect(jogador.equipar)
 	p1.equipChanged.connect(_atualizarInventario.unbind(3))
@@ -154,7 +168,9 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	var livre := _livre()
-	jogador.podeAndar = livre
+	# escurecendo para a troca, continua andando (só não avisa o servidor, que
+	# já pôs o p1 no mapa novo, nem segue o objetivo)
+	jogador.podeAndar = livre or (_trocando and _semConversa())
 	_destacar(_npcAlvo() if livre else null)
 	if livre:
 		_arrastarDestino()
@@ -368,6 +384,7 @@ func _criarInfoSelecionado() -> void:
 
 ## Mostra o mapa do servidor [param map]: o .tmx dele, os NPCs e os monstros.
 func _carregar(map: Map) -> void:
+	var inicio := Time.get_ticks_usec()
 	_selecionar(null)
 	_esquecerObjetivo()
 	_segurando = false
@@ -385,12 +402,14 @@ func _carregar(map: Map) -> void:
 		mapa.loadScene(CENA % map.name)
 	else:
 		mapa.loadTmx(TMX % map.name)
+	var fimMapa := Time.get_ticks_usec()
 	var tamanho := mapa.mapSize * mapa.tileSize
 	camera.limit_right = tamanho.x
 	camera.limit_bottom = tamanho.y
 	mapa.addBeing(jogador)
 
 	var quantos := _criarNpcs()
+	var fimNpcs := Time.get_ticks_usec()
 	monstros = ServidorMonstros.new()
 	monstros.name = 'Monstros'
 	monstros.mapaServidor = map
@@ -398,9 +417,15 @@ func _carregar(map: Map) -> void:
 	monstros.morreu.connect(_morreu)
 	add_child(monstros)
 	var quantosMonstros := monstros.iniciar(mapa, map.scene_file_path.get_base_dir().path_join('_mobs.txt'))
+	var fim := Time.get_ticks_usec()
 
 	print('mapa %s: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [map.name, mapa.properties.get('name', '?'),
 			mapa.mapSize.x, mapa.mapSize.y, quantos, servidor.npcs.size(), quantosMonstros])
+	if medirTroca:
+		print('  carregado em %.1f ms (mapa %.1f, NPCs %.1f, monstros %.1f)' % [(fim - inicio) / 1000.0,
+				(fimMapa - inicio) / 1000.0, (fimNpcs - fimMapa) / 1000.0, (fim - fimNpcs) / 1000.0])
+		@warning_ignore("missing_await")
+		_medirPrimeiroQuadro(inicio)
 	info.text = '%s (%s, %s)\nsetas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito: atacar · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário' % [
 			mapa.properties.get('name', '?'), mapa.tmxPath.get_file(), 'cena montada' if pelaCena else 'montado na hora']
 
@@ -411,13 +436,61 @@ func _porJogador(cell: Vector2i) -> void:
 	camera.reset_smoothing()
 
 
-## O servidor levou o p1 (warp de tile ou do script de um NPC).
+## Do [param inicio] da troca (Time.get_ticks_usec) até o fim do primeiro quadro
+## desenhado com o mapa novo: inclui liberar o mapa antigo (o queue_free, no fim
+## do quadro) e mandar as texturas para a placa de vídeo.
+func _medirPrimeiroQuadro(inicio: int) -> void:
+	await RenderingServer.frame_post_draw
+	print('  primeiro quadro em %.1f ms' % ((Time.get_ticks_usec() - inicio) / 1000.0))
+
+
+## O servidor levou o p1 (warp de tile ou do script de um NPC). No mesmo mapa,
+## só põe o jogador no tile; em outro, troca o mapa com a tela escura (fade).
+## Enquanto escurece, o jogador continua andando no mapa antigo (sem parar no
+## warp); logo depois da troca, já pode andar no novo, enquanto a tela clareia.
 func _teleportado(map: Map, cell: Vector2i) -> void:
-	if map != servidor:
-		_carregar(map)
+	_destinoMapa = map
+	_destinoCell = cell
+	if _trocando:
+		return  # a troca em andamento leva ao destino novo
 	_esquecerObjetivo()
+	_segurando = false
+	if map == servidor:
+		jogador.parar()
+		_porJogador(cell)
+		return
+	_trocando = true
+	await _escurecer(1.0)
+	if _destinoMapa != servidor:
+		_carregar(_destinoMapa)  # e o jogador.parar(): o caminho era do mapa antigo
 	jogador.parar()
-	_porJogador(cell)
+	_porJogador(_destinoCell)
+	_trocando = false
+	@warning_ignore("missing_await")
+	_escurecer(0.0)
+
+
+## Leva o preto do fade até a opacidade [param alfa]: FADE segundos do
+## transparente ao preto (menos, se começar no meio). Um novo fade substitui o
+## que estiver em andamento (um warp enquanto a tela clareia).
+func _escurecer(alfa: float) -> void:
+	if _tweenFade:
+		_tweenFade.kill()
+	_tweenFade = create_tween()
+	_tweenFade.tween_property(_fade, 'color:a', alfa, FADE * absf(alfa - _fade.color.a))
+	await _tweenFade.finished
+
+
+func _criarFade() -> void:
+	var camada := CanvasLayer.new()
+	camada.name = 'Fade'
+	camada.layer = 100  # por cima da Interface (layer 1)
+	_fade = ColorRect.new()
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	camada.add_child(_fade)
+	add_child(camada)
 
 
 ## O NPC visível mais perto do ponto à frente do jogador, até ALCANCE dele.
@@ -487,6 +560,10 @@ func _limparNpcs() -> void:
 
 
 func _livre() -> bool:
+	return not _trocando and _semConversa()
+
+
+func _semConversa() -> bool:
 	return not p1.currentNpc and not box.visible
 
 
