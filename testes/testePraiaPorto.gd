@@ -7,14 +7,17 @@ extends Node2D
 ## Mouse (o caminho desvia das paredes, pelo TmxMap.findPath):
 ## - clique: anda até o tile. Segurando, o destino segue o mouse.
 ## - clique num NPC: conversa (se estiver longe, vai até ele antes).
-## - botão direito: o monstro com o corpo mais perto do mouse, até RAIO_MIRA
-##   tiles, vira o alvo (marcado em vermelho), e o jogador vai até ele para
-##   atacar, seguindo-o se ele andar. No alcance da arma (p1.attackRange), a
-##   cena pede o ataque ao servidor (monstros.atacar), que golpeia enquanto ele
-##   estiver perto. A cada golpe (sinal golpe), o jogador mostra a animação, e
-##   o número do dano pula do monstro (NumeroDano). Sem monstro no círculo,
-##   nada muda. O círculo só aparece (enquanto segura) com Depurar > Formas de
-##   Colisão Visíveis.
+## - botão direito: um monstro com o corpo até RAIO_MIRA tiles do mouse vira o
+##   alvo (marcado em vermelho): o já marcado, senão quem está atacando o p1,
+##   senão um agressivo, senão o mais perto do mouse (ver _prioridade). O
+##   jogador vai até ele para atacar, seguindo-o se ele andar. No alcance da
+##   arma (p1.attackRange), a cena pede o ataque ao servidor (monstros.atacar),
+##   que golpeia enquanto ele estiver perto. A cada golpe (sinal golpe), o
+##   jogador mostra a animação (com arco, a flecha voa: TmwMissile), e o número
+##   do dano pula do monstro (NumeroDano). Sem monstro no círculo, nada muda.
+##   Segurando o botão, sem alvo (ele morreu), mira de novo no mouse. O
+##   círculo só aparece (enquanto segura) com Depurar > Formas de Colisão
+##   Visíveis.
 ## - Shift + clique: só seleciona (o nome e os números do monstro aparecem
 ##   embaixo das dicas); no vazio, tira a seleção (o Esc também tira).
 ## - clique num item no chão: vai até ele (a até 1 tile) e pede ao servidor
@@ -165,6 +168,12 @@ var _segurando := false
 var _seguirMouse := false
 var _apertoEm := Vector2.ZERO
 var _tileMouse := Vector2i.ZERO
+## Botão direito segurado desde um clique no mapa: sem alvo, mira de novo
+## (ver _mirarSegurando).
+var _segurandoDireito := false
+## O último ser até onde não deu para chegar: segurando o botão direito, a
+## mira não volta a ele (senão, tentaria a cada quadro).
+var _semCaminho: TmwBeing
 ## O círculo da mira, para depurar (ver _mirarEm).
 var _circuloMira: Node2D
 ## O preto do fade, por cima de tudo (ver _teleportado).
@@ -221,6 +230,8 @@ func _physics_process(_delta: float) -> void:
 	if livre:
 		_arrastarDestino()
 		_seguirObjetivo()
+		# depois do _seguirObjetivo, que esquece o alvo morto
+		_mirarSegurando()
 		# o servidor decide se o tile é de um warp (e aí chama o _teleportado)
 		p1.moveTo(mapa.cellAt(jogador.position))
 
@@ -246,27 +257,63 @@ func _arrastarDestino() -> void:
 		_andarAte(tile)
 
 
-## O clique direito em [param centro] (coordenadas globais): vira alvo o
-## monstro com o corpo mais perto do centro, até RAIO_MIRA tiles. Ninguém no
+## O clique direito em [param centro] (coordenadas globais): vira alvo um
+## monstro com o corpo até RAIO_MIRA tiles do centro, o de menor _prioridade
+## e, entre eles, o mais perto do centro, menos o [param ignorar]. Ninguém no
 ## círculo = nada muda. Com Depurar > Formas de Colisão Visíveis, mostra o
 ## círculo até soltar o botão.
-func _mirarEm(centro: Vector2) -> void:
+func _mirarEm(centro: Vector2, ignorar: TmwBeing = null) -> void:
 	_circuloMira.global_position = centro
 	_circuloMira.visible = get_tree().debug_collisions_hint
 	var raio := RAIO_MIRA * mapa.tileSize.x
 	var melhor: TmwMob = null
-	var melhorDist := raio
+	var melhorDist := INF
+	var melhorPrioridade := 99
 	for mob in monstros.monstros:
 		var dist := mob.bodyCenter().distance_to(centro)
-		if dist <= melhorDist and mob.is_visible_in_tree():
+		if dist > raio or mob == ignorar or not mob.is_visible_in_tree():
+			continue
+		var prioridade := _prioridade(mob)
+		if prioridade < melhorPrioridade or (prioridade == melhorPrioridade and dist < melhorDist):
 			melhor = mob
 			melhorDist = dist
-	if melhor:
-		_selecionar(melhor, COR_ATAQUE)
+			melhorPrioridade = prioridade
+	if not melhor:
+		return
+	_selecionar(melhor, COR_ATAQUE)
+	# o mesmo alvo: segue o ataque, sem pedir de novo ao servidor
+	if objetivo != melhor or acao != Acao.ATACAR:
 		_irAte(melhor, Acao.ATACAR)
 
 
+## A preferência da mira (menor = melhor): 0 é o já marcado (o alvo, ou o do
+## Shift + clique), 1 quem tem o p1 de alvo (atacando ou indo atacar), 2 o
+## agressivo (que ataca quem chega perto) e 3 os outros. O alvo e o modo vêm
+## do servidor de monstros (ver o _mirarEm).
+func _prioridade(mob: TmwMob) -> int:
+	if mob == selecionado:
+		return 0
+	var st: StatusMonstro = monstros.status.get(mob)
+	if st and st.alvo == p1:
+		return 1
+	if st and st.mode & ServidorMonstros.MODE_AGGRESSIVE:
+		return 2
+	return 3
+
+
+## Com o botão direito segurado e sem alvo (ele morreu, ou o clique não pegou
+## ninguém), mira de novo no mouse a cada quadro.
+func _mirarSegurando() -> void:
+	if not _segurandoDireito:
+		return
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		_pararMira()
+	elif not objetivo:
+		_mirarEm(get_global_mouse_position(), _semCaminho)
+
+
 func _pararMira() -> void:
+	_segurandoDireito = false
 	_circuloMira.visible = false
 
 
@@ -318,6 +365,7 @@ func _seguirObjetivo() -> void:
 	elif not jogador.andandoSozinho():
 		# chegou ao fim do caminho e não ficou perto: não tem como chegar
 		print('não dá para chegar até %s' % objetivo.displayName)
+		_semCaminho = objetivo
 		_esquecerObjetivo()
 
 
@@ -376,7 +424,7 @@ func _esquecerObjetivo() -> void:
 ## e todo golpe mostra o número em cima do monstro ("errou" no dano 0).
 func _golpe(jogadorServidor: PlayerServer, mob: TmwMob, dano: int, tipo: Batalha.Golpe) -> void:
 	if jogadorServidor == p1:
-		jogador.atacar(mob.position, p1.amotion / 1000.0)
+		jogador.atacar(mob.position, p1.amotion / 1000.0, mob)
 	var cor := COR_CRITICO if tipo == Batalha.Golpe.CRITICO else COR_ERROU if tipo == Batalha.Golpe.ERROU else COR_DANO
 	_mostrarTexto(str(dano) if dano else 'errou', cor, mob.position)
 	if mob == selecionado:
@@ -671,7 +719,7 @@ func _carregar(map: Map) -> void:
 				(fimMapa - inicio) / 1000.0, (fimNpcs - fimMapa) / 1000.0, (fim - fimNpcs) / 1000.0])
 		@warning_ignore("missing_await")
 		_medirPrimeiroQuadro(inicio)
-	info.text = '%s (%s, %s)\nsetas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito: atacar · clique no item ou Z: pegar · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário' % [
+	info.text = '%s (%s, %s)\nsetas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito: atacar (segurando, o próximo) · clique no item ou Z: pegar · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário' % [
 			mapa.properties.get('name', '?'), mapa.tmxPath.get_file(), 'cena montada' if pelaCena else 'montado na hora']
 
 
@@ -700,6 +748,7 @@ func _teleportado(map: Map, cell: Vector2i) -> void:
 		return  # a troca em andamento leva ao destino novo
 	_esquecerObjetivo()
 	_segurando = false
+	_pararMira()
 	if map == servidor:
 		jogador.parar()
 		_porJogador(cell)
@@ -869,8 +918,11 @@ func _clicar(event: InputEventMouseButton) -> void:
 	if event.shift_pressed:
 		_selecionar(ser)
 	elif event.button_index == MOUSE_BUTTON_RIGHT:
+		_segurandoDireito = true
+		_semCaminho = null
 		_mirarEm(get_global_mouse_position())
 	else:
+		_pararMira()
 		_segurando = true
 		_apertoEm = event.position
 		_tileMouse = _tileDoMouse()

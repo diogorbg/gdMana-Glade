@@ -51,6 +51,18 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `CAMADAS` (ordem de desenho) | `net/tmwa/sprite.h` (os `SPRITE_*`) | corpo, pés, pernas, torso, acessórios, cabelo, cabeça, capa, luvas, arma, escudo |
 | sprite do item por gênero | `resources/db/itemdb.cpp:966` `loadSpriteRef` | o `<sprite gender="...">` do `items.xml` |
 
+## Projétil (`client/tmwBr/tmwMissile.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| `jogador.atacar(..., alvo)` atira | `being/being.cpp:986` `Being::handleAttack` (o `fireMissile` da arma equipada em `:1002`) | o projétil sai na deixa do golpe do servidor (até no que errou) |
+| `TmwMissile.fire` | `being/being.cpp:1401` `Being::fireMissile` | a partícula no pé de quem atira; o alvo é o pé do outro + `missile-z`; `setDestination(alvo, speed, 0)`, `setDieDistance`, `setLifetime` |
+| `TmwItems.Info.missile*` | `resources/db/itemdb.cpp:371` e `resources/missileinfo.h` | `missile-particle`, `-z` 32, `-lifetime` 500, `-speed` 7, `-diedistance` 8 |
+| `TmwMissile._step` | `particle/particle.cpp:130` `Particle::updateSelf` | passo de 10 ms; sem inércia (momentum 0), a velocidade aponta para o alvo com o tamanho `speed`; o `SIN45` no x da distância e no y/z do passo; some perto do alvo, no chão ou no fim do tempo |
+| `TmwMissile._frameOf` | `particle/particle.cpp:277` (o `Rotational` do `Particle::update`) | o quadro pelo `atan2(vx, vy)`, uma fatia por quadro (aqui, depois do passo, e não antes) |
+| `TmwMissile._draw` | `particle/imageparticle.cpp:55` `ImageParticle::draw` | centrada no ponto, `z` pixels acima |
+| `TmwMissile._readEffect` | `particle/particle.cpp:411` `Particle::addEffect` | só o `<particle>` com `<rotation>` (o `position-x/y/z` e o `<sequence>`); sem `<animation>`, `<image>` e emissores |
+
 ## Número do dano (`testes/testePraiaPorto.gd`, `NumeroDano`)
 
 | Nosso código | ManaVerse | O que copiamos |

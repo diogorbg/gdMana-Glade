@@ -21,6 +21,14 @@ class Info:
 	var weight := 0
 	## O weapon-type das armas (knife, sword, bow...; '' = não é arma).
 	var weaponType := ''
+	## O efeito do projétil do golpe (o missile-particle, já com o caminho do
+	## projeto; '' = nenhum) e os missile-* dele, com os padrões do ManaVerse
+	## (o MissileInfo). Quem atira é o TmwMissile.fire.
+	var missile := ''
+	var missileZ := 32.0
+	var missileSpeed := 7.0
+	var missileDieDistance := 8.0
+	var missileLifetime := 500
 	## O caminho do ícone ('' = sem ícone).
 	var image := ''
 	## A tinta do ícone: o que vem depois do | no image (ex.: "G:#22ff22").
@@ -94,6 +102,14 @@ static func _loadDb() -> void:
 		info.type = node.attr('type')
 		info.weight = node.attrInt('weight')
 		info.weaponType = node.attr('weapon-type')
+		# relativo à raiz dos dados, como o image e os sprites (sem a tinta)
+		var missile := node.attr('missile-particle').get_slice('|', 0)
+		if missile:
+			info.missile = ITEMS_XML.get_base_dir().path_join(missile)
+			info.missileZ = float(node.attr('missile-z', '32'))
+			info.missileSpeed = float(node.attr('missile-speed', '7'))
+			info.missileDieDistance = float(node.attr('missile-diedistance', '8'))
+			info.missileLifetime = node.attrInt('missile-lifetime', 500)
 		var image := node.attr('image')
 		if image:
 			info.image = graphics.path_join('items').path_join(image.get_slice('|', 0))

@@ -120,11 +120,18 @@ func _physics_process(delta: float) -> void:
 ## attack de todas as camadas (a da arma, no TMW, quase sempre só tem essa
 ## ação), esticada para durar [param duracao] segundos (o amotion do servidor).
 ## Quem chama é a deixa do servidor de que o golpe aconteceu (até o que errou).
-func atacar(ponto: Vector2, duracao: float) -> void:
+## Com o [param alvo], a arma que tem projétil no items.xml (o arco) atira nele
+## (o TmwMissile, como o Being::handleAttack do ManaVerse).
+func atacar(ponto: Vector2, duracao: float, alvo: Node2D = null) -> void:
 	olharPara(ponto)
 	_golpeAte = Time.get_ticks_msec() + roundi(duracao * 1000.0)
 	for sprite in _sprites:
 		sprite.play('attack', direcao, true, duracao)
+	var arma: int = _itens.get(Loc.WEAPON, 0)
+	var info := TmwItems.infoOf(arma) if arma and alvo else null
+	if info and info.missile:
+		TmwMissile.fire(self, alvo, info.missile, info.missileZ, info.missileSpeed,
+				info.missileDieDistance, info.missileLifetime)
 
 
 ## O servidor disse que ele morreu (PlayerServer.died): esquece o caminho e
