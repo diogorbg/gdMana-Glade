@@ -2,7 +2,7 @@ extends Node3D
 ## Espelha em 3D o que o jogo 2D desenha no mapa (os seres da fringe, os
 ## números de dano...), para o testePraiaPorto3d: a cada quadro, cada
 ## TmwSprite, Sprite2D, ColorRect e Label vira um Sprite3D ou Label3D de pé no
-## lugar do pé do ser (a origem dele), com o mesmo quadro, a mesma tinta e o
+## lugar do pé do ser (_peDe), com o mesmo quadro, a mesma tinta e o
 ## mesmo modulate. A marca de seleção (TmwBeing.selected) vira uma elipse no
 ## chão. O 2D continua mandando em tudo: aqui só se copia.
 ##
@@ -20,6 +20,10 @@ const ESTICA := TmxMap3D.ESTICA
 const DYE3D := preload('res://client/tmwBr/dye3d.gdshader')
 ## Quanto cada camada de um ser fica à frente da anterior, em tiles.
 const ENTRE_CAMADAS := 0.001
+## Quanto o ser fica à frente do plano do pé, em tiles: parado, o pé fica na
+## borda de baixo do tile, no mesmo plano dos tiles de pé da fileira dele, e o
+## ManaVerse o desenha depois deles.
+const NA_FRENTE := 0.005
 ## Altura da marca de seleção acima do chão (acima das camadas do chão).
 const ALTURA_MARCA := 0.02
 
@@ -42,23 +46,24 @@ var _malhaMarca: ArrayMesh
 var _brancas: Dictionary[Vector2i, ImageTexture] = {}
 
 
-## Copia os [param itens] (nós 2D com as coordenadas do [param mapa], cada um
-## com o pé na origem) e os desenháveis dentro deles.
+## Copia os [param itens] (nós 2D com as coordenadas do [param mapa]; o pé de
+## cada um pelo _peDe) e os desenháveis dentro deles.
 func atualizar(mapa: TmxMap, itens: Array[Node2D]) -> void:
 	_tile = mapa.tileSize.x
 	_alvos.clear()
 	var vistos: Dictionary[int, bool] = {}
 	for item in itens:
 		var visivel := item.is_visible_in_tree()
-		var pe := mapa.to_local(item.global_position)
+		var desenhaveis: Array[CanvasItem] = []
+		_desenhaveis(item, desenhaveis)
+		var deslocPe := _peDe(item, desenhaveis)
+		var pe := mapa.to_local(item.global_position) + deslocPe
 		var base := Vector3(pe.x, 0, pe.y) / _tile
 		var rect := Rect2()
 		var ordem := 0
-		var desenhaveis: Array[CanvasItem] = []
-		_desenhaveis(item, desenhaveis)
 		for d in desenhaveis:
 			vistos[d.get_instance_id()] = true
-			var r := _espelhar(d, item, base, ordem, visivel)
+			var r := _espelhar(d, item, deslocPe, base, ordem, visivel)
 			if r.has_area():
 				rect = r if not rect.has_area() else rect.merge(r)
 			ordem += 1
@@ -135,10 +140,23 @@ static func _modulate(d: CanvasItem, item: Node2D) -> Color:
 	return cor
 
 
+## Onde o [param item] toca o chão, em relação à origem dele: o
+## [method TmwBeing.foot] dos seres; nos outros com TmwSprite (o jogador, o
+## corpo do monstro), o pé dos sprites; no resto (os números de dano), a origem.
+static func _peDe(item: Node2D, desenhaveis: Array[CanvasItem]) -> Vector2:
+	if item is TmwBeing:
+		return (item as TmwBeing).foot()
+	for d in desenhaveis:
+		if d is TmwSprite:
+			return Vector2(0, TmwSprite.FOOT_Y)
+	return Vector2.ZERO
+
+
 ## Copia um desenhável. Devolve o retângulo dele em pixels, em volta do pé do
-## [param item] (vazio se não aparece ou é texto).
-func _espelhar(d: CanvasItem, item: Node2D, base: Vector3, ordem: int, visivel: bool) -> Rect2:
-	var desloc := (d.get_global_transform().origin - item.global_position)
+## [param item] (que fica [param deslocPe] abaixo da origem dele; vazio se não
+## aparece ou é texto).
+func _espelhar(d: CanvasItem, item: Node2D, deslocPe: Vector2, base: Vector3, ordem: int, visivel: bool) -> Rect2:
+	var desloc := d.get_global_transform().origin - item.global_position - deslocPe
 	if d is Label:
 		_texto(d, item, base, desloc, visivel and d.is_visible_in_tree())
 		return Rect2()
@@ -183,7 +201,7 @@ func _espelhar(d: CanvasItem, item: Node2D, base: Vector3, ordem: int, visivel: 
 	var offset := Vector2(rect.position.x, -rect.end.y)
 	if sprite.offset != offset:
 		sprite.offset = offset
-	sprite.position = base + Vector3(0, 0, ordem * ENTRE_CAMADAS)
+	sprite.position = base + Vector3(0, 0, NA_FRENTE + ordem * ENTRE_CAMADAS)
 	sprite.modulate = _modulate(d, item) * (d.color if d is ColorRect else Color.WHITE)
 	_tingir(sprite, d.material as ShaderMaterial if d is TmwSprite else null, textura)
 	return rect

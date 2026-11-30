@@ -92,10 +92,11 @@ func _process(_delta: float) -> void:
 	espelho.zoom = zoom
 	espelho.atualizar(mapa, _itens())
 
-	# o pé arredondado a 1 pixel da tela, para o mapa andar de pixel em pixel
+	# a origem do jogador (como a Camera2D) arredondada a 1 pixel da tela, para
+	# o mapa andar de pixel em pixel
 	var jogador: Node2D = jogo.jogador
-	var pe := mapa.to_local(jogador.global_position)
-	var alvo := mapa3d.to_global(mapa3d.toLocal3d((pe * zoom).round() / zoom))
+	var origem := mapa.to_local(jogador.global_position)
+	var alvo := mapa3d.to_global(mapa3d.toLocal3d((origem * zoom).round() / zoom))
 	# a distância em que 1 unidade (um tile, tileSize.x pixels) dá zoom·tileSize pixels na tela
 	var distancia := tamanho.y / (2.0 * tan(deg_to_rad(fov) / 2.0) * zoom * mapa.tileSize.x)
 	camera.fov = fov
@@ -105,7 +106,7 @@ func _process(_delta: float) -> void:
 	camera.position = alvo + Vector3(0, sqrt(0.5), sqrt(0.5)) * distancia
 	_moverMouse()
 
-	var cell := mapa.cellAt(pe)
+	var cell := mapa.cellAt(origem)
 	info.text = '3D: %s, tile (%d, %d) · zoom %dx · FOV %s · distância %.1f · chão %s\nE: esticar o chão · roda: zoom do 3D · o resto, como no testePraiaPorto' % [
 			mapa3d.scene_file_path.get_file() if mapa3d.scene_file_path else 'montado na hora',
 			cell.x, cell.y, zoom, fov, distancia, 'esticado √2 (igual ao 2D)' if esticarChao else 'sem esticar (70%)']

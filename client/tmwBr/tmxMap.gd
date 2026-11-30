@@ -375,6 +375,10 @@ func _addLayer(node: XmlNode) -> void:
 	elif fringe == null and lowerName.begins_with('fringe'):
 		fringe = layer
 		layer.y_sort_enabled = true
+		# o tile entra na ordem pelo alto da célula, e não pelo centro (onde o
+		# ser fica): o ser vem depois dos tiles da fileira dele e antes dos da
+		# de baixo, sem empate, como no MapLayer::drawFringe do ManaVerse
+		layer.y_sort_origin = -tileSize.y / 2
 
 	var size := Vector2i(node.attrInt('width', mapSize.x), node.attrInt('height', mapSize.y))
 	var gids := _readData(node.child('data'), size.x * size.y)

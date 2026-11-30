@@ -30,6 +30,11 @@ func place(map: TmxMap, tile: Vector2i, sub: Vector2i) -> void:
 	position = map.cellCenter(tile) + Vector2(sub - Vector2i(8, 8)) - Vector2(0, ICON_Y)
 
 
+## O pé do item é a base do ícone (o espelho 3D o põe de pé ali).
+func foot() -> Vector2:
+	return Vector2(0, _rect.end.y)
+
+
 func _ready() -> void:
 	if not displayName:
 		var nome := TmwItems.nameOf(item)
@@ -54,6 +59,5 @@ func _ready() -> void:
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(box)
 		rect = Rect2(box.position, box.size)
+	# o nome embaixo do ícone (o foot)
 	_setupBeing(rect)
-	# o nome embaixo do ícone
-	_label.position.y = rect.end.y

@@ -1,8 +1,10 @@
 extends CharacterBody2D
 ## Jogador do TMW andando livre pelo mapa, pelas ações move_left/right/up/down
 ## do projeto (teclado e controle, com o analógico), com o corpo, o cabelo e o
-## equipamento dos sprites do TMW. A origem do nó é o pé (no TMW, o centro do
-## tile), e a colisão é um círculo pequeno nele. Para ficar na frente ou atrás
+## equipamento dos sprites do TMW. A origem do nó é o centro do tile, e a
+## colisão é um círculo pequeno nela; o pé dos sprites fica
+## [constant TmwSprite.FOOT_Y] abaixo (a borda de baixo do tile, como no
+## ManaVerse). Para ficar na frente ou atrás
 ## das árvores e casas, ponha o jogador no mapa com [method TmxMap.addBeing].
 ##
 ## O equipamento vem do servidor: ligue o PlayerServer.equipChanged ao
@@ -206,11 +208,11 @@ func atacar(alvo: Node2D, intervalo: float, aoAcertar := Callable()) -> void:
 	else:
 		olharPara(alvo.position)
 		g = _novoGolpe(alvo)
-		var k := _escala(PREPARO_CURTO + SEGURA_IMPACTO, intervalo)
+		var kCurto := _escala(PREPARO_CURTO + SEGURA_IMPACTO, intervalo)
 		g.primeiro = maxi(0, g.quadroImpacto - PREPARO_CURTO_QUADROS)
 		g.inicio = agora
-		g.impacto = agora + (PREPARO_CURTO * k if g.primeiro < g.quadroImpacto else 0.0)
-		g.segura = SEGURA_IMPACTO * k
+		g.impacto = agora + (PREPARO_CURTO * kCurto if g.primeiro < g.quadroImpacto else 0.0)
+		g.segura = SEGURA_IMPACTO * kCurto
 		_golpe = g
 	g.confirmado = true
 	g.aoAcertar = aoAcertar

@@ -596,11 +596,11 @@ func _golpeNoJogador(mob: TmwMob, jogadorServidor: PlayerServer, dano: int, tipo
 		_atualizarInfoSelecionado()
 
 
-## O texto que pula de cima do pé [param pe] (o NumeroDano).
-func _mostrarTexto(texto: String, cor: Color, pe: Vector2) -> void:
+## O texto que pula de cima do ser na [param origem] (o NumeroDano).
+func _mostrarTexto(texto: String, cor: Color, origem: Vector2) -> void:
 	var numero := NumeroDano.new(texto, cor)
 	# 16 pixels acima do pé, como o ManaVerse
-	numero.position = pe + Vector2(0, -16)
+	numero.position = origem + Vector2(0, TmwSprite.FOOT_Y - 16)
 	add_child(numero)
 
 
@@ -955,7 +955,7 @@ func _progressoFade(valor: float) -> void:
 func _centralizarFade() -> void:
 	if not _materialFade or _materialFade.get_shader_parameter('progresso') <= 0.0:
 		return
-	_materialFade.set_shader_parameter('centro', jogador.get_global_transform_with_canvas() * Vector2(0, -16))
+	_materialFade.set_shader_parameter('centro', jogador.get_global_transform_with_canvas() * Vector2(0, TmwSprite.FOOT_Y - 16))
 	_materialFade.set_shader_parameter('tamanho', _fade.size)
 
 

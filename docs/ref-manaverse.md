@@ -11,6 +11,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | camada `collision*` vira física | `resources/mapreader.cpp:883` `MapReader::readLayer` (o prefixo em `:897`) | o nome que começa com "collision" |
 | tipos de colisão (tile 1 = parede) | `resources/mapreader.cpp:559` `setTile` (os tipos em `:593`) | o id do tile no tileset de colisão: vazio, parede, ar... |
 | camada `fringe*` com Y-sort | `resources/mapreader.cpp:896` (`isFringeLayer`) | o nome que começa com "fringe" |
+| `y_sort_origin` da fringe (-meio tile) | `resources/map/maplayer.cpp:481` (`MapLayer::drawFringe`: antes da fileira y, os atores com `getSortPixelY() <= y * 32`) | o ser (lá, na borda de baixo do tile) vem depois dos tiles da fileira dele e antes dos da de baixo |
 | animação de tile | `resources/mapreader.cpp:1222` (`animation-frameN`/`animation-delayN`), `resources/map/map.cpp:1653` `Map::addAnimation` | o atraso em ticks de 10 ms |
 
 ## Sprites e tinta (`client/tmwBr/tmwSprite.gd`, `dye.gdshader`)
@@ -18,6 +19,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
 | leitura do XML do sprite | `resources/sprite/spritedef.cpp:328` `SpriteDef::loadAnimation` | ações, direções, quadros e `delay` |
+| `TmwSprite.frameRect` e o `FOOT_Y` | `resources/sprite/spritedef.cpp:372` (o deslocamento do quadro: `offsetX/Y` do quadro e do imageset, `- largura / 2 + 16` e `- altura + 32`), `being/being.cpp:3727` `Being::drawPlayer` (desenha em `mPixelX - 16`, `mPixelY - 32`) e `:1977` (`mPixelY` = `(mY + 1) * 32`, a borda de baixo do tile) | o quadro centrado em x, com a base na borda de baixo do tile (aqui, `FOOT_Y` abaixo da origem, que é o centro) |
 | `<include>` | `resources/sprite/spritedef.cpp:488` `SpriteDef::includeSprite` | o caminho relativo à `graphics/sprites/`; o primeiro imageset e a primeira ação com um nome valem |
 | tinta do `src` do imageset (`png|R`) | `resources/sprite/spritedef.cpp:252` e `resources/dye/dye.cpp:97` `Dye::instantiate` | as paletas vão, na ordem, para os canais pedidos |
 | canais R, G, Y, B, M, C, W | `resources/dye/dye.cpp:43` `Dye::Dye` | as letras e a ordem (o S, o A e as paletas com nome, sem `#`, ficam de fora) |
@@ -39,7 +41,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| `TmwFloorItem.place` | `being/flooritem.cpp:83` `FloorItem::postInit` (o `- 8` do tmwAthena em `:103`) | o ícone no tile, deslocado pelo `subx`/`suby` do servidor - 8 |
+| `TmwFloorItem.place` | `being/flooritem.cpp:83` `FloorItem::postInit` (o `- 8` do tmwAthena em `:103`; a posição em `:108`), desenhado em `getActorX/Y` (`being/actorsprite.h:160`, a posição - 16 e - 32) pelo `FloorItem::draw` (`:204`) | o canto de cima do ícone no canto do tile, deslocado pelo `subx`/`suby` do servidor - 8 |
 | a origem no alto do tile | `being/flooritem.cpp:114` (`mYDiff = 31`) e `being/actor.h:99` `getSortPixelY` | na ordem por Y, o item fica atrás dos seres do mesmo tile |
 | `Acao.PEGAR` (a até 1 tile) | `being/localplayer.cpp:514` `LocalPlayer::pickUp` (o 3x3 em `:521`) | perto, pega; longe, anda até o item e pega ao chegar |
 | a ação `pickup` (`_pegarPerto`) | `being/localplayer.cpp:1612` `LocalPlayer::pickUpItems`; a tecla em `input/inputactionmap.h:277` (`keyPickup`) | o item do tile do jogador; sem ele, um em volta. A tecla Z (o botão 1 do controle de lá vira o A daqui) |
@@ -62,7 +64,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `TmwItems.Info.missile*` | `resources/db/itemdb.cpp:371` e `resources/missileinfo.h` | `missile-particle`, `-z` 32, `-lifetime` 500, `-speed` 7, `-diedistance` 8 |
 | `TmwMissile._step` | `particle/particle.cpp:130` `Particle::updateSelf` | passo de 10 ms; sem inércia (momentum 0), a velocidade aponta para o alvo com o tamanho `speed`; o `SIN45` no x da distância e no y/z do passo; some perto do alvo, no chão ou no fim do tempo |
 | `TmwMissile._frameOf` | `particle/particle.cpp:277` (o `Rotational` do `Particle::update`) | o quadro pelo `atan2(vx, vy)`, uma fatia por quadro (aqui, depois do passo, e não antes) |
-| `TmwMissile._draw` | `particle/imageparticle.cpp:55` `ImageParticle::draw` | centrada no ponto, `z` pixels acima |
+| `TmwMissile._draw` | `particle/imageparticle.cpp:55` `ImageParticle::draw` | centrada no ponto, `z` pixels acima (do pé: lá, o `fireMissile` sai do `mPixelX/Y` do ser, a borda de baixo do tile) |
 | `TmwMissile._readEffect` | `particle/particle.cpp:411` `Particle::addEffect` | só o `<particle>` com `<rotation>` (o `position-x/y/z` e o `<sequence>`); sem `<animation>`, `<image>` e emissores |
 
 ## Número do dano (`testes/testePraiaPorto.gd`, `NumeroDano`)

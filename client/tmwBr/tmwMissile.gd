@@ -10,7 +10,9 @@ extends Node2D
 ##
 ## Anda em passos de 10 ms (o do motor de partículas de lá) e persegue o alvo,
 ## que pode andar. A origem do nó é o chão embaixo da flecha (para a ordem por
-## Y entre os seres), e ela é desenhada [member _pos].z pixels acima.
+## Y entre os seres), na mesma conta das origens dos seres (o centro do tile),
+## e ela é desenhada [member _pos].z pixels acima do pé deles
+## ([constant TmwSprite.FOOT_Y] abaixo da origem).
 
 # as divisões inteiras daqui são de propósito (índices dos quadros)
 @warning_ignore_start("integer_division")
@@ -163,8 +165,10 @@ func _draw() -> void:
 	var index := _effect.frames[_frame]
 	var size := Vector2(_effect.size)
 	var region := Rect2(Vector2((index % _effect.columns) * size.x, (index / _effect.columns) * size.y), size)
-	# centrada no ponto, subindo com a altura (o ImageParticle::draw)
-	draw_texture_rect_region(_effect.texture, Rect2(Vector2(-size.x / 2.0, -_pos.z - size.y / 2.0), size), region)
+	# centrada no ponto, subindo com a altura (o ImageParticle::draw), a partir
+	# do pé (lá, o ser fica na borda de baixo do tile)
+	var y := TmwSprite.FOOT_Y - _pos.z - size.y / 2.0
+	draw_texture_rect_region(_effect.texture, Rect2(Vector2(-size.x / 2.0, y), size), region)
 
 
 ## O efeito do XML [param path] (do disco só na primeira vez).

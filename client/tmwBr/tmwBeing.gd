@@ -3,7 +3,8 @@ class_name TmwBeing
 extends Node2D
 ## O que os seres do mapa no cliente (TmwNpc, TmwMob e TmwFloorItem) têm em comum: o nome,
 ## que aparece com o mouse em cima, o destaque, a marca de seleção embaixo do
-## pé e a área do mouse. A origem é o pé (o centro do tile, no TMW).
+## pé e a área do mouse. A origem é o centro do tile (onde o ser anda), e o pé
+## fica um pouco abaixo ([method foot]).
 ##
 ## A área usa o picking de física da Godot (o ser liga o
 ## [member Viewport.physics_object_picking] da viewport dele): ela só diz se o
@@ -52,9 +53,16 @@ var _rect := Rect2()
 
 
 ## O centro do corpo (dos sprites), em coordenadas globais: é para onde o
-## jogador aponta o mouse. Sem sprite, o pé.
+## jogador aponta o mouse. Sem sprite, a origem.
 func bodyCenter() -> Vector2:
 	return to_global(_rect.get_center())
+
+
+## Onde o ser toca o chão, em relação à origem: a base dos sprites
+## ([constant TmwSprite.FOOT_Y] abaixo). Fica ali a marca de seleção e o nome,
+## e o espelho 3D põe o ser de pé nesse ponto.
+func foot() -> Vector2:
+	return Vector2(0, TmwSprite.FOOT_Y)
 
 
 ## Põe o nome e a área do mouse do tamanho de [param rect] (o retângulo dos
@@ -69,7 +77,7 @@ func _setupBeing(rect: Rect2) -> void:
 	_label.add_theme_constant_override('outline_size', 3)
 	_label.add_theme_color_override('font_outline_color', Color.BLACK)
 	_label.size = Vector2(200, 16)
-	_label.position = Vector2(-100, 0)
+	_label.position = Vector2(-100, 0) + foot()
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_label)
 	_refreshLook()
@@ -98,7 +106,7 @@ func _setupBeing(rect: Rect2) -> void:
 func _draw() -> void:
 	if not selected:
 		return
-	draw_set_transform(Vector2.ZERO, 0.0, MARK_SIZE / MARK_SIZE.x)
+	draw_set_transform(foot(), 0.0, MARK_SIZE / MARK_SIZE.x)
 	draw_arc(Vector2.ZERO, MARK_SIZE.x, 0.0, TAU, 32, markColor, 2.0)
 
 

@@ -2,8 +2,9 @@ class_name TmwSprite
 extends Node2D
 ## Desenha um sprite do TMW a partir do XML original (graphics/sprites/*.xml):
 ## imagesets, ações, direções, quadros com deslocamento e tempo, sequências,
-## <end> e <include>. A origem do nó é a posição do ser no mapa (no TMW, o
-## centro do tile): o quadro fica centrado em x e com a base nessa altura.
+## <end> e <include>. A origem do nó é a posição do ser no mapa (o centro do
+## tile, onde ele anda): o quadro fica centrado em x e com a base FOOT_Y abaixo
+## dela (o pé, na borda de baixo do tile, como no ManaVerse).
 
 # as divisões inteiras daqui são de propósito (índices dos quadros)
 @warning_ignore_start("integer_division")
@@ -35,6 +36,11 @@ extends Node2D
 var action := 'stand'
 ## Direção atual (down, left, up, right).
 var direction := 'down'
+
+## Quanto o pé (a base do quadro) fica abaixo da origem: meio tile. No
+## ManaVerse, a posição do ser em pixels é o meio da borda de baixo do tile, e
+## o quadro tem a base nela; aqui, a origem é o centro do tile (o cellCenter).
+const FOOT_Y := 16
 
 const DYE_SHADER := preload("res://client/tmwBr/dye.gdshader")
 ## Os canais da tinta, na ordem das linhas das paletas do dye.gdshader.
@@ -166,7 +172,7 @@ func frameRect() -> Rect2:
 		return Rect2()
 	var frame := _frames[_index]
 	var iset := frame.imageset
-	var pos := Vector2(-iset.size.x / 2.0, -iset.size.y) + iset.offset + frame.offset
+	var pos := Vector2(-iset.size.x / 2.0, FOOT_Y - iset.size.y) + iset.offset + frame.offset
 	return Rect2(pos.floor(), iset.size)
 
 
