@@ -13,73 +13,73 @@
 	<version revision="$Revision$" />
 
 	<item id="-1" type="hairsprite" name="Rabo-de-Cavalo">
-		<sprite>hairstyle1.xml</sprite>
+		<sprite>hairstyles/hairstyle1.xml</sprite>
 	</item>
 	<item id="-2" type="hairsprite" name="Corte-de-Tigela">
-		<sprite>hairstyle2.xml</sprite>
+		<sprite>hairstyles/hairstyle2.xml</sprite>
 	</item>
 	<item id="-3" type="hairsprite" name="Penteado para traz">
-		<sprite>hairstyle3.xml</sprite>
+		<sprite>hairstyles/hairstyle3.xml</sprite>
 	</item>
 	<item id="-4" type="hairsprite" name="Emo">
-		<sprite>hairstyle4.xml</sprite>
+		<sprite>hairstyles/hairstyle4.xml</sprite>
 	</item>
 	<item id="-5" type="hairsprite" name="Moicano">
-		<sprite>hairstyle5.xml</sprite>
+		<sprite>hairstyles/hairstyle5.xml</sprite>
 	</item>
 	<item id="-6" type="hairsprite" name="Pomposo">
-		<sprite>hairstyle6.xml</sprite>
+		<sprite>hairstyles/hairstyle6.xml</sprite>
 	</item>
 	<item id="-7" type="hairsprite" name="Curto, Liso e Partido">
-		<sprite>hairstyle7.xml</sprite>
+		<sprite>hairstyles/hairstyle7.xml</sprite>
 	</item>
 	<item id="-8" type="hairsprite" name="Longo e Liso">
-		<sprite>hairstyle8.xml</sprite>
+		<sprite>hairstyles/hairstyle8.xml</sprite>
 	</item>
 	<item id="-9" type="hairsprite" name="Curto e Encaracolado">
-		<sprite>hairstyle9.xml</sprite>
+		<sprite>hairstyles/hairstyle9.xml</sprite>
 	</item>
 	<item id="-10" type="hairsprite" name="Rabos-de-Porco">
-		<sprite>hairstyle10.xml</sprite>
+		<sprite>hairstyles/hairstyle10.xml</sprite>
 	</item>
 	<item id="-11" type="hairsprite" name="Encaracolado longo">
-		<sprite>hairstyle11.xml</sprite>
+		<sprite>hairstyles/hairstyle11.xml</sprite>
 	</item>
 	<item id="-12" type="hairsprite" name="Partido">
-		<sprite>hairstyle12.xml</sprite>
+		<sprite>hairstyles/hairstyle12.xml</sprite>
 	</item>
 	<item id="-13" type="hairsprite" name="Rabo-de-Cavalo Volumoso">
-		<sprite>hairstyle13.xml</sprite>
+		<sprite>hairstyles/hairstyle13.xml</sprite>
 	</item>
 	<item id="-14" type="hairsprite" name="Ondulado">
-		<sprite>hairstyle14.xml</sprite>
+		<sprite>hairstyles/hairstyle14.xml</sprite>
 	</item>
 	<item id="-15" type="hairsprite" name="Juba">
-		<sprite>hairstyle15.xml</sprite>
+		<sprite>hairstyles/hairstyle15.xml</sprite>
 	</item>
 	<item id="-16" type="hairsprite" name="Coque">
-		<sprite>hairstyle16.xml</sprite>
+		<sprite>hairstyles/hairstyle16.xml</sprite>
 	</item>
 	<item id="-17" type="hairsprite" name="Liso com franja">
-		<sprite>hairstyle17.xml</sprite>
+		<sprite>hairstyles/hairstyle17.xml</sprite>
 	</item>
 	<item id="-18" type="hairsprite" name="Curto com pontas">
-		<sprite>hairstyle18.xml</sprite>
+		<sprite>hairstyles/hairstyle18.xml</sprite>
 	</item>
 	<item id="-19" type="hairsprite" name="Longas mechas estilizadas">
-		<sprite>hairstyle19.xml</sprite>
+		<sprite>hairstyles/hairstyle19.xml</sprite>
 	</item>
 	<item id="-20" type="hairsprite" name="Cabelo desarmado">
-		<sprite>hairstyle20.xml</sprite>
+		<sprite>hairstyles/hairstyle20.xml</sprite>
 	</item>
 	<item id="-21" type="hairsprite" name="Rabo de cavalo longo">
-		<sprite>hairstyle21.xml</sprite>
+		<sprite>hairstyles/hairstyle21.xml</sprite>
 	</item>
 	<item id="-22" type="hairsprite" name="Ondulado Curto">
-		<sprite>hairstyle22.xml</sprite>
+		<sprite>hairstyles/hairstyle22.xml</sprite>
 	</item>
 	<item id="-23" type="hairsprite" name="Ondulado">
-		<sprite>hairstyle23.xml</sprite>
+		<sprite>hairstyles/hairstyle23.xml</sprite>
 	</item>
 
 	<!-- Treating the base sprite as equipment too will be useful when we
@@ -90,7 +90,7 @@
 	</item>
 
 <!--	<item id="16">
-	<sprite>weapon-dagger-attack.xml</sprite>
+	<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item-->
 
 	<!-- Itens de teste do gdMana (ids <= 25, fora do TMW-BR), ainda sem ícone -->
@@ -164,21 +164,21 @@
 			arquivo fora do item.xml
 	 -->
 	<item id="30" type="weaponsprite" weapon_type="1">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 		<sound event="strike">short-sword-miss1.ogg</sound>
 		<sound event="miss">short-sword-hit1.ogg</sound>
 		<sound event="hit">short-sword-hit2.ogg</sound>
 		<sound event="die">short-sword-die1.ogg</sound>
 	</item>
 	<item id="31" type="weaponsprite" weapon_type="10">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 		<sound event="swing">bow_shoot_1.ogg</sound>
 	</item>
 	<item id="32" type="weaponsprite" weapon_type="11">
 		<sprite>weapon-scythe2.xml</sprite>
 	</item>
 	<item id="33" type="weaponsprite" weapon_type="1">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 		<sound event="strike">short-sword-miss1.ogg</sound>
 		<sound event="miss">short-sword-hit1.ogg</sound>
 		<sound event="hit">short-sword-hit2.ogg</sound>
@@ -208,7 +208,7 @@
 		<sound event="miss">short-sword-miss1.ogg</sound>
 	</item>
 	<item id="39" type="weaponsprite" weapon_type="17">
-		<sprite>weapon-setzer.xml</sprite>
+		<sprite>equipment/weapon/weapon-setzer.xml</sprite>
 		<sound event="hit">short-sword-hit2.ogg</sound>
 		<sound event="miss">short-sword-miss1.ogg</sound>
 	</item>
@@ -219,7 +219,7 @@
 	</item>
 	<item id="41" type="weaponsprite" weapon_type="19">
 		<!--sprite>weapon-shield-tupiguarani.xml</sprite-->
-		<sprite>steel.xml</sprite>
+		<sprite>equipment/shield/steel.xml</sprite>
 	</item>
 
 	<item id="501"
@@ -375,7 +375,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="200">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="522"
 		image="weapon-dagger-sharpknife.png"
@@ -385,7 +385,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="150">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="523"
 		image="armor-chest-leathershirt.png"
@@ -440,8 +440,8 @@
 		type="equip-feet"
 		weight="80"
 		defense="2">
-		<sprite gender="male">feet-boots-male.xml|#623a34,f0c2b4</sprite>
-		<sprite gender="female">feet-boots-female.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#623a34,f0c2b4</sprite>
 	</item>
 	<item id="529"
 		image="weapon-arrow-iron.png"
@@ -460,7 +460,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
 	<item id="531"
 		image="armor-hands-minergloves.png"
@@ -470,8 +470,8 @@
 		type="equip-arms"
 		weight="30"
 		defense="2">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,505050</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,505050</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,505050</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,505050</sprite>
 	</item>
 	<item id="532"
 		image="armor-hands-leathergloves.png"
@@ -481,8 +481,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="4">
-		<sprite gender="male">hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
 	</item>
 	<item id="533"
 		image="use-food-roastedmaggot.png"
@@ -566,7 +566,7 @@
 		type="equip-head"
 		weight="10"
 		defense="3">
-		<sprite>head-standardheadband.xml|#563f25,99784c,d8bd86,ffffff</sprite>
+		<sprite>equipment/head/head-standardheadband.xml|#563f25,99784c,d8bd86,ffffff</sprite>
 	</item>
 	<item id="544"
 		image="armor-head-silkheadband.png"
@@ -588,7 +588,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
 	<item id="546"
 		image="armor-chest-desertshirt.png"
@@ -701,7 +701,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="562"
 		image="use-food-chickenleg.png"
@@ -719,8 +719,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="3">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
 	</item>
 	<item id="564"
 		image="armor-chest-tnecksweater.png|W:#A4B2B2,FFFFFF"
@@ -730,8 +730,8 @@
 		type="equip-torso"
 		weight="30"
 		defense="2">
-		<sprite gender="male">chest-tnecksweater-male.xml|#A4B2B2,FFFFFF</sprite>
-		<sprite gender="female">chest-tnecksweater-female.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="565"
 		image="generic-petal.png|W:#EE748D,FFD8CE"
@@ -775,7 +775,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="800">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="571"
 		image="weapon-dagger-setzer.png"
@@ -785,8 +785,8 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="900">
-		<!-- <sprite>weapon-dagger-attack.xml</sprite> -->
-		<sprite>weapon-setzer.xml</sprite>
+		<!-- <sprite>equipment/weapon/weapon-dagger-attack.xml</sprite> -->
+		<sprite>equipment/weapon/weapon-setzer.xml</sprite>
 	</item>
 	<item id="572"
 		image="weapon-sword-scimitar.png"
@@ -796,7 +796,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="573"
 		image="weapon-sword-falchion.png"
@@ -806,7 +806,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="574"
 		image="weapon-polearm-scorpion.png"
@@ -828,7 +828,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
 	<item id="576"
 		image="weapon-sword-beheader.png"
@@ -838,7 +838,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="577"
 		image="weapon-thrown-bonedarts.png"
@@ -868,7 +868,7 @@
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="580"
 		image="weapon-staff-staffoflife.png"
@@ -927,8 +927,8 @@
 		type="equip-legs"
 		weight="15"
 		defense="2">
-		<sprite gender="male">leg-shorts-male.xml|#A4B2B2,FFFFFF</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="587"
 		image="weapon-sword-sword.png"
@@ -938,7 +938,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="588"
 		image="weapon-sword-bastardsword.png"
@@ -964,7 +964,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="591"
 		image="weapon-sword-longsword.png"
@@ -974,7 +974,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="592"
 		image="weapon-dagger-stiletto.png"
@@ -984,7 +984,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="1">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="593"
 		image="weapon-sword-rapier.png"
@@ -994,7 +994,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="594"
 		image="weapon-polearm-spear.png"
@@ -1044,7 +1044,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="600"
 		image="armor-shield-britshield.png"
@@ -1063,7 +1063,7 @@
 		weight="2500"
 		defense="20"
 	>
-		<sprite>steel.xml</sprite>
+		<sprite>equipment/shield/steel.xml</sprite>
 	</item>
 	<item id="602"
 		image="armor-shield-woodenshield.png"
@@ -1137,8 +1137,8 @@
 		type="equip-legs"
 		weight="25"
 		defense="4">
-		<sprite gender="male">leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
 	</item>
 	<item id="611"
 		image="generic-whitefur.png"
@@ -1262,8 +1262,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-vnecksweater-male.xml|#A4B2B2,FFFFFF</sprite>
-		<sprite gender="female">chest-vnecksweater-female.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="625"
 		image="armor-chest-chainmail.png"
@@ -1341,7 +1341,7 @@
 		type="equip-legs"
 		weight="10"
 		defense="2">
-		<sprite>leg-skirt.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite>equipment/leg/leg-skirt.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="633"
 		image="armor-head-xmaself.png"
@@ -1684,7 +1684,7 @@
 		type="equip-head"
 		weight="20"
 		defense="2">
-		<sprite>head-gradcap.xml</sprite>
+		<sprite>equipment/head/head-gradcap.xml</sprite>
 	</item>
 	<item id="676"
 		image="use-food-steak.png"
@@ -1786,8 +1786,8 @@
 		type="equip-torso"
 		weight="10"
 		defense="2">
-		<sprite gender="male">chest-tanktop-male.xml|#A4B2B2,FFFFFF</sprite>
-		<sprite gender="female">chest-tanktop-female.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="689"
 		image="armor-chest-tanktop-short.png|W:#A4B2B2,FFFFFF"
@@ -1797,8 +1797,8 @@
 		type="equip-torso"
 		weight="8"
 		defense="2">
-		<sprite gender="male">chest-shorttanktop-male.xml|#A4B2B2,FFFFFF</sprite>
-		<sprite gender="female">chest-shorttanktop-female.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="690"
 		image="use-potion-d.png|G:#580000,A40000,C02020,ff6060"
@@ -2001,8 +2001,8 @@
 		type="equip-torso"
 		weight="5"
 		defense="5">
-		<sprite gender="male">chest-robe-male.xml|#ffffff</sprite>
-		<sprite gender="female">chest-robe-female.xml|#ffffff</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#ffffff</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#ffffff</sprite>
 	</item>
 	<item id="721"
 		image="armor-head-highpriest-crown.png"
@@ -2032,7 +2032,7 @@
 		type="equip-head"
 		weight="20"
 		defense="3">
-		<sprite>head-deserthat.xml|#FFFFFF</sprite>
+		<sprite>equipment/head/head-deserthat.xml|#FFFFFF</sprite>
 	</item>
 	<item id="724"
 		image="armor-head-standardheadband.png|W:#A4B2B2,FFFFFF"
@@ -2042,7 +2042,7 @@
 		type="equip-head"
 		defense="2"
 		weight="5">
-		<sprite>head-standardheadband.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite>equipment/head/head-standardheadband.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="725"
 		image="armor-head-gmcap.png|R:#BF0E08"
@@ -2052,7 +2052,7 @@
 		type="equip-head"
 		defense="5"
 		weight="20">
-		<sprite>head-gmcap.xml|#BF0E08</sprite>
+		<sprite>equipment/head/head-gmcap.xml|#BF0E08</sprite>
 	</item>
 	<item id="726"
 		image="armor-chest-robe.png|W:#E40A0A"
@@ -2062,8 +2062,8 @@
 		type="equip-torso"
 		defense="2"
 		weight="40">
-		<sprite gender="male">chest-robe-male.xml|#E40A0A</sprite>
-		<sprite gender="female">chest-robe-female.xml|#E40A0A</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#E40A0A</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#E40A0A</sprite>
 	</item>
 	<item id="727"
 		image="generic-iten.png|W:#ffe0f0"
@@ -2122,8 +2122,8 @@
 		type="equip-feet"
 		weight="35"
 		defense="4">
-		<sprite gender="male">feet-boots-male.xml|#505050</sprite>
-		<sprite gender="female">feet-boots-female.xml|#505050</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#505050</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#505050</sprite>
 	</item>
 	<item id="735"
 		image="armor-feet-boots.png|W:#A4B2B2,FFFFFF"
@@ -2133,8 +2133,8 @@
 		type="equip-feet"
 		weight="10"
 		defense="1">
-		<sprite gender="male">feet-boots-male.xml|#A4B2B2,FFFFFF</sprite>
-		<sprite gender="female">feet-boots-female.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="736"
 		image="use-cake-a.png|R:#EDE5B2,FFF7BF;G:#CCCCCC,FFFFFF"
@@ -2187,8 +2187,8 @@
 		type="equip-arms"
 		weight="10"
 		defense="1">
-		<sprite gender="male">hands-gloves-generic-male.xml|#A4B2B2,FFFFFF</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="742"
 		image="generic-4leafclover.png"
@@ -2609,7 +2609,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="20">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
 	<item id="1201"
 		image="weapon-dagger-knive.png"
@@ -2619,7 +2619,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="120">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="1202"
 		image="armor-chest-cottonshirt.png|W:#A4B2B2,FFFFFF"
@@ -2629,8 +2629,8 @@
 		type="equip-torso"
 		weight="13"
 		defense="2">
-		<sprite gender="male">chest-cotton-male.xml|#A4B2B2,FFFFFF</sprite>
-		<sprite gender="female">chest-cotton-female.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="1203"
 		image="armor-head-rangerhat.png"
@@ -2738,7 +2738,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="1216"
 		image="armor-head-mouboohead.png"
@@ -2986,8 +2986,8 @@
 		type="equip-torso"
 		weight="20"
 		defense="2">
-		<sprite gender="male">chest-cotton-male.xml|#580000,A40000,C02020,ff6060</sprite>
-		<sprite gender="female">chest-cotton-female.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2051"
 		image="armor-chest-cottonshirt.png|W:#115511,22aa22,99dd99"
@@ -2997,8 +2997,8 @@
 		type="equip-torso"
 		weight="20"
 		defense="2">
-		<sprite gender="male">chest-cotton-male.xml|#115511,22aa22,99dd99</sprite>
-		<sprite gender="female">chest-cotton-female.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2052"
 		image="armor-chest-cottonshirt.png|W:#222255,6666ff"
@@ -3008,8 +3008,8 @@
 		type="equip-torso"
 		weight="20"
 		defense="2">
-		<sprite gender="male">chest-cotton-male.xml|#222255,6666ff</sprite>
-		<sprite gender="female">chest-cotton-female.xml|#222255,6666ff</sprite>
+		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#222255,6666ff</sprite>
+		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2053"
 		image="armor-chest-cottonshirt.png|W:#846211,dab333,fffb93,ffffff"
@@ -3019,8 +3019,8 @@
 		type="equip-torso"
 		weight="20"
 		defense="2">
-		<sprite gender="male">chest-cotton-male.xml|#846211,dab333,fffb93,ffffff</sprite>
-		<sprite gender="female">chest-cotton-female.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2054"
 		image="armor-chest-cottonshirt.png|W:#16486e,498ec5,e4f2fc"
@@ -3030,8 +3030,8 @@
 		type="equip-torso"
 		weight="20"
 		defense="2">
-		<sprite gender="male">chest-cotton-male.xml|#16486e,498ec5,e4f2fc</sprite>
-		<sprite gender="female">chest-cotton-female.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2055"
 		image="armor-chest-cottonshirt.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
@@ -3041,8 +3041,8 @@
 		type="equip-torso"
 		weight="20"
 		defense="2">
-		<sprite gender="male">chest-cotton-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
-		<sprite gender="female">chest-cotton-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2056"
 		image="armor-chest-cottonshirt.png|W:#111111,222222,333333,444444,555555,aaaaaa"
@@ -3052,8 +3052,8 @@
 		type="equip-torso"
 		weight="20"
 		defense="2">
-		<sprite gender="male">chest-cotton-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
-		<sprite gender="female">chest-cotton-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2057"
 		image="armor-chest-cottonshirt.png|W:#80280f,b04810,ef681f,ffb830"
@@ -3063,8 +3063,8 @@
 		type="equip-torso"
 		weight="20"
 		defense="2">
-		<sprite gender="male">chest-cotton-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
-		<sprite gender="female">chest-cotton-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2058"
 		image="armor-chest-cottonshirt.png|W:#4f0a76,8010c0,d699f7"
@@ -3074,8 +3074,8 @@
 		type="equip-torso"
 		weight="20"
 		defense="2">
-		<sprite gender="male">chest-cotton-male.xml|#4f0a76,8010c0,d699f7</sprite>
-		<sprite gender="female">chest-cotton-female.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2059"
 		image="armor-chest-cottonshirt.png|W:#104010,208020,30c030"
@@ -3085,8 +3085,8 @@
 		type="equip-torso"
 		weight="20"
 		defense="2">
-		<sprite gender="male">chest-cotton-male.xml|#104010,208020,30c030</sprite>
-		<sprite gender="female">chest-cotton-female.xml|#104010,208020,30c030</sprite>
+		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#104010,208020,30c030</sprite>
+		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#104010,208020,30c030</sprite>
 	</item>
 	<item id="2060"
 		image="armor-chest-vnecksweater.png|W:#580000,A40000,C02020,ff6060"
@@ -3096,8 +3096,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-vnecksweater-male.xml|#580000,A40000,C02020,ff6060</sprite>
-		<sprite gender="female">chest-vnecksweater-female.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2061"
 		image="armor-chest-vnecksweater.png|W:#115511,22aa22,99dd99"
@@ -3107,8 +3107,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-vnecksweater-male.xml|#115511,22aa22,99dd99</sprite>
-		<sprite gender="female">chest-vnecksweater-female.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2062"
 		image="armor-chest-vnecksweater.png|W:#222255,6666ff"
@@ -3118,8 +3118,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-vnecksweater-male.xml|#222255,6666ff</sprite>
-		<sprite gender="female">chest-vnecksweater-female.xml|#222255,6666ff</sprite>
+		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#222255,6666ff</sprite>
+		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2063"
 		image="armor-chest-vnecksweater.png|W:#846211,dab333,fffb93,ffffff"
@@ -3129,8 +3129,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-vnecksweater-male.xml|#846211,dab333,fffb93,ffffff</sprite>
-		<sprite gender="female">chest-vnecksweater-female.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2064"
 		image="armor-chest-vnecksweater.png|W:#16486e,498ec5,e4f2fc"
@@ -3140,8 +3140,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-vnecksweater-male.xml|#16486e,498ec5,e4f2fc</sprite>
-		<sprite gender="female">chest-vnecksweater-female.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2065"
 		image="armor-chest-vnecksweater.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
@@ -3151,8 +3151,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-vnecksweater-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
-		<sprite gender="female">chest-vnecksweater-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2066"
 		image="armor-chest-vnecksweater.png|W:#111111,222222,333333,444444,555555,aaaaaa"
@@ -3162,8 +3162,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-vnecksweater-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
-		<sprite gender="female">chest-vnecksweater-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2067"
 		image="armor-chest-vnecksweater.png|W:#80280f,b04810,ef681f,ffb830"
@@ -3173,8 +3173,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="1">
-		<sprite gender="male">chest-vnecksweater-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
-		<sprite gender="female">chest-vnecksweater-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2068"
 		image="armor-chest-vnecksweater.png|W:#4f0a76,8010c0,d699f7"
@@ -3184,8 +3184,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-vnecksweater-male.xml|#4f0a76,8010c0,d699f7</sprite>
-		<sprite gender="female">chest-vnecksweater-female.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2069"
 		image="armor-chest-vnecksweater.png|W:#104010,208020,30c030"
@@ -3195,8 +3195,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-vnecksweater-male.xml|#104010,208020,30c030</sprite>
-		<sprite gender="female">chest-vnecksweater-female.xml|#104010,208020,30c030</sprite>
+		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#104010,208020,30c030</sprite>
+		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#104010,208020,30c030</sprite>
 	</item>
 
 	<item id="2070"
@@ -3207,8 +3207,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-tnecksweater-male.xml|#580000,A40000,C02020,ff6060</sprite>
-		<sprite gender="female">chest-tnecksweater-female.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2071"
 		image="armor-chest-tnecksweater.png|W:#115511,22aa22,99dd99"
@@ -3218,8 +3218,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-tnecksweater-male.xml|#115511,22aa22,99dd99</sprite>
-		<sprite gender="female">chest-tnecksweater-female.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2072"
 		image="armor-chest-tnecksweater.png|W:#222255,6666ff"
@@ -3229,8 +3229,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-tnecksweater-male.xml|#222255,6666ff</sprite>
-		<sprite gender="female">chest-tnecksweater-female.xml|#222255,6666ff</sprite>
+		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#222255,6666ff</sprite>
+		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2073"
 		image="armor-chest-tnecksweater.png|W:#846211,dab333,fffb93,ffffff"
@@ -3240,8 +3240,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-tnecksweater-male.xml|#846211,dab333,fffb93,ffffff</sprite>
-		<sprite gender="female">chest-tnecksweater-female.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2074"
 		image="armor-chest-tnecksweater.png|W:#16486e,498ec5,e4f2fc"
@@ -3251,8 +3251,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-tnecksweater-male.xml|#16486e,498ec5,e4f2fc</sprite>
-		<sprite gender="female">chest-tnecksweater-female.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2075"
 		image="armor-chest-tnecksweater.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
@@ -3262,8 +3262,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-tnecksweater-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
-		<sprite gender="female">chest-tnecksweater-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2076"
 		image="armor-chest-tnecksweater.png|W:#111111,222222,333333,444444,555555,aaaaaa"
@@ -3273,8 +3273,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-tnecksweater-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
-		<sprite gender="female">chest-tnecksweater-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2077"
 		image="armor-chest-tnecksweater.png|W:#80280f,b04810,ef681f,ffb830"
@@ -3284,8 +3284,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-tnecksweater-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
-		<sprite gender="female">chest-tnecksweater-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2078"
 		image="armor-chest-tnecksweater.png|W:#4f0a76,8010c0,d699f7"
@@ -3295,8 +3295,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-tnecksweater-male.xml|#4f0a76,8010c0,d699f7</sprite>
-		<sprite gender="female">chest-tnecksweater-female.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2079"
 		image="armor-chest-tnecksweater.png|W:#104010,208020,30c030"
@@ -3306,8 +3306,8 @@
 		type="equip-torso"
 		weight="35"
 		defense="2">
-		<sprite gender="male">chest-tnecksweater-male.xml|#104010,208020,30c030</sprite>
-		<sprite gender="female">chest-tnecksweater-female.xml|#104010,208020,30c030</sprite>
+		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#104010,208020,30c030</sprite>
+		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#104010,208020,30c030</sprite>
 	</item>
 
 	<item id="2080"
@@ -3318,8 +3318,8 @@
 		type="equip-torso"
 		weight="30"
 		defense="5">
-		<sprite gender="male">chest-robe-male.xml|#580000,A40000,C02020,ff6060</sprite>
-		<sprite gender="female">chest-robe-female.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2081"
 		image="armor-chest-robe.png|W:#115511,22aa22,99dd99"
@@ -3329,8 +3329,8 @@
 		type="equip-torso"
 		weight="30"
 		defense="5">
-		<sprite gender="male">chest-robe-male.xml|#115511,22aa22,99dd99</sprite>
-		<sprite gender="female">chest-robe-female.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2082"
 		image="armor-chest-robe.png|W:#222255,6666ff"
@@ -3340,8 +3340,8 @@
 		type="equip-torso"
 		weight="30"
 		defense="5">
-		<sprite gender="male">chest-robe-male.xml|#222255,6666ff</sprite>
-		<sprite gender="female">chest-robe-female.xml|#222255,6666ff</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#222255,6666ff</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2083"
 		image="armor-chest-robe.png|W:#846211,dab333,fffb93,ffffff"
@@ -3351,8 +3351,8 @@
 		type="equip-torso"
 		weight="30"
 		defense="5">
-		<sprite gender="male">chest-robe-male.xml|#846211,dab333,fffb93,ffffff</sprite>
-		<sprite gender="female">chest-robe-female.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2084"
 		image="armor-chest-robe.png|W:#16486e,498ec5,e4f2fc"
@@ -3362,8 +3362,8 @@
 		type="equip-torso"
 		weight="30"
 		defense="5">
-		<sprite gender="male">chest-robe-male.xml|#16486e,498ec5,e4f2fc</sprite>
-		<sprite gender="female">chest-robe-female.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2085"
 		image="armor-chest-robe.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
@@ -3373,8 +3373,8 @@
 		type="equip-torso"
 		weight="30"
 		defense="5">
-		<sprite gender="male">chest-robe-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
-		<sprite gender="female">chest-robe-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2086"
 		image="armor-chest-robe.png|W:#111111,222222,333333,444444,555555,aaaaaa"
@@ -3384,8 +3384,8 @@
 		type="equip-torso"
 		weight="30"
 		defense="5">
-		<sprite gender="male">chest-robe-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
-		<sprite gender="female">chest-robe-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2087"
 		image="armor-chest-robe.png|W:#80280f,b04810,ef681f,ffb830"
@@ -3395,8 +3395,8 @@
 		type="equip-torso"
 		weight="30"
 		defense="5">
-		<sprite gender="male">chest-robe-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
-		<sprite gender="female">chest-robe-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2088"
 		image="armor-chest-robe.png|W:#4f0a76,8010c0,d699f7"
@@ -3406,8 +3406,8 @@
 		type="equip-torso"
 		weight="30"
 		defense="5">
-		<sprite gender="male">chest-robe-male.xml|#4f0a76,8010c0,d699f7</sprite>
-		<sprite gender="female">chest-robe-female.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2089"
 		image="armor-chest-robe.png|W:#104010,208020,30c030"
@@ -3417,8 +3417,8 @@
 		type="equip-torso"
 		weight="30"
 		defense="5">
-		<sprite gender="male">chest-robe-male.xml|#104010,208020,30c030</sprite>
-		<sprite gender="female">chest-robe-female.xml|#104010,208020,30c030</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#104010,208020,30c030</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#104010,208020,30c030</sprite>
 	</item>
 
 	<item id="2090"
@@ -3429,8 +3429,8 @@
 		type="equip-torso"
 		weight="12"
 		defense="2">
-		<sprite gender="male">chest-tanktop-male.xml|#580000,A40000,C02020,ff6060</sprite>
-		<sprite gender="female">chest-tanktop-female.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2091"
 		image="armor-chest-tanktop.png|W:#115511,22aa22,99dd99"
@@ -3440,8 +3440,8 @@
 		type="equip-torso"
 		weight="12"
 		defense="2">
-		<sprite gender="male">chest-tanktop-male.xml|#115511,22aa22,99dd99</sprite>
-		<sprite gender="female">chest-tanktop-female.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2092"
 		image="armor-chest-tanktop.png|W:#222255,6666ff"
@@ -3451,8 +3451,8 @@
 		type="equip-torso"
 		weight="12"
 		defense="2">
-		<sprite gender="male">chest-tanktop-male.xml|#222255,6666ff</sprite>
-		<sprite gender="female">chest-tanktop-female.xml|#222255,6666ff</sprite>
+		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#222255,6666ff</sprite>
+		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2093"
 		image="armor-chest-tanktop.png|W:#846211,dab333,fffb93,ffffff"
@@ -3462,8 +3462,8 @@
 		type="equip-torso"
 		weight="12"
 		defense="2">
-		<sprite gender="male">chest-tanktop-male.xml|#846211,dab333,fffb93,ffffff</sprite>
-		<sprite gender="female">chest-tanktop-female.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2094" image="armor-chest-tanktop.png|W:#16486e,498ec5,e4f2fc"
 		name="Camiseta Azul Clara"
@@ -3472,8 +3472,8 @@
 		type="equip-torso"
 		weight="12"
 		defense="2">
-		<sprite gender="male">chest-tanktop-male.xml|#16486e,498ec5,e4f2fc</sprite>
-		<sprite gender="female">chest-tanktop-female.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2095" image="armor-chest-tanktop.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Camiseta Rosa"
@@ -3482,8 +3482,8 @@
 		type="equip-torso"
 		weight="12"
 		defense="2">
-		<sprite gender="male">chest-tanktop-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
-		<sprite gender="female">chest-tanktop-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2096"
 		image="armor-chest-tanktop.png|W:#111111,222222,333333,444444,555555,aaaaaa"
@@ -3493,8 +3493,8 @@
 		type="equip-torso"
 		weight="12"
 		defense="2">
-		<sprite gender="male">chest-tanktop-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
-		<sprite gender="female">chest-tanktop-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2097"
 		image="armor-chest-tanktop.png|W:#80280f,b04810,ef681f,ffb830"
@@ -3504,8 +3504,8 @@
 		type="equip-torso"
 		weight="12"
 		defense="2">
-		<sprite gender="male">chest-tanktop-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
-		<sprite gender="female">chest-tanktop-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2098" image="armor-chest-tanktop.png|W:#4f0a76,8010c0,d699f7"
 		name="Camiseta Roxa"
@@ -3514,8 +3514,8 @@
 		type="equip-torso"
 		weight="12"
 		defense="2">
-		<sprite gender="male">chest-tanktop-male.xml|#4f0a76,8010c0,d699f7</sprite>
-		<sprite gender="female">chest-tanktop-female.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2099"
 		image="armor-chest-tanktop.png|W:#104010,208020,30c030"
@@ -3525,8 +3525,8 @@
 		type="equip-torso"
 		weight="12"
 		defense="2">
-		<sprite gender="male">chest-tanktop-male.xml|#104010,208020,30c030</sprite>
-		<sprite gender="female">chest-tanktop-female.xml|#104010,208020,30c030</sprite>
+		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#104010,208020,30c030</sprite>
+		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#104010,208020,30c030</sprite>
 	</item>
 	<item id="2100"
 		image="armor-legs-skirt.png|W:#580000,A40000,C02020,ff6060"
@@ -3536,7 +3536,7 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite>leg-skirt.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite>equipment/leg/leg-skirt.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2101"
 		image="armor-legs-skirt.png|W:#115511,22aa22,99dd99"
@@ -3546,7 +3546,7 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-	  <sprite>leg-skirt.xml|#115511,22aa22,99dd99</sprite>
+	  <sprite>equipment/leg/leg-skirt.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2102"
 		image="armor-legs-skirt.png|W:#222255,6666ff"
@@ -3556,7 +3556,7 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite>leg-skirt.xml|#222255,6666ff</sprite>
+		<sprite>equipment/leg/leg-skirt.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2103"
 		image="armor-legs-skirt.png|W:#846211,dab333,fffb93,ffffff"
@@ -3566,7 +3566,7 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite>leg-skirt.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite>equipment/leg/leg-skirt.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2104"
 		image="armor-legs-skirt.png|W:#16486e,498ec5,e4f2fc"
@@ -3576,7 +3576,7 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite>leg-skirt.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite>equipment/leg/leg-skirt.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2105"
 		image="armor-legs-skirt.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
@@ -3586,7 +3586,7 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite>leg-skirt.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite>equipment/leg/leg-skirt.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2106"
 		image="armor-legs-skirt.png|W:#111111,222222,333333,444444,555555,aaaaaa"
@@ -3596,7 +3596,7 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite>leg-skirt.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite>equipment/leg/leg-skirt.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2107"
 		image="armor-legs-skirt.png|W:#80280f,b04810,ef681f,ffb830"
@@ -3606,7 +3606,7 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite>leg-skirt.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite>equipment/leg/leg-skirt.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2108"
 		image="armor-legs-skirt.png|W:#4f0a76,8010c0,d699f7"
@@ -3616,7 +3616,7 @@
 		type="equip-legs"
 		weight="20"
 		defense="4">
-		<sprite>leg-skirt.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite>equipment/leg/leg-skirt.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2109"
 		image="armor-legs-skirt.png|W:#104010,208020,30c030"
@@ -3626,7 +3626,7 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite>leg-skirt.xml|#104010,208020,30c030</sprite>
+		<sprite>equipment/leg/leg-skirt.xml|#104010,208020,30c030</sprite>
 	</item>
 	<item id="2110"
 		image="armor-legs-shorts.png|W:#580000,A40000,C02020,ff6060"
@@ -3636,8 +3636,8 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite gender="male">leg-shorts-male.xml|#580000,A40000,C02020,ff6060</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2111"
 		image="armor-legs-shorts.png|W:#115511,22aa22,99dd99"
@@ -3647,8 +3647,8 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite gender="male">leg-shorts-male.xml|#115511,22aa22,99dd99</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2112"
 		image="armor-legs-shorts.png|W:#222255,6666ff"
@@ -3658,8 +3658,8 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite gender="male">leg-shorts-male.xml|#222255,6666ff</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#222255,6666ff</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#222255,6666ff</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2113"
 		image="armor-legs-shorts.png|W:#846211,dab333,fffb93,ffffff"
@@ -3669,8 +3669,8 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite gender="male">leg-shorts-male.xml|#846211,dab333,fffb93,ffffff</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2114"
 		image="armor-legs-shorts.png|W:#16486e,498ec5,e4f2fc"
@@ -3680,8 +3680,8 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite gender="male">leg-shorts-male.xml|#16486e,498ec5,e4f2fc</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2115"
 		image="armor-legs-shorts.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
@@ -3691,8 +3691,8 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite gender="male">leg-shorts-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2116"
 		image="armor-legs-shorts.png|W:#111111,222222,333333,444444,555555,aaaaaa"
@@ -3702,8 +3702,8 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite gender="male">leg-shorts-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2117"
 		image="armor-legs-shorts.png|W:#80280f,b04810,ef681f,ffb830"
@@ -3713,8 +3713,8 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite gender="male">leg-shorts-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2118"
 		image="armor-legs-shorts.png|W:#4f0a76,8010c0,d699f7"
@@ -3724,8 +3724,8 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite gender="male">leg-shorts-male.xml|#520a7b,8c23c7,ca87ef</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#520a7b,8c23c7,ca87ef</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#520a7b,8c23c7,ca87ef</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#520a7b,8c23c7,ca87ef</sprite>
 	</item>
 	<item id="2119"
 		image="armor-legs-shorts.png|W:#104010,208020,30c030"
@@ -3735,8 +3735,8 @@
 		type="equip-legs"
 		weight="20"
 		defense="2">
-		<sprite gender="male">leg-shorts-male.xml|#104010,208020,30c030</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#104010,208020,30c030</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#104010,208020,30c030</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#104010,208020,30c030</sprite>
 	</item>
 
 	<item id="2120"
@@ -3747,8 +3747,8 @@
 		type="equip-torso"
 		weight="8"
 		defense="2">
-		<sprite gender="male">chest-shorttanktop-male.xml|#580000,A40000,C02020,ff6060</sprite>
-		<sprite gender="female">chest-shorttanktop-female.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2121"
 		image="armor-chest-tanktop-short.png|W:#115511,22aa22,99dd99"
@@ -3759,8 +3759,8 @@
 		type="equip-torso"
 		weight="8"
 		defense="2">
-		<sprite gender="male">chest-shorttanktop-male.xml|#115511,22aa22,99dd99</sprite>
-		<sprite gender="female">chest-shorttanktop-female.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2122"
 		image="armor-chest-tanktop-short.png|W:#222255,6666ff"
@@ -3770,8 +3770,8 @@
 		type="equip-torso"
 		weight="8"
 		defense="2">
-		<sprite gender="male">chest-shorttanktop-male.xml|#222255,6666ff</sprite>
-		<sprite gender="female">chest-shorttanktop-female.xml|#222255,6666ff</sprite>
+		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#222255,6666ff</sprite>
+		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2123"
 		image="armor-chest-tanktop-short.png|W:#846211,dab333,fffb93,ffffff"
@@ -3781,8 +3781,8 @@
 		type="equip-torso"
 		weight="8"
 		defense="2">
-		<sprite gender="male">chest-shorttanktop-male.xml|#846211,dab333,fffb93,ffffff</sprite>
-		<sprite gender="female">chest-shorttanktop-female.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2124"
 		image="armor-chest-tanktop-short.png|W:#16486e,498ec5,e4f2fc"
@@ -3792,8 +3792,8 @@
 		type="equip-torso"
 		weight="8"
 		defense="2">
-		<sprite gender="male">chest-shorttanktop-male.xml|#16486e,498ec5,e4f2fc</sprite>
-		<sprite gender="female">chest-shorttanktop-female.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2125"
 		image="armor-chest-tanktop-short.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
@@ -3803,8 +3803,8 @@
 		type="equip-torso"
 		weight="8"
 		defense="2">
-		<sprite gender="male">chest-shorttanktop-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
-		<sprite gender="female">chest-shorttanktop-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2126"
 		image="armor-chest-tanktop-short.png|W:#111111,222222,333333,444444,555555,aaaaaa"
@@ -3814,8 +3814,8 @@
 		type="equip-torso"
 		weight="8"
 		defense="2">
-		<sprite gender="male">chest-shorttanktop-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
-		<sprite gender="female">chest-shorttanktop-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2127"
 		image="armor-chest-tanktop-short.png|W:#80280f,b04810,ef681f,ffb830"
@@ -3825,8 +3825,8 @@
 		type="equip-torso"
 		weight="8"
 		defense="2">
-		<sprite gender="male">chest-shorttanktop-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
-		<sprite gender="female">chest-shorttanktop-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2128" image="armor-chest-tanktop-short.png|W:#4f0a76,8010c0,d699f7"
 		name="Camiseta Curta Roxa"
@@ -3835,8 +3835,8 @@
 		type="equip-torso"
 		weight="8"
 		defense="2">
-		<sprite gender="male">chest-shorttanktop-male.xml|#4f0a76,8010c0,d699f7</sprite>
-		<sprite gender="female">chest-shorttanktop-female.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2129"
 		image="armor-chest-tanktop-short.png|W:#104010,208020,30c030"
@@ -3846,8 +3846,8 @@
 		type="equip-torso"
 		weight="8"
 		defense="2">
-		<sprite gender="male">chest-shorttanktop-male.xml|#104010,208020,30c030</sprite>
-		<sprite gender="female">chest-shorttanktop-female.xml|#104010,208020,30c030</sprite>
+		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#104010,208020,30c030</sprite>
+		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#104010,208020,30c030</sprite>
 	</item>
 	<item id="2130"
 		image="armor-head-deserthat.png|R:#580000,A40000,C02020,ff6060"
@@ -3857,7 +3857,7 @@
 		type="equip-head"
 		weight="20"
 		defense="3">
-		<sprite>head-deserthat.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite>equipment/head/head-deserthat.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2131"
 		image="armor-head-deserthat.png|R:#115511,22aa22,99dd99"
@@ -3867,7 +3867,7 @@
 		type="equip-head"
 		weight="20"
 		defense="3">
-		<sprite>head-deserthat.xml|#115511,22aa22,99dd99</sprite>
+		<sprite>equipment/head/head-deserthat.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2132"
 		image="armor-head-deserthat.png|R:#222255,6666ff"
@@ -3877,7 +3877,7 @@
 		type="equip-head"
 		weight="20"
 		defense="3">
-		<sprite>head-deserthat.xml|#222255,6666ff</sprite>
+		<sprite>equipment/head/head-deserthat.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2133"
 		image="armor-head-deserthat.png|R:#846211,dab333,fffb93,ffffff"
@@ -3887,7 +3887,7 @@
 		type="equip-head"
 		weight="20"
 		defense="3">
-		<sprite>head-deserthat.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite>equipment/head/head-deserthat.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2134"
 		image="armor-head-deserthat.png|R:#16486e,498ec5,e4f2fc"
@@ -3897,7 +3897,7 @@
 		type="equip-head"
 		weight="20"
 		defense="3">
-		<sprite>head-deserthat.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite>equipment/head/head-deserthat.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2135"
 		image="armor-head-deserthat.png|R:#56002f,930050,fe70bd,feb7de,ffffff"
@@ -3907,7 +3907,7 @@
 		type="equip-head"
 		weight="20"
 		defense="3">
-		<sprite>head-deserthat.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite>equipment/head/head-deserthat.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2136"
 		image="armor-head-deserthat.png|R:#111111,222222,333333,444444,555555,aaaaaa"
@@ -3917,7 +3917,7 @@
 		type="equip-head"
 		weight="20"
 		defense="3">
-		<sprite>head-deserthat.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite>equipment/head/head-deserthat.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2137"
 		image="armor-head-deserthat.png|R:#80280f,b04810,ef681f,ffb830"
@@ -3927,7 +3927,7 @@
 		type="equip-head"
 		weight="20"
 		defense="3">
-		<sprite>head-deserthat.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite>equipment/head/head-deserthat.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2138"
 		image="armor-head-deserthat.png|R:#4f0a76,8010c0,d699f7"
@@ -3937,7 +3937,7 @@
 		type="equip-head"
 		weight="20"
 		defense="3">
-		<sprite>head-deserthat.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite>equipment/head/head-deserthat.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2139"
 		image="armor-head-deserthat.png|R:#104010,208020,30c030"
@@ -3947,7 +3947,7 @@
 		type="equip-head"
 		weight="20"
 		defense="3">
-		<sprite>head-deserthat.xml|#104010,208020,30c030</sprite>
+		<sprite>equipment/head/head-deserthat.xml|#104010,208020,30c030</sprite>
 	</item>
 
 	<item id="2140"
@@ -3958,7 +3958,7 @@
 		type="equip-head"
 		weight="5"
 		defense="2">
-		<sprite>head-standardheadband.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite>equipment/head/head-standardheadband.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2141"
 		image="armor-head-standardheadband.png|W:#115511,22aa22,99dd99"
@@ -3968,7 +3968,7 @@
 		type="equip-head"
 		weight="5"
 		defense="2">
-		<sprite>head-standardheadband.xml|#115511,22aa22,99dd99</sprite>
+		<sprite>equipment/head/head-standardheadband.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2142"
 		image="armor-head-standardheadband.png|W:#222255,6666ff"
@@ -3978,7 +3978,7 @@
 		type="equip-head"
 		weight="5"
 		defense="2">
-		<sprite>head-standardheadband.xml|#222255,6666ff</sprite>
+		<sprite>equipment/head/head-standardheadband.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2143"
 		image="armor-head-standardheadband.png|W:#846211,dab333,fffb93,ffffff"
@@ -3988,7 +3988,7 @@
 		type="equip-head"
 		weight="5"
 		defense="2">
-		<sprite>head-standardheadband.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite>equipment/head/head-standardheadband.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2144"
 		image="armor-head-standardheadband.png|W:#16486e,498ec5,e4f2fc"
@@ -3998,7 +3998,7 @@
 		type="equip-head"
 		weight="5"
 		defense="2">
-		<sprite>head-standardheadband.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite>equipment/head/head-standardheadband.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2145"
 		image="armor-head-standardheadband.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
@@ -4008,7 +4008,7 @@
 		type="equip-head"
 		weight="5"
 		defense="2">
-		<sprite>head-standardheadband.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite>equipment/head/head-standardheadband.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2146"
 		image="armor-head-standardheadband.png|W:#111111,222222,333333,444444,555555,aaaaaa"
@@ -4018,7 +4018,7 @@
 		type="equip-head"
 		weight="5"
 		defense="2">
-		<sprite>head-standardheadband.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite>equipment/head/head-standardheadband.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2147"
 		image="armor-head-standardheadband.png|W:#80280f,b04810,ef681f,ffb830"
@@ -4028,7 +4028,7 @@
 		type="equip-head"
 		weight="5"
 		defense="2">
-		<sprite>head-standardheadband.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite>equipment/head/head-standardheadband.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2148"
 		image="armor-head-standardheadband.png|W:#4f0a76,8010c0,d699f7"
@@ -4038,7 +4038,7 @@
 		type="equip-head"
 		weight="5"
 		defense="2">
-		<sprite>head-standardheadband.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite>equipment/head/head-standardheadband.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2149"
 		image="armor-head-standardheadband.png|W:#104010,208020,30c030"
@@ -4048,7 +4048,7 @@
 		type="equip-head"
 		weight="5"
 		defense="2">
-		<sprite>head-standardheadband.xml|#104010,208020,30c030</sprite>
+		<sprite>equipment/head/head-standardheadband.xml|#104010,208020,30c030</sprite>
 	</item>
 
 	<item id="2150"
@@ -4059,8 +4059,8 @@
 		type="equip-feet"
 		weight="30"
 		defense="1">
-		<sprite gender="male">feet-boots-male.xml|#580000,A40000,C02020,ff6060</sprite>
-		<sprite gender="female">feet-boots-female.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2151"
 		image="armor-feet-boots.png|W:#115511,22aa22,99dd99"
@@ -4070,8 +4070,8 @@
 		type="equip-feet"
 		weight="30"
 		defense="1">
-		<sprite gender="male">feet-boots-male.xml|#115511,22aa22,99dd99</sprite>
-		<sprite gender="female">feet-boots-female.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2152"
 		image="armor-feet-boots.png|W:#222255,6666ff"
@@ -4081,8 +4081,8 @@
 		type="equip-feet"
 		weight="30"
 		defense="1">
-		<sprite gender="male">feet-boots-male.xml|#222255,6666ff</sprite>
-		<sprite gender="female">feet-boots-female.xml|#222255,6666ff</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#222255,6666ff</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2153"
 		image="armor-feet-boots.png|W:#846211,dab333,fffb93,ffffff"
@@ -4092,8 +4092,8 @@
 		type="equip-feet"
 		weight="30"
 		defense="1">
-		<sprite gender="male">feet-boots-male.xml|#846211,dab333,fffb93,ffffff</sprite>
-		<sprite gender="female">feet-boots-female.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2154"
 		image="armor-feet-boots.png|W:#16486e,498ec5,e4f2fc"
@@ -4103,8 +4103,8 @@
 		type="equip-feet"
 		weight="30"
 		defense="1">
-		<sprite gender="male">feet-boots-male.xml|#16486e,498ec5,e4f2fc</sprite>
-		<sprite gender="female">feet-boots-female.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2155"
 		image="armor-feet-boots.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
@@ -4114,8 +4114,8 @@
 		type="equip-feet"
 		weight="30"
 		defense="1">
-		<sprite gender="male">feet-boots-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
-		<sprite gender="female">feet-boots-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2156"
 		image="armor-feet-boots.png|W:#111111,222222,333333,444444,555555,aaaaaa"
@@ -4125,8 +4125,8 @@
 		type="equip-feet"
 		weight="30"
 		defense="1">
-		<sprite gender="male">feet-boots-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
-		<sprite gender="female">feet-boots-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2157"
 		image="armor-feet-boots.png|W:#80280f,b04810,ef681f,ffb830"
@@ -4136,8 +4136,8 @@
 		type="equip-feet"
 		weight="30"
 		defense="1">
-		<sprite gender="male">feet-boots-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
-		<sprite gender="female">feet-boots-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2158"
 		image="armor-feet-boots.png|W:#4f0a76,8010c0,d699f7"
@@ -4147,8 +4147,8 @@
 		type="equip-feet"
 		weight="30"
 		defense="1">
-		<sprite gender="male">feet-boots-male.xml|#4f0a76,8010c0,d699f7</sprite>
-		<sprite gender="female">feet-boots-female.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2159"
 		image="armor-feet-boots.png|W:#104010,208020,30c030"
@@ -4158,8 +4158,8 @@
 		type="equip-feet"
 		weight="30"
 		defense="1">
-		<sprite gender="male">feet-boots-male.xml|#104010,208020,30c030</sprite>
-		<sprite gender="female">feet-boots-female.xml|#104010,208020,30c030</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#104010,208020,30c030</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#104010,208020,30c030</sprite>
 	</item>
 
 	<item id="2160"
@@ -4170,8 +4170,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="1">
-		<sprite gender="male">hands-gloves-generic-male.xml|#580000,A40000,C02020,ff6060</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#580000,A40000,C02020,ff6060</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2161"
 		image="armor-hands-gloves.png|W:#115511,22aa22,99dd99"
@@ -4181,8 +4181,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="1">
-		<sprite gender="male">hands-gloves-generic-male.xml|#115511,22aa22,99dd99</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2162"
 		image="armor-hands-gloves.png|W:#222255,6666ff"
@@ -4192,8 +4192,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="1">
-		<sprite gender="male">hands-gloves-generic-male.xml|#222255,6666ff</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#222255,6666ff</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#222255,6666ff</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2163"
 		image="armor-hands-gloves.png|W:#846211,dab333,fffb93,ffffff"
@@ -4203,8 +4203,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="1">
-		<sprite gender="male">hands-gloves-generic-male.xml|#846211,dab333,fffb93,ffffff</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2164"
 		image="armor-hands-gloves.png|W:#16486e,498ec5,e4f2fc"
@@ -4214,8 +4214,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="1">
-		<sprite gender="male">hands-gloves-generic-male.xml|#16486e,498ec5,e4f2fc</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2165"
 		image="armor-hands-gloves.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
@@ -4225,8 +4225,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="1">
-		<sprite gender="male">hands-gloves-generic-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2166"
 		image="armor-hands-gloves.png|W:#111111,222222,333333,444444,555555,aaaaaa"
@@ -4236,8 +4236,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="1">
-		<sprite gender="male">hands-gloves-generic-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2167"
 		image="armor-hands-gloves.png|W:#80280f,b04810,ef681f,ffb830"
@@ -4247,8 +4247,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="1">
-		<sprite gender="male">hands-gloves-generic-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2168"
 		image="armor-hands-gloves.png|W:#4f0a76,8010c0,d699f7"
@@ -4258,8 +4258,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="1">
-		<sprite gender="male">hands-gloves-generic-male.xml|#4f0a76,8010c0,d699f7</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2169"
 		image="armor-hands-gloves.png|W:#104010,208020,30c030"
@@ -4269,8 +4269,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="1">
-		<sprite gender="male">hands-gloves-generic-male.xml|#104010,208020,30c030</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#104010,208020,30c030</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#104010,208020,30c030</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#104010,208020,30c030</sprite>
 	</item>
 	<item id="2170"
 		image="armor-legs-skirt-mini.png|W:#580000,a40000,c02020,ff6060"
@@ -4281,7 +4281,7 @@
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
-		<sprite>leg-skirt-mini.xml|#580000,a40000,c02020,ff6060</sprite>
+		<sprite>equipment/leg/leg-skirt-mini.xml|#580000,a40000,c02020,ff6060</sprite>
 	</item>
 	<item id="2171"
 		image="armor-legs-skirt-mini.png|W:#115511,22aa22,99dd99"
@@ -4292,7 +4292,7 @@
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
-		<sprite>leg-skirt-mini.xml|#115511,22aa22,99dd99</sprite>
+		<sprite>equipment/leg/leg-skirt-mini.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2172"
 		image="armor-legs-skirt-mini.png|W:#222255,6666ff"
@@ -4303,7 +4303,7 @@
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
-		<sprite>leg-skirt-mini.xml|#222255,6666ff</sprite>
+		<sprite>equipment/leg/leg-skirt-mini.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2173"
 		image="armor-legs-skirt-mini.png|W:#846211,dab333,fffb93,ffffff"
@@ -4314,7 +4314,7 @@
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
-		<sprite>leg-skirt-mini.xml|#846211,dab333,fffb93,ffffff</sprite>
+		<sprite>equipment/leg/leg-skirt-mini.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2174"
 		image="armor-legs-skirt-mini.png|W:#16486e,498ec5,e4f2fc"
@@ -4325,7 +4325,7 @@
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
-		<sprite>leg-skirt-mini.xml|#16486e,498ec5,e4f2fc</sprite>
+		<sprite>equipment/leg/leg-skirt-mini.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2175"
 		image="armor-legs-skirt-mini.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
@@ -4336,7 +4336,7 @@
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
-		<sprite>leg-skirt-mini.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
+		<sprite>equipment/leg/leg-skirt-mini.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2176"
 		image="armor-legs-skirt-mini.png|W:#111111,222222,333333,444444,555555,aaaaaa"
@@ -4347,7 +4347,7 @@
 	   type="equip-legs"
 		weight="8"
 		max-per-slot="1">
-		<sprite>leg-skirt-mini.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite>equipment/leg/leg-skirt-mini.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2177"
 		image="armor-legs-skirt-mini.png|W:#80280f,b04810,ef681f,ffb830"
@@ -4358,7 +4358,7 @@
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
-		<sprite>leg-skirt-mini.xml|#80280f,b04810,ef681f,ffb830</sprite>
+		<sprite>equipment/leg/leg-skirt-mini.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2178"
 		image="armor-legs-skirt-mini.png|W:#4f0a76,8010c0,d699f7"
@@ -4369,7 +4369,7 @@
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
-		<sprite>leg-skirt-mini.xml|#4f0a76,8010c0,d699f7</sprite>
+		<sprite>equipment/leg/leg-skirt-mini.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2179"
 		image="armor-legs-skirt-mini.png|W:#104010,208020,30c030"
@@ -4380,7 +4380,7 @@
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
-		<sprite>leg-skirt-mini.xml|#104010,208020,30c030</sprite>
+		<sprite>equipment/leg/leg-skirt-mini.xml|#104010,208020,30c030</sprite>
 	</item>
 	<!-- IDs 2180 to 2189 RESERVED -->
 	<item id="2190"
@@ -4947,8 +4947,8 @@
 		type="equip-torso"
 		weight="10"
 		defense="5">
-		<sprite gender="male">chest-robe-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
-		<sprite gender="female">chest-robe-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="3002"
 		image="armor-head-capuz-morte.png|W:#111111,222222,333333,444444,555555,aaaaaa"
@@ -5008,7 +5008,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="1400">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
 	<item id="3009"
 		image="armor-chest-saviorarmor.png"
@@ -5063,8 +5063,8 @@
 		type="equip-torso"
 		weight="10"
 		defense="5">
-		<sprite gender="male">chest-robe-male.xml|#115511,22aa22,99dd99</sprite>
-		<sprite gender="female">chest-robe-female.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="male">equipment/chest/chest-robe-male.xml|#115511,22aa22,99dd99</sprite>
+		<sprite gender="female">equipment/chest/chest-robe-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="3016"
 		image="generic-heartnecklace.png"
@@ -5176,7 +5176,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="400">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3031"
 		image="weapon-dagger-cutelo.png"
@@ -5186,7 +5186,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3032"
 		image="weapon-dagger-cutelo.png"
@@ -5196,7 +5196,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3033"
 		image="generic-sementes.png"
@@ -5339,7 +5339,7 @@
 		type="equip-legs"
 		weight="20"
 		defense="3">
-		<sprite>leg-skirt-mini.xml|#A4B2B2,FFFFFF</sprite>
+		<sprite>equipment/leg/leg-skirt-mini.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="3049"
 		image="armor-head-masc-ninja.png"
@@ -5369,7 +5369,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="350">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3052"
 		image="espada-lider.png"
@@ -5391,7 +5391,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3054"
 		image="espada-demoniaca.png"
@@ -5401,7 +5401,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3055"
 		image="espada-kurogane.png"
@@ -5411,7 +5411,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="320">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3056"
 		image="espada-imortal.png"
@@ -5421,7 +5421,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="360">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3057"
 		image="espada-zambacutou-pedra.png"
@@ -5431,7 +5431,7 @@
 		type="equip-2hand"
 		weapon-type="sword"
 		weight="2500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3058"
 		image="espada-zambacutou-velha.png"
@@ -5441,7 +5441,7 @@
 		type="equip-2hand"
 		weapon-type="sword"
 		weight="1200">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 <!-- ####### Usado como tesouro ################################################# -->
 	<item id="3059"
@@ -7068,7 +7068,7 @@
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3269"
 		image="weapon-dagger-rockknive.png"
@@ -7078,7 +7078,7 @@
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3270"
 		image="weapon-dagger-rockknive.png"
@@ -7088,7 +7088,7 @@
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3271"
 		image="espada-imortal.png"
@@ -7098,7 +7098,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="360">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3272"
 		image="espada-imortal.png"
@@ -7108,7 +7108,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="360">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3273"
 		image="espada-imortal.png"
@@ -7118,7 +7118,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="360">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3274"
 		image="espada-michael-arcanjo.png"
@@ -7128,7 +7128,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3275"
 		image="espada-michael-arcanjo.png"
@@ -7138,7 +7138,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3276"
 		image="espada-michael-arcanjo.png"
@@ -7148,7 +7148,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3277"
 		image="espada-demoniaca.png"
@@ -7158,7 +7158,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3278"
 		image="espada-demoniaca.png"
@@ -7168,7 +7168,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3279"
 		image="espada-demoniaca.png"
@@ -7178,7 +7178,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3280"
 		image="espada-kurogane.png"
@@ -7188,7 +7188,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="320">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3281"
 		image="espada-kurogane.png"
@@ -7198,7 +7198,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="320">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3282"
 		image="espada-kurogane.png"
@@ -7208,7 +7208,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="320">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3283"
 		image="generic-crystal-alma.png"
@@ -8472,7 +8472,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="360">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
                 <item id="3448"
 		image="espada-imortal.png"
@@ -8482,7 +8482,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="360">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
                 <item id="3449"
 		image="espada-imortal.png"
@@ -8492,7 +8492,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="360">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3450"
 		image="espada-imortal.png"
@@ -8502,7 +8502,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="360">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3451"
 		image="espada-imortal.png"
@@ -8512,7 +8512,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="360">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3452"
 		image="espada-imortal.png"
@@ -8522,7 +8522,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="360">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3453"
 		image="espada-imortal.png"
@@ -8532,7 +8532,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="360">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3454"
 		image="espada-imortal.png"
@@ -8542,7 +8542,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="360">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3455"
 		image="espada-imortal.png"
@@ -8552,7 +8552,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="360">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3456"
 		image="espada-kurogane.png"
@@ -8562,7 +8562,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="320">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
         </item>
               <item id="3457"
 		image="espada-kurogane.png"
@@ -8572,7 +8572,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="320">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
         </item>
                <item id="3458"
 		image="espada-kurogane.png"
@@ -8582,7 +8582,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="320">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
         </item>
               <item id="3459"
 		image="espada-kurogane.png"
@@ -8592,7 +8592,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="320">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
         </item>
               <item id="3460"
 		image="espada-kurogane.png"
@@ -8602,7 +8602,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="320">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
         </item>
               <item id="3461"
 		image="espada-kurogane.png"
@@ -8612,7 +8612,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="320">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
         </item>
               <item id="3462"
 		image="espada-kurogane.png"
@@ -8622,7 +8622,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="320">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
         </item>
               <item id="3463"
 		image="espada-kurogane.png"
@@ -8632,7 +8632,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="320">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
         </item>
               <item id="3464"
 		image="espada-kurogane.png"
@@ -8642,7 +8642,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="320">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
         </item>
               <item id="3465"
 		image="espada-michael-arcanjo.png"
@@ -8652,7 +8652,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3466"
 		image="espada-michael-arcanjo.png"
@@ -8662,7 +8662,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3467"
                 image="espada-michael-arcanjo.png"
@@ -8672,7 +8672,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3468"
                 image="espada-michael-arcanjo.png"
@@ -8682,7 +8682,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
                <item id="3469"
                 image="espada-michael-arcanjo.png"
@@ -8692,7 +8692,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3470"
                 image="espada-michael-arcanjo.png"
@@ -8702,7 +8702,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3471"
                 image="espada-michael-arcanjo.png"
@@ -8712,7 +8712,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="355">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3472"
                 image="espada-michael-arcanjo.png"
@@ -8722,7 +8722,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="355">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3473"
                 image="espada-michael-arcanjo.png"
@@ -8732,7 +8732,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="355">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3474"
               	image="weapon-dagger-knive.png"
@@ -8742,7 +8742,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="120">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3475"
               	image="weapon-dagger-knive.png"
@@ -8752,7 +8752,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="120">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3476"
               	image="weapon-dagger-knive.png"
@@ -8762,7 +8762,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="120">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3477"
               	image="weapon-dagger-knive.png"
@@ -8772,7 +8772,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="120">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3478"
               	image="weapon-dagger-knive.png"
@@ -8782,7 +8782,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="120">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3479"
               	image="weapon-dagger-knive.png"
@@ -8792,7 +8792,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="120">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3480"
               	image="weapon-dagger-knive.png"
@@ -8802,7 +8802,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="120">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3481"
               	image="weapon-dagger-knive.png"
@@ -8812,7 +8812,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="120">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3482"
               	image="weapon-dagger-knive.png"
@@ -8822,7 +8822,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="120">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3483"
 		image="weapon-dagger-sharpknife.png"
@@ -8832,7 +8832,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="150">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3484"
 		image="weapon-dagger-sharpknife.png"
@@ -8842,7 +8842,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="150">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3485"
 		image="weapon-dagger-sharpknife.png"
@@ -8852,7 +8852,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="150">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3486"
 		image="weapon-dagger-sharpknife.png"
@@ -8862,7 +8862,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="150">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3487"
 		image="weapon-dagger-sharpknife.png"
@@ -8872,7 +8872,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="150">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3488"
 		image="weapon-dagger-sharpknife.png"
@@ -8882,7 +8882,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="150">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3489"
 		image="weapon-dagger-sharpknife.png"
@@ -8892,7 +8892,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="150">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3490"
 		image="weapon-dagger-sharpknife.png"
@@ -8902,7 +8902,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="150">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               
               <item id="3491"
@@ -8913,7 +8913,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="150">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3492"
 		image="weapon-dagger-dagger.png"
@@ -8923,7 +8923,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="200">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3493"
 		image="weapon-dagger-dagger.png"
@@ -8933,7 +8933,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="200">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3494"
 		image="weapon-dagger-dagger.png"
@@ -8943,7 +8943,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="200">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3495"
 		image="weapon-dagger-dagger.png"
@@ -8953,7 +8953,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="200">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3496"
 		image="weapon-dagger-dagger.png"
@@ -8963,7 +8963,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="200">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3497"
 		image="weapon-dagger-dagger.png"
@@ -8973,7 +8973,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="200">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3498"
 		image="weapon-dagger-dagger.png"
@@ -8983,7 +8983,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="200">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
                <item id="3499"
 		image="weapon-dagger-dagger.png"
@@ -8993,7 +8993,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="200">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3500"
 		image="weapon-dagger-dagger.png"
@@ -9003,7 +9003,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="200">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3501"
 		image="weapon-dagger-rolo-macarrao.png"
@@ -9095,7 +9095,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="400">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
                <item id="3511"
 		image="weapon-dagger-facao.png"
@@ -9105,7 +9105,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="400">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3512"
 		image="weapon-dagger-facao.png"
@@ -9115,7 +9115,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="400">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3513"
 		image="weapon-dagger-facao.png"
@@ -9125,7 +9125,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="400">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3514"
 		image="weapon-dagger-facao.png"
@@ -9135,7 +9135,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="400">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3515"
 		image="weapon-dagger-facao.png"
@@ -9145,7 +9145,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="400">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3516"
 		image="weapon-dagger-facao.png"
@@ -9155,7 +9155,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="400">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3517"
 		image="weapon-dagger-facao.png"
@@ -9165,7 +9165,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="400">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3518"
 		image="weapon-dagger-facao.png"
@@ -9175,7 +9175,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="400">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3519"
 		image="weapon-dagger-cutelo.png"
@@ -9185,7 +9185,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3520"
 		image="weapon-dagger-cutelo.png"
@@ -9195,7 +9195,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3521"
 		image="weapon-dagger-cutelo.png"
@@ -9205,7 +9205,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3522"
 		image="weapon-dagger-cutelo.png"
@@ -9215,7 +9215,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3523"
 		image="weapon-dagger-cutelo.png"
@@ -9225,7 +9225,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3524"
 		image="weapon-dagger-cutelo.png"
@@ -9235,7 +9235,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3525"
 		image="weapon-dagger-cutelo.png"
@@ -9245,7 +9245,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>              
               <item id="3526"
 		image="weapon-dagger-cutelo.png"
@@ -9255,7 +9255,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3527"
 		image="weapon-dagger-cutelo.png"
@@ -9265,7 +9265,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3528"
 		image="espada-aprendiz.png"
@@ -9275,7 +9275,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="350">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3529"
 		image="espada-aprendiz.png"
@@ -9285,7 +9285,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="350">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3530"
 		image="espada-aprendiz.png"
@@ -9295,7 +9295,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="350">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3531"
 		image="espada-aprendiz.png"
@@ -9305,7 +9305,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="350">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3532"
 		image="espada-aprendiz.png"
@@ -9315,7 +9315,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="350">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3533"
 		image="espada-aprendiz.png"
@@ -9325,7 +9325,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="350">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3534"
 		image="espada-aprendiz.png"
@@ -9335,7 +9335,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="350">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3535"
 		image="espada-aprendiz.png"
@@ -9345,7 +9345,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="350">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3536"
 		image="espada-aprendiz.png"
@@ -9355,7 +9355,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="350">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3537"
 		image="espada-lider.png"
@@ -9563,7 +9563,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="800">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3556"
 		image="weapon-dagger-boneknife.png"
@@ -9573,7 +9573,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="800">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3557"
 		image="weapon-dagger-boneknife.png"
@@ -9583,7 +9583,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="800">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3558"
 		image="weapon-dagger-boneknife.png"
@@ -9593,7 +9593,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="800">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3559"
 		image="weapon-dagger-boneknife.png"
@@ -9603,7 +9603,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="800">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3560"
 		image="weapon-dagger-boneknife.png"
@@ -9613,7 +9613,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="800">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3561"
 		image="weapon-dagger-boneknife.png"
@@ -9623,7 +9623,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="800">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3562"
 		image="weapon-dagger-boneknife.png"
@@ -9633,7 +9633,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="800">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3563"
 		image="weapon-dagger-boneknife.png"
@@ -9643,7 +9643,7 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="800">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3564"
 		image="weapon-dagger-shortsword.png"
@@ -9743,8 +9743,8 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="900">
-		<!-- <sprite>weapon-dagger-attack.xml</sprite> -->
-		<sprite>weapon-setzer.xml</sprite>
+		<!-- <sprite>equipment/weapon/weapon-dagger-attack.xml</sprite> -->
+		<sprite>equipment/weapon/weapon-setzer.xml</sprite>
 	</item>
                <item id="3574"
 		image="weapon-dagger-setzer.png"
@@ -9754,8 +9754,8 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="900">
-		<!-- <sprite>weapon-dagger-attack.xml</sprite> -->
-		<sprite>weapon-setzer.xml</sprite>
+		<!-- <sprite>equipment/weapon/weapon-dagger-attack.xml</sprite> -->
+		<sprite>equipment/weapon/weapon-setzer.xml</sprite>
 	</item>
               <item id="3575"
 		image="weapon-dagger-setzer.png"
@@ -9765,8 +9765,8 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="900">
-		<!-- <sprite>weapon-dagger-attack.xml</sprite> -->
-		<sprite>weapon-setzer.xml</sprite>
+		<!-- <sprite>equipment/weapon/weapon-dagger-attack.xml</sprite> -->
+		<sprite>equipment/weapon/weapon-setzer.xml</sprite>
 	</item>
               <item id="3576"
 		image="weapon-dagger-setzer.png"
@@ -9776,8 +9776,8 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="900">
-		<!-- <sprite>weapon-dagger-attack.xml</sprite> -->
-		<sprite>weapon-setzer.xml</sprite>
+		<!-- <sprite>equipment/weapon/weapon-dagger-attack.xml</sprite> -->
+		<sprite>equipment/weapon/weapon-setzer.xml</sprite>
 	</item>
               <item id="3577"
 		image="weapon-dagger-setzer.png"
@@ -9787,8 +9787,8 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="900">
-		<!-- <sprite>weapon-dagger-attack.xml</sprite> -->
-		<sprite>weapon-setzer.xml</sprite>
+		<!-- <sprite>equipment/weapon/weapon-dagger-attack.xml</sprite> -->
+		<sprite>equipment/weapon/weapon-setzer.xml</sprite>
 	</item>
               <item id="3578"
 		image="weapon-dagger-setzer.png"
@@ -9798,8 +9798,8 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="900">
-		<!-- <sprite>weapon-dagger-attack.xml</sprite> -->
-		<sprite>weapon-setzer.xml</sprite>
+		<!-- <sprite>equipment/weapon/weapon-dagger-attack.xml</sprite> -->
+		<sprite>equipment/weapon/weapon-setzer.xml</sprite>
 	</item>
               <item id="3579"
 		image="weapon-dagger-setzer.png"
@@ -9809,8 +9809,8 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="900">
-		<!-- <sprite>weapon-dagger-attack.xml</sprite> -->
-		<sprite>weapon-setzer.xml</sprite>
+		<!-- <sprite>equipment/weapon/weapon-dagger-attack.xml</sprite> -->
+		<sprite>equipment/weapon/weapon-setzer.xml</sprite>
 	</item>
               <item id="3580"
 		image="weapon-dagger-setzer.png"
@@ -9820,8 +9820,8 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="900">
-		<!-- <sprite>weapon-dagger-attack.xml</sprite> -->
-		<sprite>weapon-setzer.xml</sprite>
+		<!-- <sprite>equipment/weapon/weapon-dagger-attack.xml</sprite> -->
+		<sprite>equipment/weapon/weapon-setzer.xml</sprite>
 	</item>
               <item id="3581"
 		image="weapon-dagger-setzer.png"
@@ -9831,8 +9831,8 @@
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="900">
-		<!-- <sprite>weapon-dagger-attack.xml</sprite> -->
-		<sprite>weapon-setzer.xml</sprite>
+		<!-- <sprite>equipment/weapon/weapon-dagger-attack.xml</sprite> -->
+		<sprite>equipment/weapon/weapon-setzer.xml</sprite>
 	</item>
               <item id="3582"
 		image="weapon-thrown-bonedarts.png"
@@ -10032,7 +10032,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3601"
 		image="weapon-sword-scimitar.png"
@@ -10042,7 +10042,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
              <item id="3602"
 		image="weapon-sword-scimitar.png"
@@ -10052,7 +10052,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3603"
 		image="weapon-sword-scimitar.png"
@@ -10062,7 +10062,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3604"
 		image="weapon-sword-scimitar.png"
@@ -10072,7 +10072,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3605"
 		image="weapon-sword-scimitar.png"
@@ -10082,7 +10082,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3606"
 		image="weapon-sword-scimitar.png"
@@ -10092,7 +10092,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3607"
 		image="weapon-sword-scimitar.png"
@@ -10102,7 +10102,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3608"
 		image="weapon-sword-scimitar.png"
@@ -10112,7 +10112,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3609"
 		image="weapon-sword-falchion.png"
@@ -10122,7 +10122,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3610"
 		image="weapon-sword-falchion.png"
@@ -10132,7 +10132,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3611"
 		image="weapon-sword-falchion.png"
@@ -10142,7 +10142,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3612"
 		image="weapon-sword-falchion.png"
@@ -10152,7 +10152,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3613"
 		image="weapon-sword-falchion.png"
@@ -10162,7 +10162,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3614"
 		image="weapon-sword-falchion.png"
@@ -10172,7 +10172,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3615"
 		image="weapon-sword-falchion.png"
@@ -10182,7 +10182,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3616"
 		image="weapon-sword-falchion.png"
@@ -10192,7 +10192,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3617"
 		image="weapon-sword-falchion.png"
@@ -10202,7 +10202,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="2000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3618"
 		image="weapon-sword-jackal.png"
@@ -10302,7 +10302,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3628"
 		image="weapon-sword-beheader.png"
@@ -10312,7 +10312,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3629"
 		image="weapon-sword-beheader.png"
@@ -10322,7 +10322,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3630"
 		image="weapon-sword-beheader.png"
@@ -10332,7 +10332,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3631"
 		image="weapon-sword-beheader.png"
@@ -10342,7 +10342,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3632"
 		image="weapon-sword-beheader.png"
@@ -10352,7 +10352,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3633"
 		image="weapon-sword-beheader.png"
@@ -10362,7 +10362,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3634"
 		image="weapon-sword-beheader.png"
@@ -10372,7 +10372,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3635"
 		image="weapon-sword-beheader.png"
@@ -10382,7 +10382,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="1000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3636"
 		image="weapon-staff-staffoffire.png"
@@ -10619,7 +10619,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item> 
               <item id="3664"
 		image="espada-demoniaca.png"
@@ -10629,7 +10629,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item> 
               <item id="3665"
 		image="espada-demoniaca.png"
@@ -10639,7 +10639,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item> 
               <item id="3666"
 		image="espada-demoniaca.png"
@@ -10649,7 +10649,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item> 
               <item id="3667"
 		image="espada-demoniaca.png"
@@ -10659,7 +10659,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item> 
               <item id="3668"
 		image="espada-demoniaca.png"
@@ -10669,7 +10669,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item> 
               <item id="3669"
 		image="espada-demoniaca.png"
@@ -10679,7 +10679,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item> 
               <item id="3670"
 		image="espada-demoniaca.png"
@@ -10689,7 +10689,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item> 
               <item id="3671"
 		image="espada-demoniaca.png"
@@ -10699,7 +10699,7 @@
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="345">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item> 
               <item id="3672"
 		image="weapon-polearm-foice-morte.png"
@@ -10799,7 +10799,7 @@
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3682"
 		image="weapon-dagger-rockknive.png"
@@ -10809,7 +10809,7 @@
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3683"
 		image="weapon-dagger-rockknive.png"
@@ -10819,7 +10819,7 @@
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3684"
 		image="weapon-dagger-rockknive.png"
@@ -10829,7 +10829,7 @@
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3685"
 		image="weapon-dagger-rockknive.png"
@@ -10839,7 +10839,7 @@
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3686"
 		image="weapon-dagger-rockknive.png"
@@ -10849,7 +10849,7 @@
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3687"
 		image="weapon-dagger-rockknive.png"
@@ -10859,7 +10859,7 @@
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3688"
 		image="weapon-dagger-rockknive.png"
@@ -10869,7 +10869,7 @@
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3689"
 		image="weapon-dagger-rockknive.png"
@@ -10879,7 +10879,7 @@
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3690"
 		image="espada-petrificada.png"
@@ -10970,7 +10970,7 @@
 		type="equip-2hand"
 		weapon-type="sword"
 		weight="2500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3700"
 		image="espada-zambacutou-pedra.png"
@@ -10980,7 +10980,7 @@
 		type="equip-2hand"
 		weapon-type="sword"
 		weight="2500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3701"
 		image="espada-zambacutou-pedra.png"
@@ -10990,7 +10990,7 @@
 		type="equip-2hand"
 		weapon-type="sword"
 		weight="2500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3702"
 		image="espada-zambacutou-pedra.png"
@@ -11000,7 +11000,7 @@
 		type="equip-2hand"
 		weapon-type="sword"
 		weight="2500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3703"
 		image="espada-zambacutou-pedra.png"
@@ -11010,7 +11010,7 @@
 		type="equip-2hand"
 		weapon-type="sword"
 		weight="2500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3704"
 		image="espada-zambacutou-pedra.png"
@@ -11020,7 +11020,7 @@
 		type="equip-2hand"
 		weapon-type="sword"
 		weight="2500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3705"
 		image="espada-zambacutou-pedra.png"
@@ -11030,7 +11030,7 @@
 		type="equip-2hand"
 		weapon-type="sword"
 		weight="2500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3706"
 		image="espada-zambacutou-pedra.png"
@@ -11040,7 +11040,7 @@
 		type="equip-2hand"
 		weapon-type="sword"
 		weight="2500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3707"
 		image="espada-zambacutou-pedra.png"
@@ -11050,7 +11050,7 @@
 		type="equip-2hand"
 		weapon-type="sword"
 		weight="2500">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
               <item id="3708"
 		image="weapon-bow-bow.png"
@@ -11062,7 +11062,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="20">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3709"
 		image="weapon-bow-bow.png"
@@ -11074,7 +11074,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="20">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3710"
 		image="weapon-bow-bow.png"
@@ -11086,7 +11086,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="20">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3711"
 		image="weapon-bow-bow.png"
@@ -11098,7 +11098,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="20">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3712"
 		image="weapon-bow-bow.png"
@@ -11110,7 +11110,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="20">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3713"
 		image="weapon-bow-bow.png"
@@ -11122,7 +11122,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="20">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3714"
 		image="weapon-bow-bow.png"
@@ -11134,7 +11134,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="20">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3715"
 		image="weapon-bow-bow.png"
@@ -11146,7 +11146,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="20">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3716"
 		image="weapon-bow-bow.png"
@@ -11158,7 +11158,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="20">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3717"
 		image="weapon-bow-shortbow.png"
@@ -11170,7 +11170,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3718"
 		image="weapon-bow-shortbow.png"
@@ -11182,7 +11182,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3719"
 		image="weapon-bow-shortbow.png"
@@ -11194,7 +11194,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3720"
 		image="weapon-bow-shortbow.png"
@@ -11206,7 +11206,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3721"
 		image="weapon-bow-shortbow.png"
@@ -11218,7 +11218,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3722"
 		image="weapon-bow-shortbow.png"
@@ -11230,7 +11230,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3723"
 		image="weapon-bow-shortbow.png"
@@ -11242,7 +11242,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3724"
 		image="weapon-bow-shortbow.png"
@@ -11254,7 +11254,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3725"
 		image="weapon-bow-shortbow.png"
@@ -11266,7 +11266,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3726"
 		image="weapon-bow-forestbow.png"
@@ -11278,7 +11278,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3727"
 		image="weapon-bow-forestbow.png"
@@ -11290,7 +11290,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3728"
 		image="weapon-bow-forestbow.png"
@@ -11302,7 +11302,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3729"
 		image="weapon-bow-forestbow.png"
@@ -11314,7 +11314,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3730"
 		image="weapon-bow-forestbow.png"
@@ -11326,7 +11326,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3731"
 		image="weapon-bow-forestbow.png"
@@ -11338,7 +11338,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3732"
 		image="weapon-bow-forestbow.png"
@@ -11350,7 +11350,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3733"
 		image="weapon-bow-forestbow.png"
@@ -11362,7 +11362,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3734"
 		image="weapon-bow-forestbow.png"
@@ -11374,7 +11374,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3735"
 		image="weapon-bow-desertbow.png"
@@ -11386,7 +11386,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3736"
 		image="weapon-bow-desertbow.png"
@@ -11398,7 +11398,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3737"
 		image="weapon-bow-desertbow.png"
@@ -11410,7 +11410,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3738"
 		image="weapon-bow-desertbow.png"
@@ -11422,7 +11422,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3739"
 		image="weapon-bow-desertbow.png"
@@ -11434,7 +11434,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3740"
 		image="weapon-bow-desertbow.png"
@@ -11446,7 +11446,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
                <item id="3741"
 		image="weapon-bow-desertbow.png"
@@ -11458,7 +11458,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3742"
 		image="weapon-bow-desertbow.png"
@@ -11470,7 +11470,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3743"
 		image="weapon-bow-desertbow.png"
@@ -11482,7 +11482,7 @@
 		weapon-type="bow"
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3744"
 		image="weapon-bow-kingbow.png"
@@ -11494,7 +11494,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="1400">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3745"
 		image="weapon-bow-kingbow.png"
@@ -11506,7 +11506,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="1400">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3746"
 		image="weapon-bow-kingbow.png"
@@ -11518,7 +11518,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="1400">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3747"
 		image="weapon-bow-kingbow.png"
@@ -11530,7 +11530,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="1400">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3748"
 		image="weapon-bow-kingbow.png"
@@ -11542,7 +11542,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="1400">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3749"
 		image="weapon-bow-kingbow.png"
@@ -11554,7 +11554,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="1400">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3750"
 		image="weapon-bow-kingbow.png"
@@ -11566,7 +11566,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="1400">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3751"
 		image="weapon-bow-kingbow.png"
@@ -11578,7 +11578,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="1400">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3752"
 		image="weapon-bow-kingbow.png"
@@ -11590,7 +11590,7 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="1400">
-		<sprite>weapon-bow.xml</sprite>
+		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
               <item id="3753"
 		image="generic-turmalina-ativada.png"
@@ -11622,8 +11622,8 @@
 		type="equip-feet"
 		weight="80"
 		defense="3">
-		<sprite gender="male">feet-boots-male.xml|#623a34,f0c2b4</sprite>
-		<sprite gender="female">feet-boots-female.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#623a34,f0c2b4</sprite>
 	</item>
 
              <item id="3757"
@@ -11634,8 +11634,8 @@
 		type="equip-feet"
 		weight="80"
 		defense="3">
-		<sprite gender="male">feet-boots-male.xml|#623a34,f0c2b4</sprite>
-		<sprite gender="female">feet-boots-female.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#623a34,f0c2b4</sprite>
 	 </item>
                <item id="3758"
 		image="armor-feet-boots.png|W:#4f2d29,c89078"
@@ -11645,8 +11645,8 @@
 		type="equip-feet"
 		weight="80"
 		defense="3">
-		<sprite gender="male">feet-boots-male.xml|#623a34,f0c2b4</sprite>
-		<sprite gender="female">feet-boots-female.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#623a34,f0c2b4</sprite>
 	 </item>
                <item id="3759"
 		image="armor-feet-boots.png|W:#4f2d29,c89078"
@@ -11656,8 +11656,8 @@
 		type="equip-feet"
 		weight="80"
 		defense="3">
-		<sprite gender="male">feet-boots-male.xml|#623a34,f0c2b4</sprite>
-		<sprite gender="female">feet-boots-female.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#623a34,f0c2b4</sprite>
 	 </item>
                <item id="3760"
 		image="armor-feet-boots.png|W:#4f2d29,c89078"
@@ -11667,8 +11667,8 @@
 		type="equip-feet"
 		weight="80"
 		defense="3">
-		<sprite gender="male">feet-boots-male.xml|#623a34,f0c2b4</sprite>
-		<sprite gender="female">feet-boots-female.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#623a34,f0c2b4</sprite>
 	 </item>
                 <item id="3761"
 		image="armor-feet-boots.png|W:#4f2d29,c89078"
@@ -11678,8 +11678,8 @@
 		type="equip-feet"
 		weight="80"
 		defense="4">
-		<sprite gender="male">feet-boots-male.xml|#623a34,f0c2b4</sprite>
-		<sprite gender="female">feet-boots-female.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#623a34,f0c2b4</sprite>
 	 </item>     
                <item id="3762"
 		image="armor-feet-boots.png|W:#4f2d29,c89078"
@@ -11689,8 +11689,8 @@
 		type="equip-feet"
 		weight="80"
 		defense="4">
-		<sprite gender="male">feet-boots-male.xml|#623a34,f0c2b4</sprite>
-		<sprite gender="female">feet-boots-female.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#623a34,f0c2b4</sprite>
 	 </item>
                <item id="3763"
 		image="armor-feet-boots.png|W:#4f2d29,c89078"
@@ -11700,8 +11700,8 @@
 		type="equip-feet"
 		weight="80"
 		defense="4">
-		<sprite gender="male">feet-boots-male.xml|#623a34,f0c2b4</sprite>
-		<sprite gender="female">feet-boots-female.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#623a34,f0c2b4</sprite>
 	 </item>
                <item id="3764"
 		image="armor-feet-boots.png|W:#4f2d29,c89078"
@@ -11711,8 +11711,8 @@
 		type="equip-feet"
 		weight="80"
 		defense="5">
-		<sprite gender="male">feet-boots-male.xml|#623a34,f0c2b4</sprite>
-		<sprite gender="female">feet-boots-female.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="male">equipment/feet/feet-boots-male.xml|#623a34,f0c2b4</sprite>
+		<sprite gender="female">equipment/feet/feet-boots-female.xml|#623a34,f0c2b4</sprite>
 	</item>
               <item id="3765"
 		image="armor-feet-furboots.png"
@@ -12217,8 +12217,8 @@
 		type="equip-arms"
 		weight="30"
 		defense="3">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,505050</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,505050</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,505050</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,505050</sprite>
 	</item>
                <item id="3811"
 		image="armor-hands-minergloves.png"
@@ -12228,8 +12228,8 @@
 		type="equip-arms"
 		weight="30"
 		defense="3">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,505050</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,505050</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,505050</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,505050</sprite>
 	</item>
                <item id="3812"
 		image="armor-hands-minergloves.png"
@@ -12239,8 +12239,8 @@
 		type="equip-arms"
 		weight="30"
 		defense="3">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,505050</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,505050</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,505050</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,505050</sprite>
 	</item>
                <item id="3813"
 		image="armor-hands-minergloves.png"
@@ -12250,8 +12250,8 @@
 		type="equip-arms"
 		weight="30"
 		defense="3">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,505050</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,505050</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,505050</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,505050</sprite>
 	</item>
                <item id="3814"
 		image="armor-hands-minergloves.png"
@@ -12261,8 +12261,8 @@
 		type="equip-arms"
 		weight="30"
 		defense="3">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,505050</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,505050</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,505050</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,505050</sprite>
 	</item>
                <item id="3815"
 		image="armor-hands-minergloves.png"
@@ -12272,8 +12272,8 @@
 		type="equip-arms"
 		weight="30"
 		defense="4">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,505050</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,505050</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,505050</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,505050</sprite>
 	</item>
                <item id="3816"
 		image="armor-hands-minergloves.png"
@@ -12283,8 +12283,8 @@
 		type="equip-arms"
 		weight="30"
 		defense="4">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,505050</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,505050</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,505050</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,505050</sprite>
 	</item>
                <item id="3817"
 		image="armor-hands-minergloves.png"
@@ -12294,8 +12294,8 @@
 		type="equip-arms"
 		weight="30"
 		defense="4">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,505050</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,505050</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,505050</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,505050</sprite>
 	</item>
                <item id="3818"
 		image="armor-hands-minergloves.png"
@@ -12305,8 +12305,8 @@
 		type="equip-arms"
 		weight="30"
 		defense="5">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,505050</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,505050</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,505050</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,505050</sprite>
 	</item>
                <item id="3819"
 		image="armor-hands-leathergloves.png"
@@ -12316,8 +12316,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="5">
-		<sprite gender="male">hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
 	</item>
                <item id="3820"
 		image="armor-hands-leathergloves.png"
@@ -12327,8 +12327,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="5">
-		<sprite gender="male">hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
 	</item>
                <item id="3821"
 		image="armor-hands-leathergloves.png"
@@ -12338,8 +12338,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="5">
-		<sprite gender="male">hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
 	</item>
                <item id="3822"
 		image="armor-hands-leathergloves.png"
@@ -12349,8 +12349,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="5">
-		<sprite gender="male">hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
 	</item>
                <item id="3823"
 		image="armor-hands-leathergloves.png"
@@ -12360,8 +12360,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="5">
-		<sprite gender="male">hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
 	</item>
                <item id="3824"
 		image="armor-hands-leathergloves.png"
@@ -12371,8 +12371,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="6">
-		<sprite gender="male">hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
 	</item>
                <item id="3825"
 		image="armor-hands-leathergloves.png"
@@ -12382,8 +12382,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="6">
-		<sprite gender="male">hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
 	</item>
                <item id="3826"
 		image="armor-hands-leathergloves.png"
@@ -12393,8 +12393,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="6">
-		<sprite gender="male">hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
 	</item>
                <item id="3827"
 		image="armor-hands-leathergloves.png"
@@ -12404,8 +12404,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="7">
-		<sprite gender="male">hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#4e2e18,c8752f</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#4e2e18,c8752f</sprite>
 	</item>
                   
                <item id="3828"
@@ -12416,8 +12416,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="4">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
 	</item>
                <item id="3829"
 		image="armor-hands-gloves.png|W:#a0a0a0,d0d0d0,ffffff,ffffff"
@@ -12427,8 +12427,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="4">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
 	</item>
                <item id="3830"
 		image="armor-hands-gloves.png|W:#a0a0a0,d0d0d0,ffffff,ffffff"
@@ -12438,8 +12438,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="4">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
 	</item>
                <item id="3831"
 		image="armor-hands-gloves.png|W:#a0a0a0,d0d0d0,ffffff,ffffff"
@@ -12449,8 +12449,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="4">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
 	</item>
                <item id="3832"
 		image="armor-hands-gloves.png|W:#a0a0a0,d0d0d0,ffffff,ffffff"
@@ -12460,8 +12460,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="4">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
 	</item>
                <item id="3833"
 		image="armor-hands-gloves.png|W:#a0a0a0,d0d0d0,ffffff,ffffff"
@@ -12471,8 +12471,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="5">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
 	</item>
                <item id="3834"
 		image="armor-hands-gloves.png|W:#a0a0a0,d0d0d0,ffffff,ffffff"
@@ -12482,8 +12482,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="5">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
 	</item>
                <item id="3835"
 		image="armor-hands-gloves.png|W:#a0a0a0,d0d0d0,ffffff,ffffff"
@@ -12493,8 +12493,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="5">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
 	</item>
                <item id="3836"
 		image="armor-hands-gloves.png|W:#a0a0a0,d0d0d0,ffffff,ffffff"
@@ -12504,8 +12504,8 @@
 		type="equip-arms"
 		weight="20"
 		defense="6">
-		<sprite gender="male">hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
-		<sprite gender="female">hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
+		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,c0c0c0,ffffff,ffffff</sprite>
 	</item>
                     <item id="3837"
 		image="armor-hands-assassingloves.png"
@@ -12713,8 +12713,8 @@
 		type="equip-legs"
 		weight="15"
 		defense="5">
-		<sprite gender="male">leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
 	 </item>  
                <item id="3856"
 		image="armor-legs-shorts.png|W:#255367,266c84,68b0c5,ffffff"
@@ -12724,8 +12724,8 @@
 		type="equip-legs"
 		weight="15"
 		defense="5">
-		<sprite gender="male">leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
 	</item>  
                <item id="3857"
 		image="armor-legs-shorts.png|W:#255367,266c84,68b0c5,ffffff"
@@ -12735,8 +12735,8 @@
 		type="equip-legs"
 		weight="15"
 		defense="5">
-		<sprite gender="male">leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
 	</item>  
                <item id="3858"
 		image="armor-legs-shorts.png|W:#255367,266c84,68b0c5,ffffff"
@@ -12746,8 +12746,8 @@
 		type="equip-legs"
 		weight="15"
 		defense="5">
-		<sprite gender="male">leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
 	</item>  
                <item id="3859"
 		image="armor-legs-shorts.png|W:#255367,266c84,68b0c5,ffffff"
@@ -12757,8 +12757,8 @@
 		type="equip-legs"
 		weight="15"
 		defense="5">
-		<sprite gender="male">leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
 	</item>  
                <item id="3860"
 		image="armor-legs-shorts.png|W:#255367,266c84,68b0c5,ffffff"
@@ -12768,8 +12768,8 @@
 		type="equip-legs"
 		weight="15"
 		defense="5">
-		<sprite gender="male">leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
 	</item>  
                <item id="3861"
 		image="armor-legs-shorts.png|W:#255367,266c84,68b0c5,ffffff"
@@ -12779,8 +12779,8 @@
 		type="equip-legs"
 		weight="15"
 		defense="5">
-		<sprite gender="male">leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
 	</item>  
                <item id="3862"
 		image="armor-legs-shorts.png|W:#255367,266c84,68b0c5,ffffff"
@@ -12790,8 +12790,8 @@
 		type="equip-legs"
 		weight="15"
 		defense="6">
-		<sprite gender="male">leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
 	</item>  
                <item id="3863"
 		image="armor-legs-shorts.png|W:#255367,266c84,68b0c5,ffffff"
@@ -12801,8 +12801,8 @@
 		type="equip-legs"
 		weight="15"
 		defense="6">
-		<sprite gender="male">leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
-		<sprite gender="female">leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#255367,266c84,68b0c5,ffffff</sprite>
+		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#255367,266c84,68b0c5,ffffff</sprite>
 	</item>  
               <item id="3864"
 		image="armor-legs-chaps.png"
@@ -14712,7 +14712,7 @@
 		type="equip-2hand"
 		weapon-type="sword"
 		weight="1200">
-		<sprite>weapon-dagger-attack.xml</sprite>
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="4045"
 		image="generic-treasurekey.png"

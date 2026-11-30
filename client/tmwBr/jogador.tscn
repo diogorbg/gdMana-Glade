@@ -19,7 +19,7 @@ xmlPath = "res://client/tmwBr/graphics/sprites/player_male_base.xml"
 
 [node name="Cabelo" type="Node2D" parent="."]
 script = ExtResource("2_sprite")
-xmlPath = "res://client/tmwBr/graphics/sprites/hairstyle2.xml"
+xmlPath = "res://client/tmwBr/graphics/sprites/hairstyles/hairstyle2.xml"
 dye = "#8c4b41,da9041,ffffff"
 
 [node name="Camera2D" type="Camera2D" parent="."]

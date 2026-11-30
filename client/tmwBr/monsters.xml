@@ -9,14 +9,14 @@
 Aqui fica uma breve descrição sobre o monstro.
 Ou um comentário de alguem.
 (A tag Description não é excencial)</description>
-<sprite>monster-maggot.xml</sprite>
+<sprite>monsters/monster-maggot.xml</sprite>
 <sound event="hit">maggot-hit1.ogg</sound>
 <sound event="hit">maggot-hit2.ogg</sound>
 <sound event="miss">maggot-miss1.ogg</sound>
 <sound event="die">maggot-dying1.ogg</sound>
 </monster>
 <monster id="1" name="Escorpião" summon="escorpiao">
-<sprite>monster-scorpion.xml|#4d422d,826242,d8c282,ffffff</sprite>
+<sprite>monsters/monster-scorpion.xml|#4d422d,826242,d8c282,ffffff</sprite>
 <sound event="hit">scorpion-hit1.ogg</sound>
 <sound event="hit">scorpion-hit2.ogg</sound>
 <sound event="hit">scorpion-hit3.ogg</sound>
@@ -24,7 +24,7 @@ Ou um comentário de alguem.
 <sound event="miss">scorpion-miss1.ogg</sound>
 </monster>
 <monster id="2" name="Escorpião Vermelho" summon="escorpiaoVermelho">
-<sprite>monster-scorpion.xml|#791d0a,cd5d27,f28d54,ffffff</sprite>
+<sprite>monsters/monster-scorpion.xml|#791d0a,cd5d27,f28d54,ffffff</sprite>
 <sound event="hit">scorpion-hit1.ogg</sound>
 <sound event="hit">scorpion-hit2.ogg</sound>
 <sound event="hit">scorpion-hit3.ogg</sound>
@@ -32,7 +32,7 @@ Ou um comentário de alguem.
 <sound event="miss">scorpion-miss1.ogg</sound>
 </monster>
 <monster id="3" name="Limo Alga-Verde" summon="limoalgaverde">
-<sprite>monster-slime.xml|#72982c,ffffff</sprite>
+<sprite>monsters/monster-slime.xml|#72982c,ffffff</sprite>
 <sprite>acessorios/slime-seajelly.xml|#72982c,ffffff</sprite>
 <sound event="hit">slime-hit1.ogg</sound>
 </monster>
@@ -44,17 +44,17 @@ Ou um comentário de alguem.
 <sound event="die">maggot-dying1.ogg</sound>
 </monster>
 <monster id="5" name="Limo Dourado" summon="limoDourado">
-<sprite>monster-slime.xml|#b47f00,ffffff</sprite>
+<sprite>monsters/monster-slime.xml|#b47f00,ffffff</sprite>
 <sprite>acessorios/slime-seajelly.xml|#b47f00,ffffff</sprite>
 <sound event="hit">slime-hit1.ogg</sound>
 </monster>
 <monster id="6" name="Limo Vermelho" summon="limoVermelho">
-<sprite>monster-slime.xml|#7e0000,ffffff</sprite>
+<sprite>monsters/monster-slime.xml|#7e0000,ffffff</sprite>
 <sprite>acessorios/slime-seajelly.xml|#7e0000,ffffff</sprite>
 <sound event="hit">slime-hit1.ogg</sound>
 </monster>
 <monster id="7" name="Escorpião Preto" summon="escorpiaoPreto">
-<sprite>monster-scorpion.xml|#0d1313,435a5a,879999,ffffff</sprite>
+<sprite>monsters/monster-scorpion.xml|#0d1313,435a5a,879999,ffffff</sprite>
 <sound event="hit">scorpion-hit1.ogg</sound>
 <sound event="hit">scorpion-hit2.ogg</sound>
 <sound event="hit">scorpion-hit3.ogg</sound>
@@ -65,7 +65,7 @@ Ou um comentário de alguem.
 <sprite>monster-snake.xml|#664d28,a6673a,dbbc86,ffffff</sprite>
 </monster>
 <monster id="9" name="Trasgo de Fogo" summon="trasgodefogo">
-<sprite>monster-goblin-fire.xml</sprite>
+<sprite>monsters/monster-goblin-fire.xml</sprite>
 <sound event="hit">fire-goblin-hit1.ogg</sound>
 <sound event="hit">fire-goblin-hit2.ogg</sound>
 <sound event="miss">fire-goblin-miss1.ogg</sound>
@@ -74,22 +74,22 @@ Ou um comentário de alguem.
 <sprite>monster-spider.xml</sprite>
 </monster>
 <monster id="11" name="Cogumelo Malígno" summon="cogumelomaligno">
-<sprite>monster-mushroom-red.xml</sprite>
+<sprite>monsters/monster-mushroom-red.xml</sprite>
 <sound event="hit">shroom-hit1.ogg</sound>
 </monster>
 <monster id="12" name="Flor" summon="flor">
-<sprite>monster-flower.xml|#a60e88,ffffff</sprite>
+<sprite>monsters/monster-flower.xml|#a60e88,ffffff</sprite>
 <sound event="hit">flower-hit1.ogg</sound>
 <sound event="hit">flower-hit2.ogg</sound>
 <sound event="miss">flower-miss1.ogg</sound>
 </monster>
 <monster id="13" name="Limo Noel" summon="limoNoel">
-<sprite>monster-slime.xml|#545166,66A9CD,C2F7FA</sprite>
+<sprite>monsters/monster-slime.xml|#545166,66A9CD,C2F7FA</sprite>
 <sprite>acessorios/slime-santa.xml</sprite>
 <sprite>acessorios/slime-seajelly.xml|#545166,66A9CD,C2F7FA</sprite>
 </monster>
 <monster id="14" name="Limo Rodolfo" summon="limoRodolfo">
-<sprite>monster-slime.xml|#9092B9,9DB4D4,F8F9FA</sprite>
+<sprite>monsters/monster-slime.xml|#9092B9,9DB4D4,F8F9FA</sprite>
 <sprite>acessorios/slime-rudolph.xml</sprite>
 <sprite>acessorios/slime-seajelly.xml|#9092B9,9DB4D4,F8F9FA</sprite>
 </monster>
@@ -99,16 +99,16 @@ Ou um comentário de alguem.
 <sound event="hit">bat-hit1.ogg</sound>
 </monster>
 <monster id="16" name="Trasgo Rosa" summon="trasgoRosa" targetCursor="small">
-<sprite>monster-pinkie.xml|#f737b8,ffffff</sprite>
+<sprite>monsters/monster-pinkie.xml|#f737b8,ffffff</sprite>
 <sound event="hit">pinkie-hit1.ogg</sound>
 <sound event="miss">pinkie-miss1.ogg</sound>
 </monster>
 <monster id="17" name="Cogumelo" summon="cogumelo">
-<sprite>monster-mushroom-spiky.xml</sprite>
+<sprite>monsters/monster-mushroom-spiky.xml</sprite>
 <sound event="hit">shroom-hit1.ogg</sound>
 </monster>
 <monster id="18" name="Tufo" summon="tufo">
-<sprite>monster-fluffy.xml</sprite>
+<sprite>monsters/monster-fluffy.xml</sprite>
 <sound event="hit">fluffy-hit1.ogg</sound>
 <sound event="hit">fluffy-hit2.ogg</sound>
 <sound event="hit">fluffy-hit3.ogg</sound>
@@ -140,7 +140,7 @@ Ou um comentário de alguem.
 <sprite>monster-snake.xml|#585b39,a67c5d,dbc9a9,ffffff</sprite>
 </monster>
 <monster id="25" name="Tufo da Páscoa" summon="tufodapascoa">
-<sprite>monster-fluffy.xml</sprite>
+<sprite>monsters/monster-fluffy.xml</sprite>
 <sound event="hit">fluffy-hit1.ogg</sound>
 <sound event="hit">fluffy-hit2.ogg</sound>
 <sound event="hit">fluffy-hit3.ogg</sound>
@@ -163,7 +163,7 @@ Ou um comentário de alguem.
 <sprite>resource-plant.xml|#e32636</sprite>
 </monster>
 <monster id="31" name="Limo do Mar" summon="limodomar">
-<sprite>monster-slime.xml|#4ca1a0,ffffff</sprite>
+<sprite>monsters/monster-slime.xml|#4ca1a0,ffffff</sprite>
 <sprite>acessorios/slime-seajelly.xml|#4ca1a0,ffffff</sprite>
 <sound event="hit">slime-hit1.ogg</sound>
 </monster>
@@ -217,7 +217,7 @@ Ou um comentário de alguem.
 </monster>
 <monster id="42" name="Lady Esqueleto" summon="ladyesqueleto">
 <sprite>monster-skeleton.xml</sprite>
-<sprite>hairstyle8.xml</sprite>
+<sprite>hairstyles/hairstyle8.xml</sprite>
 <sprite>chest-dress-valentine.xml|#000000,333333,555555;#444444</sprite>
 </monster>
 <monster id="43" name="Guerreiro Caído" summon="guerreirocaido">
@@ -270,7 +270,7 @@ Ou um comentário de alguem.
 <monster id="301" name="Esqueleto Adaga" summon="esqueletoAdaga">
 <sprite>monster-skeleton.xml</sprite>
 <sprite>head-infantryhelm.xml</sprite>
-<sprite>weapon-dagger-attack.xml</sprite>
+<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 </monster>
 <monster id="302" name="Esqueleto Arqueiro" summon="esqueletoArqueiro">
 	<sprite>monster-skeleton.xml</sprite>
@@ -312,7 +312,7 @@ Ou um comentário de alguem.
 </monster>
 <!-- 309 - Aki jás Totó -->
 <monster id="310" name="Trasgo Roxo" summon="trasgoRoxo">
-<sprite>monster-pinkie.xml|#70003f,ffbfe3</sprite>
+<sprite>monsters/monster-pinkie.xml|#70003f,ffbfe3</sprite>
 <sound event="hit">pinkie-hit1.ogg</sound>
 <sound event="miss">pinkie-miss1.ogg</sound>
 </monster>
@@ -340,11 +340,11 @@ Ou um comentário de alguem.
 <sprite>monstro-mouboo-rena.xml</sprite>
 </monster>
 <monster id="316" name="Limo de Gelo" summon="limodeGelo">
-<sprite>monster-slime.xml|#c6cdff,ffffff</sprite>
+<sprite>monsters/monster-slime.xml|#c6cdff,ffffff</sprite>
 <sprite>acessorios/slime-seajelly.xml|#c6cdff,ffffff</sprite>
 </monster>
 <monster id="317" name="Limo de Neve" summon="limodeNeve">
-<sprite>monster-slime.xml|#eff1f1,ffffff</sprite>
+<sprite>monsters/monster-slime.xml|#eff1f1,ffffff</sprite>
 <sprite>acessorios/slime-seajelly.xml|#eff1f1,ffffff</sprite>
 </monster>
 <monster id="318" name="Coelho de Olhos Vermelhos" summon="coelhodeolhosvermelhos">
@@ -383,8 +383,8 @@ Ou um comentário de alguem.
 <sprite>player_male_base.xml</sprite>
 <sprite gender="male">leg-assassin-male.xml</sprite>
 <sprite gender="male">feet-furboots-male.xml</sprite>
-<sprite gender="male">hands-gloves-generic-male.xml</sprite>
-<sprite>hairstyle15.xml|#580000,A40000,C02020,ff6060</sprite>
+<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml</sprite>
+<sprite>hairstyles/hairstyle15.xml|#580000,A40000,C02020,ff6060</sprite>
 <sprite>weapon-lidersword.xml</sprite>
 <sprite gender="male">chest-warlordplate-male.xml</sprite>
 <sound event="hit">short-sword-hit2.ogg</sound>
@@ -440,7 +440,7 @@ Ou um comentário de alguem.
 <sprite>player_male_base.xml</sprite>
 <sprite gender="male">leg-assassin-male.xml</sprite>
 <sprite gender="male">feet-furboots-male.xml</sprite>
-<sprite gender="male">hands-gloves-generic-male.xml</sprite>
+<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml</sprite>
 <sprite>head-captain_hat.xml</sprite>
 <sprite>weapon-lidersword.xml</sprite>
 <sprite gender="male">chest-saviorarmor-male.xml</sprite>
@@ -452,7 +452,7 @@ Ou um comentário de alguem.
 <sprite>player_male_base.xml</sprite>
 <sprite gender="male">leg-assassin-male.xml</sprite>
 <sprite gender="male">feet-furboots-male.xml</sprite>
-<sprite gender="male">hands-gloves-generic-male.xml</sprite>
+<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml</sprite>
 <sprite>head-capacete-lord.xml</sprite>
 <sprite>weapon-lidersword.xml</sprite>
 <sprite gender="male">chest-warlordplate-male.xml</sprite>
@@ -587,7 +587,7 @@ Ou um comentário de alguem.
 	<sound event="die">wolf-die1.ogg</sound>
 </monster>
 <monster id="366" name="Escorpião de Gelo" summon="escorpiaogelo">
-	<sprite>monster-scorpion.xml|#5e929d,a2d8e3,ffffff</sprite>
+	<sprite>monsters/monster-scorpion.xml|#5e929d,a2d8e3,ffffff</sprite>
 </monster>
 <monster id="367" name="Rato do Gelo" summon="ratogelo">
 	<sprite>monsters/rato.xml|#448888,88CCCC,CCFFFF</sprite>
@@ -605,7 +605,7 @@ Ou um comentário de alguem.
 	<sound event="die">wolf-die1.ogg</sound>
 </monster>
 <monster id="369" name="Limo de Fogo" summon="limodefogo">
-	<sprite>monster-slime.xml|#ff6600,ffaa55</sprite>
+	<sprite>monsters/monster-slime.xml|#ff6600,ffaa55</sprite>
 	<particlefx>graphics/particles/fireslime.xml</particlefx>
 	<sound event="hit">monsters/slime/slime-hit1.ogg</sound>
 </monster>
@@ -618,18 +618,18 @@ Ou um comentário de alguem.
 </monster>
 <monster id="371" name="Anjo">
 	<sprite>player_female_base.xml</sprite>
-	<sprite>chest-robe-female.xml|#ffffff</sprite>
-	<sprite>hairstyle8.xml|#000000,202020,404040,dddddd</sprite>
+	<sprite>equipment/chest/chest-robe-female.xml|#ffffff</sprite>
+	<sprite>hairstyles/hairstyle8.xml|#000000,202020,404040,dddddd</sprite>
 	<sprite>angel-wings.xml</sprite>
 	<sprite>head-aureola.xml</sprite>
 	<particlefx>graphics/particles/angel.particle.xml</particlefx>
 </monster>
 <monster id="372" name="Arcanjo">
 	<sprite>player_male_base.xml</sprite>
-	<sprite>hairstyle8.xml|#8c6625,dab425,ffffff</sprite>
+	<sprite>hairstyles/hairstyle8.xml|#8c6625,dab425,ffffff</sprite>
 	<sprite>equipment/leg/long-pants-male.xml</sprite>
 	<sprite>weapon-staff-white.xml</sprite>
-	<sprite>feet-boots-male.xml|#846211,dab333,fffb93,ffffff</sprite>
+	<sprite>equipment/feet/feet-boots-male.xml|#846211,dab333,fffb93,ffffff</sprite>
 	<sprite>chest-saviorarmor-male.xml</sprite>
 	<sprite>angel-wings.xml</sprite>
 	<sprite>head-aureola.xml</sprite>
@@ -647,8 +647,8 @@ Ou um comentário de alguem.
 	<sprite>player_male_base.xml</sprite>
 	<sprite gender="male">leg-assassin-male.xml</sprite>
 	<sprite gender="male">feet-furboots-male.xml</sprite>
-	<sprite gender="male">hands-gloves-generic-male.xml</sprite>
-	<sprite>hairstyle15.xml|#585858,A4A4A4,C0C0C0,ffffff</sprite>
+	<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml</sprite>
+	<sprite>hairstyles/hairstyle15.xml|#585858,A4A4A4,C0C0C0,ffffff</sprite>
 	<sprite>weapon-lidersword.xml</sprite>
 	<sprite gender="male">chest-warlordplate-male.xml</sprite>
 	<sound event="hit">short-sword-hit2.ogg</sound>
@@ -660,8 +660,8 @@ Ou um comentário de alguem.
 	<sprite>player_male_base.xml</sprite>
 	<sprite>leg-assassin-male.xml</sprite>
 	<sprite>feet-furboots-male.xml</sprite>
-	<sprite>hands-gloves-generic-male.xml</sprite>
-	<sprite>hairstyle15.xml|#585858,A4A4A4,C0C0C0,ffffff</sprite>
+	<sprite>equipment/hands/hands-gloves-generic-male.xml</sprite>
+	<sprite>hairstyles/hairstyle15.xml|#585858,A4A4A4,C0C0C0,ffffff</sprite>
 	<sprite>weapon-lidersword.xml</sprite>
 	<sprite>chest-warlordplate-male.xml</sprite>
 	<sound event="hit">short-sword-hit2.ogg</sound>
@@ -677,8 +677,8 @@ Ou um comentário de alguem.
 	<sprite>player_male_base.xml</sprite>
 	<sprite>leg-assassin-male.xml</sprite>
 	<sprite>feet-furboots-male.xml</sprite>
-	<sprite>hands-gloves-generic-male.xml</sprite>
-	<sprite>hairstyle15.xml|#585858,A4A4A4,C0C0C0,ffffff</sprite>
+	<sprite>equipment/hands/hands-gloves-generic-male.xml</sprite>
+	<sprite>hairstyles/hairstyle15.xml|#585858,A4A4A4,C0C0C0,ffffff</sprite>
 	<sprite>equipment/head/coroa-imperial.xml</sprite>
 	<sprite>weapon-lidersword.xml</sprite>
 	<sprite>chest-warlordplate-male.xml</sprite>
@@ -708,8 +708,8 @@ Ou um comentário de alguem.
 	<sprite>monster-terranite.xml</sprite>
 	<sprite gender="male">leg-assassin-male.xml</sprite>
 	<sprite gender="male">feet-furboots-male.xml</sprite>
-	<sprite gender="male">hands-gloves-generic-male.xml</sprite>
-	<!--sprite>hairstyle15.xml|#585858,A4A4A4,C0C0C0,ffffff</sprite-->
+	<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml</sprite>
+	<!--sprite>hairstyles/hairstyle15.xml|#585858,A4A4A4,C0C0C0,ffffff</sprite-->
 	<sprite>weapon-lidersword.xml</sprite>
 	<sprite gender="male">chest-warlordplate-male.xml</sprite>
 	<sound event="hit">short-sword-hit2.ogg</sound>
@@ -721,8 +721,8 @@ Ou um comentário de alguem.
 	<sprite>monster-terranite.xml</sprite>
 	<sprite>leg-assassin-male.xml</sprite>
 	<sprite>feet-furboots-male.xml</sprite>
-	<sprite>hands-gloves-generic-male.xml</sprite>
-	<!--sprite>hairstyle15.xml|#585858,A4A4A4,C0C0C0,ffffff</sprite-->
+	<sprite>equipment/hands/hands-gloves-generic-male.xml</sprite>
+	<!--sprite>hairstyles/hairstyle15.xml|#585858,A4A4A4,C0C0C0,ffffff</sprite-->
 	<sprite>weapon-lidersword.xml</sprite>
 	<sprite>chest-warlordplate-male.xml</sprite>
 	<sound event="hit">short-sword-hit2.ogg</sound>
@@ -738,8 +738,8 @@ Ou um comentário de alguem.
 	<sprite>monster-terranite.xml</sprite>
 	<sprite>leg-assassin-male.xml</sprite>
 	<sprite>feet-furboots-male.xml</sprite>
-	<sprite>hands-gloves-generic-male.xml</sprite>
-	<!--sprite>hairstyle15.xml|#585858,A4A4A4,C0C0C0,ffffff</sprite-->
+	<sprite>equipment/hands/hands-gloves-generic-male.xml</sprite>
+	<!--sprite>hairstyles/hairstyle15.xml|#585858,A4A4A4,C0C0C0,ffffff</sprite-->
 	<sprite>equipment/head/coroa-imperial.xml</sprite>
 	<sprite>weapon-lidersword.xml</sprite>
 	<sprite>chest-warlordplate-male.xml</sprite>
@@ -775,7 +775,7 @@ Ou um comentário de alguem.
 </monster>
 
 <monster id="389" name="Limo Masmorra" summon="limomasmorra">
-<sprite>monster-slime.xml|#72982c,ffffff</sprite>
+<sprite>monsters/monster-slime.xml|#72982c,ffffff</sprite>
 <sprite>acessorios/slime-seajelly.xml|#72982c,ffffff</sprite>
 <sound event="hit">slime-hit1.ogg</sound>
 </monster>
