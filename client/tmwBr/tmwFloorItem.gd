@@ -13,11 +13,11 @@ extends TmwBeing
 ## O tile em que ele está (ver [method place]).
 var cell := Vector2i.ZERO
 
-## O ícone fica abaixo da origem, com o centro neste tanto de pixels. A origem
-## é o ponto da ordem por Y: lá, o item é ordenado 31 pixels acima da posição
-## dele (o mYDiff), e aqui, como os seres, meio tile acima disso (a origem do
-## ser é o centro do tile, e lá a posição dele é a borda de baixo).
-const ICON_Y := 31
+## O ícone fica abaixo da origem, que é o alto do tile (para a ordem por Y),
+## com o centro neste tanto de pixels. Lá, o item é ordenado pelo alto do tile
+## (o mYDiff 31); aqui, a ordem é pelo tile (docs/cliente-tmwBr.md, "Ordem na
+## fringe"), e o alto do tile põe o item atrás dos seres do mesmo tile.
+const ICON_Y := 15
 ## O quadrado do item sem ícone: a cor e o lado, em pixels.
 const NO_ICON := Color(0.9, 0.8, 0.3, 0.9)
 const NO_ICON_SIZE := 10
@@ -26,7 +26,7 @@ const NO_ICON_SIZE := 10
 ## Põe o item no [param tile] do [param map], deslocado pelo [param sub] que
 ## o servidor sorteou (o subx e o suby do eAthena: 3, 6, 9 ou 12). Como o
 ## ManaVerse com o tmwAthena, o deslocamento é o sub - 8 (de -5 a 4 pixels).
-## Lá, o item é ordenado pelo alto do tile (o mYDiff 31; ver ICON_Y).
+## Lá, o item é ordenado pelo alto do tile (o mYDiff 31).
 func place(map: TmxMap, tile: Vector2i, sub: Vector2i) -> void:
 	cell = tile
 	position = map.cellCenter(tile) + Vector2(sub - Vector2i(8, 8)) - Vector2(0, ICON_Y)
