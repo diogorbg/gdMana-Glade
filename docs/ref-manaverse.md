@@ -23,7 +23,8 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | canais R, G, Y, B, M, C, W | `resources/dye/dye.cpp:43` `Dye::Dye` | as letras e a ordem (o S, o A e as paletas com nome, sem `#`, ficam de fora) |
 | pintura do pixel (shader e `dyeImage`) | `resources/dye/dye.cpp:158` `Dye::normalDye` | o canal pelas componentes que estão no máximo, a intensidade pelo máximo |
 | `paletteColor` | `resources/dye/dyepalette.cpp:152` `DyePalette::getColor`; leitura das cores em `:68` e `:125` | começa no preto; a cor k de N em 255 × k / N |
-| `play(..., length)` esticado pelo `amotion` | `being/being.cpp:1930` (ação `ATTACK` no `Being::logic`), `mAttackSpeed` vindo do `net/tmwa/playerhandler.cpp:476` | a animação do golpe dura o tempo do servidor |
+| o tempo do golpe (`TmwMob.attack`, `jogador.atacar`) | `resources/sprite/animatedsprite.cpp:217` `AnimatedSprite::updateCurrentAnimation` (o `delay` de cada quadro, sem fator) e o `<end>` que volta à `stand` (`:208`); `being/being.cpp:1932` (ação `ATTACK` no `Being::logic`) | lá, o golpe anda no tempo do XML; o `mAttackSpeed` (o `ASPD`, `net/tmwa/playerhandler.cpp:476`) só decide quando o jogador local volta a andar pelo caminho. Aqui, também no tempo do XML, mas apertado quando não cabe no `adelay`; o jogador acerta o impacto com o servidor (`docs/cliente-tmwBr.md`), o que o ManaVerse não faz |
+| a ação do golpe em `jogador.atacar` (`TmwItems.Info.attackAction`) | `being/being.cpp:1607` (`BeingAction::ATTACK` no `Being::setAction`), `:1475` `Being::getWeaponAttackAction`; `resources/db/itemdb.cpp:330` e `resources/iteminfo.cpp:121` `ItemInfo::setAttackAction` | o `attack-action` da arma equipada (o `attack_bow` dos arcos), ou `attack` sem ele. Falta o `skyattack-`/`waterattack-`/`rideattack-action` (não há no TMW-BR) |
 
 ## Seres (`tmwBeing.gd`, `tmwMob.gd`, `tmwNpc.gd`)
 
@@ -56,7 +57,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| `jogador.atacar(..., alvo)` atira | `being/being.cpp:986` `Being::handleAttack` (o `fireMissile` da arma equipada em `:1002`) | o projétil sai na deixa do golpe do servidor (até no que errou) |
+| `jogador.atacar(alvo, ...)` atira | `being/being.cpp:986` `Being::handleAttack` (o `fireMissile` da arma equipada em `:1002`) | o projétil do golpe do servidor (até no que errou). Lá, sai na deixa; aqui, no quadro do impacto, e no ataque contínuo antes da deixa, pelo voo |
 | `TmwMissile.fire` | `being/being.cpp:1401` `Being::fireMissile` | a partícula no pé de quem atira; o alvo é o pé do outro + `missile-z`; `setDestination(alvo, speed, 0)`, `setDieDistance`, `setLifetime` |
 | `TmwItems.Info.missile*` | `resources/db/itemdb.cpp:371` e `resources/missileinfo.h` | `missile-particle`, `-z` 32, `-lifetime` 500, `-speed` 7, `-diedistance` 8 |
 | `TmwMissile._step` | `particle/particle.cpp:130` `Particle::updateSelf` | passo de 10 ms; sem inércia (momentum 0), a velocidade aponta para o alvo com o tamanho `speed`; o `SIN45` no x da distância e no y/z do passo; some perto do alvo, no chão ou no fim do tempo |
@@ -80,5 +81,5 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 |---|---|---|
 | o aviso de morte com o Reviver | `gui/dialogsmanager.cpp:143` `DialogsManager::playerDeath` (um `OkDialog` com `_("Revive")`) | a frase sorteada e o botão |
 | `FRASES_MORTE` | `data/perserver/default/deadmessages.xml` (o `DeadDB`) | algumas, traduzidas |
-| `TmwMob.attack` | `being/being.cpp:1930` (ação `ATTACK`), como no jogador | o golpe esticado pelo `amotion` |
+| `TmwMob.attack` | `resources/sprite/animatedsprite.cpp:217`, como no jogador | o golpe no tempo do XML (apertado se não cabe no `adelay`) |
 | sobe, cai, quica e some em 2 s | `particle/particleengine.cpp:279` `ParticleEngine::addTextSplashEffect`; a física em `particle/particle.cpp:130` `Particle::updateSelf` | a velocidade sorteada, a gravidade 0,1 e o passo de 10 ms |

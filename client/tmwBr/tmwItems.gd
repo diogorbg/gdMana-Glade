@@ -21,6 +21,10 @@ class Info:
 	var weight := 0
 	## O weapon-type das armas (knife, sword, bow...; '' = não é arma).
 	var weaponType := ''
+	## A ação dos sprites no golpe com esta arma equipada (o attack-action;
+	## ex.: attack_bow nos arcos, que só têm o sprite nela). Sem ele, attack,
+	## como o ItemInfo::setAttackAction do ManaVerse.
+	var attackAction := 'attack'
 	## O efeito do projétil do golpe (o missile-particle, já com o caminho do
 	## projeto; '' = nenhum) e os missile-* dele, com os padrões do ManaVerse
 	## (o MissileInfo). Quem atira é o TmwMissile.fire.
@@ -102,6 +106,7 @@ static func _loadDb() -> void:
 		info.type = node.attr('type')
 		info.weight = node.attrInt('weight')
 		info.weaponType = node.attr('weapon-type')
+		info.attackAction = node.attr('attack-action', 'attack')
 		# relativo à raiz dos dados, como o image e os sprites (sem a tinta)
 		var missile := node.attr('missile-particle').get_slice('|', 0)
 		if missile:

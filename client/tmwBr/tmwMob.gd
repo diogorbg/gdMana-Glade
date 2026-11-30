@@ -92,12 +92,19 @@ func destination() -> Vector2:
 
 
 ## Mostra um golpe na direção do [param point] (coordenadas do mapa), com a
-## ação attack esticada para durar [param length] segundos (o amotion do
-## servidor). Monstro sem a ação attack fica na stand. Andar interrompe.
-func attack(point: Vector2, length: float) -> void:
+## ação attack no tempo do XML, como o ManaVerse, e depois a stand. Se ela não
+## cabe no [param interval] (o adelay do servidor, o tempo até o próximo golpe),
+## é apertada para caber. Monstro sem a ação attack fica na stand. Andar
+## interrompe.
+func attack(point: Vector2, interval: float) -> void:
 	var d := point - position
 	if d:
 		direction = _directionOf(d)
+	var length := 0.0
+	for s in _sprites:
+		length = maxf(length, s.durationOf('attack', direction))
+	if interval > 0.0:
+		length = minf(length, interval)
 	_attackUntil = Time.get_ticks_msec() + roundi(length * 1000.0)
 	for s in _sprites:
 		s.play('attack', direction, true, length)

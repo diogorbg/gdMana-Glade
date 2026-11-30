@@ -529,6 +529,8 @@ func _andarAte(tile: Vector2i) -> void:
 
 ## Vai até o [param ser] para a [param novaAcao] (falar, atacar ou pegar).
 func _irAte(ser: TmwBeing, novaAcao: Acao) -> void:
+	if ser != objetivo and jogador:
+		jogador.pararAtaque()  # não prevê mais o golpe no alvo antigo
 	objetivo = ser
 	acao = novaAcao
 	_noAlcance = false
@@ -555,17 +557,26 @@ func _esquecerObjetivo() -> void:
 	_noAlcance = false
 	if monstros:
 		monstros.pararAtaque(p1)
+	if jogador:
+		jogador.pararAtaque()
 
 
 ## O servidor deu um golpe (sinal golpe): o do p1 mostra a animação no jogador,
-## e todo golpe mostra o número em cima do monstro ("errou" no dano 0).
+## e todo golpe mostra o número em cima do monstro ("errou" no dano 0). O do p1
+## com arco mostra o número quando a flecha chega (o aoAcertar do atacar).
 func _golpe(jogadorServidor: PlayerServer, mob: TmwMob, dano: int, tipo: Batalha.Golpe) -> void:
+	var mostrar := _mostrarGolpe.bind(mob, dano, tipo)
 	if jogadorServidor == p1:
-		jogador.atacar(mob.position, p1.amotion / 1000.0, mob)
-	var cor := COR_CRITICO if tipo == Batalha.Golpe.CRITICO else COR_ERROU if tipo == Batalha.Golpe.ERROU else COR_DANO
-	_mostrarTexto(str(dano) if dano else 'errou', cor, mob.position)
+		jogador.atacar(mob, p1.adelay / 1000.0, mostrar)
+	else:
+		mostrar.call()
 	if mob == selecionado:
 		_atualizarInfoSelecionado()
+
+
+func _mostrarGolpe(mob: TmwMob, dano: int, tipo: Batalha.Golpe) -> void:
+	var cor := COR_CRITICO if tipo == Batalha.Golpe.CRITICO else COR_ERROU if tipo == Batalha.Golpe.ERROU else COR_DANO
+	_mostrarTexto(str(dano) if dano else 'errou', cor, mob.position)
 
 
 ## Um monstro golpeou um jogador (sinal golpeNoJogador): o monstro mostra a
@@ -573,7 +584,7 @@ func _golpe(jogadorServidor: PlayerServer, mob: TmwMob, dano: int, tipo: Batalha
 func _golpeNoJogador(mob: TmwMob, jogadorServidor: PlayerServer, dano: int, tipo: Batalha.Golpe) -> void:
 	if jogadorServidor != p1:
 		return
-	mob.attack(jogador.position, monstros.status[mob].amotion / 1000.0)
+	mob.attack(jogador.position, monstros.status[mob].adelay / 1000.0)
 	var texto := str(dano) if dano else 'desviou' if tipo == Batalha.Golpe.DESVIOU else 'errou'
 	var cor := COR_DANO_NO_JOGADOR
 	if tipo in [Batalha.Golpe.CRITICO, Batalha.Golpe.DESVIOU]:

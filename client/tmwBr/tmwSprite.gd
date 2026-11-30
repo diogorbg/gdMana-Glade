@@ -106,9 +106,45 @@ func duration() -> float:
 ## [param dir] (sem mudar o que o sprite mostra; ação que não existe = a stand,
 ## como no play).
 func frameCountOf(actionName: String, dir := direction) -> int:
-	var anims: Dictionary = _actions.get(actionName, _actions.get('stand', {}))
-	var anim: Dictionary = anims.get(dir, anims.get('default', {}))
-	return anim.get('frames', []).size()
+	return _animOf(actionName, dir).get('frames', []).size()
+
+
+## O tempo do XML de cada quadro da ação [param actionName] na direção
+## [param dir], em segundos (0 = o quadro fica parado), sem mudar o que o
+## sprite mostra (ação que não existe = a stand, como no play).
+func delaysOf(actionName: String, dir := direction) -> PackedFloat32Array:
+	var delays := PackedFloat32Array()
+	for frame: Frame in _animOf(actionName, dir).get('frames', []):
+		delays.append(frame.delay)
+	return delays
+
+
+## Quanto a ação [param actionName] dura no tempo do XML, em segundos (como
+## o [method duration], sem mudar o que o sprite mostra).
+func durationOf(actionName: String, dir := direction) -> float:
+	var total := 0.0
+	for delay in delaysOf(actionName, dir):
+		total += delay
+	return total
+
+
+## Mostra o quadro [param index] da ação [param newAction] na direção
+## [param newDirection] e para nele, para quem anima quadro a quadro (o golpe
+## do jogador, que acerta o impacto com o servidor). O índice fica entre o
+## primeiro e o último quadro. O play() com outra ação volta a animar.
+func showFrame(newAction: String, newDirection: String, index: int) -> void:
+	if newAction != action or newDirection != direction:
+		action = newAction
+		direction = newDirection
+		_pick()
+	speedScale = 0.0
+	if _frames.is_empty():
+		return
+	index = clampi(index, 0, _frames.size() - 1)
+	if index != _index:
+		_index = index
+		_time = 0.0
+		queue_redraw()
 
 
 ## Mostra o mesmo quadro de [param other] (a ação, a direção e o tempo), para
@@ -172,9 +208,15 @@ func _draw() -> void:
 	draw_texture_rect_region(frameTexture(), frameRect(), frameRegion())
 
 
+## A animação da ação na direção: {frames, end} (ação que não existe = a
+## stand; direção que não existe = a default).
+func _animOf(actionName: String, dir: String) -> Dictionary:
+	var anims: Dictionary = _actions.get(actionName, _actions.get('stand', {}))
+	return anims.get(dir, anims.get('default', {}))
+
+
 func _pick() -> void:
-	var anims: Dictionary = _actions.get(action, _actions.get('stand', {}))
-	var anim: Dictionary = anims.get(direction, anims.get('default', {}))
+	var anim := _animOf(action, direction)
 	_frames.assign(anim.get('frames', []))
 	_end = anim.get('end', false)
 	_index = 0

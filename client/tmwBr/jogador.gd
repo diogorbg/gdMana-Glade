@@ -64,15 +64,64 @@ var _sprites: Array[TmwSprite] = []
 var _caminho := PackedVector2Array()
 ## Segundos andando pelo caminho sem sair do lugar (ver TRAVADO).
 var _parado := 0.0
-## Até quando (Time.get_ticks_msec(), em ms) a animação do golpe fica na tela
-## (ver atacar).
-var _golpeAte := 0
 ## Morto (ver morrer): deitado na ação dead, sem andar.
 var morto := false
 
 ## Andando pelo caminho e sem sair do lugar por este tempo (ex.: preso num
 ## canto de parede), desiste do caminho.
 const TRAVADO := 0.3
+
+## O quadro do impacto de cada ação de golpe: o índice, na animação, do quadro
+## em que o golpe acerta (o soco esticado, a flecha solta). Os de antes são a
+## preparação, e os de depois, a volta. Os XML do TMW não marcam isso; ação
+## fora da tabela = o último quadro.
+const IMPACTO := {'attack': 3, 'attack_bow': 4}
+## O golpe que não deu para prever (o primeiro) mostra só os últimos
+## PREPARO_CURTO_QUADROS quadros da preparação, em PREPARO_CURTO segundos,
+## para o impacto ficar perto do número do dano, que sai na hora.
+const PREPARO_CURTO_QUADROS := 2
+const PREPARO_CURTO := 0.06
+## Quanto o quadro do impacto (e os de depois dele) fica na tela.
+const SEGURA_IMPACTO := 0.15
+## O golpe previsto espera o do servidor no último quadro da preparação até
+## este tempo depois da hora prevista; sem ele, desiste e para de prever.
+const ESPERA_GOLPE := 0.2
+
+## Um golpe na tela (ver atacar).
+class Golpe:
+	var acao := 'attack'
+	var alvo: Node2D
+	## O quadro em que a preparação começa e o do impacto.
+	var primeiro := 0
+	var quadroImpacto := 0
+	## Em segundos (o _agora): o começo da preparação e o impacto, e quanto o
+	## impacto fica na tela.
+	var inicio := 0.0
+	var impacto := 0.0
+	var segura := 0.0
+	## O servidor já mandou o golpe (o previsto começa sem).
+	var confirmado := false
+	## Ainda na tela (o previsto com flecha fica esperando o servidor depois).
+	var visivel := true
+	## A arma, se ela atira (null = sem projétil), o voo previsto, e a flecha
+	## depois de solta.
+	var arma: TmwItems.Info
+	var voo := 0.0
+	var atirou := false
+	var flecha: TmwMissile
+	## O que fazer quando o golpe acerta (ver atacar).
+	var aoAcertar := Callable()
+
+## O golpe na tela (ou o previsto que espera o servidor). null = nenhum.
+var _golpe: Golpe
+## A previsão do próximo golpe do ataque contínuo: a hora em que o servidor
+## deve golpear (0 = não prevê), o alvo, o voo da flecha e o tempo da
+## preparação e do impacto (já apertados para caber no intervalo).
+var _proximoEm := 0.0
+var _proximoAlvo: Node2D
+var _proximoVoo := 0.0
+var _proximoPreparo := 0.0
+var _proximoSegura := 0.0
 
 
 func _ready() -> void:
@@ -110,28 +159,236 @@ func _physics_process(delta: float) -> void:
 			chegou.emit()
 	# contra a parede, sem deslizar, ele fica parado (como no TMW). O golpe
 	# fica até o fim, a não ser que ele ande
-	if andou or Time.get_ticks_msec() >= _golpeAte:
-		_golpeAte = 0
+	var agora := _agora()
+	if andou:
+		_interromperGolpe()
+	else:
+		_preverGolpe(agora)
+	if _golpe:
+		_animarGolpe(agora)
+	if not (_golpe and _golpe.visivel):
 		for sprite in _sprites:
 			sprite.play('walk' if andou else 'stand', direcao)
 
 
-## Mostra um golpe na direção do [param ponto] (coordenadas do mapa), com a ação
-## attack de todas as camadas (a da arma, no TMW, quase sempre só tem essa
-## ação), esticada para durar [param duracao] segundos (o amotion do servidor).
-## Quem chama é a deixa do servidor de que o golpe aconteceu (até o que errou).
-## Com o [param alvo], a arma que tem projétil no items.xml (o arco) atira nele
-## (o TmwMissile, como o Being::handleAttack do ManaVerse).
-func atacar(ponto: Vector2, duracao: float, alvo: Node2D = null) -> void:
-	olharPara(ponto)
-	_golpeAte = Time.get_ticks_msec() + roundi(duracao * 1000.0)
-	for sprite in _sprites:
-		sprite.play('attack', direcao, true, duracao)
+## O servidor deu um golpe no [param alvo] (até o que errou): mostra o golpe,
+## com a ação de golpe da arma em todas as camadas (o attack-action do
+## items.xml, ex.: attack_bow no arco; sem arma ou sem ele, attack, como o
+## Being::getWeaponAttackAction do ManaVerse). A camada da arma, no TMW, quase
+## sempre só tem essa ação. A arma que tem projétil no items.xml (o arco)
+## atira nele no quadro do impacto (o TmwMissile).
+##
+## Diferente do ManaVerse, que começa a animação na deixa do servidor (o
+## impacto chega depois do dano), o golpe acerta o quadro do impacto (ver
+## IMPACTO) com o servidor:
+## - O golpe que não foi previsto tem a preparação curta (PREPARO_CURTO).
+## - No ataque contínuo, o próximo golpe vem [param intervalo] segundos depois
+##   (o adelay), e a preparação começa antes, para o impacto cair na hora dele
+##   (com projétil, a flecha sai antes pelo voo dela, para chegar junto). Se o
+##   golpe vem antes, pula para o impacto; se demora, espera no fim da
+##   preparação até ESPERA_GOLPE; se não vem, desiste. Andar, morrer e o
+##   [method pararAtaque] param a previsão.
+## A preparação e o impacto ficam no tempo do XML, apertados se não cabem no
+## [param intervalo].
+##
+## [param aoAcertar] é chamado quando o golpe acerta, para mostrar o dano: na
+## hora, ou, com projétil, quando a flecha chega (se ela ainda está voando).
+func atacar(alvo: Node2D, intervalo: float, aoAcertar := Callable()) -> void:
+	var agora := _agora()
+	var g := _golpe
+	if g and (g.confirmado or g.alvo != alvo):
+		_encerrarGolpe()
+		g = null
+	if g:
+		# o previsto: o impacto é agora, se ainda não aconteceu
+		if not g.atirou:
+			g.impacto = minf(g.impacto, agora) if g.arma else agora
+	else:
+		olharPara(alvo.position)
+		g = _novoGolpe(alvo)
+		var k := _escala(PREPARO_CURTO + SEGURA_IMPACTO, intervalo)
+		g.primeiro = maxi(0, g.quadroImpacto - PREPARO_CURTO_QUADROS)
+		g.inicio = agora
+		g.impacto = agora + (PREPARO_CURTO * k if g.primeiro < g.quadroImpacto else 0.0)
+		g.segura = SEGURA_IMPACTO * k
+		_golpe = g
+	g.confirmado = true
+	g.aoAcertar = aoAcertar
+	if not g.arma or g.atirou:
+		_acertou(g)
+	# o próximo golpe do ataque contínuo
+	var preparo := _preparoDe(g)
+	var k := _escala(preparo + SEGURA_IMPACTO, intervalo)
+	_proximoEm = agora + intervalo if intervalo > 0.0 else 0.0
+	_proximoAlvo = alvo
+	_proximoPreparo = preparo * k
+	_proximoSegura = SEGURA_IMPACTO * k
+	_proximoVoo = 0.0
+	if g.arma:
+		_proximoVoo = TmwMissile.flightTime(position, alvo.position, g.arma.missile, g.arma.missileZ,
+				g.arma.missileSpeed, g.arma.missileDieDistance, g.arma.missileLifetime)
+	_animarGolpe(agora)
+
+
+## Para de prever o próximo golpe e tira da tela o previsto que ainda não
+## aconteceu (o ataque acabou: trocou de alvo, o alvo sumiu). O golpe que o
+## servidor já deu vai até o fim, e o da flecha já solta ainda pode vir.
+func pararAtaque() -> void:
+	_proximoEm = 0.0
+	if _golpe and not _golpe.confirmado and not _golpe.atirou:
+		_golpe = null
+
+
+## Andou: para a previsão e tira o golpe da tela na hora. O que o servidor já
+## deu acerta agora (o dano aparece, se ainda não apareceu), e o da flecha já
+## solta ainda pode vir.
+func _interromperGolpe() -> void:
+	pararAtaque()
+	if not _golpe:
+		return
+	if _golpe.confirmado:
+		_encerrarGolpe()
+	else:
+		_golpe.visivel = false
+
+
+## Um golpe da arma equipada no [param alvo], com a ação e o quadro do impacto.
+func _novoGolpe(alvo: Node2D) -> Golpe:
+	var g := Golpe.new()
+	g.alvo = alvo
 	var arma: int = _itens.get(Loc.WEAPON, 0)
-	var info := TmwItems.infoOf(arma) if arma and alvo else null
-	if info and info.missile:
-		TmwMissile.fire(self, alvo, info.missile, info.missileZ, info.missileSpeed,
-				info.missileDieDistance, info.missileLifetime)
+	var info := TmwItems.infoOf(arma) if arma else null
+	g.acao = info.attackAction if info else 'attack'
+	g.arma = info if info and info.missile else null
+	var quadros := corpo.frameCountOf(g.acao, direcao)
+	g.quadroImpacto = clampi(IMPACTO.get(g.acao, quadros - 1), 0, maxi(0, quadros - 1))
+	return g
+
+
+## Começa o golpe previsto do ataque contínuo, se está na hora da preparação.
+func _preverGolpe(agora: float) -> void:
+	if not _proximoEm or _golpe:
+		return
+	if not (is_instance_valid(_proximoAlvo) and _proximoAlvo.is_visible_in_tree()):
+		_proximoEm = 0.0
+		return
+	var impacto := _proximoEm - _proximoVoo
+	if agora < impacto - _proximoPreparo:
+		return
+	olharPara(_proximoAlvo.position)
+	var g := _novoGolpe(_proximoAlvo)
+	g.inicio = agora
+	g.impacto = maxf(impacto, agora)
+	g.segura = _proximoSegura
+	g.voo = _proximoVoo
+	_golpe = g
+	_proximoEm = 0.0  # o próximo vem do atacar, quando o servidor confirmar
+
+
+## Mostra o quadro do golpe na hora [param agora], solta a flecha no impacto e
+## tira o golpe quando ele acaba (ou quando o previsto desiste).
+func _animarGolpe(agora: float) -> void:
+	var g := _golpe
+	# o impacto acontece na hora marcada no confirmado e no que atira (a flecha
+	# sai antes do golpe do servidor); o previsto sem flecha espera o servidor
+	var noImpacto := agora >= g.impacto and (g.confirmado or g.arma != null)
+	if noImpacto and g.arma and not g.atirou:
+		g.atirou = true
+		if is_instance_valid(g.alvo) and g.alvo.is_visible_in_tree():
+			g.flecha = TmwMissile.fire(self, g.alvo, g.arma.missile, g.arma.missileZ, g.arma.missileSpeed,
+					g.arma.missileDieDistance, g.arma.missileLifetime)
+		if g.confirmado:
+			_acertou(g)
+	if g.visivel:
+		if noImpacto:
+			if agora >= g.impacto + g.segura:
+				g.visivel = false
+			else:
+				# o impacto e a volta (os quadros depois dele), no tempo do segura
+				var depois := corpo.frameCountOf(g.acao, direcao) - g.quadroImpacto
+				var i := g.quadroImpacto
+				if g.segura > 0.0:
+					i += floori((agora - g.impacto) / g.segura * depois)
+				_mostrarQuadro(g.acao, i)
+		elif agora >= g.impacto:
+			_mostrarQuadro(g.acao, maxi(g.primeiro, g.quadroImpacto - 1))
+		else:
+			_mostrarQuadro(g.acao, _quadroDoPreparo(g, agora))
+	if g.confirmado:
+		if not g.visivel:
+			_golpe = null
+	elif agora >= g.impacto + g.voo + ESPERA_GOLPE:
+		# o servidor não golpeou (o alvo morreu, saiu do alcance, parede no
+		# meio): desiste e para de prever
+		_golpe = null
+		_proximoEm = 0.0
+
+
+## O quadro da preparação na hora [param agora]: os quadros do primeiro até o
+## do impacto, no tempo do XML esticado ou apertado entre o início e o impacto.
+func _quadroDoPreparo(g: Golpe, agora: float) -> int:
+	var atrasos := corpo.delaysOf(g.acao, direcao)
+	var fim := mini(g.quadroImpacto, atrasos.size())
+	var total := 0.0
+	for i in range(g.primeiro, fim):
+		total += atrasos[i]
+	var fracao := clampf((agora - g.inicio) / (g.impacto - g.inicio), 0.0, 1.0) if g.impacto > g.inicio else 1.0
+	if total <= 0.0:
+		return g.primeiro + floori(fracao * (fim - g.primeiro))
+	var t := fracao * total
+	for i in range(g.primeiro, fim):
+		if t < atrasos[i]:
+			return i
+		t -= atrasos[i]
+	return maxi(g.primeiro, fim - 1)
+
+
+## A preparação inteira do golpe no tempo do XML (do quadro 0 ao do impacto).
+func _preparoDe(g: Golpe) -> float:
+	var atrasos := corpo.delaysOf(g.acao, direcao)
+	var total := 0.0
+	for i in mini(g.quadroImpacto, atrasos.size()):
+		total += atrasos[i]
+	return total
+
+
+## Quanto apertar um golpe de [param duracao] segundos para caber no
+## [param intervalo] (1 = cabe; sem intervalo, não aperta).
+func _escala(duracao: float, intervalo: float) -> float:
+	return minf(1.0, intervalo / duracao) if intervalo > 0.0 and duracao > 0.0 else 1.0
+
+
+## O golpe confirmado acertou: chama o aoAcertar, na hora ou, com a flecha
+## ainda voando, quando ela chegar.
+func _acertou(g: Golpe) -> void:
+	if not g.aoAcertar.is_valid():
+		return
+	# a que acabou neste quadro ainda está na árvore, mas já avisou o finished
+	if is_instance_valid(g.flecha) and g.flecha.is_inside_tree() and not g.flecha.is_queued_for_deletion():
+		g.flecha.finished.connect(g.aoAcertar, CONNECT_ONE_SHOT)
+	else:
+		g.aoAcertar.call()
+	g.aoAcertar = Callable()
+
+
+## Tira o golpe da tela. O confirmado que ainda não acertou (a flecha nem
+## saiu) acerta agora.
+func _encerrarGolpe() -> void:
+	var g := _golpe
+	_golpe = null
+	if g and g.confirmado and g.aoAcertar.is_valid():
+		g.flecha = null
+		_acertou(g)
+
+
+func _mostrarQuadro(acao: String, indice: int) -> void:
+	for sprite in _sprites:
+		sprite.showFrame(acao, direcao, indice)
+
+
+## A hora, em segundos, para o golpe.
+static func _agora() -> float:
+	return Time.get_ticks_msec() / 1000.0
 
 
 ## O servidor disse que ele morreu (PlayerServer.died): esquece o caminho e
@@ -140,7 +397,8 @@ func morrer() -> void:
 	morto = true
 	parar()
 	velocity = Vector2.ZERO
-	_golpeAte = 0
+	_proximoEm = 0.0
+	_encerrarGolpe()
 	for sprite in _sprites:
 		sprite.play('dead', direcao)
 
