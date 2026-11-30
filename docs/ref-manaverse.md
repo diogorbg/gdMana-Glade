@@ -59,7 +59,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| `jogador.atacar(alvo, ...)` atira | `being/being.cpp:986` `Being::handleAttack` (o `fireMissile` da arma equipada em `:1002`) | o projétil do golpe do servidor (até no que errou). Lá, sai na deixa; aqui, no quadro do impacto, e no ataque contínuo antes da deixa, pelo voo |
+| `jogador.atacar(alvo, ...)` atira | `being/being.cpp:986` `Being::handleAttack` (o `fireMissile` da arma equipada em `:1002`) | o projétil do golpe do servidor (até no que errou). Lá, sai na deixa; aqui, no quadro do impacto, e o dano e a morte esperam ela chegar |
 | `TmwMissile.fire` | `being/being.cpp:1401` `Being::fireMissile` | a partícula no pé de quem atira; o alvo é o pé do outro + `missile-z`; `setDestination(alvo, speed, 0)`, `setDieDistance`, `setLifetime` |
 | `TmwItems.Info.missile*` | `resources/db/itemdb.cpp:371` e `resources/missileinfo.h` | `missile-particle`, `-z` 32, `-lifetime` 500, `-speed` 7, `-diedistance` 8 |
 | `TmwMissile._step` | `particle/particle.cpp:130` `Particle::updateSelf` | passo de 10 ms; sem inércia (momentum 0), a velocidade aponta para o alvo com o tamanho `speed`; o `SIN45` no x da distância e no y/z do passo; some perto do alvo, no chão ou no fim do tempo |

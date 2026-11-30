@@ -83,30 +83,6 @@ static func fire(shooter: Node2D, target: Node2D, effectPath: String, z := 32.0,
 	return missile
 
 
-## Quanto tempo, em segundos, uma flecha atirada agora de [param from] até um
-## alvo parado em [param to] (no chão, nas coordenadas do pai da flecha) leva
-## para acabar, com os mesmos números do [method fire] (0 se o efeito não
-## serve). É o voo de verdade, passo a passo (para o atirador soltar a flecha
-## antes e ela chegar junto com o golpe do servidor).
-static func flightTime(from: Vector2, to: Vector2, effectPath: String, z := 32.0, speed := 7.0,
-		dieDistance := 8.0, lifetime := 500) -> float:
-	var effect := _effectOf(effectPath)
-	if effect == null:
-		return 0.0
-	var missile := TmwMissile.new()
-	missile._effect = effect
-	missile._speed = speed
-	missile._dieDistance = dieDistance
-	missile._lifetime = lifetime
-	missile._pos = Vector3(from.x, from.y, 0.0) + effect.offset
-	missile._targetPos = Vector3(to.x, to.y, z)
-	var steps := 1
-	while missile._step():
-		steps += 1
-	missile.free()
-	return steps * STEP
-
-
 func _process(delta: float) -> void:
 	_rest += delta
 	while _rest >= STEP:

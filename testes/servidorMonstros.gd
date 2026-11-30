@@ -15,8 +15,9 @@ extends Node
 ## Batalha. A cada golpe, o sinal golpe (a deixa do cliente para a animação e o
 ## número). O monstro sem vida morre (sinal morreu): dá a exp a quem causou o
 ## dano (pelo dano de cada um), sorteia os drops (que caem no chão meio segundo
-## depois, no chao, com a vez de quem causou mais dano), deixa o corpo no chão
-## (como o ManaVerse) e renasce noutro tile da área do spawn, com mutações novas.
+## depois, no chao, com a vez de quem causou mais dano) e renasce noutro tile da
+## área do spawn, com mutações novas. O corpo no chão e o sumiço do nó são do
+## cliente (a cena, no sinal morreu).
 ##
 ## A IA é a do mob_ai_sub_hard do eAthena, pensando a cada 100 ms (ver
 ## _pensar): o monstro que apanha revida, o agressivo ataca quem chega a menos
@@ -31,7 +32,9 @@ signal golpe(jogador: PlayerServer, mob: TmwMob, dano: int, tipo: Batalha.Golpe)
 ## Um golpe do [param mob] no [param jogador] (até o que errou ou ele desviou,
 ## com dano 0), já descontado da vida dele: o clif_damage do monstro.
 signal golpeNoJogador(mob: TmwMob, jogador: PlayerServer, dano: int, tipo: Batalha.Golpe)
-## O [param mob] morreu. Ele fica escondido até renascer (no mesmo nó).
+## O [param mob] morreu (o morto() já diz que sim). Quem esconde o nó e põe o
+## corpo é o cliente (o servidor não mexe no visual); ele volta a aparecer ao
+## renascer (no mesmo nó).
 signal morreu(mob: TmwMob)
 
 const ItensNoChao := preload('res://testes/itensNoChao.gd')
@@ -569,11 +572,9 @@ func _morrer(mob: TmwMob, matador: PlayerServer) -> void:
 	st.atacando = false
 	_proximoPasseio.erase(mob)
 	mob.stop()
-	# o corpo é do cliente; o monstro sai do mapa na hora
-	var corpo := mob.corpse()
-	_mapa.addBeing(corpo)
-	get_tree().create_timer(mob.corpseTime(st.speed)).timeout.connect(corpo.queue_free)
-	mob.visible = false
+	# para o servidor, o monstro sai do mapa na hora (o morto()); o corpo e
+	# o sumiço do nó são do cliente (a cena, no sinal morreu), que pode
+	# esperar a flecha chegar
 	# o mob_setdelayspawn: o mais tarde entre o nascimento + delay1, a morte +
 	# delay2 e daqui a 5 s
 	var agora := _agora()

@@ -103,25 +103,20 @@ class Golpe:
 	var segura := 0.0
 	## O servidor já mandou o golpe (o previsto começa sem).
 	var confirmado := false
-	## Ainda na tela (o previsto com flecha fica esperando o servidor depois).
-	var visivel := true
-	## A arma, se ela atira (null = sem projétil), o voo previsto, e a flecha
-	## depois de solta.
+	## A arma, se ela atira (null = sem projétil), e a flecha depois de solta.
 	var arma: TmwItems.Info
-	var voo := 0.0
 	var atirou := false
 	var flecha: TmwMissile
 	## O que fazer quando o golpe acerta (ver atacar).
 	var aoAcertar := Callable()
 
-## O golpe na tela (ou o previsto que espera o servidor). null = nenhum.
+## O golpe na tela. null = nenhum.
 var _golpe: Golpe
 ## A previsão do próximo golpe do ataque contínuo: a hora em que o servidor
-## deve golpear (0 = não prevê), o alvo, o voo da flecha e o tempo da
-## preparação e do impacto (já apertados para caber no intervalo).
+## deve golpear (0 = não prevê), o alvo e o tempo da preparação e do impacto
+## (já apertados para caber no intervalo).
 var _proximoEm := 0.0
 var _proximoAlvo: Node2D
-var _proximoVoo := 0.0
 var _proximoPreparo := 0.0
 var _proximoSegura := 0.0
 
@@ -168,7 +163,7 @@ func _physics_process(delta: float) -> void:
 		_preverGolpe(agora)
 	if _golpe:
 		_animarGolpe(agora)
-	if not (_golpe and _golpe.visivel):
+	if not _golpe:
 		for sprite in _sprites:
 			sprite.play('walk' if andou else 'stand', direcao)
 
@@ -178,23 +173,24 @@ func _physics_process(delta: float) -> void:
 ## items.xml, ex.: attack_bow no arco; sem arma ou sem ele, attack, como o
 ## Being::getWeaponAttackAction do ManaVerse). A camada da arma, no TMW, quase
 ## sempre só tem essa ação. A arma que tem projétil no items.xml (o arco)
-## atira nele no quadro do impacto (o TmwMissile).
+## atira nele no quadro do impacto (o TmwMissile), e só no golpe do servidor:
+## a flecha é o aviso do golpe, e nunca voa sem dano.
 ##
 ## Diferente do ManaVerse, que começa a animação na deixa do servidor (o
 ## impacto chega depois do dano), o golpe acerta o quadro do impacto (ver
 ## IMPACTO) com o servidor:
 ## - O golpe que não foi previsto tem a preparação curta (PREPARO_CURTO).
 ## - No ataque contínuo, o próximo golpe vem [param intervalo] segundos depois
-##   (o adelay), e a preparação começa antes, para o impacto cair na hora dele
-##   (com projétil, a flecha sai antes pelo voo dela, para chegar junto). Se o
-##   golpe vem antes, pula para o impacto; se demora, espera no fim da
+##   (o adelay), e a preparação começa antes, para o impacto cair na hora dele.
+##   Se o golpe vem antes, pula para o impacto; se demora, espera no fim da
 ##   preparação até ESPERA_GOLPE; se não vem, desiste. Andar, morrer e o
 ##   [method pararAtaque] param a previsão.
 ## A preparação e o impacto ficam no tempo do XML, apertados se não cabem no
-## [param intervalo].
+## [param intervalo]. Andar tira o golpe da tela, mas a flecha que ainda não
+## saiu sai na hora.
 ##
-## [param aoAcertar] é chamado quando o golpe acerta, para mostrar o dano: na
-## hora, ou, com projétil, quando a flecha chega (se ela ainda está voando).
+## [param aoAcertar] é chamado quando o golpe acerta, para mostrar o dano (e a
+## morte): na hora, ou, com projétil, quando a flecha chega.
 func atacar(alvo: Node2D, intervalo: float, aoAcertar := Callable()) -> void:
 	var agora := _agora()
 	var g := _golpe
@@ -202,9 +198,7 @@ func atacar(alvo: Node2D, intervalo: float, aoAcertar := Callable()) -> void:
 		_encerrarGolpe()
 		g = null
 	if g:
-		# o previsto: o impacto é agora, se ainda não aconteceu
-		if not g.atirou:
-			g.impacto = minf(g.impacto, agora) if g.arma else agora
+		g.impacto = agora  # o previsto: o impacto é agora
 	else:
 		olharPara(alvo.position)
 		g = _novoGolpe(alvo)
@@ -216,7 +210,7 @@ func atacar(alvo: Node2D, intervalo: float, aoAcertar := Callable()) -> void:
 		_golpe = g
 	g.confirmado = true
 	g.aoAcertar = aoAcertar
-	if not g.arma or g.atirou:
+	if not g.arma:
 		_acertou(g)
 	# o próximo golpe do ataque contínuo
 	var preparo := _preparoDe(g)
@@ -225,33 +219,24 @@ func atacar(alvo: Node2D, intervalo: float, aoAcertar := Callable()) -> void:
 	_proximoAlvo = alvo
 	_proximoPreparo = preparo * k
 	_proximoSegura = SEGURA_IMPACTO * k
-	_proximoVoo = 0.0
-	if g.arma:
-		_proximoVoo = TmwMissile.flightTime(position, alvo.position, g.arma.missile, g.arma.missileZ,
-				g.arma.missileSpeed, g.arma.missileDieDistance, g.arma.missileLifetime)
 	_animarGolpe(agora)
 
 
 ## Para de prever o próximo golpe e tira da tela o previsto que ainda não
-## aconteceu (o ataque acabou: trocou de alvo, o alvo sumiu). O golpe que o
-## servidor já deu vai até o fim, e o da flecha já solta ainda pode vir.
+## aconteceu (o ataque acabou: trocou de alvo, o alvo morreu). O golpe que o
+## servidor já deu vai até o fim (o que mata, com a flecha).
 func pararAtaque() -> void:
 	_proximoEm = 0.0
-	if _golpe and not _golpe.confirmado and not _golpe.atirou:
+	if _golpe and not _golpe.confirmado:
 		_golpe = null
 
 
 ## Andou: para a previsão e tira o golpe da tela na hora. O que o servidor já
-## deu acerta agora (o dano aparece, se ainda não apareceu), e o da flecha já
-## solta ainda pode vir.
+## deu acerta agora: a flecha que ainda não saiu sai (o dano aparece quando
+## ela chega), e sem flecha o dano já apareceu.
 func _interromperGolpe() -> void:
 	pararAtaque()
-	if not _golpe:
-		return
-	if _golpe.confirmado:
-		_encerrarGolpe()
-	else:
-		_golpe.visivel = false
+	_encerrarGolpe()
 
 
 ## Um golpe da arma equipada no [param alvo], com a ação e o quadro do impacto.
@@ -274,15 +259,13 @@ func _preverGolpe(agora: float) -> void:
 	if not (is_instance_valid(_proximoAlvo) and _proximoAlvo.is_visible_in_tree()):
 		_proximoEm = 0.0
 		return
-	var impacto := _proximoEm - _proximoVoo
-	if agora < impacto - _proximoPreparo:
+	if agora < _proximoEm - _proximoPreparo:
 		return
 	olharPara(_proximoAlvo.position)
 	var g := _novoGolpe(_proximoAlvo)
 	g.inicio = agora
-	g.impacto = maxf(impacto, agora)
+	g.impacto = maxf(_proximoEm, agora)
 	g.segura = _proximoSegura
-	g.voo = _proximoVoo
 	_golpe = g
 	_proximoEm = 0.0  # o próximo vem do atacar, quando o servidor confirmar
 
@@ -291,39 +274,39 @@ func _preverGolpe(agora: float) -> void:
 ## tira o golpe quando ele acaba (ou quando o previsto desiste).
 func _animarGolpe(agora: float) -> void:
 	var g := _golpe
-	# o impacto acontece na hora marcada no confirmado e no que atira (a flecha
-	# sai antes do golpe do servidor); o previsto sem flecha espera o servidor
-	var noImpacto := agora >= g.impacto and (g.confirmado or g.arma != null)
-	if noImpacto and g.arma and not g.atirou:
-		g.atirou = true
-		if is_instance_valid(g.alvo) and g.alvo.is_visible_in_tree():
-			g.flecha = TmwMissile.fire(self, g.alvo, g.arma.missile, g.arma.missileZ, g.arma.missileSpeed,
-					g.arma.missileDieDistance, g.arma.missileLifetime)
-		if g.confirmado:
-			_acertou(g)
-	if g.visivel:
-		if noImpacto:
-			if agora >= g.impacto + g.segura:
-				g.visivel = false
-			else:
-				# o impacto e a volta (os quadros depois dele), no tempo do segura
-				var depois := corpo.frameCountOf(g.acao, direcao) - g.quadroImpacto
-				var i := g.quadroImpacto
-				if g.segura > 0.0:
-					i += floori((agora - g.impacto) / g.segura * depois)
-				_mostrarQuadro(g.acao, i)
-		elif agora >= g.impacto:
-			_mostrarQuadro(g.acao, maxi(g.primeiro, g.quadroImpacto - 1))
-		else:
-			_mostrarQuadro(g.acao, _quadroDoPreparo(g, agora))
-	if g.confirmado:
-		if not g.visivel:
+	if agora < g.impacto:
+		_mostrarQuadro(g.acao, _quadroDoPreparo(g, agora))
+	elif g.confirmado:
+		_soltarFlecha(g)
+		if agora >= g.impacto + g.segura:
 			_golpe = null
-	elif agora >= g.impacto + g.voo + ESPERA_GOLPE:
+			return
+		# o impacto e a volta (os quadros depois dele), no tempo do segura
+		var depois := corpo.frameCountOf(g.acao, direcao) - g.quadroImpacto
+		var i := g.quadroImpacto
+		if g.segura > 0.0:
+			i += floori((agora - g.impacto) / g.segura * depois)
+		_mostrarQuadro(g.acao, i)
+	elif agora < g.impacto + ESPERA_GOLPE:
+		# o previsto espera o servidor no fim da preparação
+		_mostrarQuadro(g.acao, maxi(g.primeiro, g.quadroImpacto - 1))
+	else:
 		# o servidor não golpeou (o alvo morreu, saiu do alcance, parede no
 		# meio): desiste e para de prever
 		_golpe = null
 		_proximoEm = 0.0
+
+
+## Solta a flecha do golpe confirmado (uma vez só) e liga o aoAcertar à
+## chegada dela. Sem projétil, não faz nada (o dano já apareceu).
+func _soltarFlecha(g: Golpe) -> void:
+	if not g.arma or g.atirou:
+		return
+	g.atirou = true
+	if is_instance_valid(g.alvo) and g.alvo.is_visible_in_tree():
+		g.flecha = TmwMissile.fire(self, g.alvo, g.arma.missile, g.arma.missileZ, g.arma.missileSpeed,
+				g.arma.missileDieDistance, g.arma.missileLifetime)
+	_acertou(g)
 
 
 ## O quadro da preparação na hora [param agora]: os quadros do primeiro até o
@@ -373,13 +356,12 @@ func _acertou(g: Golpe) -> void:
 	g.aoAcertar = Callable()
 
 
-## Tira o golpe da tela. O confirmado que ainda não acertou (a flecha nem
-## saiu) acerta agora.
+## Tira o golpe da tela. O confirmado cuja flecha ainda não saiu atira agora.
 func _encerrarGolpe() -> void:
 	var g := _golpe
 	_golpe = null
-	if g and g.confirmado and g.aoAcertar.is_valid():
-		g.flecha = null
+	if g and g.confirmado:
+		_soltarFlecha(g)
 		_acertou(g)
 
 

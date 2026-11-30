@@ -123,6 +123,9 @@ const RAIO_MIRA := 2.0
 ## Raio em volta do jogador, em tiles, do Ctrl (o alvo mais perto) e do
 ## automático (o próximo monstro ou item).
 const RAIO_AUTO := 9.0
+## O monstro que morreu com a flecha do p1 voando cai na tela quando ela chega,
+## ou depois deste tempo, em segundos, se ela se perder (ver _morreu).
+const MORTE_MAX := 2.0
 ## O clique num NPC que se arrasta mais que isso (pixels da tela) vira um
 ## clique no chão segurado (senão, a câmera andando mudaria o tile do mouse).
 const ARRASTAR := 8.0
@@ -212,6 +215,9 @@ var _centroAuto := Vector2.ZERO
 ## não deu para chegar, e o item que o servidor não deu (senão, tentariam a
 ## cada quadro). Esvazia a cada comando novo.
 var _pulados: Array[TmwBeing] = []
+## Os golpes do p1 cujo dano ainda não apareceu (a flecha voando), por
+## monstro: a morte dele, na tela, espera o último (ver _morreu).
+var _acertosPendentes: Dictionary[TmwMob, int] = {}
 ## O círculo da mira, para depurar (ver _mirarEm).
 var _circuloMira: Node2D
 ## O preto do fade, por cima de tudo (ver _teleportado), e o material dele (o
@@ -312,7 +318,7 @@ func _mirarEm(centro: Vector2, raio: float, de := Vector2.INF) -> bool:
 	var melhorDist := INF
 	var melhorPrioridade := 99
 	for mob in monstros.monstros:
-		if mob.bodyCenter().distance_to(centro) > raioPx or mob in _pulados or not mob.is_visible_in_tree():
+		if mob.bodyCenter().distance_to(centro) > raioPx or mob in _pulados or not _presente(mob):
 			continue
 		var dist := mob.bodyCenter().distance_to(de)
 		var prioridade := _prioridade(mob)
@@ -454,7 +460,7 @@ func _desenharCirculoMira() -> void:
 
 ## Vai até o [member objetivo] e, perto dele, fala ou ataca.
 func _seguirObjetivo() -> void:
-	if objetivo and not (is_instance_valid(objetivo) and objetivo.is_visible_in_tree()):
+	if objetivo and not _presente(objetivo):
 		_esquecerObjetivo()
 	if not objetivo:
 		return
@@ -563,20 +569,29 @@ func _esquecerObjetivo() -> void:
 
 ## O servidor deu um golpe (sinal golpe): o do p1 mostra a animação no jogador,
 ## e todo golpe mostra o número em cima do monstro ("errou" no dano 0). O do p1
-## com arco mostra o número quando a flecha chega (o aoAcertar do atacar).
+## com arco mostra o número quando a flecha chega (o aoAcertar do atacar), e
+## a morte que ele causou espera junto (ver _morreu).
 func _golpe(jogadorServidor: PlayerServer, mob: TmwMob, dano: int, tipo: Batalha.Golpe) -> void:
-	var mostrar := _mostrarGolpe.bind(mob, dano, tipo)
 	if jogadorServidor == p1:
-		jogador.atacar(mob, p1.adelay / 1000.0, mostrar)
+		_acertosPendentes[mob] = _acertosPendentes.get(mob, 0) + 1
+		jogador.atacar(mob, p1.adelay / 1000.0, _mostrarGolpe.bind(mob, dano, tipo, true))
 	else:
-		mostrar.call()
+		_mostrarGolpe(mob, dano, tipo)
 	if mob == selecionado:
 		_atualizarInfoSelecionado()
 
 
-func _mostrarGolpe(mob: TmwMob, dano: int, tipo: Batalha.Golpe) -> void:
+## O número do golpe em cima do [param mob]. O do p1 ([param doP1]) que era o
+## último pendente mostra a morte que esperava por ele.
+func _mostrarGolpe(mob: TmwMob, dano: int, tipo: Batalha.Golpe, doP1 := false) -> void:
 	var cor := COR_CRITICO if tipo == Batalha.Golpe.CRITICO else COR_ERROU if tipo == Batalha.Golpe.ERROU else COR_DANO
 	_mostrarTexto(str(dano) if dano else 'errou', cor, mob.position)
+	if not doP1 or not _acertosPendentes.has(mob):
+		return
+	_acertosPendentes[mob] -= 1
+	if _acertosPendentes[mob] <= 0:
+		_acertosPendentes.erase(mob)
+		_mostrarMorte(mob)
 
 
 ## Um monstro golpeou um jogador (sinal golpeNoJogador): o monstro mostra a
@@ -604,10 +619,39 @@ func _mostrarTexto(texto: String, cor: Color, origem: Vector2) -> void:
 	add_child(numero)
 
 
-## O monstro morreu (sinal morreu): sai da seleção.
+## O monstro morreu (sinal morreu): sai da seleção e deixa de ser o objetivo na
+## hora (o automático já passa ao próximo). Na tela, ele cai quando o dano que
+## o matou aparece: com a flecha do p1 ainda voando, quando ela chega (no
+## máximo em MORTE_MAX); senão, agora.
 func _morreu(mob: TmwMob) -> void:
 	if mob == selecionado:
 		_selecionar(null)
+	if mob == objetivo:
+		_esquecerObjetivo()
+	if _acertosPendentes.has(mob):
+		get_tree().create_timer(MORTE_MAX).timeout.connect(_mostrarMorte.bind(mob))
+	else:
+		_mostrarMorte(mob)
+
+
+## O monstro morto cai: o corpo no chão (TmwMob.corpse, pelo corpseTime) e o nó
+## escondido até renascer. Não faz nada se ele já caiu ou já renasceu.
+func _mostrarMorte(mob: Object) -> void:
+	if not is_instance_valid(mob) or not (mob as TmwMob).visible or not monstros.morto(mob as TmwMob):
+		return
+	var m := mob as TmwMob
+	_acertosPendentes.erase(m)
+	var corpo := m.corpse()
+	mapa.addBeing(corpo)
+	get_tree().create_timer(m.corpseTime(monstros.status[m].speed)).timeout.connect(corpo.queue_free)
+	m.visible = false
+
+
+## Se o [param ser] está no jogo: visível e, se é monstro, vivo (o morto
+## continua na tela até a flecha que o matou chegar, ver _morreu).
+func _presente(ser: TmwBeing) -> bool:
+	return is_instance_valid(ser) and ser.is_visible_in_tree() \
+			and not (ser is TmwMob and monstros and monstros.morto(ser as TmwMob))
 
 
 ## O servidor deu o item do chão a um jogador (sinal chao.pegou): no p1, o
@@ -704,7 +748,7 @@ func _serSobMouse() -> TmwBeing:
 			return npc
 	if monstros:
 		for mob in monstros.monstros:
-			if mob.hovered:
+			if mob.hovered and not monstros.morto(mob):
 				return mob
 		for item in monstros.chao.itens:
 			if item.hovered:
@@ -867,6 +911,7 @@ func _carregar(map: Map) -> void:
 
 	var quantos := _criarNpcs()
 	var fimNpcs := Time.get_ticks_usec()
+	_acertosPendentes.clear()
 	monstros = ServidorMonstros.new()
 	monstros.name = 'Monstros'
 	monstros.mapaServidor = map
