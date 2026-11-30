@@ -154,67 +154,6 @@ script = ExtResource("28_cartola")
 numero = 3
 name = "Nº 3"
 
-[sub_resource type="Resource" id="Resource_cartola4"]
-script = ExtResource("28_cartola")
-numero = 4
-name = "Nº 4"
-
-[sub_resource type="Resource" id="Resource_cartola5"]
-script = ExtResource("28_cartola")
-numero = 5
-name = "Nº 5"
-
-[sub_resource type="Resource" id="Resource_cartola6"]
-script = ExtResource("28_cartola")
-numero = 6
-name = "Nº 6"
-
-[sub_resource type="Resource" id="Resource_cartola7"]
-script = ExtResource("28_cartola")
-numero = 7
-name = "Nº 7"
-
-[sub_resource type="Resource" id="Resource_cartola1Puft"]
-script = ExtResource("28_cartola")
-puft = true
-name = "Nº 1#puft"
-
-[sub_resource type="Resource" id="Resource_cartola2Puft"]
-script = ExtResource("28_cartola")
-numero = 2
-puft = true
-name = "Nº 2#puft"
-
-[sub_resource type="Resource" id="Resource_cartola3Puft"]
-script = ExtResource("28_cartola")
-numero = 3
-puft = true
-name = "Nº 3#puft"
-
-[sub_resource type="Resource" id="Resource_cartola4Puft"]
-script = ExtResource("28_cartola")
-numero = 4
-puft = true
-name = "Nº 4#puft"
-
-[sub_resource type="Resource" id="Resource_cartola5Puft"]
-script = ExtResource("28_cartola")
-numero = 5
-puft = true
-name = "Nº 5#puft"
-
-[sub_resource type="Resource" id="Resource_cartola6Puft"]
-script = ExtResource("28_cartola")
-numero = 6
-puft = true
-name = "Nº 6#puft"
-
-[sub_resource type="Resource" id="Resource_cartola7Puft"]
-script = ExtResource("28_cartola")
-numero = 7
-puft = true
-name = "Nº 7#puft"
-
 [node name="007" type="Node"]
 script = ExtResource("1_map")
 
@@ -385,88 +324,22 @@ npc = SubResource("Resource_miraj")
 sprite = 323
 
 [node name="cartola1" type="Node2D" parent="."]
-position = Vector2(1664, 2496)
+position = Vector2(1792, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola1")
 sprite = 333
 
 [node name="cartola2" type="Node2D" parent="."]
-position = Vector2(1728, 2496)
+position = Vector2(1856, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola2")
 sprite = 333
 
 [node name="cartola3" type="Node2D" parent="."]
-position = Vector2(1792, 2496)
+position = Vector2(1920, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola3")
 sprite = 333
-
-[node name="cartola4" type="Node2D" parent="."]
-position = Vector2(1856, 2496)
-script = ExtResource("2_node")
-npc = SubResource("Resource_cartola4")
-sprite = 333
-
-[node name="cartola5" type="Node2D" parent="."]
-position = Vector2(1920, 2496)
-script = ExtResource("2_node")
-npc = SubResource("Resource_cartola5")
-sprite = 333
-
-[node name="cartola6" type="Node2D" parent="."]
-position = Vector2(1984, 2496)
-script = ExtResource("2_node")
-npc = SubResource("Resource_cartola6")
-sprite = 333
-
-[node name="cartola7" type="Node2D" parent="."]
-position = Vector2(2048, 2496)
-script = ExtResource("2_node")
-npc = SubResource("Resource_cartola7")
-sprite = 333
-
-[node name="cartola1Puft" type="Node2D" parent="."]
-position = Vector2(1664, 2496)
-script = ExtResource("2_node")
-npc = SubResource("Resource_cartola1Puft")
-sprite = 334
-
-[node name="cartola2Puft" type="Node2D" parent="."]
-position = Vector2(1728, 2496)
-script = ExtResource("2_node")
-npc = SubResource("Resource_cartola2Puft")
-sprite = 334
-
-[node name="cartola3Puft" type="Node2D" parent="."]
-position = Vector2(1792, 2496)
-script = ExtResource("2_node")
-npc = SubResource("Resource_cartola3Puft")
-sprite = 334
-
-[node name="cartola4Puft" type="Node2D" parent="."]
-position = Vector2(1856, 2496)
-script = ExtResource("2_node")
-npc = SubResource("Resource_cartola4Puft")
-sprite = 334
-
-[node name="cartola5Puft" type="Node2D" parent="."]
-position = Vector2(1920, 2496)
-script = ExtResource("2_node")
-npc = SubResource("Resource_cartola5Puft")
-sprite = 334
-
-[node name="cartola6Puft" type="Node2D" parent="."]
-position = Vector2(1984, 2496)
-script = ExtResource("2_node")
-npc = SubResource("Resource_cartola6Puft")
-sprite = 334
-
-[node name="cartola7Puft" type="Node2D" parent="."]
-position = Vector2(2048, 2496)
-script = ExtResource("2_node")
-npc = SubResource("Resource_cartola7Puft")
-sprite = 334
 
 [node name="paraDir" type="Node2D" parent="."]
 position = Vector2(5760, 3008)

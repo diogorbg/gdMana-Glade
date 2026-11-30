@@ -1,55 +1,37 @@
 class_name NPC_Cartola extends NpcBase
 
 # "res://server/npcsTmwBr/007_PraiaPorto/magico_cartolas.conf"
-# TMW-BR (eAthena), 007.gat,52..64,78 (Praia do Porto), "Nº 1" a "Nº 7" e
-# "Nº 1#puft" a "Nº 7#puft".
+# TMW-BR (eAthena), 007.gat,56..60,78 (Praia do Porto), "Nº 1" a "Nº 3".
 # Autor:
 #    Diogo_RBG - http://diogorbg.blogspot.com/ (21/09/2010)
 # Descrição:
-#    As cartolas do jogo da Cartola Mágica (ver NPC_Miraj, magico.gd). Um
-#    script só para as 14: o nó escolhe o número e se é a cartola "puft"
-#    (a fumaça que fica no lugar da cartola tirada). Os nós se chamam
-#    "cartola<numero>" e "cartola<numero>Puft".
+#    As 3 cartolas da Cartola Mágica simples (ver NPC_Miraj, magico.gd). O
+#    jogo é de cada jogador (player.temp['CARTOLA']): todos veem as mesmas
+#    cartolas, mas o coelho de cada um está na cartola sorteada para ele.
+#    As cartolas do jogo de partidas estão em magicoPartidasCartolas.gd.
 
-@export_range(1, 7) var numero := 1
-@export var puft := false
+@export_range(1, 3) var numero := 1
 
 func _onTalk():
-	if puft:
-		narrator('...')
+	if player.temp.get('CARTOLA_premio', false):
+		dialog('Miraj, o mágico: Você já achou o coelho! Venha pegar o seu prêmio comigo.')
 		return
-
-	# cartolaSel
-	if player.temp.get('CARTOLA_partida', 0) != NPC_Miraj.partida:
-		dialog('Miraj, o mágico: Você não pode tirar esta cartola. Não é a sua vez de jogar.')
-		return
-	if NPC_Miraj.cartola > 7:
-		setTextVars({'lider': NPC_Miraj.lider})
-		dialog('Miraj, o mágico: Tenha calma! Por decisão do líder a partida ainda não foi iniciada.')
-		narrator("Líder da partida: '{lider}'")
+	var coelho: int = player.temp.get('CARTOLA', 0)
+	if coelho == 0:
+		dialog('Miraj, o mágico: Ei! Não mexa nas minhas cartolas. Para jogar, me entregue um [Bilhete Mágico] primeiro.')
 		return
 
 	#misceffect(300)
-	map.disableNpc('cartola%d' % numero)
-	map.enableNpc('cartola%dPuft' % numero)
-	dialog('Miraj, o mágico: Abracadabra... simsalabim... coelho apareça apara mim!')
-	player.temp['CARTOLA_partida'] = 0
-	if NPC_Miraj.cartola == numero: # _vitoria
+	player.temp['CARTOLA'] = 0
+	dialog('Miraj, o mágico: Abracadabra... simsalabim... coelho apareça para mim!')
+	if coelho == numero:
+		# _vitoria
 		player.temp['CARTOLA_numVit'] = player.temp.get('CARTOLA_numVit', 0) + 1
-		NPC_Miraj.nomeVencedor = player.playerName
-	#initnpctimer
-
-# descobrir o comportamento destas funções
-##fixme: o gdMana ainda não tem timer de NPC (initnpctimer/OnTimer): estas funções não são chamadas.
-
-## OnTimer3700 (cartolaSumorar): sai o coelho, se era a cartola sorteada, ou a fumaça.
-func _onTimer3700():
-	if NPC_Miraj.cartola == numero: NPC_Miraj.ganhador = NPC_Miraj.nomeVencedor
-	#var x := 50 + 2 * numero
-	#if NPC_Miraj.cartola == numero: monster("007", x, 78, "", 1322, 1, "Mágico::_onKill")
-	#else: monster("007", x, 78, "", 1323, 1, "Mágico::_onKill")
-
-## OnTimer4500
-func _onTimer4500():
-	#stopnpctimer
-	map.disableNpc('cartola%dPuft' % numero)
+		player.temp['CARTOLA_premio'] = true
+		#monster("007", x, 78, "", 1322, 1, "Mágico::_onKill") # o Coelho
+		narrator('Você tira a cartola e... um coelho pula lá de dentro!')
+		dialog('Miraj, o mágico: Parabéns! Venha falar comigo para receber o grande prêmio. \\o/')
+	else:
+		#monster("007", x, 78, "", 1323, 1, "Mágico::_onKill") # o Rato
+		narrator('Você tira a cartola e... só sai um rato. O coelho estava na cartola Nº %d.' % coelho)
+		dialog('Miraj, o mágico: Que pena! Quem sabe da próxima vez. =)')
