@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cyho2ys1d3tmo" path="res://testes/testePraiaPorto3d.gd" id="1_teste"]
 [ext_resource type="PackedScene" uid="uid://bnpy0dbflt7wv" path="res://testes/testePraiaPorto.tscn" id="2_jogo"]
-[ext_resource type="Script" path="res://testes/espelho3d.gd" id="3_espelho"]
+[ext_resource type="Script" uid="uid://0t0l22ywqdps" path="res://testes/espelho3d.gd" id="3_espelho"]
 
 [sub_resource type="Environment" id="Environment_fundo"]
 background_mode = 1
@@ -32,13 +32,13 @@ script = ExtResource("3_espelho")
 [node name="Interface" type="CanvasLayer" parent="." unique_id=247165363]
 
 [node name="Tela2D" type="TextureRect" parent="Interface" unique_id=1580244137]
+texture_filter = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture_filter = 1
 
 [node name="Info" type="Label" parent="Interface" unique_id=1080426954]
 offset_left = 8.0
