@@ -11,7 +11,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | camada `collision*` vira física | `resources/mapreader.cpp:883` `MapReader::readLayer` (o prefixo em `:897`) | o nome que começa com "collision" |
 | tipos de colisão (tile 1 = parede) | `resources/mapreader.cpp:559` `setTile` (os tipos em `:593`) | o id do tile no tileset de colisão: vazio, parede, ar... |
 | camada `fringe*` com Y-sort | `resources/mapreader.cpp:896` (`isFringeLayer`) | o nome que começa com "fringe" |
-| `y_sort_origin` da fringe (-meio tile) | `resources/map/maplayer.cpp:481` (`MapLayer::drawFringe`: antes da fileira y, os atores com `getSortPixelY() <= y * 32`) | o ser (lá, na borda de baixo do tile) vem depois dos tiles da fileira dele e antes dos da de baixo |
+| `y_sort_origin` da fringe (1 - tile) | `resources/map/maplayer.cpp:481` (`MapLayer::drawFringe`: antes da fileira y, os atores com `getSortPixelY() <= y * 32`); `being/being.cpp:2493` `Being::getOffset` (o `mY` já é o tile de destino no começo do passo) | o ser fica na frente dos tiles da fileira em que o pé entrou; parado, atrás da fileira de baixo |
 | animação de tile | `resources/mapreader.cpp:1222` (`animation-frameN`/`animation-delayN`), `resources/map/map.cpp:1653` `Map::addAnimation` | o atraso em ticks de 10 ms |
 
 ## Sprites e tinta (`client/tmwBr/tmwSprite.gd`, `dye.gdshader`)
@@ -42,7 +42,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
 | `TmwFloorItem.place` | `being/flooritem.cpp:83` `FloorItem::postInit` (o `- 8` do tmwAthena em `:103`; a posição em `:108`), desenhado em `getActorX/Y` (`being/actorsprite.h:160`, a posição - 16 e - 32) pelo `FloorItem::draw` (`:204`) | o canto de cima do ícone no canto do tile, deslocado pelo `subx`/`suby` do servidor - 8 |
-| a origem no alto do tile | `being/flooritem.cpp:114` (`mYDiff = 31`) e `being/actor.h:99` `getSortPixelY` | na ordem por Y, o item fica atrás dos seres do mesmo tile |
+| `ICON_Y` (31) | `being/flooritem.cpp:114` (`mYDiff = 31`) e `being/actor.h:99` `getSortPixelY` | a ordem por Y 31 px acima da posição do item (aqui, meio tile acima disso, como os seres): atrás dos seres do mesmo tile |
 | `Acao.PEGAR` (a até 1 tile) | `being/localplayer.cpp:514` `LocalPlayer::pickUp` (o 3x3 em `:521`) | perto, pega; longe, anda até o item e pega ao chegar |
 | a ação `pickup` (`_pegarPerto`) | `being/localplayer.cpp:1612` `LocalPlayer::pickUpItems`; a tecla em `input/inputactionmap.h:277` (`keyPickup`) | o item do tile do jogador; sem ele, um em volta. A tecla Z (o botão 1 do controle de lá vira o A daqui) |
 | a ação `attack` (`_mirarPerto`) | `actions/actions.cpp:915` `targetAttack` (`progs/manaverse/`); a tecla em `input/inputactionmap.h:119` (`keyTargetAttack`, o LCtrl) | o alvo marcado, senão o monstro vivo mais perto (lá, até 90 tiles; aqui, `RAIO_AUTO`, e pela `_prioridade`). O X do controle é nosso |
