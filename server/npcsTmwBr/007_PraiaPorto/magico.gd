@@ -27,7 +27,7 @@ var showIntro := true
 
 func _onTalk():
 	if player.temp.get('CARTOLA_premio', false):
-		_entregarPremio()
+		await _entregarPremio()
 		return
 	if player.temp.get('CARTOLA', 0) != 0:
 		dialog(
@@ -37,14 +37,17 @@ func _onTalk():
 		return
 
 	if showIntro:
-		dialog('Miraj, o mágico: Abracadabra... simsalabim... coelho apareça para mim!')
-		narrator('...', 'Miraj bate na cartola.')
+		dialog(
+			'Miraj, o mágico: Abracadabra... simsalabim... coelho apareça para mim!',
+			'...'
+		)
+		narrator('Miraj bate na cartola.')
 		dialog('Miraj, o mágico: Vamos... saia daí! aff!!!')
 		showIntro = false
-	dialog('Miraj, o mágico: Quer ver um truque de mágica?')
 	await _menu()
 
 func _menu():
+	dialog('Miraj, o mágico: Quer ver um truque de mágica?')
 	await menuLoop([
 		op('Quero jogar! (entregar um Bilhete Mágico)', _jogar).exit(),
 		op('Comprar Bilhete Mágico.', _comprarBilhete),
@@ -75,22 +78,24 @@ func _semBilhete():
 		'Miraj, o mágico: Para jogar é necessário um [Bilhete Mágico]. E vejo que você não tem nenhum.',
 		'Miraj, o mágico: Por favor compre um bilhete primeiro.',
 	)
-	if await select('Foi mal... esqueci do bilhete!', 'É mesmo, o bilhete! Vou comprar um.', 'Mas como você sabe que eu não tenho bilhete?') == 2:
-		# _souMagico
-		dialog(
-			'Miraj, o mágico: Ham? Como assim eu sei?! Esqueceu que sou mágico?',
-			'Miraj, o mágico: ;D',
-		)
-		await select('Ops! Tinha me esquecido deste detalhe.', 'Heheh... é véro!', 'Oo')
+	await menu([
+		'Foi mal... esqueci do bilhete!',
+		'É mesmo, o bilhete! Vou comprar um.',
+		op('Mas como você sabe que eu não tenho bilhete?', [
+			'Miraj, o mágico: Ham? Como assim eu sei?! Esqueceu que sou mágico? ;D'
+		]),
+	])
+	#await select('Ops! Tinha me esquecido deste detalhe.', 'Heheh... é véro!', 'Oo')
 
 func _entregarPremio():
-	##fixme: o gdMana ainda não tem limite de inventário: o prêmio sempre cabe.
-	player.temp['CARTOLA_premio'] = false
-	addItem(PREMIO)
 	dialog(
 		'Miraj, o mágico: Parabéns! Você achou o meu coelho!',
 		'Miraj, o mágico: E como prometido, aqui está o grande prêmio. =)',
 	)
+	await next()
+	##fixme: o gdMana ainda não tem limite de inventário: o prêmio sempre cabe.
+	player.temp['CARTOLA_premio'] = false
+	addItem(PREMIO)
 	narrator('Você recebeu [Orelhas de Lebre].')
 	#npctalk("'"+strcharinfo(0)+"' achou o coelho da cartola!")
 
@@ -98,8 +103,7 @@ func _entregarPremio():
 
 func _comprarBilhete():
 	dialog(
-		'Miraj, o mágico: Um bilhete mágico custa apenas 500 GP.',
-		'Miraj, o mágico: Quantos você gostaria de comprar?',
+		'Miraj, o mágico: Um bilhete mágico custa apenas 500 GP. Quantos você gostaria de comprar?',
 	)
 	var quantos := await select('Apenas 1 (500 GP)', 'Apenas 2 (1.000 GP)', 'Apenas 3 (1.500 GP)', 'Nenhum') + 1
 	if quantos < 1 or quantos > 3: return
