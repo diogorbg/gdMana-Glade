@@ -167,7 +167,7 @@ enum Auto { NADA, ATACAR, PEGAR }
 @onready var camera: Camera2D = $Jogador/Camera2D
 @onready var p1: PlayerServer = $"Servidor/007/p1"
 @onready var box: DialogBox = $Interface/DialogBox
-@onready var info: Label = $Interface/Info
+@onready var rotuloInfo: Label = $Interface/Info
 @onready var botaoTelaCheia: CheckButton = $Interface/TelaCheia
 
 ## O mapa do servidor que está na tela (o do p1).
@@ -813,10 +813,10 @@ func _descrever(mob: TmwMob) -> String:
 
 
 func _criarInfoSelecionado() -> void:
-	infoSelecionado = info.duplicate() as Label
+	infoSelecionado = rotuloInfo.duplicate() as Label
 	infoSelecionado.name = 'Selecionado'
 	infoSelecionado.offset_top = 56.0
-	info.add_sibling(infoSelecionado)
+	rotuloInfo.add_sibling(infoSelecionado)
 
 
 ## As barras do p1, embaixo à esquerda: o nível e os pontos de atributo, e a
@@ -955,7 +955,7 @@ func _carregar(map: Map) -> void:
 				(fimMapa - inicio) / 1000.0, (fimNpcs - fimMapa) / 1000.0, (fim - fimNpcs) / 1000.0])
 		@warning_ignore("missing_await")
 		_medirPrimeiroQuadro(inicio)
-	info.text = '%s (%s, %s)\nsetas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · segurando: repete · Shift + direito/item: automático · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário' % [
+	rotuloInfo.text = '%s (%s, %s)\nsetas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · segurando: repete · Shift + direito/item: automático · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário' % [
 			mapa.properties.get('name', '?'), mapa.tmxPath.get_file(), 'cena montada' if pelaCena else 'montado na hora']
 
 
