@@ -64,6 +64,29 @@ func findPath(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 	path.assign(_astar.get_id_path(from.clamp(Vector2i.ZERO, last), to.clamp(Vector2i.ZERO, last), true))
 	return path
 
+## O caminho "fácil" do path_search do tmwa: na diagonal até alinhar com o
+## [param to], depois reto, sem o [param from]. Parede no caminho = vazio.
+func easyPath(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	var path: Array[Vector2i] = []
+	var step := Vector2i(-1 if to.x < from.x else 1, -1 if to.y < from.y else 1)
+	var cell := from
+	while cell != to:
+		var next := cell
+		if cell.x != to.x and cell.y != to.y: next += step
+		elif cell.x != to.x: next.x += step.x
+		else: next.y += step.y
+		if not canMove(cell, next): return []
+		path.append(next)
+		cell = next
+	return path
+
+## O can_move do tmwa: os dois tiles livres e, na diagonal, os dois vizinhos
+## também (não corta canto de parede).
+func canMove(from: Vector2i, to: Vector2i) -> bool:
+	if isWall(from) or isWall(to): return false
+	if from.x == to.x or from.y == to.y: return true
+	return not isWall(Vector2i(from.x, to.y)) and not isWall(Vector2i(to.x, from.y))
+
 func _buildAstar() -> void:
 	_astar = AStarGrid2D.new()
 	_astar.region = Rect2i(Vector2i.ZERO, size)

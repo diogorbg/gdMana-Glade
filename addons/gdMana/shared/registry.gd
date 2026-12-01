@@ -9,11 +9,20 @@ static var quests: Dictionary = {}
 static var items: Dictionary = {}
 ## Dados de cada item (id → ItemRes).
 static var itemData: Dictionary = {}
+## Dados de cada classe de monstro (id → MobRes).
+static var mobData: Dictionary = {}
 
 static func setup(questEnum: Dictionary, itemEnum: Dictionary, itemTable: Dictionary) -> void:
 	quests = questEnum
 	items = itemEnum
 	itemData = itemTable
+
+static func setupMobs(mobTable: Dictionary) -> void:
+	mobData = mobTable
+
+## Dados da classe de monstro (null se não está na tabela).
+static func getMob(mobClass: int) -> MobRes:
+	return mobData.get(mobClass) as MobRes
 
 ## Nome da quest no enum do jogo ('' se não existe).
 static func questName(quest: Variant) -> String:

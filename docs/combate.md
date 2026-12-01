@@ -1,56 +1,66 @@
-# Combate e monstros (testes)
+# Combate e monstros
 
-O gdMana ainda não tem monstros. Enquanto isso, o servidor dos monstros e as contas do combate ficam em `testes/` e são usados pela `testePraiaPorto` (ver `docs/cenas-de-teste.md`). O status do jogador (`calcStatus`, `hit`, `adelay`...) está no `PlayerServer`: ver `docs/gdmana.md`, "Personagem". Onde cada coisa está no original: `docs/ref-eathena-tmwbr.md`.
+Os monstros e o combate do gdMana, em `addons/gdMana/`. O status do jogador (`calcStatus`, `hit`, `adelay`...), a morte e o respawn estão em `docs/gdmana.md`, "Personagem", e os itens no chão (onde caem os drops), em "Itens no chão". Onde cada coisa está no original: `docs/ref-eathena-tmwbr.md`.
 
-## Servidor dos monstros (`testes/servidorMonstros.gd`)
+## Arquivos
 
-- Os monstros (138, do `_mobs.txt` do mapa, ao lado da cena do `Map`) carregam o `server/npcsTmwBr/mobs.tsv` (um `TsvTable`; colunas `speed` e `mode`). O spawn sorteia o tile na área (o `mob_spawn`).
-- **Passeio aleatório** do tmwa (`mob_randomwalk`): 3 a 6 s parado, destino a até 12 tiles, caminho "fácil" do `path_search`. Quem não tem o bit `CAN_MOVE` no modo (Colmeia, Flor) fica parado. A velocidade do passeio é a do `StatusMonstro` (a mutação muda).
-- O passeio só acontece sem alvo e fora do `dmotion` (abaixo).
+- `shared/mobRes.gd`: `MobRes`, uma classe de monstro (uma linha do `mob_db`), com o enum `MobRes.Mode` (`CAN_MOVE`, `AGGRESSIVE`, `PLANT`, `CAN_ATTACK`). O jogo monta a tabela e a entrega com `Registry.setupMobs(tabela)` (`Registry.getMob(classe)`). No TMW-BR, o autoload `db` lê o `mobs.tsv` (`docs/dados.md`), e o `MobRes.afterRead()` faz o que o `mob_readdb` faz ao ler: a exp 0 vira a calculada (`generateExp`, o `mob_gen_exp`), e a chance de drop fica entre 1 e 10000.
+- `server/mobSpawnNode.gd`: `MobSpawnNode`, o `monster` dos `_mobs.txt`, filho do `Map` como o `WarpNode` (o canto do tile; `mobClass`, `amount`, `size` = o `xs,ys`, `delay1`, `delay2`). O 007 tem os 29 do `_mobs.txt` dele (138 monstros), convertidos à mão.
+- `server/mob.gd`: `Mob`, um monstro (filho do `Map`, criado no `_ready` dele, um por unidade do spawn): o passo, a IA, o dano, a morte e o renascimento.
+- `server/mobStatus.gd`: `MobStatus`, o status de um monstro vivo (abaixo).
+- `server/battle.gd`: `Battle`, as contas do golpe.
+- `server/playerCombat.gd`: `PlayerCombat`, a camada do ataque do jogador (`PlayerLife` → `PlayerCombat` → `PlayerServer`).
+
+## Nascer e andar
+
+- **Spawn** (`mob_spawn`): um tile livre sorteado na área (até 50 tentativas; o spawn no (0, 0), o mapa todo), com um `MobStatus` novo. O primeiro passeio é sorteado de 0 a 6 s (no tmwa, 5 s; sorteado para não saírem todos juntos).
+- **Passo:** quem anda é o servidor, tile a tile, pelo `speed` do status (ms por tile; na diagonal, 1,4 vez, o `calc_next_walk_step`). O `Mob.cell` muda ao fim de cada passo. Um caminho novo no meio de um passo começa depois dele (o `change_walk_target`). O `stopAtNextTile()` (o `mob_stop_walking` tipo 3) termina o passo e para.
+- **Passeio aleatório** (`mob_randomwalk`): 3 a 6 s parado, destino a até 12 tiles, pelo caminho "fácil" do `path_search` (`MapGrid.easyPath`: na diagonal até alinhar, depois reto; parede = desiste). Quem não tem o `CAN_MOVE` (Colmeia, Flor) fica parado. Só sem alvo e fora do `dmotion`.
 
 ## IA e ataque do monstro
 
-O `mob_ai_sub_hard` do eAthena, sem habilidades, lacaios, saque nem os monstros que chamam os outros (o bit 8). Cada monstro pensa a cada 100 ms (`_pensar`), e o estado fica no `StatusMonstro` (`alvo`, `atacadoPor`, `perseguir`, `atacando`...), que renasce zerado.
+O `mob_ai_sub_hard`, sem habilidades, lacaios, saque nem a ligação (o bit 8). Cada monstro pensa a cada 100 ms; o estado é do `Mob` (`target`, `attackedBy`, `chase`, `attacking`...) e zera ao renascer.
 
-- **Revide:** o golpe do jogador marca o `atacadoPor` (o `attacked_id`); no próximo pensamento, ele vira o alvo (se não há outro; o agressivo troca com 25% de chance), e a perseguição vai até a distância dele + 13 (no máximo 26). A 32 tiles ou mais, é esquecido.
-- **Agressivo** (bit 4): sem alvo, escolhe, com chances iguais, um jogador do mapa a menos de 9 tiles que ele alcança (o `activesearch`).
-- **Quem ataca:** só quem tem o bit `0x80` no modo (as plantas e a Colmeia não). O alvo precisa estar no mapa, vivo e sem a invencibilidade da chegada (`PlayerServer.isInvincible`).
-- **Perseguição:** fora do alcance (`range1`, com a parede no meio pelo caminho fácil), quem anda vai até o tile vizinho do alvo pelo caminho de verdade (`TmxMap.findPath`), refazendo o caminho como lá (o `next_walktime` + 500 ms); quem não anda esquece o alvo. Longe demais (o `min_chase`), ou sem caminho, esquece e volta a passear em 3 a 6 s. O `dmotion` do golpe recebido o segura (o `canmove_tick`).
-- **Ataque:** no alcance, para e golpeia: o primeiro golpe do revide espera o `amotion`; o do agressivo é na hora; depois, um a cada `adelay`. Cada golpe (o `mob_attack`, com o `mob_check_attack`: alcance + 1 para quem anda; alvo morto, invencível ou a 13 tiles é esquecido) sai no sinal `monstros.golpeNoJogador(mob, jogador, dano, tipo)` e vai para o `PlayerServer.takeDamage`. A cena mostra a animação (`TmwMob.attack`) e o número em cima do jogador, nas cores do ManaVerse (vermelho; amarelo no "errou"; o vermelho do crítico no crítico e no "desviou").
-- **Dano** (`Batalha.ataqueDoMonstro(status, jogador, outros)`): o `battle_calc_mob_weapon_attack` do TMW-BR, com o `battle_athena.conf` de lá: a força conta, há crítico (que ignora a defesa), o acerto fica entre 5% e 95%, e o jogador tem a esquiva perfeita (o `flee2`, o `Golpe.DESVIOU`), que vale até contra o crítico. O elemento não muda nada (o ataque do monstro é neutro, e o jogador, neutro 1).
+- **Revide:** o golpe do jogador marca o `attackedBy`; no próximo pensamento, ele vira o alvo (se não há outro; o agressivo troca com 25% de chance), e a perseguição vai até a distância dele + 13 (no máximo 26). A 32 tiles ou mais, é esquecido.
+- **Agressivo:** sem alvo, escolhe, com chances iguais, um jogador do mapa a menos de 9 tiles que ele alcança (o `activesearch`).
+- **Quem ataca:** só quem tem o `CAN_ATTACK`. O alvo precisa estar no mapa, vivo e sem a invencibilidade.
+- **Perseguição:** fora do alcance (`Map.checkRange`, abaixo), quem anda vai até o tile vizinho do alvo pelo caminho de verdade (`Map.findPath`), refazendo o caminho como lá (500 ms); quem não anda esquece o alvo. Longe demais ou sem caminho, esquece e volta a passear em 3 a 6 s. O `dmotion` do golpe recebido o segura.
+- **Ataque:** no alcance, para e golpeia: o primeiro golpe do revide espera o `amotion`; o do agressivo é na hora; depois, um a cada `adelay`. Cada golpe (o `mob_attack`, com o `mob_check_attack`: alcance + 1 para quem anda; alvo morto, invencível ou a 13 tiles é esquecido) sai no `Map.mobHitPlayer` e vai para o `PlayerServer.takeDamage`.
+- **Dano** (`Battle.mobAttack`): o `battle_calc_mob_weapon_attack` com o `battle_athena.conf` do TMW-BR: a força conta, há crítico (que ignora a defesa), o acerto fica entre 5% e 95%, e o jogador tem a esquiva perfeita (o `flee2`, `Battle.Hit.DODGE`), até contra o crítico. O elemento não muda nada.
+
+## Parede no meio
+
+`Map.checkRange(de, para, alcance)` é o `battle_check_range` (golpe dos dois lados e perseguição): a 2 tiles ou mais, passa o caminho fácil ou, sem ele, o de um tile ao lado de cada um (`Map.isPathClear`), que deixa golpear em volta da quina. Como no eAthena do TMW-BR, esse passo sai da distância sem o sinal: vai sempre para +x e +y, e só ajuda quem golpeia para baixo e para a direita (o tmwa corrigiu).
 
 ## Muitos atacantes
 
-Com 3 ou mais no mesmo alvo (o `agi_penaly` e o `vit_penaly` do TMW-BR, nos dois sentidos), cada um a partir do 3º tira 10% da esquiva e 5% da defesa, do `def2` e da vitalidade do alvo (`Batalha.penalidade`). Contam os outros atacantes pelo último golpe deles (o `target_lv`): para a esquiva, os que acertaram ou erraram; para a defesa, só os que acertaram (`Batalha.CONTA_ESQUIVA`/`CONTA_DEFESA`). O servidor conta (`_outrosNoMonstro`, `_outrosNoJogador`) e passa no `outros` das duas contas.
+Com 3 ou mais no mesmo alvo (o `agi_penaly` e o `vit_penaly` do TMW-BR, nos dois sentidos), cada um a partir do 3º tira 10% da esquiva e 5% da defesa, do `def2` e da vitalidade do alvo (`Battle.penalty`). Contam os outros atacantes pelo último golpe deles (`lastHit`, o `target_lv`): para a esquiva, os que acertaram ou erraram; para a defesa, só os que acertaram (`Battle.COUNTS_FOR_FLEE`/`COUNTS_FOR_DEF`).
 
 ## Ataque do jogador
 
-- É o `pc_attack` contínuo do eAthena: a cena pede `monstros.atacar(p1, mob)` uma vez por chegada, e o servidor golpeia sozinho enquanto ele está perto, um golpe a cada `p1.adelay`, e para quando ele se afasta (`pararAtaque`). Aceita um tile a mais que o `attackRange` (menos com arco, que precisa de flecha equipada e gasta uma por tiro), e parede no meio espera o próximo golpe.
-- **Parede no meio** (`_semObstaculo`, o `battle_check_range`, também no golpe e na perseguição do monstro): a 2 tiles ou mais, passa o caminho fácil ou, sem ele, o de um tile ao lado de cada um (um passo a partir de quem golpeia, até um passo antes do alvo), que deixa golpear em volta da quina. Como no eAthena do TMW-BR, esse passo sai da distância sem o sinal: vai sempre para +x e +y, e só ajuda quem golpeia para baixo e para a direita (o tmwa corrigiu).
-- Cada golpe sai no sinal `monstros.golpe(jogador, mob, dano, tipo)` (o `clif_damage`).
-- **Dano** (`testes/batalha.gd`): `Batalha.ataqueDoJogador(p, status, distancia, outros)` é o `battle_calc_pc_weapon_attack` do TMW-BR, só o ataque normal, com acerto, crítico, defesa, o `attrFix` do ataque neutro, a planta que só leva 1 e a penalidade de muitos atacantes (abaixo). Devolve `{dano, golpe}`, com `Batalha.Golpe` `ACERTO`/`CRITICO`/`ERROU` (e `DESVIOU`, só no golpe do monstro).
-- Atacar acaba a invencibilidade do jogador (`endInvincible`).
-- **Flechas:** com arco, o dano soma o ataque da flecha equipada (`p1.arrowAtk`, o `atk` dela no `items.tsv`): no crítico, inteiro; no golpe normal, um sorteio de 0 a ele, antes da defesa. A flecha é gasta antes da conta, como lá: o tiro com a última já sai sem o ataque dela. O acerto, o crítico e o alcance da flecha vêm do `equipScript` (as do TMW-BR não têm). O `items.tsv` tem os arcos (`view` 11) e as flechas do TMW-BR (`type` 10, `loc` 32768), e a `testePraiaPorto` dá ao `p1` o Arco da Floresta, flechas e flechas de ferro.
-- O golpe faz o monstro terminar o passo e esperar o `dmotion` (`TmwMob.stopAtNextTile`).
+- `player.attack(mobId)` é o `pc_attack` contínuo: o cliente pede uma vez por chegada, e o servidor golpeia sozinho, um golpe a cada `adelay`, enquanto ele está perto; fora do alcance, o ataque para (`stopAttack()`, e `attackTarget()` diz o alvo). Aceita um tile a mais que o `attackRange` (menos com arco), e parede no meio espera o próximo golpe. Ignorado com o jogador morto ou conversando. Atacar acaba a invencibilidade, e pegar um item do chão para o ataque.
+- Cada golpe sai no `Map.playerHitMob` (o `clif_damage`) e vai para o `Mob.takeDamage` (o `mob_damage`), que faz o monstro terminar o passo e esperar o `dmotion`.
+- **Dano** (`Battle.playerAttack`): o `battle_calc_pc_weapon_attack` do TMW-BR, só o ataque normal: acerto (menos pela distância), crítico, defesa, o `attrFix` do ataque neutro (o Fantasma leva menos), a planta que só leva 1 e a penalidade acima. Devolve `{damage, hit}`, com `Battle.Hit` `NORMAL`/`CRITICAL`/`MISS` (e `DODGE`, só no golpe do monstro).
+- **Flechas:** o arco precisa da flecha equipada e gasta uma por tiro, antes da conta (o tiro com a última já sai sem o ataque dela). O dano soma o `arrowAtk`: no crítico, inteiro; no normal, um sorteio de 0 a ele, antes da defesa. O acerto, o crítico e o alcance da flecha vêm do `equipScript` (as do TMW-BR não têm).
 
 ## Morte e renascimento
 
-- Sem vida, ele morre (sinal `monstros.morreu(mob)`, e `monstros.morto(mob)`).
-- **Exp:** vai para cada jogador do `mapaServidor` pela parte da vida que tirou (o `StatusMonstro.danos`, o `dmglog`; a fórmula do Fate, com o `xpBonus` e o bônus de grupo, via `player.getExp`).
-- **Drops** (`dropNPer`, em centésimos de %): caem no chão do `mapaServidor` meio segundo depois (mais 1 ms por drop, o `mob_delay_item_drop`), em volta do tile do monstro (`Map.addFloorItem`, abaixo). Os donos são três (o `mvp_sd`, o `second_sd` e o `third_sd`, que o `_darExp` devolve): o primeiro é quem causou mais dano (sem ninguém no mapa, quem matou), e os outros, como lá, são os que eram o primeiro antes de outro passar, e não o 2º e o 3º maior dano. Drop fora do `items.tsv` só é avisado.
-- **Corpo:** é do cliente. O servidor só marca a morte (`morto(mob)`) e avisa (`morreu`); a cena esconde o nó e põe o corpo no chão (`_mostrarMorte`: `TmwMob.corpse()`, um `Node2D` só com os sprites na ação `dead`, pelo `corpseTime`: `speed` × max(quadros, 10) ms, como o ManaVerse). Se a flecha do `p1` que matou ainda está voando, o monstro só cai quando ela chega (`_acertosPendentes`, no máximo `MORTE_MAX`, 2 s), mas a cena já o trata como morto (`_presente`: o alvo, a mira, o automático e o mouse o ignoram).
-- O nó do monstro fica escondido até renascer, no mesmo nó, noutro tile da área e com mutações novas (o `mob_setdelayspawn`: o mais tarde entre o nascimento + `delay1`, a morte + `delay2` do `_mobs.txt` e 5 s).
+- **Exp** (a fórmula do Fate): cada jogador do mapa ganha pela parte da vida que tirou (o `MobStatus.damageLog`), com o `xpBonus` das mutações e o bônus de grupo, via `player.getExp`. O dano que passa da vida não conta.
+- **Drops:** cada um sai com a chance dele (em centésimos de %) e cai no chão meio segundo depois (mais 1 ms por drop), em volta do tile do monstro (`Map.addFloorItem`). Os donos são três: o primeiro é quem causou mais dano (sem ninguém no mapa, quem matou), e os outros, como lá, são os que eram o primeiro antes de outro passar, e não o 2º e o 3º maior dano. Drop fora da tabela de itens só é avisado.
+- Quem atacava o morto para. O `Mob` fica no mapa (`isDead()`) e renasce no mesmo nó (mesmo id), noutro tile da área e com mutações novas, no mais tarde entre o nascimento + `delay1`, a morte + `delay2` e 5 s (o `mob_setdelayspawn`).
+- Os monstros esquecem o jogador morto no próximo golpe deles (o `mob_check_attack`).
 
-## Itens no chão
+## Status do monstro (`MobStatus`)
 
-Ver `docs/gdmana.md`, "Itens no chão". Aqui, só a ligação: os drops caem pelo `Map.addFloorItem` do `mapaServidor`, e o `_itemPego` (no `Map.floorItemRemoved`) para o ataque de quem pegou.
+O `mob_init`: os atributos da classe com as mutações sorteadas ao nascer (`mutationCount`/`mutationStrength`, o `mob_mutate`, que também mexe no `xpBonus`), a vida (nasce cheia) e os `battle_get_*` de monstro (`hit`, `flee`, `flee2`, `critical`, `baseAtk`, `def2`, `adelay`...), com os nomes do `PlayerServer`. Como no original (`unsigned short`), o atributo acima de 65535 dá a volta.
 
-## Morte do jogador
+## O que o cliente sabe
 
-O `PlayerServer` (`docs/gdmana.md`, "Personagem"): `takeDamage` mata, o sinal `died` é a deixa do cliente, e o `respawn()` leva ao ponto de retorno com metade da vida. Na `testePraiaPorto`, o `p1` tem o ponto no hospital (`saveMap` `007-4`, `saveCell` (101, 20), o `start_point` comentado do `char_athena.conf` do TMW-BR), e o aviso de morte tem o botão Reviver. Os monstros esquecem o morto no próximo golpe deles (o `mob_check_attack`), como lá. A vida e a mana voltam com o tempo (o `natural_heal`, no `PlayerServer`: `docs/gdmana.md`).
+O cliente não lê os `Mob`. O `map.mobList()` dá os vivos, cada um como `{'id', 'mobClass', 'cell', 'speed', 'path'}` (`path`: os tiles que faltam do caminho atual). Depois, os sinais do `Map`:
 
-## Status do monstro (`testes/statusMonstro.gd`)
+- `mobSpawned(info)`: nasceu ou renasceu (o mesmo dicionário).
+- `mobWalked(mobId, path)`: o caminho novo, a partir do próximo tile (com um tile só, ele para nele).
+- `mobDied(mobId)`.
+- `playerHitMob(player, mobId, damage, hit)` e `mobHitPlayer(mobId, player, damage, hit)`: os golpes (até os que erraram, com dano 0).
 
-- Cada monstro tem o seu `StatusMonstro`, em `monstros.status[mob]`: o `mob_init` do eAthena, com as mutações sorteadas ao nascer (`mutationCount`/`mutationStrength`, o `mob_mutate`, que também mexe no `xpBonus`), a vida (`hp`, nasce cheia) e os `battle_get_*` de monstro (`hit`, `flee`, `flee2`, `critical`, `baseAtk`, `def2`, `adelay`...), com os mesmos nomes do `PlayerServer`.
-- A exp 0 no `mobs.tsv` vira a calculada (`StatusMonstro.gerarExp`, o `mob_gen_exp`).
-- Como no original (`unsigned short`), a vida acima de 65535 dá a volta.
+O corpo é do cliente. Na `testePraiaPorto` (`docs/cenas-de-teste.md`), a mira lê o alvo e o modo direto do `Mob`; pela rede, o cliente teria de deduzir pelos golpes.

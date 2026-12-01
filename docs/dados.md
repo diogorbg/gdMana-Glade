@@ -31,7 +31,7 @@ Só se ele existe no `item_db.txt`. `@export var` no `ItemRes` (int, float, bool
 - O `mob_db.txt` do TMW-BR em TSV: uma linha por monstro, as colunas na ordem do eAthena em camelCase, com `key` no lugar do `Name`.
 - Os comentários originais estão no topo, como `# @coluna:`, completados pelo código do eAthena do TMW-BR (`~/.local/src/tmw-br-dev/eathena/src/map/mob.c`, linhas "Servidor:"). Os monstros desativados no original estão lá como `#1311...`.
 - As colunas depois do `drop8Per` seguem o que o `mob.c` lê (o `mob_readdb`), e não o cabeçalho original (`mexp` onde ele dizia `Item1`). As 5 que o servidor não usa foram tiradas (`range2`, `range3`, `expPer` e as duas antes das mutações), e todas as colunas têm tipo.
-- É importado como "Tabela TSV" (`TsvTable`, do tsvEditor).
+- É importado como "Tabela TSV" (`TsvTable`, do tsvEditor). O autoload `db` o lê (`_loadMobs`, fora do editor) e o entrega ao gdMana como `MobRes` (`docs/combate.md`).
 
 ## `server/npcsTmwBr/exp.txt` e `statpoint.txt`
 

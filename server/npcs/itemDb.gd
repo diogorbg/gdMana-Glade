@@ -14,12 +14,40 @@ var useScripts: Dictionary[Enums.Item, Script] = {
 # antes de qualquer mapa ou NPC.
 func _init() -> void:
 	Registry.setup(Enums.Quest, Enums.Item, ItemTable.ITEMS)
+	# o TsvTable não é @tool: no editor, só um placeholder
+	if not Engine.is_editor_hint(): Registry.setupMobs(_loadMobs(MOB_DB))
 	ItemUse.setup(useScripts)
 	# a exp de cada nível e os pontos de atributo, os do TMW-BR (db/ do eAthena)
 	PlayerServer.setupLevels('res://server/npcsTmwBr/exp.txt', 'res://server/npcsTmwBr/statpoint.txt')
 	# As falas dos NPCs (server/locale) e, para o getItemName(), os nomes dos
 	# itens (locale, o .po do projeto).
 	ScriptLang.setup(['res://server/locale', 'res://locale'])
+
+const MOB_DB := 'res://server/npcsTmwBr/mobs.tsv'
+## As colunas do mobs.tsv com outro nome no MobRes (as outras têm o mesmo).
+const MOB_COLUMNS := {'range1': 'attackRange', 'str': 'strength', 'agi': 'agility', 'vit': 'vitality',
+	'int': 'intelligence', 'dex': 'dexterity', 'luk': 'luck'}
+const MOB_FIELDS: Array[String] = ['id', 'level', 'hp', 'exp', 'jobExp', 'range1', 'atk1', 'atk2', 'def',
+	'mdef', 'str', 'agi', 'vit', 'int', 'dex', 'luk', 'element', 'mode', 'speed', 'adelay', 'amotion',
+	'dmotion', 'mutationCount', 'mutationStrength']
+
+## O mobs.tsv (um TsvTable, do tsvEditor) como a tabela do Registry.setupMobs.
+func _loadMobs(path: String) -> Dictionary[int, MobRes]:
+	var mobs: Dictionary[int, MobRes] = {}
+	var table := load(path) as TsvTable
+	if table == null:
+		push_error('db: tabela de monstros não encontrada (importada como Tabela TSV?): %s' % path)
+		return mobs
+	for i in table.rows.size():
+		var res := MobRes.new()
+		res.name = table.value(i, 'name')
+		for column in MOB_FIELDS:
+			res.set(MOB_COLUMNS.get(column, column), int(table.value(i, column)))
+		for n in range(1, 9):
+			res.drops.append([int(table.value(i, 'drop%dId' % n)), int(table.value(i, 'drop%dPer' % n))])
+		res.afterRead()
+		mobs[res.id] = res
+	return mobs
 
 func listItems(items: Array[Enums.Item] = []) -> void:
 	#print(TranslationServer.get_tool_locale())

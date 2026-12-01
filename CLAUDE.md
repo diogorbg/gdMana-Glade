@@ -18,7 +18,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 | `docs/gdmana.md` | NPCs e o módulo: mapa, warp, toque, canal e caixa de diálogo, API de diálogo e menus, quests, tradução, inventário, equipamento, status, uso de item |
 | `docs/cenas-de-teste.md` | O que cada cena de teste faz e como dirigi-la no headless (`testePraiaPorto`, `testeRede`, `testeDialogo`...) |
 | `docs/cliente-tmwBr.md` | `client/tmwBr/`: `TmxMap`, `TmwSprite` e a tinta, `TmwBeing`/`TmwMob`/`TmwNpc`, `jogador.tscn`, `TmwItems` |
-| `docs/combate.md` | Monstros e combate em teste (`servidorMonstros`, `StatusMonstro`, `Batalha`) |
+| `docs/combate.md` | Monstros e combate do gdMana (`Mob`, `MobSpawnNode`, `MobStatus`, `MobRes`, `Battle`, `PlayerCombat`) |
 | `docs/dados.md` | `items.tsv` e `mobs.tsv`: colunas, novo item, novo campo de item; NPCs do TMW-BR |
 | `docs/ferramentas.md` | Plugins de editor: `tsvEditor` (aba TSV, tipos das colunas) e `gdManaTools` (importador de itens, POT) |
 | `docs/ref-eathena-tmwbr.md` | **Antes de abrir o código C do eAthena/tmwa:** cada coisa portada → arquivo:linha do original |
@@ -58,8 +58,8 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 | Pasta | Conteúdo |
 |---|---|
 | `addons/gdMana/` | Módulo **gdMana** (sem `plugin.cfg`: é só código de runtime). **Não depende do jogo**: nada ali cita `Enums`, `ItemTable`, `NpcBase` nem o autoload `db`. Para conferir, copie só a pasta para um projeto vazio e rode `--check-only` em cada `.gd` (também com só `shared/`, `shared/` + `server/` e `shared/` + `client/`) |
-| `addons/gdMana/shared/` | `DialogChannel`, `NetDialog` (nó das RPCs da conversa), `Registry`, `ItemRes`, `ItemTableRes`, `MapGrid` (as paredes do mapa) |
-| `addons/gdMana/server/` | `ScriptRes`, `ScriptNode`, `WarpNode`, `Option`, `Map`, `PlayerServer` (em camadas: `PlayerBase` → `PlayerStatus` → `PlayerItems` → `PlayerLife` → `PlayerServer`; `docs/gdmana.md`, "Personagem"), `Server`, `ConsoleChannel`, `SimulatedChannel`, `NetChannel`, `ScriptLang` (tradução por jogador e o `.pot`), `ItemUse` (uso de item), `exportPot.gd` e o `npc.txt` antigo |
+| `addons/gdMana/shared/` | `DialogChannel`, `NetDialog` (nó das RPCs da conversa), `Registry`, `ItemRes`, `ItemTableRes`, `MobRes`, `MapGrid` (as paredes do mapa) |
+| `addons/gdMana/server/` | `ScriptRes`, `ScriptNode`, `WarpNode`, `Option`, `Map`, `PlayerServer` (em camadas: `PlayerBase` → `PlayerStatus` → `PlayerItems` → `PlayerLife` → `PlayerCombat` → `PlayerServer`; `docs/gdmana.md`, "Personagem"), os monstros e o combate (`Mob`, `MobSpawnNode`, `MobStatus`, `Battle`; `docs/combate.md`), `Server`, `ConsoleChannel`, `SimulatedChannel`, `NetChannel`, `ScriptLang` (tradução por jogador e o `.pot`), `ItemUse` (uso de item), `exportPot.gd` e o `npc.txt` antigo |
 | `addons/gdMana/client/` | `DialogBox` (`.gd` + `.tscn`), `UiChannel` e `NetDialogClient` |
 | `addons/tsvEditor/`, `addons/gdManaTools/` | Plugins de editor (`docs/ferramentas.md`) |
 | `shared/db/` | `items.tsv` (a tabela de itens, do `item_db.txt` do TMW-BR; `docs/dados.md`), `itemIds.gd` (enum `Item`, **gerado**) e `ItemTable` |
@@ -71,7 +71,7 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 | `client/` | Os experimentos 2.5D ainda vão para lá, movidos pelo editor (`PLANEJAMENTO.md` Fase 8) |
 | `client/tmwBr/` | Cliente do TMW-BR: mapas, sprites, seres, jogador e itens (`docs/cliente-tmwBr.md`) |
 | `locale/` | `pt_BR.po` e `pot.pot` da Godot (`tr()`): interface do cliente e itens |
-| `testes/` | Cenas de teste (`docs/cenas-de-teste.md`), o servidor de monstros e o combate (`docs/combate.md`) e uma coleção de shaders experimentais |
+| `testes/` | Cenas de teste (`docs/cenas-de-teste.md`) e uma coleção de shaders experimentais |
 | `docs/` | A documentação por assunto (tabela acima) |
 | `perspectiva/`, `teste_3d/`, `teste_depth/`, `sprites/` | Experimentos 2.5D, modelos `.glb` e sprites |
 | `iso_map/` | Textura pixel art pintada por scripts Python sobre um render 3D (ver `iso_map/README.md`) |

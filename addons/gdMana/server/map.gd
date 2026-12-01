@@ -2,7 +2,8 @@ extends Node
 class_name Map
 ## Um mapa do servidor. O nome do nó é o id do mapa (o do eAthena, ex.: '007-4'),
 ## e os mapas carregados são os irmãos dele (ver getMap e PlayerServer.warp).
-## Os filhos são os NPCs (ScriptNode), os warps (WarpNode) e os jogadores
+## Os filhos são os NPCs (ScriptNode), os warps (WarpNode), os spawns
+## (MobSpawnNode), os monstros (Mob, criados no _ready) e os jogadores
 ## (PlayerServer). Os itens no chão são dados do mapa (floorItems), e não nós.
 
 ## Tamanho do tile, em pixels: a posição dos ScriptNode e WarpNode é o canto
@@ -33,6 +34,13 @@ signal floorItemAdded(info: Dictionary)
 ## Um item saiu do chão: [param taker] pegou (o clif_takeitem) ou, com null, ele
 ## sumiu (o fim do FLOOR_ITEM_LIFETIME ou o clearFloorItem; o clif_clearflooritem).
 signal floorItemRemoved(floorId: int, taker: PlayerServer)
+## Os avisos dos monstros ao cliente (docs/combate.md, "O que o cliente sabe").
+## [param info] é o do mobList.
+signal mobSpawned(info: Dictionary)
+signal mobWalked(mobId: int, path: Array[Vector2i])
+signal mobDied(mobId: int)
+signal playerHitMob(player: PlayerServer, mobId: int, damage: int, hit: Battle.Hit)
+signal mobHitPlayer(mobId: int, player: PlayerServer, damage: int, hit: Battle.Hit)
 
 ## As paredes do mapa (o .gat do eAthena; no TMW-BR, salvas pelo
 ## client/tmwBr/bakeTmx.gd em shared/maps/). Sem ela, nada é parede: o warp
@@ -89,8 +97,11 @@ class FloorItem extends RefCounted:
 var floorItems: Dictionary[int, FloorItem] = {}
 ## O próximo id de item no chão (o mesmo contador para todos os mapas).
 static var _nextFloorId := 1
+## Os monstros do mapa, pelo id (Mob.id).
+var mobs: Dictionary[int, Mob] = {}
 
 func _ready() -> void:
+	var spawns: Array[MobSpawnNode] = []
 	for node in get_children(true):
 		if node is ScriptNode:
 			var _npc: ScriptRes = (node as ScriptNode).npc
@@ -98,6 +109,47 @@ func _ready() -> void:
 			npcs.get_or_add(node.name, _npc)
 			node.visibility_changed.connect(_npcVisibilityChanged.bind(node))
 			if (node.visible): _initNpc(node.name)
+		elif node is MobSpawnNode:
+			spawns.append(node)
+	for spawn in spawns: _spawnMobs(spawn)
+
+## O npc_parse_mob do eAthena: os monstros do spawn, cada um um Mob filho.
+func _spawnMobs(spawn: MobSpawnNode) -> void:
+	if not Registry.getMob(spawn.mobClass):
+		push_warning("%s: o spawn '%s' é da classe %d, que não está no Registry.setupMobs." % [name, spawn.name, spawn.mobClass])
+		return
+	for i in spawn.amount:
+		var mob := Mob.new()
+		mob.spawn = spawn
+		mob.name = '%s_%d' % [spawn.name, i]
+		add_child(mob)
+
+## O monstro `mobId` do mapa, ou null.
+func getMob(mobId: int) -> Mob:
+	return mobs.get(mobId)
+
+## Os monstros vivos, como o cliente os recebe ao entrar no mapa:
+## {id, mobClass, cell, speed (ms por tile), path (os tiles que faltam)}.
+## Depois, os sinais mob*.
+func mobList() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for mob in mobs.values():
+		if not mob.isDead(): out.append(mob.info())
+	return out
+
+## O battle_check_range do eAthena: `to` a até `maxRange` tiles de `from` e, a
+## 2 ou mais, sem parede no meio (isPathClear).
+func checkRange(from: Vector2i, to: Vector2i, maxRange: int) -> bool:
+	var d := distance(from, to)
+	return d <= maxRange and (d < 2 or isPathClear(from, to))
+
+## A parede no meio do battle_check_range: o caminho fácil ou, sem ele, o de um
+## tile ao lado de cada um. Assim no eAthena do TMW-BR: o passo sai da distância
+## sem o sinal e só ajuda quem golpeia para baixo e para a direita.
+func isPathClear(from: Vector2i, to: Vector2i) -> bool:
+	if not grid or not grid.easyPath(from, to).is_empty(): return true
+	var step := (to - from).abs().sign()
+	return not grid.easyPath(from + step, to - step).is_empty()
 
 func _npcVisibilityChanged(node: ScriptNode) -> void:
 	npcChanged.emit(node.name, node.visible)

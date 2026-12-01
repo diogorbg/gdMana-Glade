@@ -1,9 +1,7 @@
-class_name PlayerServer extends PlayerLife
+class_name PlayerServer extends PlayerCombat
 ## O jogador do servidor. Este arquivo tem a conversa com os NPCs (e o uso de
 ## item, que roda o script dele) e o andar (moveTo, o toque e os warps de
-## tile). O resto vem das camadas de baixo (ver PlayerBase): as quests no
-## PlayerBase, os atributos e o status no PlayerStatus, o inventário e o
-## equipamento no PlayerItems, e a vida, a morte e o warp no PlayerLife.
+## tile). O resto vem das camadas de baixo (ver PlayerBase).
 
 ## O último tile de parede que o moveTo recusou (para avisar uma vez só).
 var _refusedCell := Vector2i(-1, -1)
@@ -25,6 +23,7 @@ func _process(_delta: float) -> void:
 	if now - _healTick >= NATURAL_HEAL_INTERVAL:
 		_naturalHeal(now - _healTick)
 		_healTick = now
+	_attackTick(now)
 
 # --- Conversa -------------------------------------------------------------
 

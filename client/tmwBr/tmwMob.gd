@@ -13,6 +13,8 @@ signal arrived(mob: TmwMob)
 ## Classe do monstro: o id do mob_db (ex.: 1002 = Verme). O monsters.xml soma
 ## o offset dele aos ids.
 @export var monster := -1
+## O id do monstro no servidor (o que o pedido de ataque leva).
+var mobId := 0
 ## Velocidade em pixels por segundo (no mob_db, a velocidade é em ms por tile).
 @export var speed := 32.0 / 0.15
 

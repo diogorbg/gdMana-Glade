@@ -227,8 +227,8 @@ func _forgetOtherCopies() -> void:
 ## item [param floorId] do chão do mapa do jogador, a até 1 tile dele, se é a
 ## vez dele (Map.FloorItem.canBeTakenBy; senão, o sinal pickupFailed). O item
 ## vai para o inventário (pickedUp) e sai do chão (Map.floorItemRemoved, com o
-## jogador: a deixa do combate para parar o ataque dele, o pc_stopattack).
-## Devolve se pegou. Ainda não há o peso nem o limite do inventário.
+## jogador). O PlayerCombat também para o ataque. Devolve se pegou. Ainda não
+## há o peso nem o limite do inventário.
 func takeItem(floorId: int) -> bool:
 	var map := get_parent() as Map
 	if not map or not _canAct('takeItem'): return false

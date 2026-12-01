@@ -1,0 +1,401 @@
+class_name Mob extends Node
+## Um monstro do servidor (o mob_data do eAthena), filho do Map, criado por um
+## MobSpawnNode. Anda tile a tile, pensa (o mob_ai_sub_hard), golpeia, morre e
+## renasce no mesmo nó (docs/combate.md).
+
+## O passeio (o mob_randomwalk): destino a até WALK_RADIUS tiles, WALK_TRIES
+## sorteios, e de WALK_WAIT a WALK_WAIT + WALK_WAIT_RANDOM ms parado.
+const WALK_RADIUS := 12
+const WALK_TRIES := 20
+const WALK_WAIT := 3000
+const WALK_WAIT_RANDOM := 3000
+## O primeiro passeio de quem renasce (o next_walktime do mob_spawn).
+const FIRST_WALK := 5000
+## O renascimento mais cedo depois da morte (o mob_setdelayspawn).
+const RESPAWN_MIN := 5000
+## A IA pensa a cada THINK_INTERVAL ms (o MIN_MOBTHINKTIME).
+const THINK_INTERVAL := 100
+## O agressivo vê a menos de VIEW_RANGE tiles e só vai atrás de quem alcança a
+## até SEARCH_REACH tiles de caminho.
+const VIEW_RANGE := 9
+const SEARCH_REACH := 12
+## A perseguição começa em CHASE (o min_chase); o revide aumenta pela
+## distância até CHASE_MAX e esquece quem está a RETALIATE_MAX ou mais.
+const CHASE := 13
+const CHASE_MAX := 26
+const RETALIATE_MAX := 32
+## O agressivo com alvo troca por quem bateu nele com esta chance, em %.
+const TARGET_SWITCH := 25
+## Perseguindo, refaz o caminho até REPATH ms depois do último.
+const REPATH := 500
+## O mob_check_attack: o alvo a esta distância, ou mais, é esquecido.
+const ATTACK_MAX := 13
+## O golpe pedido no meio da espera do anterior espera por ela se faltam menos
+## disso, em ms (também para o jogador: PlayerCombat).
+const ATTACK_WAIT_MAX := 2000
+## O bônus de exp de quem divide o monstro, pelo número de jogadores (o
+## damage_bonus_factor; até 6).
+const DAMAGE_BONUS_FACTOR: Array[float] = [1.0, 1.0, 2.0, 2.5, 2.75, 2.9, 3.0]
+## Os drops caem DROP_DELAY ms depois da morte, mais 1 ms por drop.
+const DROP_DELAY := 500
+
+static var _nextId := 1
+
+var id := 0
+var spawn: MobSpawnNode
+var cell := Vector2i.ZERO
+## Novo a cada nascimento.
+var status: MobStatus
+
+# A IA (os campos do mob_data que o mob_ai_sub_hard usa); as horas são do
+# Time.get_ticks_msec.
+## O jogador que ele persegue e ataca (o target_id).
+var target: PlayerServer
+## Quem bateu nele e a IA ainda não viu (o attacked_id).
+var attackedBy: PlayerServer
+## O alvo veio do revide: o primeiro golpe espera o amotion.
+var retaliating := false
+var chase := CHASE
+## O MS_ATTACK: o próximo golpe é em nextAttackAt.
+var attacking := false
+var nextAttackAt := 0
+## O attackabletime e o canmove_tick (o dmotion do golpe recebido).
+var canAttackAt := 0
+var canMoveAt := 0
+## O resultado do último golpe dele (o target_lv; -1 = nenhum), para a
+## penalidade de quem apanha de muitos.
+var lastHit := -1
+
+var _thinkAt := 0
+## O next_walktime (-1 = não anda).
+var _nextWalkAt := -1
+var _bornAt := 0
+## -1 = vivo.
+var _respawnAt := -1
+## Os tiles que faltam, e quando termina o passo até o primeiro.
+var _path: Array[Vector2i] = []
+var _stepAt := 0
+
+func _ready() -> void:
+	id = _nextId
+	_nextId += 1
+	map().mobs[id] = self
+	# sorteado, para não saírem todos juntos (no tmwa, 5 s depois)
+	_spawn(randi_range(0, 6000))
+
+func _exit_tree() -> void:
+	if map(): map().mobs.erase(id)
+
+func map() -> Map: return get_parent() as Map
+
+func isDead() -> bool: return _respawnAt >= 0
+
+func isWalking() -> bool: return not _path.is_empty()
+
+## O fim do caminho (o próprio tile, parado).
+func destination() -> Vector2i: return _path[-1] if isWalking() else cell
+
+## O que o cliente recebe (ver Map.mobList).
+func info() -> Dictionary:
+	return {'id': id, 'mobClass': spawn.mobClass, 'cell': cell, 'speed': status.speed, 'path': _path.duplicate()}
+
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_msec()
+	if isDead():
+		if now >= _respawnAt: _spawn(FIRST_WALK + randi() % 50)
+		return
+	while isWalking() and now >= _stepAt:
+		cell = _path.pop_front()
+		if isWalking(): _stepAt += _stepTime(cell, _path[0])
+	if attacking and now >= nextAttackAt: _attack()
+	if now >= _thinkAt:
+		_thinkAt = now + THINK_INTERVAL
+		_think(now)
+
+# --- Nascer e andar ------------------------------------------------------------
+
+## O mob_spawn: um status novo, num tile sorteado da área do spawn.
+func _spawn(firstWalk: int) -> void:
+	status = MobStatus.new(Registry.getMob(spawn.mobClass))
+	var now := Time.get_ticks_msec()
+	cell = _randomSpawnCell()
+	_path.clear()
+	target = null
+	attackedBy = null
+	retaliating = false
+	chase = CHASE
+	attacking = false
+	lastHit = -1
+	_respawnAt = -1
+	_bornAt = now
+	# espalhados, para não pensarem todos no mesmo quadro
+	_thinkAt = now + randi() % THINK_INTERVAL
+	_nextWalkAt = now + firstWalk if status.mode & MobRes.Mode.CAN_MOVE else -1
+	map().mobSpawned.emit(info())
+
+## Como o mob_spawn do tmwa: x - xs / 2 mais um sorteio de 0 a xs (até 50
+## tentativas). O spawn no (0, 0) sorteia no mapa todo.
+func _randomSpawnCell() -> Vector2i:
+	var at := spawn.cell()
+	var result := at
+	for i in 50:
+		if at == Vector2i.ZERO and map().grid:
+			result = Vector2i(randi_range(1, map().grid.size.x - 2), randi_range(1, map().grid.size.y - 2))
+		else:
+			@warning_ignore("integer_division")
+			result = at - spawn.size / 2 + Vector2i(randi_range(0, spawn.size.x), randi_range(0, spawn.size.y))
+		if not map().isWall(result): break
+	return result
+
+## Na diagonal, o passo leva 1,4 vez (o calc_next_walk_step).
+func _stepTime(from: Vector2i, to: Vector2i) -> int:
+	@warning_ignore("integer_division")
+	return status.speed * 14 / 10 if from.x != to.x and from.y != to.y else status.speed
+
+## Troca o caminho. Andando, termina o passo em curso e segue dele (o
+## change_walk_target do eAthena).
+func _setPath(path: Array[Vector2i]) -> void:
+	if path.is_empty(): return
+	if isWalking():
+		var next: Array[Vector2i] = [_path[0]]
+		next.append_array(path)
+		_path = next
+	else:
+		_path = path
+		_stepAt = Time.get_ticks_msec() + _stepTime(cell, _path[0])
+	map().mobWalked.emit(id, _path.duplicate())
+
+## O mob_stop_walking(3): termina o passo e para.
+func stopAtNextTile() -> void:
+	if _path.size() > 1:
+		_path.resize(1)
+		map().mobWalked.emit(id, _path.duplicate())
+
+## O mob_walktoxy, com o caminho de verdade (Map.findPath). Devolve se andou.
+func _walkTo(to: Vector2i) -> bool:
+	var from := _path[0] if isWalking() else cell
+	if to == from or map().isWall(to): return false
+	var path := map().findPath(from, to)
+	if path.is_empty() or path[-1] != to: return false
+	path.remove_at(0)
+	_setPath(path)
+	return true
+
+## O mob_randomwalk: o primeiro dos WALK_TRIES destinos com caminho fácil.
+## Devolve quanto tempo ele leva (0 = não achou).
+func _randomWalk() -> int:
+	for i in WALK_TRIES:
+		var to := cell + Vector2i(randi_range(-WALK_RADIUS, WALK_RADIUS), randi_range(-WALK_RADIUS, WALK_RADIUS))
+		if map().isWall(to) or not map().grid: continue
+		var path := map().grid.easyPath(cell, to)
+		if path.is_empty(): continue
+		var time := 0
+		var from := cell
+		for c in path:
+			time += _stepTime(from, c)
+			from = c
+		_setPath(path)
+		return time
+	return 0
+
+# --- IA ------------------------------------------------------------------------
+
+## O mob_ai_sub_hard, sem habilidades, lacaios, saque nem ligação (o bit 8).
+func _think(now: int) -> void:
+	if not status.mode & MobRes.Mode.CAN_ATTACK: target = null
+	_retaliate()
+	if not target and status.mode & MobRes.Mode.AGGRESSIVE: _search()
+	if target:
+		_followTarget(now)
+	elif _nextWalkAt >= 0 and now >= canMoveAt and now >= _nextWalkAt and not isWalking():
+		_nextWalkAt = now + WALK_WAIT + randi() % WALK_WAIT_RANDOM + _randomWalk()
+
+## O revide (o attacked_id).
+func _retaliate() -> void:
+	if not status.mode or not attackedBy: return
+	if target and not (status.mode & MobRes.Mode.AGGRESSIVE and randi() % 100 < TARGET_SWITCH): return
+	var p := attackedBy
+	attackedBy = null
+	if not _canTarget(p): return
+	var d := Map.distance(cell, p.cell)
+	if d >= RETALIATE_MAX: return
+	target = p
+	retaliating = true
+	chase = mini(d + CHASE, CHASE_MAX)
+
+## O mob_ai_sub_hard_activesearch: um dos jogadores que ele vê, com chances iguais.
+func _search() -> void:
+	var seen := 0
+	for p in map().players():
+		if not _canTarget(p) or Map.distance(cell, p.cell) >= VIEW_RANGE or not _canReach(p, SEARCH_REACH): continue
+		seen += 1
+		# o n-ésimo fica com chance 1/n
+		@warning_ignore("integer_division")
+		if randi() % 1000 < 1000 / seen:
+			target = p
+			retaliating = false
+			chase = CHASE
+
+## Com alvo: longe demais, esquece; fora do alcance, persegue (ou esquece, se
+## não anda); no alcance, para e ataca.
+func _followTarget(now: int) -> void:
+	var p := target
+	if not _onMap(p) or Map.distance(cell, p.cell) >= chase:
+		_unlockTarget()
+		return
+	if map().checkRange(cell, p.cell, status.attackRange):
+		stopAtNextTile()
+		if not attacking: _startAttack(now)
+		return
+	if not status.mode & MobRes.Mode.CAN_MOVE:
+		_unlockTarget()
+		return
+	if now < canMoveAt: return
+	# assim no original: não refaz enquanto o destino está perto do alvo, nem depois do REPATH
+	if isWalking() and not attacking and (now > _nextWalkAt or Map.distance(destination(), p.cell) < 2): return
+	if not _canReach(p, maxi(chase, CHASE)):
+		_unlockTarget()
+		return
+	_nextWalkAt = now + REPATH
+	_chase(p)
+
+## O mob_unlocktarget: volta a passear daqui a 3 a 6 s.
+func _unlockTarget() -> void:
+	target = null
+	retaliating = false
+	attacking = false
+	if _nextWalkAt >= 0: _nextWalkAt = Time.get_ticks_msec() + WALK_WAIT + randi() % WALK_WAIT_RANDOM
+
+## O tile vizinho do alvo do lado de cá; senão, um sorteado em volta dele (5
+## tentativas ao todo); sem caminho nenhum, recua 2 tiles.
+func _chase(p: PlayerServer) -> void:
+	var d := Vector2i.ZERO
+	for i in 5:
+		if i == 0:
+			d = p.cell - cell
+			d -= d.sign()
+		else:
+			d = p.cell - cell + Vector2i(randi() % 3 - 1, randi() % 3 - 1)
+		if _walkTo(cell + d): return
+	_walkTo(cell - d.sign() * 2)
+
+## O mob_changestate(MS_ATTACK): o primeiro golpe espera o anterior, se falta
+## menos de ATTACK_WAIT_MAX; senão, o do revide espera o amotion.
+func _startAttack(now: int) -> void:
+	var wait := canAttackAt - now
+	if wait <= 0 or wait >= ATTACK_WAIT_MAX:
+		canAttackAt = now + (status.amotion if retaliating else 1)
+	attacking = true
+	nextAttackAt = canAttackAt
+
+## O mob_attack (com o mob_check_attack): fora do alcance (um tile a mais para
+## quem anda), o ataque para e a IA volta a perseguir.
+func _attack() -> void:
+	attacking = false
+	var p := target
+	if not p or not status.mode & MobRes.Mode.CAN_ATTACK or not _canTarget(p) or Map.distance(cell, p.cell) >= ATTACK_MAX:
+		target = null
+		return
+	var d := Map.distance(cell, p.cell)
+	if d > status.attackRange + (1 if status.mode & MobRes.Mode.CAN_MOVE else 0): return
+	canAttackAt = Time.get_ticks_msec() + status.adelay
+	nextAttackAt = canAttackAt
+	attacking = true
+	# parede no meio: não golpeia, mas continua tentando
+	if d >= 2 and not map().isPathClear(cell, p.cell): return
+	var r := Battle.mobAttack(status, p, _othersOnPlayer(p))
+	lastHit = r['hit']
+	map().mobHitPlayer.emit(id, p, r['damage'], r['hit'])
+	p.takeDamage(r['damage'])
+
+## O mob_target e o mob_check_attack: no mapa, vivo e sem a invencibilidade.
+func _canTarget(p: PlayerServer) -> bool:
+	return _onMap(p) and not p.isDead() and not p.isInvincible()
+
+func _onMap(p: PlayerServer) -> bool:
+	return is_instance_valid(p) and p.get_parent() == map()
+
+## O mob_can_reach: a até [param reach] tiles e com caminho até ele (ou um vizinho).
+func _canReach(p: PlayerServer, reach: int) -> bool:
+	if reach > 0 and Map.distance(cell, p.cell) > reach: return false
+	if cell == p.cell or _hasPath(p.cell): return true
+	for y in range(-1, 2):
+		for x in range(-1, 2):
+			var c := p.cell + Vector2i(x, y)
+			if c == cell or (not map().isWall(c) and _hasPath(c)): return true
+	return false
+
+func _hasPath(to: Vector2i) -> bool:
+	var path := map().findPath(cell, to)
+	return not path.is_empty() and path[-1] == to
+
+## Os outros monstros que atacam [param p] (o pc_counttargeted): [para a
+## esquiva, para a defesa] (Battle.COUNTS_FOR_*).
+func _othersOnPlayer(p: PlayerServer) -> Array[int]:
+	var count: Array[int] = [0, 0]
+	for other in map().mobs.values():
+		if other != self and not other.isDead() and other.target == p and other.attacking:
+			if other.lastHit in Battle.COUNTS_FOR_FLEE: count[0] += 1
+			if other.lastHit in Battle.COUNTS_FOR_DEF: count[1] += 1
+	return count
+
+# --- Dano, morte e renascimento ------------------------------------------------
+
+## O mob_damage: o golpe de [param p] (quem chama é o PlayerCombat). O dano
+## que passa da vida não conta para a exp.
+func takeDamage(p: PlayerServer, damage: int) -> void:
+	if isDead(): return
+	stopAtNextTile()
+	var now := Time.get_ticks_msec()
+	if canMoveAt < now: canMoveAt = now + status.dmotion
+	damage = mini(damage, status.hp)
+	status.damageLog[p] = status.damageLog.get(p, 0) + damage
+	if not attackedBy: attackedBy = p
+	status.hp -= damage
+	if status.hp <= 0: _die(p)
+
+func _die(killer: PlayerServer) -> void:
+	_dropItems(_giveExp(killer))
+	for p in map().players():
+		if p.attackTarget() == self: p.stopAttack()
+	target = null
+	attacking = false
+	_path.clear()
+	var now := Time.get_ticks_msec()
+	# o mob_setdelayspawn: o mais tarde entre o nascimento + delay1, a morte + delay2 e RESPAWN_MIN
+	_respawnAt = maxi(maxi(_bornAt + spawn.delay1, now + spawn.delay2), now + RESPAWN_MIN)
+	map().mobDied.emit(id)
+
+## A exp da fórmula do Fate: cada jogador do mapa ganha pela parte da vida que
+## tirou, com o bônus de grupo. Devolve os donos dos drops: [o mvp, o second,
+## o third]. Assim no original: o 2º e o 3º são os que eram o mvp antes de
+## outro passar, e não os do 2º e 3º maior dano.
+func _giveExp(killer: PlayerServer) -> Array[PlayerServer]:
+	var valid: Array[PlayerServer] = []
+	for p in status.damageLog:
+		if is_instance_valid(p): valid.append(p)
+	var owners: Array[PlayerServer] = [killer, null, null]
+	var mvpDamage := 0
+	for p in valid:
+		if _onMap(p) and not p.isDead() and status.damageLog[p] > mvpDamage:
+			owners = [p, owners[0], owners[1]]
+			mvpDamage = status.damageLog[p]
+	for p in valid:
+		if not _onMap(p): continue
+		var per := float(status.damageLog[p]) * 256 / status.maxHp
+		per *= DAMAGE_BONUS_FACTOR[mini(valid.size(), DAMAGE_BONUS_FACTOR.size() - 1)]
+		per = clampf(per, 1, 512)
+		var base := maxi(int(((status.res.exp * status.xpBonus) >> 10) * per / 256), 1)
+		p.getExp(base, maxi(int(status.res.jobExp * per / 256), 1))
+	return owners
+
+## Cada drop sai com a chance dele e cai no chão DROP_DELAY depois (o
+## item_auto_get do TMW-BR é "no"), com a vez dos [param owners].
+func _dropItems(owners: Array[PlayerServer]) -> void:
+	var drops := status.res.drops
+	for i in drops.size():
+		if drops[i][1] <= randi() % 10000: continue
+		if not Registry.getItem(drops[i][0]):
+			push_warning('Mob: o drop %d do monstro %d não está na tabela de itens.' % [drops[i][0], spawn.mobClass])
+			continue
+		map().createTimer((DROP_DELAY + i) / 1000.0).timeout.connect(map().addFloorItem.bind(drops[i][0], 1, cell, owners))

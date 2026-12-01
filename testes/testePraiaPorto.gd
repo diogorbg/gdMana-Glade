@@ -20,8 +20,8 @@ extends Node2D
 ##   (o keyTargetAttack do ManaVerse) e o X do controle fazem o mesmo em volta
 ##   do jogador (RAIO_AUTO), e segurados passam ao próximo. O
 ##   jogador vai até ele para atacar, seguindo-o se ele andar. No alcance da
-##   arma (p1.attackRange), a cena pede o ataque ao servidor (monstros.atacar),
-##   que golpeia enquanto ele estiver perto. A cada golpe (sinal golpe), o
+##   arma (p1.attackRange), a cena pede o ataque ao servidor (p1.attack), que
+##   golpeia enquanto ele estiver perto. A cada golpe (Map.playerHitMob), o
 ##   jogador mostra a animação (com arco, a flecha voa: TmwMissile), e o número
 ##   do dano pula do monstro (NumeroDano). Sem monstro no círculo, nada muda.
 ##   Segurando o botão, sem alvo (ele morreu), mira de novo no mouse. O
@@ -49,14 +49,10 @@ extends Node2D
 ## que some e aparece pelo Map.npcChanged (disableNpc/enableNpc). A conversa vai para a
 ## DialogBox pelo UiChannel, e o jogador não anda enquanto ela está aberta.
 ##
-## Os monstros vêm do _mobs.txt do mapa: o servidorMonstros.gd faz o papel do
-## servidor (spawn, passeio aleatório do tmwa, golpes, morte, exp, drops,
-## renascimento e a IA: o revide e o agressivo, que persegue e ataca), e cada
-## um é um TmwMob. O golpe do monstro (sinal golpeNoJogador) mostra a animação
-## dele e o número em cima do jogador. Os drops caem no chão do mapa do
-## servidor (Map.addFloorItem), e quem mais bateu tem a vez de pegar. A cena
-## cria um TmwFloorItem por item (Map.floorItemList), e o mostra e tira pelos
-## sinais Map.floorItemAdded e floorItemRemoved.
+## Os monstros e os itens no chão são do Map (docs/combate.md e docs/gdmana.md):
+## a cena cria um TmwMob por monstro e um TmwFloorItem por item, e os mexe
+## pelos sinais do Map. O golpe do monstro (Map.mobHitPlayer) mostra a animação
+## dele e o número em cima do jogador.
 ##
 ## Morte: no p1.died, o jogador fica deitado e aparece o aviso, com o botão
 ## Reviver (p1.respawn), que o leva ao ponto de retorno, o hospital (p1.saveMap,
@@ -68,9 +64,8 @@ extends Node2D
 ## cada tile novo do jogador, a cena avisa o servidor (p1.moveTo), que decide
 ## se é um warp. No sinal p1.warped, a cena (com a tela escura, num círculo
 ## que fecha em volta do jogador: fadeCircular) troca o .tmx, os NPCs e os
-## monstros pelos do mapa em que o p1 está agora (client/tmwBr/maps/<id>.tmx
-## e o _mobs.txt ao lado da cena do Map). O jogador começa no p1.cell, na
-## frente do hospital.
+## monstros pelos do mapa em que o p1 está agora (client/tmwBr/maps/<id>.tmx).
+## O jogador começa no p1.cell, na frente do hospital.
 ##
 ## Inventário (à direita; I mostra e esconde): o clique num item pede ao
 ## servidor para equipar ou tirar (p1.equip/unequip) ou para usar (p1.useItem),
@@ -79,7 +74,6 @@ extends Node2D
 ## jogador pelo sinal p1.equipChanged.
 
 const Item = Enums.Item
-const ServidorMonstros := preload("res://testes/servidorMonstros.gd")
 ## Para testar o equipamento: um de cada posição, a Setzer e o Escudo de Aço da
 ## espada da rocha (os dois pedem o nível 50, e o p1 começa nele), a saia,
 ## que é só feminina (o p1 é masculino), e o arco com dois tipos de flecha.
@@ -186,8 +180,12 @@ var npcs: Array[TmwNpc] = []
 var itensChao: Dictionary[int, TmwFloorItem] = {}
 ## O NPC destacado, com quem a ação interact fala (null = ninguém perto).
 var alvo: TmwNpc
-## O servidor de monstros do mapa da tela (um por mapa).
-var monstros: ServidorMonstros
+## Os monstros do mapa da tela, pelo id do servidor (ver _criarMonstros), e os
+## que o servidor já matou (o corpo cai depois: ver _morreu).
+var monstros: Dictionary[int, TmwMob] = {}
+var _mortos: Dictionary[TmwMob, bool] = {}
+## As classes sem sprite no monsters.xml (avisadas uma vez).
+var _semSprite: Dictionary[int, bool] = {}
 ## O painel do inventário e a lista dos itens do p1 (ver _criarInventario).
 var inventario: PanelContainer
 var listaItens: ItemList
@@ -331,7 +329,7 @@ func _mirarEm(centro: Vector2, raio: float, de := Vector2.INF) -> bool:
 	var melhor: TmwMob = null
 	var melhorDist := INF
 	var melhorPrioridade := 99
-	for mob in monstros.monstros:
+	for mob: TmwMob in monstros.values():
 		if mob.bodyCenter().distance_to(centro) > raioPx or mob in _pulados or not _presente(mob):
 			continue
 		var dist := mob.bodyCenter().distance_to(de)
@@ -365,15 +363,15 @@ func _mirarPerto() -> bool:
 
 ## A preferência da mira (menor = melhor): 0 é o já marcado (o alvo, ou o do
 ## Shift + clique), 1 quem tem o p1 de alvo (atacando ou indo atacar), 2 o
-## agressivo (que ataca quem chega perto) e 3 os outros. O alvo e o modo vêm
-## do servidor de monstros (ver o _mirarEm).
+## agressivo (que ataca quem chega perto) e 3 os outros. O alvo e o modo são
+## lidos direto do servidor: pela rede, o cliente teria de deduzir pelos golpes.
 func _prioridade(mob: TmwMob) -> int:
 	if mob == selecionado:
 		return 0
-	var st: StatusMonstro = monstros.status.get(mob)
-	if st and st.alvo == p1:
+	var m := servidor.getMob(mob.mobId)
+	if m and m.target == p1:
 		return 1
-	if st and st.mode & ServidorMonstros.MODE_AGGRESSIVE:
+	if m and m.status.mode & MobRes.Mode.AGGRESSIVE:
 		return 2
 	return 3
 
@@ -498,7 +496,7 @@ func _seguirObjetivo() -> void:
 				_pulados.append(item)  # de outro dono: o automático passa ao próximo
 		elif not _noAlcance:
 			_noAlcance = true
-			monstros.atacar(p1, objetivo as TmwMob)
+			p1.attack((objetivo as TmwMob).mobId)
 		return
 	_noAlcance = false
 	var tileObjetivo := _tileDe(objetivo)
@@ -568,17 +566,20 @@ func _caminharAte(tile: Vector2i) -> void:
 func _esquecerObjetivo() -> void:
 	objetivo = null
 	_noAlcance = false
-	if monstros:
-		monstros.pararAtaque(p1)
+	if p1:
+		p1.stopAttack()
 	if jogador:
 		jogador.pararAtaque()
 
 
-## O servidor deu um golpe (sinal golpe): o do p1 mostra a animação no jogador,
-## e todo golpe mostra o número em cima do monstro ("errou" no dano 0). O do p1
-## com arco mostra o número quando a flecha chega (o aoAcertar do atacar), e
-## a morte que ele causou espera junto (ver _morreu).
-func _golpe(jogadorServidor: PlayerServer, mob: TmwMob, dano: int, tipo: Batalha.Golpe) -> void:
+## Um jogador golpeou um monstro (Map.playerHitMob): o do p1 mostra a animação
+## no jogador, e todo golpe mostra o número em cima do monstro ("errou" no
+## dano 0). O do p1 com arco mostra o número quando a flecha chega (o aoAcertar
+## do atacar), e a morte que ele causou espera junto (ver _morreu).
+func _golpe(jogadorServidor: PlayerServer, mobId: int, dano: int, tipo: Battle.Hit) -> void:
+	var mob: TmwMob = monstros.get(mobId)
+	if not mob:
+		return
 	if jogadorServidor == p1:
 		_acertosPendentes[mob] = _acertosPendentes.get(mob, 0) + 1
 		jogador.atacar(mob, p1.adelay / 1000.0, _mostrarGolpe.bind(mob, dano, tipo, true))
@@ -590,8 +591,8 @@ func _golpe(jogadorServidor: PlayerServer, mob: TmwMob, dano: int, tipo: Batalha
 
 ## O número do golpe em cima do [param mob]. O do p1 ([param doP1]) que era o
 ## último pendente mostra a morte que esperava por ele.
-func _mostrarGolpe(mob: TmwMob, dano: int, tipo: Batalha.Golpe, doP1 := false) -> void:
-	var cor := COR_CRITICO if tipo == Batalha.Golpe.CRITICO else COR_ERROU if tipo == Batalha.Golpe.ERROU else COR_DANO
+func _mostrarGolpe(mob: TmwMob, dano: int, tipo: Battle.Hit, doP1 := false) -> void:
+	var cor := COR_CRITICO if tipo == Battle.Hit.CRITICAL else COR_ERROU if tipo == Battle.Hit.MISS else COR_DANO
 	_mostrarTexto(str(dano) if dano else 'errou', cor, mob.position)
 	if not doP1 or not _acertosPendentes.has(mob):
 		return
@@ -601,17 +602,18 @@ func _mostrarGolpe(mob: TmwMob, dano: int, tipo: Batalha.Golpe, doP1 := false) -
 		_mostrarMorte(mob)
 
 
-## Um monstro golpeou um jogador (sinal golpeNoJogador): o monstro mostra a
+## Um monstro golpeou um jogador (Map.mobHitPlayer): o monstro mostra a
 ## animação, e, se foi no p1, o número pula do jogador, nas cores do ManaVerse.
-func _golpeNoJogador(mob: TmwMob, jogadorServidor: PlayerServer, dano: int, tipo: Batalha.Golpe) -> void:
-	if jogadorServidor != p1:
+func _golpeNoJogador(mobId: int, jogadorServidor: PlayerServer, dano: int, tipo: Battle.Hit) -> void:
+	var mob: TmwMob = monstros.get(mobId)
+	if jogadorServidor != p1 or not mob:
 		return
-	mob.attack(jogador.position, monstros.status[mob].adelay / 1000.0)
-	var texto := str(dano) if dano else 'desviou' if tipo == Batalha.Golpe.DESVIOU else 'errou'
+	mob.attack(jogador.position, servidor.getMob(mobId).status.adelay / 1000.0)
+	var texto := str(dano) if dano else 'desviou' if tipo == Battle.Hit.DODGE else 'errou'
 	var cor := COR_DANO_NO_JOGADOR
-	if tipo in [Batalha.Golpe.CRITICO, Batalha.Golpe.DESVIOU]:
+	if tipo in [Battle.Hit.CRITICAL, Battle.Hit.DODGE]:
 		cor = COR_CRITICO
-	elif tipo == Batalha.Golpe.ERROU:
+	elif tipo == Battle.Hit.MISS:
 		cor = COR_ERROU_NO_JOGADOR
 	_mostrarTexto(texto, cor, jogador.position)
 	if mob == selecionado:
@@ -626,11 +628,15 @@ func _mostrarTexto(texto: String, cor: Color, origem: Vector2) -> void:
 	add_child(numero)
 
 
-## O monstro morreu (sinal morreu): sai da seleção e deixa de ser o objetivo na
+## O monstro morreu (Map.mobDied): sai da seleção e deixa de ser o objetivo na
 ## hora (o automático já passa ao próximo). Na tela, ele cai quando o dano que
 ## o matou aparece: com a flecha do p1 ainda voando, quando ela chega (no
 ## máximo em MORTE_MAX); senão, agora.
-func _morreu(mob: TmwMob) -> void:
+func _morreu(mobId: int) -> void:
+	var mob: TmwMob = monstros.get(mobId)
+	if not mob:
+		return
+	_mortos[mob] = true
 	if mob == selecionado:
 		_selecionar(null)
 	if mob == objetivo:
@@ -644,13 +650,13 @@ func _morreu(mob: TmwMob) -> void:
 ## O monstro morto cai: o corpo no chão (TmwMob.corpse, pelo corpseTime) e o nó
 ## escondido até renascer. Não faz nada se ele já caiu ou já renasceu.
 func _mostrarMorte(mob: Object) -> void:
-	if not is_instance_valid(mob) or not (mob as TmwMob).visible or not monstros.morto(mob as TmwMob):
+	if not is_instance_valid(mob) or not (mob as TmwMob).visible or not _mortos.has(mob as TmwMob):
 		return
 	var m := mob as TmwMob
 	_acertosPendentes.erase(m)
 	var corpo := m.corpse()
 	mapa.addBeing(corpo)
-	get_tree().create_timer(m.corpseTime(monstros.status[m].speed)).timeout.connect(corpo.queue_free)
+	get_tree().create_timer(m.corpseTime(roundi(mapa.tileSize.x * 1000.0 / m.speed))).timeout.connect(corpo.queue_free)
 	m.visible = false
 
 
@@ -658,7 +664,7 @@ func _mostrarMorte(mob: Object) -> void:
 ## continua na tela até a flecha que o matou chegar, ver _morreu).
 func _presente(ser: TmwBeing) -> bool:
 	return is_instance_valid(ser) and ser.is_visible_in_tree() \
-			and not (ser is TmwMob and monstros and monstros.morto(ser as TmwMob))
+			and not (ser is TmwMob and _mortos.has(ser as TmwMob))
 
 
 ## O servidor deu o item do chão ao p1 (sinal p1.pickedUp): o nome do item
@@ -759,10 +765,9 @@ func _serSobMouse() -> TmwBeing:
 	for npc in npcs:
 		if npc.hovered:
 			return npc
-	if monstros:
-		for mob in monstros.monstros:
-			if mob.hovered and not monstros.morto(mob):
-				return mob
+	for mob in monstros.values():
+		if mob.hovered and not _mortos.has(mob):
+			return mob
 	for item in itensChao.values():
 		if item.hovered and item.visible:
 			return item
@@ -784,13 +789,27 @@ func _atualizarInfoSelecionado() -> void:
 	if not is_instance_valid(selecionado):
 		infoSelecionado.text = ''
 	elif selecionado is TmwMob:
-		infoSelecionado.text = 'Selecionado: monstro %s' % monstros.descrever(selecionado)
+		infoSelecionado.text = 'Selecionado: monstro %s' % _descrever(selecionado as TmwMob)
 	elif selecionado is TmwFloorItem:
 		infoSelecionado.text = 'Selecionado: item no chão %s (%d)' % [selecionado.displayName, (selecionado as TmwFloorItem).item]
 	else:
 		infoSelecionado.text = 'Selecionado: NPC %s' % selecionado.displayName
 	if auto != Auto.NADA:
 		infoSelecionado.text += '\nAutomático: %s em volta (Esc desliga)' % ('atacando' if auto == Auto.ATACAR else 'pegando os itens')
+
+
+## O "investigar": o nome e os números de combate do monstro, lidos do servidor.
+func _descrever(mob: TmwMob) -> String:
+	var texto := '%s (%d)' % [mob.displayName, mob.monster]
+	var m := servidor.getMob(mob.mobId)
+	if not m:
+		return texto
+	var st := m.status
+	return texto + ' · nível %d · HP %d/%d · ataque %d-%d · defesa %d · %s%s%s' % [
+		st.level, st.hp, st.maxHp, st.atk1, st.atk2, st.def,
+		'agressivo' if st.mode & MobRes.Mode.AGGRESSIVE else 'passivo' if st.mode & MobRes.Mode.CAN_ATTACK else 'não ataca',
+		'' if st.mode & MobRes.Mode.CAN_MOVE else ', parado',
+		' · atacando %s' % m.target.playerName if m.target else '']
 
 
 func _criarInfoSelecionado() -> void:
@@ -907,8 +926,7 @@ func _carregar(map: Map) -> void:
 	jogador.parar()
 	_limparNpcs()
 	_limparItensChao()
-	if monstros:
-		monstros.queue_free()
+	_limparMonstros()
 	# o jogador está na fringe, que sai junto com o mapa antigo
 	if jogador.get_parent() != self:
 		jogador.reparent(self, false)
@@ -927,15 +945,7 @@ func _carregar(map: Map) -> void:
 	var quantos := _criarNpcs()
 	_criarItensChao()
 	var fimNpcs := Time.get_ticks_usec()
-	_acertosPendentes.clear()
-	monstros = ServidorMonstros.new()
-	monstros.name = 'Monstros'
-	monstros.mapaServidor = map
-	monstros.golpe.connect(_golpe)
-	monstros.golpeNoJogador.connect(_golpeNoJogador)
-	monstros.morreu.connect(_morreu)
-	add_child(monstros)
-	var quantosMonstros := monstros.iniciar(mapa, map.scene_file_path.get_base_dir().path_join('_mobs.txt'))
+	var quantosMonstros := _criarMonstros()
 	var fim := Time.get_ticks_usec()
 
 	print('mapa %s: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [map.name, mapa.properties.get('name', '?'),
@@ -1130,6 +1140,72 @@ func _itemSaiu(floorId: int, _quem: PlayerServer) -> void:
 		_selecionar(null)
 	item.visible = false
 	item.queue_free()
+
+
+## Um TmwMob por monstro vivo do mapa do servidor (Map.mobList), mexido depois
+## pelos sinais dele. Devolve quantos.
+func _criarMonstros() -> int:
+	for info in servidor.mobList():
+		_mobNasceu(info)
+	servidor.mobSpawned.connect(_mobNasceu)
+	servidor.mobWalked.connect(_mobAndou)
+	servidor.mobDied.connect(_morreu)
+	servidor.playerHitMob.connect(_golpe)
+	servidor.mobHitPlayer.connect(_golpeNoJogador)
+	return monstros.size()
+
+
+## Um monstro nasceu ou renasceu (Map.mobSpawned): [param info] é o do
+## Map.mobList. O que renasce usa o mesmo nó.
+func _mobNasceu(info: Dictionary) -> void:
+	var mob: TmwMob = monstros.get(info.id)
+	if not mob:
+		if _semSprite.has(info.mobClass):
+			return
+		mob = TmwMob.new()
+		mob.monster = info.mobClass
+		if not mob.hasSprite():
+			push_warning('testePraiaPorto: monstro %d sem sprite no monsters.xml' % info.mobClass)
+			_semSprite[info.mobClass] = true
+			mob.free()
+			return
+		mob.mobId = info.id
+		mob.name = 'mob_%d' % info.id
+		mapa.addBeing(mob)
+		monstros[info.id] = mob
+	_mortos.erase(mob)
+	_acertosPendentes.erase(mob)
+	mob.speed = mapa.tileSize.x * 1000.0 / maxi(info.speed, 1)
+	mob.position = mapa.cellCenter(info.cell)
+	mob.visible = true
+	_mobAndou(info.id, info.path)
+
+
+## Um monstro anda (Map.mobWalked): o caminho começa no próximo tile.
+func _mobAndou(mobId: int, caminho: Array[Vector2i]) -> void:
+	var mob: TmwMob = monstros.get(mobId)
+	if not mob:
+		return
+	var pontos := PackedVector2Array()
+	for cell in caminho:
+		pontos.append(mapa.cellCenter(cell))
+	mob.walk(pontos)
+
+
+## Tira os monstros da tela (os nós saem com o mapa antigo) e para de ouvir o
+## servidor do mapa antigo.
+func _limparMonstros() -> void:
+	for mob in monstros.values():
+		mob.queue_free()
+	monstros.clear()
+	_mortos.clear()
+	_acertosPendentes.clear()
+	if servidor and servidor.mobSpawned.is_connected(_mobNasceu):
+		servidor.mobSpawned.disconnect(_mobNasceu)
+		servidor.mobWalked.disconnect(_mobAndou)
+		servidor.mobDied.disconnect(_morreu)
+		servidor.playerHitMob.disconnect(_golpe)
+		servidor.mobHitPlayer.disconnect(_golpeNoJogador)
 
 
 ## Tira os itens do chão da tela e para de ouvir o servidor do mapa antigo.

@@ -17,55 +17,59 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 
 | Nosso código | Original | Portado | Falta ou difere |
 |---|---|---|---|
-| `Batalha.ataqueDoJogador` (`testes/batalha.gd`) | `map/battle.c:2670` `battle_calc_pc_weapon_attack` | ataque normal: acerto, crítico, defesa, planta leva 1 | habilidades, cartas, refino |
-| `Batalha.ataqueDoMonstro` | `map/battle.c:2013` `battle_calc_mob_weapon_attack` | ataque normal: força, crítico, defesa, acerto de 5% a 95%, esquiva perfeita do jogador (`:2605`) | habilidades, estados, cartas do jogador |
-| `Batalha.penalidade` (3 ou mais atacantes) | `map/battle.c:2097` (esquiva) e `:2438` (defesa) `agi_penaly_type`/`vit_penaly_type`; na conta do jogador, `:2766` e `:3561` | os dois do tipo 1 | — |
-| `_outrosNoMonstro` / `_outrosNoJogador` | `map/mob.c:3590` `mob_counttargeted`, `map/pc.c:430` `pc_counttargeted` (o `target_lv`, `ATK_*` em `map/map.h:569`) | pelo último golpe de cada atacante | o `AREA_SIZE` (todos do mapa contam) |
-| `Batalha.attrFix` | `map/battle.c:1592` `battle_attr_fix` + `db/attr_fix.txt` | só o ataque neutro (0) | os outros elementos |
+| `Battle.playerAttack` (`addons/gdMana/server/battle.gd`) | `map/battle.c:2670` `battle_calc_pc_weapon_attack` | ataque normal: acerto, crítico, defesa, planta leva 1 | habilidades, cartas, refino |
+| `Battle.mobAttack` | `map/battle.c:2013` `battle_calc_mob_weapon_attack` | ataque normal: força, crítico, defesa, acerto de 5% a 95%, esquiva perfeita do jogador (`:2605`) | habilidades, estados, cartas do jogador |
+| `Battle.penalty` (3 ou mais atacantes) | `map/battle.c:2097` (esquiva) e `:2438` (defesa) `agi_penaly_type`/`vit_penaly_type`; na conta do jogador, `:2766` e `:3561` | os dois do tipo 1 | — |
+| `PlayerCombat._othersOnMob` / `Mob._othersOnPlayer` | `map/mob.c:3590` `mob_counttargeted`, `map/pc.c:430` `pc_counttargeted` (o `target_lv`, `ATK_*` em `map/map.h:569`) | pelo último golpe de cada atacante (`lastHit`) | o `AREA_SIZE` (todos do mapa contam) |
+| `Battle.attrFix` | `map/battle.c:1592` `battle_attr_fix` + `db/attr_fix.txt` | só o ataque neutro (0) | os outros elementos |
 | crítico no golpe | `map/battle.c:525` `battle_get_critical` | a sorte tirada de novo no golpe | — |
 | `hit`, `flee`, `flee2` | `map/battle.c:449`, `:410`, `:488` `battle_get_hit/flee/flee2` | jogador e monstro, sem estados | — |
 | `def2`, `baseAtk` | `map/battle.c:873`, `:563` `battle_get_def2/baseatk` | idem | — |
 | `adelay`, `amotion`, `dmotion` | `map/battle.c:996`, `:1070`, `:1133` `battle_get_adelay/amotion/dmotion` | idem; `monster_max_aspd` em `:1063` | — |
-| alcance e parede no meio (`_alcanca`, `_semObstaculo`) | `map/battle.c:5387` `battle_check_range` | o caminho "fácil" e, sem ele, o do tile vizinho (`:5424`), com o passo sem sinal de lá (o `tmwa/battle.cpp:2322` corrige) | — |
-| flecha no dano (`Batalha.ataqueDoJogador`) | `map/battle.c:2831` (`state.arrow_atk` com arco), crítico em `:2952`, golpe normal em `:3005` | o `arrow_atk` inteiro no crítico, sorteado no normal | `arrow_hit`, `arrow_cri`, `arrow_ele` (vêm do `equipScript`) |
-| limites (`MAX_HP`, `MIN_ASPD`...) | `conf/battle_athena.conf`, lido em `map/battle.c:5449` `battle_config_read` | constantes no `PlayerServer`/`StatusMonstro` | — |
+| `Map.checkRange`, `Map.isPathClear` | `map/battle.c:5387` `battle_check_range` | o caminho "fácil" e, sem ele, o do tile vizinho (`:5424`), com o passo sem sinal de lá (o `tmwa/battle.cpp:2322` corrige) | — |
+| flecha no dano (`Battle.playerAttack`) | `map/battle.c:2831` (`state.arrow_atk` com arco), crítico em `:2952`, golpe normal em `:3005` | o `arrow_atk` inteiro no crítico, sorteado no normal | `arrow_hit`, `arrow_cri`, `arrow_ele` (vêm do `equipScript`) |
+| limites (`MAX_HP`, `MIN_ASPD`...) | `conf/battle_athena.conf`, lido em `map/battle.c:5449` `battle_config_read` | constantes no `PlayerServer`/`MobStatus` | — |
 
 ## Ataque do jogador
 
 | Nosso código | Original | Portado | Falta ou difere |
 |---|---|---|---|
-| `atacar` (`testes/servidorMonstros.gd`) | `map/pc.c:4978` `pc_attack` | ataque contínuo | — |
-| `_golpear` (um golpe a cada `adelay`) | `map/pc.c:4829` `pc_attack_timer` | um tile a mais que o `attackRange` | — |
-| `pararAtaque` | `map/pc.c:5021` `pc_stopattack` | — | — |
-| `_gastarFlecha` | `map/battle.c:4749` (`arrow_decrement`), `map/clif.c:2790` `clif_arrow_fail` | gasta uma por tiro, antes do dano; sem flecha não atira | — |
-| sinal `golpe` | `map/clif.c:3746` `clif_damage` | a deixa do cliente | — |
+| `PlayerCombat.attack` (`addons/gdMana/server/playerCombat.gd`) | `map/pc.c:4978` `pc_attack` | ataque contínuo | — |
+| `PlayerCombat._hit` (um golpe a cada `adelay`) | `map/pc.c:4829` `pc_attack_timer` | um tile a mais que o `attackRange` | — |
+| `PlayerCombat.stopAttack` | `map/pc.c:5021` `pc_stopattack` | também ao pegar item (o `pc_takeitem`) | — |
+| `PlayerCombat._useArrow` | `map/battle.c:4749` (`arrow_decrement`), `map/clif.c:2790` `clif_arrow_fail` | gasta uma por tiro, antes do dano; sem flecha não atira | — |
+| `Map.playerHitMob`, `Map.mobHitPlayer` | `map/clif.c:3746` `clif_damage` | a deixa do cliente | o `sdelay`/`ddelay` (o cliente lê o `adelay` do servidor) |
 
 ## Monstros
 
 | Nosso código | Original | Portado | Falta ou difere |
 |---|---|---|---|
-| `mobs.tsv`, `StatusMonstro.lerClasse` | `db/mob_db.txt`, lido em `map/mob.c:4538` `mob_readdb` | as colunas que o `mob_readdb` lê | 5 colunas sem uso tiradas |
-| `_lerSpawns` (`_mobs.txt`) | `map/npc.c:1933` `npc_parse_mob` | — | — |
-| `_nascer`, `_sortearTile` | `map/mob.c:1211` `mob_spawn` | tile sorteado na área; 1º passeio 5 s depois (`:1285`) | — |
-| `StatusMonstro._init` (`testes/statusMonstro.gd`) | `map/mob.c:293` `mob_init` | mutações, vida cheia | — |
-| `StatusMonstro._mutar` | `map/mob.c:188` `mob_mutate` (tabelas logo acima) | inclusive o `xpBonus` | — |
-| `StatusMonstro._calcular` | os `battle_get_*` da seção "Combate" | sem estados | — |
-| `StatusMonstro._mrand` | `MRAND` (`rand() % n`) | com n = 0 dá 0 (lá divide por zero) | — |
-| `StatusMonstro.gerarExp` | `map/mob.c:263` `mob_gen_exp` | exp 0 no mob_db | — |
-| `_passear` | `map/mob.c:1884` `mob_randomwalk` (`tmwa/mob.cpp:1734`) | 3 a 6 s parado (`:1876`), até 12 tiles | — |
-| `TmwMob.stopAtNextTile` | `map/mob.c:1359` `mob_stop_walking` (tipo 3 em `:2647`) | termina o passo e espera o `dmotion` | — |
-| `CAN_MOVE` | `map/mob.c:674` `mob_can_move` | bit do `mode` | — |
-| `_danificar` | `map/mob.c:2583` `mob_damage` | `dmglog` (`:2665`), `attacked_id` (`:2686`), o `canmove_tick` do `dmotion` (`mob_stop_walking` tipo 2, `:1392`) | — |
-| `_pensar` (a cada 100 ms) | `map/mob.c:1940` `mob_ai_sub_hard` (`MIN_MOBTHINKTIME` em `:34`) | revide (`:1999`), agressivo (`:2034`), perseguição (`:2090`), ataque (`:2167`), passeio | habilidades, lacaios, saque, ligação (bit 8), o `mob_ai_lazy` |
-| `_procurar` | `map/mob.c:1560` `mob_ai_sub_hard_activesearch` | a menos de 9 tiles, chance igual entre os vistos | — |
-| `_perseguir`, `_andarAte` | `map/mob.c:2115` (dentro do `mob_ai_sub_hard`), `mob_walktoxy` | o vizinho do alvo, 4 sorteios, recuo de 2 | o caminho é o `TmxMap.findPath` (o `path_search` de verdade) |
-| `_podeAlcancar` | `map/mob.c:1407` `mob_can_reach` | — | — |
-| `_soltarAlvo` | `map/mob.c:1869` `mob_unlocktarget` | passeio em 3 a 6 s | — |
-| `_comecarAtaque` | `map/mob.c:966` `mob_changestate` (`MS_ATTACK`) | o revide espera o `amotion` | — |
-| `_golpeDoMonstro` | `map/mob.c:908` `mob_attack`, `:811` `mob_check_attack` | um golpe a cada `adelay`, alcance + 1 de quem anda | — |
-| `_atacavel`, `MODE_PODE_ATACAR` | `map/mob.c:1498` `mob_target`, o `mode & 0x80` | vivo, no mapa, sem invencibilidade | esconder-se, GM |
-| `_darExp` (fórmula do Fate) | `map/mob.c:2933` (dentro do `mob_damage`); bônus de grupo `damage_bonus_factor` em `:2575` | os donos dos drops (`mvp_sd`, `second_sd`, `third_sd`, `:2890`) | a fórmula do jAthena (`:2920`) está comentada lá |
-| `_sortearDrops` | `map/mob.c:2998` (dentro do `mob_damage`), o timer em `:3034`, `:2426` `mob_delay_item_drop` | no chão 500 ms + 1 ms por drop depois, com os 3 donos (`item_auto_get: no`) | drops de MVP, `drops_by_luk` (0 no TMW-BR) |
+| `MobRes` (`addons/gdMana/shared/mobRes.gd`), `afterRead`; `mobs.tsv` lido pelo `db._loadMobs` | `db/mob_db.txt`, lido em `map/mob.c:4538` `mob_readdb` | as colunas que o `mob_readdb` lê; chance de drop nos limites | 5 colunas sem uso tiradas |
+| `MobRes.generateExp` | `map/mob.c:263` `mob_gen_exp` | exp 0 no mob_db | — |
+| `MobSpawnNode`, `Map._spawnMobs` | `map/npc.c:1933` `npc_parse_mob` | classe, quantidade, área, `delay1`/`delay2` | o evento (`Mob007::On1002`) |
+| `Mob._spawn`, `_randomSpawnCell` (`addons/gdMana/server/mob.gd`) | `map/mob.c:1211` `mob_spawn` | tile sorteado na área; 1º passeio 5 s depois (`:1285`) | o 1º passeio é sorteado de 0 a 6 s |
+| `MobStatus._init` (`addons/gdMana/server/mobStatus.gd`) | `map/mob.c:293` `mob_init` | mutações, vida cheia | — |
+| `MobStatus._mutate` | `map/mob.c:188` `mob_mutate` (tabelas logo acima) | inclusive o `xpBonus` | — |
+| `MobStatus._calc` | os `battle_get_*` da seção "Combate" | sem estados | — |
+| `MobStatus._mrand` | `MRAND` (`rand() % n`) | com n = 0 dá 0 (lá divide por zero) | — |
+| `Mob._process` (o passo), `_stepTime` | `map/mob.c:713` `mob_walk`, `:696` `calc_next_walk_step` | um tile por `speed` ms, 1,4 vez na diagonal | — |
+| `Mob._setPath` | `map/mob.c:1117` `mob_walktoxy` (`change_walk_target`, `:1132`) | o caminho novo segue do fim do passo em curso | — |
+| `Mob._randomWalk` | `map/mob.c:1884` `mob_randomwalk` (`tmwa/mob.cpp:1734`) | 3 a 6 s parado (`:1876`), até 12 tiles | — |
+| `MapGrid.easyPath`, `canMove` | `map/path.c:271` `path_search` (o modo fácil), `:196` `can_move` | diagonal até alinhar, depois reto | — |
+| `Mob.stopAtNextTile` | `map/mob.c:1359` `mob_stop_walking` (tipo 3 em `:2647`) | termina o passo e espera o `dmotion` | — |
+| `MobRes.Mode.CAN_MOVE` | `map/mob.c:674` `mob_can_move` | bit do `mode` | — |
+| `Mob.takeDamage` | `map/mob.c:2583` `mob_damage` | `dmglog` (`:2665`), `attacked_id` (`:2686`), o `canmove_tick` do `dmotion` (`mob_stop_walking` tipo 2, `:1392`) | — |
+| `Mob._think` (a cada 100 ms) | `map/mob.c:1940` `mob_ai_sub_hard` (`MIN_MOBTHINKTIME` em `:34`) | revide (`:1999`), agressivo (`:2034`), perseguição (`:2090`), ataque (`:2167`), passeio | habilidades, lacaios, saque, ligação (bit 8), o `mob_ai_lazy` |
+| `Mob._search` | `map/mob.c:1560` `mob_ai_sub_hard_activesearch` | a menos de 9 tiles, chance igual entre os vistos | — |
+| `Mob._chase`, `_walkTo` | `map/mob.c:2115` (dentro do `mob_ai_sub_hard`), `mob_walktoxy` | o vizinho do alvo, 4 sorteios, recuo de 2 | o caminho é o `Map.findPath` (o `path_search` de verdade) |
+| `Mob._canReach` | `map/mob.c:1407` `mob_can_reach` | — | — |
+| `Mob._unlockTarget` | `map/mob.c:1869` `mob_unlocktarget` | passeio em 3 a 6 s | — |
+| `Mob._startAttack` | `map/mob.c:966` `mob_changestate` (`MS_ATTACK`) | o revide espera o `amotion` | — |
+| `Mob._attack` | `map/mob.c:908` `mob_attack`, `:811` `mob_check_attack` | um golpe a cada `adelay`, alcance + 1 de quem anda | — |
+| `Mob._canTarget`, `MobRes.Mode.CAN_ATTACK` | `map/mob.c:1498` `mob_target`, o `mode & 0x80` | vivo, no mapa, sem invencibilidade | esconder-se, GM |
+| `Mob._giveExp` (fórmula do Fate) | `map/mob.c:2933` (dentro do `mob_damage`); bônus de grupo `damage_bonus_factor` em `:2575` | os donos dos drops (`mvp_sd`, `second_sd`, `third_sd`, `:2890`) | a fórmula do jAthena (`:2920`) está comentada lá |
+| `Mob._dropItems` | `map/mob.c:2998` (dentro do `mob_damage`), o timer em `:3034`, `:2426` `mob_delay_item_drop` | no chão 500 ms + 1 ms por drop depois, com os 3 donos (`item_auto_get: no`) | drops de MVP, `drops_by_luk` (0 no TMW-BR) |
+| `Mob._die` (hora de renascer) | `map/mob.c:1156` `mob_setdelayspawn` | `delay1`/`delay2`, mínimo 5 s | — |
 
 ## Itens no chão (`addons/gdMana/server/map.gd`, `playerLife.gd`)
 
@@ -78,7 +82,6 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `PlayerServer.takeItem` | `map/clif.c:7603` `clif_parse_TakeItem`, `map/pc.c:3621` `pc_takeitem` | vivo, sem NPC, a até 1 tile; os donos repetidos; para o ataque (pelo `Map.floorItemRemoved`) | peso (`pc_additem` falha) |
 | `Map.FloorItem._ownerAllows` | `map/pc.c:3583` `can_pick_item_up_from` | ninguém, ele mesmo, fora do jogo ou do mapa, a mais de 20 tiles (`drop_pickup_safety_zone`, o padrão em `map/battle.c:5478`) | grupo e casamento |
 | `PlayerServer.dropItem` | `map/clif.c:7643` `clif_parse_DropItem`, `map/pc.c:3545` `pc_dropitem` | vivo, sem NPC; o equipamento não se larga (o `FIXME TMW-BR`, `type > 3` menos a flecha); o `pc_unequipinvyitem`; no tile do jogador, sem dono | o mapflag `no_player_drops`; troca e armazém; sem tile livre, lá o item some do inventário |
-| `_morrer` (hora de renascer) | `map/mob.c:1156` `mob_setdelayspawn` | `delay1`/`delay2` do `_mobs.txt`, mínimo 5 s | — |
 
 ## Jogador: status, itens e equipamento
 

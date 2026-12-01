@@ -3,8 +3,8 @@ class_name PlayerBase extends Node2D
 ## equipamento, conversa) e as quests. O PlayerServer é dividido em camadas,
 ## cada uma em cima da anterior: PlayerBase → PlayerStatus (atributos e status)
 ## → PlayerItems (inventário e equipamento) → PlayerLife (vida, morte e warp)
-## → PlayerServer (conversa e andar). Use sempre o PlayerServer: as outras só
-## separam o código.
+## → PlayerCombat (o ataque) → PlayerServer (conversa e andar). Use sempre o
+## PlayerServer: as outras só separam o código.
 
 ## Fim de uma conversa, normal ou cancelada.
 signal talkEnded(npc: ScriptRes, cancelled: bool)

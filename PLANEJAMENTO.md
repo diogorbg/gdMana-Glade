@@ -18,6 +18,9 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 
 ## Combate
 
+- [ ] Monstros nos scripts: `monster`, `areamonster`, `killmonster`, `mobcount` e o evento de morte do `_mobs.txt` (o `Mob007::On1002`).
+- [ ] O `mob_ai_lazy`: o mapa sem jogador ainda pensa a cada 100 ms.
+
 - [ ] Peso: o máximo, a vida que não volta com metade dele, o item do chão que não cabe.
 - [ ] Nível da profissão e os pontos de habilidade.
 - [ ] Interface: gastar os pontos de atributo (`statusUp`).

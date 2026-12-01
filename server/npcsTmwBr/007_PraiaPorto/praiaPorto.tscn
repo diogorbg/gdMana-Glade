@@ -30,6 +30,7 @@
 [ext_resource type="Script" uid="uid://bmi4pupkssqyu" path="res://server/npcsTmwBr/007_PraiaPorto/espada.gd" id="26_espada"]
 [ext_resource type="Script" uid="uid://c4vsnwdn5vs8t" path="res://server/npcsTmwBr/007_PraiaPorto/magico.gd" id="27_miraj"]
 [ext_resource type="Script" uid="uid://cax05fc0goh10" path="res://server/npcsTmwBr/007_PraiaPorto/magicoCartolas.gd" id="28_cartola"]
+[ext_resource type="Script" uid="uid://csado2v0u7okk" path="res://addons/gdMana/server/mobSpawnNode.gd" id="30_spawn"]
 
 [sub_resource type="Resource" id="Resource_gaspar"]
 script = ExtResource("3_gaspar")
@@ -447,3 +448,203 @@ position = Vector2(5728, 2848)
 script = ExtResource("29_warp")
 destMap = "008-6"
 destCell = Vector2i(112, 171)
+
+[node name="Colmeia 1" type="Node2D" parent="."]
+position = Vector2(5216, 1376)
+script = ExtResource("30_spawn")
+mobClass = 1337
+delay1 = 60000
+
+[node name="Colmeia 2" type="Node2D" parent="."]
+position = Vector2(3872, 800)
+script = ExtResource("30_spawn")
+mobClass = 1337
+delay1 = 60000
+
+[node name="Colmeia 3" type="Node2D" parent="."]
+position = Vector2(5600, 1088)
+script = ExtResource("30_spawn")
+mobClass = 1337
+delay1 = 60000
+
+[node name="Colmeia 4" type="Node2D" parent="."]
+position = Vector2(4544, 832)
+script = ExtResource("30_spawn")
+mobClass = 1337
+delay1 = 60000
+
+[node name="Colmeia 5" type="Node2D" parent="."]
+position = Vector2(4576, 1792)
+script = ExtResource("30_spawn")
+mobClass = 1337
+delay1 = 60000
+
+[node name="Colmeia 6" type="Node2D" parent="."]
+position = Vector2(3456, 1440)
+script = ExtResource("30_spawn")
+mobClass = 1337
+delay1 = 60000
+
+[node name="Colmeia 7" type="Node2D" parent="."]
+position = Vector2(5280, 2464)
+script = ExtResource("30_spawn")
+mobClass = 1337
+delay1 = 60000
+
+[node name="Trasgo de Fogo (5)" type="Node2D" parent="."]
+position = Vector2(4864, 3200)
+script = ExtResource("30_spawn")
+mobClass = 1011
+amount = 5
+size = Vector2i(52, 30)
+
+[node name="Verme (10)" type="Node2D" parent="."]
+position = Vector2(4480, 3200)
+script = ExtResource("30_spawn")
+mobClass = 1002
+amount = 10
+size = Vector2i(31, 17)
+
+[node name="Verme (guloso)(1)" type="Node2D" parent="."]
+position = Vector2(2240, 2560)
+script = ExtResource("30_spawn")
+mobClass = 1002
+size = Vector2i(71, 37)
+delay2 = 120000
+
+[node name="Verme (5)" type="Node2D" parent="."]
+position = Vector2(2240, 1792)
+script = ExtResource("30_spawn")
+mobClass = 1002
+amount = 5
+size = Vector2i(13, 9)
+
+[node name="Verme (10) 2" type="Node2D" parent="."]
+position = Vector2(2176, 1248)
+script = ExtResource("30_spawn")
+mobClass = 1002
+amount = 10
+size = Vector2i(20, 19)
+
+[node name="Verme (10) 3" type="Node2D" parent="."]
+position = Vector2(1216, 1216)
+script = ExtResource("30_spawn")
+mobClass = 1002
+amount = 10
+size = Vector2i(21, 21)
+
+[node name="Verme (5) 2" type="Node2D" parent="."]
+position = Vector2(928, 2432)
+script = ExtResource("30_spawn")
+mobClass = 1002
+amount = 5
+size = Vector2i(10, 8)
+
+[node name="Verme (5) 3" type="Node2D" parent="."]
+position = Vector2(2848, 1312)
+script = ExtResource("30_spawn")
+mobClass = 1002
+amount = 5
+size = Vector2i(14, 11)
+
+[node name="Escorpião (3)" type="Node2D" parent="."]
+position = Vector2(2976, 1568)
+script = ExtResource("30_spawn")
+mobClass = 1003
+amount = 5
+size = Vector2i(11, 6)
+
+[node name="Escorpião (5)" type="Node2D" parent="."]
+position = Vector2(2720, 736)
+script = ExtResource("30_spawn")
+mobClass = 1003
+amount = 5
+size = Vector2i(8, 7)
+
+[node name="Tufo (10)" type="Node2D" parent="."]
+position = Vector2(3680, 992)
+script = ExtResource("30_spawn")
+mobClass = 1020
+amount = 10
+size = Vector2i(33, 15)
+
+[node name="Trasgo Rosa (6) 2min" type="Node2D" parent="."]
+position = Vector2(3456, 832)
+script = ExtResource("30_spawn")
+mobClass = 1018
+amount = 6
+size = Vector2i(34, 12)
+delay1 = 120000
+
+[node name="Cogumelo (8)" type="Node2D" parent="."]
+position = Vector2(4000, 1664)
+script = ExtResource("30_spawn")
+mobClass = 1019
+amount = 8
+size = Vector2i(34, 13)
+
+[node name="Escorpião (5) 2" type="Node2D" parent="."]
+position = Vector2(3648, 2048)
+script = ExtResource("30_spawn")
+mobClass = 1003
+amount = 5
+size = Vector2i(15, 7)
+
+[node name="Trasgo Rosa (6) 2min 2" type="Node2D" parent="."]
+position = Vector2(4576, 1312)
+script = ExtResource("30_spawn")
+mobClass = 1018
+amount = 6
+size = Vector2i(18, 35)
+delay1 = 120000
+
+[node name="Flor (5)" type="Node2D" parent="."]
+position = Vector2(5408, 1792)
+script = ExtResource("30_spawn")
+mobClass = 1014
+amount = 5
+size = Vector2i(28, 28)
+
+[node name="Cogumelo (6)" type="Node2D" parent="."]
+position = Vector2(5344, 992)
+script = ExtResource("30_spawn")
+mobClass = 1019
+amount = 6
+size = Vector2i(26, 15)
+
+[node name="Cogumelo Maligno (3) 2min" type="Node2D" parent="."]
+position = Vector2(5184, 896)
+script = ExtResource("30_spawn")
+mobClass = 1013
+amount = 3
+size = Vector2i(37, 11)
+delay1 = 120000
+
+[node name="Tufo (10) 2" type="Node2D" parent="."]
+position = Vector2(5312, 1728)
+script = ExtResource("30_spawn")
+mobClass = 1020
+amount = 10
+size = Vector2i(24, 27)
+
+[node name="Escorpião (3) 2" type="Node2D" parent="."]
+position = Vector2(4864, 2304)
+script = ExtResource("30_spawn")
+mobClass = 1003
+amount = 3
+size = Vector2i(3, 10)
+
+[node name="Limo Vermelho (3)" type="Node2D" parent="."]
+position = Vector2(5376, 2464)
+script = ExtResource("30_spawn")
+mobClass = 1008
+amount = 3
+size = Vector2i(23, 11)
+delay1 = 60000
+
+[node name="Verme (5) 4" type="Node2D" parent="."]
+position = Vector2(3744, 3584)
+script = ExtResource("30_spawn")
+mobClass = 1002
+amount = 5
+size = Vector2i(12, 8)
