@@ -30,7 +30,6 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 ## Fase 3: conforto ao escrever NPC
 
 - [ ] Toque ao chegar sem andar (o `pc_movepos` do eAthena).
-- [ ] Warp: `"Random"` e destino em parede.
 - [ ] Comandos que faltam: `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`.
 
 ## Arquivos grandes

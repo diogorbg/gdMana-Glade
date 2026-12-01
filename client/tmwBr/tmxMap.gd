@@ -111,8 +111,9 @@ class Tileset:
 
 
 var _tilesets: Array[Tileset] = []
-## A grade do [method findPath] (null = ainda não montada para este mapa).
-var _astar: AStarGrid2D
+## As paredes como o servidor as vê (ver [method grid]; null = ainda não
+## montada para este mapa).
+var _grid: MapGrid
 
 
 ## caminho → cena montada (.scn do bakeTmx.gd) já carregada. Guardar a cena é
@@ -191,7 +192,7 @@ func clear() -> void:
 		_border = null
 	collision = null
 	fringe = null
-	_astar = null
+	_grid = null
 	objects.clear()
 	properties.clear()
 	_tilesets.clear()
@@ -258,35 +259,24 @@ func isWall(cell: Vector2i) -> bool:
 	return data != null and data.get_collision_polygons_count(0) > 0
 
 
-## Caminho de [param from] até [param to] desviando das paredes, tile a tile
-## (o A* da Godot, AStarGrid2D): começa no [param from] e anda em 8 direções,
-## mas só corta na diagonal com os dois vizinhos livres (como o can_move do
-## tmwa). Se o [param to] é parede ou não tem como chegar, vai até o tile mais
-## perto dele. Vazio = sem mapa.
+## Caminho de [param from] até [param to] desviando das paredes, tile a tile:
+## o [method MapGrid.findPath] da [method grid], a mesma regra do servidor.
+## Vazio = sem mapa.
 func findPath(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
-	var path: Array[Vector2i] = []
-	if mapSize == Vector2i.ZERO:
-		return path
-	if _astar == null:
-		_buildPathGrid()
-	var last := mapSize - Vector2i.ONE
-	path.assign(_astar.get_id_path(from.clamp(Vector2i.ZERO, last), to.clamp(Vector2i.ZERO, last), true))
-	return path
+	return grid().findPath(from, to)
 
 
-## A grade do findPath, com as paredes da camada de colisão (montada na
-## primeira busca de cada mapa).
-func _buildPathGrid() -> void:
-	_astar = AStarGrid2D.new()
-	_astar.region = Rect2i(Vector2i.ZERO, mapSize)
-	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
-	_astar.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
-	_astar.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
-	_astar.update()
-	if collision:
-		for cell in collision.get_used_cells():
-			if isWall(cell) and _astar.is_in_boundsv(cell):
-				_astar.set_point_solid(cell)
+## As paredes do mapa (as da camada de colisão, ver [method isWall]) num
+## MapGrid do gdMana, o que o servidor também usa (o bakeTmx.gd a salva para
+## o Map). Montada na primeira vez de cada mapa.
+func grid() -> MapGrid:
+	if _grid == null:
+		_grid = MapGrid.create(mapSize)
+		if collision:
+			for cell in collision.get_used_cells():
+				if isWall(cell):
+					_grid.setWall(cell)
+	return _grid
 
 
 ## Centro do tile [param cell], em coordenadas do mapa (é onde o TMW põe os seres).

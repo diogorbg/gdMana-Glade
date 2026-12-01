@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://b1vvhfty5ojhy" path="res://addons/gdMana/server/map.gd" id="1_map"]
+[ext_resource type="Resource" uid="uid://k7s6kubilfsy" path="res://shared/maps/007-4_grid.res" id="1_grid"]
 [ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://addons/gdMana/server/scriptNode.gd" id="2_node"]
 [ext_resource type="Script" uid="uid://bqy3gnt4dlmui" path="res://server/npcsTmwBr/007-4_VilaPescadores/banqueiroJonas.gd" id="3_jonas"]
 [ext_resource type="Script" uid="uid://rgsia00eon4k" path="res://server/npcsTmwBr/007-4_VilaPescadores/estoquistaEstevao.gd" id="4_estevao"]
@@ -51,6 +52,7 @@ name = "Arauto Premiador"
 
 [node name="007-4" type="Node"]
 script = ExtResource("1_map")
+grid = ExtResource("1_grid")
 
 [node name="banqueiroJonas" type="Node2D" parent="."]
 position = Vector2(2176, 1824)

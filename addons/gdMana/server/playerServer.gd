@@ -5,8 +5,14 @@ class_name PlayerServer extends PlayerLife
 ## PlayerBase, os atributos e o status no PlayerStatus, o inventário e o
 ## equipamento no PlayerItems, e a vida, a morte e o warp no PlayerLife.
 
+## O último tile de parede que o moveTo recusou (para avisar uma vez só).
+var _refusedCell := Vector2i(-1, -1)
+
 func _ready() -> void:
 	if not playerName: playerName = name
+	# como o pc_setpos da entrada no jogo: em parede, vai para um tile livre
+	var map := get_parent() as Map
+	if map: cell = map.landingCell(cell)
 	calcStatus()
 	# como o clif_parse_LoadEndAck: o jogador que acabou de entrar não é atacado
 	_setInvincible()
@@ -183,12 +189,19 @@ func listCopies() -> void:
 ## Conversando, não toca em nada. Chegar num tile pelo warp não conta: quem
 ## cai em cima de um warp ou de uma área só a toca depois de andar.
 ## Andar acaba a invencibilidade (como o clif_parse_WalkToXY).
+## O tile de parede (ou fora do mapa) é recusado: o jogador continua no
+## anterior para o servidor (Map.isWall; avisa uma vez por tile recusado).
 func moveTo(to: Vector2i) -> void:
 	if to == cell: return
+	var map := get_parent() as Map
+	if map and map.isWall(to):
+		if to != _refusedCell:
+			_refusedCell = to
+			debugVar('moveTo: %s é parede em %s: %s continua em %s.' % [to, map.name, playerName, cell])
+		return
 	cell = to
 	_movedAt = Time.get_ticks_msec()
 	endInvincible()
-	var map := get_parent() as Map
 	var node := map.touchAt(to) if map else null
 	if not node:
 		_touchedNpc = ''

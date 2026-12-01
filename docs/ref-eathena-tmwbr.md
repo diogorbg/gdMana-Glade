@@ -116,6 +116,10 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `map.npcList`, `map.npcChanged` | `map/clif.c:1336` `clif_spawnnpc`, `map/clif.c:736` `clif_clearchar` (pelo `map/npc.c:87` `npc_enable`) | o que o cliente desenha e o liga/desliga | lá, só vai para quem está na área (`AREA_SIZE`), e o NPC desligado nem é mandado; aqui, a lista leva todos do mapa |
 | `map.isNpcNear` (no `talkNpc`), `Map.AREA_SIZE` | `map/npc.c:881` `npc_checknear` (o `area_size` 14 em `map/battle.c:5647`) | fala com o NPC a até `AREA_SIZE + 1` tiles; classe negativa (`sprite` -1) sempre | não confere a cada resposta (o `npc_scriptcont`, `map/npc.c:970`) |
 | `Map.distance` | `map/battle.c:36` e `map/mob.c:1334` `distance` | o maior dos dois eixos | — |
-| `player.warp` | `map/script.c:2256` `buildin_warp` | `SavePoint` e `Save` | `Random`; o `noreturn` do mapa |
+| `player.warp` | `map/script.c:2256` `buildin_warp` | `SavePoint`, `Save` e `Random` | o `noreturn` e o `noteleport` do mapa |
+| `map.landingCell` (no `warp` e no `_ready`) | `map/pc.c:4180` (dentro do `pc_setpos`) | parede, fora do mapa ou (0, 0) = tile livre sorteado fora da beirada | lá, sorteia sem limite; aqui, 1000 vezes |
+| `MapGrid.randomFreeCell` | `map/pc.c:4229` `pc_randomwarp` | 1000 sorteios, x de 1 a largura - 2 | — |
+| `MapGrid` | o `.gat` (`map/map.c:1676` `map_readmap`) | parede = 1 | só livre e parede (o `.gat` tem outros tipos, como o 5, que lá também não se anda) |
+| `moveTo` recusa parede | `map/pc.c:4359` `pc_walk` (o caminho do `path_search` não entra em parede) | o tile de parede não muda o `cell` | não confere se o tile é vizinho do anterior |
 | `_caminhoFacil` (monstros) | `map/path.c:271` `path_search` (`tmwa/path.cpp`) | diagonal até alinhar, depois reto | — |
-| `_podeMover`, `TmxMap.findPath` (diagonal) | `map/path.c:196` `can_move` (`tmwa/path.cpp:227`) | diagonal só com os dois vizinhos livres | o `findPath` usa o `AStarGrid2D` |
+| `_podeMover`, `MapGrid.findPath` (diagonal; o `TmxMap.findPath` e o `map.findPath` usam ele) | `map/path.c:196` `can_move` (`tmwa/path.cpp:227`) | diagonal só com os dois vizinhos livres | o `findPath` usa o `AStarGrid2D` |

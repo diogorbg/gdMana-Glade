@@ -936,9 +936,10 @@ func _carregar(map: Map) -> void:
 			mapa.properties.get('name', '?'), mapa.tmxPath.get_file(), 'cena montada' if pelaCena else 'montado na hora']
 
 
-## Põe o jogador no tile [param cell] (ou no livre mais perto dele).
+## Põe o jogador no tile [param cell] (o do servidor, que já não é parede:
+## Map.landingCell).
 func _porJogador(cell: Vector2i) -> void:
-	jogador.position = mapa.cellCenter(_livreMaisPerto(cell))
+	jogador.position = mapa.cellCenter(cell)
 	camera.reset_smoothing()
 
 
@@ -1342,14 +1343,3 @@ class NumeroDano extends Node2D:
 	## O texto centrado no ponto, subindo com a altura.
 	func _mostrar() -> void:
 		_texto.position = Vector2(_pos.x - _texto.size.x / 2.0, _pos.y - _pos.z - _texto.size.y)
-
-
-## O tile sem parede mais perto de [param cell] (procura em quadrados crescentes).
-func _livreMaisPerto(cell: Vector2i) -> Vector2i:
-	for raio in 20:
-		for y in range(-raio, raio + 1):
-			for x in range(-raio, raio + 1):
-				var c := cell + Vector2i(x, y)
-				if maxi(absi(x), absi(y)) == raio and not mapa.isWall(c):
-					return c
-	return cell

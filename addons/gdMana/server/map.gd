@@ -18,6 +18,11 @@ const AREA_SIZE := 14
 ## o NPC (no eAthena, o clif_spawnnpc e o clif_clearchar).
 signal npcChanged(npcId: String, enabled: bool)
 
+## As paredes do mapa (o .gat do eAthena; no TMW-BR, salvas pelo
+## client/tmwBr/bakeTmx.gd em shared/maps/). Sem ela, nada é parede: o warp
+## vai aonde o script mandar, e o moveTo aceita qualquer tile.
+@export var grid: MapGrid
+
 var npcs: Dictionary[String, ScriptRes]
 ## NPCs que já rodaram o _onInit, pelo npcId.
 var _initialized: Dictionary[String, bool] = {}
@@ -107,6 +112,30 @@ static func cellOf(pos: Vector2) -> Vector2i:
 static func distance(a: Vector2i, b: Vector2i) -> int:
 	var d := (a - b).abs()
 	return maxi(d.x, d.y)
+
+## Se o tile `cell` é parede ou fica fora do mapa (sem grid, nada é).
+func isWall(cell: Vector2i) -> bool:
+	return grid != null and grid.isWall(cell)
+
+## Caminho de `from` até `to` desviando das paredes (MapGrid.findPath). Vazio
+## sem grid.
+func findPath(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	if grid: return grid.findPath(from, to)
+	var none: Array[Vector2i] = []
+	return none
+
+## Um tile livre sorteado do mapa (o pc_randomwarp do eAthena). MapGrid.NO_CELL
+## sem grid ou sem tile livre.
+func randomFreeCell() -> Vector2i:
+	return grid.randomFreeCell() if grid else MapGrid.NO_CELL
+
+## O tile onde quem chega ao tile `cell` fica de fato (o pc_setpos do
+## eAthena): o próprio `cell` ou, se ele é parede, fora do mapa ou o (0, 0), um
+## tile livre sorteado do mapa. Sem grid (ou sem tile livre), o `cell`.
+func landingCell(cell: Vector2i) -> Vector2i:
+	if not grid or (cell != Vector2i.ZERO and not grid.isWall(cell)): return cell
+	var free := grid.randomFreeCell()
+	return cell if free == MapGrid.NO_CELL else free
 
 ## O mapa carregado `mapId` (um irmão deste com esse nome; ele mesmo, se for o
 ## nome dele). null = não está carregado.

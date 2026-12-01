@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://b1vvhfty5ojhy" path="res://addons/gdMana/server/map.gd" id="1_map"]
+[ext_resource type="Resource" uid="uid://0liwpum4cn2p" path="res://shared/maps/007_grid.res" id="1_grid"]
 [ext_resource type="Script" uid="uid://d4c8skujb3sfi" path="res://addons/gdMana/server/warpNode.gd" id="29_warp"]
 [ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://addons/gdMana/server/scriptNode.gd" id="2_node"]
 [ext_resource type="Script" uid="uid://0n4coxj8tiwx" path="res://server/npcsTmwBr/007_PraiaPorto/gaspar.gd" id="3_gaspar"]
@@ -156,6 +157,7 @@ name = "Nº 3"
 
 [node name="007" type="Node"]
 script = ExtResource("1_map")
+grid = ExtResource("1_grid")
 
 [node name="gaspar" type="Node2D" parent="."]
 position = Vector2(5600, 2976)

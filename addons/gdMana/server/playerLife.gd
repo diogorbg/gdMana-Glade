@@ -178,7 +178,10 @@ func _isWalking() -> bool:
 ## a próxima fala aparece no mapa novo. Trocando de mapa, as cópias dos outros
 ## NPCs são esquecidas (a próxima conversa com eles roda _onStart de novo).
 ## O mapa "SavePoint" (ou "Save") leva ao ponto de retorno (saveMap, saveCell;
-## o x e o y são ignorados). O "Random" do eAthena ainda não existe.
+## o x e o y são ignorados), e o "Random", a um tile livre sorteado do mapa
+## atual (o pc_randomwarp; sem o Map.grid, não sai do lugar e devolve false).
+## Como o pc_setpos, o destino em parede, fora do mapa ou o (0, 0) vira um tile
+## livre sorteado do mapa de destino (Map.landingCell).
 ## Quem chega fica invencível por INVINCIBLE_TIME (ver invincibleUntil).
 func warp(mapId: String, x: int, y: int) -> bool:
 	if mapId in ['SavePoint', 'Save']:
@@ -187,6 +190,12 @@ func warp(mapId: String, x: int, y: int) -> bool:
 			return false
 		return warp(saveMap, saveCell.x, saveCell.y)
 	var from := get_parent() as Map
+	if mapId == 'Random':
+		var free := from.randomFreeCell() if from else MapGrid.NO_CELL
+		if free == MapGrid.NO_CELL:
+			debugVar('warp Random: o mapa de %s não tem paredes (grid) ou tile livre.' % playerName)
+			return false
+		return warp(from.name, free.x, free.y)
 	var to := from.getMap(mapId) if from else null
 	if not to:
 		_error("warp: o mapa '%s' não está carregado." % mapId)
@@ -195,7 +204,9 @@ func warp(mapId: String, x: int, y: int) -> bool:
 		_forgetOtherCopies()
 		_touchedNpc = ''
 		reparent(to, false)
-	cell = Vector2i(x, y)
+	cell = to.landingCell(Vector2i(x, y))
+	if cell != Vector2i(x, y):
+		debugVar('warp: (%d, %d) de %s é parede, fora do mapa ou o (0, 0): %s foi para %s.' % [x, y, to.name, playerName, cell])
 	# o clif_parse_LoadEndAck, quando o cliente termina de carregar o mapa
 	_setInvincible()
 	# a próxima pausa do script não é repetida: o jogador viu o warp

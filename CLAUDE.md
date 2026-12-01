@@ -56,11 +56,12 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 | Pasta | Conteúdo |
 |---|---|
 | `addons/gdMana/` | Módulo **gdMana** (sem `plugin.cfg`: é só código de runtime). **Não depende do jogo**: nada ali cita `Enums`, `ItemTable`, `NpcBase` nem o autoload `db`. Para conferir, copie só a pasta para um projeto vazio e rode `--check-only` em cada `.gd` (também com só `shared/`, `shared/` + `server/` e `shared/` + `client/`) |
-| `addons/gdMana/shared/` | `DialogChannel`, `NetDialog` (nó das RPCs da conversa), `Registry`, `ItemRes`, `ItemTableRes` |
+| `addons/gdMana/shared/` | `DialogChannel`, `NetDialog` (nó das RPCs da conversa), `Registry`, `ItemRes`, `ItemTableRes`, `MapGrid` (as paredes do mapa) |
 | `addons/gdMana/server/` | `ScriptRes`, `ScriptNode`, `WarpNode`, `Option`, `Map`, `PlayerServer` (em camadas: `PlayerBase` → `PlayerStatus` → `PlayerItems` → `PlayerLife` → `PlayerServer`; `docs/gdmana.md`, "Personagem"), `Server`, `ConsoleChannel`, `SimulatedChannel`, `NetChannel`, `ScriptLang` (tradução por jogador e o `.pot`), `ItemUse` (uso de item), `exportPot.gd` e o `npc.txt` antigo |
 | `addons/gdMana/client/` | `DialogBox` (`.gd` + `.tscn`), `UiChannel` e `NetDialogClient` |
 | `addons/tsvEditor/`, `addons/gdManaTools/` | Plugins de editor (`docs/ferramentas.md`) |
 | `shared/db/` | `items.tsv` (a tabela de itens, do `item_db.txt` do TMW-BR; `docs/dados.md`), `itemIds.gd` (enum `Item`, **gerado**) e `ItemTable` |
+| `shared/maps/` | `<id>_grid.res`: as paredes de cada mapa (`MapGrid`), **geradas** pelo `bakeTmx.gd` e citadas pela cena do `Map` |
 | `server/npcs/` | O jogo no servidor: `Enums` (enum `Quest`; o `Item` vem do `itemIds.gd`), `ItemDb` (autoload `db`), `NpcBase` e os NPCs portados (`.gd` + `.txt` original); `items/`: scripts de uso de item (`ITEM_*`) |
 | `server/npcsTmwBr/` | NPCs do TMW-BR (mapas 007 e 007-4, `.conf` original ao lado), uma cena `Map` por pasta, e o `mobs.tsv` (`docs/dados.md`) |
 | `server/locale/` | Tradução das falas dos NPCs: `server.pot` (**gerado** pelo `exportPot.gd`, não edite) e `pt_BR.po` |
