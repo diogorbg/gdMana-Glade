@@ -202,6 +202,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.warped(map, cell)` | Sinal do warp, para o cliente trocar de mapa. |
 | `player.equipChanged(item, pos, equipado)` / `player.equipment` | Sinal do equipamento (equipar, tirar, ou o `delItem` do último item equipado), para o cliente trocar o sprite / o item de cada posição (um bit de `ItemRes.Loc` por chave). |
 | `map.getMap(id)` / `map.touchAt(cell)` | O mapa carregado `id` (um irmão do `Map`) / o warp ou NPC de área que cobre o tile (se as áreas se sobrepõem, vale o primeiro filho). |
+| `map.npcList()` / `map.npcChanged(id, ligado)` | Os NPCs com aparência, como o cliente os desenha (`id`, `name`, `sprite`, `cell`, `enabled`) / sinal de NPC ligado ou desligado, para o cliente mostrar ou esconder. |
 | `map.isNpcNear(id, cell)` | Do tile `cell` dá para conversar com o NPC? (a até `Map.AREA_SIZE + 1` = 15 tiles; o sem aparência, de qualquer lugar). O `talkNpc` confere e recusa quem está longe (o `npc_checknear` do eAthena). |
 | `Map.distance(a, b)` | A distância em tiles como o eAthena conta: o maior dos dois eixos (a diagonal vale 1). |
 | `player.isFemale()` / `player.isMale()` | Atalhos para `player.sex == PlayerServer.Sex.FEMALE` / `MALE` (no eAthena, `Sex == 0` / `Sex == 1`). |

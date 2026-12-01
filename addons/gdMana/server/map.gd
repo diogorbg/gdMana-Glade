@@ -13,6 +13,11 @@ const TILE_SIZE := 32
 ## (ver isNpcNear).
 const AREA_SIZE := 14
 
+## Um NPC do mapa foi ligado ou desligado (disableNpc/enableNpc, ou o visible
+## do ScriptNode mudado direto): a deixa do cliente para mostrar ou esconder
+## o NPC (no eAthena, o clif_spawnnpc e o clif_clearchar).
+signal npcChanged(npcId: String, enabled: bool)
+
 var npcs: Dictionary[String, ScriptRes]
 ## NPCs que já rodaram o _onInit, pelo npcId.
 var _initialized: Dictionary[String, bool] = {}
@@ -23,7 +28,11 @@ func _ready() -> void:
 			var _npc: ScriptRes = (node as ScriptNode).npc
 			_npc.map = self
 			npcs.get_or_add(node.name, _npc)
+			node.visibility_changed.connect(_npcVisibilityChanged.bind(node))
 			if (node.visible): _initNpc(node.name)
+
+func _npcVisibilityChanged(node: ScriptNode) -> void:
+	npcChanged.emit(node.name, node.visible)
 
 func _initNpc(npcId: String) -> void:
 	_initialized[npcId] = true
@@ -60,6 +69,18 @@ func enableNpc(npcId: String) -> void:
 func isNpcEnabled(npcId: String) -> bool:
 	var node := get_node_or_null(npcId) as ScriptNode
 	return node != null and node.visible
+
+## Os NPCs que o cliente desenha (o que o clif_spawnnpc manda): os que têm
+## aparência (ScriptNode.sprite >= 0), ligados ou não, na ordem dos filhos,
+## cada um como {id (o npcId), name (o nome mostrado), sprite, cell, enabled}.
+## Depois, o npcChanged avisa quem liga e desliga.
+func npcList() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for node in get_children():
+		if node is ScriptNode and node.sprite >= 0:
+			out.append({'id': String(node.name), 'name': node.npc.name, 'sprite': node.sprite,
+				'cell': node.cell(), 'enabled': node.visible})
+	return out
 
 ## O npc_checknear do eAthena: o tile `cell` está perto o bastante do NPC para
 ## conversar (a até AREA_SIZE + 1 tiles, contados pela distance). O NPC sem

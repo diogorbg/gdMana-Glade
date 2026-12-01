@@ -113,6 +113,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `WarpNode` (`_warps.txt`) | `map/npc.c:1310` `npc_parse_warp` | área `xs,ys` + 2 | — |
 | `ScriptNode.touchSize` | `map/npc.c:1547` `npc_parse_script` (o `xs,ys` do cabeçalho) | `xs,ys` × 2 + 1 | — |
 | `moveTo` → `touchAt` | `map/pc.c:4359` `pc_walk`, `map/npc.c:805` `npc_touch_areanpc` | `_touchedNpc` = `areanpc_id` | — |
+| `map.npcList`, `map.npcChanged` | `map/clif.c:1336` `clif_spawnnpc`, `map/clif.c:736` `clif_clearchar` (pelo `map/npc.c:87` `npc_enable`) | o que o cliente desenha e o liga/desliga | lá, só vai para quem está na área (`AREA_SIZE`), e o NPC desligado nem é mandado; aqui, a lista leva todos do mapa |
 | `map.isNpcNear` (no `talkNpc`), `Map.AREA_SIZE` | `map/npc.c:881` `npc_checknear` (o `area_size` 14 em `map/battle.c:5647`) | fala com o NPC a até `AREA_SIZE + 1` tiles; classe negativa (`sprite` -1) sempre | não confere a cada resposta (o `npc_scriptcont`, `map/npc.c:970`) |
 | `Map.distance` | `map/battle.c:36` e `map/mob.c:1334` `distance` | o maior dos dois eixos | — |
 | `player.warp` | `map/script.c:2256` `buildin_warp` | `SavePoint` e `Save` | `Random`; o `noreturn` do mapa |

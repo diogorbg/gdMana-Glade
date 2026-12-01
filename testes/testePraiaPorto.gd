@@ -44,9 +44,9 @@ extends Node2D
 ## (que também está na ui_accept) avança.
 ##
 ## Os NPCs são os do servidor (server/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn,
-## um Map do gdMana com o jogador p1): para cada ScriptNode com aparência, a cena
-## cria um TmwNpc (só o visual e o clique) no tile dele, que some e aparece
-## junto com o ScriptNode (disableNpc/enableNpc). A conversa vai para a
+## um Map do gdMana com o jogador p1): para cada NPC da lista do servidor
+## (Map.npcList), a cena cria um TmwNpc (só o visual e o clique) no tile dele,
+## que some e aparece pelo Map.npcChanged (disableNpc/enableNpc). A conversa vai para a
 ## DialogBox pelo UiChannel, e o jogador não anda enquanto ela está aberta.
 ##
 ## Os monstros vêm do _mobs.txt do mapa: o servidorMonstros.gd faz o papel do
@@ -1046,45 +1046,41 @@ func _destacar(npc: TmwNpc) -> void:
 		alvo.highlighted = true
 
 
-## Um TmwNpc por ScriptNode do servidor que tem sprite. Devolve quantos.
+## Um TmwNpc por NPC que o servidor manda (Map.npcList), se o cliente conhece
+## o sprite dele. Devolve quantos.
 func _criarNpcs() -> int:
-	for node in servidor.get_children():
-		if node is not ScriptNode:
-			continue
+	for info in servidor.npcList():
 		var npc := TmwNpc.new()
-		npc.sprite = node.sprite
+		npc.sprite = info.sprite
 		if not npc.hasSprite():
-			npc.free()  # gatilhos (#regras) e warps não aparecem
+			npc.free()
 			continue
-		npc.name = node.name
-		npc.npcId = node.name
-		npc.displayName = node.npc.name
-		npc.position = mapa.cellCenter(mapa.cellAt(node.position))
-		npc.visible = node.visible
+		npc.name = info.id
+		npc.npcId = info.id
+		npc.displayName = info.name
+		npc.position = mapa.cellCenter(info.cell)
+		npc.visible = info.enabled
 		mapa.addBeing(npc)
-		node.visibility_changed.connect(_sincronizar.bind(node, npc))
 		npcs.append(npc)
+	servidor.npcChanged.connect(_npcMudou)
 	return npcs.size()
 
 
-func _sincronizar(node: ScriptNode, npc: TmwNpc) -> void:
-	npc.visible = node.visible
+## O servidor ligou ou desligou um NPC (Map.npcChanged).
+func _npcMudou(npcId: String, ligado: bool) -> void:
+	for npc in npcs:
+		if npc.npcId == npcId:
+			npc.visible = ligado
 
 
-## Tira os NPCs do mapa da tela e as ligações deles com os ScriptNode.
+## Tira os NPCs do mapa da tela e para de ouvir o servidor do mapa antigo.
 func _limparNpcs() -> void:
 	_destacar(null)
 	for npc in npcs:
 		npc.queue_free()
 	npcs.clear()
-	if not servidor:
-		return
-	for node in servidor.get_children():
-		if node is not ScriptNode:
-			continue
-		for conexao in node.visibility_changed.get_connections():
-			if conexao.callable.get_object() == self:
-				node.visibility_changed.disconnect(conexao.callable)
+	if servidor and servidor.npcChanged.is_connected(_npcMudou):
+		servidor.npcChanged.disconnect(_npcMudou)
 
 
 func _livre() -> bool:
