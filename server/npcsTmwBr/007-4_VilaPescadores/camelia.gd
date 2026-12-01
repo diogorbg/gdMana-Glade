@@ -12,55 +12,39 @@ class_name NPC_Camelia extends NpcBase
 #
 # O "Debug-Camelia" do original (resetar a quest, pular 1 minuto) ficou de
 # fora: a linha do NPC estava comentada.
+#
+# Os rótulos do original são nós do flow(): `goto _x` virou `return _x`.
 
 func _onTalk():
 	setTextVars({'meu': g('minha', 'meu')})
+	await flow(_entrada)
 
-	if getQuestBit(Quest.questMask1, Mask1.CAMELIA_BAU):
-		await _menuFim()
-		return
+## Os `goto` do começo do original, pelo estado da quest.
+func _entrada():
+	if getQuestBit(Quest.questMask1, Mask1.CAMELIA_BAU): return _menuFim
 	match getQuest(Quest.bauCamelia):
-		0:
-			await _inicio()
-			return
-		1:
-			await _procuraEquipamento()
-			return
-		2, 6, 10:
-			# _abraBau
-			dialog('Enfermeira Camélia: Abra o baú com a chave que te dei, por favor!')
-			return
-		3:
-			await _abriuBau()
-			return
-		5:
-			dialog('Enfermeira Camélia: Olá {meu} jovem, que bom que voltou!')
-			await _continuacao2()
-			return
-		7:
-			await _devolveFaca()
-			return
+		0: return _inicio
+		1: return _procuraEquipamento
+		2, 6, 10: return _abraBau
+		3: return _abriuBau
+		5: return _procuraEquipamento2
+		7: return _devolveFaca
 		9:
-			if hasElapsed(getQuestTime(Quest.bauCamelia), HOUR):
-				await _chave3()
-				return
-
+			if hasElapsed(getQuestTime(Quest.bauCamelia), HOUR): return _chave3
 	dialog('Enfermeira Camélia: Olá {meu} jovem. O que posso fazer por você?')
-	if await select('Você poderia me curar?', 'Nada. Obrigado.') == 0: await _curar()
+	if await select('Você poderia me curar?', 'Nada. Obrigado.') == 0: return _curar
 
 # --- Início de conversa... fala como você foi encontrado ------------------
 
 func _inicio():
 	dialog('Enfermeira Camélia: Olá {meu} jovem, que bom que acordou! Já estava ficando preocupada, pois já fazia mais de 24 horas que você estava em um sono profundo...')
 	match await select('Fazia?! E como eu vim parar aqui?', 'Ai... minha cabeça ainda doi.', 'Você poderia me curar?'):
-		0:
-			dialog('Enfermeira Camélia: Você não se lembra?![br]Você foi encontrado, gravemente ferido, por pescadores da região e trazido para cá, pois precisava de cuidados médicos.')
-		1:
-			dialog('Enfermeira Camélia: Com razão![br]Você foi encontrado, gravemente ferido, por pescadores da região e trazido para cá, pois precisava de cuidados médicos.')
-		2:
-			await _curar()
-			return
-	# _explicacao
+		0: dialog('Enfermeira Camélia: Você não se lembra?![br]Você foi encontrado, gravemente ferido, por pescadores da região e trazido para cá, pois precisava de cuidados médicos.')
+		1: dialog('Enfermeira Camélia: Com razão![br]Você foi encontrado, gravemente ferido, por pescadores da região e trazido para cá, pois precisava de cuidados médicos.')
+		2: return _curar
+	return _explicacao
+
+func _explicacao():
 	dialog(
 		'Enfermeira Camélia: Você é muito forte sabia?! E teve muita sorte de ter sobrevivido.',
 		'VOCÊ: Espere, eu não me lembro de onde eu vim. Qual é o meu nome?',
@@ -81,12 +65,9 @@ func _inicio():
 func _procuraEquipamento():
 	dialog('Enfermeira Camélia: Olá {meu} jovem, que bom que voltou!')
 	match await select('Você encontrou algo meu?', 'Você poderia me curar novamente?', 'Só passei para cumprimentar...'):
-		0:
-			await _calcular1()
-		1:
-			await _curar()
-		_:
-			dialog('Enfermeira Camélia: Ok! Então, tchau!')
+		0: return _calcular1
+		1: return _curar
+	dialog('Enfermeira Camélia: Ok! Então, tchau!')
 
 func _calcular1():
 	var espera := 3 * MINUTE
@@ -109,6 +90,9 @@ func _calcular1():
 
 # --- Deixa ficar com a Faca Afiada ----------------------------------------
 
+func _abraBau():
+	dialog('Enfermeira Camélia: Abra o baú com a chave que te dei, por favor!')
+
 func _abriuBau():
 	dialog('Enfermeira Camélia: Você encontrou a faca, {meu} jovem?')
 	if await select('Sim, mas acho que ela não é minha.', 'Sim, é essa mesma!') == 1:
@@ -123,14 +107,18 @@ func _abriuBau():
 		)
 		setQuest(Quest.bauCamelia, 5)
 		setQuestTime(Quest.bauCamelia)
-	await _continuacao2()
+	return _continuacao2
 
 # --- Ganha a chave do baú para pegar a Adaga ------------------------------
 
+func _procuraEquipamento2():
+	dialog('Enfermeira Camélia: Olá {meu} jovem, que bom que voltou!')
+	return _continuacao2
+
 func _continuacao2():
 	match await select('Você encontrou mais alguma coisa?', 'Você poderia me curar?', 'Te vejo depois...'):
-		0: await _calcular2()
-		1: await _curar()
+		0: return _calcular2
+		1: return _curar
 
 func _calcular2():
 	var espera := 10 * MINUTE
@@ -179,7 +167,7 @@ func _devolveFaca():
 			dialog('Enfermeira Camélia: Desta vez você me decepcionou. Como pode vender algo que não era seu?')
 			setQuest(Quest.bauCamelia, 8)
 		2:
-			await _curar()
+			return _curar
 
 # --- Ganha a chave do baú para pegar o Short de Algodão -------------------
 
@@ -215,9 +203,7 @@ func _minutosFaltando(espera: int) -> int:
 # --- Cura e funções diversas ----------------------------------------------
 
 func _curar():
-	if player.baseLevel > 10:
-		await _temPagar()
-		return
+	if player.baseLevel > 10: return _temPagar
 	dialog(
 		'Enfermeira Camélia: Você realmente não me pacere bem.',
 		'Enfermeira Camélia: Mas essa agulhada vai resolver!',
@@ -248,7 +234,7 @@ func _menuFim():
 	dialog('Enfermeira Camélia: Olá {meu} jovem. O que posso fazer por você?')
 	match await select('Você poderia me curar?', 'Você descobriu mais alguma coisa sobre mim?', 'Nada. Obrigado.'):
 		0:
-			await _curar()
+			return _curar
 		1:
 			# _sobreVoce
 			dialog(

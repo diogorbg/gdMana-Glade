@@ -44,6 +44,8 @@ var _lastPause := _Pause.START
 ## contam: comandos com efeito visível (câmera, warp, emote...) devem chamar
 ## _markShown(), senão o next() depois deles gera o aviso de pausa repetida.
 var _shownSincePause := false
+## Pausas até aqui, para o flow() achar um ciclo sem pausa.
+var _pauses := 0
 
 func _onInit() -> void: print('%s._onInit()' % name)
 func _onStart() -> void: print('%s._onStart()' % name)
@@ -413,6 +415,29 @@ func menuLoop(options: Array, limit := 0) -> int:
 			return i
 	return -1 # não chega aqui
 
+## Saltos seguidos sem nenhuma pausa até o flow() desistir (ciclo infinito).
+const FLOW_MAX_HOPS := 100
+
+## Conversa em grafo, o goto do eAthena sem recursão: roda `start` e depois a
+## função que ela devolver, e assim por diante, até uma não devolver nada.
+## Cada rótulo vira uma função, e `goto L_X` vira `return _x` (com argumento,
+## `return _x.bind(arg)`).
+##   func _onTalk(): await flow(_inicio)
+##   func _inicio():
+##       match await select(l("Heal me."), l("Bye.")):
+##           0: return _curar
+func flow(start: Callable) -> void:
+	var step: Variant = start
+	var hops := 0
+	while step is Callable and (step as Callable).is_valid():
+		var pauses := _pauses
+		step = await (step as Callable).call()
+		hops = hops + 1 if _pauses == pauses else 0
+		if hops > FLOW_MAX_HOPS:
+			await _abortTalk('flow(): %d saltos sem nenhuma pausa (um ciclo sem select() nem next()?).' % hops)
+	if step != null and step is not Callable:
+		error('flow(): o nó devolveu %s, e não uma função (ou nada, para terminar).' % [step])
+
 ## Estilo eAthena: devolve o índice da opção, a partir de 0 (o eAthena começa
 ## em 1). Texto vazio ou opIf(false, ...) esconde a opção sem mudar os índices.
 ## Não roda falas nem funções: para isso, use menu().
@@ -618,6 +643,7 @@ func _markShown() -> void:
 	_shownSincePause = true
 
 func _pausedBy(pause: _Pause) -> void:
+	_pauses += 1
 	_lastPause = pause
 	_shownSincePause = false
 

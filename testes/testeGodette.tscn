@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://server/npcs/elmoSailors.gd" id="6_y8v1q"]
 [ext_resource type="Script" uid="uid://btcjbp58kogbc" path="res://server/npcs/npcTopicos.gd" id="8_tpc"]
 [ext_resource type="Script" uid="uid://csdnvxiwkrh0n" path="res://server/npcs/npcIdioma.gd" id="9_idm"]
+[ext_resource type="Script" uid="uid://by8jeemvswlvf" path="res://server/npcsTmwBr/007-4_VilaPescadores/camelia.gd" id="10_cml"]
 
 [sub_resource type="GDScript" id="GDScript_kx6iv"]
 resource_name = "Debug"
@@ -120,6 +121,33 @@ func cenarios() -> Array[Dictionary]:
 			contem = ['Tradutor: Você parece cansado.', 'Tradutor: Bem-vindo, senhor!']},
 		{nome = 'Idioma, p2 em inglês', player = p2, npc = 'npcIdioma', lang = '', escolhas = [1],
 			contem = ['Tradutor: You look tired.', 'Tradutor: Welcome, sir!']},
+		# flow(): cada nó devolve o próximo; _explicacao, _continuacao2 e
+		# _curar são alcançados por mais de um caminho
+		{nome = 'Camélia, início e explicação', player = p1, npc = 'npcCamelia', escolhas = [0],
+			contem = [
+				'→ 0) Fazia?! E como eu vim parar aqui?',
+				'Enfermeira Camélia: Você é muito forte sabia?! E teve muita sorte de ter sobrevivido.',
+				'[quest] bauCamelia: — → 1',
+			]},
+		{nome = 'Camélia, início e cura', player = p1, npc = 'npcCamelia', escolhas = [2], hp = 1,
+			contem = ['→ 2) Você poderia me curar?', 'Enfermeira Camélia: Mas essa agulhada vai resolver!', '[next]']},
+		{nome = 'Camélia, faca, continuação e cura', player = p1, npc = 'npcCamelia',
+			quests = {Q.bauCamelia: 3}, escolhas = [1, 1],
+			contem = [
+				'→ 1) Sim, é essa mesma!', 'Enfermeira Camélia: Que bom que encontrou parte de seu equipamento.',
+				'[quest] bauCamelia: 3 → 4', '→ 1) Você poderia me curar?',
+				'Enfermeira Camélia: Mas essa agulhada vai resolver!',
+			]},
+		{nome = 'Camélia, voltou, continuação e chave 2', player = p1, npc = 'npcCamelia',
+			quests = {Q.bauCamelia: 5}, escolhas = [0, 0], itemsFim = {I.chaveBau: 1},
+			contem = [
+				'Enfermeira Camélia: Olá minha jovem, que bom que voltou!',
+				'→ 0) Você encontrou mais alguma coisa?', '→ 0) Posso ver o que foi encontrado?',
+				'[quest] bauCamelia: 5 → 6',
+			]},
+		{nome = 'Camélia, menu do fim e cura', player = p2, npc = 'npcCamelia',
+			quests = {Q.questMask1: 1 << Enums.Mask1.CAMELIA_BAU}, escolhas = [0],
+			contem = ['Enfermeira Camélia: Olá meu jovem. O que posso fazer por você?', 'Enfermeira Camélia: Mas essa agulhada vai resolver!']},
 	]
 
 func _ready() -> void:
@@ -234,6 +262,12 @@ name = "Tradutor"
 desc = "Um npc de testes da tradução por jogador (l, lg e requestLang)."
 metadata/_custom_type_script = "uid://csdnvxiwkrh0n"
 
+[sub_resource type="Resource" id="Resource_cml01"]
+script = ExtResource("10_cml")
+name = "Camélia"
+desc = "NPC do TMW-BR em grafo (flow), para testar os nós compartilhados."
+metadata/_custom_type_script = "uid://by8jeemvswlvf"
+
 [node name="testeGodette" type="Node" unique_id=1078234003]
 script = SubResource("GDScript_kx6iv")
 metadata/_custom_type_script = "uid://b1vvhfty5ojhy"
@@ -279,4 +313,9 @@ metadata/_custom_type_script = "uid://bs1tse6yspicf"
 [node name="npcIdioma" type="Node2D" parent="." unique_id=1293847561]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_idm01")
+metadata/_custom_type_script = "uid://bs1tse6yspicf"
+
+[node name="npcCamelia" type="Node2D" parent="." unique_id=1735092846]
+script = ExtResource("2_5dcop")
+npc = SubResource("Resource_cml01")
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
