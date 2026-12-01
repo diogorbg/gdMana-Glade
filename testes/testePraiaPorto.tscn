@@ -22,7 +22,7 @@ script = ExtResource("2_tmx")
 
 [node name="p1" type="Node2D" parent="Servidor/007" unique_id=2052800334]
 script = ExtResource("5_player")
-cell = Vector2i(63, 74)
+cell = Vector2i(63, 32)
 saveMap = "007-4"
 saveCell = Vector2i(101, 20)
 baseLevel = 50
