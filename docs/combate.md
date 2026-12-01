@@ -43,7 +43,7 @@ Com 3 ou mais no mesmo alvo (o `agi_penaly` e o `vit_penaly` do TMW-BR, nos dois
 
 ## Itens no chão
 
-Estão no gdMana (`docs/gdmana.md`, "Itens no chão"): os drops caem pelo `Map.addFloorItem` do `mapaServidor`, com os donos do `_darExp`, e o jogador pega pelo `PlayerServer.takeItem`. O `servidorMonstros` ouve o `Map.floorItemRemoved` (`_itemPego`) para parar o ataque de quem pegou (o `pc_stopattack` do `pc_takeitem`).
+Ver `docs/gdmana.md`, "Itens no chão". Aqui, só a ligação: os drops caem pelo `Map.addFloorItem` do `mapaServidor`, e o `_itemPego` (no `Map.floorItemRemoved`) para o ataque de quem pegou.
 
 ## Morte do jogador
 

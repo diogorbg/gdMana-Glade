@@ -32,6 +32,8 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este. Aqui ficam só as regras que valem sempre.
 
+**Documentação resumida e modular:** cada detalhe (regra, número, lista de sinais) fica escrito num lugar só, o doc do assunto. Os outros (outros docs, o README, cabeçalhos de cena) só citam o nome e apontam para lá (ex.: "ver `docs/gdmana.md`, Itens no chão"). Assim, uma mudança se corrige num lugar só. O README leva só a linha curta da tabela de comandos. As tabelas `docs/ref-*.md` são a exceção: o papel delas é ligar cada coisa ao original.
+
 ## Executando
 
 - O editor roda no Windows, mas há um binário Linux **4.7.2 headless** no WSL (`godot` → `~/.local/opt/godot-4.7.2/`). Há também 4.6.1 (`~/.local/opt/godot/`), 4.6.3 e 4.8-beta4 em `~/.local/opt/godot-<versão>/`, só para comparar comportamento numa **cópia** do projeto. Use-o para validar código; o visual (renderização 2.5D, shaders) só o usuário consegue conferir no editor.

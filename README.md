@@ -146,9 +146,8 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.equip(Item.x)` | Equipa o item (o jogador precisa ter) nas posições do `loc` dele, tirando o que estava lá (a arma de duas mãos tira o escudo, e vice-versa). Confere o gênero e o nível mínimo (`lvl`); ignora o pedido durante a conversa e com o jogador morto. O item equipado continua no inventário. | `pc_equipitem` (o pedido do cliente) |
 | `player.unequip(Item.x)` | Tira o item do corpo (ele fica no inventário). Também ignorado durante a conversa e com o jogador morto. | `pc_unequipitem` |
 | `player.nude()` | Tira todo o equipamento (para o NPC: não confere nada). | `nude` |
-| `map.makeItem(Item.x, n, x, y)` | Solta itens no chão, em volta do tile (x, y) do mapa (até 1 tile), sem dono. Somem em 120 s. Para outro mapa: `map.getMap('007').makeItem(...)`. Devolve o id do item no chão (0 = sem tile livre). | `makeitem` |
-| `player.takeItem(id)` | O "pegar" do cliente: pega o item do chão a até 1 tile, se é a vez dele (os donos do drop têm a vez por 15 a 30 s). Ignorado com o jogador morto ou conversando. | `pc_takeitem` (o pedido do cliente) |
-| `player.dropItem(Item.x, n)` | O "largar" do cliente: solta os itens do inventário no chão, sem dono. O equipamento não se larga (regra do TMW-BR), e a flecha largada sai do corpo. Ignorado com o jogador morto ou conversando. | `pc_dropitem` |
+| `map.makeItem(Item.x, n, x, y)` | Solta itens no chão do mapa, sem dono (`docs/gdmana.md`, "Itens no chão"). | `makeitem` |
+| `player.takeItem(id)` / `player.dropItem(Item.x, n)` | O "pegar" e o "largar" do cliente. | `pc_takeitem` / `pc_dropitem` |
 | `player.getEquipId(Loc.WEAPON)` | O item equipado na posição (`ItemRes.Loc`), ou **0** se ela está vazia (no eAthena, -1). `equip_hand1` = `Loc.WEAPON`, `equip_hand2` = `Loc.SHIELD`. | `getequipid` |
 | `player.isEquipped(Item.x)` | Se o item está equipado. | `isequipped` (Hercules, com um item) |
 | `await sleep(1000)` | Espera um tempo (em milissegundos), com o jogador ainda na conversa. Não espera a leitura. | `sleep2(1000)` |
@@ -208,9 +207,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `map.grid` (`MapGrid`) / `map.isWall(cell)` / `map.findPath(de, para)` | As paredes do mapa (o `.gat` do eAthena; no TMW-BR, salvas pelo `bakeTmx.gd` em `shared/maps/`) / se o tile é parede ou fora do mapa / o caminho tile a tile desviando delas (o mesmo do cliente). |
 | `map.randomFreeCell()` / `map.landingCell(cell)` | Um tile livre sorteado (o `pc_randomwarp`) / onde quem chega ao tile fica de fato (o `pc_setpos`: parede, fora do mapa ou (0, 0) = sorteado). |
 | `map.npcList()` / `map.npcChanged(id, ligado)` | Os NPCs com aparência, como o cliente os desenha (`id`, `name`, `sprite`, `cell`, `enabled`) / sinal de NPC ligado ou desligado, para o cliente mostrar ou esconder. |
-| `map.floorItemList()` / `map.floorItemAdded(info)` / `map.floorItemRemoved(id, quem)` | Os itens no chão como o cliente os desenha (`id`, `item`, `amount`, `cell`, `sub`) / sinal do item que caiu / do que saiu (pego por `quem`, ou sumido com `null`). |
-| `map.addFloorItem(Item.x, n, cell, donos)` / `map.clearFloorItem(id)` | Solta no chão com a vez dos donos (até 3; os drops dos monstros) / tira do chão. |
-| `player.pickedUp(item, n)` / `player.pickupFailed(id)` | Sinais do item pego (para o aviso do cliente) / do item que ainda é de outro dono. |
+| `map.addFloorItem(...)`, `clearFloorItem`, `floorItemList`, `floorItemAdded`/`Removed`; `player.pickedUp`/`pickupFailed` | Itens no chão com donos (os drops) e os avisos ao cliente (`docs/gdmana.md`, "Itens no chão"). |
 | `map.isNpcNear(id, cell)` | Do tile `cell` dá para conversar com o NPC? (a até `Map.AREA_SIZE + 1` = 15 tiles; o sem aparência, de qualquer lugar). O `talkNpc` confere e recusa quem está longe (o `npc_checknear` do eAthena). |
 | `Map.distance(a, b)` | A distância em tiles como o eAthena conta: o maior dos dois eixos (a diagonal vale 1). |
 | `player.isFemale()` / `player.isMale()` | Atalhos para `player.sex == PlayerServer.Sex.FEMALE` / `MALE` (no eAthena, `Sex == 0` / `Sex == 1`). |
