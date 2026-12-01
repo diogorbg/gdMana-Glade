@@ -202,6 +202,8 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.warped(map, cell)` | Sinal do warp, para o cliente trocar de mapa. |
 | `player.equipChanged(item, pos, equipado)` / `player.equipment` | Sinal do equipamento (equipar, tirar, ou o `delItem` do último item equipado), para o cliente trocar o sprite / o item de cada posição (um bit de `ItemRes.Loc` por chave). |
 | `map.getMap(id)` / `map.touchAt(cell)` | O mapa carregado `id` (um irmão do `Map`) / o warp ou NPC de área que cobre o tile (se as áreas se sobrepõem, vale o primeiro filho). |
+| `map.isNpcNear(id, cell)` | Do tile `cell` dá para conversar com o NPC? (a até `Map.AREA_SIZE + 1` = 15 tiles; o sem aparência, de qualquer lugar). O `talkNpc` confere e recusa quem está longe (o `npc_checknear` do eAthena). |
+| `Map.distance(a, b)` | A distância em tiles como o eAthena conta: o maior dos dois eixos (a diagonal vale 1). |
 | `player.isFemale()` / `player.isMale()` | Atalhos para `player.sex == PlayerServer.Sex.FEMALE` / `MALE` (no eAthena, `Sex == 0` / `Sex == 1`). |
 | `player.takeDamage(dano)` / `player.died` | O golpe recebido (o `pc_damage` do eAthena): tira da vida e, sem ela, mata (sinal `died`; do nível 20 em diante, perde metade da exp do nível). |
 | `player.respawn()` / `player.respawned` | O "reviver" do cliente: o morto volta com metade da vida, no ponto de retorno (sinal `respawned` antes do warp). |

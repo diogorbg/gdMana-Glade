@@ -12,7 +12,7 @@ Botão por NPC, uso do Croconut e cancelamento. Para testá-la no headless, rode
 
 ## `testes/testeVilaPescadores.tscn`: NPCs do TMW-BR com interface
 
-Instancia o mapa `vilaPescadores.tscn` com o jogador `p1` dentro dele, um botão por NPC, botões para dar GP/itens de quest, pular as esperas e zerar o jogador, e o inventário e as quests à direita. Os itens aparecem como no cliente, com o ícone e o nome do `items.xml` e a descrição na dica.
+Instancia o mapa `vilaPescadores.tscn` com o jogador `p1` dentro dele, um botão por NPC, botões para dar GP/itens de quest, pular as esperas e zerar o jogador, e o inventário e as quests à direita. Os itens aparecem como no cliente, com o ícone e o nome do `items.xml` e a descrição na dica. Sem mapa para andar, o botão de cada NPC põe o `p1` no tile dele antes de falar (senão o `talkNpc` recusa por estar longe).
 
 ## `testes/testeRede.tscn`: rede
 

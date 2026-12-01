@@ -8,6 +8,10 @@ class_name Map
 ## Tamanho do tile, em pixels: a posição dos ScriptNode e WarpNode é o canto
 ## do tile (x * TILE_SIZE, y * TILE_SIZE).
 const TILE_SIZE := 32
+## Raio, em tiles, da área que o jogador "vê" em volta dele (o area_size do
+## battle_athena.conf do TMW-BR). Conversar pede o NPC a até AREA_SIZE + 1
+## (ver isNpcNear).
+const AREA_SIZE := 14
 
 var npcs: Dictionary[String, ScriptRes]
 ## NPCs que já rodaram o _onInit, pelo npcId.
@@ -57,6 +61,15 @@ func isNpcEnabled(npcId: String) -> bool:
 	var node := get_node_or_null(npcId) as ScriptNode
 	return node != null and node.visible
 
+## O npc_checknear do eAthena: o tile `cell` está perto o bastante do NPC para
+## conversar (a até AREA_SIZE + 1 tiles, contados pela distance). O NPC sem
+## aparência (ScriptNode.sprite -1, como os de classe negativa de lá) está
+## sempre perto. Inexistente = não.
+func isNpcNear(npcId: String, cell: Vector2i) -> bool:
+	var node := get_node_or_null(npcId) as ScriptNode
+	if not node: return false
+	return node.sprite < 0 or distance(cell, node.cell()) <= AREA_SIZE + 1
+
 func _npcNode(npcId: String, caller: String) -> ScriptNode:
 	var node := get_node_or_null(npcId) as ScriptNode
 	if not node:
@@ -67,6 +80,12 @@ func _npcNode(npcId: String, caller: String) -> ScriptNode:
 ## O tile da posição `pos` de um nó do mapa (o canto do tile, ver TILE_SIZE).
 static func cellOf(pos: Vector2) -> Vector2i:
 	return Vector2i((pos / TILE_SIZE).floor())
+
+## A distância em tiles entre `a` e `b` como o eAthena conta: o maior dos dois
+## eixos (o quadrado em volta; um passo na diagonal vale 1).
+static func distance(a: Vector2i, b: Vector2i) -> int:
+	var d := (a - b).abs()
+	return maxi(d.x, d.y)
 
 ## O mapa carregado `mapId` (um irmão deste com esse nome; ele mesmo, se for o
 ## nome dele). null = não está carregado.

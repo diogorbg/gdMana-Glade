@@ -24,10 +24,16 @@ func _process(_delta: float) -> void:
 
 ## Conversa com um NPC do mapa e espera ela terminar. `npcId` é o nome do nó
 ## ScriptNode (não o `name` do ScriptRes, que é o mostrado).
-## Devolve false se a conversa nem começou (já conversando, NPC inexistente).
+## Devolve false se a conversa nem começou (já conversando, NPC inexistente,
+## desligado ou longe: o npc_checknear do eAthena, ver Map.isNpcNear).
+## Onde parar para falar é do cliente: aqui só se recusa quem está longe.
 func talkNpc(npcId: String) -> bool:
 	var npc := _mapNpc(npcId)
 	if not npc: return false
+	# não é erro: o cliente pode ter pedido antes de chegar
+	if not (get_parent() as Map).isNpcNear(npcId, cell):
+		debugVar("'%s' está longe de %s %s: conversa ignorada." % [npcId, playerName, cell])
+		return false
 	return await _talk(npc, 0)
 
 ## Usa um item do inventário e espera terminar (o pc_useitem do eAthena).

@@ -87,6 +87,7 @@ const ITENS_INICIAIS: Dictionary[Item, int] = {
 	Item.setzer: 1, Item.escudoAco: 1, Item.adaga: 1, Item.saiaAlgodao: 1,
 	Item.arcoFloresta: 1, Item.flecha: 30, Item.flechaFerro: 10,
 	Item.croconut: 2,
+	Item.gold: 5000,
 }
 const TMX := 'res://client/tmwBr/maps/%s.tmx'
 ## A cena montada pelo client/tmwBr/bakeTmx.gd (ver usarCena).
@@ -111,10 +112,10 @@ const ZOOM_TELA_CHEIA := 3.0
 ## jogador ao NPC para falar com ele.
 const ALCANCE := 2
 ## O NPC aonde não dá para chegar perto (atrás de um balcão): parado no tile
-## mais perto a que chegou, o jogador fala dali, se está a até isso (o
-## npc_checknear do eAthena, AREA_SIZE + 1, com o area_size padrão 14; o
-## ManaVerse não confere).
-const AREA_NPC := 15
+## mais perto a que chegou, o jogador fala dali, se está a até isso (o que o
+## servidor aceita: Map.isNpcNear, o npc_checknear do eAthena; o ManaVerse não
+## confere).
+const AREA_NPC := Map.AREA_SIZE + 1
 ## O ponto que decide o NPC mais perto fica esta distância à frente do jogador,
 ## para preferir quem está na frente a quem está atrás.
 const FRENTE := 24.0
@@ -430,7 +431,7 @@ func _itemPerto() -> TmwFloorItem:
 	var melhor: TmwFloorItem = null
 	var melhorDist := INF
 	for item in monstros.chao.itens:
-		if _distancia(item.cell, centro) > RAIO_AUTO or item in _pulados or not item.is_visible_in_tree():
+		if Map.distance(item.cell, centro) > RAIO_AUTO or item in _pulados or not item.is_visible_in_tree():
 			continue
 		var dist := Vector2(item.cell - tile).length_squared()
 		if dist < melhorDist:
@@ -501,24 +502,17 @@ func _seguirObjetivo() -> void:
 func _perto(tile: Vector2i) -> bool:
 	# o item se pega a até 1 tile (o clif_parse_TakeItem)
 	var alcance: int = ALCANCE if acao == Acao.FALAR else 1 if acao == Acao.PEGAR else p1.attackRange
-	return _distancia(tile, _tileDe(objetivo)) <= alcance
+	return Map.distance(tile, _tileDe(objetivo)) <= alcance
 
 
 ## O NPC aonde não dá para chegar perto (atrás de um balcão, ou noutra parte do
 ## mapa): parado no fim do caminho, se o [param tile] já é o mais perto a que
 ## se chega (o fim de um caminho novo dali), fala dali, a até AREA_NPC tiles.
 func _falarDaqui(tile: Vector2i) -> bool:
-	if acao != Acao.FALAR or jogador.andandoSozinho() or _distancia(tile, _tileDe(objetivo)) > AREA_NPC:
+	if acao != Acao.FALAR or jogador.andandoSozinho() or Map.distance(tile, _tileDe(objetivo)) > AREA_NPC:
 		return false
 	var caminho := mapa.findPath(tile, _tileDe(objetivo))
 	return caminho.is_empty() or caminho[-1] == tile
-
-
-## A distância em tiles como o tmwa conta: o maior dos dois eixos (o quadrado
-## em volta).
-func _distancia(a: Vector2i, b: Vector2i) -> int:
-	var d := (a - b).abs()
-	return maxi(d.x, d.y)
 
 
 ## O tile do [param ser] (o do item no chão é o dele: a origem fica no alto).
@@ -1026,7 +1020,7 @@ func _npcAlvo() -> TmwNpc:
 	var melhor: TmwNpc = null
 	var melhorDist := INF
 	for npc in npcs:
-		if not npc.is_visible_in_tree() or _distancia(tile, mapa.cellAt(npc.position)) > ALCANCE:
+		if not npc.is_visible_in_tree() or Map.distance(tile, mapa.cellAt(npc.position)) > ALCANCE:
 			continue
 		var dist := ponto.distance_squared_to(npc.position)
 		if dist < melhorDist:

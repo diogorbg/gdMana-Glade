@@ -266,7 +266,7 @@ func _seguirAlvo(mob: TmwMob, st: StatusMonstro) -> void:
 		# já está a caminho: não refaz enquanto o destino está perto do alvo, nem
 		# depois do REFAZER_CAMINHO (assim mesmo no original)
 		if mob.isWalking() and not st.atacando and (agora > _proximoPasseio.get(mob, 0.0) \
-				or _tiles(_mapa.cellAt(mob.destination()), p.cell) < 2):
+				or Map.distance(_mapa.cellAt(mob.destination()), p.cell) < 2):
 			return
 		if not _podeAlcancar(mob, p, maxi(st.perseguir, PERSEGUIR)):
 			_soltarAlvo(mob, st)
@@ -345,7 +345,7 @@ func _golpeDoMonstro(mob: TmwMob, st: StatusMonstro) -> void:
 		st.alvo = null
 		return
 	var tile := _mapa.cellAt(mob.position)
-	var distancia := _tiles(tile, p.cell)
+	var distancia := Map.distance(tile, p.cell)
 	if distancia > st.attackRange + (1 if st.mode & MODE_CAN_MOVE else 0):
 		return
 	var agora := _agora()
@@ -372,7 +372,7 @@ func _atacavel(p: PlayerServer) -> bool:
 ## ele (ou até um tile vizinho dele).
 func _podeAlcancar(mob: TmwMob, p: PlayerServer, alcance: int) -> bool:
 	var de := _mapa.cellAt(mob.position)
-	if alcance > 0 and _tiles(de, p.cell) > alcance:
+	if alcance > 0 and Map.distance(de, p.cell) > alcance:
 		return false
 	if de == p.cell or not _caminho(de, p.cell).is_empty():
 		return true
@@ -387,7 +387,7 @@ func _podeAlcancar(mob: TmwMob, p: PlayerServer, alcance: int) -> bool:
 ## O battle_check_range: [param para] está a até [param alcance] tiles de
 ## [param de] e, a 2 ou mais, sem parede no meio (o _semObstaculo).
 func _alcanca(de: Vector2i, para: Vector2i, alcance: int) -> bool:
-	var d := _tiles(de, para)
+	var d := Map.distance(de, para)
 	if d > alcance:
 		return false
 	return d < 2 or _semObstaculo(de, para)
@@ -430,12 +430,7 @@ func _jogadores() -> Array[PlayerServer]:
 
 ## A distância (a maior entre x e y, em tiles) do [param mob] ao [param p].
 func _distancia(mob: TmwMob, p: PlayerServer) -> int:
-	return _tiles(_mapa.cellAt(mob.position), p.cell)
-
-
-static func _tiles(a: Vector2i, b: Vector2i) -> int:
-	var d := (a - b).abs()
-	return maxi(d.x, d.y)
+	return Map.distance(_mapa.cellAt(mob.position), p.cell)
 
 
 # --- Ataque do jogador -------------------------------------------------------
@@ -475,7 +470,7 @@ func _golpear(p: PlayerServer) -> void:
 		return
 	var agora := _agora()
 	var tileMob := _mapa.cellAt(mob.position)
-	var distancia := _tiles(tileMob, p.cell)
+	var distancia := Map.distance(tileMob, p.cell)
 	# o servidor aceita um tile a mais que o alcance, menos com arco
 	var alcance := p.attackRange + (0 if p.weaponType == Batalha.ARCO else 1)
 	if distancia > alcance:

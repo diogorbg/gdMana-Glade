@@ -135,8 +135,7 @@ func _podePegarDe(p: PlayerServer, dono: PlayerServer) -> bool:
 		return true
 	if dono.get_parent() != p.get_parent():
 		return true
-	var d := (dono.cell - p.cell).abs()
-	return maxi(d.x, d.y) > ZONA_SEGURA
+	return Map.distance(dono.cell, p.cell) > ZONA_SEGURA
 
 
 func _process(_delta: float) -> void:

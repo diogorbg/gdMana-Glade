@@ -50,6 +50,9 @@ func _livre() -> bool:
 
 func _falar(npcId: String) -> void:
 	if not _livre(): return
+	# não há mapa para andar: o p1 vai direto ao tile do NPC, senão o servidor
+	# recusa a conversa por estar longe (Map.isNpcNear)
+	p1.cell = (mapa.get_node(npcId) as ScriptNode).cell()
 	await p1.talkNpc(npcId)
 
 func _dar(item: Item, qtd: int) -> void:
