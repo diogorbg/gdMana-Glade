@@ -70,7 +70,7 @@ func _explicacao():
 	await menuLoop([
 		opOnce('Gostei do nome!', [
 			'{camelia}: Que bom! Foi o primeiro que encontrei neste livro de nomes.',
-			'{camelia}: Senão, eu ia te chamar de "paciente %d".' % rand(100, 999),
+			'{camelia}: Senão, eu ia te chamar de "paciente %d".' % rand(3333, 9999),
 		]),
 		opOnce('Onde estão minhas coisas?',
 			'{camelia}: Você chegou aqui só com a roupa do corpo e uma faca... mais nada.'),
