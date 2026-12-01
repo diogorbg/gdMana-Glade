@@ -236,6 +236,8 @@ var barraVida: ProgressBar
 var barraMana: ProgressBar
 var barraExp: ProgressBar
 var textoNivel: Label
+## O "invencível" que o textoNivel mostra (ver _process).
+var _invencivel := false
 ## O aviso de morte, com a frase e o botão Reviver (ver _criarAvisoMorte).
 var avisoMorte: PanelContainer
 var _fraseMorte: Label
@@ -250,6 +252,7 @@ func _ready() -> void:
 	p1.died.connect(_jogadorMorreu)
 	p1.respawned.connect(_jogadorReviveu)
 	p1.leveledUp.connect(_subiuDeNivel)
+	p1.statusChanged.connect(_atualizarBarras.unbind(2))
 	jogador.genero = 'female' if p1.isFemale() else 'male'
 	jogador.interrompido.connect(_interrompido)
 	_criarInventario()
@@ -286,8 +289,11 @@ func _physics_process(_delta: float) -> void:
 		p1.moveTo(mapa.cellAt(jogador.position))
 
 
+## O resto das barras muda pelo p1.statusChanged; a invencibilidade acaba
+## sozinha, pelo relógio, sem aviso do servidor.
 func _process(_delta: float) -> void:
-	_atualizarBarras()
+	if p1.isInvincible() != _invencivel:
+		_atualizarBarras()
 
 
 ## Com o botão esquerdo segurado, o destino vai para o tile do mouse (que muda
@@ -783,7 +789,7 @@ func _criarInfoSelecionado() -> void:
 
 ## As barras do p1, embaixo à esquerda: o nível e os pontos de atributo, e a
 ## vida, a mana e a exp, com os números por cima (como a janela de status do
-## ManaVerse). Atualizadas a cada quadro (_atualizarBarras).
+## ManaVerse). Atualizadas pelo p1.statusChanged (_atualizarBarras).
 func _criarBarras() -> void:
 	var painel := PanelContainer.new()
 	painel.name = 'Barras'
@@ -834,8 +840,9 @@ func _atualizarBarras() -> void:
 	if not barraVida:
 		return
 	var proximo := p1.nextBaseExp()
+	_invencivel = p1.isInvincible()
 	textoNivel.text = 'Nível %d · %d pontos de atributo%s' % [p1.baseLevel, p1.statusPoint,
-			' · invencível' if p1.isInvincible() else '']
+			' · invencível' if _invencivel else '']
 	_mostrarBarra(barraVida, p1.hp, p1.maxHp, 'Vida %d/%d' % [p1.hp, p1.maxHp])
 	_mostrarBarra(barraMana, p1.sp, p1.maxSp, 'Mana %d/%d' % [p1.sp, p1.maxSp])
 	if proximo > 0:

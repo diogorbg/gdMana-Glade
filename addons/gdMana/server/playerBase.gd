@@ -27,12 +27,22 @@ signal respawned
 ## O jogador subiu para o nível [param level] (o clif_misceffect do eAthena):
 ## a deixa do cliente para o efeito.
 signal leveledUp(level: int)
+## Um valor do status mudou (o clif_updatestatus do eAthena): [param type] diz
+## qual, e [param value] é o novo. Sai dos setters, só quando o valor muda de
+## verdade, então vale para tudo que mexe nele (heal, takeDamage, a vida que
+## volta sozinha, getExp, statusUp, calcStatus...). É a deixa do cliente para
+## as barras e a janela de status (e, pela rede, o que se manda a ele).
+signal statusChanged(type: Stat, value: int)
 
 ## Os valores são os do Sex do Hercules (0 = feminino). Ver ScriptRes.g().
 enum Sex { FEMALE, MALE }
 ## Os atributos do personagem (os params do eAthena: bStr, bAgi...), na ordem
 ## de lá. Ver readParam().
 enum Param { STR, AGI, VIT, INT, DEX, LUK }
+## O que o statusChanged avisa (os SP_* do eAthena que o clif_updatestatus
+## manda: SP_HP, SP_MAXHP, SP_BASELEVEL...). Os atributos são os valores base.
+enum Stat { HP, MAX_HP, SP, MAX_SP, BASE_LEVEL, BASE_EXP, NEXT_BASE_EXP, JOB_EXP, STATUS_POINT,
+	STR, AGI, VIT, INT, DEX, LUK }
 
 @export var playerName: String
 @export var sex := Sex.FEMALE
@@ -43,9 +53,17 @@ enum Param { STR, AGI, VIT, INT, DEX, LUK }
 ##   if lang: player.lang = lang
 @export var lang := ''
 ## Vida e mana. O máximo (maxHp, maxSp) sai do calcStatus(), e o que passa
-## dele é cortado.
-@export var hp: int = 100
-@export var sp: int = 100
+## dele é cortado. Mudar avisa o cliente (statusChanged).
+@export var hp: int = 100:
+	set(value):
+		if value == hp: return
+		hp = value
+		statusChanged.emit(Stat.HP, value)
+@export var sp: int = 100:
+	set(value):
+		if value == sp: return
+		sp = value
+		statusChanged.emit(Stat.SP, value)
 
 ## Valor de cada quest, pelo nome no enum de quests do jogo (Registry.quests).
 var quests: Dictionary[String, int] = {}

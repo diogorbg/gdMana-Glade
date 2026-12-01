@@ -5,53 +5,83 @@ class_name PlayerStatus extends PlayerBase
 @export_group('Atributos')
 ## Nível do personagem (o BaseLevel do eAthena). Sobe com a exp (getExp, pela
 ## tabela do setupLevels), e o script ou a cena também podem mudar. Mudar
-## recalcula o status.
+## recalcula o status. Como os outros valores desta seção, mudar avisa o
+## cliente (statusChanged; o nível avisa também o NEXT_BASE_EXP).
 @export_range(1, 255) var baseLevel := 1:
 	set(value):
+		if value == baseLevel: return
 		baseLevel = value
-		_statusChanged()
+		statusChanged.emit(Stat.BASE_LEVEL, value)
+		statusChanged.emit(Stat.NEXT_BASE_EXP, nextBaseExp())
+		_recalcStatus()
 ## Os atributos base (o status.str... do eAthena), sem os bônus. Começam em 5:
 ## lá, o personagem novo reparte 30 pontos, de 1 a 9 em cada. Mudar qualquer
 ## um recalcula o status. Ver readParam().
 @export_range(1, 99) var strength := 5:
 	set(value):
+		if value == strength: return
 		strength = value
-		_statusChanged()
+		_paramChanged(Stat.STR, value)
 @export_range(1, 99) var agility := 5:
 	set(value):
+		if value == agility: return
 		agility = value
-		_statusChanged()
+		_paramChanged(Stat.AGI, value)
 @export_range(1, 99) var vitality := 5:
 	set(value):
+		if value == vitality: return
 		vitality = value
-		_statusChanged()
+		_paramChanged(Stat.VIT, value)
 @export_range(1, 99) var intelligence := 5:
 	set(value):
+		if value == intelligence: return
 		intelligence = value
-		_statusChanged()
+		_paramChanged(Stat.INT, value)
 @export_range(1, 99) var dexterity := 5:
 	set(value):
+		if value == dexterity: return
 		dexterity = value
-		_statusChanged()
+		_paramChanged(Stat.DEX, value)
 @export_range(1, 99) var luck := 5:
 	set(value):
+		if value == luck: return
 		luck = value
-		_statusChanged()
+		_paramChanged(Stat.LUK, value)
 ## A exp do nível e a da profissão (o BaseExp e o JobExp do eAthena). Ver getExp().
-@export var baseExp := 0
-@export var jobExp := 0
+@export var baseExp := 0:
+	set(value):
+		if value == baseExp: return
+		baseExp = value
+		statusChanged.emit(Stat.BASE_EXP, value)
+@export var jobExp := 0:
+	set(value):
+		if value == jobExp: return
+		jobExp = value
+		statusChanged.emit(Stat.JOB_EXP, value)
 ## Os pontos para subir os atributos (o StatusPoint do eAthena): cada nível
 ## novo dá (nível + 14) / 4. Ver statusUp().
-@export var statusPoint := 0
+@export var statusPoint := 0:
+	set(value):
+		if value == statusPoint: return
+		statusPoint = value
+		statusChanged.emit(Stat.STATUS_POINT, value)
 @export_group('')
 
 # O status calculado (o pc_calcstatus do eAthena, ver calcStatus()): sai do
 # nível, dos atributos e do equipamento. Não mude direto, porque o próximo
 # calcStatus() desfaz. Os nomes são os da map_session_data de lá.
 
-## Vida e mana máximas.
-var maxHp := 1
-var maxSp := 1
+## Vida e mana máximas (mudar avisa o cliente: statusChanged).
+var maxHp := 1:
+	set(value):
+		if value == maxHp: return
+		maxHp = value
+		statusChanged.emit(Stat.MAX_HP, value)
+var maxSp := 1:
+	set(value):
+		if value == maxSp: return
+		maxSp = value
+		statusChanged.emit(Stat.MAX_SP, value)
 ## Ataque do equipamento (o watk): a soma do ItemRes.atk das armas e roupas.
 var watk := 0
 ## Ataque dos atributos (o base_atk): força + (força / 10)² + destreza / 5 +
@@ -239,9 +269,14 @@ func _setParam(param: Param, value: int) -> void:
 		Param.DEX: dexterity = value
 		Param.LUK: luck = value
 
-## Algum atributo mudou: recalcula, se o jogador já está pronto (na carga da
-## cena, quem calcula é o _ready, depois de todos os valores).
-func _statusChanged() -> void:
+## Um atributo mudou: avisa o cliente e recalcula.
+func _paramChanged(type: Stat, value: int) -> void:
+	statusChanged.emit(type, value)
+	_recalcStatus()
+
+## O nível ou um atributo mudou: recalcula, se o jogador já está pronto (na
+## carga da cena, quem calcula é o _ready, depois de todos os valores).
+func _recalcStatus() -> void:
 	if is_node_ready(): calcStatus()
 
 @warning_ignore_start("integer_division")

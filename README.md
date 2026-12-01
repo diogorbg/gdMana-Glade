@@ -208,6 +208,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.takeDamage(dano)` / `player.died` | O golpe recebido (o `pc_damage` do eAthena): tira da vida e, sem ela, mata (sinal `died`; do nível 20 em diante, perde metade da exp do nível). |
 | `player.respawn()` / `player.respawned` | O "reviver" do cliente: o morto volta com metade da vida, no ponto de retorno (sinal `respawned` antes do warp). |
 | `player.leveledUp(nivel)` | Sinal da subida de nível, para o efeito do cliente. |
+| `player.statusChanged(tipo, valor)` | Sinal de um valor do status que mudou (`PlayerServer.Stat`: vida, mana, os máximos, nível, exp, pontos e atributos), para as barras do cliente (o `clif_updatestatus` do eAthena). |
 | `player.isInvincible()` / `player.endInvincible()` | Os monstros ignoram o jogador 5 s depois de entrar no jogo, do warp e do respawn; andar, usar um item ou atacar acaba antes. |
 | `PlayerServer.setupLevels(exp.txt, statpoint.txt)` | Lê as tabelas de nível do jogo, no formato do eAthena (no `db`: as do TMW-BR, em `server/npcsTmwBr/`). |
 | `listQuests()`, `listItems()`, `player.listStatus()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |

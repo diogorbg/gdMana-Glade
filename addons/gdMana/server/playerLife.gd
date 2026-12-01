@@ -63,7 +63,8 @@ const INVINCIBLE_TIME := 5000
 ## Diferente de lá, não para o jogador: quem anda é o cliente.
 func takeDamage(amount: int) -> void:
 	if isDead() or amount <= 0: return
-	hp -= amount
+	# para no 0: o cliente não vê a vida negativa (statusChanged)
+	hp = maxi(hp - amount, 0)
 	if hp <= 0: _die()
 
 ## A parte da morte do pc_damage.

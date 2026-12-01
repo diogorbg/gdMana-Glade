@@ -22,6 +22,7 @@ func _ready() -> void:
 	p1.questChanged.connect(_atualizarEstado.unbind(3))
 	p1.itemChanged.connect(_atualizarEstado.unbind(3))
 	p1.talkEnded.connect(_atualizarEstado.unbind(2)) # a hora das quests
+	p1.statusChanged.connect(_atualizarEstado.unbind(2)) # a vida
 	for npcId in mapa.npcs:
 		# os gatilhos invisíveis (#punicaoMorte) não conversam
 		if mapa.npcs[npcId].name.begins_with('#'): continue
