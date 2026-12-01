@@ -1356,7 +1356,7 @@ func _criarInventario() -> void:
 	var caixa := VBoxContainer.new()
 	inventario.add_child(caixa)
 	var titulo := Label.new()
-	titulo.text = 'Inventário (clique: equipar, tirar ou usar · direito: largar 1, Shift: todos)'
+	titulo.text = 'Inventário (direito: largar 1, Shift: todos)'
 	caixa.add_child(titulo)
 	listaItens = ItemList.new()
 	listaItens.focus_mode = Control.FOCUS_NONE

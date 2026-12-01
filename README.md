@@ -187,7 +187,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `MINUTE`, `HOUR`, `DAY`, `WEEK` | Durações em segundos. |
 | `randWeighted(5, 10, 15, 70)` | Índice sorteado pelos pesos (chance = peso / soma, sem precisar somar 100). Use com `match`; o último peso pode ser o "nada acontece". |
 | `chance(5)` | `true` com 5% de chance (aceita fração, como `2.5`). |
-| `await menuLoop([op('A', falas), ..., op('Tchau.', falas).exit()])` | `menu` que se repete até o jogador escolher uma opção marcada com `.exit()` (que também roda as falas ou a função dela). Devolve o índice dessa opção. No eAthena, é o `goto L_Menu` no fim de cada opção. |
+| `await menuLoop([op('A', falas), ..., op('Tchau.', falas).exit()])` | `menu` que se repete até o jogador escolher uma opção marcada com `.exit()` (que também roda as falas ou a função dela; se a função devolver `false`, o menu volta). Devolve o índice dessa opção. No eAthena, é o `goto L_Menu` no fim de cada opção. |
 | `opOnce(texto, falas)` / `await menuLoop(opcoes, limite)` | Menu rotativo: a opção `opOnce` some depois de escolhida, e o `menuLoop` (ou o `menu`) mostra só as `limite` primeiras não lidas (as `op` comuns aparecem sempre). Ex.: `server/npcs/npcTopicos.gd`. |
 | `map.isNpcEnabled(id)` | Confere se o NPC está ligado. |
 | `hasItem(Item.x, n)` | Atalho para `countItem(x) >= n`. |

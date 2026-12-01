@@ -83,7 +83,7 @@ func cenarios() -> Array[Dictionary]:
 			hp = 20, hpFim = 20, comeca = false},
 		# 9 tópicos, 5 por vez: o lido some, o próximo entra e o Tchau fica no fim
 		{nome = 'Tópicos, lê todos', player = p1, npc = 'npcTopicos',
-			escolhas = [2, 4, 0, 0, 0, 0, 0, 0, 0, 0],
+			escolhas = [2, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 			contem = [
 				'  4) Tópico 5', '  5) Tchau.', '→ 2) Tópico 3', 'Guia: Sobre o tópico 3.',
 				'  4) Tópico 6', '  5) Tchau.', '→ 4) Tópico 6',
@@ -92,11 +92,15 @@ func cenarios() -> Array[Dictionary]:
 				'  4) Tópico 9', '  5) Tchau.', '→ 0) Tópico 4',
 				'  4) Tchau.', '→ 0) Tópico 5', 'Guia: (o tópico 5 roda uma função)',
 				'  3) Tchau.', '  2) Tchau.', '  1) Tchau.',
-				'  0) Tchau.', '→ 0) Tchau.', 'Guia: Até mais!',
+				'  0) Tchau.', '→ 0) Tchau.', 'Guia: Já vai?', '→ 0) Sim.', 'Guia: Até mais!',
 			]},
-		# a conversa nova começa do zero (as opções são locais da conversa)
-		{nome = 'Tópicos, sai logo', player = p1, npc = 'npcTopicos', escolhas = [5],
-			contem = ['  0) Tópico 1', '  4) Tópico 5', '→ 5) Tchau.', 'Guia: Até mais!']},
+		# a conversa nova começa do zero (as opções são locais da conversa);
+		# o Não. faz o _tchau devolver false e o menu volta
+		{nome = 'Tópicos, sai logo', player = p1, npc = 'npcTopicos', escolhas = [5, 1, 5, 0],
+			contem = [
+				'  0) Tópico 1', '  4) Tópico 5', '→ 5) Tchau.', 'Guia: Já vai?', '→ 1) Não.',
+				'  0) Tópico 1', '→ 5) Tchau.', '→ 0) Sim.', 'Guia: Até mais!',
+			]},
 		# l(), lg() e requestLang(): o cliente simulado responde o IDIOMA
 		{nome = 'Idioma, p1 em inglês muda', player = p1, npc = 'npcIdioma', lang = '',
 			escolhas = [0], langFim = 'pt_BR',

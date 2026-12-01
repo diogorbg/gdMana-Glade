@@ -23,6 +23,8 @@ const NUM_CARTOLAS := 3
 ## O grande prêmio de quem acha o coelho.
 const PREMIO := Item.orelhasLebre
 
+var showIntro := true
+
 func _onTalk():
 	if player.temp.get('CARTOLA_premio', false):
 		_entregarPremio()
@@ -34,23 +36,21 @@ func _onTalk():
 		)
 		return
 
-	dialog('Miraj, o mágico: Abracadabra... simsalabim... coelho apareça para mim!')
-	narrator('...', 'Miraj bate na cartola.')
-	dialog('Miraj, o mágico: Vamos... saia daí! aff!!!')
+	if showIntro:
+		dialog('Miraj, o mágico: Abracadabra... simsalabim... coelho apareça para mim!')
+		narrator('...', 'Miraj bate na cartola.')
+		dialog('Miraj, o mágico: Vamos... saia daí! aff!!!')
+		showIntro = false
+	dialog('Miraj, o mágico: Quer ver um truque de mágica?')
 	await _menu()
 
 func _menu():
-	while true:
-		match await select(
-			'Quero jogar! (entregar um Bilhete Mágico)',
-			'Comprar Bilhete Mágico.',
-			'Informações sobre o jogo.',
-			'Sair',
-		):
-			0: if await _jogar(): return
-			1: await _comprarBilhete()
-			2: await _info()
-			_: return
+	await menuLoop([
+		op('Quero jogar! (entregar um Bilhete Mágico)', _jogar).exit(),
+		op('Comprar Bilhete Mágico.', _comprarBilhete),
+		op('Informações sobre o jogo.', _info),
+		op('Sair').exit(),
+	])
 
 # --- Jogar ----------------------------------------------------------------
 

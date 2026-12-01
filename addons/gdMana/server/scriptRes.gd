@@ -375,7 +375,7 @@ func opOnce(text: String, reply: Variant = null) -> Option:
 	return o
 
 ## Como o menu do eAthena: mostra as opções ativas, espera a escolha e roda só
-## a escolhida (as falas e depois a função, com await; o retorno dela é
+## a escolhida (as falas e depois a função, com await; aqui o retorno dela é
 ## ignorado). Opções (num Array): String (texto vazio fica escondido), op(),
 ## opIf() ou opOnce(). Devolve o índice da opção a partir de 0, contando as
 ## escondidas. `limit` > 0 mostra só as `limit` primeiras opções opOnce() ainda
@@ -384,13 +384,17 @@ func opOnce(text: String, reply: Variant = null) -> Option:
 ##       op(l("Who are you?"), [...]),
 ##       op(l("Bye.")),
 ##   ])
-func menu(options: Array, limit := 0) -> int: return await _choose('menu', options, limit)
+func menu(options: Array, limit := 0) -> int:
+	var i := await _choose('menu', options, limit)
+	await _reply(options[i])
+	return i
 
 ## menu() que se repete até o jogador escolher uma opção marcada com .exit()
-## (as falas e a função dela rodam antes de sair). Devolve o índice dessa
-## opção. As opções são avaliadas uma vez, no começo: um texto que muda
-## durante a conversa (ex.: uma contagem) vai numa função. `limit` como no
-## menu() (menu rotativo com opOnce()).
+## (as falas e a função dela rodam antes de sair). Se a função da opção .exit()
+## devolver false, o menu volta (ex.: faltou um item). Devolve o índice da
+## opção que saiu. As opções são avaliadas uma vez, no começo: um texto que
+## muda durante a conversa (ex.: uma contagem) vai numa função. `limit` como
+## no menu() (menu rotativo com opOnce()).
 ##   await menuLoop([
 ##       op(l("Who are you?"), [...]),
 ##       op(l("Bye."), [l("Npc: Bye!")]).exit(),
@@ -403,7 +407,9 @@ func menuLoop(options: Array, limit := 0) -> int:
 		await _abortTalk('menuLoop() sem nenhuma opção .exit(): o menu nunca terminaria.')
 	while true:
 		var i := await _choose('menuLoop', options, limit)
-		if options[i] is Option and (options[i] as Option).exits: return i
+		var ret: Variant = await _reply(options[i])
+		if options[i] is Option and (options[i] as Option).exits and not (ret is bool and not ret):
+			return i
 	return -1 # não chega aqui
 
 ## Estilo eAthena: devolve o índice da opção, a partir de 0 (o eAthena começa
@@ -460,12 +466,18 @@ func _choose(cmd: String, options: Array, limit := 0) -> int:
 	var choice := await channel.requestChoice(texts)
 	await _stopIfCancelled()
 	var index := indices[choice]
-	if options[index] is Option:
-		var chosen := options[index] as Option
-		if chosen.once: chosen.read = true
-		_show(chosen.lines)
-		if chosen.action.is_valid(): await chosen.action.call()
+	if options[index] is Option and (options[index] as Option).once:
+		(options[index] as Option).read = true
 	return index
+
+## Mostra as falas da opção escolhida no menu() e roda a função dela (com
+## await). Devolve o retorno da função (null sem função).
+func _reply(o: Variant) -> Variant:
+	if o is not Option: return null
+	var chosen := o as Option
+	_show(chosen.lines)
+	if not chosen.action.is_valid(): return null
+	return await chosen.action.call()
 
 func hasQuest(quest: int) -> bool: return player.hasQuest(quest)
 func getQuest(quest: int, def := 0) -> int: return player.getQuest(quest, def)

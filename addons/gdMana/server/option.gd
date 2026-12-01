@@ -7,14 +7,16 @@ var text: String
 var active: bool
 ## Falas mostradas ao escolher (não pausam: o canal pagina).
 var lines: Array
-## Função chamada (com await) ao escolher; o retorno é ignorado.
+## Função chamada (com await) ao escolher. O retorno só conta numa opção
+## exit() do menuLoop(): false faz o menu voltar.
 var action: Callable
 ## Consumível (ScriptRes.opOnce()): some depois de escolhida e conta no `limit`
 ## do menu()/menuLoop(). Para valer, reuse a mesma Option a cada volta do menu.
 var once := false
 ## Já foi escolhida (só muda nas opções `once`). Fica escondida, como inativa.
 var read := false
-## Sai do menuLoop() depois das falas e da função (marcada com exit()).
+## Sai do menuLoop() depois das falas e da função, a não ser que a função
+## devolva false (marcada com exit()).
 var exits := false
 
 @warning_ignore("shadowed_variable")
@@ -25,8 +27,8 @@ func _init(text: String, active := true, lines: Array = [], action := Callable()
 	self.action = action
 
 ## Marca a opção como saída do menuLoop() e devolve ela mesma, para escrever
-## junto da criação: op('Tchau.', falas).exit(), opIf(...).exit().
-## Fora do menuLoop(), não muda nada.
+## junto da criação: op('Tchau.', falas).exit(), opIf(...).exit(). Se a função
+## da opção devolver false, o menuLoop() não sai. Fora do menuLoop(), não muda nada.
 func exit() -> Option:
 	exits = true
 	return self
