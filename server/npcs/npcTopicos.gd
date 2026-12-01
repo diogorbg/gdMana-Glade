@@ -7,7 +7,7 @@ func _onTalk():
 	dialog('Guia: Pergunte o que quiser.')
 	var opcoes := []
 	for i in 9:
-		var resposta: Variant = _topico5 if i == 4 else ['Guia: Sobre o tópico %d.' % (i + 1)]
+		var resposta: Variant = _topico5 if i == 4 else 'Guia: Sobre o tópico %d.' % (i + 1)
 		opcoes.append(opOnce('Tópico %d' % (i + 1), resposta))
 	opcoes.append(op('Tchau.', _tchau).exit())
 	await menuLoop(opcoes, 5)

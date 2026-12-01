@@ -350,17 +350,18 @@ func narratorArray(texts: Array) -> void:
 		})
 	_showLines(lines)
 
-## Opção de menu(): op(texto), op(texto, falas) ou op(texto, funcao).
-## No select(), só op(texto).
+## Opção de menu(): op(texto), op(texto, fala), op(texto, [falas]) ou
+## op(texto, funcao). No select(), só op(texto).
 func op(text: String, reply: Variant = null) -> Option:
 	return opIf(true, text, reply)
 
 ## Como op(), mas a opção só aparece se active for verdadeiro (rif do eAthena).
 func opIf(active: bool, text: String, reply: Variant = null) -> Option:
+	if reply is String: return Option.new(text, active, [reply])
 	if reply is Array: return Option.new(text, active, reply)
 	if reply is Callable: return Option.new(text, active, [], reply)
 	if reply != null:
-		error("op('%s'): a resposta deve ser falas (Array) ou uma função (Callable), não %s" % [text, reply])
+		error("op('%s'): a resposta deve ser uma fala (String), falas (Array) ou uma função (Callable), não %s" % [text, reply])
 	return Option.new(text, active)
 
 ## Como op(), mas consumível: some depois de escolhida, e só as `limit`
