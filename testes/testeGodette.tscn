@@ -123,31 +123,35 @@ func cenarios() -> Array[Dictionary]:
 			contem = ['Tradutor: You look tired.', 'Tradutor: Welcome, sir!']},
 		# flow(): cada nó devolve o próximo; _explicacao, _continuacao2 e
 		# _curar são alcançados por mais de um caminho
-		{nome = 'Camélia, início e explicação', player = p1, npc = 'npcCamelia', escolhas = [0],
+		# p1 é feminino: confere o {o}/{um} da Camélia
+		{nome = 'Camélia, início e explicação', player = p1, npc = 'npcCamelia', escolhas = [0, 1, 1, 0, 2],
 			contem = [
-				'→ 0) Fazia?! E como eu vim parar aqui?',
-				'Enfermeira Camélia: Você é muito forte sabia?! E teve muita sorte de ter sobrevivido.',
+				'→ 0) E como eu vim parar aqui?',
+				'Enfermeira Camélia: Você foi encontrada, gravemente ferida, por pescadores da região e trazida para cá, pois precisava de cuidados médicos.',
+				'→ 1) De onde eu vim?',
+				'Enfermeira Camélia: Nunca vi você por aqui. Deve ser uma aventureira de outras terras.',
+				'→ 1) Qual é o meu nome?', '→ 0) Gostei do nome!', '→ 2) Preciso descobrir quem eu sou.',
 				'[quest] bauCamelia: — → 1',
 			]},
 		{nome = 'Camélia, início e cura', player = p1, npc = 'npcCamelia', escolhas = [2], hp = 1,
-			contem = ['→ 2) Você poderia me curar?', 'Enfermeira Camélia: Mas essa agulhada vai resolver!', '[next]']},
+			contem = ['→ 2) Você poderia me curar?', 'Enfermeira Camélia: Mas esta agulhada vai resolver!', '[next]']},
 		{nome = 'Camélia, faca, continuação e cura', player = p1, npc = 'npcCamelia',
 			quests = {Q.bauCamelia: 3}, escolhas = [1, 1],
 			contem = [
-				'→ 1) Sim, é essa mesma!', 'Enfermeira Camélia: Que bom que encontrou parte de seu equipamento.',
+				'→ 1) Sim, é essa mesma!', 'Enfermeira Camélia: Que bom que encontrou parte do seu equipamento.',
 				'[quest] bauCamelia: 3 → 4', '→ 1) Você poderia me curar?',
-				'Enfermeira Camélia: Mas essa agulhada vai resolver!',
+				'Enfermeira Camélia: Mas esta agulhada vai resolver!',
 			]},
 		{nome = 'Camélia, voltou, continuação e chave 2', player = p1, npc = 'npcCamelia',
 			quests = {Q.bauCamelia: 5}, escolhas = [0, 0], itemsFim = {I.chaveBau: 1},
 			contem = [
-				'Enfermeira Camélia: Olá minha jovem, que bom que voltou!',
+				'Enfermeira Camélia: Olá, minha jovem, que bom que voltou!',
 				'→ 0) Você encontrou mais alguma coisa?', '→ 0) Posso ver o que foi encontrado?',
 				'[quest] bauCamelia: 5 → 6',
 			]},
 		{nome = 'Camélia, menu do fim e cura', player = p2, npc = 'npcCamelia',
 			quests = {Q.questMask1: 1 << Enums.Mask1.CAMELIA_BAU}, escolhas = [0],
-			contem = ['Enfermeira Camélia: Olá meu jovem. O que posso fazer por você?', 'Enfermeira Camélia: Mas essa agulhada vai resolver!']},
+			contem = ['Enfermeira Camélia: Olá, meu jovem. O que posso fazer por você?', 'Enfermeira Camélia: Mas esta agulhada vai resolver!']},
 	]
 
 func _ready() -> void:
