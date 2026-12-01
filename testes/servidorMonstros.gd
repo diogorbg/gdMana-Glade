@@ -14,8 +14,8 @@ extends Node
 ## contínuo): um golpe a cada adelay enquanto ele está no alcance, com o dano da
 ## Batalha. A cada golpe, o sinal golpe (a deixa do cliente para a animação e o
 ## número). O monstro sem vida morre (sinal morreu): dá a exp a quem causou o
-## dano (pelo dano de cada um), sorteia os drops (que caem no chão meio segundo
-## depois, no chao, com a vez de quem causou mais dano) e renasce noutro tile da
+## dano (pelo dano de cada um), sorteia os drops (que caem no chão do Map meio
+## segundo depois, com a vez de quem causou mais dano) e renasce noutro tile da
 ## área do spawn, com mutações novas. O corpo no chão e o sumiço do nó são do
 ## cliente (a cena, no sinal morreu).
 ##
@@ -37,7 +37,6 @@ signal golpeNoJogador(mob: TmwMob, jogador: PlayerServer, dano: int, tipo: Batal
 ## renascer (no mesmo nó).
 signal morreu(mob: TmwMob)
 
-const ItensNoChao := preload('res://testes/itensNoChao.gd')
 const MOB_DB := 'res://server/npcsTmwBr/mobs.tsv'
 ## Bit do modo (mob_db) de quem anda.
 const MODE_CAN_MOVE := 1
@@ -89,12 +88,11 @@ const DROP_ATRASO := 0.5
 
 ## Os monstros criados (os vivos e os que esperam para renascer).
 var monstros: Array[TmwMob] = []
-## Os itens no chão do mapa (criado no iniciar), onde caem os drops.
-var chao: ItensNoChao
 ## O estado de combate de cada monstro.
 var status: Dictionary[TmwMob, StatusMonstro] = {}
 ## O mapa do servidor dos monstros (o Map do gdMana): só ganha exp e só é
-## atacado quem está nele.
+## atacado quem está nele, e os drops caem no chão dele (Map.addFloorItem).
+## Defina antes do iniciar.
 var mapaServidor: Map
 
 ## classe → os dados dela no mob_db (StatusMonstro.lerClasse)
@@ -117,11 +115,8 @@ var _mapa: TmxMap
 ## Cria os monstros dos spawns de [param mobsTxt] em [param mapa]. Devolve quantos.
 func iniciar(mapa: TmxMap, mobsTxt: String) -> int:
 	_mapa = mapa
-	chao = ItensNoChao.new()
-	chao.name = 'Chao'
-	chao.monstros = self
-	chao.iniciar(mapa)
-	add_child(chao)
+	if mapaServidor:
+		mapaServidor.floorItemRemoved.connect(_itemPego)
 	_lerMobDb()
 	for spawn in _lerSpawns(mobsTxt):
 		var classe: int = spawn['classe']
@@ -456,6 +451,13 @@ func pararAtaque(p: PlayerServer) -> void:
 	_ataques.erase(p)
 
 
+## Pegar um item do chão para o ataque (o pc_stopattack do pc_takeitem; sinal
+## Map.floorItemRemoved, com quem pegou).
+func _itemPego(_floorId: int, quem: PlayerServer) -> void:
+	if quem:
+		pararAtaque(quem)
+
+
 ## O alvo do ataque contínuo do [param p] (null = não está atacando).
 func alvoDe(p: PlayerServer) -> TmwMob:
 	return _ataques[p]['alvo'] if p in _ataques else null
@@ -611,10 +613,10 @@ func _darExp(st: StatusMonstro, matador: PlayerServer) -> Array[PlayerServer]:
 
 
 ## O sorteio dos drops do mob_damage: cada um sai com a chance dele (em
-## centésimos de %) e cai no chão (o chao) em volta do [param tile] do monstro
-## DROP_ATRASO depois (o mob_delay_item_drop; o item_auto_get do TMW-BR é "no"),
-## com a vez dos [param donos] (ver _darExp). Item que não está no items.tsv
-## só é avisado.
+## centésimos de %) e cai no chão do mapaServidor (Map.addFloorItem) em volta do
+## [param tile] do monstro DROP_ATRASO depois (o mob_delay_item_drop; o
+## item_auto_get do TMW-BR é "no"), com a vez dos [param donos] (ver _darExp).
+## Item que não está no items.tsv só é avisado.
 func _sortearDrops(st: StatusMonstro, donos: Array[PlayerServer], tile: Vector2i) -> void:
 	for i in st.drops.size():
 		var drop: Array = st.drops[i]
@@ -623,7 +625,8 @@ func _sortearDrops(st: StatusMonstro, donos: Array[PlayerServer], tile: Vector2i
 		if not Registry.itemName(drop[0]):
 			print('servidorMonstros: drop %d (do monstro %d) fora do items.tsv' % [drop[0], st.classe])
 			continue
-		get_tree().create_timer(DROP_ATRASO + i / 1000.0).timeout.connect(chao.soltar.bind(drop[0], 1, tile, donos))
+		if mapaServidor:
+			get_tree().create_timer(DROP_ATRASO + i / 1000.0).timeout.connect(mapaServidor.addFloorItem.bind(drop[0], 1, tile, donos))
 
 
 func _noMapa(p: PlayerServer) -> bool:

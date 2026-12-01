@@ -218,3 +218,67 @@ func warp(mapId: String, x: int, y: int) -> bool:
 func _forgetOtherCopies() -> void:
 	for npc in copies.keys():
 		if npc != currentNpc: copies.erase(npc)
+
+# --- Itens no chão ----------------------------------------------------------
+# Os pedidos do cliente: como no eAthena, ignorados (sem erro) com o jogador
+# morto ou conversando. Os itens no chão são do Map (Map.floorItems).
+
+## O pegar do cliente (o clif_parse_TakeItem e o pc_takeitem do eAthena): pega o
+## item [param floorId] do chão do mapa do jogador, a até 1 tile dele, se é a
+## vez dele (Map.FloorItem.canBeTakenBy; senão, o sinal pickupFailed). O item
+## vai para o inventário (pickedUp) e sai do chão (Map.floorItemRemoved, com o
+## jogador: a deixa do combate para parar o ataque dele, o pc_stopattack).
+## Devolve se pegou. Ainda não há o peso nem o limite do inventário.
+func takeItem(floorId: int) -> bool:
+	var map := get_parent() as Map
+	if not map or not _canAct('takeItem'): return false
+	var fi: Map.FloorItem = map.floorItems.get(floorId)
+	if not fi:
+		debugVar('takeItem: o item %d não está no chão de %s.' % [floorId, map.name])
+		return false
+	var d := (fi.cell - cell).abs()
+	if d.x >= 2 or d.y >= 2:
+		debugVar('takeItem: %s está longe do item %d (%s em %s).' % [playerName, floorId, cell, fi.cell])
+		return false
+	if not fi.canBeTakenBy(self):
+		debugVar('takeItem: o item %d (%s) ainda é de outro.' % [floorId, _itemKey(fi.item)])
+		pickupFailed.emit(floorId)
+		return false
+	addItem(fi.item, fi.amount)
+	pickedUp.emit(fi.item, fi.amount)
+	map.clearFloorItem(floorId, self)
+	return true
+
+## O largar do cliente (o clif_parse_DropItem e o pc_dropitem do eAthena): tira
+## [param amount] do [param item] do inventário e solta no chão, em volta do tile
+## do jogador e sem dono (Map.addFloorItem). Como no TMW-BR, o equipamento
+## (ItemRes.type acima de ETC, menos a flecha) não se larga, e o item largado
+## sai do corpo (a flecha equipada). Devolve se largou. Item inexistente é erro;
+## o resto (não ter o bastante, quantidade <= 0) só é ignorado.
+func dropItem(item: int, amount := 1) -> bool:
+	if not _validItem(item, 'dropItem'): return false
+	var map := get_parent() as Map
+	if not map or not _canAct('dropItem'): return false
+	if amount <= 0 or items.get(item, 0) < amount:
+		debugVar('dropItem: %s não tem %d de %s.' % [playerName, amount, _itemKey(item)])
+		return false
+	var type := Registry.getItem(item).type
+	if type > ItemRes.Type.ETC and type != ItemRes.Type.ARROW:
+		debugVar('dropItem: %s é equipamento e não se larga (regra do TMW-BR).' % _itemKey(item))
+		return false
+	# o pc_unequipinvyitem: o item largado sai do corpo, mesmo sobrando
+	if isEquipped(item): _unequip(item)
+	# diferente de lá, sem tile livre o item não some
+	if not map.addFloorItem(item, amount, cell): return false
+	_changeItem(item, -amount)
+	return true
+
+## O pedido do cliente pode ser atendido agora (vivo e sem conversar)?
+func _canAct(caller: String) -> bool:
+	if isDead():
+		debugVar('%s está morto: %s ignorado.' % [playerName, caller])
+		return false
+	if currentNpc:
+		debugVar("%s está conversando com '%s': %s ignorado." % [playerName, currentNpc.name, caller])
+		return false
+	return true

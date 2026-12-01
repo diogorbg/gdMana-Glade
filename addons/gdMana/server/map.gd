@@ -3,7 +3,7 @@ class_name Map
 ## Um mapa do servidor. O nome do nó é o id do mapa (o do eAthena, ex.: '007-4'),
 ## e os mapas carregados são os irmãos dele (ver getMap e PlayerServer.warp).
 ## Os filhos são os NPCs (ScriptNode), os warps (WarpNode) e os jogadores
-## (PlayerServer).
+## (PlayerServer). Os itens no chão são dados do mapa (floorItems), e não nós.
 
 ## Tamanho do tile, em pixels: a posição dos ScriptNode e WarpNode é o canto
 ## do tile (x * TILE_SIZE, y * TILE_SIZE).
@@ -12,11 +12,27 @@ const TILE_SIZE := 32
 ## battle_athena.conf do TMW-BR). Conversar pede o NPC a até AREA_SIZE + 1
 ## (ver isNpcNear).
 const AREA_SIZE := 14
+## Quanto tempo o item fica no chão, em ms (o flooritem_lifetime do
+## battle_athena.conf do TMW-BR).
+const FLOOR_ITEM_LIFETIME := 120000
+## A vez de cada dono do item no chão, em ms depois de cair: o
+## item_first_get_time e, somados, o item_second_get_time e o
+## item_third_get_time (15, 10 e 5 s, do battle_athena.conf do TMW-BR).
+const FLOOR_ITEM_PROTECTION: Array[int] = [15000, 25000, 30000]
+## O dono a mais disso, em tiles, não segura o item (o drop_pickup_safety_zone,
+## o padrão do battle.c; o TMW-BR não muda).
+const PICKUP_SAFETY_ZONE := 20
 
 ## Um NPC do mapa foi ligado ou desligado (disableNpc/enableNpc, ou o visible
 ## do ScriptNode mudado direto): a deixa do cliente para mostrar ou esconder
 ## o NPC (no eAthena, o clif_spawnnpc e o clif_clearchar).
 signal npcChanged(npcId: String, enabled: bool)
+## Um item caiu no chão (o clif_dropflooritem do eAthena): a deixa do cliente
+## para mostrar. [param info] é o do floorItemList.
+signal floorItemAdded(info: Dictionary)
+## Um item saiu do chão: [param taker] pegou (o clif_takeitem) ou, com null, ele
+## sumiu (o fim do FLOOR_ITEM_LIFETIME ou o clearFloorItem; o clif_clearflooritem).
+signal floorItemRemoved(floorId: int, taker: PlayerServer)
 
 ## As paredes do mapa (o .gat do eAthena; no TMW-BR, salvas pelo
 ## client/tmwBr/bakeTmx.gd em shared/maps/). Sem ela, nada é parede: o warp
@@ -26,6 +42,53 @@ signal npcChanged(npcId: String, enabled: bool)
 var npcs: Dictionary[String, ScriptRes]
 ## NPCs que já rodaram o _onInit, pelo npcId.
 var _initialized: Dictionary[String, bool] = {}
+
+## Um item no chão (o flooritem_data do eAthena).
+class FloorItem extends RefCounted:
+	## O id no servidor (único entre os mapas, como o bl.id de lá).
+	var id := 0
+	var item := 0
+	var amount := 1
+	var cell := Vector2i.ZERO
+	## O deslocamento dentro do tile, em pixels (o subx e o suby de lá: 3, 6, 9
+	## ou 12): só para o cliente desenhar.
+	var sub := Vector2i.ZERO
+	## Os donos (o first_get_id, o second e o third; null = ninguém) e até
+	## quando (Time.get_ticks_msec) é a vez de cada um.
+	var owners: Array[PlayerServer] = [null, null, null]
+	var ownerUntil: Array[int] = [0, 0, 0]
+
+	## O que o cliente recebe (ver Map.floorItemList).
+	func info() -> Dictionary:
+		return {'id': id, 'item': item, 'amount': amount, 'cell': cell, 'sub': sub}
+
+	## O pc_takeitem: se é a vez de [param p] pegar (pela ordem dos donos e o
+	## can_pick_item_up_from de cada um).
+	func canBeTakenBy(p: PlayerServer) -> bool:
+		# os donos repetidos (lá: "Sometimes the owners reported to us are buggy")
+		if owners[0] == owners[2] or owners[1] == owners[2]:
+			owners[2] = null
+		if owners[0] == owners[1]:
+			owners[1] = owners[2]
+			owners[2] = null
+		var now := Time.get_ticks_msec()
+		if _ownerAllows(p, owners[0]): return true
+		for i in 2:
+			if ownerUntil[i] <= now and _ownerAllows(p, owners[i + 1]): return true
+		return ownerUntil[2] <= now
+
+	## O can_pick_item_up_from: o [param owner] não segura o item de [param p]
+	## se é ele mesmo, se não há dono, se o dono saiu do jogo ou do mapa, ou se
+	## está a mais de PICKUP_SAFETY_ZONE tiles. Ainda não há grupo nem casamento.
+	static func _ownerAllows(p: PlayerServer, owner: PlayerServer) -> bool:
+		if owner == null or owner == p or not is_instance_valid(owner): return true
+		if owner.get_parent() != p.get_parent(): return true
+		return Map.distance(owner.cell, p.cell) > PICKUP_SAFETY_ZONE
+
+## Os itens no chão do mapa, pelo id.
+var floorItems: Dictionary[int, FloorItem] = {}
+## O próximo id de item no chão (o mesmo contador para todos os mapas).
+static var _nextFloorId := 1
 
 func _ready() -> void:
 	for node in get_children(true):
@@ -159,6 +222,76 @@ func touchAt(cell: Vector2i) -> Node2D:
 	for node in get_children():
 		if (node is WarpNode or node is ScriptNode) and node.visible and node.covers(cell): return node
 	return null
+
+# --- Itens no chão -----------------------------------------------------------
+
+## O makeitem do eAthena (para os scripts): solta [param amount] do [param item]
+## no chão, em volta do tile (x, y) deste mapa (até 1 tile), sem dono. Para
+## outro mapa: map.getMap('007').makeItem(...). Devolve o id do item no chão
+## (0 = sem tile livre). Item inexistente ou quantidade <= 0 é erro.
+func makeItem(item: int, amount: int, x: int, y: int) -> int:
+	return addFloorItem(item, amount, Vector2i(x, y))
+
+## O map_addflooritem do eAthena: solta [param amount] do [param item] num tile
+## livre sorteado em volta do [param cell] (no 3x3, o map_searchrandfreecell),
+## com a vez dos [param owners] (até 3, na ordem; null = ninguém; ver
+## FLOOR_ITEM_PROTECTION), e o tira do chão em FLOOR_ITEM_LIFETIME. Avisa o
+## cliente (floorItemAdded). Devolve o id (0 = sem tile livre).
+func addFloorItem(item: int, amount: int, cell: Vector2i, owners: Array[PlayerServer] = []) -> int:
+	if not Registry.getItem(item):
+		_floorError('addFloorItem: o item %d não existe%s' % [item, Registry.setupHint()])
+		return 0
+	if amount <= 0:
+		_floorError('addFloorItem: a quantidade deve ser positiva (%s: %d)' % [Registry.itemName(item), amount])
+		return 0
+	var free: Array[Vector2i] = []
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			# fora do mapa também é parede (sem grid, nada é)
+			if not isWall(cell + Vector2i(dx, dy)):
+				free.append(cell + Vector2i(dx, dy))
+	if free.is_empty():
+		_debug('addFloorItem: nenhum tile livre em volta de %s em %s.' % [cell, name])
+		return 0
+	var fi := FloorItem.new()
+	fi.id = _nextFloorId
+	_nextFloorId += 1
+	fi.item = item
+	fi.amount = amount
+	fi.cell = free[randi() % free.size()]
+	var r := randi()
+	fi.sub = Vector2i((r & 3) * 3 + 3, ((r >> 2) & 3) * 3 + 3)
+	var now := Time.get_ticks_msec()
+	for i in 3:
+		fi.owners[i] = owners[i] if i < owners.size() and is_instance_valid(owners[i]) else null
+		fi.ownerUntil[i] = now + FLOOR_ITEM_PROTECTION[i]
+	floorItems[fi.id] = fi
+	if is_inside_tree():
+		createTimer(FLOOR_ITEM_LIFETIME / 1000.0).timeout.connect(clearFloorItem.bind(fi.id))
+	floorItemAdded.emit(fi.info())
+	return fi.id
+
+## O map_clearflooritem do eAthena: o item [param floorId] sai do chão, pego
+## por [param taker] (o PlayerServer.takeItem passa) ou, com null, sumido.
+## Avisa o cliente (floorItemRemoved). O que já saiu é ignorado.
+func clearFloorItem(floorId: int, taker: PlayerServer = null) -> void:
+	if floorItems.erase(floorId):
+		floorItemRemoved.emit(floorId, taker)
+
+## Os itens no chão, como o cliente os recebe ao entrar no mapa (o que o
+## clif_getareachar_item manda): {id, item, amount, cell, sub} (chaves String).
+## Depois, o floorItemAdded e o floorItemRemoved avisam o que muda.
+func floorItemList() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for fi in floorItems.values():
+		out.append(fi.info())
+	return out
+
+func _debug(s: String) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
+
+func _floorError(msg: String) -> void:
+	var where := ScriptRes.scriptLocation()
+	push_error('%s: %s.%s' % [name, msg, '\n    em ' + where if where else ''])
 
 func createTimer(timeSec: float) -> SceneTreeTimer:
 	return get_tree().create_timer(timeSec)

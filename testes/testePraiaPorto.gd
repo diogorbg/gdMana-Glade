@@ -30,7 +30,7 @@ extends Node2D
 ## - Shift + clique direito: o ataque automático (o próximo monstro em volta,
 ##   pela _prioridade, até acabarem).
 ## - clique num item no chão: vai até ele (a até 1 tile) e pede ao servidor
-##   para pegar (monstros.chao.pegar). A ação pickup (o Z do ManaVerse e o A do
+##   para pegar (p1.takeItem). A ação pickup (o Z do ManaVerse e o A do
 ##   controle) pega o item do tile do jogador ou, sem ele, um em volta;
 ##   segurada, continua pegando. Shift + clique no item: pega todos em volta.
 ## - Shift + clique no resto: só seleciona (o nome e os números do monstro
@@ -53,8 +53,10 @@ extends Node2D
 ## servidor (spawn, passeio aleatório do tmwa, golpes, morte, exp, drops,
 ## renascimento e a IA: o revide e o agressivo, que persegue e ataca), e cada
 ## um é um TmwMob. O golpe do monstro (sinal golpeNoJogador) mostra a animação
-## dele e o número em cima do jogador. Os drops caem no chão (TmwFloorItem, no
-## monstros.chao), e quem mais bateu tem a vez de pegar.
+## dele e o número em cima do jogador. Os drops caem no chão do mapa do
+## servidor (Map.addFloorItem), e quem mais bateu tem a vez de pegar. A cena
+## cria um TmwFloorItem por item (Map.floorItemList), e o mostra e tira pelos
+## sinais Map.floorItemAdded e floorItemRemoved.
 ##
 ## Morte: no p1.died, o jogador fica deitado e aparece o aviso, com o botão
 ## Reviver (p1.respawn), que o leva ao ponto de retorno, o hospital (p1.saveMap,
@@ -71,7 +73,8 @@ extends Node2D
 ## frente do hospital.
 ##
 ## Inventário (à direita; I mostra e esconde): o clique num item pede ao
-## servidor para equipar ou tirar (p1.equip/unequip) ou para usar (p1.useItem).
+## servidor para equipar ou tirar (p1.equip/unequip) ou para usar (p1.useItem),
+## e o botão direito, para largar um no chão (p1.dropItem; com Shift, todos).
 ## O p1 começa com os ITENS_INICIAIS, e o que o servidor equipa aparece no
 ## jogador pelo sinal p1.equipChanged.
 
@@ -179,6 +182,8 @@ var servidor: Map
 var zoomJanela := Vector2.ONE
 ## Os NPCs criados por _criarNpcs.
 var npcs: Array[TmwNpc] = []
+## Os itens no chão do mapa da tela, pelo id do servidor (ver _criarItensChao).
+var itensChao: Dictionary[int, TmwFloorItem] = {}
 ## O NPC destacado, com quem a ação interact fala (null = ninguém perto).
 var alvo: TmwNpc
 ## O servidor de monstros do mapa da tela (um por mapa).
@@ -253,6 +258,8 @@ func _ready() -> void:
 	p1.respawned.connect(_jogadorReviveu)
 	p1.leveledUp.connect(_subiuDeNivel)
 	p1.statusChanged.connect(_atualizarBarras.unbind(2))
+	p1.pickedUp.connect(_pegou)
+	p1.pickupFailed.connect(_naoPegou)
 	jogador.genero = 'female' if p1.isFemale() else 'male'
 	jogador.interrompido.connect(_interrompido)
 	_criarInventario()
@@ -436,7 +443,7 @@ func _itemPerto() -> TmwFloorItem:
 	var centro := mapa.cellAt(mapa.to_local(_centroAuto))
 	var melhor: TmwFloorItem = null
 	var melhorDist := INF
-	for item in monstros.chao.itens:
+	for item in itensChao.values():
 		if Map.distance(item.cell, centro) > RAIO_AUTO or item in _pulados or not item.is_visible_in_tree():
 			continue
 		var dist := Vector2(item.cell - tile).length_squared()
@@ -487,7 +494,7 @@ func _seguirObjetivo() -> void:
 		elif acao == Acao.PEGAR:
 			var item := objetivo as TmwFloorItem
 			_esquecerObjetivo()
-			if not monstros.chao.pegar(p1, item):
+			if not p1.takeItem(item.floorId):
 				_pulados.append(item)  # de outro dono: o automático passa ao próximo
 		elif not _noAlcance:
 			_noAlcance = true
@@ -654,19 +661,16 @@ func _presente(ser: TmwBeing) -> bool:
 			and not (ser is TmwMob and monstros and monstros.morto(ser as TmwMob))
 
 
-## O servidor deu o item do chão a um jogador (sinal chao.pegou): no p1, o
-## nome do item sobe de cima dele (o aviso do ManaVerse).
-func _pegou(jogadorServidor: PlayerServer, item: int, quantidade: int) -> void:
-	if jogadorServidor != p1:
-		return
+## O servidor deu o item do chão ao p1 (sinal p1.pickedUp): o nome do item
+## sobe de cima dele (o aviso do ManaVerse).
+func _pegou(item: int, quantidade: int) -> void:
 	var nome := tr(TmwItems.nameOf(item) if TmwItems.has(item) else Registry.getItem(item).name)
 	_mostrarTexto(nome + (' x%d' % quantidade if quantidade > 1 else ''), COR_PEGOU, jogador.position + Vector2(0, -32))
 
 
-## O item ainda é de outro dono (sinal chao.naoPegou).
-func _naoPegou(jogadorServidor: PlayerServer, _item: int) -> void:
-	if jogadorServidor == p1:
-		_mostrarTexto('O item é de outra pessoa.', COR_PEGOU, jogador.position + Vector2(0, -32))
+## O item ainda é de outro dono (sinal p1.pickupFailed).
+func _naoPegou(_floorId: int) -> void:
+	_mostrarTexto('O item é de outra pessoa.', COR_PEGOU, jogador.position + Vector2(0, -32))
 
 
 ## A ação pickup (o Z do pickUpItems do ManaVerse): pede o item do tile do
@@ -679,12 +683,21 @@ func _pegarPerto() -> void:
 	var tile := mapa.cellAt(jogador.position)
 	var item: TmwFloorItem = null
 	for celula in [tile] + _vizinhos(tile):
-		var achado := monstros.chao.itemEm(celula)
+		var achado := _itemEm(celula)
 		if achado and achado not in _pulados:
 			item = achado
 			break
-	if item and not monstros.chao.pegar(p1, item):
+	if item and not p1.takeItem(item.floorId):
 		_pulados.append(item)
+
+
+## O item no chão no [param tile] (o de cima, se há mais de um; null = nenhum).
+func _itemEm(tile: Vector2i) -> TmwFloorItem:
+	var achado: TmwFloorItem = null
+	for item in itensChao.values():
+		if item.cell == tile and item.visible:
+			achado = item
+	return achado
 
 
 ## Os 8 tiles em volta do [param tile].
@@ -750,9 +763,9 @@ func _serSobMouse() -> TmwBeing:
 		for mob in monstros.monstros:
 			if mob.hovered and not monstros.morto(mob):
 				return mob
-		for item in monstros.chao.itens:
-			if item.hovered:
-				return item
+	for item in itensChao.values():
+		if item.hovered and item.visible:
+			return item
 	return null
 
 
@@ -893,6 +906,7 @@ func _carregar(map: Map) -> void:
 	_pararAuto()
 	jogador.parar()
 	_limparNpcs()
+	_limparItensChao()
 	if monstros:
 		monstros.queue_free()
 	# o jogador está na fringe, que sai junto com o mapa antigo
@@ -911,6 +925,7 @@ func _carregar(map: Map) -> void:
 	mapa.addBeing(jogador)
 
 	var quantos := _criarNpcs()
+	_criarItensChao()
 	var fimNpcs := Time.get_ticks_usec()
 	_acertosPendentes.clear()
 	monstros = ServidorMonstros.new()
@@ -921,8 +936,6 @@ func _carregar(map: Map) -> void:
 	monstros.morreu.connect(_morreu)
 	add_child(monstros)
 	var quantosMonstros := monstros.iniciar(mapa, map.scene_file_path.get_base_dir().path_join('_mobs.txt'))
-	monstros.chao.pegou.connect(_pegou)
-	monstros.chao.naoPegou.connect(_naoPegou)
 	var fim := Time.get_ticks_usec()
 
 	print('mapa %s: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [map.name, mapa.properties.get('name', '?'),
@@ -1084,6 +1097,51 @@ func _limparNpcs() -> void:
 		servidor.npcChanged.disconnect(_npcMudou)
 
 
+## Um TmwFloorItem por item no chão do mapa do servidor (Map.floorItemList), e
+## os que caem e saem depois, pelos sinais dele.
+func _criarItensChao() -> void:
+	for info in servidor.floorItemList():
+		_itemCaiu(info)
+	servidor.floorItemAdded.connect(_itemCaiu)
+	servidor.floorItemRemoved.connect(_itemSaiu)
+
+
+## Um item caiu no chão (Map.floorItemAdded): [param info] é o do
+## Map.floorItemList.
+func _itemCaiu(info: Dictionary) -> void:
+	var item := TmwFloorItem.new()
+	item.floorId = info.id
+	item.item = info.item
+	item.amount = info.amount
+	item.name = 'item_%d' % info.id
+	mapa.addBeing(item)
+	item.place(mapa, info.cell, info.sub)
+	itensChao[info.id] = item
+
+
+## Um item saiu do chão (Map.floorItemRemoved): pego por alguém ou sumido. Some
+## na hora (o _presente e o _itemEm já não o veem) e sai no fim do quadro.
+func _itemSaiu(floorId: int, _quem: PlayerServer) -> void:
+	var item: TmwFloorItem = itensChao.get(floorId)
+	if not item:
+		return
+	itensChao.erase(floorId)
+	if item == selecionado:
+		_selecionar(null)
+	item.visible = false
+	item.queue_free()
+
+
+## Tira os itens do chão da tela e para de ouvir o servidor do mapa antigo.
+func _limparItensChao() -> void:
+	for item in itensChao.values():
+		item.queue_free()
+	itensChao.clear()
+	if servidor and servidor.floorItemAdded.is_connected(_itemCaiu):
+		servidor.floorItemAdded.disconnect(_itemCaiu)
+		servidor.floorItemRemoved.disconnect(_itemSaiu)
+
+
 func _livre() -> bool:
 	return not _trocando and _semConversa() and not p1.isDead()
 
@@ -1222,12 +1280,14 @@ func _criarInventario() -> void:
 	var caixa := VBoxContainer.new()
 	inventario.add_child(caixa)
 	var titulo := Label.new()
-	titulo.text = 'Inventário (clique: equipar, tirar ou usar)'
+	titulo.text = 'Inventário (clique: equipar, tirar ou usar · direito: largar 1, Shift: todos)'
 	caixa.add_child(titulo)
 	listaItens = ItemList.new()
 	listaItens.focus_mode = Control.FOCUS_NONE
 	listaItens.auto_height = true
 	listaItens.fixed_icon_size = Vector2i(32, 32)
+	# o botão direito (largar) também chega ao item_clicked
+	listaItens.allow_rmb_select = true
 	listaItens.item_clicked.connect(_clicarItem)
 	caixa.add_child(listaItens)
 	$Interface.add_child(inventario)
@@ -1265,12 +1325,16 @@ func _atualizarInventario() -> void:
 
 
 ## O clique pede ao servidor: equipa (ou tira, se já está equipado) o que se
-## equipa e usa o que se usa. O servidor recusa o que não pode (conversando,
-## gênero do item).
+## equipa e usa o que se usa, e o botão direito larga um no chão (com o Shift,
+## todos). O servidor recusa o que não pode (conversando, gênero do item, o
+## equipamento que não se larga).
 func _clicarItem(indice: int, _posicao: Vector2, botao: int) -> void:
+	var id: int = listaItens.get_item_metadata(indice)
+	if botao == MOUSE_BUTTON_RIGHT:
+		p1.dropItem(id, p1.items.get(id, 0) if Input.is_key_pressed(KEY_SHIFT) else 1)
+		return
 	if botao != MOUSE_BUTTON_LEFT:
 		return
-	var id: int = listaItens.get_item_metadata(indice)
 	if p1.isEquipped(id):
 		p1.unequip(id)
 	elif Registry.getItem(id).loc:

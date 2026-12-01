@@ -3,13 +3,16 @@ extends TmwBeing
 ## Item no chão do TMW no cliente (o FloorItem do ManaVerse): o ícone do item
 ## [member item] (do items.xml, pelo [TmwItems]) no tile, um pouco fora do
 ## centro, com o nome (e a quantidade) quando o mouse está em cima. Quem põe e
-## tira é o servidor; o clique é da cena, que pergunta o [member hovered]. Ponha
+## tira é o servidor (a cena cria e apaga o nó pelos avisos dele, com o
+## [member floorId]); o clique é da cena, que pergunta o [member hovered]. Ponha
 ## no mapa com [method TmxMap.addBeing] e chame [method place]: na ordem por
 ## Y, o item fica atrás dos seres do mesmo tile, como lá.
 
 ## O id do item e a quantidade.
 @export var item := 0
 @export var amount := 1
+## O id do item no chão no servidor (o que o pedido de pegar leva).
+var floorId := 0
 ## O tile em que ele está (ver [method place]).
 var cell := Vector2i.ZERO
 

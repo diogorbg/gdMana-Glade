@@ -18,7 +18,6 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 
 ## Combate
 
-- [ ] Largar item do inventário no chão (`pc_dropitem`).
 - [ ] Peso: o máximo, a vida que não volta com metade dele, o item do chão que não cabe.
 - [ ] Nível da profissão e os pontos de habilidade.
 - [ ] Interface: gastar os pontos de atributo (`statusUp`).

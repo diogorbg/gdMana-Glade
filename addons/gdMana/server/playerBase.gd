@@ -33,6 +33,13 @@ signal leveledUp(level: int)
 ## volta sozinha, getExp, statusUp, calcStatus...). É a deixa do cliente para
 ## as barras e a janela de status (e, pela rede, o que se manda a ele).
 signal statusChanged(type: Stat, value: int)
+## O jogador pegou do chão [param amount] do [param item], que já está no
+## inventário (o clif_additem do pc_takeitem): a deixa do cliente para o aviso.
+signal pickedUp(item: int, amount: int)
+## O jogador tentou pegar o item [param floorId] do chão, mas ainda é a vez de
+## outro dono (o clif_additem com o flag 6, o "Item belongs to someone else."
+## do ManaVerse).
+signal pickupFailed(floorId: int)
 
 ## Os valores são os do Sex do Hercules (0 = feminino). Ver ScriptRes.g().
 enum Sex { FEMALE, MALE }

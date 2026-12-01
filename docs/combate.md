@@ -37,17 +37,13 @@ Com 3 ou mais no mesmo alvo (o `agi_penaly` e o `vit_penaly` do TMW-BR, nos dois
 
 - Sem vida, ele morre (sinal `monstros.morreu(mob)`, e `monstros.morto(mob)`).
 - **Exp:** vai para cada jogador do `mapaServidor` pela parte da vida que tirou (o `StatusMonstro.danos`, o `dmglog`; a fórmula do Fate, com o `xpBonus` e o bônus de grupo, via `player.getExp`).
-- **Drops** (`dropNPer`, em centésimos de %): caem no chão meio segundo depois (mais 1 ms por drop, o `mob_delay_item_drop`), em volta do tile do monstro (abaixo). Os donos são três (o `mvp_sd`, o `second_sd` e o `third_sd`, que o `_darExp` devolve): o primeiro é quem causou mais dano (sem ninguém no mapa, quem matou), e os outros, como lá, são os que eram o primeiro antes de outro passar, e não o 2º e o 3º maior dano. Drop fora do `items.tsv` só é avisado.
+- **Drops** (`dropNPer`, em centésimos de %): caem no chão do `mapaServidor` meio segundo depois (mais 1 ms por drop, o `mob_delay_item_drop`), em volta do tile do monstro (`Map.addFloorItem`, abaixo). Os donos são três (o `mvp_sd`, o `second_sd` e o `third_sd`, que o `_darExp` devolve): o primeiro é quem causou mais dano (sem ninguém no mapa, quem matou), e os outros, como lá, são os que eram o primeiro antes de outro passar, e não o 2º e o 3º maior dano. Drop fora do `items.tsv` só é avisado.
 - **Corpo:** é do cliente. O servidor só marca a morte (`morto(mob)`) e avisa (`morreu`); a cena esconde o nó e põe o corpo no chão (`_mostrarMorte`: `TmwMob.corpse()`, um `Node2D` só com os sprites na ação `dead`, pelo `corpseTime`: `speed` × max(quadros, 10) ms, como o ManaVerse). Se a flecha do `p1` que matou ainda está voando, o monstro só cai quando ela chega (`_acertosPendentes`, no máximo `MORTE_MAX`, 2 s), mas a cena já o trata como morto (`_presente`: o alvo, a mira, o automático e o mouse o ignoram).
 - O nó do monstro fica escondido até renascer, no mesmo nó, noutro tile da área e com mutações novas (o `mob_setdelayspawn`: o mais tarde entre o nascimento + `delay1`, a morte + `delay2` do `_mobs.txt` e 5 s).
 
-## Itens no chão (`testes/itensNoChao.gd`)
+## Itens no chão
 
-O flooritem do eAthena, enquanto o gdMana não tem. O `servidorMonstros` cria um por mapa (`monstros.chao`), e cada item é o nó do cliente (`TmwFloorItem`, em `chao.itens`, com os dados do servidor: item, quantidade, tile, donos, a vez de cada um e a hora de sumir).
-
-- **Cair** (`chao.soltar(item, quantidade, tile, donos)`, o `map_addflooritem`): num tile livre sorteado no 3x3 em volta (o `map_searchrandfreecell`), com o deslocamento sorteado no tile (o `subx`/`suby`). Some em 120 s (o `flooritem_lifetime`).
-- **Pegar** (`chao.pegar(p, item)`, o `clif_parse_TakeItem` e o `pc_takeitem`): vivo, sem conversar, no mapa e a até 1 tile do item. A vez dos donos vem do `battle_athena.conf` do TMW-BR: até 15 s depois de cair, só o primeiro; até 25 s, o segundo também; até 30 s, o terceiro; depois, qualquer um. O dono fora do mapa, que saiu do jogo ou a mais de 20 tiles (o `drop_pickup_safety_zone`) não segura o item. Pegar para o ataque. Sinais `pegou(jogador, item, quantidade)` e `naoPegou(jogador, item)` (o "Item belongs to someone else." do ManaVerse).
-- Faltam o peso e o limite do inventário, o grupo e o casamento (que dividem a vez) e largar item do inventário (o `pc_dropitem`).
+Estão no gdMana (`docs/gdmana.md`, "Itens no chão"): os drops caem pelo `Map.addFloorItem` do `mapaServidor`, com os donos do `_darExp`, e o jogador pega pelo `PlayerServer.takeItem`. O `servidorMonstros` ouve o `Map.floorItemRemoved` (`_itemPego`) para parar o ataque de quem pegou (o `pc_stopattack` do `pc_takeitem`).
 
 ## Morte do jogador
 

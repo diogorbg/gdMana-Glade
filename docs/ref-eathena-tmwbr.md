@@ -67,15 +67,17 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `_darExp` (fórmula do Fate) | `map/mob.c:2933` (dentro do `mob_damage`); bônus de grupo `damage_bonus_factor` em `:2575` | os donos dos drops (`mvp_sd`, `second_sd`, `third_sd`, `:2890`) | a fórmula do jAthena (`:2920`) está comentada lá |
 | `_sortearDrops` | `map/mob.c:2998` (dentro do `mob_damage`), o timer em `:3034`, `:2426` `mob_delay_item_drop` | no chão 500 ms + 1 ms por drop depois, com os 3 donos (`item_auto_get: no`) | drops de MVP, `drops_by_luk` (0 no TMW-BR) |
 
-## Itens no chão (`testes/itensNoChao.gd`)
+## Itens no chão (`addons/gdMana/server/map.gd`, `playerLife.gd`)
 
 | Nosso código | Original | Portado | Falta ou difere |
 |---|---|---|---|
-| `soltar` | `map/map.c:927` `map_addflooritem` → `:865` `map_addflooritem_any` | a vez dos donos (`item_first/second/third_get_time` do `conf/battle_athena.conf:81`), o `subx`/`suby` | o `type` 1 (drop de MVP) |
+| `Map.addFloorItem` | `map/map.c:927` `map_addflooritem` → `:865` `map_addflooritem_any` | a vez dos donos (`item_first/second/third_get_time` do `conf/battle_athena.conf:81`), o `subx`/`suby` | o `type` 1 (drop de MVP) |
 | tile do item | `map/map.c:815` `map_searchrandfreecell` | o sorteio no 3x3 | — |
-| `TEMPO_NO_CHAO`, `_tirar` | `flooritem_lifetime` (`conf/battle_athena.conf:78`), `map/map.c:788` `map_clearflooritem_timer` | 120 s | — |
-| `pegar` | `map/clif.c:7603` `clif_parse_TakeItem`, `map/pc.c:3621` `pc_takeitem` | vivo, sem NPC, a até 1 tile; os donos repetidos; para o ataque | peso (`pc_additem` falha) |
-| `_podePegarDe` | `map/pc.c:3583` `can_pick_item_up_from` | ninguém, ele mesmo, fora do jogo ou do mapa, a mais de 20 tiles (`drop_pickup_safety_zone`, o padrão em `map/battle.c:5478`) | grupo e casamento |
+| `FLOOR_ITEM_LIFETIME`, `Map.clearFloorItem` | `flooritem_lifetime` (`conf/battle_athena.conf:78`), `map/map.c:788` `map_clearflooritem_timer` | 120 s | — |
+| `Map.makeItem` | `map/script.c:3080` `buildin_makeitem` | o item e a quantidade, em volta do tile, sem dono | o mapa vai pelo `Map` (`map.getMap(id)`, e não o nome ou `"this"`); o item pelo nome e o sorteado (id negativo) |
+| `PlayerServer.takeItem` | `map/clif.c:7603` `clif_parse_TakeItem`, `map/pc.c:3621` `pc_takeitem` | vivo, sem NPC, a até 1 tile; os donos repetidos; para o ataque (pelo `Map.floorItemRemoved`) | peso (`pc_additem` falha) |
+| `Map.FloorItem._ownerAllows` | `map/pc.c:3583` `can_pick_item_up_from` | ninguém, ele mesmo, fora do jogo ou do mapa, a mais de 20 tiles (`drop_pickup_safety_zone`, o padrão em `map/battle.c:5478`) | grupo e casamento |
+| `PlayerServer.dropItem` | `map/clif.c:7643` `clif_parse_DropItem`, `map/pc.c:3545` `pc_dropitem` | vivo, sem NPC; o equipamento não se larga (o `FIXME TMW-BR`, `type > 3` menos a flecha); o `pc_unequipinvyitem`; no tile do jogador, sem dono | o mapflag `no_player_drops`; troca e armazém; sem tile livre, lá o item some do inventário |
 | `_morrer` (hora de renascer) | `map/mob.c:1156` `mob_setdelayspawn` | `delay1`/`delay2` do `_mobs.txt`, mínimo 5 s | — |
 
 ## Jogador: status, itens e equipamento
