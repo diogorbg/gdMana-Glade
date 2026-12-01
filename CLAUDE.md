@@ -96,6 +96,7 @@ Os detalhes estão em `docs/gdmana.md`.
 - **Comando novo** (no `ScriptRes`, `PlayerServer`, `Map`...) entra também no `README.md`: na tabela "Comandos: gdMana × eAthena" se tem equivalente, senão em "Exclusivos do gdMana".
 - **Porte do eAthena ou do ManaVerse:** ao portar uma função nova, acrescente a linha dela em `docs/ref-eathena-tmwbr.md` ou `docs/ref-manaverse.md` (nosso código, arquivo:linha do original, o que foi portado e o que falta).
 - Indentação com **tabs**; comentários e mensagens de commit em pt-BR, curtos.
+- **Comentários só quando necessários, e resumidos** (vale sobretudo no gdMana): uma linha que diga o porquê ou o que não é óbvio. Não repita o que o código ou o nome já dizem, nem narre o histórico da mudança; a explicação longa vai para `docs/`.
 - Texturas usam filtro *nearest* por padrão (pixel art).
 
 ## Receitas
