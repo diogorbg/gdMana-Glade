@@ -204,15 +204,16 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.cancelTalk()` | Encerra a conversa sem rodar o resto do script. |
 | `player.moveTo(cell)` / `player.cell` | O cliente avisa o tile novo do jogador (quem anda é ele), e o servidor vê se ali há um warp ou a área de toque de um NPC. Tile de parede é recusado (o jogador continua no anterior). Chegar pelo warp não conta: quem cai em cima de um warp só vai por ele depois de sair e voltar. Conversando, não toca em nada. |
 | `player.touchNpc(npcId)` | Roda o `_onTouch()` do NPC e espera, como se o jogador entrasse na área (útil em teste). |
-| `player.warped(map, cell)` | Sinal do warp, para o cliente trocar de mapa. |
+| `player.warped(map, cell)` | Sinal do warp, no servidor (o cliente troca de mapa pelo `player.world`). |
+| `player.world` (`WorldChannel`) / `WorldView` / `map.sendMap(player)` | O que o jogador vê do mapa (NPCs, monstros, itens no chão, golpes), como o `channel` é a conversa / o lado do cliente local, que guarda o mapa e avisa por sinais / manda o mapa inteiro (`docs/gdmana.md`, "O que o cliente vê"). |
 | `player.equipChanged(item, pos, equipado)` / `player.equipment` | Sinal do equipamento (equipar, tirar, ou o `delItem` do último item equipado), para o cliente trocar o sprite / o item de cada posição (um bit de `ItemRes.Loc` por chave). |
 | `map.getMap(id)` / `map.touchAt(cell)` | O mapa carregado `id` (um irmão do `Map`) / o warp ou NPC de área que cobre o tile (se as áreas se sobrepõem, vale o primeiro filho). |
 | `map.grid` (`MapGrid`) / `map.isWall(cell)` / `map.findPath(de, para)` | As paredes do mapa (o `.gat` do eAthena; no TMW-BR, salvas pelo `bakeTmx.gd` em `shared/maps/`) / se o tile é parede ou fora do mapa / o caminho tile a tile desviando delas (o mesmo do cliente). |
 | `map.randomFreeCell()` / `map.landingCell(cell)` | Um tile livre sorteado (o `pc_randomwarp`) / onde quem chega ao tile fica de fato (o `pc_setpos`: parede, fora do mapa ou (0, 0) = sorteado). |
-| `map.npcList()` / `map.npcChanged(id, ligado)` | Os NPCs com aparência, como o cliente os desenha (`id`, `name`, `sprite`, `cell`, `enabled`) / sinal de NPC ligado ou desligado, para o cliente mostrar ou esconder. |
-| `map.mobs`, `getMob(id)`, `mobList()`, `checkRange(...)`; sinais `mobSpawned`, `mobWalked`, `mobDied`, `playerHitMob`, `mobHitPlayer` | Os monstros do mapa e os avisos ao cliente (`docs/combate.md`). |
+| `map.npcList()` / `map.npcChanged(id, ligado)` | Os NPCs com aparência, como o cliente os desenha (`id`, `name`, `sprite`, `cell`, `enabled`) / sinal de NPC ligado ou desligado (chega ao cliente pelo `player.world`). |
+| `map.mobs`, `getMob(id)`, `mobList()`, `checkRange(...)`; sinais `mobSpawned`, `mobWalked`, `mobDied`, `playerHitMob`, `mobHitPlayer` | Os monstros do mapa e os avisos, que chegam ao cliente pelo `player.world` (`docs/combate.md`). |
 | `Registry.setupMobs(tabela)` | A tabela de monstros do jogo (`MobRes`; `docs/combate.md`). |
-| `map.addFloorItem(...)`, `clearFloorItem`, `floorItemList`, `floorItemAdded`/`Removed`; `player.pickedUp`/`pickupFailed` | Itens no chão com donos (os drops) e os avisos ao cliente (`docs/gdmana.md`, "Itens no chão"). |
+| `map.addFloorItem(...)`, `clearFloorItem`, `floorItemList`, `floorItemAdded`/`Removed`; `player.pickedUp`/`pickupFailed` | Itens no chão com donos (os drops) e os avisos (`docs/gdmana.md`, "Itens no chão"). |
 | `map.isNpcNear(id, cell)` | Do tile `cell` dá para conversar com o NPC? (a até `Map.AREA_SIZE + 1` = 15 tiles; o sem aparência, de qualquer lugar). O `talkNpc` confere e recusa quem está longe (o `npc_checknear` do eAthena). |
 | `Map.distance(a, b)` | A distância em tiles como o eAthena conta: o maior dos dois eixos (a diagonal vale 1). |
 | `player.isFemale()` / `player.isMale()` | Atalhos para `player.sex == PlayerServer.Sex.FEMALE` / `MALE` (no eAthena, `Sex == 0` / `Sex == 1`). |

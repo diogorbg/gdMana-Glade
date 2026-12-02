@@ -2,13 +2,8 @@
 ## As contas do golpe normal do eAthena do TMW-BR (o battle.c), sem
 ## habilidades, estados, cartas nem refino (docs/combate.md).
 
-## O resultado de um golpe (o type e o dmg_lv do eAthena).
-enum Hit {
-	NORMAL,
-	CRITICAL, ## acerta sempre e ignora a defesa
-	MISS,     ## dano 0
-	DODGE,    ## a esquiva perfeita do jogador: dano 0
-}
+## O resultado de um golpe (fica no shared/, porque o cliente também o lê).
+const Hit = WorldChannel.Hit
 
 ## A penalidade de quem apanha de muitos (o agi_penaly e o vit_penaly do
 ## TMW-BR, tipo 1): do PENALTY_ATTACKERS-ésimo atacante em diante, cada um tira

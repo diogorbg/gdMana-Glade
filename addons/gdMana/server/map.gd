@@ -24,18 +24,20 @@ const FLOOR_ITEM_PROTECTION: Array[int] = [15000, 25000, 30000]
 ## o padrão do battle.c; o TMW-BR não muda).
 const PICKUP_SAFETY_ZONE := 20
 
+# Os sinais são para o servidor. Cada um também vai aos jogadores do mapa pelo
+# WorldChannel deles (ver _init), que é por onde o cliente fica sabendo.
+
 ## Um NPC do mapa foi ligado ou desligado (disableNpc/enableNpc, ou o visible
-## do ScriptNode mudado direto): a deixa do cliente para mostrar ou esconder
-## o NPC (no eAthena, o clif_spawnnpc e o clif_clearchar).
+## do ScriptNode mudado direto; no eAthena, o clif_spawnnpc e o clif_clearchar).
 signal npcChanged(npcId: String, enabled: bool)
-## Um item caiu no chão (o clif_dropflooritem do eAthena): a deixa do cliente
-## para mostrar. [param info] é o do floorItemList.
+## Um item caiu no chão (o clif_dropflooritem do eAthena). [param info] é o do
+## floorItemList.
 signal floorItemAdded(info: Dictionary)
 ## Um item saiu do chão: [param taker] pegou (o clif_takeitem) ou, com null, ele
 ## sumiu (o fim do FLOOR_ITEM_LIFETIME ou o clearFloorItem; o clif_clearflooritem).
 signal floorItemRemoved(floorId: int, taker: PlayerServer)
-## Os avisos dos monstros ao cliente (docs/combate.md, "O que o cliente sabe").
-## [param info] é o do mobList.
+## Os monstros (docs/combate.md, "O que o cliente sabe"). [param info] é o do
+## mobList.
 signal mobSpawned(info: Dictionary)
 signal mobWalked(mobId: int, path: Array[Vector2i])
 signal mobDied(mobId: int)
@@ -99,6 +101,16 @@ var floorItems: Dictionary[int, FloorItem] = {}
 static var _nextFloorId := 1
 ## Os monstros do mapa, pelo id (Mob.id).
 var mobs: Dictionary[int, Mob] = {}
+
+func _init() -> void:
+	npcChanged.connect(_sendNpc)
+	floorItemAdded.connect(_sendFloorItem)
+	floorItemRemoved.connect(_sendFloorItemRemoved)
+	mobSpawned.connect(_sendMob)
+	mobWalked.connect(_sendMobWalk)
+	mobDied.connect(_sendMobDeath)
+	playerHitMob.connect(_sendPlayerHit)
+	mobHitPlayer.connect(_sendMobHit)
 
 func _ready() -> void:
 	var spawns: Array[MobSpawnNode] = []
@@ -338,6 +350,39 @@ func floorItemList() -> Array[Dictionary]:
 	for fi in floorItems.values():
 		out.append(fi.info())
 	return out
+
+# --- O que os jogadores veem (WorldChannel) ----------------------------------
+# Por enquanto vai a todos do mapa, e não só a quem está perto (o AREA do
+# clif_send do eAthena).
+
+## Manda ao jogador [param p] tudo o que há no mapa (WorldChannel.showMap): o
+## warp chama, e trocar o PlayerServer.world também.
+func sendMap(p: PlayerServer) -> void:
+	p.world.showMap(name, p.cell, npcList(), mobList(), floorItemList())
+
+func _sendNpc(npcId: String, enabled: bool) -> void:
+	for p in players(): p.world.showNpc(npcId, enabled)
+
+func _sendFloorItem(info: Dictionary) -> void:
+	for p in players(): p.world.showFloorItem(info)
+
+func _sendFloorItemRemoved(floorId: int, _taker: PlayerServer) -> void:
+	for p in players(): p.world.hideFloorItem(floorId)
+
+func _sendMob(info: Dictionary) -> void:
+	for p in players(): p.world.showMob(info)
+
+func _sendMobWalk(mobId: int, path: Array[Vector2i]) -> void:
+	for p in players(): p.world.showMobWalk(mobId, path)
+
+func _sendMobDeath(mobId: int) -> void:
+	for p in players(): p.world.showMobDeath(mobId)
+
+func _sendPlayerHit(player: PlayerServer, mobId: int, damage: int, hit: Battle.Hit) -> void:
+	for p in players(): p.world.showPlayerHit(player.playerName, mobId, damage, hit)
+
+func _sendMobHit(mobId: int, player: PlayerServer, damage: int, hit: Battle.Hit) -> void:
+	for p in players(): p.world.showMobHit(mobId, player.playerName, damage, hit)
 
 func _debug(s: String) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
 

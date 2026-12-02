@@ -211,6 +211,7 @@ func warp(mapId: String, x: int, y: int) -> bool:
 	_setInvincible()
 	# a próxima pausa do script não é repetida: o jogador viu o warp
 	if currentNpc and currentNpc in copies: copies[currentNpc]._markShown()
+	to.sendMap(self)
 	warped.emit(to, cell)
 	return true
 

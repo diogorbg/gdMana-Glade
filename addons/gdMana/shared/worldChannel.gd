@@ -1,0 +1,41 @@
+class_name WorldChannel extends RefCounted
+
+## O que o jogador vê do mapa em que está: NPCs, monstros, itens no chão e os
+## golpes. É o DialogChannel do mundo: o servidor (Map, PlayerServer) chama os
+## show..., e a implementação mostra ou manda pela rede. O cliente local usa o
+## WorldView. Este, sem implementação, não mostra nada (o jogador sem cliente,
+## como os de teste). Ver docs/gdmana.md, "O que o cliente vê".
+##   player.world = WorldView.new()
+
+## O resultado de um golpe (o type e o dmg_lv do eAthena). Fica aqui, e não no
+## Battle (servidor), porque o cliente também o lê.
+enum Hit {
+	NORMAL,
+	CRITICAL, ## acerta sempre e ignora a defesa
+	MISS,     ## dano 0
+	DODGE,    ## a esquiva perfeita do jogador: dano 0
+}
+
+# --- para a implementação sobrescrever -----------------------------------
+# Os dicionários são os do Map.npcList, Map.mobList e Map.floorItemList.
+
+## O jogador chegou ao tile [param cell] do mapa [param mapId] (ao trocar o
+## canal, ou no warp, também no mesmo mapa): tudo o que há nele agora. Esquece
+## o mapa anterior.
+func showMap(_mapId: String, _cell: Vector2i, _npcs: Array[Dictionary], _mobs: Array[Dictionary],
+		_floorItems: Array[Dictionary]) -> void: pass
+## Um NPC foi ligado ou desligado.
+func showNpc(_npcId: String, _enabled: bool) -> void: pass
+## Um item caiu no chão.
+func showFloorItem(_info: Dictionary) -> void: pass
+## Um item saiu do chão (alguém pegou, ou sumiu).
+func hideFloorItem(_floorId: int) -> void: pass
+## Um monstro nasceu ou renasceu.
+func showMob(_info: Dictionary) -> void: pass
+## O caminho novo do monstro, a partir do próximo tile (com um só, ele para nele).
+func showMobWalk(_mobId: int, _path: Array[Vector2i]) -> void: pass
+func showMobDeath(_mobId: int) -> void: pass
+## O jogador [param playerName] golpeou o monstro (dano 0 = não acertou).
+func showPlayerHit(_playerName: String, _mobId: int, _damage: int, _hit: Hit) -> void: pass
+## O monstro golpeou o jogador [param playerName].
+func showMobHit(_mobId: int, _playerName: String, _damage: int, _hit: Hit) -> void: pass

@@ -21,7 +21,7 @@ extends Node2D
 ##   do jogador (RAIO_AUTO), e segurados passam ao próximo. O
 ##   jogador vai até ele para atacar, seguindo-o se ele andar. No alcance da
 ##   arma (p1.attackRange), a cena pede o ataque ao servidor (p1.attack), que
-##   golpeia enquanto ele estiver perto. A cada golpe (Map.playerHitMob), o
+##   golpeia enquanto ele estiver perto. A cada golpe (mundo.playerHitMob), o
 ##   jogador mostra a animação (com arco, a flecha voa: TmwMissile), e o número
 ##   do dano pula do monstro (NumeroDano). Sem monstro no círculo, nada muda.
 ##   Segurando o botão, sem alvo (ele morreu), mira de novo no mouse. O
@@ -43,16 +43,18 @@ extends Node2D
 ## A pega o item, pela pickup). Na conversa, o direcional escolhe a opção e o A
 ## (que também está na ui_accept) avança.
 ##
-## Os NPCs são os do servidor (server/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn,
-## um Map do gdMana com o jogador p1): para cada NPC da lista do servidor
-## (Map.npcList), a cena cria um TmwNpc (só o visual e o clique) no tile dele,
-## que some e aparece pelo Map.npcChanged (disableNpc/enableNpc). A conversa vai para a
-## DialogBox pelo UiChannel, e o jogador não anda enquanto ela está aberta.
+## O que a cena sabe do mapa vem do WorldView (o p1.world; docs/gdmana.md, "O
+## que o cliente vê"), e não do Map. Os NPCs são os do servidor
+## (server/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn, um Map do gdMana com o
+## jogador p1): para cada NPC do mundo.npcs, a cena cria um TmwNpc (só o visual
+## e o clique) no tile dele, que some e aparece pelo npcChanged
+## (disableNpc/enableNpc). A conversa vai para a DialogBox pelo UiChannel, e o
+## jogador não anda enquanto ela está aberta.
 ##
-## Os monstros e os itens no chão são do Map (docs/combate.md e docs/gdmana.md):
-## a cena cria um TmwMob por monstro e um TmwFloorItem por item, e os mexe
-## pelos sinais do Map. O golpe do monstro (Map.mobHitPlayer) mostra a animação
-## dele e o número em cima do jogador.
+## Os monstros e os itens no chão (docs/combate.md e docs/gdmana.md): a cena
+## cria um TmwMob por monstro e um TmwFloorItem por item, e os mexe pelos
+## sinais do mundo. O golpe do monstro (mobHitPlayer) mostra a animação dele e
+## o número em cima do jogador.
 ##
 ## Morte: no p1.died, o jogador fica deitado e aparece o aviso, com o botão
 ## Reviver (p1.respawn), que o leva ao ponto de retorno, o hospital (p1.saveMap,
@@ -62,7 +64,7 @@ extends Node2D
 ## Warps: o servidor tem os mapas 007 e 007-4 (Vila dos Pescadores, o interior
 ## das casas), irmãos em Servidor, com os warps (WarpNode) dos _warps.txt. A
 ## cada tile novo do jogador, a cena avisa o servidor (p1.moveTo), que decide
-## se é um warp. No sinal p1.warped, a cena (com a tela escura, num círculo
+## se é um warp. No mundo.mapEntered, a cena (com a tela escura, num círculo
 ## que fecha em volta do jogador: fadeCircular) troca o .tmx, os NPCs e os
 ## monstros pelos do mapa em que o p1 está agora (client/tmwBr/maps/<id>.tmx).
 ## O jogador começa no p1.cell, na frente do hospital.
@@ -170,7 +172,14 @@ enum Auto { NADA, ATACAR, PEGAR }
 @onready var rotuloInfo: Label = $Interface/Info
 @onready var botaoTelaCheia: CheckButton = $Interface/TelaCheia
 
-## O mapa do servidor que está na tela (o do p1).
+## O mapa como o cliente o vê (o p1.world): a fonte dos NPCs, monstros, itens
+## no chão e golpes.
+var mundo := WorldView.new()
+## O id do mapa que está na tela. No fade da troca, o mundo já é o do mapa
+## novo, e os avisos dele esperam o _carregar (ver _naTela).
+var _mapaNaTela := ''
+## O mapa do servidor que está na tela (o do p1), lido direto só pela
+## _prioridade, o _descrever e o _golpeNoJogador (o alvo e o status do Mob).
 var servidor: Map
 ## Zoom da janela, para voltar a ele quando sai da tela cheia.
 var zoomJanela := Vector2.ONE
@@ -230,9 +239,8 @@ var _fade: ColorRect
 var _materialFade: ShaderMaterial
 var _tweenFade: Tween
 ## Trocando de mapa (no fade): o jogador não anda nem clica. O destino é o do
-## último warp, se vier outro no meio do fade.
+## último warp, se vier outro no meio do fade (o mapa é o do mundo).
 var _trocando := false
-var _destinoMapa: Map
 var _destinoCell := Vector2i.ZERO
 ## As barras do p1 (ver _criarBarras): vida, mana e exp, e o texto do nível.
 var barraVida: ProgressBar
@@ -251,7 +259,15 @@ func _ready() -> void:
 	botaoTelaCheia.toggled.connect(_telaCheia)
 	p1.channel = UiChannel.new(box)
 	p1.lang = TranslationServer.get_locale()
-	p1.warped.connect(_teleportado)
+	mundo.mapEntered.connect(_teleportado)
+	mundo.npcChanged.connect(_npcMudou)
+	mundo.floorItemAdded.connect(_itemCaiu)
+	mundo.floorItemRemoved.connect(_itemSaiu)
+	mundo.mobSpawned.connect(_mobNasceu)
+	mundo.mobWalked.connect(_mobAndou)
+	mundo.mobDied.connect(_morreu)
+	mundo.playerHitMob.connect(_golpe)
+	mundo.mobHitPlayer.connect(_golpeNoJogador)
 	p1.died.connect(_jogadorMorreu)
 	p1.respawned.connect(_jogadorReviveu)
 	p1.leveledUp.connect(_subiuDeNivel)
@@ -272,8 +288,8 @@ func _ready() -> void:
 	p1.itemChanged.connect(_atualizarInventario.unbind(3))
 	for item in ITENS_INICIAIS:
 		p1.addItem(item, ITENS_INICIAIS[item])
-	_carregar(p1.get_parent() as Map)
-	_porJogador(p1.cell)
+	# manda o mapa do p1 (o mapEntered, que o mostra)
+	p1.world = mundo
 
 
 func _physics_process(_delta: float) -> void:
@@ -572,15 +588,15 @@ func _esquecerObjetivo() -> void:
 		jogador.pararAtaque()
 
 
-## Um jogador golpeou um monstro (Map.playerHitMob): o do p1 mostra a animação
+## Um jogador golpeou um monstro (mundo.playerHitMob): o do p1 mostra a animação
 ## no jogador, e todo golpe mostra o número em cima do monstro ("errou" no
 ## dano 0). O do p1 com arco mostra o número quando a flecha chega (o aoAcertar
 ## do atacar), e a morte que ele causou espera junto (ver _morreu).
-func _golpe(jogadorServidor: PlayerServer, mobId: int, dano: int, tipo: Battle.Hit) -> void:
+func _golpe(quem: String, mobId: int, dano: int, tipo: WorldChannel.Hit) -> void:
 	var mob: TmwMob = monstros.get(mobId)
 	if not mob:
 		return
-	if jogadorServidor == p1:
+	if quem == p1.playerName:
 		_acertosPendentes[mob] = _acertosPendentes.get(mob, 0) + 1
 		jogador.atacar(mob, p1.adelay / 1000.0, _mostrarGolpe.bind(mob, dano, tipo, true))
 	else:
@@ -591,8 +607,8 @@ func _golpe(jogadorServidor: PlayerServer, mobId: int, dano: int, tipo: Battle.H
 
 ## O número do golpe em cima do [param mob]. O do p1 ([param doP1]) que era o
 ## último pendente mostra a morte que esperava por ele.
-func _mostrarGolpe(mob: TmwMob, dano: int, tipo: Battle.Hit, doP1 := false) -> void:
-	var cor := COR_CRITICO if tipo == Battle.Hit.CRITICAL else COR_ERROU if tipo == Battle.Hit.MISS else COR_DANO
+func _mostrarGolpe(mob: TmwMob, dano: int, tipo: WorldChannel.Hit, doP1 := false) -> void:
+	var cor := COR_CRITICO if tipo == WorldChannel.Hit.CRITICAL else COR_ERROU if tipo == WorldChannel.Hit.MISS else COR_DANO
 	_mostrarTexto(str(dano) if dano else 'errou', cor, mob.position)
 	if not doP1 or not _acertosPendentes.has(mob):
 		return
@@ -602,18 +618,18 @@ func _mostrarGolpe(mob: TmwMob, dano: int, tipo: Battle.Hit, doP1 := false) -> v
 		_mostrarMorte(mob)
 
 
-## Um monstro golpeou um jogador (Map.mobHitPlayer): o monstro mostra a
+## Um monstro golpeou um jogador (mundo.mobHitPlayer): o monstro mostra a
 ## animação, e, se foi no p1, o número pula do jogador, nas cores do ManaVerse.
-func _golpeNoJogador(mobId: int, jogadorServidor: PlayerServer, dano: int, tipo: Battle.Hit) -> void:
+func _golpeNoJogador(mobId: int, quem: String, dano: int, tipo: WorldChannel.Hit) -> void:
 	var mob: TmwMob = monstros.get(mobId)
-	if jogadorServidor != p1 or not mob:
+	if quem != p1.playerName or not mob:
 		return
 	mob.attack(jogador.position, servidor.getMob(mobId).status.adelay / 1000.0)
-	var texto := str(dano) if dano else 'desviou' if tipo == Battle.Hit.DODGE else 'errou'
+	var texto := str(dano) if dano else 'desviou' if tipo == WorldChannel.Hit.DODGE else 'errou'
 	var cor := COR_DANO_NO_JOGADOR
-	if tipo in [Battle.Hit.CRITICAL, Battle.Hit.DODGE]:
+	if tipo in [WorldChannel.Hit.CRITICAL, WorldChannel.Hit.DODGE]:
 		cor = COR_CRITICO
-	elif tipo == Battle.Hit.MISS:
+	elif tipo == WorldChannel.Hit.MISS:
 		cor = COR_ERROU_NO_JOGADOR
 	_mostrarTexto(texto, cor, jogador.position)
 	if mob == selecionado:
@@ -628,7 +644,7 @@ func _mostrarTexto(texto: String, cor: Color, origem: Vector2) -> void:
 	add_child(numero)
 
 
-## O monstro morreu (Map.mobDied): sai da seleção e deixa de ser o objetivo na
+## O monstro morreu (mundo.mobDied): sai da seleção e deixa de ser o objetivo na
 ## hora (o automático já passa ao próximo). Na tela, ele cai quando o dano que
 ## o matou aparece: com a flecha do p1 ainda voando, quando ela chega (no
 ## máximo em MORTE_MAX); senão, agora.
@@ -731,7 +747,7 @@ func _jogadorMorreu() -> void:
 
 
 ## O botão Reviver: pede ao servidor. A volta vem pelo p1.respawned, e a troca
-## de mapa, pelo p1.warped.
+## de mapa, pelo mundo.mapEntered.
 func _reviver() -> void:
 	p1.respawn()
 
@@ -915,8 +931,9 @@ func _criarAvisoMorte() -> void:
 	$Interface.add_child(avisoMorte)
 
 
-## Mostra o mapa do servidor [param map]: o .tmx dele, os NPCs e os monstros.
-func _carregar(map: Map) -> void:
+## Mostra o mapa em que o p1 está (o do mundo): o .tmx dele, os NPCs, os itens
+## no chão e os monstros.
+func _carregar() -> void:
 	var inicio := Time.get_ticks_usec()
 	_selecionar(null)
 	_esquecerObjetivo()
@@ -930,12 +947,13 @@ func _carregar(map: Map) -> void:
 	# o jogador está na fringe, que sai junto com o mapa antigo
 	if jogador.get_parent() != self:
 		jogador.reparent(self, false)
-	servidor = map
-	var pelaCena := usarCena and ResourceLoader.exists(CENA % map.name)
+	_mapaNaTela = mundo.mapId
+	servidor = p1.get_parent() as Map
+	var pelaCena := usarCena and ResourceLoader.exists(CENA % _mapaNaTela)
 	if pelaCena:
-		mapa.loadScene(CENA % map.name)
+		mapa.loadScene(CENA % _mapaNaTela)
 	else:
-		mapa.loadTmx(TMX % map.name)
+		mapa.loadTmx(TMX % _mapaNaTela)
 	var fimMapa := Time.get_ticks_usec()
 	var tamanho := mapa.mapSize * mapa.tileSize
 	camera.limit_right = tamanho.x
@@ -948,8 +966,8 @@ func _carregar(map: Map) -> void:
 	var quantosMonstros := _criarMonstros()
 	var fim := Time.get_ticks_usec()
 
-	print('mapa %s: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [map.name, mapa.properties.get('name', '?'),
-			mapa.mapSize.x, mapa.mapSize.y, quantos, servidor.npcs.size(), quantosMonstros])
+	print('mapa %s: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [_mapaNaTela, mapa.properties.get('name', '?'),
+			mapa.mapSize.x, mapa.mapSize.y, quantos, mundo.npcs.size(), quantosMonstros])
 	if medirTroca:
 		print('  carregado em %.1f ms (mapa %.1f, NPCs %.1f, monstros %.1f)' % [(fim - inicio) / 1000.0,
 				(fimMapa - inicio) / 1000.0, (fimNpcs - fimMapa) / 1000.0, (fim - fimNpcs) / 1000.0])
@@ -974,12 +992,16 @@ func _medirPrimeiroQuadro(inicio: int) -> void:
 	print('  primeiro quadro em %.1f ms' % ((Time.get_ticks_usec() - inicio) / 1000.0))
 
 
-## O servidor levou o p1 (warp de tile ou do script de um NPC). No mesmo mapa,
-## só põe o jogador no tile; em outro, troca o mapa com a tela escura (fade).
-## Enquanto escurece, o jogador continua andando no mapa antigo (sem parar no
-## warp); logo depois da troca, já pode andar no novo, enquanto a tela clareia.
-func _teleportado(map: Map, cell: Vector2i) -> void:
-	_destinoMapa = map
+## O p1 chegou a um mapa (mundo.mapEntered): o primeiro, ou um warp de tile ou
+## do script de um NPC. No mesmo mapa, só põe o jogador no tile; em outro,
+## troca o mapa com a tela escura (fade). Enquanto escurece, o jogador continua
+## andando no mapa antigo (sem parar no warp); logo depois da troca, já pode
+## andar no novo, enquanto a tela clareia.
+func _teleportado(mapId: String, cell: Vector2i) -> void:
+	if not _mapaNaTela:
+		_carregar()
+		_porJogador(cell)
+		return
 	_destinoCell = cell
 	if _trocando:
 		return  # a troca em andamento leva ao destino novo
@@ -987,14 +1009,15 @@ func _teleportado(map: Map, cell: Vector2i) -> void:
 	_segurando = false
 	_pararMira()
 	_pararAuto()
-	if map == servidor:
+	if mapId == _mapaNaTela:
 		jogador.parar()
 		_porJogador(cell)
 		return
 	_trocando = true
 	await _escurecer(1.0)
-	if _destinoMapa != servidor:
-		_carregar(_destinoMapa)  # e o jogador.parar(): o caminho era do mapa antigo
+	# mesmo se outro warp voltou ao mapa da tela: os avisos dele, no meio, se
+	# perderam (e o jogador.parar(): o caminho era do mapa antigo)
+	_carregar()
 	jogador.parar()
 	_porJogador(_destinoCell)
 	_trocando = false
@@ -1070,10 +1093,16 @@ func _destacar(npc: TmwNpc) -> void:
 		alvo.highlighted = true
 
 
-## Um TmwNpc por NPC que o servidor manda (Map.npcList), se o cliente conhece
-## o sprite dele. Devolve quantos.
+## Se os avisos do mundo são do mapa da tela. No fade da troca, ainda não: são
+## do mapa novo, que o _carregar lê inteiro depois.
+func _naTela() -> bool:
+	return mundo.mapId == _mapaNaTela
+
+
+## Um TmwNpc por NPC do mundo, se o cliente conhece o sprite dele. Devolve
+## quantos.
 func _criarNpcs() -> int:
-	for info in servidor.npcList():
+	for info: Dictionary in mundo.npcs.values():
 		var npc := TmwNpc.new()
 		npc.sprite = info.sprite
 		if not npc.hasSprite():
@@ -1086,39 +1115,38 @@ func _criarNpcs() -> int:
 		npc.visible = info.enabled
 		mapa.addBeing(npc)
 		npcs.append(npc)
-	servidor.npcChanged.connect(_npcMudou)
 	return npcs.size()
 
 
-## O servidor ligou ou desligou um NPC (Map.npcChanged).
+## O servidor ligou ou desligou um NPC (mundo.npcChanged).
 func _npcMudou(npcId: String, ligado: bool) -> void:
+	if not _naTela():
+		return
 	for npc in npcs:
 		if npc.npcId == npcId:
 			npc.visible = ligado
 
 
-## Tira os NPCs do mapa da tela e para de ouvir o servidor do mapa antigo.
+## Tira os NPCs do mapa da tela.
 func _limparNpcs() -> void:
 	_destacar(null)
 	for npc in npcs:
 		npc.queue_free()
 	npcs.clear()
-	if servidor and servidor.npcChanged.is_connected(_npcMudou):
-		servidor.npcChanged.disconnect(_npcMudou)
 
 
-## Um TmwFloorItem por item no chão do mapa do servidor (Map.floorItemList), e
-## os que caem e saem depois, pelos sinais dele.
+## Um TmwFloorItem por item no chão do mundo (os que caem e saem depois vêm
+## pelos sinais dele).
 func _criarItensChao() -> void:
-	for info in servidor.floorItemList():
+	for info: Dictionary in mundo.floorItems.values():
 		_itemCaiu(info)
-	servidor.floorItemAdded.connect(_itemCaiu)
-	servidor.floorItemRemoved.connect(_itemSaiu)
 
 
-## Um item caiu no chão (Map.floorItemAdded): [param info] é o do
+## Um item caiu no chão (mundo.floorItemAdded): [param info] é o do
 ## Map.floorItemList.
 func _itemCaiu(info: Dictionary) -> void:
+	if not _naTela():
+		return
 	var item := TmwFloorItem.new()
 	item.floorId = info.id
 	item.item = info.item
@@ -1129,9 +1157,9 @@ func _itemCaiu(info: Dictionary) -> void:
 	itensChao[info.id] = item
 
 
-## Um item saiu do chão (Map.floorItemRemoved): pego por alguém ou sumido. Some
-## na hora (o _presente e o _itemEm já não o veem) e sai no fim do quadro.
-func _itemSaiu(floorId: int, _quem: PlayerServer) -> void:
+## Um item saiu do chão (mundo.floorItemRemoved): pego por alguém ou sumido.
+## Some na hora (o _presente e o _itemEm já não o veem) e sai no fim do quadro.
+func _itemSaiu(floorId: int) -> void:
 	var item: TmwFloorItem = itensChao.get(floorId)
 	if not item:
 		return
@@ -1142,22 +1170,19 @@ func _itemSaiu(floorId: int, _quem: PlayerServer) -> void:
 	item.queue_free()
 
 
-## Um TmwMob por monstro vivo do mapa do servidor (Map.mobList), mexido depois
-## pelos sinais dele. Devolve quantos.
+## Um TmwMob por monstro vivo do mundo, mexido depois pelos sinais dele.
+## Devolve quantos.
 func _criarMonstros() -> int:
-	for info in servidor.mobList():
+	for info: Dictionary in mundo.mobs.values():
 		_mobNasceu(info)
-	servidor.mobSpawned.connect(_mobNasceu)
-	servidor.mobWalked.connect(_mobAndou)
-	servidor.mobDied.connect(_morreu)
-	servidor.playerHitMob.connect(_golpe)
-	servidor.mobHitPlayer.connect(_golpeNoJogador)
 	return monstros.size()
 
 
-## Um monstro nasceu ou renasceu (Map.mobSpawned): [param info] é o do
+## Um monstro nasceu ou renasceu (mundo.mobSpawned): [param info] é o do
 ## Map.mobList. O que renasce usa o mesmo nó.
 func _mobNasceu(info: Dictionary) -> void:
+	if not _naTela():
+		return
 	var mob: TmwMob = monstros.get(info.id)
 	if not mob:
 		if _semSprite.has(info.mobClass):
@@ -1181,7 +1206,7 @@ func _mobNasceu(info: Dictionary) -> void:
 	_mobAndou(info.id, info.path)
 
 
-## Um monstro anda (Map.mobWalked): o caminho começa no próximo tile.
+## Um monstro anda (mundo.mobWalked): o caminho começa no próximo tile.
 func _mobAndou(mobId: int, caminho: Array[Vector2i]) -> void:
 	var mob: TmwMob = monstros.get(mobId)
 	if not mob:
@@ -1192,30 +1217,20 @@ func _mobAndou(mobId: int, caminho: Array[Vector2i]) -> void:
 	mob.walk(pontos)
 
 
-## Tira os monstros da tela (os nós saem com o mapa antigo) e para de ouvir o
-## servidor do mapa antigo.
+## Tira os monstros da tela (os nós saem com o mapa antigo).
 func _limparMonstros() -> void:
 	for mob in monstros.values():
 		mob.queue_free()
 	monstros.clear()
 	_mortos.clear()
 	_acertosPendentes.clear()
-	if servidor and servidor.mobSpawned.is_connected(_mobNasceu):
-		servidor.mobSpawned.disconnect(_mobNasceu)
-		servidor.mobWalked.disconnect(_mobAndou)
-		servidor.mobDied.disconnect(_morreu)
-		servidor.playerHitMob.disconnect(_golpe)
-		servidor.mobHitPlayer.disconnect(_golpeNoJogador)
 
 
-## Tira os itens do chão da tela e para de ouvir o servidor do mapa antigo.
+## Tira os itens do chão da tela.
 func _limparItensChao() -> void:
 	for item in itensChao.values():
 		item.queue_free()
 	itensChao.clear()
-	if servidor and servidor.floorItemAdded.is_connected(_itemCaiu):
-		servidor.floorItemAdded.disconnect(_itemCaiu)
-		servidor.floorItemRemoved.disconnect(_itemSaiu)
 
 
 func _livre() -> bool:

@@ -97,6 +97,13 @@ var equipment: Dictionary[int, int] = {}
 
 ## Por onde passam as conversas deste jogador (console, simulador, UI, rede).
 var channel: DialogChannel = ConsoleChannel.new()
+## Por onde o jogador vê o mapa (NPCs, monstros, itens no chão, golpes): o
+## WorldView no cliente local. Trocar manda o mapa atual inteiro (Map.sendMap).
+var world := WorldChannel.new():
+	set(value):
+		world = value
+		var map := get_parent() as Map
+		if map: map.sendMap(self)
 ## NPC (recurso do mapa) com quem está conversando. null = livre.
 var currentNpc: ScriptRes
 ## A cópia de cada NPC deste jogador, pelo recurso original. É o jogador (um

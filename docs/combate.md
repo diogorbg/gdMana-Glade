@@ -56,7 +56,7 @@ O `mob_init`: os atributos da classe com as mutações sorteadas ao nascer (`mut
 
 ## O que o cliente sabe
 
-O cliente não lê os `Mob`. O `map.mobList()` dá os vivos, cada um como `{'id', 'mobClass', 'cell', 'speed', 'path'}` (`path`: os tiles que faltam do caminho atual). Depois, os sinais do `Map`:
+O cliente não lê os `Mob`. O `map.mobList()` dá os vivos, cada um como `{'id', 'mobClass', 'cell', 'speed', 'path'}` (`path`: os tiles que faltam do caminho atual). Depois, os sinais do `Map`, que chegam ao cliente pelo `player.world` (`docs/gdmana.md`, "O que o cliente vê"; lá o jogador vai pelo nome):
 
 - `mobSpawned(info)`: nasceu ou renasceu (o mesmo dicionário).
 - `mobWalked(mobId, path)`: o caminho novo, a partir do próximo tile (com um tile só, ele para nele).
