@@ -15,6 +15,9 @@ extends CharacterBody2D
 ## Também anda sozinho por um caminho (ex.: o do clique, pelo
 ## [method TmxMap.findPath]): ver [method andarPor]. As ações move_* têm a
 ## preferência e cancelam o caminho (sinal [signal interrompido]).
+##
+## Segurando a ação move_grid (Alt), anda de tile em tile, de centro a centro
+## (8 direções): ver [method _velocidadeNaGrade].
 
 ## Chegou ao fim do caminho do [method andarPor] (ou parou numa parede).
 signal chegou
@@ -42,6 +45,8 @@ const PRIORIDADE := [Loc.WEAPON, Loc.SHIELD, Loc.TORSO, Loc.LEGS, Loc.HEAD,
 @export var velocidade := 32.0 / 0.15
 ## Desligado, o jogador fica parado (ex.: durante uma conversa).
 @export var podeAndar := true
+## O tamanho do tile: o passo na grade (move_grid).
+@export var tamanhoTile := Vector2(32, 32)
 ## O corpo e os sprites de equipamento: "male" ou "female" (o gender do
 ## items.xml). Deve ser o sex do PlayerServer.
 @export_enum('male', 'female') var genero := 'male':
@@ -68,6 +73,15 @@ var _caminho := PackedVector2Array()
 var _parado := 0.0
 ## Morto (ver morrer): deitado na ação dead, sem andar.
 var morto := false
+## O passo na grade em andamento: o centro do tile aonde ele vai.
+var _noPasso := false
+var _alvoPasso := Vector2.ZERO
+## Quando virou na grade (-1 = não virou): só anda depois de TEMPO_VIRAR.
+var _virouEm := -1.0
+
+## Na grade, a direção nova só vira o jogador (como o Alt do ManaVerse); se
+## continua segurada por este tempo, ele anda.
+const TEMPO_VIRAR := 0.12
 
 ## Andando pelo caminho e sem sair do lugar por este tempo (ex.: preso num
 ## canto de parede), desiste do caminho.
@@ -143,12 +157,20 @@ func _physics_process(delta: float) -> void:
 		_caminho.clear()
 		interrompido.emit()
 	velocity = entrada * velocidade
+	var naGrade := false
 	if podeAndar and _caminho:
 		velocity = _velocidadeNoCaminho(delta)
+	elif _noPasso or (podeAndar and Input.is_action_pressed('move_grid')):
+		# o passo começado vai até o centro do tile, mesmo soltando o Alt
+		naGrade = true
+		var segurando := Input.is_action_pressed('move_grid')
+		velocity = _velocidadeNaGrade(entrada if segurando else Vector2.ZERO, delta) if podeAndar else Vector2.ZERO
 	move_and_slide()
-	if velocity:
+	if velocity and not naGrade:
 		direcao = _direcaoDe(velocity.normalized())
 	var andou := get_real_velocity().length() > 1.0
+	if _noPasso and podeAndar and not andou:
+		_noPasso = false  # algo no caminho (a parede foi conferida antes)
 	if _caminho:
 		_parado = 0.0 if andou or not podeAndar else _parado + delta
 		if _parado >= TRAVADO:
@@ -400,11 +422,13 @@ func reviver() -> void:
 func andarPor(pontos: PackedVector2Array) -> void:
 	_caminho = pontos
 	_parado = 0.0
+	_noPasso = false
 
 
-## Esquece o caminho do [method andarPor] (fica onde está).
+## Esquece o caminho do [method andarPor] e o passo na grade (fica onde está).
 func parar() -> void:
 	_caminho.clear()
+	_noPasso = false
 
 
 ## Se está andando por um caminho do [method andarPor].
@@ -433,6 +457,50 @@ func _velocidadeNoCaminho(delta: float) -> Vector2:
 			return falta.normalized() * velocidade
 		_caminho.remove_at(0)
 	return Vector2.ZERO
+
+
+## A velocidade na grade (com move_grid), de tile em tile como no ManaVerse.
+## A direção nova primeiro só vira o jogador; segurada por TEMPO_VIRAR (ou já
+## virado para ela), ele anda um tile, do centro do tile em que está ao do
+## vizinho. Na diagonal, só passa com os dois vizinhos livres (o círculo
+## encosta na quina), como o can_move do tmwa. Seguindo na mesma direção, os
+## passos emendam sem parar no centro.
+func _velocidadeNaGrade(entrada: Vector2, delta: float) -> Vector2:
+	if _noPasso:
+		var falta := _alvoPasso - position
+		if falta.length() > tamanhoTile.length() * 2.0:
+			_noPasso = false  # foi levado para outro lugar (o warp)
+		elif falta.length() > velocidade * delta:
+			return falta.normalized() * velocidade
+		else:
+			_noPasso = false
+			position = _alvoPasso
+	var d := _direcaoNaGrade(entrada)
+	if not d:
+		_virouEm = -1.0
+		return Vector2.ZERO
+	var nova := _direcaoDe(d)
+	if nova != direcao:
+		direcao = nova
+		_virouEm = _agora()
+	if _virouEm >= 0.0 and _agora() - _virouEm < TEMPO_VIRAR:
+		return Vector2.ZERO
+	var alvo := ((position / tamanhoTile).floor() + Vector2(0.5, 0.5) + d) * tamanhoTile
+	var movimento := alvo - position
+	var pai := get_parent() as CanvasItem
+	if test_move(global_transform, pai.get_global_transform().basis_xform(movimento) if pai else movimento):
+		return Vector2.ZERO  # parede: só vira
+	_noPasso = true
+	_alvoPasso = alvo
+	return movimento.normalized() * velocidade
+
+
+## A direção de um passo na grade (cada eixo -1, 0 ou 1; zero = nenhuma): a
+## mais perto das 8, para o analógico.
+static func _direcaoNaGrade(entrada: Vector2) -> Vector2:
+	if entrada.length() < 0.5:
+		return Vector2.ZERO
+	return Vector2.from_angle(snappedf(entrada.angle(), PI / 4)).round()
 
 
 ## Mostra o [param item] no corpo, na camada das posições [param pos] (a soma

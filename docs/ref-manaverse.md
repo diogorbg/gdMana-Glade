@@ -56,6 +56,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 |---|---|---|
 | `CAMADAS` (ordem de desenho) | `net/tmwa/sprite.h` (os `SPRITE_*`) | corpo, pés, pernas, torso, acessórios, cabelo, cabeça, capa, luvas, arma, escudo |
 | sprite do item por gênero | `resources/db/itemdb.cpp:966` `loadSpriteRef` | o `<sprite gender="...">` do `items.xml` |
+| `move_grid` (Alt) vira (`_velocidadeNaGrade`) | `progs/manaverse/actions/move.cpp:67` `moveUp` (e os outros: com o `EMOTE`, o `directUp` em `:200`); a tecla em `input/inputactionmap.h:868` (`keySmilie`, Alt esquerdo); `game.cpp:992` (com o `EMOTE`, não anda) | lá, Alt + direção só vira. Aqui, vira e, segurando, anda de tile em tile (o passo do ManaVerse); o Alt não abre os emotes |
 
 ## Projétil (`client/tmwBr/tmwMissile.gd`)
 

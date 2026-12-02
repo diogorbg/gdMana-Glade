@@ -24,10 +24,6 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 - [ ] Nível da profissão e os pontos de habilidade.
 - [ ] Interface: gastar os pontos de atributo (`statusUp`).
 
-## Cliente do TMW-BR
-
-- [ ] Decidir entre o movimento livre e o passo de tile em tile, como no ManaVerse (o que muda na ordem da fringe: `docs/cliente-tmwBr.md`, "Ordem na fringe").
-
 ## Fase 3: conforto ao escrever NPC
 
 - [ ] Toque ao chegar sem andar (o `pc_movepos` do eAthena).
