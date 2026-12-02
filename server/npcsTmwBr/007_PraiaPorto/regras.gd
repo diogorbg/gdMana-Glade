@@ -10,6 +10,7 @@ class_name NPC_Regras extends NpcBase
 # O original não tem OnTouch: o corpo roda no toque (área 3x3 na cena).
 func _onTouch():
 	# O original era "TUT_var & 1 == 1": o bit 0 é marcado pelo GameRules.
-	if getQuestBit(Quest.tutVar, 0): return
+	if player.temp.get('tutVar', false) or getQuestBit(Quest.tutVar, 0): return
 	#callfunc("GameRules")
 	narrator('Fred, o Guia, pode te ajudar com dicas do jogo')
+	player.temp['tutVar'] = true
