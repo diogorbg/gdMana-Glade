@@ -274,7 +274,7 @@ Ou um comentário de alguem.
 </monster>
 <monster id="302" name="Esqueleto Arqueiro" summon="esqueletoArqueiro">
 	<sprite>monster-skeleton.xml</sprite>
-	<sprite gender="male">chest-leather-male.xml|#443c21,85794a,beb590,ffffff;#824035,d6a19a</sprite>
+	<sprite gender="male">equipment/chest/chest-leather-male.xml|#443c21,85794a,beb590,ffffff;#824035,d6a19a</sprite>
 	<sprite>weapon-bow-attack.xml</sprite>
 	<attack id="1" missile-particle="graphics/particles/arrow.particle.xml"/>
 </monster>
