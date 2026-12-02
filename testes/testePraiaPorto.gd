@@ -670,7 +670,10 @@ func _morreu(mobId: int) -> void:
 ## O monstro morto cai: o corpo no chão (TmwMob.corpse, pelo corpseTime) e o nó
 ## sai (ao renascer, o _mobNasceu cria outro, como o ManaVerse). Não faz nada
 ## se ele já caiu ou já renasceu.
-func _mostrarMorte(mob: Object) -> void:
+# Sem tipo: o timer do _morreu pode chamar com o mob já liberado, e um
+# parâmetro com tipo (mesmo Object) recusa objeto liberado antes do
+# is_instance_valid.
+func _mostrarMorte(mob) -> void:
 	if not is_instance_valid(mob) or not _mortos.has(mob as TmwMob):
 		return
 	var m := mob as TmwMob
