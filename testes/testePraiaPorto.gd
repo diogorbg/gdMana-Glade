@@ -263,6 +263,7 @@ func _ready() -> void:
 	p1.lang = TranslationServer.get_locale()
 	mundo.mapEntered.connect(_teleportado)
 	mundo.npcChanged.connect(_npcMudou)
+	mundo.npcTalked.connect(_npcFalou)
 	mundo.floorItemAdded.connect(_itemCaiu)
 	mundo.floorItemRemoved.connect(_itemSaiu)
 	mundo.mobSpawned.connect(_mobNasceu)
@@ -667,16 +668,20 @@ func _morreu(mobId: int) -> void:
 
 
 ## O monstro morto cai: o corpo no chão (TmwMob.corpse, pelo corpseTime) e o nó
-## escondido até renascer. Não faz nada se ele já caiu ou já renasceu.
+## sai (ao renascer, o _mobNasceu cria outro, como o ManaVerse). Não faz nada
+## se ele já caiu ou já renasceu.
 func _mostrarMorte(mob: Object) -> void:
-	if not is_instance_valid(mob) or not (mob as TmwMob).visible or not _mortos.has(mob as TmwMob):
+	if not is_instance_valid(mob) or not _mortos.has(mob as TmwMob):
 		return
 	var m := mob as TmwMob
 	_acertosPendentes.erase(m)
+	_mortos.erase(m)
 	var corpo := m.corpse()
 	mapa.addBeing(corpo)
 	get_tree().create_timer(m.corpseTime(roundi(mapa.tileSize.x * 1000.0 / m.speed))).timeout.connect(corpo.queue_free)
-	m.visible = false
+	if monstros.get(m.mobId) == m:
+		monstros.erase(m.mobId)
+	m.queue_free()
 
 
 ## Se o [param ser] está no jogo: visível e, se é monstro, vivo (o morto
@@ -1135,6 +1140,15 @@ func _npcMudou(npcId: String, ligado: bool) -> void:
 			npc.visible = ligado
 
 
+## Um NPC falou sobre a cabeça (mundo.npcTalked; o npcTalk do servidor).
+func _npcFalou(npcId: String, texto: String) -> void:
+	if not _naTela():
+		return
+	for npc in npcs:
+		if npc.npcId == npcId:
+			npc.say(texto)
+
+
 ## Tira os NPCs do mapa da tela.
 func _limparNpcs() -> void:
 	_destacar(null)
@@ -1187,7 +1201,7 @@ func _criarMonstros() -> int:
 
 
 ## Um monstro nasceu ou renasceu (mundo.mobSpawned): [param info] é o do
-## Map.mobList. O que renasce usa o mesmo nó.
+## Map.mobList. O nó do que renasce antes do corpo cair é reaproveitado.
 func _mobNasceu(info: Dictionary) -> void:
 	if not _naTela():
 		return

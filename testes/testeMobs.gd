@@ -1,0 +1,226 @@
+extends Node
+
+## Os monstros dos scripts na Praia do Porto (007): o evento de morte do
+## Mob007, o monster/areaMonster/killMonster/mobCount, o message e as cartolas
+## do Miraj (o npcTalk). Termina com "N verificação(ões) ok" ou as falhas, e
+## sai sozinha. Ver docs/cenas-de-teste.md.
+##   godot --headless --path . res://testes/testeMobs.tscn
+
+const Q := Enums.Quest
+## O transcript da conversa sem fala nenhuma (a caixa não abre).
+const SO_O_FIM := ['[fim]']
+
+var map: Map
+var p1: PlayerServer
+var p2: PlayerServer
+var falhas := PackedStringArray()
+var verificacoes := 0
+## Os message de cada jogador e as falas sobre a cabeça do Miraj (npcTalk).
+var mensagens: Dictionary[String, PackedStringArray] = {}
+var falasMiraj := PackedStringArray()
+
+func _ready() -> void:
+	map = load('res://server/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn').instantiate()
+	map.name = '007'
+	p1 = _jogador('p1', Vector2i(58, 77))
+	p2 = _jogador('p2', Vector2i(58, 77))
+	add_child(map)
+	var mundo := WorldView.new()
+	mundo.npcTalked.connect(_npcFalou)
+	p1.world = mundo
+	await get_tree().process_frame
+	await _eventosDeMorte()
+	await _cartolas()
+	print()
+	if falhas.is_empty():
+		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
+	else:
+		print_rich('[color=red]%d falha(s):[/color]\n  %s' % [falhas.size(), '\n  '.join(falhas)])
+	map.queue_free()
+	await get_tree().process_frame
+	get_tree().quit(1 if falhas else 0)
+
+func _jogador(nome: String, cell: Vector2i) -> PlayerServer:
+	var p := PlayerServer.new()
+	p.name = nome
+	p.playerName = nome
+	p.cell = cell
+	map.add_child(p)
+	mensagens[nome] = PackedStringArray()
+	p.messaged.connect(_avisou.bind(nome))
+	return p
+
+func _avisou(texto: String, nome: String) -> void:
+	mensagens[nome].append(texto)
+
+func _npcFalou(npcId: String, texto: String) -> void:
+	if npcId == 'miraj': falasMiraj.append(texto)
+
+func checa(ok: bool, oQue: String) -> void:
+	verificacoes += 1
+	print_rich(('  [color=green]ok[/color]  ' if ok else '  [color=red]FALHOU[/color]  ') + oQue)
+	if not ok: falhas.append(oQue)
+
+func _spawnDe(nome: String) -> Mob:
+	for mob: Mob in map.mobs.values():
+		if mob.spawn.name == nome and not mob.isDead(): return mob
+	return null
+
+func _vivosCom(metodo: StringName) -> int:
+	var n := 0
+	for mob: Mob in map.mobs.values():
+		if not mob.isDead() and mob.event and mob.event[1] == metodo: n += 1
+	return n
+
+func _matar(mob: Mob) -> void:
+	mob.takeDamage(p1, 999999)
+
+func _abelhas(colmeia: String) -> Callable:
+	return Callable(map.getNpc('Mob007'), &'_onAbelha').bind(colmeia)
+
+# --- O Mob007 e os comandos ------------------------------------------------
+
+func _eventosDeMorte() -> void:
+	print('== Eventos de morte (Mob007) ==')
+	var npc := map.getNpc('Mob007')
+	checa(npc is NPC_Mobs007, 'Mob007 é o NPC_Mobs007')
+	var comEvento := 0
+	for mob: Mob in map.mobs.values():
+		if mob.event and mob.event[0] == npc: comEvento += 1
+	checa(comEvento == map.mobs.size(), 'os %d monstros do 007 têm evento (%d)' % [map.mobs.size(), comEvento])
+
+	# verme com a quest da praia em 7 e registrado no Igor
+	p1.setQuest(Q.mpQuest, 1)
+	p1.setQuest(Q.praia, 7)
+	var verme := _spawnDe('Verme (10)')
+	_matar(verme)
+	await get_tree().process_frame
+	checa(p1.getQuest(Q.mobPt) == 1, 'verme: 1 ponto de monstro (%d)' % p1.getQuest(Q.mobPt))
+	checa(p1.getQuest(Q.contaMobs) == 1, 'verme: contaMobs 1 (%d)' % p1.getQuest(Q.contaMobs))
+	checa(mensagens.p1 == PackedStringArray(['Preciso matar mais 14 destes monstros.']), 'verme: aviso %s' % mensagens.p1)
+	checa(verme.isDead() and is_instance_valid(verme) and verme.get_parent() == map, 'verme de spawn continua no mapa, morto')
+
+	# o Verme guloso dá o bilhete uma vez
+	mensagens.p1.clear()
+	_matar(_spawnDe('Verme (guloso)(1)'))
+	await get_tree().process_frame
+	checa(p1.countItem(Enums.Item.bilheteMagico) == 1, 'guloso: bilhete')
+	checa('Consegui um Bilhete Mágico!' in mensagens.p1, 'guloso: aviso %s' % mensagens.p1)
+
+	# a colmeia solta 5 abelhas; matar uma e a colmeia de novo repõe até 5
+	var colmeia := _spawnDe('Colmeia 1')
+	var c := colmeia.spawn.cell()
+	_matar(colmeia)
+	await get_tree().process_frame
+	var abelhas1 := _abelhas('Colmeia 1')
+	checa(map.mobCount(abelhas1) == 5, 'colmeia 1: 5 abelhas (%d)' % map.mobCount(abelhas1))
+	var perto := true
+	for mob: Mob in map.mobs.values():
+		if mob.event == Mob.eventOf(abelhas1): perto = perto and Map.distance(mob.cell, c) <= 2
+	checa(perto, 'as abelhas nascem a até 2 tiles da colmeia')
+	_matar(_spawnDe('Colmeia 2'))
+	await get_tree().process_frame
+	checa(map.mobCount(_abelhas('Colmeia 2')) == 5 and map.mobCount(abelhas1) == 5, 'colmeia 2: as abelhas dela contam à parte')
+
+	var abelha: Mob = null
+	for mob: Mob in map.mobs.values():
+		if mob.event == Mob.eventOf(abelhas1): abelha = mob
+	p1.setQuest(Q.ursinho, 1)
+	_matar(abelha)
+	checa(map.mobCount(abelhas1) == 4, 'abelha morta não conta (%d)' % map.mobCount(abelhas1))
+	checa(p1.getQuest(Q.ursinhoAbelhas) == 1, 'abelha: ursinhoAbelhas 1')
+	await get_tree().process_frame
+	checa(not is_instance_valid(abelha), 'abelha morta saiu do mapa')
+	p1.runEvent(npc, &'_onColmeia', [colmeia])
+	checa(map.mobCount(abelhas1) == 5, 'colmeia de novo repõe até 5 (%d)' % map.mobCount(abelhas1))
+
+	# killMonster com evento: as abelhas da colmeia 1 somem, as da 2 ficam
+	var exp := p1.baseExp
+	map.killMonster(abelhas1)
+	checa(map.mobCount(abelhas1) == 0 and map.mobCount(_abelhas('Colmeia 2')) == 5, 'killMonster(abelhas da 1)')
+	checa(p1.baseExp == exp, 'killMonster não dá exp')
+	# com o evento de um spawn: os vermes morrem e ficam no mapa
+	var vermesVivos := _vivosCom(&'_onVerme')
+	map.killMonster(Callable(npc, &'_onVerme'))
+	checa(vermesVivos > 0 and _vivosCom(&'_onVerme') == 0, 'killMonster(_onVerme): %d vermes' % vermesVivos)
+	# sem evento: só os temporários
+	var trasgos := _vivosCom(&'_onTrasgo')
+	map.monster(60, 60, 1323, 3)
+	await get_tree().process_frame
+	map.killMonster()
+	await get_tree().process_frame
+	checa(map.mobCount(_abelhas('Colmeia 2')) == 0, 'killMonster(): as abelhas da 2 somem')
+	checa(_vivosCom(&'_onTrasgo') == trasgos, 'killMonster(): os de spawn ficam')
+	checa(_temporarios().is_empty(), 'killMonster(): nenhum temporário (%d)' % _temporarios().size())
+
+	# monster com evento de outro NPC, e os erros
+	var criados := map.monster(56, 70, 1322, 2, Callable(map.getNpc('miraj'), &'_deGraca'))
+	checa(criados.size() == 2 and criados[0].cell == Vector2i(56, 70), 'monster(56, 70): 2 no tile')
+	print('-- dois erros esperados:')
+	checa(map.monster(56, 70, 1322, 1, _lambdaRecusado()).is_empty(), 'lambda é recusado')
+	checa(map.monster(56, 70, 999, 1).is_empty(), 'classe inexistente é recusada')
+	map.killMonster()
+	await get_tree().process_frame
+
+func _lambdaRecusado() -> Callable:
+	return func(_m: Mob) -> void: pass
+
+func _temporarios() -> Array[Mob]:
+	var out: Array[Mob] = []
+	for mob: Mob in map.mobs.values():
+		if mob.spawn.temporary: out.append(mob)
+	return out
+
+# --- As cartolas do Miraj ---------------------------------------------------
+
+func _bichosDa(cartola: String) -> Array[Mob]:
+	var e := Mob.eventOf(Callable(map.getNpc(cartola), &'_onSolto'))
+	var out: Array[Mob] = []
+	for mob: Mob in map.mobs.values():
+		if not mob.isDead() and mob.event == e: out.append(mob)
+	return out
+
+func _cartolas() -> void:
+	print('== Cartolas do Miraj ==')
+	# sem jogo: o Miraj reclama sobre a cabeça, sem abrir a caixa
+	var sim := await p1.simulate('cartola1')
+	checa(sim.ok and Array(sim.transcript) == SO_O_FIM, 'cartola sem jogo: sem caixa %s' % sim.transcript)
+	checa(falasMiraj.size() == 1 and falasMiraj[0].begins_with('Ei! Não mexa'), 'cartola sem jogo: o Miraj fala %s' % falasMiraj)
+
+	# p1 acha o coelho na 2; p2 tira a 1 (o coelho dele está na 3) e, com um
+	# jogo novo, a 1 de novo antes do rato pular (o coelho dele agora é a 1)
+	falasMiraj.clear()
+	p1.temp['CARTOLA'] = 2
+	p2.temp['CARTOLA'] = 3
+	sim = await p1.simulate('cartola2')
+	checa(sim.ok and Array(sim.transcript) == SO_O_FIM, 'tirar a cartola: sem caixa %s' % sim.transcript)
+	checa(p1.currentNpc == null, 'tirar a cartola: o jogador fica livre na hora')
+	checa(falasMiraj == PackedStringArray(['Abracadabra... simsalabim... coelho apareça para mim!']), 'as palavras mágicas %s' % falasMiraj)
+	checa(p1.temp.get('CARTOLA_premio', false) and p1.temp.get('CARTOLA', -1) == 0, 'p1 achou o coelho (prêmio marcado)')
+	await p2.simulate('cartola1')
+	p2.temp['CARTOLA'] = 1
+	await p2.simulate('cartola1')
+	checa(_bichosDa('cartola2').is_empty(), 'nada pula antes do tempo')
+	await get_tree().create_timer(NPC_Cartola.ESPERA_MS / 1000.0 + 0.2).timeout
+
+	var bichos2 := _bichosDa('cartola2')
+	checa(bichos2.size() == 1 and bichos2[0].spawn.mobClass == NPC_Cartola.COELHO and bichos2[0].cell == Vector2i(58, 78), 'da cartola 2 pula um coelho no tile dela')
+	var bichos1 := _bichosDa('cartola1')
+	checa(bichos1.size() == 1 and bichos1[0].spawn.mobClass == NPC_Cartola.COELHO, 'cartola 1 tirada 2 vezes: o rato sumiu e ficou o coelho (%d)' % bichos1.size())
+	checa('Parabéns, p1! Venha falar comigo para receber o grande prêmio. \\o/' in falasMiraj, 'o Miraj dá os parabéns ao p1')
+	checa('Que pena, p2! Era só um rato. O coelho estava na cartola Nº 3.' in falasMiraj, 'o Miraj avisa o p2 do rato')
+
+	# o bicho é para a batalha: morre e sai do mapa
+	var coelho := bichos2[0]
+	_matar(coelho)
+	await get_tree().process_frame
+	checa(not is_instance_valid(coelho) and _bichosDa('cartola2').is_empty(), 'o coelho morto sai do mapa')
+
+	# já achou: a cartola só lembra do prêmio; o Miraj entrega
+	falasMiraj.clear()
+	await p1.simulate('cartola3')
+	checa(falasMiraj.size() == 1 and falasMiraj[0].begins_with('p1, você já achou'), 'cartola depois do coelho: %s' % falasMiraj)
+	sim = await p1.simulate('miraj')
+	checa(sim.ok and p1.countItem(NPC_Miraj.PREMIO) == 1, 'o Miraj entrega o prêmio')
+	checa("'p1' achou o coelho da cartola!" in falasMiraj, 'o Miraj anuncia o vencedor')
+	map.killMonster()

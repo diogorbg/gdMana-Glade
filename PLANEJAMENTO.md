@@ -26,7 +26,7 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 
 ## Cliente do TMW-BR
 
-- [ ] O monstro de script morto (`map.monster`, as abelhas) deixa o `TmwMob` escondido na `testePraiaPorto` até a troca de mapa: o id dele não volta.
+- [ ] Sprites que o `monsters.xml` cita e o cliente não tem: o Coelho (1322, `monstro-coelho.xml`), o Rato (1323, `monsters/rato.xml`), a Abelha (1049, `monster-bee.xml`) e a sombra `generic-shadow-small-circle.xml` (estão no `themanaworld-br/tmwdata`).
 
 - [ ] Decidir entre o movimento livre e o passo de tile em tile, como no ManaVerse (o que muda na ordem da fringe: `docs/cliente-tmwBr.md`, "Ordem na fringe").
 

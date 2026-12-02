@@ -169,6 +169,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.calcStatus()` | Recalcula a vida e a mana máximas, o ataque, a defesa, o acerto, a esquiva e a velocidade de ataque pelo nível, pelos atributos e pelo equipamento. Roda sozinho ao mudar qualquer um deles. | `pc_calcstatus` |
 | `player.temp['x']` | Variáveis temporárias do personagem: valem para todos os NPCs até o logout e não são salvas. | `@x` |
 | `map.disableNpc(id)` / `map.enableNpc(id)` | Desliga / liga o NPC (o `visible` do `ScriptNode`). Desligado, não começa conversa; ligar pela primeira vez roda o `_onInit()`. | `disablenpc` / `enablenpc` |
+| `npcTalk('texto')` / `npcTalk('texto', 'miraj')` | O NPC (este ou outro do mapa) fala sobre a cabeça, para todos do mapa, sem abrir a caixa (`docs/gdmana.md`, "API de diálogo"). | `npctalk` |
 | `map.players()` | Jogadores no mapa (`players().size()` conta). | `getmapusers` |
 | `player.warp('007-4', x, y)` | Leva o jogador ao tile (x, y) do mapa (o nome do nó `Map`, que pode ser o atual). O script e a conversa continuam. Devolve `false` se o mapa não está carregado. `'SavePoint'` (ou `'Save'`) leva ao ponto de retorno, e `'Random'`, a um tile livre sorteado do mapa atual. Destino em parede, fora do mapa ou o (0, 0) vira um tile livre sorteado (precisa do `grid` do `Map`). Quem chega fica 5 s invencível. | `warp` |
 | Nó `MobSpawnNode` no mapa (`mobClass`, `amount`, `size`, `delay1`, `delay2`) | Spawn de monstros (`docs/combate.md`). | `monster` dos `_mobs.txt` |

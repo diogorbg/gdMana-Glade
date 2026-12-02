@@ -14,6 +14,7 @@ class_name WorldView extends WorldChannel
 ## dentro dele). Os dados (npcs, mobs, floorItems) já são os de lá.
 signal mapEntered(mapId: String, cell: Vector2i)
 signal npcChanged(npcId: String, enabled: bool)
+signal npcTalked(npcId: String, text: String)
 signal floorItemAdded(info: Dictionary)
 signal floorItemRemoved(floorId: int)
 ## Nasceu ou renasceu.
@@ -46,6 +47,9 @@ func showMap(newMapId: String, cell: Vector2i, npcList: Array[Dictionary], mobLi
 func showNpc(npcId: String, enabled: bool) -> void:
 	if npcId in npcs: npcs[npcId].enabled = enabled
 	npcChanged.emit(npcId, enabled)
+
+func showNpcTalk(npcId: String, text: String) -> void:
+	npcTalked.emit(npcId, text)
 
 func showFloorItem(info: Dictionary) -> void:
 	floorItems[info.id] = info.duplicate()

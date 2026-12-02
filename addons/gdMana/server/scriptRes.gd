@@ -372,6 +372,19 @@ func narratorArray(texts: Array) -> void:
 		})
 	_showLines(lines)
 
+## O npctalk do eAthena: este NPC (ou o [param npcId] do mesmo mapa) fala
+## [param text] sobre a cabeça, para todos do mapa. Não abre a caixa nem
+## precisa de conversa. Aceita {vars} (texto puro, sem BBCode).
+func npcTalk(text: String, npcId := '') -> void:
+	if not map:
+		error('npcTalk(): o NPC não está num mapa.')
+		return
+	var id: Variant = npcId if npcId else map.npcs.find_key(original)
+	if id == null:
+		error('npcTalk(): o NPC não está no mapa %s.' % map.name)
+		return
+	map.npcTalk(id, formatText(text, true))
+
 ## Opção de menu(): op(texto), op(texto, fala), op(texto, [falas]) ou
 ## op(texto, funcao). No select(), só op(texto).
 func op(text: String, reply: Variant = null) -> Option:

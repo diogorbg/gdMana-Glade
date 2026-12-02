@@ -76,6 +76,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `Map.killMonster`, `Mob.remove` | `map/script.c:4457` `buildin_killmonster` (`:4436` o `_sub`), `map/mob.c:2500` `mob_delete` | pelo evento (o de spawn renasce) ou `"All"` (só os temporários) | — |
 | `Map.mobCount` | `map/script.c:6381` `buildin_mobcount` | os vivos com o evento | sem o `c - 1` (`:6397`): o morto não conta |
 | `PlayerServer.message` | `map/script.c:7122` `buildin_message` | o aviso a um jogador | o jogador pelo nome (aqui, o `player`) |
+| `ScriptRes.npcTalk`, `Map.npcTalk` | `map/script.c:7143` `buildin_npctalk`, `map/clif.c:7245` `clif_message` | a fala sobre a cabeça do NPC, a todos | lá só fala o próprio NPC (o segundo argumento é do Hercules) e o texto leva `"Nome : "` na frente; lá vai à área (`AREA`), aqui ao mapa todo |
 
 ## Itens no chão (`addons/gdMana/server/map.gd`, `playerLife.gd`)
 

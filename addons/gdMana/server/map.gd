@@ -30,6 +30,8 @@ const PICKUP_SAFETY_ZONE := 20
 ## Um NPC do mapa foi ligado ou desligado (disableNpc/enableNpc, ou o visible
 ## do ScriptNode mudado direto; no eAthena, o clif_spawnnpc e o clif_clearchar).
 signal npcChanged(npcId: String, enabled: bool)
+## Um NPC do mapa falou sobre a cabeça (npcTalk; o clif_message do eAthena).
+signal npcTalked(npcId: String, text: String)
 ## Um item caiu no chão (o clif_dropflooritem do eAthena). [param info] é o do
 ## floorItemList.
 signal floorItemAdded(info: Dictionary)
@@ -104,6 +106,7 @@ var mobs: Dictionary[int, Mob] = {}
 
 func _init() -> void:
 	npcChanged.connect(_sendNpc)
+	npcTalked.connect(_sendNpcTalk)
 	floorItemAdded.connect(_sendFloorItem)
 	floorItemRemoved.connect(_sendFloorItemRemoved)
 	mobSpawned.connect(_sendMob)
@@ -291,6 +294,11 @@ func enableNpc(npcId: String) -> void:
 	node.visible = true
 	if npcId not in _initialized: _initNpc(npcId)
 
+## O npctalk do eAthena: o NPC [param npcId] fala [param text] sobre a cabeça,
+## para todos do mapa. O texto vai como está: com as {vars}, o ScriptRes.npcTalk.
+func npcTalk(npcId: String, text: String) -> void:
+	if _npcNode(npcId, 'npcTalk'): npcTalked.emit(npcId, text)
+
 ## O NPC está ligado (visível)? Inexistente = não.
 func isNpcEnabled(npcId: String) -> bool:
 	var node := get_node_or_null(npcId) as ScriptNode
@@ -456,6 +464,9 @@ func sendMap(p: PlayerServer) -> void:
 
 func _sendNpc(npcId: String, enabled: bool) -> void:
 	for p in players(): p.world.showNpc(npcId, enabled)
+
+func _sendNpcTalk(npcId: String, text: String) -> void:
+	for p in players(): p.world.showNpcTalk(npcId, text)
 
 func _sendFloorItem(info: Dictionary) -> void:
 	for p in players(): p.world.showFloorItem(info)

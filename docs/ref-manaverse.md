@@ -36,6 +36,8 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | na diagonal, olha para cima ou para baixo (`TmwMob._directionOf`) | `being/being.cpp:1713` `Being::setDirection` | — |
 | `corpseTime` | `being/being.cpp:1996` (no `Being::logic`; o `removeDeadBeings` do tmwa) | `speed` × max(quadros da ação `dead`, 10) ms |
 | o corpo é do cliente | idem | o servidor tira o monstro na hora; o cliente o mostra até o tempo acabar |
+| o `TmwMob` morto sai da cena (`testePraiaPorto._mostrarMorte`) | `actormanager.cpp:957` `ActorManager::logic` (o `delete actor` do `mDeleteActors`, `:1008`) | o ser morto é apagado; ao renascer, o servidor o manda de novo e o cliente cria outro |
+| `TmwBeing.say` (o `npcTalk`) | `being/being.cpp:575` `Being::setSpeech`, as constantes em `:155` | 2 s + 30 ms por letra (o texto de 200 letras ou mais, 2 s), o texto sobre a cabeça (`TEXT_OVERHEAD`, `:2465`) | o balão (`NAME_IN_BUBBLE`), o corte em `mConfLineLim` e os links `[@@...]` |
 
 ## Item no chão (`client/tmwBr/tmwFloorItem.gd`, `testes/testePraiaPorto.gd`)
 

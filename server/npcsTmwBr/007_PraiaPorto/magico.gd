@@ -97,7 +97,7 @@ func _entregarPremio():
 	player.temp['CARTOLA_premio'] = false
 	addItem(PREMIO)
 	narrator('Você recebeu [Orelhas de Lebre].')
-	#npctalk("'"+strcharinfo(0)+"' achou o coelho da cartola!")
+	npcTalk("'{player}' achou o coelho da cartola!")
 
 # --- Comprar bilhete ------------------------------------------------------
 

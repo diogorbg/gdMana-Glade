@@ -41,25 +41,22 @@ func _onInit():
 # descobrir o comportamento destas funções
 ##fixme: o gdMana ainda não tem timer de NPC (initnpctimer/OnTimer): estas funções não são chamadas.
 func _onTimer120000():
-	#npctalk("Tempo se esgotando... mais 2 min de jogo.")
-	pass
+	npcTalk('Tempo se esgotando... mais 2 min de jogo.')
 
 func _onTimer180000():
-	#npctalk("Tempo se esgotando... mais 1 min de jogo.")
-	pass
+	npcTalk('Tempo se esgotando... mais 1 min de jogo.')
 
 func _onTimer210000():
-	#npctalk("Tempo se esgotando... mais 30s de jogo.")
-	pass
+	npcTalk('Tempo se esgotando... mais 30s de jogo.')
 
 func _onTimer240000():
 	#stopnpctimer
 	cartola = 0
-	#npctalk("Partida finalizada.")
+	npcTalk('Partida finalizada.')
 
 func _onTalk():
 	if ganhador != '':
-		#npctalk("'"+$@CARTOLA_ganhador$+"' ganhou a partida!!!")
+		npcTalk("'%s' ganhou a partida!!!" % ganhador)
 		ganhador = ''
 		#setnpctimer(230000)
 
@@ -144,7 +141,7 @@ func _novaPartida() -> bool:
 
 	# _continuacao
 	map.killMonster(_onKill)
-	#npctalk("'"+strcharinfo(0)+"' iniciou uma nova partida.")
+	npcTalk("'{player}' iniciou uma nova partida.")
 	dialog('Miraj, o mágico: Agora é por sua conta. Convide jogadores para participarem desta partida.')
 	return false
 
@@ -276,7 +273,7 @@ func _iniciaPartida() -> bool:
 func _finalizarPartida():
 	#stopnpctimer
 	cartola = 0
-	#npctalk("Partida finalizada.")
+	npcTalk('Partida finalizada.')
 
 func _opcoesGM() -> bool:
 	_textoLider()

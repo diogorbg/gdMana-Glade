@@ -26,6 +26,8 @@ func showMap(_mapId: String, _cell: Vector2i, _npcs: Array[Dictionary], _mobs: A
 		_floorItems: Array[Dictionary]) -> void: pass
 ## Um NPC foi ligado ou desligado.
 func showNpc(_npcId: String, _enabled: bool) -> void: pass
+## O NPC falou [param text] sobre a cabeça (o npctalk do eAthena).
+func showNpcTalk(_npcId: String, _text: String) -> void: pass
 ## Um item caiu no chão.
 func showFloorItem(_info: Dictionary) -> void: pass
 ## Um item saiu do chão (alguém pegou, ou sumiu).

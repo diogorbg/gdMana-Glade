@@ -46,9 +46,9 @@ func _onTalk():
 ## OnTimer3700 (cartolaSumorar): sai o coelho, se era a cartola sorteada, ou a fumaça.
 func _onTimer3700():
 	if NPC_MirajPartidas.cartola == numero: NPC_MirajPartidas.ganhador = NPC_MirajPartidas.nomeVencedor
-	#var x := 50 + 2 * numero
-	#if NPC_MirajPartidas.cartola == numero: map.monster(x, 78, 1322, 1, Callable(map.getNpc('miraj'), &'_onKill'))
-	#else: map.monster(x, 78, 1323, 1, Callable(map.getNpc('miraj'), &'_onKill'))
+	var x := 50 + 2 * numero
+	if NPC_MirajPartidas.cartola == numero: map.monster(x, 78, 1322, 1, Callable(map.getNpc('miraj'), &'_onKill'))
+	else: map.monster(x, 78, 1323, 1, Callable(map.getNpc('miraj'), &'_onKill'))
 
 ## OnTimer4500
 func _onTimer4500():
