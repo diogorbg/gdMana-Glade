@@ -106,17 +106,32 @@ id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	
 520	ovoPascoa	Ovo de Pascoa	0	200	100	1					2			0		itemHeal(100, 0)
 521	adaga	Adaga	4	1000	500	100	15		1		2	2	1	1	1
 522	facaAfiada	Faca Afiada	4	100	50	150	10		1		2	2	1	1	1
+523	camisaCouro	Camisa de Couro	5	2000	1000	20		4			2	512		20	0
+525	capaceteMineiro	Capacete de Mineiro	5	800	400	40		4			2	256		0	0
 526	bolsaMoedas	Bolsa de Moedas	3	100	50	5
+527	leite	Leite	0	300	150	5					2			0		itemHeal(150, 0)
+528	botas	Botas	5	8000	500	80		2			2	64		0	0
 529	flechaFerro	Flecha de Ferro	10	5	2	1	50				2	32768
 530	arcoCurtoAlcance	Arco de Curto Alcançe	4	3000	1500	600	50		4		2	34	1	20	11
+531	luvasMineiro	Luvas de Mineiro	5	3000	1000	30		2			2	4		0	0
+533	vermeTorrado	Verme Torrado	0	110	55	5					2			0		itemHeal(150, 0)
+534	boloLaranja	Bolo de Laranja	0	90	45	5					2			0		itemHeal(100, 10)
+535	maca	Maçã	0	10	5	5					2			0		itemHeal(50, 0)
 537	chaveTesouro	Chave do Tesouro	3	100	50	2
+540	garrafaVazia	Garrafa Vazia	3	20	10	1
 545	arcoFloresta	Arco da Floresta	4	5000	2500	1200	70		5		2	34	1	30	11
 564	sueterGolaAlta	Suéter de Gola Alta	5	2000	1000	30		2			2	512		1	0
+565	petala	Pétala	0	50	25	10					2			0
+566	cogumeloPequeno	Cogumelo Pequeno	0	50	25	10					2			0
+567	pocaoEnergetica	Poção Energética	0	500	250	10					2			0
 569	tocoMadeira	Toco de Madeira	3	20	10	10
 571	setzer	Setzer	4	20000	8000	900	110		1		2	2	1	50	3
 575	arcoDeserto	Arco do Deserto	4	8000	4000	1150	100		7		2	34	1	45	11
 586	shortAlgodao	Short de Algodão	5	1000	500	15		2			2	1		1	0
 601	escudoAco	Escudo de Aço	5	40000	3000	2500		20			2	32		50	0
+611	peloBranco	Pelo Branco	3	8	4	8
+613	espinho	Espinho	3	8	4	10
+614	antenaRosa	Antena Rosa	3	10	5	10
 624	sueterDecoteV	Suéter com Decote em V	5	6000	3000	35		2			2	512		1	0
 632	saiaAlgodao	Saia de Algodão	5	1000	500	10		2			0	1		1	0
 661	rosaVermelha	Rosa Vermelha	3	40	20	1
@@ -144,6 +159,7 @@ id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	
 698	tintaRoxa	Tinta Roxa	3	70000	50000	10					2			0
 699	tintaVerdeEscura	Tinta Verde Escura	3	2000	1000	10					2			0
 700	perola	Pérola	3	5000	3000	5					2			0
+701	pilhaCinzas	Pilha de Cinzas	3	3000	100	5					2			0
 720	tunicaSeda	Túnica de Seda	5	8000	4000	5		5		0	2	512		30	0
 723	chapeuDeserto	Chapéu do Deserto	5	5000	1000	20		3			2	256		0	0
 724	faixaAlgodao	Faixa de Algodão	5	3000	500	5		2		0	2	256		0	0
@@ -151,6 +167,8 @@ id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	
 735	botasAlgodao	Botas de Algodão	5	2000	500	10		1		1	2	64		0	0
 740	raiz	Raiz	3	500	250	5
 741	luvasAlgodao	Luvas de Algodão	5	2000	500	10		1			2	4		0	0
+751	hasteRosa	Haste Rosa	5	5000	1000	5		1		1	2	256		0	0
+752	chapeuFofinho	Chapeu Fofinho	5	7000	2000	10		2			2	256		0	0
 762	flechaTerranite	Flecha de Terranite	10	3	1	1	25	0	0		2	32768
 1199	flecha	Flecha	10	3	1	1	25	0	0		2	32768
 1200	arco	Arco	4	1000	500	20	20		5		2	34	1	1	11
@@ -314,6 +332,9 @@ id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	
 3048	miniSaiaAlgodao	Mini Saia	5	1200	600	20		2			0	1		1	0
 3090	lascaRocha	Lasca de Rocha	3	1	1	100					2			0
 3143	bilheteMagico	bilheteMagico	3	500	10	1
+3149	favoMel	Favo de Mel	0	100	50	1					2			0		itemHeal(75, 0)
+3150	ferraoAbelha	Ferrão de Abelha	3	75	50	1
+3162	cartaNecromante	cartaNecromante	3	500	10	1
 3217	corda	Corda	3	500	250	20
 3267	calcaAlgodao	calcaAlgodao	5	1000	500	15		2			2	1		1	0
 3418	flechaEnvenenada	Flecha (Envenenada)	10	10	3	1	75	0	0		2	32768
