@@ -18,7 +18,6 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 
 ## Combate
 
-- [ ] Monstros nos scripts: `monster`, `areamonster`, `killmonster`, `mobcount` e o evento de morte do `_mobs.txt` (o `Mob007::On1002`).
 - [ ] O `mob_ai_lazy`: o mapa sem jogador ainda pensa a cada 100 ms.
 
 - [ ] Peso: o máximo, a vida que não volta com metade dele, o item do chão que não cabe.
@@ -26,6 +25,8 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 - [ ] Interface: gastar os pontos de atributo (`statusUp`).
 
 ## Cliente do TMW-BR
+
+- [ ] O monstro de script morto (`map.monster`, as abelhas) deixa o `TmwMob` escondido na `testePraiaPorto` até a troca de mapa: o id dele não volta.
 
 - [ ] Decidir entre o movimento livre e o passo de tile em tile, como no ManaVerse (o que muda na ordem da fringe: `docs/cliente-tmwBr.md`, "Ordem na fringe").
 

@@ -130,11 +130,105 @@ func _spawnMobs(spawn: MobSpawnNode) -> void:
 	if not Registry.getMob(spawn.mobClass):
 		push_warning("%s: o spawn '%s' é da classe %d, que não está no Registry.setupMobs." % [name, spawn.name, spawn.mobClass])
 		return
+	var event := _spawnEvent(spawn)
 	for i in spawn.amount:
 		var mob := Mob.new()
 		mob.spawn = spawn
+		mob.event = event
 		mob.name = '%s_%d' % [spawn.name, i]
 		add_child(mob)
+
+## O evento de morte do spawn (MobSpawnNode.npc e event), como o Mob.eventOf.
+func _spawnEvent(spawn: MobSpawnNode) -> Array:
+	if not spawn.npc: return []
+	var npc := spawn.npc.npc
+	if not npc or not npc.has_method(spawn.event):
+		push_error("%s: o spawn '%s' chama '%s', que o NPC '%s' não tem." % [name, spawn.name, spawn.event, spawn.npc.name])
+		return []
+	return [npc, spawn.event, []]
+
+# --- Monstros dos scripts ------------------------------------------------------
+
+## O monster do eAthena: [param amount] monstros da classe [param mobClass] no
+## tile (x, y) deste mapa ((0, 0) = sorteado no mapa todo). Não renascem.
+## [param event] é o evento de morte: uma função do script (com ou sem .bind),
+## que recebe o Mob e roda na cópia de quem matou. Para outro mapa:
+## map.getMap('007').monster(...). Devolve os monstros.
+##   map.monster(58, 78, 1322, 1, _onKill)
+func monster(x: int, y: int, mobClass: int, amount := 1, event := Callable()) -> Array[Mob]:
+	var cells: Array[Vector2i] = []
+	for i in amount: cells.append(Vector2i(x, y))
+	return _spawnTemporary(cells, mobClass, event, 'monster')
+
+## O areamonster: como o monster, mas cada um num tile livre sorteado de
+## (x0, y0) a (x1, y1), com as pontas. Sem achar, nasce no tile do anterior
+## (e, se é o primeiro, nenhum nasce).
+func areaMonster(x0: int, y0: int, x1: int, y1: int, mobClass: int, amount := 1, event := Callable()) -> Array[Mob]:
+	var cells: Array[Vector2i] = []
+	var tries := mini((x1 - x0 + 1) * (y1 - y0 + 1) * 3, 1000)
+	for i in amount:
+		var found := false
+		for j in tries:
+			var c := Vector2i(randi_range(x0, x1), randi_range(y0, y1))
+			if not isWall(c):
+				cells.append(c)
+				found = true
+				break
+		if not found:
+			if cells.is_empty(): break
+			cells.append(cells[-1])
+	return _spawnTemporary(cells, mobClass, event, 'areaMonster')
+
+## O mob_once_spawn: um monstro temporário em cada tile de [param cells].
+func _spawnTemporary(cells: Array[Vector2i], mobClass: int, event: Callable, caller: String) -> Array[Mob]:
+	var out: Array[Mob] = []
+	if not Registry.getMob(mobClass):
+		_scriptError("%s: a classe %d não está no Registry.setupMobs" % [caller, mobClass])
+		return out
+	var e := _eventArg(event, caller) if not event.is_null() else []
+	if not event.is_null() and not e: return out
+	for c in cells:
+		var spawn := MobSpawnNode.new()
+		spawn.name = 'spawn'
+		spawn.mobClass = mobClass
+		spawn.temporary = true
+		spawn.position = Vector2(c * TILE_SIZE)
+		var mob := Mob.new()
+		mob.spawn = spawn
+		mob.event = e
+		mob.add_child(spawn)
+		mob.name = '%s_%d' % [caller, mobClass]
+		add_child(mob, true)
+		out.append(mob)
+	return out
+
+## O killmonster: os monstros deste mapa com o evento [param event] somem, sem
+## exp, drops nem evento (os de spawn renascem depois). Sem [param event] (o
+## "All" do eAthena), todos os temporários.
+func killMonster(event := Callable()) -> void:
+	var e := []
+	if not event.is_null():
+		e = _eventArg(event, 'killMonster')
+		if not e: return
+	for mob: Mob in mobs.values():
+		if (mob.event == e) if e else mob.spawn.temporary: mob.remove()
+
+## O mobcount: quantos monstros vivos deste mapa têm o evento [param event]
+## (os de spawn também). Diferente do eAthena, sem o -1: o morto não conta,
+## nem no evento dele.
+func mobCount(event: Callable) -> int:
+	var e := _eventArg(event, 'mobCount')
+	var count := 0
+	if not e: return count
+	for mob: Mob in mobs.values():
+		if not mob.isDead() and mob.event == e: count += 1
+	return count
+
+func _eventArg(event: Callable, caller: String) -> Array:
+	var e := Mob.eventOf(event)
+	if not e:
+		_scriptError('%s: o evento deve ser uma função de um script (com ou sem .bind), e não um lambda' % caller)
+	return e
 
 ## O monstro `mobId` do mapa, ou null.
 func getMob(mobId: int) -> Mob:
@@ -303,10 +397,10 @@ func makeItem(item: int, amount: int, x: int, y: int) -> int:
 ## cliente (floorItemAdded). Devolve o id (0 = sem tile livre).
 func addFloorItem(item: int, amount: int, cell: Vector2i, owners: Array[PlayerServer] = []) -> int:
 	if not Registry.getItem(item):
-		_floorError('addFloorItem: o item %d não existe%s' % [item, Registry.setupHint()])
+		_scriptError('addFloorItem: o item %d não existe%s' % [item, Registry.setupHint()])
 		return 0
 	if amount <= 0:
-		_floorError('addFloorItem: a quantidade deve ser positiva (%s: %d)' % [Registry.itemName(item), amount])
+		_scriptError('addFloorItem: a quantidade deve ser positiva (%s: %d)' % [Registry.itemName(item), amount])
 		return 0
 	var free: Array[Vector2i] = []
 	for dy in range(-1, 2):
@@ -386,7 +480,7 @@ func _sendMobHit(mobId: int, player: PlayerServer, damage: int, hit: Battle.Hit)
 
 func _debug(s: String) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
 
-func _floorError(msg: String) -> void:
+func _scriptError(msg: String) -> void:
 	var where := ScriptRes.scriptLocation()
 	push_error('%s: %s.%s' % [name, msg, '\n    em ' + where if where else ''])
 

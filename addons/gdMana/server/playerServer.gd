@@ -151,6 +151,20 @@ func _start(npc: ScriptRes, item: int, touched: bool) -> void:
 	@warning_ignore("missing_await") # termina chamando endTalk()
 	copy.converse(self, item, touched)
 
+## Roda a função [param method] do NPC original [param npc] na cópia deste
+## jogador, sem conversa e sem esperar (o npc_event do eAthena; quem chama é o
+## Mob que ele matou). Roda mesmo no meio de outra conversa.
+func runEvent(npc: ScriptRes, method: StringName, args: Array) -> void:
+	var copy := copyOf(npc)
+	# o script de item não é de um mapa
+	if not copy.map: copy.map = get_parent() as Map
+	@warning_ignore("missing_await")
+	copy.runEvent(self, method, args)
+
+## O message do eAthena: um aviso só para este jogador (sinal messaged).
+func message(text: String) -> void:
+	messaged.emit(text)
+
 ## A cópia deste jogador para o NPC original `npc` (criada na primeira vez).
 func copyOf(npc: ScriptRes) -> ScriptRes:
 	if npc not in copies: copies[npc] = npc.createCopy()

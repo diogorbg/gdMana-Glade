@@ -172,6 +172,11 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `map.players()` | Jogadores no mapa (`players().size()` conta). | `getmapusers` |
 | `player.warp('007-4', x, y)` | Leva o jogador ao tile (x, y) do mapa (o nome do nó `Map`, que pode ser o atual). O script e a conversa continuam. Devolve `false` se o mapa não está carregado. `'SavePoint'` (ou `'Save'`) leva ao ponto de retorno, e `'Random'`, a um tile livre sorteado do mapa atual. Destino em parede, fora do mapa ou o (0, 0) vira um tile livre sorteado (precisa do `grid` do `Map`). Quem chega fica 5 s invencível. | `warp` |
 | Nó `MobSpawnNode` no mapa (`mobClass`, `amount`, `size`, `delay1`, `delay2`) | Spawn de monstros (`docs/combate.md`). | `monster` dos `_mobs.txt` |
+| `npc` + `event` no `MobSpawnNode`: `func _onVerme(mob: Mob)` | Evento de morte: a função do NPC roda na cópia de quem matou e recebe o `Mob` (`docs/combate.md`, "Monstros nos scripts"). | `Mob007::On1002` |
+| `map.monster(x, y, classe, n, _onKill)` / `map.areaMonster(x0, y0, x1, y1, classe, n, _onKill)` | Monstros que não renascem; o evento (opcional) é uma função do script, com ou sem `.bind`. | `monster` / `areamonster` |
+| `map.killMonster(_onKill)` / `map.killMonster()` | Somem os monstros com o evento, sem exp nem drops / todos os que não renascem. | `killmonster` / `killmonster ..., "All"` |
+| `map.mobCount(_onKill)` | Os vivos com o evento. Sem o -1 do eAthena: o morto não conta, nem no evento dele. | `mobcount` |
+| `player.message('texto')` | Aviso só para o jogador (sinal `messaged`). | `message strcharinfo(0), ...` |
 | Nó `WarpNode` no mapa (`destMap`, `destCell`, `size`) | Warp de tile: quem entra na área andando vai para o destino. `size` é o `xs,ys` + 2 (`-1,-1` = 1x1). | `warp` dos `_warps.txt` |
 | `error(msg)` | Erro com arquivo e linha do script do NPC. | `consolemes`, `debugmes` |
 

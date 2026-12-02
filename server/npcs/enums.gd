@@ -23,6 +23,15 @@ enum Quest {
 	bauCamelia = 18, # QUEST_bauCamelia; a hora é o QUEST_bauCameliaTime
 	oculos = 19, # QUEST_oculos (Rei dos Comerciantes)
 	porto = 20, # porto (de onde o jogador embarcou no navio)
+	# As contagens de monstros do 007 (o _mobs.txt, NPC_Mobs007).
+	ursinho = 21, # QUEST_ursinho
+	ursinhoAbelhas = 22, # QUEST_ursinhoAbelhas
+	cogumelo = 23, # QUEST_cogumelo
+	mobsCogumelo = 24, # MOBS_cogumelo
+	trasgo = 25, # QUEST_trasgo
+	mobsTrasgo = 26, # MOBS_trasgo
+	pocaoQueimadura = 27, # QUEST_pocaoQueimadura
+	mobsQueimaduraEscorpiao = 28, # MOBS_queimaduraEscorpiao
 }
 
 ## Bits da quest questMask1 (os MASK1_* do const.txt do TMW-BR), pela posição:

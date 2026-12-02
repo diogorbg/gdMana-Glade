@@ -40,6 +40,9 @@ signal pickedUp(item: int, amount: int)
 ## outro dono (o clif_additem com o flag 6, o "Item belongs to someone else."
 ## do ManaVerse).
 signal pickupFailed(floorId: int)
+## Um aviso do servidor ao jogador (o message do eAthena, PlayerServer.message):
+## a deixa do cliente para mostrá-lo.
+signal messaged(text: String)
 
 ## Os valores são os do Sex do Hercules (0 = feminino). Ver ScriptRes.g().
 enum Sex { FEMALE, MALE }

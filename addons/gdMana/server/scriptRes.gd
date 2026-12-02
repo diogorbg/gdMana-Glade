@@ -30,9 +30,10 @@ var original: ScriptRes:
 	get: return _original if _original else self
 var _original: ScriptRes
 
-## Canal do jogador desta cópia (null no recurso original, ex.: no _onInit).
+## Canal do jogador desta cópia, só durante a conversa dela: null no recurso
+## original (ex.: no _onInit) e num evento (runEvent).
 var channel: DialogChannel:
-	get: return player.channel if player else null
+	get: return player.channel if player and player.currentNpc == original else null
 
 @export var name: String
 @export_multiline var desc: String
@@ -67,7 +68,7 @@ func debugText(s: Variant) -> void: print_rich('[color=#ffeda1]%s[/color]' % s)
 ##   dialog(l("{Elmo}: Welcome, %s!") % g(l("madam"), l("sir")))
 ## Para frases inteiras, o lg() é melhor: a tradução também muda pelo gênero.
 func g(female: String, male: String) -> String:
-	if not _inTalk('g'): return male
+	if not _hasPlayer('g'): return male
 	return female if player.isFemale() else male
 
 # --- Tradução ----------------------------------------------------------------
@@ -90,7 +91,7 @@ func l(text: String) -> String:
 ##   dialog(lg("{Elmo}: Welcome, madam!", "{Elmo}: Welcome, sir!"))
 ## Sem a tradução com o contexto, vale a do l() (sem contexto).
 func lg(female: String, male := '') -> String:
-	if not _inTalk('lg'): return male if male else female
+	if not _hasPlayer('lg'): return male if male else female
 	var isFemale := player.isFemale()
 	var text := female if isFemale or not male else male
 	return ScriptLang.translate(text, player.lang, ScriptLang.FEMALE if isFemale else ScriptLang.MALE)
@@ -261,21 +262,40 @@ func converse(withPlayer: PlayerServer, item := 0, touched := false) -> void:
 	_shownSincePause = false
 	usedItem = item
 	var asItem := item != 0
-	if not player:
-		player = withPlayer
-		_setTextVar('player', withPlayer.playerName, false)
-		# As versões padrão (acima) não são corrotinas, mas as dos NPCs costumam ser.
-		@warning_ignore_start("redundant_await")
-		await _onStart()
+	await _attach(withPlayer)
+	# As versões padrão (acima) não são corrotinas, mas as dos NPCs costumam ser.
+	@warning_ignore_start("redundant_await")
 	if asItem: await _onUse()
 	elif touched: await _onTouch()
 	else: await _onTalk()
 	@warning_ignore_restore("redundant_await")
 	player.endTalk(original)
 
+## Roda a função [param method] desta cópia com os [param args], sem conversa:
+## o evento de morte do monstro (o npc_event do eAthena; quem chama é o
+## PlayerServer.runEvent). Sem conversa, o channel é null: as falas só vão ao
+## console, e menus e pausas são erro. Para avisar o jogador, player.message().
+func runEvent(withPlayer: PlayerServer, method: StringName, args: Array) -> void:
+	await _attach(withPlayer)
+	@warning_ignore("redundant_await")
+	await callv(method, args)
+
+## A primeira vez desta cópia com o jogador roda o _onStart.
+func _attach(withPlayer: PlayerServer) -> void:
+	if player: return
+	player = withPlayer
+	_setTextVar('player', withPlayer.playerName, false)
+	@warning_ignore("redundant_await")
+	await _onStart()
+
 func _inTalk(cmd: String) -> bool:
 	if channel: return true
 	error('%s() só funciona numa conversa com jogador.' % cmd)
+	return false
+
+func _hasPlayer(cmd: String) -> bool:
+	if player: return true
+	error('%s() precisa de um jogador (numa conversa ou num evento).' % cmd)
 	return false
 
 ## Nunca é emitido: prende o script se a conversa foi cancelada e a cópia,

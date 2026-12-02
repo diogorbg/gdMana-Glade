@@ -31,6 +31,7 @@
 [ext_resource type="Script" uid="uid://cax05fc0goh10" path="res://server/npcsTmwBr/007_PraiaPorto/magicoCartolas.gd" id="28_cartola"]
 [ext_resource type="Script" uid="uid://d4c8skujb3sfi" path="res://addons/gdMana/server/warpNode.gd" id="29_warp"]
 [ext_resource type="Script" uid="uid://csado2v0u7okk" path="res://addons/gdMana/server/mobSpawnNode.gd" id="30_spawn"]
+[ext_resource type="Script" uid="uid://cywn1d5spa1j6" path="res://server/npcsTmwBr/007_PraiaPorto/mobs007.gd" id="31_mobs"]
 
 [sub_resource type="Resource" id="Resource_gaspar"]
 script = ExtResource("3_gaspar")
@@ -137,6 +138,10 @@ name = "#regras"
 [sub_resource type="Resource" id="Resource_espada"]
 script = ExtResource("26_espada")
 name = "Espada"
+
+[sub_resource type="Resource" id="Resource_mobs"]
+script = ExtResource("31_mobs")
+name = "Mob007"
 
 [sub_resource type="Resource" id="Resource_miraj"]
 script = ExtResource("27_miraj")
@@ -449,202 +454,264 @@ script = ExtResource("29_warp")
 destMap = "008-6"
 destCell = Vector2i(112, 171)
 
-[node name="Colmeia 1" type="Node2D" parent="." unique_id=1812481448]
+[node name="Mob007" type="Node2D" parent="." unique_id=1395027761]
+script = ExtResource("2_node")
+npc = SubResource("Resource_mobs")
+
+[node name="Colmeia 1" type="Node2D" parent="." unique_id=1812481448 node_paths=PackedStringArray("npc")]
 position = Vector2(5216, 1376)
 script = ExtResource("30_spawn")
 mobClass = 1337
+npc = NodePath("../Mob007")
+event = &"_onColmeia"
 delay1 = 60000
 
-[node name="Colmeia 2" type="Node2D" parent="." unique_id=1900637097]
+[node name="Colmeia 2" type="Node2D" parent="." unique_id=1900637097 node_paths=PackedStringArray("npc")]
 position = Vector2(3872, 800)
 script = ExtResource("30_spawn")
 mobClass = 1337
+npc = NodePath("../Mob007")
+event = &"_onColmeia"
 delay1 = 60000
 
-[node name="Colmeia 3" type="Node2D" parent="." unique_id=1919465498]
+[node name="Colmeia 3" type="Node2D" parent="." unique_id=1919465498 node_paths=PackedStringArray("npc")]
 position = Vector2(5600, 1088)
 script = ExtResource("30_spawn")
 mobClass = 1337
+npc = NodePath("../Mob007")
+event = &"_onColmeia"
 delay1 = 60000
 
-[node name="Colmeia 4" type="Node2D" parent="." unique_id=805315809]
+[node name="Colmeia 4" type="Node2D" parent="." unique_id=805315809 node_paths=PackedStringArray("npc")]
 position = Vector2(4544, 832)
 script = ExtResource("30_spawn")
 mobClass = 1337
+npc = NodePath("../Mob007")
+event = &"_onColmeia"
 delay1 = 60000
 
-[node name="Colmeia 5" type="Node2D" parent="." unique_id=703491552]
+[node name="Colmeia 5" type="Node2D" parent="." unique_id=703491552 node_paths=PackedStringArray("npc")]
 position = Vector2(4576, 1792)
 script = ExtResource("30_spawn")
 mobClass = 1337
+npc = NodePath("../Mob007")
+event = &"_onColmeia"
 delay1 = 60000
 
-[node name="Colmeia 6" type="Node2D" parent="." unique_id=786811454]
+[node name="Colmeia 6" type="Node2D" parent="." unique_id=786811454 node_paths=PackedStringArray("npc")]
 position = Vector2(3456, 1440)
 script = ExtResource("30_spawn")
 mobClass = 1337
+npc = NodePath("../Mob007")
+event = &"_onColmeia"
 delay1 = 60000
 
-[node name="Colmeia 7" type="Node2D" parent="." unique_id=505828042]
+[node name="Colmeia 7" type="Node2D" parent="." unique_id=505828042 node_paths=PackedStringArray("npc")]
 position = Vector2(5280, 2464)
 script = ExtResource("30_spawn")
 mobClass = 1337
+npc = NodePath("../Mob007")
+event = &"_onColmeia"
 delay1 = 60000
 
-[node name="Trasgo de Fogo (5)" type="Node2D" parent="." unique_id=1930464884]
+[node name="Trasgo de Fogo (5)" type="Node2D" parent="." unique_id=1930464884 node_paths=PackedStringArray("npc")]
 position = Vector2(4864, 3200)
 script = ExtResource("30_spawn")
 mobClass = 1011
+npc = NodePath("../Mob007")
+event = &"_onMonstro"
 amount = 5
 size = Vector2i(52, 30)
 
-[node name="Verme (10)" type="Node2D" parent="." unique_id=1261748526]
+[node name="Verme (10)" type="Node2D" parent="." unique_id=1261748526 node_paths=PackedStringArray("npc")]
 position = Vector2(4480, 3200)
 script = ExtResource("30_spawn")
 mobClass = 1002
+npc = NodePath("../Mob007")
+event = &"_onVerme"
 amount = 10
 size = Vector2i(31, 17)
 
-[node name="Verme (guloso)(1)" type="Node2D" parent="." unique_id=1690809769]
+[node name="Verme (guloso)(1)" type="Node2D" parent="." unique_id=1690809769 node_paths=PackedStringArray("npc")]
 position = Vector2(2240, 2560)
 script = ExtResource("30_spawn")
 mobClass = 1002
+npc = NodePath("../Mob007")
+event = &"_onVermeGuloso"
 size = Vector2i(71, 37)
 delay2 = 120000
 
-[node name="Verme (5)" type="Node2D" parent="." unique_id=2023889770]
+[node name="Verme (5)" type="Node2D" parent="." unique_id=2023889770 node_paths=PackedStringArray("npc")]
 position = Vector2(2240, 1792)
 script = ExtResource("30_spawn")
 mobClass = 1002
+npc = NodePath("../Mob007")
+event = &"_onVerme"
 amount = 5
 size = Vector2i(13, 9)
 
-[node name="Verme (10) 2" type="Node2D" parent="." unique_id=370065220]
+[node name="Verme (10) 2" type="Node2D" parent="." unique_id=370065220 node_paths=PackedStringArray("npc")]
 position = Vector2(2176, 1248)
 script = ExtResource("30_spawn")
 mobClass = 1002
+npc = NodePath("../Mob007")
+event = &"_onVerme"
 amount = 10
 size = Vector2i(20, 19)
 
-[node name="Verme (10) 3" type="Node2D" parent="." unique_id=670522381]
+[node name="Verme (10) 3" type="Node2D" parent="." unique_id=670522381 node_paths=PackedStringArray("npc")]
 position = Vector2(1216, 1216)
 script = ExtResource("30_spawn")
 mobClass = 1002
+npc = NodePath("../Mob007")
+event = &"_onVerme"
 amount = 10
 size = Vector2i(21, 21)
 
-[node name="Verme (5) 2" type="Node2D" parent="." unique_id=1861772107]
+[node name="Verme (5) 2" type="Node2D" parent="." unique_id=1861772107 node_paths=PackedStringArray("npc")]
 position = Vector2(928, 2432)
 script = ExtResource("30_spawn")
 mobClass = 1002
+npc = NodePath("../Mob007")
+event = &"_onVerme"
 amount = 5
 size = Vector2i(10, 8)
 
-[node name="Verme (5) 3" type="Node2D" parent="." unique_id=827055838]
+[node name="Verme (5) 3" type="Node2D" parent="." unique_id=827055838 node_paths=PackedStringArray("npc")]
 position = Vector2(2848, 1312)
 script = ExtResource("30_spawn")
 mobClass = 1002
+npc = NodePath("../Mob007")
+event = &"_onVerme"
 amount = 5
 size = Vector2i(14, 11)
 
-[node name="Escorpião (3)" type="Node2D" parent="." unique_id=1356372122]
+[node name="Escorpião (3)" type="Node2D" parent="." unique_id=1356372122 node_paths=PackedStringArray("npc")]
 position = Vector2(2976, 1568)
 script = ExtResource("30_spawn")
 mobClass = 1003
+npc = NodePath("../Mob007")
+event = &"_onEscorpiao"
 amount = 5
 size = Vector2i(11, 6)
 
-[node name="Escorpião (5)" type="Node2D" parent="." unique_id=1646359827]
+[node name="Escorpião (5)" type="Node2D" parent="." unique_id=1646359827 node_paths=PackedStringArray("npc")]
 position = Vector2(2720, 736)
 script = ExtResource("30_spawn")
 mobClass = 1003
+npc = NodePath("../Mob007")
+event = &"_onEscorpiao"
 amount = 5
 size = Vector2i(8, 7)
 
-[node name="Tufo (10)" type="Node2D" parent="." unique_id=2033327755]
+[node name="Tufo (10)" type="Node2D" parent="." unique_id=2033327755 node_paths=PackedStringArray("npc")]
 position = Vector2(3680, 992)
 script = ExtResource("30_spawn")
 mobClass = 1020
+npc = NodePath("../Mob007")
+event = &"_onMonstro"
 amount = 10
 size = Vector2i(33, 15)
 
-[node name="Trasgo Rosa (6) 2min" type="Node2D" parent="." unique_id=2024231130]
+[node name="Trasgo Rosa (6) 2min" type="Node2D" parent="." unique_id=2024231130 node_paths=PackedStringArray("npc")]
 position = Vector2(3456, 832)
 script = ExtResource("30_spawn")
 mobClass = 1018
+npc = NodePath("../Mob007")
+event = &"_onTrasgo"
 amount = 6
 size = Vector2i(34, 12)
 delay1 = 120000
 
-[node name="Cogumelo (8)" type="Node2D" parent="." unique_id=2113528951]
+[node name="Cogumelo (8)" type="Node2D" parent="." unique_id=2113528951 node_paths=PackedStringArray("npc")]
 position = Vector2(4000, 1664)
 script = ExtResource("30_spawn")
 mobClass = 1019
+npc = NodePath("../Mob007")
+event = &"_onMonstro"
 amount = 8
 size = Vector2i(34, 13)
 
-[node name="Escorpião (5) 2" type="Node2D" parent="." unique_id=1497199508]
+[node name="Escorpião (5) 2" type="Node2D" parent="." unique_id=1497199508 node_paths=PackedStringArray("npc")]
 position = Vector2(3648, 2048)
 script = ExtResource("30_spawn")
 mobClass = 1003
+npc = NodePath("../Mob007")
+event = &"_onEscorpiao"
 amount = 5
 size = Vector2i(15, 7)
 
-[node name="Trasgo Rosa (6) 2min 2" type="Node2D" parent="." unique_id=1669478439]
+[node name="Trasgo Rosa (6) 2min 2" type="Node2D" parent="." unique_id=1669478439 node_paths=PackedStringArray("npc")]
 position = Vector2(4576, 1312)
 script = ExtResource("30_spawn")
 mobClass = 1018
+npc = NodePath("../Mob007")
+event = &"_onTrasgo"
 amount = 6
 size = Vector2i(18, 35)
 delay1 = 120000
 
-[node name="Flor (5)" type="Node2D" parent="." unique_id=2045815243]
+[node name="Flor (5)" type="Node2D" parent="." unique_id=2045815243 node_paths=PackedStringArray("npc")]
 position = Vector2(5408, 1792)
 script = ExtResource("30_spawn")
 mobClass = 1014
+npc = NodePath("../Mob007")
+event = &"_onMonstro"
 amount = 5
 size = Vector2i(28, 28)
 
-[node name="Cogumelo (6)" type="Node2D" parent="." unique_id=2106395920]
+[node name="Cogumelo (6)" type="Node2D" parent="." unique_id=2106395920 node_paths=PackedStringArray("npc")]
 position = Vector2(5344, 992)
 script = ExtResource("30_spawn")
 mobClass = 1019
+npc = NodePath("../Mob007")
+event = &"_onMonstro"
 amount = 6
 size = Vector2i(26, 15)
 
-[node name="Cogumelo Maligno (3) 2min" type="Node2D" parent="." unique_id=980776703]
+[node name="Cogumelo Maligno (3) 2min" type="Node2D" parent="." unique_id=980776703 node_paths=PackedStringArray("npc")]
 position = Vector2(5184, 896)
 script = ExtResource("30_spawn")
 mobClass = 1013
+npc = NodePath("../Mob007")
+event = &"_onCogumeloMaligno"
 amount = 3
 size = Vector2i(37, 11)
 delay1 = 120000
 
-[node name="Tufo (10) 2" type="Node2D" parent="." unique_id=1657461805]
+[node name="Tufo (10) 2" type="Node2D" parent="." unique_id=1657461805 node_paths=PackedStringArray("npc")]
 position = Vector2(5312, 1728)
 script = ExtResource("30_spawn")
 mobClass = 1020
+npc = NodePath("../Mob007")
+event = &"_onMonstro"
 amount = 10
 size = Vector2i(24, 27)
 
-[node name="Escorpião (3) 2" type="Node2D" parent="." unique_id=747042718]
+[node name="Escorpião (3) 2" type="Node2D" parent="." unique_id=747042718 node_paths=PackedStringArray("npc")]
 position = Vector2(4864, 2304)
 script = ExtResource("30_spawn")
 mobClass = 1003
+npc = NodePath("../Mob007")
+event = &"_onEscorpiao"
 amount = 3
 size = Vector2i(3, 10)
 
-[node name="Limo Vermelho (3)" type="Node2D" parent="." unique_id=1655141102]
+[node name="Limo Vermelho (3)" type="Node2D" parent="." unique_id=1655141102 node_paths=PackedStringArray("npc")]
 position = Vector2(5376, 2464)
 script = ExtResource("30_spawn")
 mobClass = 1008
+npc = NodePath("../Mob007")
+event = &"_onMonstro"
 amount = 3
 size = Vector2i(23, 11)
 delay1 = 60000
 
-[node name="Verme (5) 4" type="Node2D" parent="." unique_id=1678315833]
+[node name="Verme (5) 4" type="Node2D" parent="." unique_id=1678315833 node_paths=PackedStringArray("npc")]
 position = Vector2(3744, 3584)
 script = ExtResource("30_spawn")
 mobClass = 1002
+npc = NodePath("../Mob007")
+event = &"_onVerme"
 amount = 5
 size = Vector2i(12, 8)

@@ -46,7 +46,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 |---|---|---|---|
 | `MobRes` (`addons/gdMana/shared/mobRes.gd`), `afterRead`; `mobs.tsv` lido pelo `db._loadMobs` | `db/mob_db.txt`, lido em `map/mob.c:4538` `mob_readdb` | as colunas que o `mob_readdb` lê; chance de drop nos limites | 5 colunas sem uso tiradas |
 | `MobRes.generateExp` | `map/mob.c:263` `mob_gen_exp` | exp 0 no mob_db | — |
-| `MobSpawnNode`, `Map._spawnMobs` | `map/npc.c:1933` `npc_parse_mob` | classe, quantidade, área, `delay1`/`delay2` | o evento (`Mob007::On1002`) |
+| `MobSpawnNode`, `Map._spawnMobs` | `map/npc.c:1933` `npc_parse_mob` | classe, quantidade, área, `delay1`/`delay2`, o evento (`npc` + `event`) | — |
 | `Mob._spawn`, `_randomSpawnCell` (`addons/gdMana/server/mob.gd`) | `map/mob.c:1211` `mob_spawn` | tile sorteado na área; 1º passeio 5 s depois (`:1285`) | o 1º passeio é sorteado de 0 a 6 s |
 | `MobStatus._init` (`addons/gdMana/server/mobStatus.gd`) | `map/mob.c:293` `mob_init` | mutações, vida cheia | — |
 | `MobStatus._mutate` | `map/mob.c:188` `mob_mutate` (tabelas logo acima) | inclusive o `xpBonus` | — |
@@ -69,7 +69,13 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `Mob._canTarget`, `MobRes.Mode.CAN_ATTACK` | `map/mob.c:1498` `mob_target`, o `mode & 0x80` | vivo, no mapa, sem invencibilidade | esconder-se, GM |
 | `Mob._giveExp` (fórmula do Fate) | `map/mob.c:2933` (dentro do `mob_damage`); bônus de grupo `damage_bonus_factor` em `:2575` | os donos dos drops (`mvp_sd`, `second_sd`, `third_sd`, `:2890`) | a fórmula do jAthena (`:2920`) está comentada lá |
 | `Mob._dropItems` | `map/mob.c:2998` (dentro do `mob_damage`), o timer em `:3034`, `:2426` `mob_delay_item_drop` | no chão 500 ms + 1 ms por drop depois, com os 3 donos (`item_auto_get: no`) | drops de MVP, `drops_by_luk` (0 no TMW-BR) |
-| `Mob._die` (hora de renascer) | `map/mob.c:1156` `mob_setdelayspawn` | `delay1`/`delay2`, mínimo 5 s | — |
+| `Mob._die` (hora de renascer) | `map/mob.c:1156` `mob_setdelayspawn` | `delay1`/`delay2`, mínimo 5 s; o temporário sai do mapa (`:1174`) | — |
+| `Mob._die` (evento), `PlayerServer.runEvent` | `map/mob.c:3159` (dentro do `mob_damage`), `map/npc.c:687` `npc_event` | roda para quem matou | lá, sem ele, o `mvp_sd` ou um jogador do mapa (aqui quem mata é sempre um jogador); lá roda antes do aviso da morte |
+| `Map.monster` | `map/script.c:4388` `buildin_monster`, `map/mob.c:342` `mob_once_spawn` | classe, quantidade, tile, evento | o nome (`""`), a classe sorteada (negativa), o x/y 0 = o do jogador (aqui o (0, 0) é o mapa todo) |
+| `Map.areaMonster` | `map/script.c:4411` `buildin_areamonster`, `map/mob.c:449` `mob_once_spawn_area` | o sorteio do tile livre (até 3 × a área, no máximo 1000) e o tile do anterior | idem |
+| `Map.killMonster`, `Mob.remove` | `map/script.c:4457` `buildin_killmonster` (`:4436` o `_sub`), `map/mob.c:2500` `mob_delete` | pelo evento (o de spawn renasce) ou `"All"` (só os temporários) | — |
+| `Map.mobCount` | `map/script.c:6381` `buildin_mobcount` | os vivos com o evento | sem o `c - 1` (`:6397`): o morto não conta |
+| `PlayerServer.message` | `map/script.c:7122` `buildin_message` | o aviso a um jogador | o jogador pelo nome (aqui, o `player`) |
 
 ## Itens no chão (`addons/gdMana/server/map.gd`, `playerLife.gd`)
 

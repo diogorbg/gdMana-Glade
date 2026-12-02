@@ -143,7 +143,7 @@ func _novaPartida() -> bool:
 	if participar: _subParticiparPartida()
 
 	# _continuacao
-	#killmonster("007", "Mágico::_onKill")
+	map.killMonster(_onKill)
 	#npctalk("'"+strcharinfo(0)+"' iniciou uma nova partida.")
 	dialog('Miraj, o mágico: Agora é por sua conta. Convide jogadores para participarem desta partida.')
 	return false
@@ -423,4 +423,7 @@ func _zerarTodos(n: int):
 		if i <= n: map.enableNpc('cartola%d' % i)
 		else: map.disableNpc('cartola%d' % i)
 
-# _onKill: o evento dos monstros que saem das cartolas (não faz nada).
+## _onKill: o evento dos monstros que saem das cartolas (não faz nada; serve
+## para o killMonster achá-los).
+func _onKill(_mob: Mob):
+	pass

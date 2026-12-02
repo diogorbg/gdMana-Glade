@@ -47,8 +47,8 @@ func _onTalk():
 func _onTimer3700():
 	if NPC_MirajPartidas.cartola == numero: NPC_MirajPartidas.ganhador = NPC_MirajPartidas.nomeVencedor
 	#var x := 50 + 2 * numero
-	#if NPC_MirajPartidas.cartola == numero: monster("007", x, 78, "", 1322, 1, "Mágico::_onKill")
-	#else: monster("007", x, 78, "", 1323, 1, "Mágico::_onKill")
+	#if NPC_MirajPartidas.cartola == numero: map.monster(x, 78, 1322, 1, Callable(map.getNpc('miraj'), &'_onKill'))
+	#else: map.monster(x, 78, 1323, 1, Callable(map.getNpc('miraj'), &'_onKill'))
 
 ## OnTimer4500
 func _onTimer4500():

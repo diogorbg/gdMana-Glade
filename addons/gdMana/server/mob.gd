@@ -1,7 +1,7 @@
 class_name Mob extends Node
 ## Um monstro do servidor (o mob_data do eAthena), filho do Map, criado por um
 ## MobSpawnNode. Anda tile a tile, pensa (o mob_ai_sub_hard), golpeia, morre e
-## renasce no mesmo nó (docs/combate.md).
+## renasce no mesmo nó, ou sai do mapa, se é de script (docs/combate.md).
 
 ## O passeio (o mob_randomwalk): destino a até WALK_RADIUS tiles, WALK_TRIES
 ## sorteios, e de WALK_WAIT a WALK_WAIT + WALK_WAIT_RANDOM ms parado.
@@ -46,6 +46,9 @@ var spawn: MobSpawnNode
 var cell := Vector2i.ZERO
 ## Novo a cada nascimento.
 var status: MobStatus
+
+## O evento de morte (o npc_event), como o eventOf devolve; vazio = nenhum.
+var event: Array = []
 
 # A IA (os campos do mob_data que o mob_ai_sub_hard usa); as horas são do
 # Time.get_ticks_msec.
@@ -94,6 +97,16 @@ func isWalking() -> bool: return not _path.is_empty()
 
 ## O fim do caminho (o próprio tile, parado).
 func destination() -> Vector2i: return _path[-1] if isWalking() else cell
+
+## Um evento de morte como o Mob o guarda: [o NPC original, o nome da função,
+## os argumentos do .bind]. O original, e não a cópia de quem pediu o monstro,
+## porque o evento roda na cópia de quem matar. Vazio se [param e] não é uma
+## função de um ScriptRes (ex.: um lambda). Compare os arrays, e não os
+## Callable: f.bind(1) == f.bind(2) dá true (só o número de argumentos conta).
+static func eventOf(e: Callable) -> Array:
+	var npc := e.get_object() as ScriptRes
+	if not npc or not npc.has_method(e.get_method()): return []
+	return [npc.original, e.get_method(), e.get_bound_arguments()]
 
 ## O que o cliente recebe (ver Map.mobList).
 func info() -> Dictionary:
@@ -354,16 +367,34 @@ func takeDamage(p: PlayerServer, damage: int) -> void:
 	status.hp -= damage
 	if status.hp <= 0: _die(p)
 
+## O evento roda depois do mobDied (no eAthena, antes), para o morto já não
+## contar no Map.mobCount, como lá faz o -1 do mobcount.
 func _die(killer: PlayerServer) -> void:
 	_dropItems(_giveExp(killer))
+	_vanish()
+	if event: killer.runEvent(event[0], event[1], [self] + event[2])
+
+## O mob_delete (o Map.killMonster): some sem exp, drops nem evento.
+func remove() -> void:
+	if not isDead(): _vanish()
+
+## Quem o atacava para. O de spawn renasce depois; o de script sai do mapa no
+## fim do quadro.
+func _vanish() -> void:
 	for p in map().players():
 		if p.attackTarget() == self: p.stopAttack()
 	target = null
 	attacking = false
 	_path.clear()
 	var now := Time.get_ticks_msec()
-	# o mob_setdelayspawn: o mais tarde entre o nascimento + delay1, a morte + delay2 e RESPAWN_MIN
-	_respawnAt = maxi(maxi(_bornAt + spawn.delay1, now + spawn.delay2), now + RESPAWN_MIN)
+	if spawn.temporary:
+		_respawnAt = now
+		set_process(false)
+		map().mobs.erase(id)
+		queue_free()
+	else:
+		# o mob_setdelayspawn: o mais tarde entre o nascimento + delay1, a morte + delay2 e RESPAWN_MIN
+		_respawnAt = maxi(maxi(_bornAt + spawn.delay1, now + spawn.delay2), now + RESPAWN_MIN)
 	map().mobDied.emit(id)
 
 ## A exp da fórmula do Fate: cada jogador do mapa ganha pela parte da vida que

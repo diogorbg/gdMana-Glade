@@ -143,6 +143,8 @@ const COR_ERROU_NO_JOGADOR := Color('#ffff00')
 const COR_NIVEL := Color.GOLD
 ## O aviso do item pego (o PICKUP_INFO do ManaVerse).
 const COR_PEGOU := Color('#28dc28')
+## O aviso do servidor (p1.messaged): no ManaVerse vai para o chat, que a cena não tem.
+const COR_AVISO := Color.WHITE
 ## As cores das barras (vida, mana e exp).
 const COR_VIDA := Color('#c83232')
 const COR_MANA := Color('#3264dc')
@@ -274,6 +276,7 @@ func _ready() -> void:
 	p1.statusChanged.connect(_atualizarBarras.unbind(2))
 	p1.pickedUp.connect(_pegou)
 	p1.pickupFailed.connect(_naoPegou)
+	p1.messaged.connect(_avisoDoServidor)
 	jogador.genero = 'female' if p1.isFemale() else 'male'
 	jogador.interrompido.connect(_interrompido)
 	_criarInventario()
@@ -688,6 +691,11 @@ func _presente(ser: TmwBeing) -> bool:
 func _pegou(item: int, quantidade: int) -> void:
 	var nome := tr(TmwItems.nameOf(item) if TmwItems.has(item) else Registry.getItem(item).name)
 	_mostrarTexto(nome + (' x%d' % quantidade if quantidade > 1 else ''), COR_PEGOU, jogador.position + Vector2(0, -32))
+
+
+## O message do eAthena (sinal p1.messaged): sobe de cima do jogador.
+func _avisoDoServidor(texto: String) -> void:
+	_mostrarTexto(texto, COR_AVISO, jogador.position + Vector2(0, -32))
 
 
 ## O item ainda é de outro dono (sinal p1.pickupFailed).
