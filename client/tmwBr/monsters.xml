@@ -231,15 +231,15 @@ Ou um comentário de alguem.
 <particlefx>graphics/particles/wisp.particle.xml</particlefx>
 </monster>
 <monster id="47" name="Abelha" summon="abelha" targetCursor="small">
-<sprite>monster-bee.xml</sprite>
-<sprite>generic-shadow-small-circle.xml</sprite>
+<sprite>monsters/monster-bee.xml</sprite>
+<sprite>acessorios/generic-shadow-small-circle.xml</sprite>
 <sound event="hit">abelha-hit1.ogg</sound>
 <sound event="miss">abelha-hit1.ogg</sound>
 <sound event="die">flower-miss1.ogg</sound>
 </monster>
 <monster id="53" name="Borboleta" summon="borboleta" targetCursor="small">
 <sprite>monster-butterfly.xml|#660000,FF3300,FFCC99,FFCCCC</sprite>
-<sprite>generic-shadow-small-circle.xml</sprite>
+<sprite>acessorios/generic-shadow-small-circle.xml</sprite>
 </monster>
 <monster id="56" name="Trasgo de Gelo" summon="trasgoGelo">
 	<sprite>monsters/goblin-ice.xml</sprite>
@@ -348,7 +348,7 @@ Ou um comentário de alguem.
 <sprite>acessorios/slime-seajelly.xml|#eff1f1,ffffff</sprite>
 </monster>
 <monster id="318" name="Coelho de Olhos Vermelhos" summon="coelhodeolhosvermelhos">
-<sprite>monstro-coelho.xml|#ffd6dd;#ff0000</sprite>
+<sprite>monsters/monstro-coelho.xml|#ffd6dd;#ff0000</sprite>
 <sound event="hit">fluffy-hit1.ogg</sound>
 <sound event="hit">fluffy-hit2.ogg</sound>
 <sound event="hit">fluffy-hit3.ogg</sound>
@@ -356,7 +356,7 @@ Ou um comentário de alguem.
 <sound event="hurt">fluffy-hurt1.ogg</sound>
 </monster>
 <monster id="319" name="Lebre" summon="lebre">
-<sprite>monstro-coelho.xml|#ffdea5;#00aa00</sprite>
+<sprite>monsters/monstro-coelho.xml|#ffdea5;#00aa00</sprite>
 <sound event="hit">fluffy-hit1.ogg</sound>
 <sound event="hit">fluffy-hit2.ogg</sound>
 <sound event="hit">fluffy-hit3.ogg</sound>
@@ -364,7 +364,7 @@ Ou um comentário de alguem.
 <sound event="hurt">fluffy-hurt1.ogg</sound>
 </monster>
 <monster id="320" name="Coelho" summon="coelho">
-<sprite>monstro-coelho.xml|#ece6ff</sprite>
+<sprite>monsters/monstro-coelho.xml|#ece6ff</sprite>
 <sound event="hit">fluffy-hit1.ogg</sound>
 <sound event="hit">fluffy-hit2.ogg</sound>
 <sound event="hit">fluffy-hit3.ogg</sound>

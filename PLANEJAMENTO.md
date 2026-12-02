@@ -26,8 +26,6 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 
 ## Cliente do TMW-BR
 
-- [ ] Sprites que o `monsters.xml` cita e o cliente não tem: o Coelho (1322, `monstro-coelho.xml`), o Rato (1323, `monsters/rato.xml`), a Abelha (1049, `monster-bee.xml`) e a sombra `generic-shadow-small-circle.xml` (estão no `themanaworld-br/tmwdata`).
-
 - [ ] Decidir entre o movimento livre e o passo de tile em tile, como no ManaVerse (o que muda na ordem da fringe: `docs/cliente-tmwBr.md`, "Ordem na fringe").
 
 ## Fase 3: conforto ao escrever NPC
