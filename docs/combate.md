@@ -46,7 +46,7 @@ Com 3 ou mais no mesmo alvo (o `agi_penaly` e o `vit_penaly` do TMW-BR, nos dois
 ## Morte e renascimento
 
 - **Exp** (a fórmula do Fate): cada jogador do mapa ganha pela parte da vida que tirou (o `MobStatus.damageLog`), com o `xpBonus` das mutações e o bônus de grupo, via `player.getExp`. O dano que passa da vida não conta.
-- **Drops:** cada um sai com a chance dele (em centésimos de %) e cai no chão meio segundo depois (mais 1 ms por drop), em volta do tile do monstro (`Map.addFloorItem`). Os donos são três: o primeiro é quem causou mais dano (sem ninguém no mapa, quem matou), e os outros, como lá, são os que eram o primeiro antes de outro passar, e não o 2º e o 3º maior dano. Drop fora da tabela de itens só é avisado.
+- **Drops:** cada um sai com a chance dele (em centésimos de %; a sorte do jogador não muda nada, porque o `drops_by_luk` do TMW-BR é 0) e cai no chão meio segundo depois (mais 1 ms por drop), em volta do tile do monstro (`Map.addFloorItem`). Os donos são três: o primeiro é quem causou mais dano (sem ninguém no mapa, quem matou), e os outros, como lá, são os que eram o primeiro antes de outro passar, e não o 2º e o 3º maior dano. Drop fora da tabela de itens só é avisado.
 - Quem atacava o morto para. O `Mob` fica no mapa (`isDead()`) e renasce no mesmo nó (mesmo id), noutro tile da área e com mutações novas, no mais tarde entre o nascimento + `delay1`, a morte + `delay2` e 5 s (o `mob_setdelayspawn`). O de script (abaixo) não renasce: sai do mapa no fim do quadro.
 - Depois, o evento de morte, se houver (abaixo).
 - Os monstros esquecem o jogador morto no próximo golpe deles (o `mob_check_attack`).

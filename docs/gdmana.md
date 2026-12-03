@@ -60,7 +60,7 @@ Para um texto maior que uma fala (livro, tabela, tutorial): a `PageBox` (`addons
 
 ### Páginas dinâmicas
 
-O texto montado pelo script: ranking, lista de prêmios, itens a entregar, pendências. Exemplos: `server-data/npcs/npcBibliotecario.gd` e a Verônica (`server-data/npcsTmwBr/007_PraiaPorto/veronica.gd`).
+O texto montado pelo script: ranking, lista de prêmios, itens a entregar, pendências. Exemplos: `server-data/npcs/npcBibliotecario.gd`, a Verônica (`server-data/npcsTmwBr/007_PraiaPorto/veronica.gd`) e o Fred (`fred.gd`, na mesma pasta: um guia de várias páginas ligadas, com os números do jogador).
 
 ```gdscript
 # o texto num arquivo, traduzível, com {tabela} no lugar da parte que muda
