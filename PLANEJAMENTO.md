@@ -19,7 +19,6 @@ Cinco partes: **gdMana** e **Mana GlaDe** (bibliotecas em `addons/`), **server d
 - O cliente só baixa dados passivos (PNG, XML, TMX, OGG, GLB): `.pck`, `.tscn`, `.scn` e `.tres` podem trazer código.
 
 - [ ] O `jogador.gd` com a API em inglês, como as outras classes do Mana GlaDe.
-- [ ] Conferir os ids do `items.tsv` com os do `items.xml`.
 - [ ] Repositórios: primeiro o client data, depois o gdMana.
 
 ## Fase 4: dados do jogador (próxima)
