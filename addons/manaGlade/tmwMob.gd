@@ -21,7 +21,7 @@ var mobId := 0
 ## Direção do sprite: down, left, up ou right.
 var direction := 'down'
 
-const MONSTERS_XML := 'res://client/tmwBr/monsters.xml'
+const MONSTERS_XML := 'monsters.xml'
 
 ## classe → {name, sprites: [[xml, tinta, variante], ...]} (lido uma vez)
 static var _db: Dictionary[int, Dictionary] = {}
@@ -41,12 +41,12 @@ static func infoOf(id: int) -> Dictionary:
 
 
 static func _loadDb() -> void:
-	var root := TmxMap.readXml(MONSTERS_XML)
+	var root := TmxMap.readXml(TmwData.path(MONSTERS_XML))
 	if root == null:
-		push_error('TmwMob: monsters.xml não encontrado: %s' % MONSTERS_XML)
+		push_error('TmwMob: monsters.xml não encontrado: %s' % TmwData.path(MONSTERS_XML))
 		return
 	var offset := root.attrInt('offset')
-	var spritesDir := MONSTERS_XML.get_base_dir().path_join('graphics/sprites')
+	var spritesDir := TmwData.path('graphics/sprites')
 	for node in root.children:
 		if node.name != 'monster':
 			continue

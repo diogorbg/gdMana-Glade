@@ -10,6 +10,20 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 4. **Fase 10**, depois da separação cliente/servidor da Fase 8.
 5. **Fase 9**, só se o profiler mostrar gargalo.
 
+## Separação em bibliotecas e dados
+
+Cinco partes: **gdMana** e **Mana GlaDe** (bibliotecas em `addons/`), **server data** (o mundo, onde a comunidade trabalha), **client data** (público, baixado pelo jogador) e **testes**. Um projeto só para quem edita; repositórios separados só no fim, publicados daqui com `git subtree split`.
+
+- Mudar só os dados não pode exigir outro servidor nem outro cliente.
+- O client data é 100% compatível com o TMW: os extras do Mana GlaDe ficam numa pasta à parte, e sem eles tudo funciona.
+- O cliente só baixa dados passivos (PNG, XML, TMX, OGG, GLB): `.pck`, `.tscn`, `.scn` e `.tres` podem trazer código.
+
+- [ ] O `TmwData` abre também imagens e mapas fora de `res://` (o `load()` só lê o que o editor importou): a Praia do Porto a partir de uma pasta comum do disco.
+- [ ] `server/` → `server-data/`, `client/tmwBr/` → `client-data/`, e o `shared/` (itens e paredes) para o `server-data/`.
+- [ ] A interface do `testePraiaPorto.gd` para o Mana GlaDe (ver "Arquivos grandes").
+- [ ] Conferir os ids do `items.tsv` com os do `items.xml`.
+- [ ] Repositórios: primeiro o client data, depois o gdMana.
+
 ## Fase 4: dados do jogador (próxima)
 
 - [ ] Salvar e carregar quests, itens e equipamento. ⚠️ O JSON da Godot lê números como `float`: use `ConfigFile`/`var_to_str`.

@@ -17,7 +17,7 @@ extends Node3D
 ## da mira).
 
 const ESTICA := TmxMap3D.ESTICA
-const DYE3D := preload('res://client/tmwBr/dye3d.gdshader')
+const DYE3D := preload('res://addons/manaGlade/dye3d.gdshader')
 ## Quanto cada camada de um ser fica à frente da anterior, em tiles.
 const ENTRE_CAMADAS := 0.001
 ## Quanto o ser fica à frente do plano do pé, em tiles: parado, o pé fica na

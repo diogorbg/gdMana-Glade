@@ -89,7 +89,7 @@ const ITENS_INICIAIS: Dictionary[Item, int] = {
 	Item.gold: 5000,
 }
 const TMX := 'res://client/tmwBr/maps/%s.tmx'
-## A cena montada pelo client/tmwBr/bakeTmx.gd (ver usarCena).
+## A cena montada pelo addons/manaGlade/bakeTmx.gd (ver usarCena).
 const CENA := 'res://client/tmwBr/maps/%s.scn'
 
 ## Carrega o mapa pela cena montada (CENA), se ela existe; desligado, monta

@@ -4,7 +4,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 
 **Onde está:** `~/.local/src/manaverse/src/` (só leitura), commit `b2d5a13` (06/11/2026). Os caminhos abaixo são relativos a essa pasta, e as linhas são as do começo da função (ou do trecho citado). Os dados do cliente (sprites, `items.xml`, `monsters.xml`, mapas) vêm do `themanaworld-br/tmwdata/`, e não do ManaVerse.
 
-## Mapas (`client/tmwBr/tmxMap.gd`)
+## Mapas (`addons/manaGlade/tmxMap.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
@@ -14,7 +14,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `y_sort_origin` da fringe (-meio tile) | `resources/map/maplayer.cpp:481` (`MapLayer::drawFringe`: antes da fileira y, os atores com `getSortPixelY() <= y * 32`); `being/being.cpp:2493` `Being::getOffset` (o `mY` já é o tile de destino no começo do passo) | parado no centro do tile, a mesma ordem: na frente da fileira dele, atrás da de baixo. Lá a troca é pelo pé (no começo do passo); aqui, pela origem (no meio), por causa do movimento livre (`docs/cliente-tmwBr.md`, "Ordem na fringe") |
 | animação de tile | `resources/mapreader.cpp:1222` (`animation-frameN`/`animation-delayN`), `resources/map/map.cpp:1653` `Map::addAnimation` | o atraso em ticks de 10 ms |
 
-## Sprites e tinta (`client/tmwBr/tmwSprite.gd`, `dye.gdshader`)
+## Sprites e tinta (`addons/manaGlade/tmwSprite.gd`, `dye.gdshader`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
@@ -39,7 +39,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | o `TmwMob` morto sai da cena (`testePraiaPorto._mostrarMorte`) | `actormanager.cpp:957` `ActorManager::logic` (o `delete actor` do `mDeleteActors`, `:1008`) | o ser morto é apagado; ao renascer, o servidor o manda de novo e o cliente cria outro |
 | `TmwBeing.say` (o `npcTalk`) | `being/being.cpp:575` `Being::setSpeech`, as constantes em `:155` | 2 s + 30 ms por letra (o texto de 200 letras ou mais, 2 s), o texto sobre a cabeça (`TEXT_OVERHEAD`, `:2465`) | o balão (`NAME_IN_BUBBLE`), o corte em `mConfLineLim` e os links `[@@...]` |
 
-## Item no chão (`client/tmwBr/tmwFloorItem.gd`, `testes/testePraiaPorto.gd`)
+## Item no chão (`addons/manaGlade/tmwFloorItem.gd`, `testes/testePraiaPorto.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
@@ -50,7 +50,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | a ação `attack` (`_mirarPerto`) | `actions/actions.cpp:915` `targetAttack` (`progs/manaverse/`); a tecla em `input/inputactionmap.h:119` (`keyTargetAttack`, o LCtrl) | o alvo marcado, senão o monstro vivo mais perto (lá, até 90 tiles; aqui, `RAIO_AUTO`, e pela `_prioridade`). O X do controle é nosso |
 | `COR_PEGOU` e o aviso | `being/localplayer.cpp:972` e `:1011` (`addMessageToQueue` com o `PICKUP_INFO`), `gui/userpalette.cpp:245` (`0x28dc28`); a recusa em `:942` | o nome do item pego e o "Item belongs to someone else." traduzido |
 
-## Jogador (`client/tmwBr/jogador.gd`)
+## Jogador (`addons/manaGlade/jogador.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
@@ -58,7 +58,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | sprite do item por gênero | `resources/db/itemdb.cpp:966` `loadSpriteRef` | o `<sprite gender="...">` do `items.xml` |
 | `move_grid` (Alt) vira (`_velocidadeNaGrade`) | `progs/manaverse/actions/move.cpp:67` `moveUp` (e os outros: com o `EMOTE`, o `directUp` em `:200`); a tecla em `input/inputactionmap.h:868` (`keySmilie`, Alt esquerdo); `game.cpp:992` (com o `EMOTE`, não anda) | lá, Alt + direção só vira. Aqui, vira e, segurando, anda de tile em tile (o passo do ManaVerse); o Alt não abre os emotes |
 
-## Projétil (`client/tmwBr/tmwMissile.gd`)
+## Projétil (`addons/manaGlade/tmwMissile.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|

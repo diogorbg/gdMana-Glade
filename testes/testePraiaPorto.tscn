@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bnpy0dbflt7wv"]
 
 [ext_resource type="Script" uid="uid://dgj343pvnoud2" path="res://testes/testePraiaPorto.gd" id="1_teste"]
-[ext_resource type="Script" uid="uid://bp712xuxhjoaf" path="res://client/tmwBr/tmxMap.gd" id="2_tmx"]
-[ext_resource type="PackedScene" path="res://client/tmwBr/jogador.tscn" id="3_jogador"]
+[ext_resource type="Script" uid="uid://bp712xuxhjoaf" path="res://addons/manaGlade/tmxMap.gd" id="2_tmx"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/jogador.tscn" id="3_jogador"]
 [ext_resource type="PackedScene" uid="uid://53q7f706fpc8" path="res://server/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn" id="4_servidor"]
 [ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://addons/gdMana/server/playerServer.gd" id="5_player"]
 [ext_resource type="PackedScene" uid="uid://coxxebolpxxnm" path="res://addons/gdMana/client/dialogBox.tscn" id="6_box"]

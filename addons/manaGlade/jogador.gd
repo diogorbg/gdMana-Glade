@@ -25,7 +25,9 @@ signal chegou
 signal interrompido
 
 const Loc = ItemRes.Loc
-const BASE := 'res://client/tmwBr/graphics/sprites/player_%s_base.xml'
+const BASE := 'graphics/sprites/player_%s_base.xml'
+## O cabelo, enquanto o personagem não traz o dele.
+const CABELO := 'graphics/sprites/hairstyles/hairstyle2.xml'
 ## As camadas do equipamento, de trás para a frente, como no ManaVerse com o
 ## tmwa (os slots do net/tmwa/sprite.h): [posição, nome do nó]. A posição 0 é
 ## o cabelo, que fica entre os acessórios e a cabeça. A munição não aparece.
@@ -146,6 +148,7 @@ func _ready() -> void:
 			_camadas[camada[0]] = sprite
 		move_child(sprite, corpo.get_index() + _sprites.size())
 		_sprites.append(sprite)
+	cabelo.xmlPath = TmwData.path(CABELO)
 	_vestir()
 
 
@@ -538,7 +541,7 @@ func frente() -> Vector2:
 
 ## O corpo do gênero e o sprite de cada camada (de novo, ao trocar o gênero).
 func _vestir() -> void:
-	corpo.xmlPath = BASE % genero
+	corpo.xmlPath = TmwData.path(BASE % genero)
 	for loc in _camadas:
 		_mostrar(loc)
 

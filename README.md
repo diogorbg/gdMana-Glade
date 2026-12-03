@@ -3,7 +3,7 @@
 Duas bibliotecas para **The Mana World (TMW)** na **Godot 4.7**, ainda experimentais, e um jogo de exemplo:
 
 - **gdMana** (`addons/gdMana/`): o servidor e os scripts de NPC em GDScript, portados do eAthena/Hercules (TMW-BR, Evol Online, Moubootaur Legends), com diálogos, quests, itens, monstros, combate e tradução.
-- **Mana GlaDe** (planejado): o cliente do jogador, que vai conectar nos servidores atuais do TMW e no servidor gdMana.
+- **Mana GlaDe** (`addons/manaGlade/`, no começo): o cliente do jogador, com mapas, sprites e seres do TMW. Vai conectar nos servidores atuais do TMW e no servidor gdMana.
 - **O jogo** (`shared/`, `server/`, `client/`): os dados de um jogo que usa as bibliotecas, hoje com mapas e NPCs do TMW-BR.
 
 ## Requisitos
@@ -31,12 +31,14 @@ addons/gdMana/        módulo gdMana, independente do jogo
   shared/             DialogChannel, NetDialog, Registry, ItemRes, ItemTableRes
   server/             ScriptRes, ScriptNode, WarpNode, Option, Map, PlayerServer, Server, ConsoleChannel, SimulatedChannel, NetChannel
   client/             DialogBox, UiChannel, NetDialogClient
+addons/manaGlade/     biblioteca Mana GlaDe, independente do jogo: TmxMap, TmwSprite, TmwMob, TmwNpc, TmwItems, jogador.tscn
 addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela)
 addons/gdManaTools/   plugin de editor (importa o items.tsv como ItemTableRes, gera o enum Item e extrai as chaves de tradução dos itens para o POT; gera o POT do servidor em Projeto > Ferramentas)
 shared/db/            items.tsv (a tabela de itens, no formato do item_db do TMW-BR), itemIds.gd (enum Item, gerado) e ItemTable
 server/npcs/          o jogo no servidor: Enums, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original); os NPCs ficam embutidos nos nós ScriptNode das cenas
 server/locale/        tradução das falas dos NPCs (server.pot, pt_BR.po)
 server/server.tscn    autoload server
+client/tmwBr/         os dados do cliente, sem código: graphics/, maps/ e os XML, na estrutura do TMW
 locale/               tradução da interface e dos itens (pt_BR.po, pot.pot)
 testes/               cenas de teste (NPCs, caixa de diálogo, rede, mapas)
 ```

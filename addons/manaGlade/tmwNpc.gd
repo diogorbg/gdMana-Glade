@@ -10,7 +10,7 @@ extends TmwBeing
 ## Identificador livre para a cena (ex.: o npcId do servidor).
 var npcId := ''
 
-const NPCS_XML := 'res://client/tmwBr/npcs.xml'
+const NPCS_XML := 'npcs.xml'
 
 ## id da aparência → [[xml do sprite, variante], ...] (lido do npcs.xml uma vez)
 static var _db: Dictionary[int, Array] = {}
@@ -25,11 +25,11 @@ static func spritesOf(id: int) -> Array:
 
 
 static func _loadDb() -> void:
-	var root := TmxMap.readXml(NPCS_XML)
+	var root := TmxMap.readXml(TmwData.path(NPCS_XML))
 	if root == null:
-		push_error('TmwNpc: npcs.xml não encontrado: %s' % NPCS_XML)
+		push_error('TmwNpc: npcs.xml não encontrado: %s' % TmwData.path(NPCS_XML))
 		return
-	var spritesDir := NPCS_XML.get_base_dir().path_join('graphics/sprites')
+	var spritesDir := TmwData.path('graphics/sprites')
 	for npc in root.children:
 		if npc.name != 'npc':
 			continue

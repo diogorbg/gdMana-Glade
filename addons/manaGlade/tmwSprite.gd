@@ -42,7 +42,7 @@ var direction := 'down'
 ## o quadro tem a base nela; aqui, a origem é o centro do tile (o cellCenter).
 const FOOT_Y := 16
 
-const DYE_SHADER := preload("res://client/tmwBr/dye.gdshader")
+const DYE_SHADER := preload("res://addons/manaGlade/dye.gdshader")
 ## Os canais da tinta, na ordem das linhas das paletas do dye.gdshader.
 const DYE_CHANNELS := 'RGYBMCW'
 

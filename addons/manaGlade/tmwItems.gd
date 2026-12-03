@@ -6,7 +6,7 @@ extends RefCounted
 ## shared/db/items.tsv, que é o item_db). Os textos vêm como estão no XML:
 ## quem mostra passa pelo tr().
 
-const ITEMS_XML := 'res://client/tmwBr/items.xml'
+const ITEMS_XML := 'items.xml'
 
 ## Um item do items.xml.
 class Info:
@@ -90,11 +90,11 @@ static func iconOf(id: int) -> Texture2D:
 
 
 static func _loadDb() -> void:
-	var root := TmxMap.readXml(ITEMS_XML)
+	var root := TmxMap.readXml(TmwData.path(ITEMS_XML))
 	if root == null:
-		push_error('TmwItems: items.xml não encontrado: %s' % ITEMS_XML)
+		push_error('TmwItems: items.xml não encontrado: %s' % TmwData.path(ITEMS_XML))
 		return
-	var graphics := ITEMS_XML.get_base_dir().path_join('graphics')
+	var graphics := TmwData.path('graphics')
 	for node in root.children:
 		if node.name != 'item':
 			continue
@@ -110,7 +110,7 @@ static func _loadDb() -> void:
 		# relativo à raiz dos dados, como o image e os sprites (sem a tinta)
 		var missile := node.attr('missile-particle').get_slice('|', 0)
 		if missile:
-			info.missile = ITEMS_XML.get_base_dir().path_join(missile)
+			info.missile = TmwData.path(missile)
 			info.missileZ = float(node.attr('missile-z', '32'))
 			info.missileSpeed = float(node.attr('missile-speed', '7'))
 			info.missileDieDistance = float(node.attr('missile-diedistance', '8'))

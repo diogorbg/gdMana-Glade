@@ -119,6 +119,11 @@ locale/translation_remaps={}
 locale/translations=PackedStringArray("res://locale/pt_BR.po")
 locale/translations_pot_files=PackedStringArray("res://shared/db/items.tsv", "res://addons/gdMana/client/dialogBox.tscn")
 
+[managlade]
+
+data/root="res://client/tmwBr"
+bake/grids="res://shared/maps"
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
