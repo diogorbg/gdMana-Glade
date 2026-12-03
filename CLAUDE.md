@@ -105,6 +105,8 @@ Os detalhes estão em `docs/gdmana.md`.
 
 **Novo NPC:** criar `server/npcs/<nome>.gd` com `class_name NPC_<Nome> extends NpcBase`, criar um nó `ScriptNode` na cena e, no `npc` dele, um recurso **embutido** com esse script (é o padrão: não há `.tres` de NPC). Os textos vão em `l()`/`lg()`. Depois, regere o `server/locale/server.pot` (comando em "Executando": ele lê as pastas inteiras, não precisa registrar o arquivo) e atualize o `server/locale/pt_BR.po`. Não ponha scripts do servidor em `translations_pot_files`: lá fica só o que usa `tr()` (cliente e itens).
 
+**Portar um NPC** do eAthena/Hercules: a skill `portar-npc` (`.claude/skills/portar-npc/`), que traz também um simulador de conversa pela linha de comando (`simular.tscn`).
+
 **Novo item** e **novo campo de item:** `docs/dados.md`.
 
 ## Cuidados
