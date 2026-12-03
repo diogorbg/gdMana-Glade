@@ -2,12 +2,12 @@
 
 [ext_resource type="Script" uid="uid://b1vvhfty5ojhy" path="res://addons/gdMana/server/map.gd" id="1_map"]
 [ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://addons/gdMana/server/scriptNode.gd" id="2_node"]
-[ext_resource type="Script" uid="uid://bgin40j5sdq7g" path="res://server/npcs/npcGodette.gd" id="3_godette"]
-[ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://server/npcs/sailors.gd" id="4_sailors"]
-[ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://server/npcs/narrator.gd" id="5_narrator"]
-[ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://server/npcs/elmoSailors.gd" id="6_elmo"]
-[ext_resource type="Script" uid="uid://btcjbp58kogbc" path="res://server/npcs/npcTopicos.gd" id="8_topicos"]
-[ext_resource type="Script" uid="uid://csdnvxiwkrh0n" path="res://server/npcs/npcIdioma.gd" id="9_idioma"]
+[ext_resource type="Script" uid="uid://bgin40j5sdq7g" path="res://server-data/npcs/npcGodette.gd" id="3_godette"]
+[ext_resource type="Script" uid="uid://dllcr5d5cgerv" path="res://server-data/npcs/sailors.gd" id="4_sailors"]
+[ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://server-data/npcs/narrator.gd" id="5_narrator"]
+[ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://server-data/npcs/elmoSailors.gd" id="6_elmo"]
+[ext_resource type="Script" uid="uid://btcjbp58kogbc" path="res://server-data/npcs/npcTopicos.gd" id="8_topicos"]
+[ext_resource type="Script" uid="uid://csdnvxiwkrh0n" path="res://server-data/npcs/npcIdioma.gd" id="9_idioma"]
 
 [sub_resource type="Resource" id="Resource_godette"]
 script = ExtResource("3_godette")

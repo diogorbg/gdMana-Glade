@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://vtfiprgqvhtk"]
 
 [ext_resource type="Script" uid="uid://dbwb0vjmfrvfm" path="res://testes/testeVilaPescadores.gd" id="1_teste"]
-[ext_resource type="PackedScene" path="res://server/npcsTmwBr/007-4_VilaPescadores/vilaPescadores.tscn" id="2_mapa"]
+[ext_resource type="PackedScene" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/vilaPescadores.tscn" id="2_mapa"]
 [ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://addons/gdMana/server/playerServer.gd" id="3_player"]
 [ext_resource type="PackedScene" uid="uid://coxxebolpxxnm" path="res://addons/gdMana/client/dialogBox.tscn" id="4_box"]
 

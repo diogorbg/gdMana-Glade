@@ -187,7 +187,7 @@ static func scriptFrame() -> Dictionary:
 		if not source.begins_with(folder) and source not in _hiddenScripts: return q
 	return {}
 
-## "res://server/npcs/narrator.gd:27 em _onTalk()", ou '' se não houver pilha.
+## "res://server-data/npcs/narrator.gd:27 em _onTalk()", ou '' se não houver pilha.
 static func scriptLocation() -> String:
 	var q := scriptFrame()
 	return '%s:%d em %s()' % [q.source, q.line, q.function] if q else ''

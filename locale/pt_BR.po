@@ -1,5 +1,5 @@
 # LANGUAGE translation for TMW Godot for the following files:
-# res://shared/db/items.tsv
+# res://server-data/db/items.tsv
 # res://addons/gdMana/client/dialogBox.tscn
 #
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
@@ -19,112 +19,112 @@ msgstr ""
 "X-Generator: Poedit 3.6\n"
 
 #. TRANSLATORS: nome do item (gold)
-#: shared/db/items.tsv:2
+#: server-data/db/items.tsv:2
 msgid "Gold"
 msgstr "Ouro"
 
 #. TRANSLATORS: descrição do item (gold)
-#: shared/db/items.tsv:2
+#: server-data/db/items.tsv:2
 msgid "Accepted in all stores... or almost all! Don't spend it all on sweets!"
 msgstr "Aceito em todas as lojas... ou quase todas! Não gaste tudo com doces!"
 
 #. TRANSLATORS: nome do item (crystallizedNectar)
-#: shared/db/items.tsv:3
+#: server-data/db/items.tsv:3
 msgid "Crystallized Nectar"
 msgstr "Néctar Cristalizado"
 
 #. TRANSLATORS: descrição do item (crystallizedNectar)
-#: shared/db/items.tsv:3
+#: server-data/db/items.tsv:3
 msgid "So solid and crystalline that it looks more like a drop of glass."
 msgstr "Tão sólido e cristalino que mais parece uma gota de vidro."
 
 #. TRANSLATORS: nome do item (slimeSoap)
-#: shared/db/items.tsv:4
+#: server-data/db/items.tsv:4
 msgid "Slime Soap"
 msgstr "Sabão de Geleca"
 
 #. TRANSLATORS: descrição do item (slimeSoap)
-#: shared/db/items.tsv:4
+#: server-data/db/items.tsv:4
 msgid "It's kind of... slimy. But what if I told you it's great for your skin?"
 msgstr "É meio... gosmento. Mas e se eu te dissesse que é ótimo para a pele?"
 
 #. TRANSLATORS: nome do item (johanneKey)
-#: shared/db/items.tsv:5
+#: server-data/db/items.tsv:5
 msgid "La Johanne's Key"
 msgstr "Chave de La Johanne"
 
 #. TRANSLATORS: descrição do item (johanneKey)
-#: shared/db/items.tsv:5
+#: server-data/db/items.tsv:5
 msgid "An iron key to open La Johanne's entrance door."
 msgstr "Uma chave de ferro para abrir a porta de entrada do La Johanne."
 
 #. TRANSLATORS: nome do item (croconut)
-#: shared/db/items.tsv:6
+#: server-data/db/items.tsv:6
 msgid "Croconut"
 msgstr "Crococo"
 
 #. TRANSLATORS: descrição do item (croconut)
-#: shared/db/items.tsv:6
+#: server-data/db/items.tsv:6
 msgid "The shell is very hard, but it can be opened."
 msgstr "A casca é muito dura, mas pode ser aberta."
 
 #. TRANSLATORS: nome do item (halfCroconut)
-#: shared/db/items.tsv:7
+#: server-data/db/items.tsv:7
 msgid "Half Croconut"
 msgstr "Meio Crococo"
 
 #. TRANSLATORS: descrição do item (halfCroconut)
-#: shared/db/items.tsv:7
+#: server-data/db/items.tsv:7
 msgid "Half of a croconut. The pulp is edible and refreshing."
 msgstr "Metade de um crococo. A polpa é comestível e refrescante."
 
 #. TRANSLATORS: nome do item (knife)
-#: shared/db/items.tsv:8
+#: server-data/db/items.tsv:8
 msgid "Knife"
 msgstr "Faca"
 
 #. TRANSLATORS: descrição do item (knife)
-#: shared/db/items.tsv:8
+#: server-data/db/items.tsv:8
 msgid "A small blade. Better for cutting fruits than monsters."
 msgstr "Uma lâmina pequena. Melhor para cortar frutas do que monstros."
 
 #. TRANSLATORS: nome do item (trainingGladius)
-#: shared/db/items.tsv:9
+#: server-data/db/items.tsv:9
 msgid "Training Gladius"
 msgstr "Gládio de Treino"
 
 #. TRANSLATORS: descrição do item (trainingGladius)
-#: shared/db/items.tsv:9
+#: server-data/db/items.tsv:9
 msgid "A short sword made for training. Sharp enough for a clean cut."
 msgstr "Uma espada curta feita para treino. Afiada o bastante para um corte limpo."
 
 #. TRANSLATORS: nome do item (piouSlayer)
-#: shared/db/items.tsv:10
+#: server-data/db/items.tsv:10
 msgid "Piou Slayer"
 msgstr "Mata-Piou"
 
 #. TRANSLATORS: descrição do item (piouSlayer)
-#: shared/db/items.tsv:10
+#: server-data/db/items.tsv:10
 msgid "A light blade, perfect for chasing pious away."
 msgstr "Uma lâmina leve, perfeita para espantar pious."
 
 #. TRANSLATORS: nome do item (woodenSword)
-#: shared/db/items.tsv:11
+#: server-data/db/items.tsv:11
 msgid "Wooden Sword"
 msgstr "Espada de Madeira"
 
 #. TRANSLATORS: descrição do item (woodenSword)
-#: shared/db/items.tsv:11
+#: server-data/db/items.tsv:11
 msgid "Carved from solid wood. It bruises more than it cuts."
 msgstr "Entalhada em madeira maciça. Machuca mais do que corta."
 
 #. TRANSLATORS: nome do item (artisBacksword)
-#: shared/db/items.tsv:12
+#: server-data/db/items.tsv:12
 msgid "Artis Backsword"
 msgstr "Sabre de Artis"
 
 #. TRANSLATORS: descrição do item (artisBacksword)
-#: shared/db/items.tsv:12
+#: server-data/db/items.tsv:12
 msgid "A single-edged sword forged in Artis. Heavy and reliable."
 msgstr "Uma espada de um só gume forjada em Artis. Pesada e confiável."
 

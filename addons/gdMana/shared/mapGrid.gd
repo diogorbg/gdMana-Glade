@@ -3,7 +3,7 @@ class_name MapGrid extends Resource
 ## servidor e o cliente precisam saber igual: o Map do servidor a recebe no
 ## export grid, e o cliente pode montar a dele a partir da camada de colisão.
 ## Quem monta a partir do mapa do Tiled é o jogo (no TMW-BR, o
-## addons/manaGlade/bakeTmx.gd, que a salva em shared/maps/).
+## addons/manaGlade/bakeTmx.gd).
 
 ## Tamanho do mapa, em tiles.
 @export var size := Vector2i.ZERO

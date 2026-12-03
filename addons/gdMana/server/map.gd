@@ -47,8 +47,8 @@ signal playerHitMob(player: PlayerServer, mobId: int, damage: int, hit: Battle.H
 signal mobHitPlayer(mobId: int, player: PlayerServer, damage: int, hit: Battle.Hit)
 
 ## As paredes do mapa (o .gat do eAthena; no TMW-BR, salvas pelo
-## addons/manaGlade/bakeTmx.gd em shared/maps/). Sem ela, nada é parede: o warp
-## vai aonde o script mandar, e o moveTo aceita qualquer tile.
+## addons/manaGlade/bakeTmx.gd). Sem ela, nada é parede: o warp vai aonde o
+## script mandar, e o moveTo aceita qualquer tile.
 @export var grid: MapGrid
 
 var npcs: Dictionary[String, ScriptRes]

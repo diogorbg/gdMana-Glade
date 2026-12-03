@@ -44,7 +44,7 @@ func _get_preset_name(_presetIndex: int) -> String:
 
 func _get_import_options(_path: String, _presetIndex: int) -> Array[Dictionary]:
 	return [
-		{name = "enum_script", default_value = "res://shared/db/itemIds.gd", property_hint = PROPERTY_HINT_SAVE_FILE, hint_string = "*.gd"},
+		{name = "enum_script", default_value = "res://server-data/db/itemIds.gd", property_hint = PROPERTY_HINT_SAVE_FILE, hint_string = "*.gd"},
 		{name = "enum_name", default_value = "Item"},
 	]
 

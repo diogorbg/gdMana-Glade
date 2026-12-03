@@ -8,7 +8,7 @@ Duas bibliotecas para **The Mana World (TMW)** na **Godot 4.7** (renderer Forwar
 
 1. **gdMana** (`addons/gdMana/`): a biblioteca do servidor e dos scripts, porte do eAthena/Hercules (Evol Online / Moubootaur Legends e TMW-BR) para GDScript, com caixa de diálogo, rede local, monstros e combate.
 2. **Mana GlaDe** (`addons/manaGlade/`): a biblioteca do cliente do usuário final. Hoje, mapas, sprites, seres e jogador; a interface ainda está nas cenas de teste. Vai conectar nos servidores atuais do TMW e no servidor gdMana.
-3. **O jogo** (`shared/`, `server/`, `client/`): os dados de um jogo, ou do que poderia ser um. Hoje, mapas, NPCs e sprites do TMW-BR.
+3. **O jogo** (`server-data/`, `client-data/`): os dados de um jogo, ou do que poderia ser um. Hoje, mapas, NPCs e sprites do TMW-BR.
 
 Não há cena principal (`run/main_scene`) configurada: cada cena de teste é executada individualmente (F6 no editor).
 
@@ -48,13 +48,13 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
   - Código-fonte na tag `4.7.2-stable`: `~/.local/src/godot-4.7.2/`. A referência de classes fica em `doc/classes/*.xml` (e `modules/*/doc_classes/`), e o GDScript em `modules/gdscript/`.
   - Documentação (branch `4.7`): `~/.local/src/godot-docs-4.7/` (`.rst`). Tutoriais em `tutorials/`, guia do GDScript em `tutorials/scripting/gdscript/`.
 - **Originais** (só leitura, em `~/.local/src/`): eAthena do TMW-BR (`tmw-br-dev/`), dados do TMW-BR (`themanaworld-br/`), `tmwa/`, `manaverse/`, `hercules/`, `hercules-ml/`, `evol-hercules/`. Consulte primeiro as tabelas `docs/ref-*.md`.
-- POT das falas dos NPCs (o gerador da Godot não conhece o `l()`): `godot --headless --path . --script res://addons/gdMana/server/exportPot.gd` (no editor, **Projeto > Ferramentas > Gerar POT do servidor**). Os dois leem o `.pot` e as pastas das configurações `gdmana/translation/server_pot` e `server_pot_sources` do `project.godot` (`ScriptLang.SETTING_POT`/`SETTING_SOURCES`); o comando também aceita `-- <arquivo.pot> <pastas>...`. Depois, `msgmerge -U --no-wrap server/locale/pt_BR.po server/locale/server.pot` (ou o Poedit do usuário) e traduzir as entradas novas.
+- POT das falas dos NPCs (o gerador da Godot não conhece o `l()`): `godot --headless --path . --script res://addons/gdMana/server/exportPot.gd` (no editor, **Projeto > Ferramentas > Gerar POT do servidor**). Os dois leem o `.pot` e as pastas das configurações `gdmana/translation/server_pot` e `server_pot_sources` do `project.godot` (`ScriptLang.SETTING_POT`/`SETTING_SOURCES`); o comando também aceita `-- <arquivo.pot> <pastas>...`. Depois, `msgmerge -U --no-wrap server-data/locale/pt_BR.po server-data/locale/server.pot` (ou o Poedit do usuário) e traduzir as entradas novas.
 - Mapas assados do TMW-BR: `godot --headless --path . --script res://addons/manaGlade/bakeTmx.gd -- 007 007-4` (sem argumentos, todos). Rode de novo quando o `.tmx` mudar.
 - As outras cenas de teste e como dirigi-las no headless: `docs/cenas-de-teste.md`.
 
 ## Estrutura
 
-**Pastas por destino** (para os presets de exportação, `PLANEJAMENTO.md` Fase 8): `shared/` vai para o cliente e o servidor, `server/` só para o servidor e `client/` só para o cliente. Nada em `shared/` cita `server/` ou `client/`, e nada em `client/` cita `server/`. O gdMana segue a mesma regra nas próprias subpastas. As pastas da raiz que não são de destino (`testes/`, `locale/`, `docs/`) podem citar qualquer uma.
+**Pastas por destino** (para os presets de exportação, `PLANEJAMENTO.md` Fase 8): `server-data/` vai só para o servidor e `client-data/` só para o cliente, e nenhuma das duas cita a outra nos dados (o que as liga são os ids). No gdMana, as subpastas são `shared/` (os dois lados), `server/` e `client/`: nada em `shared/` cita as outras, e nada em `client/` cita `server/`. As pastas da raiz que não são de destino (`testes/`, `locale/`, `docs/`) podem citar qualquer uma.
 
 | Pasta | Conteúdo |
 |---|---|
@@ -64,13 +64,13 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 | `addons/gdMana/client/` | `DialogBox` (`.gd` + `.tscn`), `UiChannel`, `NetDialogClient` e `WorldView` |
 | `addons/manaGlade/` | Biblioteca **Mana GlaDe** (sem `plugin.cfg`): mapas, sprites, seres, jogador e itens do cliente, e o `bakeTmx.gd` (`docs/cliente-tmwBr.md`). **Não depende do jogo** e, do gdMana, só usa o `shared/`: os dados são achados pelo `TmwData` (configuração `managlade/data/root`), nunca por um caminho fixo. Para conferir, copie a pasta e o `addons/gdMana/shared/` para um projeto vazio e rode `--check-only` em cada `.gd` |
 | `addons/tsvEditor/`, `addons/gdManaTools/` | Plugins de editor (`docs/ferramentas.md`) |
-| `shared/db/` | `items.tsv` (a tabela de itens, do `item_db.txt` do TMW-BR; `docs/dados.md`), `itemIds.gd` (enum `Item`, **gerado**) e `ItemTable` |
-| `shared/maps/` | `<id>_grid.res`: as paredes de cada mapa (`MapGrid`), **geradas** pelo `bakeTmx.gd` e citadas pela cena do `Map` |
-| `server/npcs/` | O jogo no servidor: `Enums` (enum `Quest`; o `Item` vem do `itemIds.gd`), `ItemDb` (autoload `db`), `NpcBase` e os NPCs portados (`.gd` + `.txt` original); `items/`: scripts de uso de item (`ITEM_*`) |
-| `server/npcsTmwBr/` | NPCs do TMW-BR (mapas 007 e 007-4, `.conf` original ao lado), uma cena `Map` por pasta, e o `mobs.tsv` (`docs/dados.md`) |
-| `server/locale/` | Tradução das falas dos NPCs: `server.pot` (**gerado** pelo `exportPot.gd`, não edite) e `pt_BR.po` |
-| `server/server.tscn` | Autoload `server` (`Server` + jogadores de teste) |
-| `client/tmwBr/` | Os dados do cliente (client data), **sem código**: `graphics/`, `maps/` e os XML, na estrutura do `tmwdata`, e as cenas de mapa **geradas** pelo `bakeTmx.gd` (`maps/*.scn`) |
+| `server-data/db/` | `items.tsv` (a tabela de itens, do `item_db.txt` do TMW-BR; `docs/dados.md`), `itemIds.gd` (enum `Item`, **gerado**) e `ItemTable` |
+| `server-data/maps/` | `<id>_grid.res`: as paredes de cada mapa (`MapGrid`), **geradas** pelo `bakeTmx.gd` e citadas pela cena do `Map` |
+| `server-data/npcs/` | O jogo no servidor: `Enums` (enum `Quest`; o `Item` vem do `itemIds.gd`), `ItemDb` (autoload `db`), `NpcBase` e os NPCs portados (`.gd` + `.txt` original); `items/`: scripts de uso de item (`ITEM_*`) |
+| `server-data/npcsTmwBr/` | NPCs do TMW-BR (mapas 007 e 007-4, `.conf` original ao lado), uma cena `Map` por pasta, e o `mobs.tsv` (`docs/dados.md`) |
+| `server-data/locale/` | Tradução das falas dos NPCs: `server.pot` (**gerado** pelo `exportPot.gd`, não edite) e `pt_BR.po` |
+| `server-data/server.tscn` | Autoload `server` (`Server` + jogadores de teste) |
+| `client-data/` | Os dados do cliente (client data), **sem código**: `graphics/`, `maps/` e os XML, na estrutura do `tmwdata`, e as cenas de mapa **geradas** pelo `bakeTmx.gd` (`maps/*.scn`) |
 | `locale/` | `pt_BR.po` e `pot.pot` da Godot (`tr()`): interface do cliente e itens |
 | `testes/` | Cenas de teste (`docs/cenas-de-teste.md`) |
 | `docs/` | A documentação por assunto (tabela acima) |
@@ -92,7 +92,7 @@ Os detalhes estão em `docs/gdmana.md`.
 ## Convenções
 
 - **Porte de scripts:** mantenha o `.txt` original ao lado do `.gd`. Cabeçalho com autores originais e `Description`/`Descrição`. Textos em inglês dentro de `l()` (ou `lg()`), sempre como texto literal (senão não entram no `.pot`), com a tradução pt-BR comentada acima do primeiro bloco. O `tr()` fica para o cliente (interface). Comandos ainda sem equivalente ficam comentados (`#warp(...)`, `#savepoint(...)`, `#setcamnpc()`); stubs ficam sob o comentário `# descobrir o comportamento destas funções` ou `##fixme`. O `select`/`menu` do gdMana devolve o índice **a partir de 0** (o eAthena começa em 1; as escondidas contam nos dois): ao portar, `case N:` vira `N - 1:`, conferindo pelo texto da opção, e não só pelo número. Se der, prefira `menu([op(texto, falas/função), ...])`, que dispensa o número. O menu que volta para ele mesmo (`goto L_Menu` no fim das opções) vira `menuLoop([...])`, com `.exit()` nas opções que saem. O rótulo que recebe `goto` de vários lugares vira um nó do `flow()`: `goto L_X` → `return _x`, nunca `await _x()` (recursão).
-- **Idioma:** a API do **gdMana** (`addons/gdMana/`: classes, funções, variáveis, sinais) é em **inglês**, porque pode ser compartilhada; os **comentários** continuam em pt-BR. O código do jogo (`server/`, `shared/`, `testes/`) é em português, fora a API do eAthena que os scripts chamam. Comando com equivalente no eAthena/Evol leva o nome dele em camelCase (`countitem` → `countItem`, `getitemname` → `getItemName`); sem equivalente, um nome descritivo em inglês (`checkItems`, `getQuestBit`, `questStateError`). Não invente nomes que pareçam do eAthena. Mensagens de erro e textos de log do módulo também ficam em pt-BR (ex.: `'a conversa não começou'`, `[cancelado]`).
+- **Idioma:** a API do **gdMana** (`addons/gdMana/`: classes, funções, variáveis, sinais) é em **inglês**, porque pode ser compartilhada; os **comentários** continuam em pt-BR. O código do jogo (`server-data/`, `testes/`) é em português, fora a API do eAthena que os scripts chamam. Comando com equivalente no eAthena/Evol leva o nome dele em camelCase (`countitem` → `countItem`, `getitemname` → `getItemName`); sem equivalente, um nome descritivo em inglês (`checkItems`, `getQuestBit`, `questStateError`). Não invente nomes que pareçam do eAthena. Mensagens de erro e textos de log do módulo também ficam em pt-BR (ex.: `'a conversa não começou'`, `[cancelado]`).
 - **Nomes:** funções e variáveis em camelCase (`talkNpc`, `setTextVars`), não snake_case. **Parâmetro só leva `_` se não for usado** (na Godot, o `_` silencia o `UNUSED_PARAMETER`; ex.: `_delta`, ou os métodos vazios do `DialogChannel`). Se o nome sombrear um membro, escolha outro (`converse(withPlayer)` com o membro `player`) ou, em construtor, use `@warning_ignore("shadowed_variable")` com `self.x = x` (como no `Option._init`). Locais ainda costumam ter `_`. Classes de NPC: `NPC_Nome`; de item: `ITEM_Nome`.
 - **Comando novo** (no `ScriptRes`, `PlayerServer`, `Map`...) entra também no `README.md`: na tabela "Comandos: gdMana × eAthena" se tem equivalente, senão em "Exclusivos do gdMana".
 - **Porte do eAthena ou do ManaVerse:** ao portar uma função nova, acrescente a linha dela em `docs/ref-eathena-tmwbr.md` ou `docs/ref-manaverse.md` (nosso código, arquivo:linha do original, o que foi portado e o que falta).
@@ -102,7 +102,7 @@ Os detalhes estão em `docs/gdmana.md`.
 
 ## Receitas
 
-**Novo NPC:** criar `server/npcs/<nome>.gd` com `class_name NPC_<Nome> extends NpcBase`, criar um nó `ScriptNode` na cena e, no `npc` dele, um recurso **embutido** com esse script (é o padrão: não há `.tres` de NPC). Os textos vão em `l()`/`lg()`. Depois, regere o `server/locale/server.pot` (comando em "Executando": ele lê as pastas inteiras, não precisa registrar o arquivo) e atualize o `server/locale/pt_BR.po`. Não ponha scripts do servidor em `translations_pot_files`: lá fica só o que usa `tr()` (cliente e itens).
+**Novo NPC:** criar `server-data/npcs/<nome>.gd` com `class_name NPC_<Nome> extends NpcBase`, criar um nó `ScriptNode` na cena e, no `npc` dele, um recurso **embutido** com esse script (é o padrão: não há `.tres` de NPC). Os textos vão em `l()`/`lg()`. Depois, regere o `server-data/locale/server.pot` (comando em "Executando": ele lê as pastas inteiras, não precisa registrar o arquivo) e atualize o `server-data/locale/pt_BR.po`. Não ponha scripts do servidor em `translations_pot_files`: lá fica só o que usa `tr()` (cliente e itens).
 
 **Portar um NPC** do eAthena/Hercules: a skill `portar-npc` (`.claude/skills/portar-npc/`), que traz também um simulador de conversa pela linha de comando (`simular.tscn`).
 
@@ -110,6 +110,6 @@ Os detalhes estão em `docs/gdmana.md`.
 
 ## Cuidados
 
-- `shared/db/itemIds.gd` é gerado: não edite, mude o `shared/db/items.tsv`. Ele fica no git para o projeto compilar num clone novo antes da primeira importação.
+- `server-data/db/itemIds.gd` é gerado: não edite, mude o `server-data/db/items.tsv`. Ele fica no git para o projeto compilar num clone novo antes da primeira importação.
 - Não edite `.godot/`, `*.import`, `*.res` binários nem os `.glb`. Mantenha os arquivos `.uid` junto dos scripts ao mover/renomear (prefira mover pelo editor). Scripts e cenas em texto dá para mover com `git mv` (com o `.uid`), trocando os `path=` e rodando `--import`. Já os `.glb.import` guardam os caminhos dos sub-recursos extraídos (`.res`, materiais): mova os modelos só pelo editor.
 - `.tscn`/`.tres` podem ser editados como texto, mas preserve `uid`, `ExtResource` ids e `load_steps`. Algumas cenas têm scripts embutidos (`sub_resource type="GDScript"`).

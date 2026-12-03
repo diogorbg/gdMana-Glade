@@ -1,5 +1,5 @@
 # LANGUAGE translation for TMW Godot for the following files:
-# res://shared/db/items.tsv
+# res://server-data/db/items.tsv
 # res://addons/gdMana/client/dialogBox.tscn
 #
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
@@ -13,112 +13,112 @@ msgstr ""
 "Content-Transfer-Encoding: 8-bit\n"
 
 #. TRANSLATORS: nome do item (gold)
-#: shared/db/items.tsv:2
+#: server-data/db/items.tsv:2
 msgid "Gold"
 msgstr ""
 
 #. TRANSLATORS: descrição do item (gold)
-#: shared/db/items.tsv:2
+#: server-data/db/items.tsv:2
 msgid "Accepted in all stores... or almost all! Don't spend it all on sweets!"
 msgstr ""
 
 #. TRANSLATORS: nome do item (crystallizedNectar)
-#: shared/db/items.tsv:3
+#: server-data/db/items.tsv:3
 msgid "Crystallized Nectar"
 msgstr ""
 
 #. TRANSLATORS: descrição do item (crystallizedNectar)
-#: shared/db/items.tsv:3
+#: server-data/db/items.tsv:3
 msgid "So solid and crystalline that it looks more like a drop of glass."
 msgstr ""
 
 #. TRANSLATORS: nome do item (slimeSoap)
-#: shared/db/items.tsv:4
+#: server-data/db/items.tsv:4
 msgid "Slime Soap"
 msgstr ""
 
 #. TRANSLATORS: descrição do item (slimeSoap)
-#: shared/db/items.tsv:4
+#: server-data/db/items.tsv:4
 msgid "It's kind of... slimy. But what if I told you it's great for your skin?"
 msgstr ""
 
 #. TRANSLATORS: nome do item (johanneKey)
-#: shared/db/items.tsv:5
+#: server-data/db/items.tsv:5
 msgid "La Johanne's Key"
 msgstr ""
 
 #. TRANSLATORS: descrição do item (johanneKey)
-#: shared/db/items.tsv:5
+#: server-data/db/items.tsv:5
 msgid "An iron key to open La Johanne's entrance door."
 msgstr ""
 
 #. TRANSLATORS: nome do item (croconut)
-#: shared/db/items.tsv:6
+#: server-data/db/items.tsv:6
 msgid "Croconut"
 msgstr ""
 
 #. TRANSLATORS: descrição do item (croconut)
-#: shared/db/items.tsv:6
+#: server-data/db/items.tsv:6
 msgid "The shell is very hard, but it can be opened."
 msgstr ""
 
 #. TRANSLATORS: nome do item (halfCroconut)
-#: shared/db/items.tsv:7
+#: server-data/db/items.tsv:7
 msgid "Half Croconut"
 msgstr ""
 
 #. TRANSLATORS: descrição do item (halfCroconut)
-#: shared/db/items.tsv:7
+#: server-data/db/items.tsv:7
 msgid "Half of a croconut. The pulp is edible and refreshing."
 msgstr ""
 
 #. TRANSLATORS: nome do item (knife)
-#: shared/db/items.tsv:8
+#: server-data/db/items.tsv:8
 msgid "Knife"
 msgstr ""
 
 #. TRANSLATORS: descrição do item (knife)
-#: shared/db/items.tsv:8
+#: server-data/db/items.tsv:8
 msgid "A small blade. Better for cutting fruits than monsters."
 msgstr ""
 
 #. TRANSLATORS: nome do item (trainingGladius)
-#: shared/db/items.tsv:9
+#: server-data/db/items.tsv:9
 msgid "Training Gladius"
 msgstr ""
 
 #. TRANSLATORS: descrição do item (trainingGladius)
-#: shared/db/items.tsv:9
+#: server-data/db/items.tsv:9
 msgid "A short sword made for training. Sharp enough for a clean cut."
 msgstr ""
 
 #. TRANSLATORS: nome do item (piouSlayer)
-#: shared/db/items.tsv:10
+#: server-data/db/items.tsv:10
 msgid "Piou Slayer"
 msgstr ""
 
 #. TRANSLATORS: descrição do item (piouSlayer)
-#: shared/db/items.tsv:10
+#: server-data/db/items.tsv:10
 msgid "A light blade, perfect for chasing pious away."
 msgstr ""
 
 #. TRANSLATORS: nome do item (woodenSword)
-#: shared/db/items.tsv:11
+#: server-data/db/items.tsv:11
 msgid "Wooden Sword"
 msgstr ""
 
 #. TRANSLATORS: descrição do item (woodenSword)
-#: shared/db/items.tsv:11
+#: server-data/db/items.tsv:11
 msgid "Carved from solid wood. It bruises more than it cuts."
 msgstr ""
 
 #. TRANSLATORS: nome do item (artisBacksword)
-#: shared/db/items.tsv:12
+#: server-data/db/items.tsv:12
 msgid "Artis Backsword"
 msgstr ""
 
 #. TRANSLATORS: descrição do item (artisBacksword)
-#: shared/db/items.tsv:12
+#: server-data/db/items.tsv:12
 msgid "A single-edged sword forged in Artis. Heavy and reliable."
 msgstr ""
 

@@ -3,7 +3,7 @@ extends RefCounted
 ## Os itens do TMW no cliente, lidos do items.xml (uma vez, na primeira
 ## consulta): o nome que o jogador vê, a descrição, o efeito, o ícone e os
 ## sprites de equipamento. É a parte do item que não vem do servidor (o
-## shared/db/items.tsv, que é o item_db). Os textos vêm como estão no XML:
+## items.tsv, que é o item_db). Os textos vêm como estão no XML:
 ## quem mostra passa pelo tr().
 
 const ITEMS_XML := 'items.xml'

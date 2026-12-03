@@ -45,7 +45,7 @@ extends Node2D
 ##
 ## O que a cena sabe do mapa vem do WorldView (o p1.world; docs/gdmana.md, "O
 ## que o cliente vê"), e não do Map. Os NPCs são os do servidor
-## (server/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn, um Map do gdMana com o
+## (server-data/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn, um Map do gdMana com o
 ## jogador p1): para cada NPC do mundo.npcs, a cena cria um TmwNpc (só o visual
 ## e o clique) no tile dele, que some e aparece pelo npcChanged
 ## (disableNpc/enableNpc). A conversa vai para a DialogBox pelo UiChannel, e o

@@ -1,6 +1,6 @@
 # Mana GlaDe (`addons/manaGlade/`)
 
-O código fica em `addons/manaGlade/` e os dados em `client/tmwBr/`.
+O código fica em `addons/manaGlade/` e os dados em `client-data/`.
 
 - **Onde estão os dados:** `TmwData.path('items.xml')` dá o caminho de um arquivo, a partir do `TmwData.root`, que começa com a configuração `managlade/data/root` do `project.godot`. Nenhum script da biblioteca cita a pasta dos dados direto.
 - **Dados de fora do projeto:** o `root` pode ser qualquer pasta do disco (`user://...`, caminho absoluto), com os arquivos como no TMW, sem importar (o `tmwdata` original abre direto). Troque-o antes de carregar qualquer coisa: o que já foi lido fica guardado.
@@ -16,7 +16,7 @@ Mapas do TMW-BR (`tmwdata` de 2013): `maps/007.tmx` (Praia do Porto), `maps/007-
 - Os objetos (warps) ficam só como dados em `objects` (quem leva é o servidor, pelos `WarpNode`).
 - `findPath(de, para)` dá os tiles do caminho desviando das paredes (o `AStarGrid2D` da Godot, 8 direções, só corta na diagonal com os dois vizinhos livres, como o `can_move` do tmwa; parede ou lugar sem acesso = até o tile mais perto). Quem calcula é o `MapGrid` do gdMana (`grid()`, montado da camada de colisão na primeira vez de cada mapa), o mesmo que o servidor usa: as paredes e o caminho saem iguais nos dois lados.
 - O `loadTmx` troca o mapa carregado, e os seres da fringe saem junto: tire antes os que ficam (o jogador).
-- **Cena assada:** o `bakeTmx.gd` (`godot --headless --path . --script res://addons/manaGlade/bakeTmx.gd -- 007 007-4`; sem argumentos, todos) monta a cena de cada mapa (`maps/<id>.scn`, binária porque as células são dados binários; o `TmxMap` com as camadas e o TileSet, os dados do mapa em `@export_storage`), e o `loadScene(path)` a carrega no lugar do `loadTmx`. Salva também as paredes para o servidor (`shared/maps/<id>_grid.res`, o `MapGrid`; `docs/gdmana.md`, "Paredes"), mantendo o uid do arquivo que já existia. Rode de novo quando o `.tmx` mudar.
+- **Cena assada:** o `bakeTmx.gd` (`godot --headless --path . --script res://addons/manaGlade/bakeTmx.gd -- 007 007-4`; sem argumentos, todos) monta a cena de cada mapa (`maps/<id>.scn`, binária porque as células são dados binários; o `TmxMap` com as camadas e o TileSet, os dados do mapa em `@export_storage`), e o `loadScene(path)` a carrega no lugar do `loadTmx`. Salva também as paredes para o servidor (`server-data/maps/<id>_grid.res`, o `MapGrid`; `docs/gdmana.md`, "Paredes"), mantendo o uid do arquivo que já existia. Rode de novo quando o `.tmx` mudar.
 - A cena fica guardada em `_scenes`, e é isso que segura as texturas dela na memória (a Godot só mantém um recurso enquanto há referência), para voltar a um mapa não ler do disco de novo (~400 ms no 007). Não guarde as texturas à parte.
 - O `bakeTmx.gd` salva as cenas comprimidas (`ResourceSaver.FLAG_COMPRESS`, como o editor): sem isso, o `007.scn` vai de ~100 KB para ~660 KB.
 

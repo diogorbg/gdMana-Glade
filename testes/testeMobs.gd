@@ -20,7 +20,7 @@ var mensagens: Dictionary[String, PackedStringArray] = {}
 var falasMiraj := PackedStringArray()
 
 func _ready() -> void:
-	map = load('res://server/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn').instantiate()
+	map = load('res://server-data/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn').instantiate()
 	map.name = '007'
 	p1 = _jogador('p1', Vector2i(58, 77))
 	p2 = _jogador('p2', Vector2i(58, 77))

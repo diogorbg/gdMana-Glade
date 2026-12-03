@@ -21,8 +21,8 @@ Se o comando não está no README, veja o que ele faz em `docs/COMANDOS_HERCULES
 
 | Origem | Onde está | Destino | Falas |
 |---|---|---|---|
-| TMW-BR | `~/.local/src/themanaworld-br/`, pasta `eathena-data/npc/<mapa>/` | `server/npcsTmwBr/<mapa>/` | pt-BR, **sem** `l()` |
-| Evol / ML | Os scripts não estão clonados: peça o arquivo ao usuário | `server/npcs/` (uso de item: `server/npcs/items/`) | inglês, em `l()`/`lg()` |
+| TMW-BR | `~/.local/src/themanaworld-br/`, pasta `eathena-data/npc/<mapa>/` | `server-data/npcsTmwBr/<mapa>/` | pt-BR, **sem** `l()` |
+| Evol / ML | Os scripts não estão clonados: peça o arquivo ao usuário | `server-data/npcs/` (uso de item: `server-data/npcs/items/`) | inglês, em `l()`/`lg()` |
 
 - **Versão do TMW-BR:** o projeto usa a de 16/06/2012 (commit `ca9f2a08`), e o clone está em 2013. Leia e copie por ela: `git -C ~/.local/src/themanaworld-br show ca9f2a08:eathena-data/npc/<mapa>/<arquivo>`. Se o arquivo só existe depois, use o mais novo e avise.
 - Alguns arquivos são ISO-8859-1: confira com `file -i` e converta com `iconv`.
@@ -34,8 +34,8 @@ Se o comando não está no README, veja o que ele faz em `docs/COMANDOS_HERCULES
 
 Leia o script inteiro e desenhe o fluxo antes de escrever. Anote:
 
-- **Itens** (`getitem 3022`): confira cada id em `shared/db/items.tsv` (`grep -P '^3022\t'`). Se falta, siga `docs/dados.md`, "Novo item". `zeny` é `Item.gold`.
-- **Variáveis permanentes** (`QUEST_x`, sem `@` nem `$`): são quests no `server/npcs/enums.gd`. Procure antes de criar. A nova leva o próximo número e o nome original no comentário. `QUEST_xTime` não vira outra quest: é a hora dela (`getQuestTime`).
+- **Itens** (`getitem 3022`): confira cada id em `server-data/db/items.tsv` (`grep -P '^3022\t'`). Se falta, siga `docs/dados.md`, "Novo item". `zeny` é `Item.gold`.
+- **Variáveis permanentes** (`QUEST_x`, sem `@` nem `$`): são quests no `server-data/npcs/enums.gd`. Procure antes de criar. A nova leva o próximo número e o nome original no comentário. `QUEST_xTime` não vira outra quest: é a hora dela (`getQuestTime`).
 - **`QUEST_MASK1 & MASK1_X`:** `getQuestBit(Quest.questMask1, Mask1.X)`.
 - **`@var`:** local, se só vale nesta conversa; `player.temp['x']`, se outro NPC ou outra conversa lê.
 - **`callfunc`:** a função está em `npc/functions/`. Pequena e só deste NPC, porte junto. Usada por muitos, pergunte antes de criar uma versão comum.
@@ -47,12 +47,12 @@ Modelos para copiar o estilo:
 
 | Caso | Arquivo |
 |---|---|
-| Falas e menu simples | `server/npcsTmwBr/007_PraiaPorto/igor.gd` |
-| Menus em laço, compra, submenus | `server/npcsTmwBr/007_PraiaPorto/magico.gd` |
-| Muitos `goto` que se cruzam | `server/npcsTmwBr/007-4_VilaPescadores/camelia.gd` |
-| Área de toque, NPC invisível | `server/npcsTmwBr/007_PraiaPorto/regras.gd` |
-| Evol, com `l()` e narração | `server/npcs/sailors.gd` |
-| Uso de item | `server/npcs/items/croconut.gd` |
+| Falas e menu simples | `server-data/npcsTmwBr/007_PraiaPorto/igor.gd` |
+| Menus em laço, compra, submenus | `server-data/npcsTmwBr/007_PraiaPorto/magico.gd` |
+| Muitos `goto` que se cruzam | `server-data/npcsTmwBr/007-4_VilaPescadores/camelia.gd` |
+| Área de toque, NPC invisível | `server-data/npcsTmwBr/007_PraiaPorto/regras.gd` |
+| Evol, com `l()` e narração | `server-data/npcs/sailors.gd` |
+| Uso de item | `server-data/npcs/items/croconut.gd` |
 
 Escolha a forma pelo `goto` do original:
 
@@ -85,7 +85,7 @@ Defeito do original (rótulo que não existe, condição trocada): conserte se a
 2. Na cena do mapa (`.tscn`, com o Edit), acrescente três partes, copiando um NPC vizinho: o `ext_resource` do script (com o uid do `.gd.uid`), o `sub_resource` com o `name` mostrado, e o nó `ScriptNode`, filho da raiz.
 3. Do cabeçalho `007-4.gat,97,26,0 script Camélia 119,{` saem:
    - `position` = `Vector2(97 * 32, 26 * 32)`, já calculado;
-   - `sprite` = 119. Confira se o id existe em `client/tmwBr/npcs.xml`. A classe `0` é invisível e vai assim mesmo (`sprite = 0`); com `-1`, omita o `sprite`;
+   - `sprite` = 119. Confira se o id existe em `client-data/npcs.xml`. A classe `0` é invisível e vai assim mesmo (`sprite = 0`); com `-1`, omita o `sprite`;
    - `touchSize`, se houver `xs,ys` (`311,4,4`): cada um vezes 2, mais 1 (`Vector2i(9, 9)`).
 4. O nome do nó é o `npcId`, em camelCase e sem acento (`banqueiroJonas`).
 
@@ -93,7 +93,7 @@ Se o usuário está com a cena aberta no editor, ela pode sobrescrever a sua edi
 
 Se o mapa ainda não tem cena, pare e combine com o usuário: é outra tarefa (`.tmx`, paredes, warps e monstros).
 
-Script de uso de item não vai no mapa: entra no `useScripts` do `server/npcs/itemDb.gd`.
+Script de uso de item não vai no mapa: entra no `useScripts` do `server-data/npcs/itemDb.gd`.
 
 ## 5. Testar
 
@@ -103,7 +103,7 @@ Depois, o simulador desta skill, que conversa com o NPC no mapa real, sem criar 
 
 ```
 godot --headless --path . res://.claude/skills/portar-npc/simular.tscn -- \
-  res://server/npcsTmwBr/007-4_VilaPescadores/vilaPescadores.tscn \
+  res://server-data/npcsTmwBr/007-4_VilaPescadores/vilaPescadores.tscn \
   npc=camelia escolhas=0,0,0 quests=bauCamelia:1 horas=bauCamelia:200 \
   npc=bau repete escolhas=0 \
   npc=camelia escolhas=2 quests=bauCamelia:1 sexo=m
@@ -121,7 +121,7 @@ Por fim, rode a `testeGodette.tscn` (comando no `CLAUDE.md`), se mexeu em algo a
 
 ## 6. Traduzir (só os que usam `l()`)
 
-Regere o `server.pot`, rode o `msgmerge` (comandos no `CLAUDE.md`, "Executando") e preencha as entradas novas do `server/locale/pt_BR.po`. Confira com `msgfmt --check -o /dev/null server/locale/pt_BR.po` e rode o simulador de novo: as falas devem sair em português.
+Regere o `server.pot`, rode o `msgmerge` (comandos no `CLAUDE.md`, "Executando") e preencha as entradas novas do `server-data/locale/pt_BR.po`. Confira com `msgfmt --check -o /dev/null server-data/locale/pt_BR.po` e rode o simulador de novo: as falas devem sair em português.
 
 ## 7. Fechar
 

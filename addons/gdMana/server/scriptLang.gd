@@ -7,7 +7,7 @@
 ## msgctxt), fora das traduções do projeto: o servidor não depende do
 ## TranslationServer, e o .po dos NPCs não precisa ir para o cliente.
 ## O jogo carrega os arquivos uma vez, como o Registry.setup():
-##   ScriptLang.setup(['res://server/locale', 'res://locale'])
+##   ScriptLang.setup(['res://server-data/locale', 'res://locale'])
 ## Os textos saem dos scripts para o .pot com exportPot(): no editor, pelo
 ## menu Projeto > Ferramentas (plugin gdManaTools), ou pela linha de comando,
 ## com o exportPot.gd desta pasta.

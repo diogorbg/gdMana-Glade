@@ -35,5 +35,5 @@
 Plugin de editor do gdMana (`gdManaTools.gd`; antes `itemImporter`). Não depende do jogo; usa o `tsvData.gd` do `tsvEditor` (a pasta precisa existir, o plugin não precisa estar ativo).
 
 - Em **Projeto > Ferramentas**, "Gerar POT do servidor" chama o `ScriptLang.exportPotFromSettings()` (aviso no Output, toast no editor) e dá o tipo das configurações `gdmana/translation/*` (os valores ficam no `project.godot`, sem `set_initial_value`, senão o valor igual ao inicial não é gravado e o comando de terminal não o veria).
-- Importador de `.tsv` → `ItemTableRes` (o nome do importador continua `gdmana.item_table`). As colunas são as propriedades exportadas do `ItemRes`, pelo nome (`itemTsv.gd`). Valida a tabela (erros com `arquivo:linha`) e gera o enum das keys (opção `enum_script`, padrão `res://shared/db/itemIds.gd`).
+- Importador de `.tsv` → `ItemTableRes` (o nome do importador continua `gdmana.item_table`). As colunas são as propriedades exportadas do `ItemRes`, pelo nome (`itemTsv.gd`). Valida a tabela (erros com `arquivo:linha`) e gera o enum das keys (opção `enum_script`, padrão `res://server-data/db/itemIds.gd`).
 - Registra o `EditorTranslationParserPlugin` (`itemParser.gd`) que extrai `name`/`desc` da tabela para o POT e avisa se algum `.tsv` importado por ele ficou fora de `translations_pot_files`.

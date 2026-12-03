@@ -5,8 +5,8 @@ class_name ItemRes
 # Os itens vêm de uma tabela (.tsv) importada como ItemTableRes: cada coluna é
 # uma propriedade exportada daqui, pelo nome. Campo novo aqui = coluna nova lá.
 # Os campos e os valores são os do item_db.txt do eAthena (a descrição de cada
-# um está no topo do shared/db/items.tsv). Célula vazia vale 0, como o atoi do
-# eAthena. A descrição do item não é do servidor: fica no items.xml do cliente.
+# um está no topo do items.tsv). Célula vazia vale 0, como o atoi do eAthena.
+# A descrição do item não é do servidor: fica no items.xml do cliente.
 # Por enquanto, o gdMana só usa o key, o name, o useScript, o loc e o gender
 # (equipamento): o resto fica guardado para quando houver loja e combate.
 

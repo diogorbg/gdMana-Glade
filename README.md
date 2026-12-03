@@ -4,7 +4,7 @@ Duas bibliotecas para **The Mana World (TMW)** na **Godot 4.7**, ainda experimen
 
 - **gdMana** (`addons/gdMana/`): o servidor e os scripts de NPC em GDScript, portados do eAthena/Hercules (TMW-BR, Evol Online, Moubootaur Legends), com diálogos, quests, itens, monstros, combate e tradução.
 - **Mana GlaDe** (`addons/manaGlade/`, no começo): o cliente do jogador, com mapas, sprites e seres do TMW. Vai conectar nos servidores atuais do TMW e no servidor gdMana.
-- **O jogo** (`shared/`, `server/`, `client/`): os dados de um jogo que usa as bibliotecas, hoje com mapas e NPCs do TMW-BR.
+- **O jogo**, só dados, hoje com mapas e NPCs do TMW-BR: o `server-data/` (o mundo: NPCs, itens, monstros) e o `client-data/` (o que o jogador baixa: imagens, mapas e XML, como no TMW).
 
 ## Requisitos
 
@@ -24,7 +24,7 @@ Duas bibliotecas para **The Mana World (TMW)** na **Godot 4.7**, ainda experimen
 
 ## Estrutura
 
-As pastas são separadas pelo destino: `shared/` vai para o cliente e o servidor, `server/` só para o servidor e `client/` só para o cliente. O gdMana repete a divisão dentro dele.
+As pastas de dados são separadas pelo destino: o `server-data/` vai só para o servidor e o `client-data/` só para o cliente. O gdMana repete a divisão dentro dele, com um `shared/` para o que vai para os dois.
 
 ```
 addons/gdMana/        módulo gdMana, independente do jogo
@@ -34,11 +34,13 @@ addons/gdMana/        módulo gdMana, independente do jogo
 addons/manaGlade/     biblioteca Mana GlaDe, independente do jogo: TmxMap, TmwSprite, TmwMob, TmwNpc, TmwItems, jogador.tscn
 addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela)
 addons/gdManaTools/   plugin de editor (importa o items.tsv como ItemTableRes, gera o enum Item e extrai as chaves de tradução dos itens para o POT; gera o POT do servidor em Projeto > Ferramentas)
-shared/db/            items.tsv (a tabela de itens, no formato do item_db do TMW-BR), itemIds.gd (enum Item, gerado) e ItemTable
-server/npcs/          o jogo no servidor: Enums, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original); os NPCs ficam embutidos nos nós ScriptNode das cenas
-server/locale/        tradução das falas dos NPCs (server.pot, pt_BR.po)
-server/server.tscn    autoload server
-client/tmwBr/         os dados do cliente, sem código: graphics/, maps/ e os XML, na estrutura do TMW
+server-data/db/       items.tsv (a tabela de itens, no formato do item_db do TMW-BR), itemIds.gd (enum Item, gerado) e ItemTable
+server-data/npcs/     o jogo no servidor: Enums, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original); os NPCs ficam embutidos nos nós ScriptNode das cenas
+server-data/npcsTmwBr/ NPCs do TMW-BR, uma cena Map por pasta, e o mobs.tsv
+server-data/maps/     as paredes de cada mapa (geradas pelo bakeTmx.gd)
+server-data/locale/   tradução das falas dos NPCs (server.pot, pt_BR.po)
+server-data/server.tscn  autoload server
+client-data/          os dados do cliente, sem código: graphics/, maps/ e os XML, na estrutura do TMW
 locale/               tradução da interface e dos itens (pt_BR.po, pot.pot)
 testes/               cenas de teste (NPCs, caixa de diálogo, rede, mapas)
 ```
@@ -61,7 +63,7 @@ func _onTalk():
 	await close()
 ```
 
-`dialog()` não pausa; `next()`, `close()`, `select()`, `menu()` e `sleep()` pausam e exigem `await`. Veja `server/npcs/npcGodette.gd` para um exemplo completo o [docs/gdmana.md](docs/gdmana.md) para o funcionamento e o [PLANEJAMENTO.md](PLANEJAMENTO.md) para as próximas fases.
+`dialog()` não pausa; `next()`, `close()`, `select()`, `menu()` e `sleep()` pausam e exigem `await`. Veja `server-data/npcs/npcGodette.gd` para um exemplo completo o [docs/gdmana.md](docs/gdmana.md) para o funcionamento e o [PLANEJAMENTO.md](PLANEJAMENTO.md) para as próximas fases.
 
 ### Cuidado: `goto` não é chamada de função
 
@@ -120,7 +122,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `dialog("Nome: texto", ...)` | Falas. **Não pausa.** O que vem antes de `": "` é o falante. | `mes`, `mesn`, `mesq` |
 | `narrator("texto", ...)` | Narração sem falante (legenda). **Não pausa.** | `narrator(S_LAST_NEXT, ...)` |
 | `setTextVars({'Npc': name})`, `{player}` | Variáveis `{chave}` nos textos (o valor é escapado). | `sprintf`, `strcharinfo(0)` |
-| `l("texto em inglês")` | Texto traduzido para o idioma do jogador (`player.lang`), pelo `server/locale/*.po`. Argumentos com `%` depois: `l("%d coins") % n`. | `l("...")` |
+| `l("texto em inglês")` | Texto traduzido para o idioma do jogador (`player.lang`), pelo `server-data/locale/*.po`. Argumentos com `%` depois: `l("%d coins") % n`. | `l("...")` |
 | `lg("texto")` / `lg("fem", "masc")` | Como o `l()`, pelo gênero do jogador: a tradução usa o contexto `female`/`male`. Com dois textos, o feminino vem primeiro. | `lg` (Evol) |
 | `await requestLang()` | Pergunta ao cliente o idioma dele e devolve o mais parecido entre os traduzidos (`''` se nenhum). O script decide se muda o `player.lang`. | `requestlang` (Evol) |
 | `player.lang` | Idioma do jogador (ex.: `'pt_BR'`; vazio = inglês). | `Lang` (Evol) |
@@ -192,7 +194,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `chance(5)` | `true` com 5% de chance (aceita fração, como `2.5`). |
 | `await menuLoop([op('A', falas), ..., op('Tchau.', falas).exit()])` | `menu` que se repete até o jogador escolher uma opção marcada com `.exit()` (que também roda as falas ou a função dela; se a função devolver `false`, o menu volta). Devolve o índice dessa opção. No eAthena, é o `goto L_Menu` no fim de cada opção. |
 | `await flow(_inicio)` | Conversa em grafo, o `goto` sem recursão: cada nó (função) devolve o próximo (`return _curar`) ou nada para terminar (`docs/gdmana.md`, "Conversa em grafo"). |
-| `opOnce(texto, falas)` / `await menuLoop(opcoes, limite)` | Menu rotativo: a opção `opOnce` some depois de escolhida, e o `menuLoop` (ou o `menu`) mostra só as `limite` primeiras não lidas (as `op` comuns aparecem sempre). Ex.: `server/npcs/npcTopicos.gd`. |
+| `opOnce(texto, falas)` / `await menuLoop(opcoes, limite)` | Menu rotativo: a opção `opOnce` some depois de escolhida, e o `menuLoop` (ou o `menu`) mostra só as `limite` primeiras não lidas (as `op` comuns aparecem sempre). Ex.: `server-data/npcs/npcTopicos.gd`. |
 | `map.isNpcEnabled(id)` | Confere se o NPC está ligado. |
 | `hasItem(Item.x, n)` | Atalho para `countItem(x) >= n`. |
 | `delItemAll(Item.x)` | Tira todos (atalho para `delItem(x, countItem(x))`); devolve quantos tirou. |
@@ -211,7 +213,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.world` (`WorldChannel`) / `WorldView` / `map.sendMap(player)` | O que o jogador vê do mapa (NPCs, monstros, itens no chão, golpes), como o `channel` é a conversa / o lado do cliente local, que guarda o mapa e avisa por sinais / manda o mapa inteiro (`docs/gdmana.md`, "O que o cliente vê"). |
 | `player.equipChanged(item, pos, equipado)` / `player.equipment` | Sinal do equipamento (equipar, tirar, ou o `delItem` do último item equipado), para o cliente trocar o sprite / o item de cada posição (um bit de `ItemRes.Loc` por chave). |
 | `map.getMap(id)` / `map.touchAt(cell)` | O mapa carregado `id` (um irmão do `Map`) / o warp ou NPC de área que cobre o tile (se as áreas se sobrepõem, vale o primeiro filho). |
-| `map.grid` (`MapGrid`) / `map.isWall(cell)` / `map.findPath(de, para)` | As paredes do mapa (o `.gat` do eAthena; no TMW-BR, salvas pelo `bakeTmx.gd` em `shared/maps/`) / se o tile é parede ou fora do mapa / o caminho tile a tile desviando delas (o mesmo do cliente). |
+| `map.grid` (`MapGrid`) / `map.isWall(cell)` / `map.findPath(de, para)` | As paredes do mapa (o `.gat` do eAthena; no TMW-BR, salvas pelo `bakeTmx.gd` em `server-data/maps/`) / se o tile é parede ou fora do mapa / o caminho tile a tile desviando delas (o mesmo do cliente). |
 | `map.randomFreeCell()` / `map.landingCell(cell)` | Um tile livre sorteado (o `pc_randomwarp`) / onde quem chega ao tile fica de fato (o `pc_setpos`: parede, fora do mapa ou (0, 0) = sorteado). |
 | `map.npcList()` / `map.npcChanged(id, ligado)` | Os NPCs com aparência, como o cliente os desenha (`id`, `name`, `sprite`, `cell`, `enabled`) / sinal de NPC ligado ou desligado (chega ao cliente pelo `player.world`). |
 | `map.mobs`, `getMob(id)`, `mobList()`, `checkRange(...)`; sinais `mobSpawned`, `mobWalked`, `mobDied`, `playerHitMob`, `mobHitPlayer` | Os monstros do mapa e os avisos, que chegam ao cliente pelo `player.world` (`docs/combate.md`). |
@@ -225,16 +227,16 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.leveledUp(nivel)` | Sinal da subida de nível, para o efeito do cliente. |
 | `player.statusChanged(tipo, valor)` | Sinal de um valor do status que mudou (`PlayerServer.Stat`: vida, mana, os máximos, nível, exp, pontos e atributos), para as barras do cliente (o `clif_updatestatus` do eAthena). |
 | `player.isInvincible()` / `player.endInvincible()` | Os monstros ignoram o jogador 5 s depois de entrar no jogo, do warp e do respawn; andar, usar um item ou atacar acaba antes. |
-| `PlayerServer.setupLevels(exp.txt, statpoint.txt)` | Lê as tabelas de nível do jogo, no formato do eAthena (no `db`: as do TMW-BR, em `server/npcsTmwBr/`). |
+| `PlayerServer.setupLevels(exp.txt, statpoint.txt)` | Lê as tabelas de nível do jogo, no formato do eAthena (no `db`: as do TMW-BR, em `server-data/npcsTmwBr/`). |
 | `listQuests()`, `listItems()`, `player.listStatus()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |
-| `ScriptLang.setup([pastas])` | Carrega os `.po` que o `l()`/`lg()` usam (no `db`: `server/locale` e `locale`). Chamar de novo relê os arquivos. |
+| `ScriptLang.setup([pastas])` | Carrega os `.po` que o `l()`/`lg()` usam (no `db`: `server-data/locale` e `locale`). Chamar de novo relê os arquivos. |
 | `ScriptLang.exportPot(pot, [pastas])` | Gera o `.pot` com os textos de `l()` e `lg()` dos scripts (ver "Tradução"). |
 
 ## Tradução
 
 São duas traduções separadas:
 
-- **Falas dos NPCs** (servidor): escritas em inglês dentro de `l()`/`lg()` e traduzidas em `server/locale/pt_BR.po`, pelo idioma de **cada jogador** (`player.lang`). Quem traduz é o `ScriptLang` do gdMana, e não o `tr()` da Godot, que tem um idioma só por processo. O gerador de POT da Godot não conhece o `l()`, então o POT do servidor tem o seu: no editor, **Projeto > Ferramentas > Gerar POT do servidor** (plugin gdManaTools), ou pela linha de comando:
+- **Falas dos NPCs** (servidor): escritas em inglês dentro de `l()`/`lg()` e traduzidas em `server-data/locale/pt_BR.po`, pelo idioma de **cada jogador** (`player.lang`). Quem traduz é o `ScriptLang` do gdMana, e não o `tr()` da Godot, que tem um idioma só por processo. O gerador de POT da Godot não conhece o `l()`, então o POT do servidor tem o seu: no editor, **Projeto > Ferramentas > Gerar POT do servidor** (plugin gdManaTools), ou pela linha de comando:
 
   ```
   godot --headless --path . --script res://addons/gdMana/server/exportPot.gd
@@ -242,9 +244,9 @@ São duas traduções separadas:
 
   Os dois usam as configurações `gdmana/translation/server_pot` (o `.pot`) e `gdmana/translation/server_pot_sources` (as pastas lidas), no `project.godot`.
 
-  Depois, atualize o `.po` a partir do `server.pot` (Poedit: *Traduzir > Atualizar a partir do arquivo POT*, ou `msgmerge -U --no-wrap server/locale/pt_BR.po server/locale/server.pot`). NPC novo entra sozinho: o comando lê as pastas inteiras.
-- **Interface e itens** (cliente): `tr()` e `locale/pt_BR.po`, com o POT da Godot (*Localização > Modelo POT*). Os nomes dos itens ficam na tabela `shared/db/items.tsv`: com o plugin gdManaTools ativo e a tabela listada no Modelo POT, eles entram direto no POT. As descrições ficam no `client/tmwBr/items.xml` (como no cliente do TMW), lido pelo `TmwItems`, e ainda não entram no POT. O servidor também carrega esse `.po`, para o `getItemName()` dar o nome do item no idioma do jogador.
+  Depois, atualize o `.po` a partir do `server.pot` (Poedit: *Traduzir > Atualizar a partir do arquivo POT*, ou `msgmerge -U --no-wrap server-data/locale/pt_BR.po server-data/locale/server.pot`). NPC novo entra sozinho: o comando lê as pastas inteiras.
+- **Interface e itens** (cliente): `tr()` e `locale/pt_BR.po`, com o POT da Godot (*Localização > Modelo POT*). Os nomes dos itens ficam na tabela `server-data/db/items.tsv`: com o plugin gdManaTools ativo e a tabela listada no Modelo POT, eles entram direto no POT. As descrições ficam no `client-data/items.xml` (como no cliente do TMW), lido pelo `TmwItems`, e ainda não entram no POT. O servidor também carrega esse `.po`, para o `getItemName()` dar o nome do item no idioma do jogador.
 
 ## Créditos
 
-Os diálogos e a lógica dos NPCs são baseados nos scripts do **Evol Online** e do **Moubootaur Legends**, cujos autores originais estão listados no cabeçalho de cada arquivo em `server/npcs/`.
+Os diálogos e a lógica dos NPCs são baseados nos scripts do **Evol Online** e do **Moubootaur Legends**, cujos autores originais estão listados no cabeçalho de cada arquivo em `server-data/npcs/`.

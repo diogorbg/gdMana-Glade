@@ -6,7 +6,7 @@ extends SceneTree
 ## Projeto > Ferramentas do gdManaTools:
 ##   godot --headless --path . --script res://addons/gdMana/server/exportPot.gd
 ## Ou o .pot e as pastas (com as subpastas) ou os .gd, nesta ordem:
-##   godot --headless --path . --script res://addons/gdMana/server/exportPot.gd -- res://server/locale/server.pot res://server res://addons/gdMana/server
+##   godot --headless --path . --script res://addons/gdMana/server/exportPot.gd -- res://server-data/locale/server.pot res://server-data res://addons/gdMana/server
 ## Depois, atualize os .po a partir do .pot (Poedit ou msgmerge).
 
 func _init() -> void:
