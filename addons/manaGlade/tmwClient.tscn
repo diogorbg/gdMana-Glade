@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/manaGlade/tmwClient.gd" id="1_client"]
+[ext_resource type="Script" path="res://addons/manaGlade/tmxMap.gd" id="2_map"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/jogador.tscn" id="3_player"]
+[ext_resource type="Script" path="res://addons/manaGlade/tmwWorld.gd" id="4_world"]
+[ext_resource type="Script" path="res://addons/manaGlade/tmwControl.gd" id="5_control"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwInventory.tscn" id="6_inventory"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwStatusBars.tscn" id="7_bars"]
+[ext_resource type="PackedScene" path="res://addons/gdMana/client/dialogBox.tscn" id="8_box"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwDeathNotice.tscn" id="9_death"]
+[ext_resource type="Script" path="res://addons/manaGlade/tmwFade.gd" id="10_fade"]
+
+[node name="TmwClient" type="Node2D"]
+script = ExtResource("1_client")
+
+[node name="Map" type="Node2D" parent="."]
+script = ExtResource("2_map")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="World" type="Node" parent="." node_paths=PackedStringArray("map", "player")]
+script = ExtResource("4_world")
+map = NodePath("../Map")
+player = NodePath("../Player")
+
+[node name="Control" type="Node2D" parent="." node_paths=PackedStringArray("map", "player", "world", "dialogBox")]
+script = ExtResource("5_control")
+map = NodePath("../Map")
+player = NodePath("../Player")
+world = NodePath("../World")
+dialogBox = NodePath("../Interface/DialogBox")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Fullscreen" type="CheckButton" parent="Interface"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -200.0
+offset_top = 8.0
+offset_right = -8.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+text = "Full screen 3x (F11)"
+
+[node name="Inventory" parent="Interface" instance=ExtResource("6_inventory")]
+
+[node name="StatusBars" parent="Interface" instance=ExtResource("7_bars")]
+
+[node name="DialogBox" parent="Interface" instance=ExtResource("8_box")]
+
+[node name="DeathNotice" parent="Interface" instance=ExtResource("9_death")]
+
+[node name="Fade" type="CanvasLayer" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("10_fade")
+target = NodePath("../Player")

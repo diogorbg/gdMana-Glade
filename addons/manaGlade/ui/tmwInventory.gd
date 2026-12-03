@@ -10,8 +10,8 @@ extends PanelContainer
 
 const EQUIPPED_COLOR := Color.GOLD
 
-## Se o jogador pode usar um item agora (a cena troca; ex.: não, na troca de
-## mapa). Equipar e largar, só o servidor decide.
+## Se o jogador pode usar um item agora (o TmwClient troca; ex.: não, na
+## troca de mapa). Equipar e largar, só o servidor decide.
 var canUse := func() -> bool: return true
 
 var _session: PlayerSession

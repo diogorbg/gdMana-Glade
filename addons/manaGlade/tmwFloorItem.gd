@@ -4,7 +4,7 @@ extends TmwBeing
 ## [member item] (do items.xml, pelo [TmwItems]) no tile, um pouco fora do
 ## centro, com o nome (e a quantidade) quando o mouse está em cima. Quem põe e
 ## tira é o servidor (o [TmwWorld] cria e apaga o nó pelos avisos dele, com o
-## [member floorId]); o clique é da cena, que pergunta o [member hovered]. Ponha
+## [member floorId]); o clique é do TmwControl, que pergunta o [member hovered]. Ponha
 ## no mapa com [method TmxMap.addBeing] e chame [method place]: na ordem por
 ## Y, o item fica atrás dos seres do mesmo tile, como lá.
 

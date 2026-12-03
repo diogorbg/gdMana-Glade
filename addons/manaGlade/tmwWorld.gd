@@ -2,9 +2,9 @@ class_name TmwWorld
 extends Node
 ## O que aparece no mapa: um ser por NPC, monstro e item no chão do WorldView,
 ## os golpes, as mortes e os textos que pulam, e o jogador (o que ele veste, a
-## morte e os avisos dele). Só mostra o que o servidor mandou: quem decide o que
-## o clique faz, e carrega o mapa, é a cena. Ver docs/cliente-tmwBr.md, "O mundo
-## na tela".
+## morte e os avisos dele). Só mostra o que o servidor mandou: o que o
+## clique faz é do TmwControl, e quem carrega o mapa é o TmwClient. Ver
+## docs/cliente-tmwBr.md, "O mundo na tela".
 ##   world.setup(session, view)     # uma vez, antes do session.enter(...)
 ##   world.clear()                  # na troca de mapa, antes do map.loadTmx(...)
 ##   world.build()                  # depois: os seres do mapa novo

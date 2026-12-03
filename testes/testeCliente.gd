@@ -18,6 +18,7 @@ const CAMPO := Vector2i(117, 84)
 
 var tela: SubViewport
 var jogo: Node
+var cliente: TmwClient
 var p1: PlayerServer
 var box: DialogBox
 ## Os textos que apareceram no mapa (os números de dano e os avisos).
@@ -37,11 +38,12 @@ func _ready() -> void:
 	get_tree().node_added.connect(_entrou)
 	jogo = (load(JOGO) as PackedScene).instantiate()
 	p1 = jogo.get_node('Servidor/007/p1')
+	cliente = jogo.get_node('Cliente')
 	p1.talkEnded.connect(func(npc: ScriptRes, _cancelada: bool) -> void: conversas.append(npc.name))
 	tela.add_child(jogo)
 	# sem isto, o picking de física (o ser embaixo do mouse) ignora os eventos
 	tela.notify_mouse_entered()
-	box = jogo.find_children('*', 'DialogBox', true, false)[0]
+	box = da('DialogBox')
 	await quadros(5)
 	await _entrada()
 	await _andar()
@@ -102,7 +104,7 @@ func naTela(global: Vector2) -> Vector2:
 
 
 func doTile(tile: Vector2i) -> Vector2:
-	return naTela(jogo.mapa.to_global(jogo.mapa.cellCenter(tile)))
+	return naTela(cliente.map.to_global(cliente.map.cellCenter(tile)))
 
 
 ## Leva o mouse até [param ponto] e espera o picking ver o que há embaixo.
@@ -153,7 +155,7 @@ func tecla(codigo: Key) -> void:
 # --- O que está na tela -----------------------------------------------------
 
 func seres(classe: String) -> Array[Node]:
-	return jogo.mapa.find_children('*', classe, true, false).filter(
+	return cliente.map.find_children('*', classe, true, false).filter(
 			func(n: Node) -> bool: return not n.is_queued_for_deletion())
 
 
@@ -194,11 +196,11 @@ func mostra(nome: String, parte: String) -> bool:
 
 
 func mapaNaTela() -> String:
-	return (jogo.mapa.tmxPath as String).get_file().get_basename()
+	return (cliente.map.tmxPath).get_file().get_basename()
 
 
 func parado() -> bool:
-	return not jogo.jogador.andandoSozinho()
+	return not cliente.player.andandoSozinho()
 
 
 func livre() -> bool:
@@ -242,13 +244,13 @@ func limparMobs() -> void:
 func _entrada() -> void:
 	print('== Entrada ==')
 	checa(mapaNaTela() == '007', 'abre no 007 (%s)' % mapaNaTela())
-	checa(jogo.mapa.cellAt(jogo.jogador.position) == p1.cell, 'o jogador está no tile do p1 %s' % p1.cell)
+	checa(cliente.map.cellAt(cliente.player.position) == p1.cell, 'o jogador está no tile do p1 %s' % p1.cell)
 	checa(seres('TmwNpc').size() > 20, 'os NPCs estão no mapa (%d)' % seres('TmwNpc').size())
 	var vivos := servidor().mobList().size()
 	checa(seres('TmwMob').size() == vivos, 'um TmwMob por monstro vivo (%d de %d)' % [seres('TmwMob').size(), vivos])
-	checa(mostra('Barras', 'Vida %d/%d' % [p1.hp, p1.maxHp]) and mostra('Barras', 'Nível 50'), 'as barras mostram a vida e o nível')
-	checa(mostra('Barras', 'invencível'), 'quem entra está invencível')
-	var lista := da('Inventario').find_children('*', 'ItemList', true, false)[0] as ItemList
+	checa(mostra('StatusBars', 'Vida %d/%d' % [p1.hp, p1.maxHp]) and mostra('StatusBars', 'Nível 50'), 'as barras mostram a vida e o nível')
+	checa(mostra('StatusBars', 'invencível'), 'quem entra está invencível')
+	var lista := da('Inventory').find_children('*', 'ItemList', true, false)[0] as ItemList
 	checa(lista.item_count == p1.items.size(), 'o inventário lista os %d itens' % p1.items.size())
 	congelar()
 
@@ -259,7 +261,7 @@ func _andar() -> void:
 	var destino := CAMPO + Vector2i(4, 2)
 	await clique(doTile(destino))
 	checa(await ate(func() -> bool: return p1.cell == destino and parado()), 'o clique leva até o tile %s (%s)' % [destino, p1.cell])
-	checa(not mostra('Barras', 'invencível'), 'andar acaba a invencibilidade')
+	checa(not mostra('StatusBars', 'invencível'), 'andar acaba a invencibilidade')
 
 	Input.action_press('move_left')
 	checa(await ate(func() -> bool: return p1.cell.x <= destino.x - 2), 'a ação move_left anda')
@@ -300,7 +302,7 @@ func _conversa() -> void:
 	print('== Conversa ==')
 	await levar(Vector2i(62, 40))
 	var fred := npcDe('fred')
-	var tileFred: Vector2i = jogo.mapa.cellAt(fred.position)
+	var tileFred: Vector2i = cliente.map.cellAt(fred.position)
 	await cliqueNo(fred)
 	checa(await ate(func() -> bool: return p1.currentNpc != null), 'o clique no NPC vai até ele e conversa')
 	checa(Map.distance(p1.cell, tileFred) <= 2, 'conversa a até 2 tiles (%s, %s)' % [p1.cell, tileFred])
@@ -391,6 +393,29 @@ func _preferencia() -> void:
 	checa(p1.attackTarget() == null, 'o clique no chão para o ataque na hora')
 	await tecla(KEY_ESCAPE)
 
+	# andar pelas ações, mesmo sem sair do alcance, e atacar segurando
+	await levar(CAMPO)
+	var colado := await criarMob(VERME, CAMPO + Vector2i(1, 0))
+	await cliqueNo(mobDe(colado.id), MOUSE_BUTTON_RIGHT)
+	await ate(func() -> bool: return p1.attackTarget() == colado)
+	Input.action_press('move_up')
+	await quadros(3)
+	checa(p1.attackTarget() == null and Map.distance(p1.cell, colado.cell) <= 1, 'andar pelas ações para o ataque na hora')
+	Input.action_press('attack')
+	await quadros(5)
+	checa(p1.attackTarget() == null, 'a attack segurada não ataca andando')
+	Input.action_release('move_up')
+	checa(await ate(func() -> bool: return p1.attackTarget() != null), 'e ataca quando ele para')
+	Input.action_release('attack')
+
+	# ir pegar um item também para
+	var solto := servidor().makeItem(Item.flecha, 1, p1.cell.x, p1.cell.y + 4)
+	await quadros(2)
+	await cliqueNo(itemDe(solto))
+	checa(p1.attackTarget() == null, 'o clique no item para o ataque na hora')
+	colado.remove()
+	await tecla(KEY_ESCAPE)
+
 	# um verme que revida: golpeia o p1
 	await levar(CAMPO)
 	var revida := await criarMob(VERME, CAMPO + Vector2i(-1, 1))
@@ -402,7 +427,7 @@ func _preferencia() -> void:
 	checa(await ate(func() -> bool: return Array(textos).any(func(t: String) -> bool: return t.is_valid_int() or t in ['errou', 'desviou']), 15.0),
 			'o golpe do monstro mostra o número %s' % [textos])
 	revida.set_process(false)
-	checa(p1.hp == vida or mostra('Barras', 'Vida %d/' % p1.hp), 'a barra acompanha a vida (%d)' % p1.hp)
+	checa(p1.hp == vida or mostra('StatusBars', 'Vida %d/' % p1.hp), 'a barra acompanha a vida (%d)' % p1.hp)
 	await acao('attack')
 	checa(selecionado() == mobDe(revida.id), 'quem golpeou o p1 vem antes do agressivo')
 	perto.set_process(false)
@@ -466,7 +491,7 @@ func _itens() -> void:
 
 func _inventario() -> void:
 	print('== Inventário ==')
-	var painel := da('Inventario') as Control
+	var painel := da('Inventory') as Control
 	var lista := painel.find_children('*', 'ItemList', true, false)[0] as ItemList
 	await tecla(KEY_I)
 	checa(not painel.visible, 'a tecla I esconde')
@@ -476,7 +501,7 @@ func _inventario() -> void:
 	await quadros(2)
 	checa(p1.isEquipped(Item.adaga), 'o clique equipa a adaga')
 	checa('[E]' in lista.get_item_text(_linha(lista, Item.adaga)), 'ela fica marcada na lista')
-	checa(jogo.jogador.get('_itens').values().has(Item.adaga), 'e vai para a camada do jogador')
+	checa(cliente.player.get('_itens').values().has(Item.adaga), 'e vai para a camada do jogador')
 	_clicarItem(lista, Item.adaga)
 	await quadros(2)
 	checa(not p1.isEquipped(Item.adaga), 'o clique de novo tira')
@@ -511,7 +536,7 @@ func _avisos() -> void:
 	checa('Olá!' in textos, 'o message sobe do jogador')
 	p1.getExp(p1.nextBaseExp() - p1.baseExp)
 	await quadros(2)
-	checa('nível 51!' in textos and mostra('Barras', 'Nível 51'), 'o nível novo aparece')
+	checa('nível 51!' in textos and mostra('StatusBars', 'Nível 51'), 'o nível novo aparece')
 	var fred := npcDe('fred')
 	servidor().disableNpc('fred')
 	checa(not fred.visible, 'o NPC desligado some')
@@ -526,18 +551,18 @@ func _morte() -> void:
 	await quadros(5)
 	p1.takeDamage(99999)
 	await quadros(2)
-	var aviso := da('AvisoMorte') as Control
-	checa(aviso.visible and jogo.jogador.morto, 'o jogador deita e o aviso aparece')
+	var aviso := da('DeathNotice') as Control
+	checa(aviso.visible and cliente.player.morto, 'o jogador deita e o aviso aparece')
 	var onde := p1.cell
 	await clique(doTile(CAMPO + Vector2i(-4, 0)))
 	await segundos(0.4)
 	checa(p1.cell == onde, 'morto, não anda')
 	await acao('ui_accept')
-	checa(not p1.isDead() and not aviso.visible and not jogo.jogador.morto, 'o botão Reviver (pelo ui_accept) revive')
-	checa(p1.hp < p1.maxHp and mostra('Barras', 'Vida %d/' % p1.hp), 'com metade da vida')
+	checa(not p1.isDead() and not aviso.visible and not cliente.player.morto, 'o botão Reviver (pelo ui_accept) revive')
+	checa(p1.hp < p1.maxHp and mostra('StatusBars', 'Vida %d/' % p1.hp), 'com metade da vida')
 	checa(await ate(func() -> bool: return mapaNaTela() == '007-4'), 'e leva ao hospital (%s)' % mapaNaTela())
 	await segundos(0.5)
-	checa(jogo.mapa.cellAt(jogo.jogador.position) == p1.cell, 'no tile do ponto de retorno %s' % p1.cell)
+	checa(cliente.map.cellAt(cliente.player.position) == p1.cell, 'no tile do ponto de retorno %s' % p1.cell)
 
 
 func _warp() -> void:
@@ -548,7 +573,7 @@ func _warp() -> void:
 	checa(await ate(func() -> bool: return servidor().name == '007'), 'andar até a porta leva ao 007')
 	checa(await ate(func() -> bool: return mapaNaTela() == '007'), 'a tela troca de mapa')
 	await segundos(0.5)
-	checa(jogo.mapa.cellAt(jogo.jogador.position) == p1.cell, 'o jogador sai no tile do warp %s' % p1.cell)
+	checa(cliente.map.cellAt(cliente.player.position) == p1.cell, 'o jogador sai no tile do warp %s' % p1.cell)
 	checa(npcDe('fred') != null, 'os NPCs do 007 voltam')
 	var aqui := p1.cell
 	await clique(doTile(aqui + Vector2i(0, 4)))

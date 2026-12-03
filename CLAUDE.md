@@ -7,7 +7,7 @@ Guia para agentes trabalhando neste repositório. Comunique-se em **pt-BR**.
 Duas bibliotecas para **The Mana World (TMW)** na **Godot 4.7** (renderer Forward Plus, GDScript) e um jogo que as usa. Nasceu como cópia do `tmw-godot`, onde ficaram os experimentos 2.5D antigos.
 
 1. **gdMana** (`addons/gdMana/`): a biblioteca do servidor e dos scripts, porte do eAthena/Hercules (Evol Online / Moubootaur Legends e TMW-BR) para GDScript, com caixa de diálogo, rede local, monstros e combate.
-2. **Mana GlaDe** (`addons/manaGlade/`): a biblioteca do cliente do usuário final. Hoje, mapas, sprites, seres, jogador, o mundo na tela e a interface básica; o controle (clique, mira, troca de mapa) ainda está nas cenas de teste. Vai conectar nos servidores atuais do TMW e no servidor gdMana.
+2. **Mana GlaDe** (`addons/manaGlade/`): a biblioteca do cliente do usuário final. Hoje, um cliente pronto (`tmwClient.tscn`) com mapas, sprites, seres, jogador, controle e a interface básica. Vai conectar nos servidores atuais do TMW e no servidor gdMana.
 3. **O jogo** (`server-data/`, `client-data/`): os dados de um jogo, ou do que poderia ser um. Hoje, mapas, NPCs e sprites do TMW-BR.
 
 Não há cena principal (`run/main_scene`) configurada: cada cena de teste é executada individualmente (F6 no editor).
@@ -18,7 +18,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 |---|---|
 | `docs/gdmana.md` | NPCs e o módulo: mapa, warp, toque, canal e caixa de diálogo, API de diálogo e menus, quests, tradução, inventário, equipamento, status, uso de item |
 | `docs/cenas-de-teste.md` | O que cada cena de teste faz e como dirigi-la no headless (`testePraiaPorto`, `testeRede`, `testeDialogo`...) |
-| `docs/cliente-tmwBr.md` | Mana GlaDe (`addons/manaGlade/`): `TmwData`, `TmxMap`, `TmwSprite` e a tinta, `TmwBeing`/`TmwMob`/`TmwNpc`, `jogador.tscn`, `TmwItems`, o `TmwWorld` (o mundo na tela), a interface (`ui/`), o fade e os textos no mapa |
+| `docs/cliente-tmwBr.md` | Mana GlaDe (`addons/manaGlade/`): `TmwData`, `TmxMap`, `TmwSprite` e a tinta, `TmwBeing`/`TmwMob`/`TmwNpc`, `jogador.tscn`, `TmwItems`, o `TmwWorld` (o mundo na tela), o `TmwControl` (os comandos do jogador), o `TmwClient` (a cena que junta tudo), a interface (`ui/`), o fade e os textos no mapa |
 | `docs/combate.md` | Monstros e combate do gdMana (`Mob`, `MobSpawnNode`, `MobStatus`, `MobRes`, `Battle`, `PlayerCombat`) |
 | `docs/dados.md` | `items.tsv` e `mobs.tsv`: colunas, novo item, novo campo de item; NPCs do TMW-BR |
 | `docs/ferramentas.md` | Plugins de editor: `tsvEditor` (aba TSV, tipos das colunas) e `gdManaTools` (importador de itens, POT) |
@@ -50,7 +50,7 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 - **Originais** (só leitura, em `~/.local/src/`): eAthena do TMW-BR (`tmw-br-dev/`), dados do TMW-BR (`themanaworld-br/`), `tmwa/`, `manaverse/`, `hercules/`, `hercules-ml/`, `evol-hercules/`. Consulte primeiro as tabelas `docs/ref-*.md`.
 - POT das falas dos NPCs (o gerador da Godot não conhece o `l()`): `godot --headless --path . --script res://addons/gdMana/server/exportPot.gd` (no editor, **Projeto > Ferramentas > Gerar POT do servidor**). Os dois leem o `.pot` e as pastas das configurações `gdmana/translation/server_pot` e `server_pot_sources` do `project.godot` (`ScriptLang.SETTING_POT`/`SETTING_SOURCES`); o comando também aceita `-- <arquivo.pot> <pastas>...`. Depois, `msgmerge -U --no-wrap server-data/locale/pt_BR.po server-data/locale/server.pot` (ou o Poedit do usuário) e traduzir as entradas novas.
 - Mapas assados do TMW-BR: `godot --headless --path . --script res://addons/manaGlade/bakeTmx.gd -- 007 007-4` (sem argumentos, todos). Rode de novo quando o `.tmx` mudar.
-- O cliente: `godot --headless --path . res://testes/testeCliente.tscn` joga a `testePraiaPorto` por um roteiro (uns 50 s) e termina com `N verificação(ões) ok`. Rode depois de mexer no cliente.
+- O cliente: `godot --headless --path . res://testes/testeCliente.tscn` joga a `testePraiaPorto` por um roteiro (uns 50 s) e termina com `N verificação(ões) ok`. Rode depois de mexer no cliente, e também a `testeSemServidor.tscn` (o cliente com uma sessão de mentira).
 - As outras cenas de teste e como dirigi-las no headless: `docs/cenas-de-teste.md`.
 
 ## Estrutura
@@ -63,7 +63,7 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 | `addons/gdMana/shared/` | `DialogChannel`, `WorldChannel` (o que o jogador vê do mapa), `PlayerSession` (o jogador como o cliente o vê, e os pedidos dele), `NetDialog` (nó das RPCs da conversa), `Registry`, `ItemRes`, `ItemTableRes`, `MobRes`, `MapGrid` (as paredes do mapa) |
 | `addons/gdMana/server/` | `ScriptRes`, `ScriptNode`, `WarpNode`, `Option`, `Map`, `PlayerServer` (em camadas: `PlayerBase` → `PlayerStatus` → `PlayerItems` → `PlayerLife` → `PlayerCombat` → `PlayerServer`; `docs/gdmana.md`, "Personagem"), os monstros e o combate (`Mob`, `MobSpawnNode`, `MobStatus`, `Battle`; `docs/combate.md`), `Server`, `LocalSession` (a `PlayerSession` no mesmo processo), `ConsoleChannel`, `SimulatedChannel`, `NetChannel`, `ScriptLang` (tradução por jogador e o `.pot`), `ItemUse` (uso de item), `exportPot.gd` e o `npc.txt` antigo |
 | `addons/gdMana/client/` | `DialogBox` (`.gd` + `.tscn`), `UiChannel`, `NetDialogClient` e `WorldView` |
-| `addons/manaGlade/` | Biblioteca **Mana GlaDe** (sem `plugin.cfg`): mapas, sprites, seres, jogador, itens, o mundo na tela (`TmwWorld`) e interface (`ui/`) do cliente, e o `bakeTmx.gd` (`docs/cliente-tmwBr.md`). **Não depende do jogo** e, do gdMana, só usa o `shared/` e o `client/`, nunca o `server/`: os dados são achados pelo `TmwData` (configuração `managlade/data/root`), nunca por um caminho fixo. Para conferir, copie a pasta, o `addons/gdMana/shared/` e o `client/` para um projeto vazio e rode `--check-only` em cada `.gd` |
+| `addons/manaGlade/` | Biblioteca **Mana GlaDe** (sem `plugin.cfg`): mapas, sprites, seres, jogador, itens, o mundo na tela (`TmwWorld`), o controle (`TmwControl`), a interface (`ui/`) e a cena do cliente (`TmwClient`), e o `bakeTmx.gd` (`docs/cliente-tmwBr.md`). **Não depende do jogo** e, do gdMana, só usa o `shared/` e o `client/`, nunca o `server/`: os dados são achados pelo `TmwData` (configuração `managlade/data/root`), nunca por um caminho fixo. Para conferir, copie a pasta, o `addons/gdMana/shared/` e o `client/` para um projeto vazio e rode `--check-only` em cada `.gd` (para jogar sem o servidor, a `testeSemServidor`, `docs/cenas-de-teste.md`) |
 | `addons/tsvEditor/`, `addons/gdManaTools/` | Plugins de editor (`docs/ferramentas.md`) |
 | `server-data/db/` | `items.tsv` (a tabela de itens, do `item_db.txt` do TMW-BR; `docs/dados.md`), `itemIds.gd` (enum `Item`, **gerado**) e `ItemTable` |
 | `server-data/maps/` | `<id>_grid.res`: as paredes de cada mapa (`MapGrid`), **geradas** pelo `bakeTmx.gd` e citadas pela cena do `Map` |

@@ -1,0 +1,169 @@
+extends Node
+## O cliente do Mana GlaDe (TmwClient) com uma sessão de mentira, sem nada do
+## servidor do gdMana: anda, conversa, ataca, pega um item, morre, revive e troca
+## de mapa. Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha.
+## Roda também num projeto só com o cliente: ver docs/cenas-de-teste.md.
+##   godot --headless --path . res://testes/testeSemServidor.tscn
+
+const VERME := 1002
+const FLECHA := 1199
+const INICIO := Vector2i(117, 84)
+
+@onready var cliente: TmwClient = $Cliente
+
+var sessao := SessaoFalsa.new()
+var falhas := PackedStringArray()
+var verificacoes := 0
+
+
+## O exemplo de uma sessão (e o começo da que falar com outro servidor): guarda o
+## que o "servidor" diria e responde aos pedidos pelos sinais e pelos canais.
+class SessaoFalsa extends PlayerSession:
+	const DANO := 7
+	const INTERVALO := 400
+	var mundo: WorldChannel
+	var dialogo: DialogChannel
+	var tile := INICIO
+	var mapa := '007'
+	var conversando := false
+	var vidaMob := 20
+	var atacando := 0
+	var golpeEm := 0
+
+	func isTalking() -> bool: return conversando
+
+	func enter(world: WorldChannel, dialog: DialogChannel, _lang: String) -> void:
+		mundo = world
+		dialogo = dialog
+		playerName = 'Falso'
+		stats = {Stat.HP: 50, Stat.MAX_HP: 50, Stat.SP: 10, Stat.MAX_SP: 10, Stat.BASE_LEVEL: 3,
+				Stat.NEXT_BASE_EXP: 100, Stat.ATTACK_RANGE: 1}
+		entered.emit()
+		ir('007', INICIO)
+
+	func ir(paraMapa: String, paraTile: Vector2i) -> void:
+		mapa = paraMapa
+		tile = paraTile
+		var npcs: Array[Dictionary] = [{'id': 'npc', 'name': 'NPC falso', 'sprite': 102, 'cell': tile + Vector2i(-5, 0), 'enabled': true}]
+		var mobs: Array[Dictionary] = []
+		if mapa == '007':
+			mobs.append({'id': 1, 'mobClass': VERME, 'cell': tile + Vector2i(4, 0), 'speed': 400,
+					'path': [] as Array[Vector2i], 'aggressive': false})
+		mundo.showMap(mapa, tile, npcs, mobs, [] as Array[Dictionary])
+
+	func moveTo(cell: Vector2i) -> void: tile = cell
+
+	func talk(_npcId: String) -> void:
+		conversando = true
+		dialogo.reset()
+		dialogo.begin()
+		dialogo.showLines([{'name': 'NPC falso', 'text': 'Aqui não tem servidor.'}] as Array[Dictionary])
+		await dialogo.requestClose()
+		dialogo.end()
+		conversando = false
+
+	func attack(mobId: int) -> void:
+		atacando = mobId
+		golpeEm = Time.get_ticks_msec()
+
+	func stopAttack() -> void: atacando = 0
+
+	## O relógio do "servidor" (a cena chama a cada quadro).
+	func passar() -> void:
+		if not atacando or Time.get_ticks_msec() < golpeEm: return
+		golpeEm += INTERVALO
+		vidaMob -= DANO
+		mundo.showPlayerHit(playerName, atacando, DANO, WorldChannel.Hit.NORMAL, INTERVALO)
+		if vidaMob > 0: return
+		mundo.showMobDeath(atacando)
+		atacando = 0
+		mundo.showFloorItem({'id': 1, 'item': FLECHA, 'amount': 2, 'cell': tile + Vector2i(1, 3), 'sub': Vector2i(8, 8)})
+
+	func takeItem(floorId: int) -> void:
+		mundo.hideFloorItem(floorId)
+		setItem(FLECHA, 2)
+		pickedUp.emit(FLECHA, 2)
+
+	func dropItem(item: int, amount: int) -> void: setItem(item, items.get(item, 0) - amount)
+	func equip(_item: int) -> void: pass
+	func unequip(_item: int) -> void: pass
+	func useItem(_item: int) -> void: pass
+
+	func morrer() -> void:
+		setStat(Stat.HP, 0)
+		died.emit()
+
+	func respawn() -> void:
+		setStat(Stat.HP, 25)
+		respawned.emit()
+		ir('007-4', Vector2i(101, 20))
+
+
+func _ready() -> void:
+	TranslationServer.set_locale('pt_BR')
+	if DisplayServer.get_name() == 'headless':
+		get_window().size = Vector2i(1280, 720)  # nele, a janela nasce com 64x64
+	checa(not cliente.control.isFree(), 'antes de entrar, o cliente fica parado')
+	await quadros(3)
+	cliente.enter(sessao)
+	var c := cliente.control
+	checa(cliente.world.mapId == '007' and cliente.map.cellAt(cliente.player.position) == INICIO, 'entra no 007')
+	checa(cliente.world.npcs.size() == 1 and cliente.world.mobs.size() == 1, 'com um NPC e um monstro')
+
+	c.goTo(cliente.world.npcs['npc'], TmwControl.Action.TALK)
+	checa(await ate(func() -> bool: return cliente.dialogBox.visible), 'vai até o NPC e conversa')
+	checa(MapGrid.distance(sessao.tile, INICIO + Vector2i(-5, 0)) <= TmwControl.TALK_RANGE, 'e a sessão soube do caminho %s' % sessao.tile)
+	for i in 100:
+		if not sessao.conversando: break
+		await quadros(3)
+		cliente.dialogBox._onAdvanceInput()
+	checa(await ate(c.isFree), 'a conversa acaba')
+
+	var mob := cliente.world.mobs[1]
+	checa(c.aimAt(mob.bodyCenter(), TmwControl.AIM_RADIUS) and c.selected == mob, 'a mira marca o monstro')
+	checa(await ate(func() -> bool: return cliente.world.mobs.is_empty(), 10.0), 'vai até ele e o mata')
+	checa(c.target == null and c.selected == null, 'e o esquece')
+
+	c.goTo(cliente.world.floorItems[1], TmwControl.Action.TAKE)
+	checa(await ate(func() -> bool: return sessao.items.get(FLECHA, 0) == 2), 'pega o item do chão')
+	checa(cliente.world.floorItems.is_empty(), 'e ele sai da tela')
+
+	sessao.morrer()
+	var aviso := cliente.get_node('Interface/DeathNotice') as Control
+	checa(aviso.visible and not c.isFree(), 'morre, e o aviso aparece')
+	(aviso.find_children('*', 'Button', true, false)[0] as Button).pressed.emit()
+	checa(not aviso.visible and not sessao.isDead(), 'o botão revive')
+	checa(await ate(func() -> bool: return cliente.world.mapId == '007-4' and c.isFree()), 'e a tela troca de mapa')
+	var destino := sessao.tile + Vector2i(0, 2)
+	c.walkTo(destino)
+	checa(await ate(func() -> bool: return sessao.tile == destino), 'onde ele anda')
+
+	print()
+	if falhas.is_empty(): print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
+	else: print_rich('[color=red]%d falha(s):[/color]\n  %s' % [falhas.size(), '\n  '.join(falhas)])
+	cliente.queue_free()
+	await quadros(2)
+	get_tree().quit(1 if falhas else 0)
+
+
+func _physics_process(_delta: float) -> void:
+	sessao.passar()
+
+
+func checa(ok: bool, oQue: String) -> void:
+	verificacoes += 1
+	print_rich(('  [color=green]ok[/color]  ' if ok else '  [color=red]FALHOU[/color]  ') + oQue)
+	if not ok: falhas.append(oQue)
+
+
+func quadros(n: int) -> void:
+	for i in n: await get_tree().physics_frame
+
+
+## Espera a [param condicao] por até [param prazo] segundos. Devolve se ela veio.
+func ate(condicao: Callable, prazo := 5.0) -> bool:
+	var fim := Time.get_ticks_msec() + int(prazo * 1000)
+	while not condicao.call():
+		if Time.get_ticks_msec() > fim: return false
+		await get_tree().physics_frame
+	return true

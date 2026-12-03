@@ -1,0 +1,173 @@
+class_name TmwClient
+extends Node2D
+## O cliente do jogador (tmwClient.tscn): o mapa, os seres, o controle, a
+## interface, a câmera e a troca de mapa. Só conhece a PlayerSession: o servidor
+## pode estar no mesmo processo, na rede ou ser de mentira. Ver
+## docs/cliente-tmwBr.md, "O cliente".
+##   $Cliente.enter(LocalSession.new(p1))
+##
+## Teclas: a roda dá zoom, 0 volta ao zoom 1, I mostra o inventário, F11 liga a
+## tela cheia e o Esc sai dela, ou tira a seleção e desliga o automático. O resto
+## é do TmwControl.
+
+## O mapa em que o jogador está foi carregado, com os seres.
+signal mapLoaded
+
+const TMX := 'maps/%s.tmx'
+## A cena montada pelo bakeTmx.gd.
+const SCENE := 'maps/%s.scn'
+const ZOOM_MIN := 0.125
+const ZOOM_MAX := 8.0
+const ZOOM_FULLSCREEN := 3.0
+
+## Carrega o mapa pela cena montada (SCENE), se ela existe; desligado, monta na
+## hora pelo .tmx. Para comparar o tempo da troca de mapa.
+@export var useScenes := true
+
+@onready var map: TmxMap = $Map
+@onready var player: CharacterBody2D = $Player
+@onready var camera: Camera2D = $Player/Camera2D
+@onready var world: TmwWorld = $World
+@onready var control: TmwControl = $Control
+@onready var fade: TmwFade = $Fade
+@onready var dialogBox: DialogBox = $Interface/DialogBox
+@onready var inventory: TmwInventory = $Interface/Inventory
+@onready var fullscreenButton: CheckButton = $Interface/Fullscreen
+
+## O jogador como o cliente o vê (null = ainda não entrou).
+var session: PlayerSession
+## O mapa como o cliente o vê.
+var view := WorldView.new()
+## Se o mapa da tela veio da cena montada, e quanto ele (x) e os seres (y)
+## levaram para carregar, em ms.
+var loadedFromScene := false
+var loadTime := Vector2.ZERO
+
+## O tile de chegada do último warp, se vier outro no meio do fade (o mapa é o
+## do view).
+var _arrival := Vector2i.ZERO
+## O zoom da janela, para voltar a ele quando sai da tela cheia.
+var _windowZoom := Vector2.ONE
+
+
+func _ready() -> void:
+	view.mapEntered.connect(_onMapEntered)
+	inventory.canUse = control.isFree
+	fullscreenButton.toggled.connect(setFullscreen)
+
+
+## Entra no jogo. Uma vez, com o cliente já na árvore.
+func enter(newSession: PlayerSession) -> void:
+	session = newSession
+	world.setup(session, view)
+	control.setup(session)
+	inventory.setup(session)
+	($Interface/StatusBars as TmwStatusBars).setup(session)
+	($Interface/DeathNotice as TmwDeathNotice).setup(session)
+	session.enter(view, UiChannel.new(dialogBox), TranslationServer.get_locale())
+
+
+# --- O mapa -----------------------------------------------------------------
+
+## O jogador chegou a um mapa: o primeiro, ou um warp. No mesmo mapa, só o põe no
+## tile; em outro, troca o mapa com a tela escura. Enquanto escurece, ele continua
+## andando no antigo (sem parar no warp); enquanto clareia, já anda no novo.
+func _onMapEntered(mapId: String, cell: Vector2i) -> void:
+	_arrival = cell
+	if control.changingMap:
+		return  # a troca em andamento leva ao destino novo
+	if world.mapId == '':
+		_loadMap()
+		return
+	control.cancel()
+	if mapId == world.mapId:
+		player.parar()
+		_placePlayer()
+		return
+	control.changingMap = true
+	await fade.close()
+	# mesmo se outro warp voltou ao mapa da tela: os avisos dele, no meio, se
+	# perderam
+	_loadMap()
+	control.changingMap = false
+	@warning_ignore("missing_await")
+	fade.open()
+
+
+## Mostra o mapa em que o jogador está (o do view) e os seres.
+func _loadMap() -> void:
+	var start := Time.get_ticks_usec()
+	control.clear()
+	world.clear()
+	# o jogador está na fringe, que sai junto com o mapa antigo
+	if player.get_parent() != self:
+		player.reparent(self, false)
+	var scene := TmwData.path(SCENE % view.mapId)
+	loadedFromScene = useScenes and TmwData.hasScene(scene)
+	if loadedFromScene:
+		map.loadScene(scene)
+	else:
+		map.loadTmx(TmwData.path(TMX % view.mapId))
+	var mapEnd := Time.get_ticks_usec()
+	var size := map.mapSize * map.tileSize
+	camera.limit_right = size.x
+	camera.limit_bottom = size.y
+	map.addBeing(player)
+	world.build()
+	loadTime = Vector2(mapEnd - start, Time.get_ticks_usec() - mapEnd) / 1000.0
+	_placePlayer()
+	mapLoaded.emit()
+
+
+## Põe o jogador no tile de chegada (o servidor já não o manda a uma parede).
+func _placePlayer() -> void:
+	player.position = map.cellCenter(_arrival)
+	camera.reset_smoothing()
+
+
+# --- Teclas, zoom e tela cheia ----------------------------------------------
+
+# A interface e o controle recebem antes (são filhos).
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		match event.button_index:
+			# o Alt acelera (o Ctrl é o ataque)
+			MOUSE_BUTTON_WHEEL_UP:
+				_zoomBy(2.0 if event.alt_pressed else 1.25)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				_zoomBy(0.5 if event.alt_pressed else 0.8)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_0, KEY_KP_0:
+				camera.zoom = Vector2.ONE
+			KEY_I:
+				inventory.visible = not inventory.visible
+			KEY_F11:
+				setFullscreen(not isFullscreen())
+			KEY_ESCAPE when isFullscreen():
+				setFullscreen(false)
+			KEY_ESCAPE:
+				control.select(null)
+				control.stopAuto()
+
+
+func _zoomBy(factor: float) -> void:
+	camera.zoom = (camera.zoom * factor).clampf(ZOOM_MIN, ZOOM_MAX)
+
+
+## Na tela cheia, o zoom vai para o ZOOM_FULLSCREEN; ao sair, volta ao de antes.
+func setFullscreen(on: bool) -> void:
+	fullscreenButton.set_pressed_no_signal(on)
+	if on == isFullscreen():
+		return
+	if on:
+		_windowZoom = camera.zoom
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		camera.zoom = Vector2.ONE * ZOOM_FULLSCREEN
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		camera.zoom = _windowZoom
+
+
+func isFullscreen() -> bool:
+	return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]

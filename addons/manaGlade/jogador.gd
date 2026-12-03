@@ -14,15 +14,13 @@ extends CharacterBody2D
 ##
 ## Também anda sozinho por um caminho (ex.: o do clique, pelo
 ## [method TmxMap.findPath]): ver [method andarPor]. As ações move_* têm a
-## preferência e cancelam o caminho (sinal [signal interrompido]).
+## preferência e cancelam o caminho (ver [method andandoPelasAcoes]).
 ##
 ## Segurando a ação move_grid (Alt), anda de tile em tile, de centro a centro
 ## (8 direções): ver [method _velocidadeNaGrade].
 
 ## Chegou ao fim do caminho do [method andarPor] (ou parou numa parede).
 signal chegou
-## As ações move_* cancelaram o caminho do [method andarPor].
-signal interrompido
 
 const Loc = ItemRes.Loc
 ## O corpo e o cabelo são itens de id negativo do items.xml (racesprite e
@@ -155,10 +153,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if morto:
 		return
-	var entrada := Input.get_vector('move_left', 'move_right', 'move_up', 'move_down') if podeAndar else Vector2.ZERO
-	if entrada and _caminho:
+	var entrada := _entrada()
+	if entrada:
 		_caminho.clear()
-		interrompido.emit()
 	velocity = entrada * velocidade
 	var naGrade := false
 	if podeAndar and _caminho:
@@ -191,6 +188,16 @@ func _physics_process(delta: float) -> void:
 	if not _golpe:
 		for sprite in _sprites:
 			sprite.play('walk' if andou else 'stand', direcao)
+
+
+## A direção das ações move_* (zero = nenhuma, ou ele não pode andar).
+func _entrada() -> Vector2:
+	return Input.get_vector('move_left', 'move_right', 'move_up', 'move_down') if podeAndar and not morto else Vector2.ZERO
+
+
+## Se as ações move_* estão mandando nele agora.
+func andandoPelasAcoes() -> bool:
+	return _entrada() != Vector2.ZERO
 
 
 ## O servidor deu um golpe no [param alvo] (até o que errou): mostra o golpe,

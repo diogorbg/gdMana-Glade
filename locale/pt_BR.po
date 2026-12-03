@@ -149,6 +149,10 @@ msgstr "desviou"
 msgid "miss"
 msgstr "errou"
 
+#: addons/manaGlade/tmwClient.tscn
+msgid "Full screen 3x (F11)"
+msgstr "Tela cheia 3x (F11)"
+
 #: addons/manaGlade/tmwWorld.gd
 msgid "level %d!"
 msgstr "nível %d!"

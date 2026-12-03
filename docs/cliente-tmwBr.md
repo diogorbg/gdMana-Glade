@@ -57,7 +57,7 @@ Mapas do TMW-BR (`tmwdata` de 2013): `maps/007.tmx` (Praia do Porto), `maps/007-
 
 ## O mundo na tela (`TmwWorld`, `tmwWorld.gd`)
 
-Um nó da cena do cliente que mostra o que o servidor mandou: liga o `WorldView` e a `PlayerSession` (`docs/gdmana.md`, "O que o cliente vê" e "A sessão do jogador") aos seres do `map` e ao `player`. Não decide nada: o que o clique faz e a troca de mapa são da cena.
+Um nó da cena do cliente que mostra o que o servidor mandou: liga o `WorldView` e a `PlayerSession` (`docs/gdmana.md`, "O que o cliente vê" e "A sessão do jogador") aos seres do `map` e ao `player`. Não decide nada: o que o clique faz é do `TmwControl`, e a troca de mapa, do `TmwClient`.
 
 - **Uso:** `setup(session, view)` uma vez, antes do `session.enter(...)`. Na troca de mapa, `clear()`, depois o `map.loadTmx`/`loadScene`, e `build()`, que cria os seres do mapa em que o jogador está. O `mapId` é o do mapa que está na tela. No fade da troca, o `WorldView` já é o do mapa novo, e os avisos dele são ignorados até o `build()`, que o lê inteiro.
 - **Seres:** `npcs`, `mobs` e `floorItems`, pelo id do servidor. Os de sprite que o cliente não conhece ficam de fora.
@@ -67,11 +67,48 @@ Um nó da cena do cliente que mostra o que o servidor mandou: liga o `WorldView`
 - **`beingGone(ser)`** sai também quando um item deixa o chão: quem o tinha como alvo o esquece.
 - **O jogador:** o gênero e o equipamento, a morte e a volta, e os avisos que sobem de cima da cabeça dele: o nível novo, o item pego, o item que é de outro e o `message` do servidor (em branco; no ManaVerse, iria para o chat).
 
+## O controle (`TmwControl`, `tmwControl.gd`)
+
+O nó que transforma o mouse, o teclado e o controle em pedidos à `PlayerSession`, perguntando ao `TmwWorld` quem está onde. `setup(session)` uma vez, antes do `session.enter(...)`. Na cena, fica antes da interface, que assim recebe a entrada primeiro.
+
+As ações que o projeto precisa ter (a seção `[input]` do `project.godot` daqui): `move_*` (setas, WASD, direcional e analógico), `move_grid` (Alt; abaixo, "Na grade"), `interact` (Enter, Espaço, A), `attack` (Ctrl, X) e `pickup` (Z, A). A `ui_accept` está sobrescrita com o A do controle, porque a padrão da 4.7.2 não tem botão de controle. O ManaVerse só anda pelas setas; o WASD é nosso.
+
+### Comandos
+
+- **Andar:** o clique leva até o tile pelo `map.findPath`. Segurando, o destino segue o mouse, também quando a câmera anda.
+- **As ações `move_*`** cancelam tudo na hora (`cancel()`): o caminho, o alvo, o ataque (mesmo sem sair do alcance), os botões segurados e o automático.
+- **Segurar e prender:** segurar o botão ou a tecla repete o comando (a mira passa ao próximo monstro, a `pickup` pega o que vai ficando perto). O **Shift** "prende" o comando, ligando o **automático** (`auto`: `Auto.ATTACK`/`TAKE`): sem alvo, o jogador vai sozinho ao próximo monstro (pela `_priority`, o mais perto dele) ou item (o mais perto dele) a até `AUTO_RADIUS` (9) tiles do ponto do clique (fixo, para ele não ir vagando pelo mapa), e desliga quando não há mais nenhum. Desliga também com um clique sem Shift, o Esc, as `move_*`, a morte e o warp.
+- **Os pulados** (`_skipped`): o que não deu para alcançar e o item já pedido (que o servidor pode não dar) ficam de fora do comando repetido e do automático, até o próximo comando.
+- **Conversar:** o clique num NPC vai até ele e conversa a até `TALK_RANGE` (2) tiles, contados no quadrado em volta (`MapGrid.distance`, como o eAthena). Perto, conversa na hora; arrastar mais de `DRAG` pixels vira o clique segurado no chão. Sem mouse, a `interact` fala com o NPC destacado (`highlighted`): o mais perto da frente do jogador, no mesmo alcance.
+- **NPC fora de alcance** (atrás de um balcão, ou noutra parte do mapa): parado no fim do caminho, se o tile já é o mais perto a que se chega (o fim de um `findPath` novo dali), o jogador fala dali, a até `TALK_AREA` (15) tiles (o `npc_checknear` do eAthena; `_canTalkFrom`). No 007, o Operário (162, 65) e a Espada (180, 44) ficam na parte leste, que daqui só se alcança pelas cavernas: do mais perto (154, 69), o Operário está a 8 tiles e conversa; a Espada, a 26, não (sinal `unreachable`).
+- **Atacar:** o botão direito faz de um monstro com o corpo (`TmwBeing.bodyCenter()`) até `AIM_RADIUS` (2) tiles do mouse o alvo, marcado em vermelho; sem monstro no círculo, nada muda. A preferência (`_priority`, a menor ganha): o já marcado, quem golpeou o jogador há até `RECENT_HIT` (5 s), o agressivo e os outros; no mesmo nível, o mais perto do mouse. O jogador vai até o alvo e o segue, e no alcance da arma (o `ATTACK_RANGE`) pede o ataque ao servidor, uma vez só. Trocar de alvo, ou ir falar ou pegar, para o ataque.
+- **A ação `attack`** (o `keyTargetAttack` do ManaVerse) faz o mesmo em volta do jogador, até `AUTO_RADIUS`. Segurada andando pelas `move_*`, só ataca quando ele para.
+- **Shift + direito** liga o ataque automático: o monstro do mouse, depois os seguintes em volta do clique.
+- **Pegar:** o clique num item vai até ele e o pede (as regras: `docs/gdmana.md`, "Itens no chão"). **Shift + clique** pega todos em volta do clique. A ação `pickup` pega o item do tile do jogador ou, sem ele, um em volta (o `pickUpItems` do ManaVerse). O A do controle está também na `interact`, que vem antes: perto de um NPC, ele fala.
+- **Selecionar:** Shift + clique esquerdo (fora de um item) só marca o ser (`selected`); no vazio, tira a marca.
+- **O círculo da mira** só aparece, enquanto segura, com *Depurar > Formas de Colisão Visíveis* (no terminal, `--debug-collisions`).
+
+### Para quem usa
+
+- **Pelo código:** `walkTo(tile)`, `goTo(ser, Action.TALK/ATTACK/TAKE)`, `aimAt(centro, raio)`, `startAuto(modo, centro)`, `stopAuto()`, `select(ser)` e `cancel()`. O `clear()` é da troca de mapa.
+- **`isFree()`** diz se ele pode receber um comando: num mapa, vivo, sem conversa (nem a `dialogBox` aberta) e sem trocar de mapa (`changingMap`). Só então ele avisa o servidor a cada tile (`moveTo`).
+- **Sinais:** `selectionChanged` (o `selected` ou o `auto`) e `unreachable(ser)`.
+- O clique é consumido no `_unhandled_input` (o picking de física não o recebe), e quem está embaixo do mouse vem do `world.beingUnderMouse()`.
+
+## O cliente (`TmwClient`, `tmwClient.tscn`)
+
+A cena que junta tudo: `Map`, `Player`, `World`, `Control`, `Interface` (as barras, o inventário, a conversa, o aviso de morte e o botão de tela cheia) e `Fade`. Ponha-a na cena e chame `enter(session)`, uma vez. Ela só conhece a `PlayerSession`: o exemplo com o servidor junto é a `testePraiaPorto`, e o com uma sessão de mentira, a `testeSemServidor` (`docs/cenas-de-teste.md`).
+
+- **O projeto** precisa do `addons/manaGlade`, do `shared/` e do `client/` do gdMana, das ações de entrada (acima), da pasta dos dados (`managlade/data/root`) e, para o português, do `locale/pt_BR.po`.
+- **Mapa:** no `view.mapEntered` (o primeiro mapa também), carrega o `maps/<id do mapa>.tmx` dos dados, ou a cena montada dele, se existe (`useScenes`), entre o `clear()` e o `build()` do `TmwWorld`, e avisa pelo `mapLoaded`. O `loadTime` é quanto isso levou.
+- **Troca de mapa:** com a tela escura, pelo `TmwFade`. Enquanto escurece (`control.changingMap`), o jogador continua andando no mapa antigo, mas não avisa o servidor nem clica. Logo depois da troca, ele já anda no novo, enquanto a tela clareia. Se vier outro warp enquanto escurece, a troca vai para o destino mais novo (e recarrega mesmo se ele voltou ao mapa da tela, porque os avisos dele no meio se perderam). O warp dentro do mesmo mapa não tem fade.
+- **Teclas:** a roda dá zoom (com Alt, mais depressa; o Ctrl é o ataque), 0 volta ao zoom 1, I mostra e esconde o inventário, F11 liga a tela cheia com zoom 3x, e o Esc sai dela ou tira a seleção e desliga o automático.
+
 ## Jogador (`jogador.tscn`)
 
 - O corpo e o cabelo são itens de id negativo do `items.xml` (`CORPO` e `CABELO`, por enquanto fixos), e a cor do cabelo é a da cena.
 - `CharacterBody2D` com corpo, cabelo e câmera, andando pelas ações `move_left/right/up/down` do projeto (teclado e controle), ou sozinho pelos pontos de `andarPor(pontos)` (sinal `chegou`; `parar()`, `andandoSozinho()`, `destino()`).
-- As ações têm a preferência e cancelam o caminho (sinal `interrompido`), e preso numa parede por `TRAVADO` segundos ele desiste (e avisa o `chegou`).
+- As ações têm a preferência e cancelam o caminho (`andandoPelasAcoes()` diz se elas mandam nele agora), e preso numa parede por `TRAVADO` segundos ele desiste (e avisa o `chegou`).
 - **Na grade:** o movimento é livre, mas segurando a ação `move_grid` (Alt) ele anda de tile em tile, de centro a centro, em 8 direções (`_velocidadeNaGrade`). A direção nova primeiro só vira o jogador (o Alt do ManaVerse só vira); segurada por `TEMPO_VIRAR` (0,12 s), ou já virado para ela, ele anda. O passo começado vai até o centro do tile, mesmo soltando o Alt, e os passos na mesma direção emendam. A parede é conferida antes (`test_move`): na diagonal, o círculo encosta na quina e só passa com os dois vizinhos livres, como no tmwa. O passo começa no centro do tile em que ele está (fora do centro, o primeiro passo é mais curto ou mais longo). `tamanhoTile` (32) é o tamanho do passo.
 - `atacar(alvo, intervalo, aoAcertar)` é a deixa do golpe do servidor no `alvo` (um `Node2D`; até o que errou): a ação de golpe da arma equipada em todas as camadas (o `attack-action` do `items.xml`, `TmwItems.Info.attackAction`: `attack_bow` nos arcos; sem arma ou sem ele, `attack`; a arma só aparece nela). A arma com `missile-particle` no `items.xml` (o arco) atira o projétil (`TmwMissile`) no quadro do impacto.
 - **O golpe acerta o servidor** (o ManaVerse não faz isso: lá, a animação começa na deixa, e o impacto aparece 225 a 300 ms depois do dano). O jogador anima quadro a quadro (`TmwSprite.showFrame`), no tempo do XML:
@@ -94,7 +131,7 @@ Só `static`. Lê o `items.xml` (cópia do tmwdata, mais as entradas dos ids ≤
 Cenas para pôr num `CanvasLayer` do cliente. Cada uma só conhece a `PlayerSession` (`docs/gdmana.md`, "A sessão do jogador"), dada no `setup(session)` uma vez, antes do `session.enter(...)`: ela se atualiza pelos sinais e faz os pedidos sozinha.
 
 - **`TmwStatusBars`**: o nível, os pontos de atributo e o "invencível", e a vida, a mana e a exp (contra a do próximo nível), com os números por cima. O "invencível" acaba pelo relógio, sem sinal, e é conferido a cada quadro.
-- **`TmwInventory`**: um item por linha (ícone, nome, quantidade; a descrição e o efeito na dica), os equipados marcados com `[E]`. O clique equipa, tira ou usa, e o botão direito larga um no chão (com Shift, todos). O `canUse` (um `Callable` que devolve `bool`) diz se o jogador pode usar um item agora: a cena o troca. A lista não pega o foco, e as teclas continuam com o jogo.
+- **`TmwInventory`**: um item por linha (ícone, nome, quantidade; a descrição e o efeito na dica), os equipados marcados com `[E]`. O clique equipa, tira ou usa, e o botão direito larga um no chão (com Shift, todos). O `canUse` (um `Callable` que devolve `bool`) diz se o jogador pode usar um item agora (no `TmwClient`, o `control.isFree`). A lista não pega o foco, e as teclas continuam com o jogo.
 - **`TmwDeathNotice`**: aparece no `died`, com uma frase sorteada e o botão Reviver com o foco (o Enter e o A do controle apertam), e some no `respawned`.
 
 **Textos:** em inglês no código, pelo `tr()` (as cenas, pela tradução automática), com o português no `locale/pt_BR.po`. O arquivo novo com textos entra no `translations_pot_files` do `project.godot`.

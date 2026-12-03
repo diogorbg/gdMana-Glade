@@ -39,15 +39,15 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | o `TmwMob` morto sai da cena (`TmwWorld._showDeath`) | `actormanager.cpp:957` `ActorManager::logic` (o `delete actor` do `mDeleteActors`, `:1008`) | o ser morto é apagado; ao renascer, o servidor o manda de novo e o cliente cria outro |
 | `TmwBeing.say` (o `npcTalk`) | `being/being.cpp:575` `Being::setSpeech`, as constantes em `:155` | 2 s + 30 ms por letra (o texto de 200 letras ou mais, 2 s), o texto sobre a cabeça (`TEXT_OVERHEAD`, `:2465`) | o balão (`NAME_IN_BUBBLE`), o corte em `mConfLineLim` e os links `[@@...]` |
 
-## Item no chão (`addons/manaGlade/tmwFloorItem.gd`, `testes/testePraiaPorto.gd`)
+## Item no chão (`addons/manaGlade/tmwFloorItem.gd`, `tmwControl.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
 | `TmwFloorItem.place` | `being/flooritem.cpp:83` `FloorItem::postInit` (o `- 8` do tmwAthena em `:103`; a posição em `:108`), desenhado em `getActorX/Y` (`being/actorsprite.h:160`, a posição - 16 e - 32) pelo `FloorItem::draw` (`:204`) | o canto de cima do ícone no canto do tile, deslocado pelo `subx`/`suby` do servidor - 8 |
 | a origem no alto do tile (`ICON_Y`) | `being/flooritem.cpp:114` (`mYDiff = 31`) e `being/actor.h:99` `getSortPixelY` | na ordem por Y, o item fica atrás dos seres do mesmo tile |
-| `Acao.PEGAR` (a até 1 tile) | `being/localplayer.cpp:514` `LocalPlayer::pickUp` (o 3x3 em `:521`) | perto, pega; longe, anda até o item e pega ao chegar |
-| a ação `pickup` (`_pegarPerto`) | `being/localplayer.cpp:1612` `LocalPlayer::pickUpItems`; a tecla em `input/inputactionmap.h:277` (`keyPickup`) | o item do tile do jogador; sem ele, um em volta. A tecla Z (o botão 1 do controle de lá vira o A daqui) |
-| a ação `attack` (`_mirarPerto`) | `actions/actions.cpp:915` `targetAttack` (`progs/manaverse/`); a tecla em `input/inputactionmap.h:119` (`keyTargetAttack`, o LCtrl) | o alvo marcado, senão o monstro vivo mais perto (lá, até 90 tiles; aqui, `RAIO_AUTO`, e pela `_prioridade`). O X do controle é nosso |
+| `TmwControl.Action.TAKE` (a até 1 tile) | `being/localplayer.cpp:514` `LocalPlayer::pickUp` (o 3x3 em `:521`) | perto, pega; longe, anda até o item e pega ao chegar |
+| a ação `pickup` (`TmwControl._takeNear`) | `being/localplayer.cpp:1612` `LocalPlayer::pickUpItems`; a tecla em `input/inputactionmap.h:277` (`keyPickup`) | o item do tile do jogador; sem ele, um em volta. A tecla Z (o botão 1 do controle de lá vira o A daqui) |
+| a ação `attack` (`TmwControl._aimAround`) | `actions/actions.cpp:915` `targetAttack` (`progs/manaverse/`); a tecla em `input/inputactionmap.h:119` (`keyTargetAttack`, o LCtrl) | o alvo marcado, senão o monstro vivo mais perto (lá, até 90 tiles; aqui, `AUTO_RADIUS`, e pela `_priority`). O X do controle é nosso |
 | `TmwWorld._onPickedUp` e `_onPickupFailed` | `being/localplayer.cpp:972` e `:1011` (`addMessageToQueue` com o `PICKUP_INFO`), `gui/userpalette.cpp:245` (`0x28dc28`); a recusa em `:942` | o nome do item pego e o "Item belongs to someone else." traduzido |
 
 ## Jogador (`addons/manaGlade/jogador.gd`)

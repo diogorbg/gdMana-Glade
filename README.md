@@ -22,6 +22,7 @@ Duas bibliotecas para **The Mana World (TMW)** na **Godot 4.7**, ainda experimen
 | `testes/testePraiaPorto.tscn` | Mapas 007 (Praia do Porto) e 007-4 (Vila dos Pescadores) do TMW-BR, com os NPCs e os monstros: o jogador anda, conversa e passa pelos warps entre os dois. |
 | `testes/testePraiaPorto3d.tscn` | O `testePraiaPorto` mostrado em 3D. |
 | `testes/testeCliente.tscn` | Joga o `testePraiaPorto` sozinho, por um roteiro de cliques e teclas, e confere o resultado. |
+| `testes/testeSemServidor.tscn` | O cliente com uma sessão de mentira, sem o servidor do gdMana. |
 
 ## Estrutura
 
@@ -32,7 +33,7 @@ addons/gdMana/        módulo gdMana, independente do jogo
   shared/             DialogChannel, WorldChannel, PlayerSession, NetDialog, Registry, ItemRes, ItemTableRes
   server/             ScriptRes, ScriptNode, WarpNode, Option, Map, PlayerServer, LocalSession, Server, ConsoleChannel, SimulatedChannel, NetChannel
   client/             DialogBox, UiChannel, NetDialogClient, WorldView
-addons/manaGlade/     biblioteca Mana GlaDe, independente do jogo: TmxMap, TmwSprite, TmwMob, TmwNpc, TmwItems, jogador.tscn, TmwWorld, a interface (ui/)
+addons/manaGlade/     biblioteca Mana GlaDe, independente do jogo: TmxMap, TmwSprite, TmwMob, TmwNpc, TmwItems, jogador.tscn, TmwWorld, TmwControl, a interface (ui/) e o cliente pronto (tmwClient.tscn)
 addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela)
 addons/gdManaTools/   plugin de editor (importa o items.tsv como ItemTableRes, gera o enum Item e extrai as chaves de tradução dos itens para o POT; gera o POT do servidor em Projeto > Ferramentas)
 server-data/db/       items.tsv (a tabela de itens, no formato do item_db do TMW-BR), itemIds.gd (enum Item, gerado) e ItemTable

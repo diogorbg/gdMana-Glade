@@ -143,6 +143,10 @@ msgstr ""
 msgid "miss"
 msgstr ""
 
+#: addons/manaGlade/tmwClient.tscn
+msgid "Full screen 3x (F11)"
+msgstr ""
+
 #: addons/manaGlade/tmwWorld.gd
 msgid "level %d!"
 msgstr ""

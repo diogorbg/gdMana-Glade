@@ -37,6 +37,7 @@ const CAMADA_ESCONDIDA := 1 << 19
 
 @onready var mundo: SubViewport = $Mundo2D
 @onready var jogo: Node2D = $Mundo2D/Jogo
+@onready var cliente: TmwClient = $Mundo2D/Jogo/Cliente
 @onready var camera: Camera3D = $Camera
 @onready var espelho: Node3D = $Seres
 @onready var tela2d: TextureRect = $Interface/Tela2D
@@ -83,7 +84,7 @@ func _process(_delta: float) -> void:
 	var tamanho := Vector2i(get_viewport().get_visible_rect().size)
 	if mundo.size != tamanho:
 		mundo.size = tamanho
-	var mapa: TmxMap = jogo.mapa
+	var mapa: TmxMap = cliente.map
 	if mapa.tmxPath != _tmx and mapa.layers:
 		_trocarMapa()
 	if mapa3d.esticarChao != esticarChao:
@@ -94,8 +95,7 @@ func _process(_delta: float) -> void:
 
 	# a origem do jogador (como a Camera2D) arredondada a 1 pixel da tela, para
 	# o mapa andar de pixel em pixel
-	var jogador: Node2D = jogo.jogador
-	var origem := mapa.to_local(jogador.global_position)
+	var origem := mapa.to_local(cliente.player.global_position)
 	var alvo := mapa3d.to_global(mapa3d.toLocal3d((origem * zoom).round() / zoom))
 	# a distância em que 1 unidade (um tile, tileSize.x pixels) dá zoom·tileSize pixels na tela
 	var distancia := tamanho.y / (2.0 * tan(deg_to_rad(fov) / 2.0) * zoom * mapa.tileSize.x)
@@ -117,24 +117,21 @@ func _trocarMapa() -> void:
 	if mapa3d:
 		mapa3d.free()
 	espelho.limpar()
-	mapa3d = TmxMap3D.forMap(jogo.mapa)
+	mapa3d = TmxMap3D.forMap(cliente.map)
 	mapa3d.esticarChao = esticarChao
 	add_child(mapa3d)
-	_tmx = jogo.mapa.tmxPath
+	_tmx = cliente.map.tmxPath
 
 
-## O que o jogo desenha no mapa: os filhos da fringe (os seres) e os nós 2D
-## soltos na cena dele (os números de dano), com as coordenadas do mapa.
+## O que o jogo desenha no mapa: os filhos da fringe (os seres, os números de
+## dano), com as coordenadas do mapa.
 func _itens() -> Array[Node2D]:
-	var mapa: TmxMap = jogo.mapa
+	var mapa: TmxMap = cliente.map
 	var itens: Array[Node2D] = []
 	var fonte: Node = mapa.fringe if mapa.fringe else mapa
 	for no in fonte.get_children():
 		# sem fringe, os seres ficam no mapa, junto das camadas e da borda
 		if no is Node2D and no is not TileMapLayer and no is not StaticBody2D:
-			itens.append(no)
-	for no in jogo.get_children():
-		if no is Node2D and no != mapa:
 			itens.append(no)
 	return itens
 
@@ -178,7 +175,7 @@ func _moverMouse() -> void:
 ## O ponto da tela do Mundo2D com o mesmo ponto do mapa que [param posTela]
 ## mostra no 3D: o do sprite do ser embaixo dele, senão o do chão.
 func _paraTela2d(posTela: Vector2) -> Vector2:
-	var mapa: TmxMap = jogo.mapa
+	var mapa: TmxMap = cliente.map
 	var ponto: Vector2 = espelho.pontoNoSer(camera, posTela)
 	if ponto == Vector2.INF:
 		var origem := camera.project_ray_origin(posTela)
