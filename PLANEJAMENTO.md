@@ -52,9 +52,8 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 
 ## Fase 8: servidor e rede
 
-Ordem: mover os experimentos → mapa em camadas → itens público/privado → autoloads → presets → rede.
+Ordem: mapa em camadas → itens público/privado → autoloads → presets → rede.
 
-- [ ] Mover os experimentos 2.5D para `client/` **pelo editor**.
 - [ ] Mapa em duas camadas: `mapa.tscn` (compartilhado) e `mapa_npcs.tscn` (só servidor).
 - [ ] Itens divididos em público (nome, ícone) e privado (scripts, drops).
 - [ ] Separar os autoloads `db` e `server`, que hoje quebram o preset do cliente.

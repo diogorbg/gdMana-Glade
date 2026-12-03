@@ -76,11 +76,7 @@ Ao dividir o `testePraiaPorto.gd` em nós filhos (tentativa de 2026-11-29, desfe
 - Eventos simulados com `Input.parse_input_event` (teclas, `InputEventJoypadMotion`, mouse) chegam às ações e ao picking de física.
 - No WSL dá para renderizar de verdade pelo WSLg (`godot --path . --rendering-driver opengl3 --script <captura.gd>` salvando `root.get_texture().get_image()`).
 
-## Renderização 2.5D
-
-`teste_3d/ilhaPirata_3D.tscn` (mais recente), `perspectiva/perspectiva.tscn`, `teste_depth/teste_depth.tscn`, `testes/viewport_teste.tscn`, `testes/shader_depth.tscn`. No `perspectiva/`, `pixel_size = 0.0313` e câmera a `z = 7.331` dão escala exata de 3x.
-
-### `testes/testePraiaPorto3d.tscn`: o testePraiaPorto em 3D
+## `testes/testePraiaPorto3d.tscn`: o testePraiaPorto em 3D
 
 - O jogo 2D inteiro (o `testePraiaPorto.tscn`: servidor, NPCs, monstros, combate, conversa, inventário, warps) roda dentro do SubViewport `Mundo2D`, e a cena só mostra em 3D o mapa e os seres dele. Nada do jogo 2D muda.
 - **Mapa:** o `TmxMap3D` do mapa atual (a cena `maps/<id>_3d.scn` do `bakeTmx.gd`; `docs/cliente-tmwBr.md`), trocado quando o `tmxPath` do jogo muda (warp para o 007-4).

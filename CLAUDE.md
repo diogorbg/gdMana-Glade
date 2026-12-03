@@ -4,10 +4,11 @@ Guia para agentes trabalhando neste repositório. Comunique-se em **pt-BR**.
 
 ## Visão geral
 
-Protótipo de **The Mana World (TMW)** na **Godot 4.7** (renderer Forward Plus, GDScript). É um projeto experimental, com duas frentes independentes:
+Duas bibliotecas para **The Mana World (TMW)** na **Godot 4.7** (renderer Forward Plus, GDScript) e um jogo que as usa. Nasceu como cópia do `tmw-godot`, onde ficaram os experimentos 2.5D antigos.
 
-1. **Sistema de NPCs/scripts** (o módulo **gdMana**): porte dos scripts eAthena/Hercules do Evol Online / Moubootaur Legends e do TMW-BR para GDScript, com servidor, caixa de diálogo, rede local e um cliente do TMW-BR (mapas `.tmx`, sprites, monstros e combate em teste).
-2. **Experimentos de renderização 2.5D**: sprites pixel art (billboard) em câmera perspectiva, mapas 3D pintados, shaders de profundidade/máscara e navegação por NavMesh.
+1. **gdMana** (`addons/gdMana/`): a biblioteca do servidor e dos scripts, porte do eAthena/Hercules (Evol Online / Moubootaur Legends e TMW-BR) para GDScript, com caixa de diálogo, rede local, monstros e combate.
+2. **Mana GlaDe** (ainda sem código próprio): o cliente do usuário final, que também será uma biblioteca. Vai conectar nos servidores atuais do TMW e no servidor gdMana.
+3. **O jogo** (`shared/`, `server/`, `client/`): os dados de um jogo, ou do que poderia ser um. Hoje, mapas, NPCs e sprites do TMW-BR.
 
 Não há cena principal (`run/main_scene`) configurada: cada cena de teste é executada individualmente (F6 no editor).
 
@@ -25,7 +26,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 | `docs/ref-manaverse.md` | **Antes de abrir o código do ManaVerse:** cada regra copiada → arquivo:linha |
 | `docs/COMANDOS_HERCULES.md` | Comandos do Hercules/Evol/ML, para portar scripts e ter ideias para a API |
 | `docs/TMW-BR.md` | Os repositórios antigos do TMW-BR em `~/.local/src/` |
-| `docs/SEGURANCA.local.md` | Segurança do login no ecossistema TMW/ML. **Local, fora do git** (`*.local.md` no `.git/info/exclude`): não publicar |
+| `docs/SEGURANCA.local.md` | Segurança do login no ecossistema TMW/ML. **Local, fora do git** (`*.local.md` no `.gitignore`): não publicar |
 | `PLANEJAMENTO.md` | O que falta fazer (o feito fica em `docs/` e no git) |
 | `REDE.md` | O plano da rede por módulos |
 | `README.md` | Tabela "Comandos: gdMana × eAthena" e "Exclusivos do gdMana" |
@@ -53,7 +54,7 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 
 ## Estrutura
 
-**Pastas por destino** (para os presets de exportação, `PLANEJAMENTO.md` Fase 8): `shared/` vai para o cliente e o servidor, `server/` só para o servidor e `client/` só para o cliente. Nada em `shared/` cita `server/` ou `client/`, e nada em `client/` cita `server/`. O gdMana segue a mesma regra nas próprias subpastas. As pastas da raiz que não são de destino (`testes/`, `locale/`, `docs/`, os experimentos 2.5D) podem citar qualquer uma.
+**Pastas por destino** (para os presets de exportação, `PLANEJAMENTO.md` Fase 8): `shared/` vai para o cliente e o servidor, `server/` só para o servidor e `client/` só para o cliente. Nada em `shared/` cita `server/` ou `client/`, e nada em `client/` cita `server/`. O gdMana segue a mesma regra nas próprias subpastas. As pastas da raiz que não são de destino (`testes/`, `locale/`, `docs/`) podem citar qualquer uma.
 
 | Pasta | Conteúdo |
 |---|---|
@@ -68,13 +69,10 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 | `server/npcsTmwBr/` | NPCs do TMW-BR (mapas 007 e 007-4, `.conf` original ao lado), uma cena `Map` por pasta, e o `mobs.tsv` (`docs/dados.md`) |
 | `server/locale/` | Tradução das falas dos NPCs: `server.pot` (**gerado** pelo `exportPot.gd`, não edite) e `pt_BR.po` |
 | `server/server.tscn` | Autoload `server` (`Server` + jogadores de teste) |
-| `client/` | Os experimentos 2.5D ainda vão para lá, movidos pelo editor (`PLANEJAMENTO.md` Fase 8) |
 | `client/tmwBr/` | Cliente do TMW-BR: mapas, sprites, seres, jogador e itens (`docs/cliente-tmwBr.md`) |
 | `locale/` | `pt_BR.po` e `pot.pot` da Godot (`tr()`): interface do cliente e itens |
-| `testes/` | Cenas de teste (`docs/cenas-de-teste.md`) e uma coleção de shaders experimentais |
+| `testes/` | Cenas de teste (`docs/cenas-de-teste.md`) |
 | `docs/` | A documentação por assunto (tabela acima) |
-| `perspectiva/`, `teste_3d/`, `teste_depth/`, `sprites/` | Experimentos 2.5D, modelos `.glb` e sprites |
-| `iso_map/` | Textura pixel art pintada por scripts Python sobre um render 3D (ver `iso_map/README.md`) |
 
 ## Regras do gdMana que valem sempre
 

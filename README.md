@@ -1,11 +1,10 @@
-# tmw-godot
+# gdMana - Mana GlaDe
 
-Protótipo de **The Mana World (TMW)** feito na **Godot 4.7**.
+Duas bibliotecas para **The Mana World (TMW)** na **Godot 4.7**, ainda experimentais, e um jogo de exemplo:
 
-O projeto é experimental e explora duas frentes:
-
-- **Sistema de NPCs em GDScript** — porte dos scripts de NPC do Evol Online / Moubootaur Legends (formato eAthena) para GDScript, com diálogos, opções de resposta, estados de quest, itens e tradução.
-- **Visual 2.5D** — sprites em pixel art (billboard) sobre cenários 3D em câmera perspectiva, shaders de máscara/profundidade e movimentação por NavMesh.
+- **gdMana** (`addons/gdMana/`): o servidor e os scripts de NPC em GDScript, portados do eAthena/Hercules (TMW-BR, Evol Online, Moubootaur Legends), com diálogos, quests, itens, monstros, combate e tradução.
+- **Mana GlaDe** (planejado): o cliente do jogador, que vai conectar nos servidores atuais do TMW e no servidor gdMana.
+- **O jogo** (`shared/`, `server/`, `client/`): os dados de um jogo que usa as bibliotecas, hoje com mapas e NPCs do TMW-BR.
 
 ## Requisitos
 
@@ -21,9 +20,7 @@ O projeto é experimental e explora duas frentes:
 | `testes/testeGodette.tscn` | Sistema de NPCs. Roda cenários de simulação (ex.: "Narrator, quest 1", "Croconut com faca"): um jogador simulado responde sozinho e o caminho de cada conversa aparece no painel **Saída**, com um resumo no fim. |
 | `testes/testeRede.tscn` | Conversa pela rede (ENet, só local): um servidor com os NPCs e clientes que só mostram a caixa de diálogo. Rode duas instâncias (*Depurar > Personalizar Instâncias de Execução*, argumentos `--servidor` e `--cliente`) ou escolha o papel pelos botões. |
 | `testes/testePraiaPorto.tscn` | Mapas 007 (Praia do Porto) e 007-4 (Vila dos Pescadores) do TMW-BR, com os NPCs e os monstros: o jogador anda, conversa e passa pelos warps entre os dois. |
-| `teste_3d/ilhaPirata_3D.tscn` | Mapa 3D da ilha pirata com shader de máscara de textura e player andando sobre NavMesh (WASD / setas / controle). |
-| `perspectiva/perspectiva.tscn` | Sprites billboard em câmera perspectiva com escala de pixel exata (3x). |
-| `teste_depth/teste_depth.tscn`, `testes/shader_depth.tscn` | Testes de profundidade com shaders. |
+| `testes/testePraiaPorto3d.tscn` | O `testePraiaPorto` mostrado em 3D. |
 
 ## Estrutura
 
@@ -41,9 +38,7 @@ server/npcs/          o jogo no servidor: Enums, ItemDb (autoload db), NpcBase e
 server/locale/        tradução das falas dos NPCs (server.pot, pt_BR.po)
 server/server.tscn    autoload server
 locale/               tradução da interface e dos itens (pt_BR.po, pot.pot)
-testes/               cenas de teste (NPCs, caixa de diálogo) e shaders experimentais
-perspectiva/  teste_3d/  teste_depth/  sprites/   experimentos visuais (vão para client/)
-iso_map/              textura pixel art gerada por scripts sobre um render 3D
+testes/               cenas de teste (NPCs, caixa de diálogo, rede, mapas)
 ```
 
 ## Exemplo de NPC
