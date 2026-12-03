@@ -16,7 +16,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 | Arquivo | Quando ler |
 |---|---|
-| `docs/gdmana.md` | NPCs e o módulo: mapa, warp, toque, canal e caixa de diálogo, API de diálogo e menus, quests, tradução, inventário, equipamento, status, uso de item |
+| `docs/gdmana.md` | NPCs e o módulo: mapa, warp, toque, canal e caixa de diálogo, páginas em Markdown, API de diálogo e menus, quests, tradução, inventário, equipamento, status, uso de item |
 | `docs/cenas-de-teste.md` | O que cada cena de teste faz e como dirigi-la no headless (`testePraiaPorto`, `testeRede`, `testeDialogo`...) |
 | `docs/cliente-tmwBr.md` | Mana GlaDe (`addons/manaGlade/`): `TmwData`, `TmxMap`, `TmwSprite` e a tinta, `TmwBeing`/`TmwMob`/`TmwNpc`, `jogador.tscn`, `TmwItems`, o `TmwWorld` (o mundo na tela), o `TmwControl` (os comandos do jogador), o `TmwClient` (a cena que junta tudo), a interface (`ui/`), o fade e os textos no mapa |
 | `docs/combate.md` | Monstros e combate do gdMana (`Mob`, `MobSpawnNode`, `MobStatus`, `MobRes`, `Battle`, `PlayerCombat`) |
@@ -62,7 +62,7 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 | `addons/gdMana/` | Módulo **gdMana** (sem `plugin.cfg`: é só código de runtime). **Não depende do jogo**: nada ali cita `Enums`, `ItemTable`, `NpcBase` nem o autoload `db`. Para conferir, copie só a pasta para um projeto vazio e rode `--check-only` em cada `.gd` (também com só `shared/`, `shared/` + `server/` e `shared/` + `client/`) |
 | `addons/gdMana/shared/` | `DialogChannel`, `WorldChannel` (o que o jogador vê do mapa), `PlayerSession` (o jogador como o cliente o vê, e os pedidos dele), `NetDialog` (nó das RPCs da conversa), `Registry`, `ItemRes`, `ItemTableRes`, `MobRes`, `MapGrid` (as paredes do mapa) |
 | `addons/gdMana/server/` | `ScriptRes`, `ScriptNode`, `WarpNode`, `Option`, `Map`, `PlayerServer` (em camadas: `PlayerBase` → `PlayerStatus` → `PlayerItems` → `PlayerLife` → `PlayerCombat` → `PlayerServer`; `docs/gdmana.md`, "Personagem"), os monstros e o combate (`Mob`, `MobSpawnNode`, `MobStatus`, `Battle`; `docs/combate.md`), `Server`, `LocalSession` (a `PlayerSession` no mesmo processo), `ConsoleChannel`, `SimulatedChannel`, `NetChannel`, `ScriptLang` (tradução por jogador e o `.pot`), `ItemUse` (uso de item), `exportPot.gd` e o `npc.txt` antigo |
-| `addons/gdMana/client/` | `DialogBox` (`.gd` + `.tscn`), `UiChannel`, `NetDialogClient` e `WorldView` |
+| `addons/gdMana/client/` | `DialogBox` (`.gd` + `.tscn`), `PageBox` (a janela de página) e o `Markdown` dela, `UiChannel`, `NetDialogClient` e `WorldView` |
 | `addons/manaGlade/` | Biblioteca **Mana GlaDe** (sem `plugin.cfg`): mapas, sprites, seres, jogador, itens, o mundo na tela (`TmwWorld`), o controle (`TmwControl`), a interface (`ui/`) e a cena do cliente (`TmwClient`), e o `bakeTmx.gd` (`docs/cliente-tmwBr.md`). **Não depende do jogo** e, do gdMana, só usa o `shared/` e o `client/`, nunca o `server/`: os dados são achados pelo `TmwData` (configuração `managlade/data/root`), nunca por um caminho fixo. Para conferir, copie a pasta, o `addons/gdMana/shared/` e o `client/` para um projeto vazio e rode `--check-only` em cada `.gd` (para jogar sem o servidor, a `testeSemServidor`, `docs/cenas-de-teste.md`) |
 | `addons/tsvEditor/`, `addons/gdManaTools/` | Plugins de editor (`docs/ferramentas.md`) |
 | `server-data/db/` | `items.tsv` (a tabela de itens, do `item_db.txt` do TMW-BR; `docs/dados.md`), `itemIds.gd` (enum `Item`, **gerado**) e `ItemTable` |

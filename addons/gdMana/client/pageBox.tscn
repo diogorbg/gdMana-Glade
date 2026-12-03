@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/gdMana/client/pageBox.gd" id="1_page"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[node name="pageBox" type="PanelContainer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -310.0
+offset_right = 400.0
+offset_bottom = 310.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_page")
+
+[node name="margem" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 12
+
+[node name="vbox" type="VBoxContainer" parent="margem"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="titleLabel" type="Label" parent="margem/vbox"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92941177, 0.6313726, 1)
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="textLabel" type="RichTextLabel" parent="margem/vbox"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+theme_override_colors/table_odd_row_bg = Color(1, 1, 1, 0.03)
+theme_override_colors/table_even_row_bg = Color(1, 1, 1, 0.08)
+theme_override_colors/table_border = Color(1, 1, 1, 0.15)
+theme_override_constants/line_separation = 2
+theme_override_constants/table_h_separation = 0
+theme_override_constants/table_v_separation = 0
+theme_override_font_sizes/normal_font_size = 22
+theme_override_font_sizes/bold_font_size = 22
+theme_override_font_sizes/bold_italics_font_size = 22
+theme_override_font_sizes/italics_font_size = 22
+theme_override_font_sizes/mono_font_size = 20
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+
+[node name="buttons" type="HBoxContainer" parent="margem/vbox"]
+layout_mode = 2
+alignment = 2
+
+[node name="closeButton" type="Button" parent="margem/vbox/buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Close"

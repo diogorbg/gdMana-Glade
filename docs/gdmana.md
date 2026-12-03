@@ -43,6 +43,19 @@ O NPC não imprime nem desenha; fala com `player.channel` (`DialogChannel`, `add
   - Se o jogador já passou a fala e o script ainda não mandou nada (ex.: timer depois de `next()`), a caixa mostra o `waitingText` animado ("...") no lugar da fala antiga (também logo depois de escolher uma opção). Se o script pede `next()` ou `close()` sem fala nova, o `waitingText` fica parado com o botão, e a caixa reabre se estava fechada.
 - O texto das falas é **BBCode** (no lugar do `mesc`); o `SimulatedChannel` tira as tags com `DialogChannel.plainText()`, para o transcript seguir em texto puro. Cena de teste: `testes/testeDialogo.tscn` (o visual só o usuário confere).
 
+## Páginas
+
+Para um texto maior que uma fala (livro, tabela, tutorial): a `PageBox` (`addons/gdMana/client/pageBox.tscn`), uma janela com título e rolagem, em **Markdown**. As falas seguem em BBCode na `DialogBox`. Por enquanto é só a janela: o comando do NPC e a rede estão no `PLANEJAMENTO.md`, Fase 7.
+
+- **Uso:** `open(texto)` mostra do começo (com outra página aberta, só troca o texto), e `close()`, o botão ou o `ui_cancel` fecham (sinal `closed`). O `# Título` da primeira linha vira o título da janela.
+- **Links:** `[texto](alvo)` só emite `linkClicked(alvo)`. Quem usa a janela decide o que fazer (na cena de teste, `page:<id>` abre outra página).
+- **Imagens:** `![texto](alvo)` pede a textura ao `markdown.imageOf` (`func(alvo) -> Texture2D`); sem ela, aparece o texto. O gdMana não conhece os alvos: na cena de teste, `item:<id>` é o ícone do `TmwItems`.
+- **O que o `Markdown` aceita** (`markdown.gd`): títulos, parágrafos, `**negrito**`, `*itálico*` ou `_itálico_`, `~~riscado~~`, `` `código` ``, listas com `-` ou `1.` (aninhadas pelo recuo; a numeração sempre começa em 1), citação com `>`, linha com `---` e tabelas com alinhamento (`:--`, `:-:`, `--:`). As linhas seguidas formam um parágrafo só: dois espaços ou `\` no fim quebram a linha. `\*` mostra a marca, e `\|` é a barra dentro da tabela. Sem HTML, sem blocos de código e sem BBCode (um `[b]` aparece escrito).
+- **Por que não converte para BBCode:** o `[img]` da Godot passa pelo `ResourceLoader`, então um texto do servidor abriria qualquer recurso, e os ícones tingidos só existem na memória. O `Markdown` monta a `RichTextLabel` pela API dela.
+- **Visual:** as cores e os tamanhos são variáveis do `pageBox.markdown`; as linhas e a borda das tabelas, do tema da `RichTextLabel` na cena.
+
+Cena de teste: `testes/testePagina.tscn`.
+
 ## O que o cliente vê
 
 O mesmo molde do canal de diálogo, para o mapa: o cliente não lê o `Map`, os `ScriptNode` nem os `Mob`, e sim o `player.world` (`WorldChannel`, `addons/gdMana/shared/worldChannel.gd`). O servidor chama os `show...`, e a implementação mostra ou manda pela rede. O padrão (o próprio `WorldChannel`) não faz nada: é o jogador sem cliente.

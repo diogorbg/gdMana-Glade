@@ -10,6 +10,10 @@ O script embutido (estende `Map`) roda **cenários de simulação** nomeados (`c
 
 Botão por NPC, uso do Croconut e cancelamento. Para testá-la no headless, rode um `--script` que chame `Registry.setup(...)`, instancie a cena e acione `box._onAdvanceInput()`/`box._onOptionPressed(i)`.
 
+## `testes/testePagina.tscn`: janela de página
+
+Um botão por texto de `testes/paginas/*.md` (livro, tabela de itens, tutorial), com os links entre eles (`docs/gdmana.md`, "Páginas"). `-- <página>` já abre nela. No headless, confere o conversor e a janela e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1); o aviso `imagem não encontrada: outra:1` é do próprio teste.
+
 ## `testes/testeVilaPescadores.tscn`: NPCs do TMW-BR com interface
 
 Instancia o mapa `vilaPescadores.tscn` com o jogador `p1` dentro dele, um botão por NPC, botões para dar GP/itens de quest, pular as esperas e zerar o jogador, e o inventário e as quests à direita. Os itens aparecem como no cliente, com o ícone e o nome do `items.xml` e a descrição na dica. Sem mapa para andar, o botão de cada NPC põe o `p1` no tile dele antes de falar (senão o `talkNpc` recusa por estar longe).

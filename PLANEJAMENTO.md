@@ -54,6 +54,7 @@ Cinco partes: **gdMana** e **Mana GlaDe** (bibliotecas em `addons/`), **server d
 
 ## Fase 7: interface de diálogo
 
+- [ ] Páginas em Markdown (`docs/gdmana.md`, "Páginas"; a janela está pronta): o comando `await page('id')` do NPC pelo `DialogChannel` e pela rede, os textos no `server-data/` (um `.md` por idioma), as `{vars}` com escape do Markdown e a `PageBox` no `TmwClient`.
 - [ ] Tag `[item=...]` como link clicável.
 - [ ] `Tween.tween_await()` em cutscenes.
 

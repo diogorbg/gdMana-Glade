@@ -32,10 +32,10 @@ offset_top = 8.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 
-[node name="Selecionado" type="Label" parent="Textos"]
+[node name="Selecionado" type="Label" parent="Textos" unique_id=1680592078]
 offset_left = 8.0
 offset_top = 56.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 
-[node name="Cliente" parent="." instance=ExtResource("2_cliente")]
+[node name="Cliente" parent="." unique_id=598079628 instance=ExtResource("2_cliente")]
