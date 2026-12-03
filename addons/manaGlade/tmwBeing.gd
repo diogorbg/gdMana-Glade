@@ -53,6 +53,10 @@ var _area: Area2D
 var _hovered := false
 ## O retângulo dos sprites (ver _setupBeing).
 var _rect := Rect2()
+## Nunca usada: sem ela, a Godot vaza os scripts ao sair (docs/cenas-de-teste.md,
+## "Vazamento na saída").
+@warning_ignore("unused_private_class_variable")
+var _leakGuard: TmwMob
 
 
 ## O centro do corpo (dos sprites), em coordenadas globais: é para onde o

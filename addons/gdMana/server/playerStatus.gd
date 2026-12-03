@@ -100,8 +100,12 @@ var flee2 := 10
 ## (o battle_get_critical).
 var critical := 10
 ## Alcance do ataque, em tiles (o attackrange: o ItemRes.range da arma, e no
-## mínimo 1).
-var attackRange := 1
+## mínimo 1). Mudar avisa o cliente (statusChanged).
+var attackRange := 1:
+	set(value):
+		if value == attackRange: return
+		attackRange = value
+		statusChanged.emit(Stat.ATTACK_RANGE, value)
 ## O tipo da arma na mão (o status.weapon: o ItemRes.view dela; 0 = sem arma).
 var weaponType := 0
 ## Velocidade de ataque (o aspd), em ms: o tempo do golpe (amotion) e metade
@@ -292,7 +296,7 @@ func calcStatus() -> void:
 	# posições), e a flecha fica de fora (ela soma ao arrowAtk)
 	watk = 0
 	def = 0
-	attackRange = 0
+	var range_ := 0
 	arrowAtk = 0
 	for item in _equippedItems():
 		var res := Registry.getItem(item)
@@ -303,11 +307,11 @@ func calcStatus() -> void:
 		def += res.def
 		if res.type == ItemRes.Type.WEAPON:
 			watk += res.atk
-			attackRange += res.range
+			range_ += res.range
 		elif res.type == ItemRes.Type.ARMOR:
 			watk += res.atk
 	def = maxi(def, 0)
-	attackRange = maxi(attackRange, 1)
+	attackRange = maxi(range_, 1)
 	var weapon := Registry.getItem(equipment.get(ItemRes.Loc.WEAPON, 0))
 	weaponType = weapon.view if weapon else 0
 
@@ -355,6 +359,14 @@ static func _hpSigma(level: int) -> int:
 		k -= k % 100
 	return k
 @warning_ignore_restore("integer_division")
+
+## Todos os valores do statusChanged, para o cliente que acabou de entrar.
+func statList() -> Dictionary[int, int]:
+	return {Stat.HP: hp, Stat.MAX_HP: maxHp, Stat.SP: sp, Stat.MAX_SP: maxSp,
+		Stat.BASE_LEVEL: baseLevel, Stat.BASE_EXP: baseExp, Stat.NEXT_BASE_EXP: nextBaseExp(),
+		Stat.JOB_EXP: jobExp, Stat.STATUS_POINT: statusPoint, Stat.STR: strength, Stat.AGI: agility,
+		Stat.VIT: vitality, Stat.INT: intelligence, Stat.DEX: dexterity, Stat.LUK: luck,
+		Stat.ATTACK_RANGE: attackRange}
 
 ## O status calculado, para depuração.
 func listStatus() -> void:

@@ -1,0 +1,554 @@
+extends Node
+
+## O cliente jogado por um roteiro: abre a testePraiaPorto num SubViewport e
+## joga com eventos de mouse e de teclado (push_input), como um jogador: anda,
+## conversa, ataca, pega e larga itens, equipa, morre, revive e troca de mapa.
+## Confere o que o servidor (p1) e a tela mostram, sem chamar as funções da
+## cena: o teste continua valendo quando o código muda de lugar. Termina com
+## "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver docs/cenas-de-teste.md.
+##   godot --headless --path . res://testes/testeCliente.tscn
+
+const Item := Enums.Item
+const JOGO := 'res://testes/testePraiaPorto.tscn'
+const VERME := 1002
+const LIMO_VERMELHO := 1008  # agressivo
+## Um lugar do 007 sem paredes em volta (10 tiles para os lados, 6 para cima e
+## para baixo), longe dos NPCs e dos warps.
+const CAMPO := Vector2i(117, 84)
+
+var tela: SubViewport
+var jogo: Node
+var p1: PlayerServer
+var box: DialogBox
+## Os textos que apareceram no mapa (os números de dano e os avisos).
+var textos := PackedStringArray()
+## Os NPCs com quem o p1 conversou (os nomes).
+var conversas := PackedStringArray()
+var falhas := PackedStringArray()
+var verificacoes := 0
+
+
+func _ready() -> void:
+	tela = SubViewport.new()
+	tela.size = Vector2i(1280, 720)
+	tela.disable_3d = true
+	add_child(tela)
+	get_tree().node_added.connect(_entrou)
+	jogo = (load(JOGO) as PackedScene).instantiate()
+	p1 = jogo.get_node('Servidor/007/p1')
+	p1.talkEnded.connect(func(npc: ScriptRes, _cancelada: bool) -> void: conversas.append(npc.name))
+	tela.add_child(jogo)
+	# sem isto, o picking de física (o ser embaixo do mouse) ignora os eventos
+	tela.notify_mouse_entered()
+	box = jogo.find_children('*', 'DialogBox', true, false)[0]
+	await quadros(5)
+	await _entrada()
+	await _andar()
+	await _conversa()
+	await _combate()
+	await _preferencia()
+	await _itens()
+	await _inventario()
+	await _avisos()
+	await _morte()
+	await _warp()
+	print()
+	if falhas.is_empty():
+		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
+	else:
+		print_rich('[color=red]%d falha(s):[/color]\n  %s' % [falhas.size(), '\n  '.join(falhas)])
+	get_tree().node_added.disconnect(_entrou)
+	tela.queue_free()
+	await quadros(2)
+	get_tree().quit(1 if falhas else 0)
+
+
+func _entrou(no: Node) -> void:
+	if no is Label and no.get_parent() is Node2D and no.text:
+		textos.append(no.text)
+
+
+func checa(ok: bool, oQue: String) -> void:
+	verificacoes += 1
+	print_rich(('  [color=green]ok[/color]  ' if ok else '  [color=red]FALHOU[/color]  ') + oQue)
+	if not ok: falhas.append(oQue)
+
+
+# --- Esperar ----------------------------------------------------------------
+
+func quadros(n: int) -> void:
+	for i in n: await get_tree().physics_frame
+
+
+func segundos(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+## Espera a [param condicao] por até [param prazo] segundos. Devolve se ela veio.
+func ate(condicao: Callable, prazo := 5.0) -> bool:
+	var fim := Time.get_ticks_msec() + int(prazo * 1000)
+	while not condicao.call():
+		if Time.get_ticks_msec() > fim: return false
+		await get_tree().physics_frame
+	return true
+
+
+# --- O jogador de mentira ---------------------------------------------------
+
+## O ponto da tela do ponto [param global] do mapa.
+func naTela(global: Vector2) -> Vector2:
+	return tela.get_canvas_transform() * global
+
+
+func doTile(tile: Vector2i) -> Vector2:
+	return naTela(jogo.mapa.to_global(jogo.mapa.cellCenter(tile)))
+
+
+## Leva o mouse até [param ponto] e espera o picking ver o que há embaixo.
+func mouse(ponto: Vector2) -> void:
+	var m := InputEventMouseMotion.new()
+	m.position = ponto
+	m.global_position = ponto
+	tela.push_input(m, true)
+	await quadros(3)
+
+
+func clique(ponto: Vector2, botao := MOUSE_BUTTON_LEFT, shift := false) -> void:
+	await mouse(ponto)
+	for apertado: bool in [true, false]:
+		var b := InputEventMouseButton.new()
+		b.button_index = botao
+		b.pressed = apertado
+		b.shift_pressed = shift
+		b.position = ponto
+		b.global_position = ponto
+		tela.push_input(b, true)
+
+
+## Clica no meio do corpo do ser (ele pode ter andado: usa onde está agora).
+func cliqueNo(ser: TmwBeing, botao := MOUSE_BUTTON_LEFT, shift := false) -> void:
+	await clique(naTela(ser.bodyCenter()), botao, shift)
+
+
+## Aperta e solta a ação, como uma tecla.
+func acao(nome: StringName) -> void:
+	for apertada: bool in [true, false]:
+		var a := InputEventAction.new()
+		a.action = nome
+		a.pressed = apertada
+		tela.push_input(a, true)
+		await quadros(1)
+
+
+func tecla(codigo: Key) -> void:
+	var k := InputEventKey.new()
+	k.physical_keycode = codigo
+	k.keycode = codigo
+	k.pressed = true
+	tela.push_input(k, true)
+	await quadros(1)
+
+
+# --- O que está na tela -----------------------------------------------------
+
+func seres(classe: String) -> Array[Node]:
+	return jogo.mapa.find_children('*', classe, true, false).filter(
+			func(n: Node) -> bool: return not n.is_queued_for_deletion())
+
+
+func npcDe(npcId: String) -> TmwNpc:
+	for n: TmwNpc in seres('TmwNpc'):
+		if n.npcId == npcId: return n
+	return null
+
+
+func mobDe(mobId: int) -> TmwMob:
+	for m: TmwMob in seres('TmwMob'):
+		if m.mobId == mobId: return m
+	return null
+
+
+func itemDe(floorId: int) -> TmwFloorItem:
+	for i: TmwFloorItem in seres('TmwFloorItem'):
+		if i.floorId == floorId: return i
+	return null
+
+
+func selecionado() -> TmwBeing:
+	for classe: String in ['TmwMob', 'TmwNpc', 'TmwFloorItem']:
+		for s: TmwBeing in seres(classe):
+			if s.selected: return s
+	return null
+
+
+func da(nome: String) -> Node:
+	return jogo.find_child(nome, true, false)
+
+
+## Se algum texto do painel [param nome] tem [param parte].
+func mostra(nome: String, parte: String) -> bool:
+	for l: Label in da(nome).find_children('*', 'Label', true, false):
+		if parte in l.text: return true
+	return false
+
+
+func mapaNaTela() -> String:
+	return (jogo.mapa.tmxPath as String).get_file().get_basename()
+
+
+func parado() -> bool:
+	return not jogo.jogador.andandoSozinho()
+
+
+func livre() -> bool:
+	return not p1.currentNpc and not box.visible
+
+
+# --- O servidor -------------------------------------------------------------
+
+func servidor() -> Map:
+	return p1.get_parent()
+
+
+## Leva o p1 a [param tile] (no mesmo mapa, sem fade) e espera a tela.
+func levar(tile: Vector2i) -> void:
+	p1.warp(servidor().name, tile.x, tile.y)
+	await quadros(5)
+
+
+## Para os monstros do mapa e tira os do CAMPO: um não se mete na vez do outro.
+func congelar() -> void:
+	for mob: Mob in servidor().mobs.values():
+		if Map.distance(mob.cell, CAMPO) < 25: mob.remove()
+		mob.set_process(false)
+
+
+## Um monstro parado no [param tile].
+func criarMob(classe: int, tile: Vector2i) -> Mob:
+	var mob := servidor().monster(tile.x, tile.y, classe)[0]
+	mob.set_process(false)
+	await quadros(2)
+	return mob
+
+
+func limparMobs() -> void:
+	servidor().killMonster()
+	await quadros(2)
+
+
+# --- O roteiro --------------------------------------------------------------
+
+func _entrada() -> void:
+	print('== Entrada ==')
+	checa(mapaNaTela() == '007', 'abre no 007 (%s)' % mapaNaTela())
+	checa(jogo.mapa.cellAt(jogo.jogador.position) == p1.cell, 'o jogador está no tile do p1 %s' % p1.cell)
+	checa(seres('TmwNpc').size() > 20, 'os NPCs estão no mapa (%d)' % seres('TmwNpc').size())
+	var vivos := servidor().mobList().size()
+	checa(seres('TmwMob').size() == vivos, 'um TmwMob por monstro vivo (%d de %d)' % [seres('TmwMob').size(), vivos])
+	checa(mostra('Barras', 'Vida %d/%d' % [p1.hp, p1.maxHp]) and mostra('Barras', 'Nível 50'), 'as barras mostram a vida e o nível')
+	checa(mostra('Barras', 'invencível'), 'quem entra está invencível')
+	var lista := da('Inventario').find_children('*', 'ItemList', true, false)[0] as ItemList
+	checa(lista.item_count == p1.items.size(), 'o inventário lista os %d itens' % p1.items.size())
+	congelar()
+
+
+func _andar() -> void:
+	print('== Andar ==')
+	await levar(CAMPO)
+	var destino := CAMPO + Vector2i(4, 2)
+	await clique(doTile(destino))
+	checa(await ate(func() -> bool: return p1.cell == destino and parado()), 'o clique leva até o tile %s (%s)' % [destino, p1.cell])
+	checa(not mostra('Barras', 'invencível'), 'andar acaba a invencibilidade')
+
+	Input.action_press('move_left')
+	checa(await ate(func() -> bool: return p1.cell.x <= destino.x - 2), 'a ação move_left anda')
+	Input.action_release('move_left')
+
+	await clique(doTile(CAMPO + Vector2i(8, 0)))
+	await segundos(0.2)
+	Input.action_press('move_down')
+	await quadros(3)
+	Input.action_release('move_down')
+	await quadros(3)
+	var onde := p1.cell
+	await segundos(0.4)
+	checa(parado() and p1.cell == onde, 'a ação cancela o caminho do clique')
+
+	# segurando, o destino segue o mouse
+	await levar(CAMPO)
+	var b := InputEventMouseButton.new()
+	b.button_index = MOUSE_BUTTON_LEFT
+	b.pressed = true
+	b.position = doTile(CAMPO + Vector2i(2, 0))
+	await mouse(b.position)
+	Input.parse_input_event(b)  # para o is_mouse_button_pressed
+	Input.flush_buffered_events()
+	tela.push_input(b, true)
+	await quadros(2)
+	await mouse(doTile(CAMPO + Vector2i(0, 4)))
+	checa(await ate(func() -> bool: return p1.cell.y >= CAMPO.y + 3), 'segurando, o destino segue o mouse (%s)' % p1.cell)
+	b = b.duplicate()
+	b.pressed = false
+	Input.parse_input_event(b)
+	Input.flush_buffered_events()
+	tela.push_input(b, true)
+	await ate(parado)
+
+
+func _conversa() -> void:
+	print('== Conversa ==')
+	await levar(Vector2i(62, 40))
+	var fred := npcDe('fred')
+	var tileFred: Vector2i = jogo.mapa.cellAt(fred.position)
+	await cliqueNo(fred)
+	checa(await ate(func() -> bool: return p1.currentNpc != null), 'o clique no NPC vai até ele e conversa')
+	checa(Map.distance(p1.cell, tileFred) <= 2, 'conversa a até 2 tiles (%s, %s)' % [p1.cell, tileFred])
+	checa(box.visible, 'a caixa abre')
+	var onde := p1.cell
+	Input.action_press('move_down')
+	await segundos(0.3)
+	Input.action_release('move_down')
+	checa(p1.cell == onde, 'conversando, não anda')
+	await _terminarConversa()
+	checa(livre(), 'a conversa termina pelo ui_accept')
+
+	# longe do Jaime, o vizinho dele
+	await levar(Vector2i(58, 36))
+	checa(await ate(func() -> bool: return fred.highlighted), 'o NPC perto fica destacado')
+	conversas.clear()
+	await acao('interact')
+	checa(box.visible, 'a ação interact fala com o destacado')
+	await _terminarConversa()
+	checa(conversas.size() == 1 and conversas[0].begins_with('Fred'), 'e é com o Fred %s' % conversas)
+
+	# a ilha do operário não se alcança a pé: fala do tile mais perto
+	await levar(Vector2i(154, 69))
+	conversas.clear()
+	await cliqueNo(npcDe('operario'))
+	checa(await ate(func() -> bool: return conversas.size() == 1 or box.visible, 8.0), 'fala de longe com o NPC aonde não dá para chegar')
+	await _terminarConversa()
+
+
+## Passa as falas e escolhe a última opção (a de sair) até a conversa acabar.
+func _terminarConversa() -> void:
+	for i in 80:
+		if livre(): return
+		var botoes := box.options.get_children().filter(
+				func(n: Node) -> bool: return n is Button and n.is_visible_in_tree() and not n.is_queued_for_deletion())
+		if botoes: (botoes[-1] as Button).pressed.emit()
+		else: await acao('ui_accept')
+		await quadros(3)
+	p1.cancelTalk()
+	await quadros(3)
+	falhas.append('a conversa não acabou em 80 passos')
+
+
+func _combate() -> void:
+	print('== Combate ==')
+	await levar(CAMPO)
+	textos.clear()
+	var mob := await criarMob(VERME, CAMPO + Vector2i(5, 0))
+	var ser := mobDe(mob.id)
+	checa(ser != null, 'o monstro novo aparece')
+
+	await cliqueNo(ser, MOUSE_BUTTON_LEFT, true)
+	checa(selecionado() == ser and p1.attackTarget() == null, 'Shift + clique só seleciona')
+	checa('monstro' in (da('Selecionado') as Label).text and 'HP %d' % mob.status.hp in (da('Selecionado') as Label).text, 'mostra os números do monstro')
+	await tecla(KEY_ESCAPE)
+	checa(selecionado() == null, 'o Esc tira a seleção')
+
+	await cliqueNo(ser, MOUSE_BUTTON_RIGHT)
+	checa(selecionado() == ser, 'o botão direito marca o alvo')
+	checa(await ate(func() -> bool: return p1.attackTarget() == mob), 'vai até ele e pede o ataque')
+	var alvo := mob.id
+	checa(await ate(func() -> bool: return not servidor().mobs.has(alvo), 30.0), 'o monstro morre')
+	checa(await ate(func() -> bool: return mobDe(alvo) == null, 3.0), 'e sai da tela')
+	checa(selecionado() == null, 'o morto sai da seleção')
+	var numeros := Array(textos).filter(func(t: String) -> bool: return t.is_valid_int() or t == 'errou')
+	checa(not numeros.is_empty(), 'os números do dano aparecem %s' % [numeros])
+
+	# o automático passa de um ao outro e desliga
+	var a := (await criarMob(VERME, CAMPO + Vector2i(3, 2))).id
+	var b := (await criarMob(VERME, CAMPO + Vector2i(5, -2))).id
+	await clique(doTile(CAMPO + Vector2i(4, 0)), MOUSE_BUTTON_RIGHT, true)
+	checa('Automático' in (da('Selecionado') as Label).text, 'Shift + direito liga o automático')
+	checa(await ate(func() -> bool: return not servidor().mobs.has(a) and not servidor().mobs.has(b), 60.0), 'o automático mata os dois')
+	checa(await ate(func() -> bool: return 'Automático' not in (da('Selecionado') as Label).text, 10.0), 'e desliga sem mais nenhum')
+	await limparMobs()
+
+
+## Quem a ação attack escolhe entre vários monstros.
+func _preferencia() -> void:
+	print('== Preferência da mira ==')
+	await levar(CAMPO)
+	var perto := await criarMob(VERME, CAMPO + Vector2i(3, 0))
+	var agressivo := await criarMob(LIMO_VERMELHO, CAMPO + Vector2i(-5, 0))
+	await acao('attack')
+	checa(selecionado() == mobDe(agressivo.id), 'o agressivo vem antes do passivo mais perto')
+	checa(await ate(func() -> bool: return p1.attackTarget() == agressivo), 'e o ataque começa')
+	await clique(doTile(p1.cell + Vector2i(0, 1)))
+	checa(p1.attackTarget() == null, 'o clique no chão para o ataque na hora')
+	await tecla(KEY_ESCAPE)
+
+	# um verme que revida: golpeia o p1
+	await levar(CAMPO)
+	var revida := await criarMob(VERME, CAMPO + Vector2i(-1, 1))
+	textos.clear()
+	p1.endInvincible()
+	var vida := p1.hp
+	revida.attackedBy = p1
+	revida.set_process(true)
+	checa(await ate(func() -> bool: return Array(textos).any(func(t: String) -> bool: return t.is_valid_int() or t in ['errou', 'desviou']), 15.0),
+			'o golpe do monstro mostra o número %s' % [textos])
+	revida.set_process(false)
+	checa(p1.hp == vida or mostra('Barras', 'Vida %d/' % p1.hp), 'a barra acompanha a vida (%d)' % p1.hp)
+	await acao('attack')
+	checa(selecionado() == mobDe(revida.id), 'quem golpeou o p1 vem antes do agressivo')
+	perto.set_process(false)
+	await limparMobs()
+	await tecla(KEY_ESCAPE)
+
+
+func _itens() -> void:
+	print('== Itens no chão ==')
+	await levar(CAMPO)
+	# o que os vermes do combate largaram
+	for solto: int in servidor().floorItems.keys(): servidor().clearFloorItem(solto)
+	var antes: int = p1.items.get(Item.flecha, 0)
+	textos.clear()
+	var id := servidor().makeItem(Item.flecha, 2, CAMPO.x + 4, CAMPO.y)
+	await quadros(2)
+	checa(itemDe(id) != null, 'o item aparece no chão')
+	await cliqueNo(itemDe(id))
+	checa(await ate(func() -> bool: return p1.items.get(Item.flecha, 0) == antes + 2), 'o clique vai até ele e pega')
+	checa(await ate(func() -> bool: return itemDe(id) == null), 'e ele sai do chão')
+	checa(Array(textos).any(func(t: String) -> bool: return t.ends_with(' x2')), 'o nome do item sobe %s' % [textos])
+
+	# a tecla pega em volta; segurada, um atrás do outro
+	await levar(CAMPO)
+	for i in 3: servidor().makeItem(Item.flecha, 1, p1.cell.x, p1.cell.y)
+	await quadros(2)
+	await acao('pickup')
+	checa(p1.items[Item.flecha] == antes + 3, 'a ação pickup pega um')
+	Input.action_press('pickup')
+	await quadros(8)
+	Input.action_release('pickup')
+	checa(p1.items[Item.flecha] == antes + 5, 'segurada, pega os outros (%d)' % p1.items[Item.flecha])
+
+	# Shift + clique: todos em volta
+	for d: int in [3, 6]: id = servidor().makeItem(Item.flecha, 1, CAMPO.x + d, CAMPO.y)
+	await quadros(2)
+	await cliqueNo(itemDe(id), MOUSE_BUTTON_LEFT, true)
+	checa(await ate(func() -> bool: return p1.items[Item.flecha] == antes + 7, 10.0), 'Shift + clique pega todos em volta')
+	await ate(func() -> bool: return 'Automático' not in (da('Selecionado') as Label).text)
+
+	# o item de outro jogador, na vez dele
+	var outro := PlayerServer.new()
+	outro.name = 'outro'
+	outro.cell = CAMPO
+	servidor().add_child(outro)
+	textos.clear()
+	await levar(CAMPO)
+	id = servidor().addFloorItem(Item.flecha, 1, CAMPO, [outro, null, null] as Array[PlayerServer])
+	await quadros(2)
+	Input.action_press('pickup')
+	await acao('pickup')
+	await quadros(10)
+	Input.action_release('pickup')
+	var recusas := Array(textos).count('O item é de outra pessoa.')
+	checa(p1.items[Item.flecha] == antes + 7 and recusas > 0, 'o item de outro não vem, e avisa')
+	checa(recusas <= 2, 'segurada, a tecla não repete o pedido recusado (%d avisos)' % recusas)
+	servidor().clearFloorItem(id)
+	outro.queue_free()
+	await quadros(2)
+
+
+func _inventario() -> void:
+	print('== Inventário ==')
+	var painel := da('Inventario') as Control
+	var lista := painel.find_children('*', 'ItemList', true, false)[0] as ItemList
+	await tecla(KEY_I)
+	checa(not painel.visible, 'a tecla I esconde')
+	await tecla(KEY_I)
+	checa(painel.visible, 'e mostra')
+	_clicarItem(lista, Item.adaga)
+	await quadros(2)
+	checa(p1.isEquipped(Item.adaga), 'o clique equipa a adaga')
+	checa('[E]' in lista.get_item_text(_linha(lista, Item.adaga)), 'ela fica marcada na lista')
+	checa(jogo.jogador.get('_itens').values().has(Item.adaga), 'e vai para a camada do jogador')
+	_clicarItem(lista, Item.adaga)
+	await quadros(2)
+	checa(not p1.isEquipped(Item.adaga), 'o clique de novo tira')
+	_clicarItem(lista, Item.saiaAlgodao)
+	await quadros(2)
+	checa(not p1.isEquipped(Item.saiaAlgodao), 'o servidor recusa a saia (feminina)')
+
+	var flechas: int = p1.items[Item.flecha]
+	var noChao := servidor().floorItems.size()
+	_clicarItem(lista, Item.flecha, MOUSE_BUTTON_RIGHT)
+	await quadros(2)
+	checa(p1.items[Item.flecha] == flechas - 1 and servidor().floorItems.size() == noChao + 1, 'o botão direito larga um no chão')
+	_clicarItem(lista, Item.croconut)
+	checa(await ate(func() -> bool: return box.visible, 1.0), 'o clique usa o croconut, que conversa')
+	await _terminarConversa()
+
+
+func _linha(lista: ItemList, item: int) -> int:
+	for i in lista.item_count:
+		if lista.get_item_metadata(i) == item: return i
+	return -1
+
+
+func _clicarItem(lista: ItemList, item: int, botao := MOUSE_BUTTON_LEFT) -> void:
+	lista.item_clicked.emit(_linha(lista, item), Vector2.ZERO, botao)
+
+
+func _avisos() -> void:
+	print('== Avisos ==')
+	textos.clear()
+	p1.message('Olá!')
+	checa('Olá!' in textos, 'o message sobe do jogador')
+	p1.getExp(p1.nextBaseExp() - p1.baseExp)
+	await quadros(2)
+	checa('nível 51!' in textos and mostra('Barras', 'Nível 51'), 'o nível novo aparece')
+	var fred := npcDe('fred')
+	servidor().disableNpc('fred')
+	checa(not fred.visible, 'o NPC desligado some')
+	servidor().enableNpc('fred')
+	checa(fred.visible, 'e volta')
+
+
+func _morte() -> void:
+	print('== Morte ==')
+	await levar(CAMPO)
+	await clique(doTile(CAMPO + Vector2i(6, 0)))
+	await quadros(5)
+	p1.takeDamage(99999)
+	await quadros(2)
+	var aviso := da('AvisoMorte') as Control
+	checa(aviso.visible and jogo.jogador.morto, 'o jogador deita e o aviso aparece')
+	var onde := p1.cell
+	await clique(doTile(CAMPO + Vector2i(-4, 0)))
+	await segundos(0.4)
+	checa(p1.cell == onde, 'morto, não anda')
+	await acao('ui_accept')
+	checa(not p1.isDead() and not aviso.visible and not jogo.jogador.morto, 'o botão Reviver (pelo ui_accept) revive')
+	checa(p1.hp < p1.maxHp and mostra('Barras', 'Vida %d/' % p1.hp), 'com metade da vida')
+	checa(await ate(func() -> bool: return mapaNaTela() == '007-4'), 'e leva ao hospital (%s)' % mapaNaTela())
+	await segundos(0.5)
+	checa(jogo.mapa.cellAt(jogo.jogador.position) == p1.cell, 'no tile do ponto de retorno %s' % p1.cell)
+
+
+func _warp() -> void:
+	print('== Warp ==')
+	checa(npcDe('fred') == null and not seres('TmwNpc').is_empty(), 'os NPCs são os do 007-4')
+	await levar(Vector2i(100, 29))
+	await clique(doTile(Vector2i(100, 32)))
+	checa(await ate(func() -> bool: return servidor().name == '007'), 'andar até a porta leva ao 007')
+	checa(await ate(func() -> bool: return mapaNaTela() == '007'), 'a tela troca de mapa')
+	await segundos(0.5)
+	checa(jogo.mapa.cellAt(jogo.jogador.position) == p1.cell, 'o jogador sai no tile do warp %s' % p1.cell)
+	checa(npcDe('fred') != null, 'os NPCs do 007 voltam')
+	var aqui := p1.cell
+	await clique(doTile(aqui + Vector2i(0, 4)))
+	checa(await ate(func() -> bool: return p1.cell != aqui), 'e ele anda no mapa novo')

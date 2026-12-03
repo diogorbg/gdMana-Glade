@@ -110,7 +110,8 @@ static func eventOf(e: Callable) -> Array:
 
 ## O que o cliente recebe (ver Map.mobList).
 func info() -> Dictionary:
-	return {'id': id, 'mobClass': spawn.mobClass, 'cell': cell, 'speed': status.speed, 'path': _path.duplicate()}
+	return {'id': id, 'mobClass': spawn.mobClass, 'cell': cell, 'speed': status.speed, 'path': _path.duplicate(),
+		'aggressive': status.mode & MobRes.Mode.AGGRESSIVE != 0}
 
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_msec()
@@ -318,7 +319,7 @@ func _attack() -> void:
 	if d >= 2 and not map().isPathClear(cell, p.cell): return
 	var r := Battle.mobAttack(status, p, _othersOnPlayer(p))
 	lastHit = r['hit']
-	map().mobHitPlayer.emit(id, p, r['damage'], r['hit'])
+	map().mobHitPlayer.emit(id, p, r['damage'], r['hit'], status.adelay)
 	p.takeDamage(r['damage'])
 
 ## O mob_target e o mob_check_attack: no mapa, vivo e sem a invencibilidade.

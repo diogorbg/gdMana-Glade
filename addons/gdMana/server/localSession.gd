@@ -1,0 +1,60 @@
+class_name LocalSession extends PlayerSession
+
+## A sessão do jogador com o servidor no mesmo processo (o "tudo junto"): liga o
+## PlayerSession a um PlayerServer.
+##   session = LocalSession.new($Servidor/mapa/p1)
+##
+## O jogador não guarda a sessão (as conexões dos sinais não seguram): quem a
+## segura é o cliente.
+
+var player: PlayerServer
+
+func _init(playerServer: PlayerServer) -> void:
+	player = playerServer
+
+func isInvincible() -> bool: return player.isInvincible()
+func isTalking() -> bool: return player.currentNpc != null
+
+func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
+	player.channel = dialog
+	player.lang = lang
+	playerName = player.playerName
+	female = player.isFemale()
+	stats = player.statList()
+	items = player.items.duplicate()
+	equipment = player.equipment.duplicate()
+	player.statusChanged.connect(setStat)
+	player.itemChanged.connect(_onItemChanged)
+	player.equipChanged.connect(setEquip)
+	player.died.connect(died.emit)
+	player.respawned.connect(respawned.emit)
+	player.leveledUp.connect(leveledUp.emit)
+	player.pickedUp.connect(pickedUp.emit)
+	player.pickupFailed.connect(pickupFailed.emit)
+	player.messaged.connect(messaged.emit)
+	entered.emit()
+	player.world = world # manda o mapa atual
+
+func _onItemChanged(item: int, _before: int, after: int) -> void: setItem(item, after)
+
+func moveTo(cell: Vector2i) -> void: player.moveTo(cell)
+func attack(mobId: int) -> void: player.attack(mobId)
+func stopAttack() -> void: player.stopAttack()
+func takeItem(floorId: int) -> void: player.takeItem(floorId)
+func dropItem(item: int, amount: int) -> void: player.dropItem(item, amount)
+func unequip(item: int) -> void: player.unequip(item)
+func respawn() -> void: player.respawn()
+
+@warning_ignore("missing_await") # o fim da conversa vem pelo DialogChannel
+func talk(npcId: String) -> void: player.talkNpc(npcId)
+
+# O cliente pode pedir qualquer item: o que não serve é ignorado aqui, porque
+# no PlayerServer ele é erro do script.
+
+func equip(item: int) -> void:
+	var res := Registry.getItem(item)
+	if res and res.loc: player.equip(item)
+
+@warning_ignore("missing_await")
+func useItem(item: int) -> void:
+	if ItemUse.canUse(item): player.useItem(item)

@@ -66,11 +66,11 @@ O `mob_init`: os atributos da classe com as mutações sorteadas ao nascer (`mut
 
 ## O que o cliente sabe
 
-O cliente não lê os `Mob`. O `map.mobList()` dá os vivos, cada um como `{'id', 'mobClass', 'cell', 'speed', 'path'}` (`path`: os tiles que faltam do caminho atual). Depois, os sinais do `Map`, que chegam ao cliente pelo `player.world` (`docs/gdmana.md`, "O que o cliente vê"; lá o jogador vai pelo nome):
+O cliente não lê os `Mob`. O `map.mobList()` dá os vivos, cada um como `{'id', 'mobClass', 'cell', 'speed', 'path', 'aggressive'}` (`path`: os tiles que faltam do caminho atual; `aggressive`: ataca quem chega perto, um extra do gdMana que o servidor do TMW não manda). Depois, os sinais do `Map`, que chegam ao cliente pelo `player.world` (`docs/gdmana.md`, "O que o cliente vê"; lá o jogador vai pelo nome):
 
 - `mobSpawned(info)`: nasceu ou renasceu (o mesmo dicionário).
 - `mobWalked(mobId, path)`: o caminho novo, a partir do próximo tile (com um tile só, ele para nele).
 - `mobDied(mobId)`.
-- `playerHitMob(player, mobId, damage, hit)` e `mobHitPlayer(mobId, player, damage, hit)`: os golpes (até os que erraram, com dano 0).
+- `playerHitMob(player, mobId, damage, hit, delay)` e `mobHitPlayer(mobId, player, damage, hit, delay)`: os golpes (até os que erraram, com dano 0). O `delay` é o `adelay` de quem golpeou.
 
-O corpo é do cliente. Na `testePraiaPorto` (`docs/cenas-de-teste.md`), a mira lê o alvo e o modo direto do `Mob`; pela rede, o cliente teria de deduzir pelos golpes.
+O corpo é do cliente. Na `testePraiaPorto` (`docs/cenas-de-teste.md`), a mira deduz pelos golpes quem está atacando o jogador: o servidor não conta o alvo do monstro.

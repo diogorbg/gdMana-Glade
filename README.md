@@ -21,6 +21,7 @@ Duas bibliotecas para **The Mana World (TMW)** na **Godot 4.7**, ainda experimen
 | `testes/testeRede.tscn` | Conversa pela rede (ENet, só local): um servidor com os NPCs e clientes que só mostram a caixa de diálogo. Rode duas instâncias (*Depurar > Personalizar Instâncias de Execução*, argumentos `--servidor` e `--cliente`) ou escolha o papel pelos botões. |
 | `testes/testePraiaPorto.tscn` | Mapas 007 (Praia do Porto) e 007-4 (Vila dos Pescadores) do TMW-BR, com os NPCs e os monstros: o jogador anda, conversa e passa pelos warps entre os dois. |
 | `testes/testePraiaPorto3d.tscn` | O `testePraiaPorto` mostrado em 3D. |
+| `testes/testeCliente.tscn` | Joga o `testePraiaPorto` sozinho, por um roteiro de cliques e teclas, e confere o resultado. |
 
 ## Estrutura
 
@@ -28,8 +29,8 @@ As pastas de dados são separadas pelo destino: o `server-data/` vai só para o 
 
 ```
 addons/gdMana/        módulo gdMana, independente do jogo
-  shared/             DialogChannel, NetDialog, Registry, ItemRes, ItemTableRes
-  server/             ScriptRes, ScriptNode, WarpNode, Option, Map, PlayerServer, Server, ConsoleChannel, SimulatedChannel, NetChannel
+  shared/             DialogChannel, WorldChannel, PlayerSession, NetDialog, Registry, ItemRes, ItemTableRes
+  server/             ScriptRes, ScriptNode, WarpNode, Option, Map, PlayerServer, LocalSession, Server, ConsoleChannel, SimulatedChannel, NetChannel
   client/             DialogBox, UiChannel, NetDialogClient
 addons/manaGlade/     biblioteca Mana GlaDe, independente do jogo: TmxMap, TmwSprite, TmwMob, TmwNpc, TmwItems, jogador.tscn
 addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela)
@@ -211,6 +212,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.touchNpc(npcId)` | Roda o `_onTouch()` do NPC e espera, como se o jogador entrasse na área (útil em teste). |
 | `player.warped(map, cell)` | Sinal do warp, no servidor (o cliente troca de mapa pelo `player.world`). |
 | `player.world` (`WorldChannel`) / `WorldView` / `map.sendMap(player)` | O que o jogador vê do mapa (NPCs, monstros, itens no chão, golpes), como o `channel` é a conversa / o lado do cliente local, que guarda o mapa e avisa por sinais / manda o mapa inteiro (`docs/gdmana.md`, "O que o cliente vê"). |
+| `PlayerSession` / `LocalSession.new(player)` / `player.statList()` | O jogador como o cliente o vê (estado, sinais e pedidos), sem conhecer o `PlayerServer` / a versão com o servidor no mesmo processo / o status inteiro, para quem entra (`docs/gdmana.md`, "A sessão do jogador"). |
 | `player.equipChanged(item, pos, equipado)` / `player.equipment` | Sinal do equipamento (equipar, tirar, ou o `delItem` do último item equipado), para o cliente trocar o sprite / o item de cada posição (um bit de `ItemRes.Loc` por chave). |
 | `map.getMap(id)` / `map.touchAt(cell)` | O mapa carregado `id` (um irmão do `Map`) / o warp ou NPC de área que cobre o tile (se as áreas se sobrepõem, vale o primeiro filho). |
 | `map.grid` (`MapGrid`) / `map.isWall(cell)` / `map.findPath(de, para)` | As paredes do mapa (o `.gat` do eAthena; no TMW-BR, salvas pelo `bakeTmx.gd` em `server-data/maps/`) / se o tile é parede ou fora do mapa / o caminho tile a tile desviando delas (o mesmo do cliente). |
@@ -225,7 +227,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.takeDamage(dano)` / `player.died` | O golpe recebido (o `pc_damage` do eAthena): tira da vida e, sem ela, mata (sinal `died`; do nível 20 em diante, perde metade da exp do nível). |
 | `player.respawn()` / `player.respawned` | O "reviver" do cliente: o morto volta com metade da vida, no ponto de retorno (sinal `respawned` antes do warp). |
 | `player.leveledUp(nivel)` | Sinal da subida de nível, para o efeito do cliente. |
-| `player.statusChanged(tipo, valor)` | Sinal de um valor do status que mudou (`PlayerServer.Stat`: vida, mana, os máximos, nível, exp, pontos e atributos), para as barras do cliente (o `clif_updatestatus` do eAthena). |
+| `player.statusChanged(tipo, valor)` | Sinal de um valor do status que mudou (`PlayerServer.Stat`: vida, mana, os máximos, nível, exp, pontos, atributos e alcance), para as barras do cliente (o `clif_updatestatus` do eAthena). |
 | `player.isInvincible()` / `player.endInvincible()` | Os monstros ignoram o jogador 5 s depois de entrar no jogo, do warp e do respawn; andar, usar um item ou atacar acaba antes. |
 | `PlayerServer.setupLevels(exp.txt, statpoint.txt)` | Lê as tabelas de nível do jogo, no formato do eAthena (no `db`: as do TMW-BR, em `server-data/npcsTmwBr/`). |
 | `listQuests()`, `listItems()`, `player.listStatus()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |

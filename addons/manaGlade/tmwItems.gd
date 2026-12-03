@@ -71,6 +71,12 @@ static func descriptionOf(id: int) -> String:
 	return info.description if info else ''
 
 
+## Se o item se equipa (o type equip-* do items.xml).
+static func isEquipment(id: int) -> bool:
+	var info := infoOf(id)
+	return info != null and info.type.begins_with('equip-')
+
+
 ## O ícone do item, já com a tinta (null se ele não tem ícone ou a imagem não
 ## está no projeto). Fica guardado depois da primeira vez.
 static func iconOf(id: int) -> Texture2D:

@@ -15,12 +15,12 @@ extends Node2D
 ##   para chegar perto, como atrás de um balcão, fala do tile mais perto a que
 ##   chegou, a até AREA_NPC tiles).
 ## - botão direito: um monstro com o corpo até RAIO_MIRA tiles do mouse vira o
-##   alvo (marcado em vermelho): o já marcado, senão quem está atacando o p1,
+##   alvo (marcado em vermelho): o já marcado, senão quem o golpeou há pouco,
 ##   senão um agressivo, senão o mais perto do mouse (ver _prioridade). O Ctrl
 ##   (o keyTargetAttack do ManaVerse) e o X do controle fazem o mesmo em volta
 ##   do jogador (RAIO_AUTO), e segurados passam ao próximo. O
 ##   jogador vai até ele para atacar, seguindo-o se ele andar. No alcance da
-##   arma (p1.attackRange), a cena pede o ataque ao servidor (p1.attack), que
+##   arma (o ATTACK_RANGE), a cena pede o ataque (sessao.attack) ao servidor, que
 ##   golpeia enquanto ele estiver perto. A cada golpe (mundo.playerHitMob), o
 ##   jogador mostra a animação (com arco, a flecha voa: TmwMissile), e o número
 ##   do dano pula do monstro (NumeroDano). Sem monstro no círculo, nada muda.
@@ -30,7 +30,7 @@ extends Node2D
 ## - Shift + clique direito: o ataque automático (o próximo monstro em volta,
 ##   pela _prioridade, até acabarem).
 ## - clique num item no chão: vai até ele (a até 1 tile) e pede ao servidor
-##   para pegar (p1.takeItem). A ação pickup (o Z do ManaVerse e o A do
+##   para pegar (sessao.takeItem). A ação pickup (o Z do ManaVerse e o A do
 ##   controle) pega o item do tile do jogador ou, sem ele, um em volta;
 ##   segurada, continua pegando. Shift + clique no item: pega todos em volta.
 ## - Shift + clique no resto: só seleciona (o nome e os números do monstro
@@ -43,8 +43,9 @@ extends Node2D
 ## A pega o item, pela pickup). Na conversa, o direcional escolhe a opção e o A
 ## (que também está na ui_accept) avança.
 ##
-## O que a cena sabe do mapa vem do WorldView (o p1.world; docs/gdmana.md, "O
-## que o cliente vê"), e não do Map. Os NPCs são os do servidor
+## O que a cena sabe do jogador vem da PlayerSession (a sessao; docs/gdmana.md,
+## "A sessão do jogador"), e o que sabe do mapa, do WorldView (o mundo; lá, "O
+## que o cliente vê"), e não do PlayerServer nem do Map. Os NPCs são os do servidor
 ## (server-data/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn, um Map do gdMana com o
 ## jogador p1): para cada NPC do mundo.npcs, a cena cria um TmwNpc (só o visual
 ## e o clique) no tile dele, que some e aparece pelo npcChanged
@@ -56,26 +57,27 @@ extends Node2D
 ## sinais do mundo. O golpe do monstro (mobHitPlayer) mostra a animação dele e
 ## o número em cima do jogador.
 ##
-## Morte: no p1.died, o jogador fica deitado e aparece o aviso, com o botão
-## Reviver (p1.respawn), que o leva ao ponto de retorno, o hospital (p1.saveMap,
-## no 007-4). Embaixo, à esquerda, as barras de vida, mana e exp do p1, com o
-## nível e os pontos de atributo; o p1.leveledUp mostra o nível novo em cima dele.
+## Morte: no sessao.died, o jogador fica deitado e aparece o aviso, com o botão
+## Reviver (sessao.respawn), que o leva ao ponto de retorno, o hospital (p1.saveMap,
+## no 007-4). Embaixo, à esquerda, as barras de vida, mana e exp, com o
+## nível e os pontos de atributo; o sessao.leveledUp mostra o nível novo em cima dele.
 ##
 ## Warps: o servidor tem os mapas 007 e 007-4 (Vila dos Pescadores, o interior
 ## das casas), irmãos em Servidor, com os warps (WarpNode) dos _warps.txt. A
-## cada tile novo do jogador, a cena avisa o servidor (p1.moveTo), que decide
+## cada tile novo do jogador, a cena avisa o servidor (sessao.moveTo), que decide
 ## se é um warp. No mundo.mapEntered, a cena (com a tela escura, num círculo
 ## que fecha em volta do jogador: fadeCircular) troca o .tmx, os NPCs e os
-## monstros pelos do mapa em que o p1 está agora (o maps/<id>.tmx dos dados).
+## monstros pelos do mapa em que ele está agora (o maps/<id>.tmx dos dados).
 ## O jogador começa no p1.cell, na frente do hospital.
 ##
 ## Inventário (à direita; I mostra e esconde): o clique num item pede ao
-## servidor para equipar ou tirar (p1.equip/unequip) ou para usar (p1.useItem),
-## e o botão direito, para largar um no chão (p1.dropItem; com Shift, todos).
+## servidor para equipar ou tirar (equip/unequip) ou para usar (useItem),
+## e o botão direito, para largar um no chão (dropItem; com Shift, todos).
 ## O p1 começa com os ITENS_INICIAIS, e o que o servidor equipa aparece no
-## jogador pelo sinal p1.equipChanged.
+## jogador pelo sinal sessao.equipChanged.
 
 const Item = Enums.Item
+const Stat = PlayerSession.Stat
 ## Para testar o equipamento: um de cada posição, a Setzer e o Escudo de Aço da
 ## espada da rocha (os dois pedem o nível 50, e o p1 começa nele), a saia,
 ## que é só feminina (o p1 é masculino), e o arco com dois tipos de flecha.
@@ -116,7 +118,7 @@ const ALCANCE := 2
 ## mais perto a que chegou, o jogador fala dali, se está a até isso (o que o
 ## servidor aceita: Map.isNpcNear, o npc_checknear do eAthena; o ManaVerse não
 ## confere).
-const AREA_NPC := Map.AREA_SIZE + 1
+const AREA_NPC := MapGrid.AREA_SIZE + 1
 ## O ponto que decide o NPC mais perto fica esta distância à frente do jogador,
 ## para preferir quem está na frente a quem está atrás.
 const FRENTE := 24.0
@@ -125,7 +127,10 @@ const RAIO_MIRA := 2.0
 ## Raio em volta do jogador, em tiles, do Ctrl (o alvo mais perto) e do
 ## automático (o próximo monstro ou item).
 const RAIO_AUTO := 9.0
-## O monstro que morreu com a flecha do p1 voando cai na tela quando ela chega,
+## Quem golpeou o jogador há até isso, em ms, é a preferência da mira: dois
+## golpes do monstro mais lento, com folga (ver _prioridade).
+const GOLPE_RECENTE := 5000
+## O monstro que morreu com a flecha do jogador voando cai na tela quando ela chega,
 ## ou depois deste tempo, em segundos, se ela se perder (ver _morreu).
 const MORTE_MAX := 2.0
 ## O clique num NPC que se arrasta mais que isso (pixels da tela) vira um
@@ -145,7 +150,7 @@ const COR_ERROU_NO_JOGADOR := Color('#ffff00')
 const COR_NIVEL := Color.GOLD
 ## O aviso do item pego (o PICKUP_INFO do ManaVerse).
 const COR_PEGOU := Color('#28dc28')
-## O aviso do servidor (p1.messaged): no ManaVerse vai para o chat, que a cena não tem.
+## O aviso do servidor (sessao.messaged): no ManaVerse vai para o chat, que a cena não tem.
 const COR_AVISO := Color.WHITE
 ## As cores das barras (vida, mana e exp).
 const COR_VIDA := Color('#c83232')
@@ -171,20 +176,21 @@ enum Auto { NADA, ATACAR, PEGAR }
 @onready var mapa: TmxMap = $Mapa
 @onready var jogador: CharacterBody2D = $Jogador
 @onready var camera: Camera2D = $Jogador/Camera2D
+## O jogador no servidor, só para o que é do teste: a sessão, os ITENS_INICIAIS
+## e o _descrever. O resto vem da sessao.
 @onready var p1: PlayerServer = $"Servidor/007/p1"
 @onready var box: DialogBox = $Interface/DialogBox
 @onready var rotuloInfo: Label = $Interface/Info
 @onready var botaoTelaCheia: CheckButton = $Interface/TelaCheia
 
-## O mapa como o cliente o vê (o p1.world): a fonte dos NPCs, monstros, itens
-## no chão e golpes.
+## O jogador como o cliente o vê (vida, inventário, equipamento) e os pedidos
+## ao servidor.
+var sessao: PlayerSession
+## O mapa como o cliente o vê: a fonte dos NPCs, monstros, itens no chão e golpes.
 var mundo := WorldView.new()
 ## O id do mapa que está na tela. No fade da troca, o mundo já é o do mapa
 ## novo, e os avisos dele esperam o _carregar (ver _naTela).
 var _mapaNaTela := ''
-## O mapa do servidor que está na tela (o do p1), lido direto só pela
-## _prioridade, o _descrever e o _golpeNoJogador (o alvo e o status do Mob).
-var servidor: Map
 ## Zoom da janela, para voltar a ele quando sai da tela cheia.
 var zoomJanela := Vector2.ONE
 ## Os NPCs criados por _criarNpcs.
@@ -199,7 +205,7 @@ var monstros: Dictionary[int, TmwMob] = {}
 var _mortos: Dictionary[TmwMob, bool] = {}
 ## As classes sem sprite no monsters.xml (avisadas uma vez).
 var _semSprite: Dictionary[int, bool] = {}
-## O painel do inventário e a lista dos itens do p1 (ver _criarInventario).
+## O painel do inventário e a lista dos itens (ver _criarInventario).
 var inventario: PanelContainer
 var listaItens: ItemList
 ## O ser selecionado (Shift + clique, ou o alvo do ataque) e o texto dele.
@@ -232,7 +238,10 @@ var _centroAuto := Vector2.ZERO
 ## não deu para chegar, e o item que o servidor não deu (senão, tentariam a
 ## cada quadro). Esvazia a cada comando novo.
 var _pulados: Array[TmwBeing] = []
-## Os golpes do p1 cujo dano ainda não apareceu (a flecha voando), por
+## Quando (Time.get_ticks_msec) cada monstro golpeou o jogador pela última vez,
+## pelo id (ver _prioridade).
+var _golpeouEm: Dictionary[int, int] = {}
+## Os golpes do jogador cujo dano ainda não apareceu (a flecha voando), por
 ## monstro: a morte dele, na tela, espera o último (ver _morreu).
 var _acertosPendentes: Dictionary[TmwMob, int] = {}
 ## O círculo da mira, para depurar (ver _mirarEm).
@@ -246,7 +255,7 @@ var _tweenFade: Tween
 ## último warp, se vier outro no meio do fade (o mapa é o do mundo).
 var _trocando := false
 var _destinoCell := Vector2i.ZERO
-## As barras do p1 (ver _criarBarras): vida, mana e exp, e o texto do nível.
+## As barras do jogador (ver _criarBarras): vida, mana e exp, e o texto do nível.
 var barraVida: ProgressBar
 var barraMana: ProgressBar
 var barraExp: ProgressBar
@@ -268,8 +277,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	botaoTelaCheia.toggled.connect(_telaCheia)
-	p1.channel = UiChannel.new(box)
-	p1.lang = TranslationServer.get_locale()
+	sessao = LocalSession.new(p1)
 	mundo.mapEntered.connect(_teleportado)
 	mundo.npcChanged.connect(_npcMudou)
 	mundo.npcTalked.connect(_npcFalou)
@@ -280,14 +288,17 @@ func _ready() -> void:
 	mundo.mobDied.connect(_morreu)
 	mundo.playerHitMob.connect(_golpe)
 	mundo.mobHitPlayer.connect(_golpeNoJogador)
-	p1.died.connect(_jogadorMorreu)
-	p1.respawned.connect(_jogadorReviveu)
-	p1.leveledUp.connect(_subiuDeNivel)
-	p1.statusChanged.connect(_atualizarBarras.unbind(2))
-	p1.pickedUp.connect(_pegou)
-	p1.pickupFailed.connect(_naoPegou)
-	p1.messaged.connect(_avisoDoServidor)
-	jogador.genero = 'female' if p1.isFemale() else 'male'
+	sessao.entered.connect(_entrou)
+	sessao.died.connect(_jogadorMorreu)
+	sessao.respawned.connect(_jogadorReviveu)
+	sessao.leveledUp.connect(_subiuDeNivel)
+	sessao.statusChanged.connect(_atualizarBarras.unbind(2))
+	sessao.pickedUp.connect(_pegou)
+	sessao.pickupFailed.connect(_naoPegou)
+	sessao.messaged.connect(_avisoDoServidor)
+	sessao.equipChanged.connect(jogador.equipar)
+	sessao.equipChanged.connect(_atualizarInventario.unbind(3))
+	sessao.itemChanged.connect(_atualizarInventario.unbind(2))
 	jogador.interrompido.connect(_interrompido)
 	_criarInventario()
 	_criarInfoSelecionado()
@@ -295,14 +306,17 @@ func _ready() -> void:
 	_criarAvisoMorte()
 	_criarCirculoMira()
 	_criarFade()
-	_mostrarEquipamento()
-	p1.equipChanged.connect(jogador.equipar)
-	p1.equipChanged.connect(_atualizarInventario.unbind(3))
-	p1.itemChanged.connect(_atualizarInventario.unbind(3))
 	for item in ITENS_INICIAIS:
 		p1.addItem(item, ITENS_INICIAIS[item])
-	# manda o mapa do p1 (o mapEntered, que o mostra)
-	p1.world = mundo
+	# chegam o estado do jogador (o entered) e o mapa (o mapEntered, que o mostra)
+	sessao.enter(mundo, UiChannel.new(box), TranslationServer.get_locale())
+
+
+## O estado do jogador chegou (sessao.entered): mostra o que ele veste, tem e é.
+func _entrou() -> void:
+	jogador.genero = 'female' if sessao.female else 'male'
+	_mostrarEquipamento()
+	_atualizarBarras()
 
 
 func _physics_process(_delta: float) -> void:
@@ -319,14 +333,14 @@ func _physics_process(_delta: float) -> void:
 		_atacarSegurando()
 		_pegarSegurando()
 		_seguirAuto()
-		# o servidor decide se o tile é de um warp (e aí chama o _teleportado)
-		p1.moveTo(mapa.cellAt(jogador.position))
+		# o servidor decide se o tile é de um warp (e aí vem o _teleportado)
+		sessao.moveTo(mapa.cellAt(jogador.position))
 
 
-## O resto das barras muda pelo p1.statusChanged; a invencibilidade acaba
+## O resto das barras muda pelo sessao.statusChanged; a invencibilidade acaba
 ## sozinha, pelo relógio, sem aviso do servidor.
 func _process(_delta: float) -> void:
-	if p1.isInvincible() != _invencivel:
+	if sessao.isInvincible() != _invencivel:
 		_atualizarBarras()
 
 
@@ -391,16 +405,15 @@ func _mirarPerto() -> bool:
 
 
 ## A preferência da mira (menor = melhor): 0 é o já marcado (o alvo, ou o do
-## Shift + clique), 1 quem tem o p1 de alvo (atacando ou indo atacar), 2 o
-## agressivo (que ataca quem chega perto) e 3 os outros. O alvo e o modo são
-## lidos direto do servidor: pela rede, o cliente teria de deduzir pelos golpes.
+## Shift + clique), 1 quem golpeou o jogador há pouco (GOLPE_RECENTE), 2 o
+## agressivo (que ataca quem chega perto; só o servidor do gdMana diz) e 3 os
+## outros. O servidor não conta quem cada monstro persegue.
 func _prioridade(mob: TmwMob) -> int:
 	if mob == selecionado:
 		return 0
-	var m := servidor.getMob(mob.mobId)
-	if m and m.target == p1:
+	if Time.get_ticks_msec() - _golpeouEm.get(mob.mobId, -GOLPE_RECENTE) < GOLPE_RECENTE:
 		return 1
-	if m and m.status.mode & MobRes.Mode.AGGRESSIVE:
+	if mundo.mobs.get(mob.mobId, {}).get('aggressive', false):
 		return 2
 	return 3
 
@@ -471,7 +484,7 @@ func _itemPerto() -> TmwFloorItem:
 	var melhor: TmwFloorItem = null
 	var melhorDist := INF
 	for item in itensChao.values():
-		if Map.distance(item.cell, centro) > RAIO_AUTO or item in _pulados or not item.is_visible_in_tree():
+		if MapGrid.distance(item.cell, centro) > RAIO_AUTO or item in _pulados or not item.is_visible_in_tree():
 			continue
 		var dist := Vector2(item.cell - tile).length_squared()
 		if dist < melhorDist:
@@ -516,16 +529,14 @@ func _seguirObjetivo() -> void:
 		if acao == Acao.FALAR:
 			var npc := objetivo as TmwNpc
 			_esquecerObjetivo()
-			@warning_ignore("missing_await")
 			_falar(npc)
 		elif acao == Acao.PEGAR:
 			var item := objetivo as TmwFloorItem
 			_esquecerObjetivo()
-			if not p1.takeItem(item.floorId):
-				_pulados.append(item)  # de outro dono: o automático passa ao próximo
+			_pegar(item)
 		elif not _noAlcance:
 			_noAlcance = true
-			p1.attack((objetivo as TmwMob).mobId)
+			sessao.attack((objetivo as TmwMob).mobId)
 		return
 	_noAlcance = false
 	var tileObjetivo := _tileDe(objetivo)
@@ -541,15 +552,15 @@ func _seguirObjetivo() -> void:
 ## Se do [param tile] o jogador já alcança o objetivo (para a ação dele).
 func _perto(tile: Vector2i) -> bool:
 	# o item se pega a até 1 tile (o clif_parse_TakeItem)
-	var alcance: int = ALCANCE if acao == Acao.FALAR else 1 if acao == Acao.PEGAR else p1.attackRange
-	return Map.distance(tile, _tileDe(objetivo)) <= alcance
+	var alcance: int = ALCANCE if acao == Acao.FALAR else 1 if acao == Acao.PEGAR else sessao.getStat(Stat.ATTACK_RANGE)
+	return MapGrid.distance(tile, _tileDe(objetivo)) <= alcance
 
 
 ## O NPC aonde não dá para chegar perto (atrás de um balcão, ou noutra parte do
 ## mapa): parado no fim do caminho, se o [param tile] já é o mais perto a que
 ## se chega (o fim de um caminho novo dali), fala dali, a até AREA_NPC tiles.
 func _falarDaqui(tile: Vector2i) -> bool:
-	if acao != Acao.FALAR or jogador.andandoSozinho() or Map.distance(tile, _tileDe(objetivo)) > AREA_NPC:
+	if acao != Acao.FALAR or jogador.andandoSozinho() or MapGrid.distance(tile, _tileDe(objetivo)) > AREA_NPC:
 		return false
 	var caminho := mapa.findPath(tile, _tileDe(objetivo))
 	return caminho.is_empty() or caminho[-1] == tile
@@ -595,35 +606,35 @@ func _caminharAte(tile: Vector2i) -> void:
 func _esquecerObjetivo() -> void:
 	objetivo = null
 	_noAlcance = false
-	if p1:
-		p1.stopAttack()
+	if sessao:
+		sessao.stopAttack()
 	if jogador:
 		jogador.pararAtaque()
 
 
-## Um jogador golpeou um monstro (mundo.playerHitMob): o do p1 mostra a animação
+## Um jogador golpeou um monstro (mundo.playerHitMob): o deste mostra a animação
 ## no jogador, e todo golpe mostra o número em cima do monstro ("errou" no
-## dano 0). O do p1 com arco mostra o número quando a flecha chega (o aoAcertar
+## dano 0). O dele com arco mostra o número quando a flecha chega (o aoAcertar
 ## do atacar), e a morte que ele causou espera junto (ver _morreu).
-func _golpe(quem: String, mobId: int, dano: int, tipo: WorldChannel.Hit) -> void:
+func _golpe(quem: String, mobId: int, dano: int, tipo: WorldChannel.Hit, intervalo: int) -> void:
 	var mob: TmwMob = monstros.get(mobId)
 	if not mob:
 		return
-	if quem == p1.playerName:
+	if quem == sessao.playerName:
 		_acertosPendentes[mob] = _acertosPendentes.get(mob, 0) + 1
-		jogador.atacar(mob, p1.adelay / 1000.0, _mostrarGolpe.bind(mob, dano, tipo, true))
+		jogador.atacar(mob, intervalo / 1000.0, _mostrarGolpe.bind(mob, dano, tipo, true))
 	else:
 		_mostrarGolpe(mob, dano, tipo)
 	if mob == selecionado:
 		_atualizarInfoSelecionado()
 
 
-## O número do golpe em cima do [param mob]. O do p1 ([param doP1]) que era o
+## O número do golpe em cima do [param mob]. O do jogador ([param dele]) que era o
 ## último pendente mostra a morte que esperava por ele.
-func _mostrarGolpe(mob: TmwMob, dano: int, tipo: WorldChannel.Hit, doP1 := false) -> void:
+func _mostrarGolpe(mob: TmwMob, dano: int, tipo: WorldChannel.Hit, dele := false) -> void:
 	var cor := COR_CRITICO if tipo == WorldChannel.Hit.CRITICAL else COR_ERROU if tipo == WorldChannel.Hit.MISS else COR_DANO
 	_mostrarTexto(str(dano) if dano else 'errou', cor, mob.position)
-	if not doP1 or not _acertosPendentes.has(mob):
+	if not dele or not _acertosPendentes.has(mob):
 		return
 	_acertosPendentes[mob] -= 1
 	if _acertosPendentes[mob] <= 0:
@@ -631,13 +642,14 @@ func _mostrarGolpe(mob: TmwMob, dano: int, tipo: WorldChannel.Hit, doP1 := false
 		_mostrarMorte(mob)
 
 
-## Um monstro golpeou um jogador (mundo.mobHitPlayer): o monstro mostra a
-## animação, e, se foi no p1, o número pula do jogador, nas cores do ManaVerse.
-func _golpeNoJogador(mobId: int, quem: String, dano: int, tipo: WorldChannel.Hit) -> void:
+## Um monstro golpeou um jogador (mundo.mobHitPlayer): se foi este, o monstro
+## mostra a animação, e o número pula do jogador, nas cores do ManaVerse.
+func _golpeNoJogador(mobId: int, quem: String, dano: int, tipo: WorldChannel.Hit, intervalo: int) -> void:
 	var mob: TmwMob = monstros.get(mobId)
-	if quem != p1.playerName or not mob:
+	if quem != sessao.playerName or not mob:
 		return
-	mob.attack(jogador.position, servidor.getMob(mobId).status.adelay / 1000.0)
+	_golpeouEm[mobId] = Time.get_ticks_msec()
+	mob.attack(jogador.position, intervalo / 1000.0)
 	var texto := str(dano) if dano else 'desviou' if tipo == WorldChannel.Hit.DODGE else 'errou'
 	var cor := COR_DANO_NO_JOGADOR
 	if tipo in [WorldChannel.Hit.CRITICAL, WorldChannel.Hit.DODGE]:
@@ -659,13 +671,14 @@ func _mostrarTexto(texto: String, cor: Color, origem: Vector2) -> void:
 
 ## O monstro morreu (mundo.mobDied): sai da seleção e deixa de ser o objetivo na
 ## hora (o automático já passa ao próximo). Na tela, ele cai quando o dano que
-## o matou aparece: com a flecha do p1 ainda voando, quando ela chega (no
+## o matou aparece: com a flecha do jogador ainda voando, quando ela chega (no
 ## máximo em MORTE_MAX); senão, agora.
 func _morreu(mobId: int) -> void:
 	var mob: TmwMob = monstros.get(mobId)
 	if not mob:
 		return
 	_mortos[mob] = true
+	_golpeouEm.erase(mobId)
 	if mob == selecionado:
 		_selecionar(null)
 	if mob == objetivo:
@@ -703,27 +716,25 @@ func _presente(ser: TmwBeing) -> bool:
 			and not (ser is TmwMob and _mortos.has(ser as TmwMob))
 
 
-## O servidor deu o item do chão ao p1 (sinal p1.pickedUp): o nome do item
+## O servidor deu o item do chão ao jogador (sessao.pickedUp): o nome do item
 ## sobe de cima dele (o aviso do ManaVerse).
 func _pegou(item: int, quantidade: int) -> void:
 	var nome := tr(TmwItems.nameOf(item) if TmwItems.has(item) else Registry.getItem(item).name)
 	_mostrarTexto(nome + (' x%d' % quantidade if quantidade > 1 else ''), COR_PEGOU, jogador.position + Vector2(0, -32))
 
 
-## O message do eAthena (sinal p1.messaged): sobe de cima do jogador.
+## O message do eAthena (sessao.messaged): sobe de cima do jogador.
 func _avisoDoServidor(texto: String) -> void:
 	_mostrarTexto(texto, COR_AVISO, jogador.position + Vector2(0, -32))
 
 
-## O item ainda é de outro dono (sinal p1.pickupFailed).
+## O item ainda é de outro dono (sessao.pickupFailed).
 func _naoPegou(_floorId: int) -> void:
 	_mostrarTexto('O item é de outra pessoa.', COR_PEGOU, jogador.position + Vector2(0, -32))
 
 
 ## A ação pickup (o Z do pickUpItems do ManaVerse): pede o item do tile do
 ## jogador ou, sem ele, o primeiro em volta (a até 1 tile), menos os _pulados.
-## O que o servidor não dá (de outro dono) entra nos _pulados, para a ação
-## segurada não pedir de novo a cada quadro.
 func _pegarPerto() -> void:
 	if not _livre():
 		return
@@ -734,8 +745,15 @@ func _pegarPerto() -> void:
 		if achado and achado not in _pulados:
 			item = achado
 			break
-	if item and not p1.takeItem(item.floorId):
-		_pulados.append(item)
+	if item:
+		_pegar(item)
+
+
+## Pede o item ao servidor, uma vez só: ele entra nos _pulados, para a ação
+## segurada e o automático passarem ao próximo (o servidor pode não dar).
+func _pegar(item: TmwFloorItem) -> void:
+	_pulados.append(item)
+	sessao.takeItem(item.floorId)
 
 
 ## O item no chão no [param tile] (o de cima, se há mais de um; null = nenhum).
@@ -757,7 +775,7 @@ func _vizinhos(tile: Vector2i) -> Array[Vector2i]:
 	return lista
 
 
-## O p1 morreu (p1.died): o jogador deita, esquece o que ia fazer, e o aviso
+## O jogador morreu (sessao.died): ele deita, esquece o que ia fazer, e o aviso
 ## de morte aparece, com uma frase sorteada.
 func _jogadorMorreu() -> void:
 	_esquecerObjetivo()
@@ -771,19 +789,19 @@ func _jogadorMorreu() -> void:
 	_botaoReviver.grab_focus()
 
 
-## O botão Reviver: pede ao servidor. A volta vem pelo p1.respawned, e a troca
+## O botão Reviver: pede ao servidor. A volta vem pelo sessao.respawned, e a troca
 ## de mapa, pelo mundo.mapEntered.
 func _reviver() -> void:
-	p1.respawn()
+	sessao.respawn()
 
 
-## O p1 voltou (p1.respawned): o jogador levanta, e o aviso some.
+## O jogador voltou (sessao.respawned): ele levanta, e o aviso some.
 func _jogadorReviveu() -> void:
 	avisoMorte.visible = false
 	jogador.reviver()
 
 
-## O p1 subiu de nível (p1.leveledUp): o nível novo pula de cima da cabeça dele.
+## O jogador subiu de nível (sessao.leveledUp): o nível novo pula de cima da cabeça dele.
 func _subiuDeNivel(nivel: int) -> void:
 	_mostrarTexto('nível %d!' % nivel, COR_NIVEL, jogador.position + Vector2(0, -32))
 
@@ -839,10 +857,11 @@ func _atualizarInfoSelecionado() -> void:
 		infoSelecionado.text += '\nAutomático: %s em volta (Esc desliga)' % ('atacando' if auto == Auto.ATACAR else 'pegando os itens')
 
 
-## O "investigar": o nome e os números de combate do monstro, lidos do servidor.
+## O "investigar": o nome e os números de combate do monstro, lidos direto do
+## servidor do teste (o cliente de verdade não os tem).
 func _descrever(mob: TmwMob) -> String:
 	var texto := '%s (%d)' % [mob.displayName, mob.monster]
-	var m := servidor.getMob(mob.mobId)
+	var m := (p1.get_parent() as Map).getMob(mob.mobId)
 	if not m:
 		return texto
 	var st := m.status
@@ -860,9 +879,9 @@ func _criarInfoSelecionado() -> void:
 	rotuloInfo.add_sibling(infoSelecionado)
 
 
-## As barras do p1, embaixo à esquerda: o nível e os pontos de atributo, e a
+## As barras do jogador, embaixo à esquerda: o nível e os pontos de atributo, e a
 ## vida, a mana e a exp, com os números por cima (como a janela de status do
-## ManaVerse). Atualizadas pelo p1.statusChanged (_atualizarBarras).
+## ManaVerse). Atualizadas pelo sessao.statusChanged (_atualizarBarras).
 func _criarBarras() -> void:
 	var painel := PanelContainer.new()
 	painel.name = 'Barras'
@@ -882,7 +901,6 @@ func _criarBarras() -> void:
 	$Interface.add_child(painel)
 	# atrás da caixa de diálogo
 	$Interface.move_child(painel, box.get_index())
-	_atualizarBarras()
 
 
 func _criarBarra(caixa: VBoxContainer, cor: Color) -> ProgressBar:
@@ -912,16 +930,21 @@ func _criarBarra(caixa: VBoxContainer, cor: Color) -> ProgressBar:
 func _atualizarBarras() -> void:
 	if not barraVida:
 		return
-	var proximo := p1.nextBaseExp()
-	_invencivel = p1.isInvincible()
-	textoNivel.text = 'Nível %d · %d pontos de atributo%s' % [p1.baseLevel, p1.statusPoint,
+	_invencivel = sessao.isInvincible()
+	textoNivel.text = 'Nível %d · %d pontos de atributo%s' % [sessao.getStat(Stat.BASE_LEVEL), sessao.getStat(Stat.STATUS_POINT),
 			' · invencível' if _invencivel else '']
-	_mostrarBarra(barraVida, p1.hp, p1.maxHp, 'Vida %d/%d' % [p1.hp, p1.maxHp])
-	_mostrarBarra(barraMana, p1.sp, p1.maxSp, 'Mana %d/%d' % [p1.sp, p1.maxSp])
+	var vida := sessao.getStat(Stat.HP)
+	var vidaMax := sessao.getStat(Stat.MAX_HP)
+	_mostrarBarra(barraVida, vida, vidaMax, 'Vida %d/%d' % [vida, vidaMax])
+	var mana := sessao.getStat(Stat.SP)
+	var manaMax := sessao.getStat(Stat.MAX_SP)
+	_mostrarBarra(barraMana, mana, manaMax, 'Mana %d/%d' % [mana, manaMax])
+	var exp_ := sessao.getStat(Stat.BASE_EXP)
+	var proximo := sessao.getStat(Stat.NEXT_BASE_EXP)
 	if proximo > 0:
-		_mostrarBarra(barraExp, p1.baseExp, proximo, 'Exp %d/%d (%.1f%%)' % [p1.baseExp, proximo, 100.0 * p1.baseExp / proximo])
+		_mostrarBarra(barraExp, exp_, proximo, 'Exp %d/%d (%.1f%%)' % [exp_, proximo, 100.0 * exp_ / proximo])
 	else:
-		_mostrarBarra(barraExp, 1, 1, 'Exp %d (nível máximo)' % p1.baseExp)
+		_mostrarBarra(barraExp, 1, 1, 'Exp %d (nível máximo)' % exp_)
 
 
 func _mostrarBarra(barra: ProgressBar, valor: int, maximo: int, texto: String) -> void:
@@ -931,7 +954,7 @@ func _mostrarBarra(barra: ProgressBar, valor: int, maximo: int, texto: String) -
 
 
 ## O aviso de morte, no meio da tela (o OkDialog do ManaVerse): a frase e o
-## botão Reviver. Escondido até o p1 morrer.
+## botão Reviver. Escondido até ele morrer.
 func _criarAvisoMorte() -> void:
 	avisoMorte = PanelContainer.new()
 	avisoMorte.name = 'AvisoMorte'
@@ -956,7 +979,7 @@ func _criarAvisoMorte() -> void:
 	$Interface.add_child(avisoMorte)
 
 
-## Mostra o mapa em que o p1 está (o do mundo): o .tmx dele, os NPCs, os itens
+## Mostra o mapa em que o jogador está (o do mundo): o .tmx dele, os NPCs, os itens
 ## no chão e os monstros.
 func _carregar() -> void:
 	var inicio := Time.get_ticks_usec()
@@ -973,7 +996,6 @@ func _carregar() -> void:
 	if jogador.get_parent() != self:
 		jogador.reparent(self, false)
 	_mapaNaTela = mundo.mapId
-	servidor = p1.get_parent() as Map
 	var cena := TmwData.path(CENA % _mapaNaTela)
 	var pelaCena := usarCena and TmwData.hasScene(cena)
 	if pelaCena:
@@ -1018,7 +1040,7 @@ func _medirPrimeiroQuadro(inicio: int) -> void:
 	print('  primeiro quadro em %.1f ms' % ((Time.get_ticks_usec() - inicio) / 1000.0))
 
 
-## O p1 chegou a um mapa (mundo.mapEntered): o primeiro, ou um warp de tile ou
+## O jogador chegou a um mapa (mundo.mapEntered): o primeiro, ou um warp de tile ou
 ## do script de um NPC. No mesmo mapa, só põe o jogador no tile; em outro,
 ## troca o mapa com a tela escura (fade). Enquanto escurece, o jogador continua
 ## andando no mapa antigo (sem parar no warp); logo depois da troca, já pode
@@ -1100,7 +1122,7 @@ func _npcAlvo() -> TmwNpc:
 	var melhor: TmwNpc = null
 	var melhorDist := INF
 	for npc in npcs:
-		if not npc.is_visible_in_tree() or Map.distance(tile, mapa.cellAt(npc.position)) > ALCANCE:
+		if not npc.is_visible_in_tree() or MapGrid.distance(tile, mapa.cellAt(npc.position)) > ALCANCE:
 			continue
 		var dist := ponto.distance_squared_to(npc.position)
 		if dist < melhorDist:
@@ -1258,6 +1280,7 @@ func _limparMonstros() -> void:
 		mob.queue_free()
 	monstros.clear()
 	_mortos.clear()
+	_golpeouEm.clear()
 	_acertosPendentes.clear()
 
 
@@ -1269,11 +1292,11 @@ func _limparItensChao() -> void:
 
 
 func _livre() -> bool:
-	return not _trocando and _semConversa() and not p1.isDead()
+	return not _trocando and _semConversa() and not sessao.isDead()
 
 
 func _semConversa() -> bool:
-	return not p1.currentNpc and not box.visible
+	return not sessao.isTalking() and not box.visible
 
 
 func _falar(npc: TmwNpc) -> void:
@@ -1283,14 +1306,13 @@ func _falar(npc: TmwNpc) -> void:
 	_segurando = false
 	jogador.parar()
 	jogador.olharPara(npc.position)
-	await p1.talkNpc(npc.npcId)
+	sessao.talk(npc.npcId)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	# a DialogBox recebe antes (é filha) e consome a ui_accept enquanto aberta
 	if event.is_action_pressed('interact') and alvo and _livre():
 		get_viewport().set_input_as_handled()
-		@warning_ignore("missing_await")
 		_falar(alvo)
 	elif event.is_action_pressed('attack') and _livre():
 		# o alvo marcado (se está perto), senão o melhor em volta do jogador; a
@@ -1425,14 +1447,14 @@ func _criarInventario() -> void:
 ## com a descrição e o efeito na dica), e os equipados marcados.
 func _atualizarInventario() -> void:
 	listaItens.clear()
-	for id in p1.items:
+	for id in sessao.items:
 		var nome := TmwItems.nameOf(id)
 		if not nome:
 			nome = Registry.getItem(id).name
 		var texto := tr(nome)
-		if p1.items[id] > 1:
-			texto += ' x%d' % p1.items[id]
-		if p1.isEquipped(id):
+		if sessao.items[id] > 1:
+			texto += ' x%d' % sessao.items[id]
+		if sessao.isEquipped(id):
 			texto = '[E] ' + texto
 		var icone := TmwItems.iconOf(id)
 		# sem ícone, um vazio do mesmo tamanho (os nomes ficam alinhados)
@@ -1446,7 +1468,7 @@ func _atualizarInventario() -> void:
 			if dados.effect:
 				dica += '\n' + dados.effect
 			listaItens.set_item_tooltip(i, dica)
-		if p1.isEquipped(id):
+		if sessao.isEquipped(id):
 			listaItens.set_item_custom_fg_color(i, Color.GOLD)
 
 
@@ -1457,23 +1479,23 @@ func _atualizarInventario() -> void:
 func _clicarItem(indice: int, _posicao: Vector2, botao: int) -> void:
 	var id: int = listaItens.get_item_metadata(indice)
 	if botao == MOUSE_BUTTON_RIGHT:
-		p1.dropItem(id, p1.items.get(id, 0) if Input.is_key_pressed(KEY_SHIFT) else 1)
+		sessao.dropItem(id, sessao.items.get(id, 0) if Input.is_key_pressed(KEY_SHIFT) else 1)
 		return
 	if botao != MOUSE_BUTTON_LEFT:
 		return
-	if p1.isEquipped(id):
-		p1.unequip(id)
-	elif Registry.getItem(id).loc:
-		p1.equip(id)
-	elif ItemUse.canUse(id) and _livre():
-		await p1.useItem(id)
+	if sessao.isEquipped(id):
+		sessao.unequip(id)
+	elif TmwItems.isEquipment(id):
+		sessao.equip(id)
+	elif _livre():
+		sessao.useItem(id)
 
 
-## O que o p1 já tem equipado ao abrir a cena (o resto vem pelo equipChanged).
+## O que o jogador já tem equipado ao entrar (o resto vem pelo equipChanged).
 func _mostrarEquipamento() -> void:
 	var posicoes: Dictionary[int, int] = {}
-	for loc in p1.equipment:
-		var item := p1.equipment[loc]
+	for loc in sessao.equipment:
+		var item := sessao.equipment[loc]
 		posicoes[item] = posicoes.get(item, 0) | loc
 	for item in posicoes:
 		jogador.equipar(item, posicoes[item])

@@ -21,14 +21,15 @@ signal floorItemRemoved(floorId: int)
 signal mobSpawned(info: Dictionary)
 signal mobWalked(mobId: int, path: Array[Vector2i])
 signal mobDied(mobId: int)
-signal playerHitMob(playerName: String, mobId: int, damage: int, hit: Hit)
-signal mobHitPlayer(mobId: int, playerName: String, damage: int, hit: Hit)
+signal playerHitMob(playerName: String, mobId: int, damage: int, hit: Hit, delay: int)
+signal mobHitPlayer(mobId: int, playerName: String, damage: int, hit: Hit, delay: int)
 
 var mapId := ''
 ## Os NPCs com aparência, pelo id: {id, name, sprite, cell, enabled}.
 var npcs: Dictionary[String, Dictionary] = {}
-## Os monstros vivos, pelo id: {id, mobClass, cell, speed, path}. O cell é o do
-## último aviso de nascer; o path, o do último caminho.
+## Os monstros vivos, pelo id: {id, mobClass, cell, speed, path, aggressive}. O
+## cell é o do último aviso de nascer; o path, o do último caminho. O aggressive
+## é do gdMana: o servidor do TMW não manda.
 var mobs: Dictionary[int, Dictionary] = {}
 ## Os itens no chão, pelo id: {id, item, amount, cell, sub}.
 var floorItems: Dictionary[int, Dictionary] = {}
@@ -71,8 +72,8 @@ func showMobDeath(mobId: int) -> void:
 	mobs.erase(mobId)
 	mobDied.emit(mobId)
 
-func showPlayerHit(playerName: String, mobId: int, damage: int, hit: Hit) -> void:
-	playerHitMob.emit(playerName, mobId, damage, hit)
+func showPlayerHit(playerName: String, mobId: int, damage: int, hit: Hit, delay: int) -> void:
+	playerHitMob.emit(playerName, mobId, damage, hit, delay)
 
-func showMobHit(mobId: int, playerName: String, damage: int, hit: Hit) -> void:
-	mobHitPlayer.emit(mobId, playerName, damage, hit)
+func showMobHit(mobId: int, playerName: String, damage: int, hit: Hit, delay: int) -> void:
+	mobHitPlayer.emit(mobId, playerName, damage, hit, delay)

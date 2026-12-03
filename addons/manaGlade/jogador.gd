@@ -7,7 +7,7 @@ extends CharacterBody2D
 ## ManaVerse). Para ficar na frente ou atrás
 ## das árvores e casas, ponha o jogador no mapa com [method TmxMap.addBeing].
 ##
-## O equipamento vem do servidor: ligue o PlayerServer.equipChanged ao
+## O equipamento vem do servidor: ligue o PlayerSession.equipChanged ao
 ## [method equipar]. Cada posição tem uma camada (um TmwSprite), na ordem de
 ## desenho do ManaVerse (ver CAMADAS), e o sprite do item vem do items.xml
 ## (o do [member genero], ou o dos dois).
@@ -51,7 +51,7 @@ const PRIORIDADE := [Loc.WEAPON, Loc.SHIELD, Loc.TORSO, Loc.LEGS, Loc.HEAD,
 ## O tamanho do tile: o passo na grade (move_grid).
 @export var tamanhoTile := Vector2(32, 32)
 ## O corpo e os sprites de equipamento: "male" ou "female" (o gender do
-## items.xml). Deve ser o sex do PlayerServer.
+## items.xml). Vem do PlayerSession.female.
 @export_enum('male', 'female') var genero := 'male':
 	set(valor):
 		genero = valor
@@ -400,7 +400,7 @@ static func _agora() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
 
-## O servidor disse que ele morreu (PlayerServer.died): esquece o caminho e
+## O servidor disse que ele morreu (PlayerSession.died): esquece o caminho e
 ## fica deitado (a ação dead), sem andar, até o [method reviver].
 func morrer() -> void:
 	morto = true
@@ -412,7 +412,7 @@ func morrer() -> void:
 		sprite.play('dead', direcao)
 
 
-## Volta a ficar de pé (o PlayerServer.respawned).
+## Volta a ficar de pé (o PlayerSession.respawned).
 func reviver() -> void:
 	morto = false
 	for sprite in _sprites:
@@ -508,8 +508,8 @@ static func _direcaoNaGrade(entrada: Vector2) -> Vector2:
 
 ## Mostra o [param item] no corpo, na camada das posições [param pos] (a soma
 ## dos bits de ItemRes.Loc), ou tira ele de lá se [param equipado] é falso.
-## Tem a assinatura do PlayerServer.equipChanged, para ligar direto:
-##   p1.equipChanged.connect(jogador.equipar)
+## Tem a assinatura do PlayerSession.equipChanged, para ligar direto:
+##   session.equipChanged.connect(jogador.equipar)
 func equipar(item: int, pos: int, equipado := true) -> void:
 	var loc := _camadaDe(pos)
 	if not loc:

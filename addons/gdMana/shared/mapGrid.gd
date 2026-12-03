@@ -14,6 +14,8 @@ const FREE := 0
 const WALL := 1
 ## O "nenhum tile" do randomFreeCell.
 const NO_CELL := Vector2i(-1, -1)
+## Ver Map.AREA_SIZE: fica aqui porque o cliente também a usa.
+const AREA_SIZE := 14
 ## Quantos sorteios o randomFreeCell tenta (o do pc_randomwarp do eAthena).
 const RANDOM_TRIES := 1000
 
@@ -26,6 +28,11 @@ static func create(mapSize: Vector2i) -> MapGrid:
 	grid.size = mapSize
 	grid.cells.resize(mapSize.x * mapSize.y)
 	return grid
+
+## Ver Map.distance: o cliente conta igual.
+static func distance(a: Vector2i, b: Vector2i) -> int:
+	var d := (a - b).abs()
+	return maxi(d.x, d.y)
 
 ## Se o tile [param cell] está dentro do mapa.
 func has(cell: Vector2i) -> bool:

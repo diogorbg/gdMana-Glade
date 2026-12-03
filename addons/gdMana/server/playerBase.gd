@@ -49,10 +49,8 @@ enum Sex { FEMALE, MALE }
 ## Os atributos do personagem (os params do eAthena: bStr, bAgi...), na ordem
 ## de lá. Ver readParam().
 enum Param { STR, AGI, VIT, INT, DEX, LUK }
-## O que o statusChanged avisa (os SP_* do eAthena que o clif_updatestatus
-## manda: SP_HP, SP_MAXHP, SP_BASELEVEL...). Os atributos são os valores base.
-enum Stat { HP, MAX_HP, SP, MAX_SP, BASE_LEVEL, BASE_EXP, NEXT_BASE_EXP, JOB_EXP, STATUS_POINT,
-	STR, AGI, VIT, INT, DEX, LUK }
+## O que o statusChanged avisa. Fica no PlayerSession, porque o cliente também o lê.
+const Stat = PlayerSession.Stat
 
 @export var playerName: String
 @export var sex := Sex.FEMALE

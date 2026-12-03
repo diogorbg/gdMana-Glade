@@ -12,7 +12,7 @@ const TILE_SIZE := 32
 ## Raio, em tiles, da área que o jogador "vê" em volta dele (o area_size do
 ## battle_athena.conf do TMW-BR). Conversar pede o NPC a até AREA_SIZE + 1
 ## (ver isNpcNear).
-const AREA_SIZE := 14
+const AREA_SIZE := MapGrid.AREA_SIZE
 ## Quanto tempo o item fica no chão, em ms (o flooritem_lifetime do
 ## battle_athena.conf do TMW-BR).
 const FLOOR_ITEM_LIFETIME := 120000
@@ -43,8 +43,9 @@ signal floorItemRemoved(floorId: int, taker: PlayerServer)
 signal mobSpawned(info: Dictionary)
 signal mobWalked(mobId: int, path: Array[Vector2i])
 signal mobDied(mobId: int)
-signal playerHitMob(player: PlayerServer, mobId: int, damage: int, hit: Battle.Hit)
-signal mobHitPlayer(mobId: int, player: PlayerServer, damage: int, hit: Battle.Hit)
+## Os golpes (o clif_damage). [param delay] é o adelay de quem golpeou, em ms.
+signal playerHitMob(player: PlayerServer, mobId: int, damage: int, hit: Battle.Hit, delay: int)
+signal mobHitPlayer(mobId: int, player: PlayerServer, damage: int, hit: Battle.Hit, delay: int)
 
 ## As paredes do mapa (o .gat do eAthena; no TMW-BR, salvas pelo
 ## addons/manaGlade/bakeTmx.gd). Sem ela, nada é parede: o warp vai aonde o
@@ -238,7 +239,8 @@ func getMob(mobId: int) -> Mob:
 	return mobs.get(mobId)
 
 ## Os monstros vivos, como o cliente os recebe ao entrar no mapa:
-## {id, mobClass, cell, speed (ms por tile), path (os tiles que faltam)}.
+## {id, mobClass, cell, speed (ms por tile), path (os tiles que faltam),
+## aggressive}.
 ## Depois, os sinais mob*.
 func mobList() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -339,8 +341,7 @@ static func cellOf(pos: Vector2) -> Vector2i:
 ## A distância em tiles entre `a` e `b` como o eAthena conta: o maior dos dois
 ## eixos (o quadrado em volta; um passo na diagonal vale 1).
 static func distance(a: Vector2i, b: Vector2i) -> int:
-	var d := (a - b).abs()
-	return maxi(d.x, d.y)
+	return MapGrid.distance(a, b)
 
 ## Se o tile `cell` é parede ou fica fora do mapa (sem grid, nada é).
 func isWall(cell: Vector2i) -> bool:
@@ -483,11 +484,11 @@ func _sendMobWalk(mobId: int, path: Array[Vector2i]) -> void:
 func _sendMobDeath(mobId: int) -> void:
 	for p in players(): p.world.showMobDeath(mobId)
 
-func _sendPlayerHit(player: PlayerServer, mobId: int, damage: int, hit: Battle.Hit) -> void:
-	for p in players(): p.world.showPlayerHit(player.playerName, mobId, damage, hit)
+func _sendPlayerHit(player: PlayerServer, mobId: int, damage: int, hit: Battle.Hit, delay: int) -> void:
+	for p in players(): p.world.showPlayerHit(player.playerName, mobId, damage, hit, delay)
 
-func _sendMobHit(mobId: int, player: PlayerServer, damage: int, hit: Battle.Hit) -> void:
-	for p in players(): p.world.showMobHit(mobId, player.playerName, damage, hit)
+func _sendMobHit(mobId: int, player: PlayerServer, damage: int, hit: Battle.Hit, delay: int) -> void:
+	for p in players(): p.world.showMobHit(mobId, player.playerName, damage, hit, delay)
 
 func _debug(s: String) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
 

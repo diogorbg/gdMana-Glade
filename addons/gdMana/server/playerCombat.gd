@@ -66,7 +66,7 @@ func _hit() -> void:
 		return
 	var r := Battle.playerAttack(self, mob.status, distance, _othersOnMob(mob))
 	lastHit = r['hit']
-	(get_parent() as Map).playerHitMob.emit(self, mob.id, r['damage'], r['hit'])
+	(get_parent() as Map).playerHitMob.emit(self, mob.id, r['damage'], r['hit'], adelay)
 	mob.takeDamage(self, r['damage'])
 
 ## O arco gasta uma flecha equipada por tiro, antes do dano (o arrow_decrement).

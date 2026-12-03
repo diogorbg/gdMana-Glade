@@ -38,7 +38,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `PlayerCombat._hit` (um golpe a cada `adelay`) | `map/pc.c:4829` `pc_attack_timer` | um tile a mais que o `attackRange` | — |
 | `PlayerCombat.stopAttack` | `map/pc.c:5021` `pc_stopattack` | também ao pegar item (o `pc_takeitem`) | — |
 | `PlayerCombat._useArrow` | `map/battle.c:4749` (`arrow_decrement`), `map/clif.c:2790` `clif_arrow_fail` | gasta uma por tiro, antes do dano; sem flecha não atira | — |
-| `Map.playerHitMob`, `Map.mobHitPlayer` | `map/clif.c:3746` `clif_damage` | a deixa do cliente | o `sdelay`/`ddelay` (o cliente lê o `adelay` do servidor) |
+| `Map.playerHitMob`, `Map.mobHitPlayer` | `map/clif.c:3746` `clif_damage` | a deixa do cliente, com o `sdelay` (o `delay`) | o `ddelay` |
 
 ## Monstros
 

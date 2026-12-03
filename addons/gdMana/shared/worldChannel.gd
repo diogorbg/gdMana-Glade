@@ -38,6 +38,7 @@ func showMob(_info: Dictionary) -> void: pass
 func showMobWalk(_mobId: int, _path: Array[Vector2i]) -> void: pass
 func showMobDeath(_mobId: int) -> void: pass
 ## O jogador [param playerName] golpeou o monstro (dano 0 = não acertou).
-func showPlayerHit(_playerName: String, _mobId: int, _damage: int, _hit: Hit) -> void: pass
+## [param delay] é o tempo até o próximo golpe dele, em ms (o sdelay do clif_damage).
+func showPlayerHit(_playerName: String, _mobId: int, _damage: int, _hit: Hit, _delay: int) -> void: pass
 ## O monstro golpeou o jogador [param playerName].
-func showMobHit(_mobId: int, _playerName: String, _damage: int, _hit: Hit) -> void: pass
+func showMobHit(_mobId: int, _playerName: String, _damage: int, _hit: Hit, _delay: int) -> void: pass
