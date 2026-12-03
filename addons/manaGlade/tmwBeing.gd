@@ -115,7 +115,7 @@ func _setupBeing(rect: Rect2) -> void:
 func say(text: String) -> void:
 	if not _speech:
 		_speech = Label.new()
-		_speech.z_index = 100  # por cima do mapa e dos seres, como o NumeroDano
+		_speech.z_index = 100  # por cima do mapa e dos seres, como o TmwSplashText
 		_speech.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_speech.add_theme_font_size_override('font_size', 11)
 		_speech.add_theme_constant_override('outline_size', 3)

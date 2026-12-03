@@ -48,7 +48,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `Acao.PEGAR` (a até 1 tile) | `being/localplayer.cpp:514` `LocalPlayer::pickUp` (o 3x3 em `:521`) | perto, pega; longe, anda até o item e pega ao chegar |
 | a ação `pickup` (`_pegarPerto`) | `being/localplayer.cpp:1612` `LocalPlayer::pickUpItems`; a tecla em `input/inputactionmap.h:277` (`keyPickup`) | o item do tile do jogador; sem ele, um em volta. A tecla Z (o botão 1 do controle de lá vira o A daqui) |
 | a ação `attack` (`_mirarPerto`) | `actions/actions.cpp:915` `targetAttack` (`progs/manaverse/`); a tecla em `input/inputactionmap.h:119` (`keyTargetAttack`, o LCtrl) | o alvo marcado, senão o monstro vivo mais perto (lá, até 90 tiles; aqui, `RAIO_AUTO`, e pela `_prioridade`). O X do controle é nosso |
-| `COR_PEGOU` e o aviso | `being/localplayer.cpp:972` e `:1011` (`addMessageToQueue` com o `PICKUP_INFO`), `gui/userpalette.cpp:245` (`0x28dc28`); a recusa em `:942` | o nome do item pego e o "Item belongs to someone else." traduzido |
+| `TmwSplashText.COLOR_PICKUP` e o aviso | `being/localplayer.cpp:972` e `:1011` (`addMessageToQueue` com o `PICKUP_INFO`), `gui/userpalette.cpp:245` (`0x28dc28`); a recusa em `:942` | o nome do item pego e o "Item belongs to someone else." traduzido |
 
 ## Jogador (`addons/manaGlade/jogador.gd`)
 
@@ -71,21 +71,21 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `TmwMissile._draw` | `particle/imageparticle.cpp:55` `ImageParticle::draw` | centrada no ponto, `z` pixels acima (do pé: lá, o `fireMissile` sai do `mPixelX/Y` do ser, a borda de baixo do tile) |
 | `TmwMissile._readEffect` | `particle/particle.cpp:411` `Particle::addEffect` | só o `<particle>` com `<rotation>` (o `position-x/y/z` e o `<sequence>`); sem `<animation>`, `<image>` e emissores |
 
-## Número do dano (`testes/testePraiaPorto.gd`, `NumeroDano`)
+## Textos no mapa (`addons/manaGlade/tmwSplashText.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| a cor de cada golpe | `being/being.cpp:670` `Being::takeDamage` (a escolha em `:690`–`:735`) | crítico, errou e acerto no monstro, para o jogador local |
-| `COR_DANO`, `COR_CRITICO`, `COR_ERROU` | `gui/userpalette.cpp:360` (`HIT_LOCAL_PLAYER_MONSTER` `0x00ff00`), `:354` (`HIT_CRITICAL` `0xff0000`), `:372` (`HIT_LOCAL_PLAYER_MISS` `0x00ffa6`) | os valores padrão |
-| `COR_DANO_NO_JOGADOR`, `COR_ERROU_NO_JOGADOR` | `gui/userpalette.cpp:342` (`HIT_MONSTER_PLAYER` `0xff3232`), `:378` (`MISS` `0xffff00`); o crítico e o "desviou" (`AttackType::FLEE`) do monstro são o `HIT_CRITICAL` (`being/being.cpp:688`) | o golpe do monstro no jogador |
+| `TmwSplashText.ofHit`, a cor de cada golpe | `being/being.cpp:670` `Being::takeDamage` (a escolha em `:690`–`:735`) | crítico, errou e acerto no monstro, para o jogador local |
+| `COLOR_HIT`, `COLOR_CRITICAL`, `COLOR_MISS` | `gui/userpalette.cpp:360` (`HIT_LOCAL_PLAYER_MONSTER` `0x00ff00`), `:354` (`HIT_CRITICAL` `0xff0000`), `:372` (`HIT_LOCAL_PLAYER_MISS` `0x00ffa6`) | os valores padrão |
+| `COLOR_PLAYER_HIT`, `COLOR_PLAYER_MISS` | `gui/userpalette.cpp:342` (`HIT_MONSTER_PLAYER` `0xff3232`), `:378` (`MISS` `0xffff00`); o crítico e o "desviou" (`AttackType::FLEE`) do monstro são o `HIT_CRITICAL` (`being/being.cpp:688`) | o golpe do monstro no jogador |
 | "errou" / "desviou" | `being/being.cpp:801` (`_("dodge")` no `FLEE`, senão `_("miss")`) | o texto do dano 0 |
-| 16 pixels acima do pé | `being/being.cpp:805` (`mPixelY - 16`) | — |
+| `OFFSET`, 16 pixels acima do pé | `being/being.cpp:805` (`mPixelY - 16`) | — |
+| sobe, cai, quica e some em 2 s | `particle/particleengine.cpp:279` `ParticleEngine::addTextSplashEffect`; a física em `particle/particle.cpp:130` `Particle::updateSelf` | a velocidade sorteada, a gravidade 0,1 e o passo de 10 ms |
 
-## Morte do jogador (`testes/testePraiaPorto.gd`)
+## Morte do jogador (`addons/manaGlade/ui/tmwDeathNotice.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| o aviso de morte com o Reviver | `gui/dialogsmanager.cpp:143` `DialogsManager::playerDeath` (um `OkDialog` com `_("Revive")`) | a frase sorteada e o botão |
-| `FRASES_MORTE` | `data/perserver/default/deadmessages.xml` (o `DeadDB`) | algumas, traduzidas |
+| o `TmwDeathNotice` com o Reviver | `gui/dialogsmanager.cpp:143` `DialogsManager::playerDeath` (um `OkDialog` com `_("Revive")`) | a frase sorteada e o botão |
+| as frases | `data/perserver/default/deadmessages.xml` (o `DeadDB`) | algumas |
 | `TmwMob.attack` | `resources/sprite/animatedsprite.cpp:217`, como no jogador | o golpe no tempo do XML (apertado se não cabe no `adelay`) |
-| sobe, cai, quica e some em 2 s | `particle/particleengine.cpp:279` `ParticleEngine::addTextSplashEffect`; a física em `particle/particle.cpp:130` `Particle::updateSelf` | a velocidade sorteada, a gravidade 0,1 e o passo de 10 ms |

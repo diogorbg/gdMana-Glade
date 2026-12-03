@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwInventory.gd" id="1_inv"]
+
+[node name="inventory" type="PanelContainer"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -360.0
+offset_top = 48.0
+offset_right = -8.0
+offset_bottom = 48.0
+grow_horizontal = 0
+script = ExtResource("1_inv")
+
+[node name="box" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="title" type="Label" parent="box"]
+layout_mode = 2
+text = "Inventory (right-click: drop 1, Shift: all)"
+
+[node name="list" type="ItemList" parent="box"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+focus_mode = 0
+allow_rmb_select = true
+auto_height = true
+fixed_icon_size = Vector2i(32, 32)

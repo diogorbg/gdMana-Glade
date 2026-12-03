@@ -23,7 +23,7 @@ extends Node2D
 ##   arma (o ATTACK_RANGE), a cena pede o ataque (sessao.attack) ao servidor, que
 ##   golpeia enquanto ele estiver perto. A cada golpe (mundo.playerHitMob), o
 ##   jogador mostra a animação (com arco, a flecha voa: TmwMissile), e o número
-##   do dano pula do monstro (NumeroDano). Sem monstro no círculo, nada muda.
+##   do dano pula do monstro (TmwSplashText). Sem monstro no círculo, nada muda.
 ##   Segurando o botão, sem alvo (ele morreu), mira de novo no mouse. O
 ##   círculo só aparece (enquanto segura) com Depurar > Formas de Colisão
 ##   Visíveis.
@@ -57,22 +57,20 @@ extends Node2D
 ## sinais do mundo. O golpe do monstro (mobHitPlayer) mostra a animação dele e
 ## o número em cima do jogador.
 ##
-## Morte: no sessao.died, o jogador fica deitado e aparece o aviso, com o botão
-## Reviver (sessao.respawn), que o leva ao ponto de retorno, o hospital (p1.saveMap,
-## no 007-4). Embaixo, à esquerda, as barras de vida, mana e exp, com o
-## nível e os pontos de atributo; o sessao.leveledUp mostra o nível novo em cima dele.
+## A interface é a do Mana GlaDe (docs/cliente-tmwBr.md, "Interface"): as barras
+## (embaixo, à esquerda), o inventário (à direita; I mostra e esconde) e o aviso
+## de morte, com o botão Reviver, que leva ao ponto de retorno, o hospital
+## (p1.saveMap, no 007-4). O sessao.leveledUp mostra o nível novo em cima do
+## jogador.
 ##
 ## Warps: o servidor tem os mapas 007 e 007-4 (Vila dos Pescadores, o interior
 ## das casas), irmãos em Servidor, com os warps (WarpNode) dos _warps.txt. A
 ## cada tile novo do jogador, a cena avisa o servidor (sessao.moveTo), que decide
 ## se é um warp. No mundo.mapEntered, a cena (com a tela escura, num círculo
-## que fecha em volta do jogador: fadeCircular) troca o .tmx, os NPCs e os
+## que fecha em volta do jogador: o TmwFade) troca o .tmx, os NPCs e os
 ## monstros pelos do mapa em que ele está agora (o maps/<id>.tmx dos dados).
 ## O jogador começa no p1.cell, na frente do hospital.
 ##
-## Inventário (à direita; I mostra e esconde): o clique num item pede ao
-## servidor para equipar ou tirar (equip/unequip) ou para usar (useItem),
-## e o botão direito, para largar um no chão (dropItem; com Shift, todos).
 ## O p1 começa com os ITENS_INICIAIS, e o que o servidor equipa aparece no
 ## jogador pelo sinal sessao.equipChanged.
 
@@ -102,12 +100,7 @@ const ARG_DADOS := '--dados='
 ## Mostra no console quanto a troca de mapa levou: o _carregar (por partes) e
 ## até o primeiro quadro do mapa novo ser desenhado.
 @export var medirTroca := true
-## Na troca de mapa, um círculo em volta do jogador (do diâmetro da altura da
-## tela) fecha ao entrar e abre ao sair, enquanto fora dele escurece e clareia
-## (o testes/fadeCircular.gdshader). Desligado, a tela toda escurece de uma vez.
-@export var fadeCircular := true
-## Duração do fade da troca de mapa, em segundos (para escurecer e para clarear).
-const FADE := 0.15
+
 const ZOOM_MIN := 0.125
 const ZOOM_MAX := 8.0
 const ZOOM_TELA_CHEIA := 3.0
@@ -138,33 +131,6 @@ const MORTE_MAX := 2.0
 const ARRASTAR := 8.0
 const COR_SELECAO := Color(1, 1, 1, 0.8)
 const COR_ATAQUE := Color(1, 0.3, 0.2, 0.9)
-## As cores do número do dano do jogador no monstro, as do ManaVerse
-## (o UserPalette): o golpe, o crítico e o que errou.
-const COR_DANO := Color('#00ff00')
-const COR_CRITICO := Color('#ff0000')
-const COR_ERROU := Color('#00ffa6')
-## E as do golpe do monstro no jogador: o golpe, o que errou (o crítico e o
-## "desviou" são o COR_CRITICO, como lá).
-const COR_DANO_NO_JOGADOR := Color('#ff3232')
-const COR_ERROU_NO_JOGADOR := Color('#ffff00')
-const COR_NIVEL := Color.GOLD
-## O aviso do item pego (o PICKUP_INFO do ManaVerse).
-const COR_PEGOU := Color('#28dc28')
-## O aviso do servidor (sessao.messaged): no ManaVerse vai para o chat, que a cena não tem.
-const COR_AVISO := Color.WHITE
-## As cores das barras (vida, mana e exp).
-const COR_VIDA := Color('#c83232')
-const COR_MANA := Color('#3264dc')
-const COR_EXP := Color('#d2b432')
-## As frases do aviso de morte (algumas do deadmessages.xml do ManaVerse).
-const FRASES_MORTE: Array[String] = [
-	'Você morreu.',
-	'Lamentamos informar que o seu personagem morreu em combate.',
-	'Você não está mais tão vivo assim.',
-	'Fim de jogo!',
-	'Insira uma moeda para continuar.',
-	'Você não morreu. Só está descansando.',
-]
 
 ## O que o jogador vai fazer ao chegar perto do [member objetivo].
 enum Acao { FALAR, ATACAR, PEGAR }
@@ -182,6 +148,8 @@ enum Auto { NADA, ATACAR, PEGAR }
 @onready var box: DialogBox = $Interface/DialogBox
 @onready var rotuloInfo: Label = $Interface/Info
 @onready var botaoTelaCheia: CheckButton = $Interface/TelaCheia
+@onready var inventario: TmwInventory = $Interface/Inventario
+@onready var fade: TmwFade = $Fade
 
 ## O jogador como o cliente o vê (vida, inventário, equipamento) e os pedidos
 ## ao servidor.
@@ -205,9 +173,6 @@ var monstros: Dictionary[int, TmwMob] = {}
 var _mortos: Dictionary[TmwMob, bool] = {}
 ## As classes sem sprite no monsters.xml (avisadas uma vez).
 var _semSprite: Dictionary[int, bool] = {}
-## O painel do inventário e a lista dos itens (ver _criarInventario).
-var inventario: PanelContainer
-var listaItens: ItemList
 ## O ser selecionado (Shift + clique, ou o alvo do ataque) e o texto dele.
 var selecionado: TmwBeing
 var infoSelecionado: Label
@@ -246,26 +211,10 @@ var _golpeouEm: Dictionary[int, int] = {}
 var _acertosPendentes: Dictionary[TmwMob, int] = {}
 ## O círculo da mira, para depurar (ver _mirarEm).
 var _circuloMira: Node2D
-## O preto do fade, por cima de tudo (ver _teleportado), e o material dele (o
-## fadeCircular.gdshader).
-var _fade: ColorRect
-var _materialFade: ShaderMaterial
-var _tweenFade: Tween
 ## Trocando de mapa (no fade): o jogador não anda nem clica. O destino é o do
 ## último warp, se vier outro no meio do fade (o mapa é o do mundo).
 var _trocando := false
 var _destinoCell := Vector2i.ZERO
-## As barras do jogador (ver _criarBarras): vida, mana e exp, e o texto do nível.
-var barraVida: ProgressBar
-var barraMana: ProgressBar
-var barraExp: ProgressBar
-var textoNivel: Label
-## O "invencível" que o textoNivel mostra (ver _process).
-var _invencivel := false
-## O aviso de morte, com a frase e o botão Reviver (ver _criarAvisoMorte).
-var avisoMorte: PanelContainer
-var _fraseMorte: Label
-var _botaoReviver: Button
 
 
 ## Antes do _ready dos filhos, que já leem os dados.
@@ -290,33 +239,29 @@ func _ready() -> void:
 	mundo.mobHitPlayer.connect(_golpeNoJogador)
 	sessao.entered.connect(_entrou)
 	sessao.died.connect(_jogadorMorreu)
-	sessao.respawned.connect(_jogadorReviveu)
+	sessao.respawned.connect(jogador.reviver)
 	sessao.leveledUp.connect(_subiuDeNivel)
-	sessao.statusChanged.connect(_atualizarBarras.unbind(2))
 	sessao.pickedUp.connect(_pegou)
 	sessao.pickupFailed.connect(_naoPegou)
 	sessao.messaged.connect(_avisoDoServidor)
 	sessao.equipChanged.connect(jogador.equipar)
-	sessao.equipChanged.connect(_atualizarInventario.unbind(3))
-	sessao.itemChanged.connect(_atualizarInventario.unbind(2))
 	jogador.interrompido.connect(_interrompido)
-	_criarInventario()
+	inventario.setup(sessao)
+	inventario.canUse = _livre
+	($Interface/Barras as TmwStatusBars).setup(sessao)
+	($Interface/AvisoMorte as TmwDeathNotice).setup(sessao)
 	_criarInfoSelecionado()
-	_criarBarras()
-	_criarAvisoMorte()
 	_criarCirculoMira()
-	_criarFade()
 	for item in ITENS_INICIAIS:
 		p1.addItem(item, ITENS_INICIAIS[item])
 	# chegam o estado do jogador (o entered) e o mapa (o mapEntered, que o mostra)
 	sessao.enter(mundo, UiChannel.new(box), TranslationServer.get_locale())
 
 
-## O estado do jogador chegou (sessao.entered): mostra o que ele veste, tem e é.
+## O estado do jogador chegou (sessao.entered): mostra o que ele veste e é.
 func _entrou() -> void:
 	jogador.genero = 'female' if sessao.female else 'male'
 	_mostrarEquipamento()
-	_atualizarBarras()
 
 
 func _physics_process(_delta: float) -> void:
@@ -335,13 +280,6 @@ func _physics_process(_delta: float) -> void:
 		_seguirAuto()
 		# o servidor decide se o tile é de um warp (e aí vem o _teleportado)
 		sessao.moveTo(mapa.cellAt(jogador.position))
-
-
-## O resto das barras muda pelo sessao.statusChanged; a invencibilidade acaba
-## sozinha, pelo relógio, sem aviso do servidor.
-func _process(_delta: float) -> void:
-	if sessao.isInvincible() != _invencivel:
-		_atualizarBarras()
 
 
 ## Com o botão esquerdo segurado, o destino vai para o tile do mouse (que muda
@@ -632,8 +570,7 @@ func _golpe(quem: String, mobId: int, dano: int, tipo: WorldChannel.Hit, interva
 ## O número do golpe em cima do [param mob]. O do jogador ([param dele]) que era o
 ## último pendente mostra a morte que esperava por ele.
 func _mostrarGolpe(mob: TmwMob, dano: int, tipo: WorldChannel.Hit, dele := false) -> void:
-	var cor := COR_CRITICO if tipo == WorldChannel.Hit.CRITICAL else COR_ERROU if tipo == WorldChannel.Hit.MISS else COR_DANO
-	_mostrarTexto(str(dano) if dano else 'errou', cor, mob.position)
+	_mostrarTexto(TmwSplashText.ofHit(dano, tipo), mob.position)
 	if not dele or not _acertosPendentes.has(mob):
 		return
 	_acertosPendentes[mob] -= 1
@@ -650,23 +587,20 @@ func _golpeNoJogador(mobId: int, quem: String, dano: int, tipo: WorldChannel.Hit
 		return
 	_golpeouEm[mobId] = Time.get_ticks_msec()
 	mob.attack(jogador.position, intervalo / 1000.0)
-	var texto := str(dano) if dano else 'desviou' if tipo == WorldChannel.Hit.DODGE else 'errou'
-	var cor := COR_DANO_NO_JOGADOR
-	if tipo in [WorldChannel.Hit.CRITICAL, WorldChannel.Hit.DODGE]:
-		cor = COR_CRITICO
-	elif tipo == WorldChannel.Hit.MISS:
-		cor = COR_ERROU_NO_JOGADOR
-	_mostrarTexto(texto, cor, jogador.position)
+	_mostrarTexto(TmwSplashText.ofHit(dano, tipo, true), jogador.position)
 	if mob == selecionado:
 		_atualizarInfoSelecionado()
 
 
-## O texto que pula de cima do ser na [param origem] (o NumeroDano).
-func _mostrarTexto(texto: String, cor: Color, origem: Vector2) -> void:
-	var numero := NumeroDano.new(texto, cor)
-	# 16 pixels acima do pé, como o ManaVerse
-	numero.position = origem + Vector2(0, TmwSprite.FOOT_Y - 16)
-	add_child(numero)
+## Põe o [param texto] para pular de cima do ser na [param origem].
+func _mostrarTexto(texto: TmwSplashText, origem: Vector2) -> void:
+	texto.position = origem + TmwSplashText.OFFSET
+	add_child(texto)
+
+
+## O aviso que sobe de cima da cabeça do jogador.
+func _avisar(texto: String, cor: Color) -> void:
+	_mostrarTexto(TmwSplashText.new(texto, cor), jogador.position + Vector2(0, -32))
 
 
 ## O monstro morreu (mundo.mobDied): sai da seleção e deixa de ser o objetivo na
@@ -719,18 +653,17 @@ func _presente(ser: TmwBeing) -> bool:
 ## O servidor deu o item do chão ao jogador (sessao.pickedUp): o nome do item
 ## sobe de cima dele (o aviso do ManaVerse).
 func _pegou(item: int, quantidade: int) -> void:
-	var nome := tr(TmwItems.nameOf(item) if TmwItems.has(item) else Registry.getItem(item).name)
-	_mostrarTexto(nome + (' x%d' % quantidade if quantidade > 1 else ''), COR_PEGOU, jogador.position + Vector2(0, -32))
+	_avisar(TmwItems.displayNameOf(item) + (' x%d' % quantidade if quantidade > 1 else ''), TmwSplashText.COLOR_PICKUP)
 
 
 ## O message do eAthena (sessao.messaged): sobe de cima do jogador.
 func _avisoDoServidor(texto: String) -> void:
-	_mostrarTexto(texto, COR_AVISO, jogador.position + Vector2(0, -32))
+	_avisar(texto, TmwSplashText.COLOR_MESSAGE)
 
 
 ## O item ainda é de outro dono (sessao.pickupFailed).
 func _naoPegou(_floorId: int) -> void:
-	_mostrarTexto('O item é de outra pessoa.', COR_PEGOU, jogador.position + Vector2(0, -32))
+	_avisar('O item é de outra pessoa.', TmwSplashText.COLOR_PICKUP)
 
 
 ## A ação pickup (o Z do pickUpItems do ManaVerse): pede o item do tile do
@@ -775,35 +708,19 @@ func _vizinhos(tile: Vector2i) -> Array[Vector2i]:
 	return lista
 
 
-## O jogador morreu (sessao.died): ele deita, esquece o que ia fazer, e o aviso
-## de morte aparece, com uma frase sorteada.
+## O jogador morreu (sessao.died): ele deita e esquece o que ia fazer. O aviso
+## com o botão Reviver é o TmwDeathNotice.
 func _jogadorMorreu() -> void:
 	_esquecerObjetivo()
 	_segurando = false
 	_pararMira()
 	_pararAuto()
 	jogador.morrer()
-	_fraseMorte.text = FRASES_MORTE.pick_random()
-	avisoMorte.visible = true
-	# o A do controle (a ui_accept) e o Enter apertam o botão com o foco
-	_botaoReviver.grab_focus()
-
-
-## O botão Reviver: pede ao servidor. A volta vem pelo sessao.respawned, e a troca
-## de mapa, pelo mundo.mapEntered.
-func _reviver() -> void:
-	sessao.respawn()
-
-
-## O jogador voltou (sessao.respawned): ele levanta, e o aviso some.
-func _jogadorReviveu() -> void:
-	avisoMorte.visible = false
-	jogador.reviver()
 
 
 ## O jogador subiu de nível (sessao.leveledUp): o nível novo pula de cima da cabeça dele.
 func _subiuDeNivel(nivel: int) -> void:
-	_mostrarTexto('nível %d!' % nivel, COR_NIVEL, jogador.position + Vector2(0, -32))
+	_avisar('nível %d!' % nivel, TmwSplashText.COLOR_LEVEL)
 
 
 ## As ações move_* cancelaram o caminho: esquece o objetivo, o mouse segurado
@@ -877,106 +794,6 @@ func _criarInfoSelecionado() -> void:
 	infoSelecionado.name = 'Selecionado'
 	infoSelecionado.offset_top = 56.0
 	rotuloInfo.add_sibling(infoSelecionado)
-
-
-## As barras do jogador, embaixo à esquerda: o nível e os pontos de atributo, e a
-## vida, a mana e a exp, com os números por cima (como a janela de status do
-## ManaVerse). Atualizadas pelo sessao.statusChanged (_atualizarBarras).
-func _criarBarras() -> void:
-	var painel := PanelContainer.new()
-	painel.name = 'Barras'
-	painel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	painel.offset_left = 8.0
-	painel.offset_bottom = -8.0
-	painel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	painel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var caixa := VBoxContainer.new()
-	caixa.add_theme_constant_override('separation', 2)
-	painel.add_child(caixa)
-	textoNivel = Label.new()
-	caixa.add_child(textoNivel)
-	barraVida = _criarBarra(caixa, COR_VIDA)
-	barraMana = _criarBarra(caixa, COR_MANA)
-	barraExp = _criarBarra(caixa, COR_EXP)
-	$Interface.add_child(painel)
-	# atrás da caixa de diálogo
-	$Interface.move_child(painel, box.get_index())
-
-
-func _criarBarra(caixa: VBoxContainer, cor: Color) -> ProgressBar:
-	var barra := ProgressBar.new()
-	barra.custom_minimum_size = Vector2(220, 16)
-	barra.show_percentage = false
-	barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fundo := StyleBoxFlat.new()
-	fundo.bg_color = Color(0, 0, 0, 0.6)
-	var cheio := StyleBoxFlat.new()
-	cheio.bg_color = cor
-	barra.add_theme_stylebox_override('background', fundo)
-	barra.add_theme_stylebox_override('fill', cheio)
-	var texto := Label.new()
-	texto.name = 'Texto'
-	texto.set_anchors_preset(Control.PRESET_FULL_RECT)
-	texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	texto.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	texto.add_theme_font_size_override('font_size', 11)
-	texto.add_theme_constant_override('outline_size', 3)
-	texto.add_theme_color_override('font_outline_color', Color.BLACK)
-	barra.add_child(texto)
-	caixa.add_child(barra)
-	return barra
-
-
-func _atualizarBarras() -> void:
-	if not barraVida:
-		return
-	_invencivel = sessao.isInvincible()
-	textoNivel.text = 'Nível %d · %d pontos de atributo%s' % [sessao.getStat(Stat.BASE_LEVEL), sessao.getStat(Stat.STATUS_POINT),
-			' · invencível' if _invencivel else '']
-	var vida := sessao.getStat(Stat.HP)
-	var vidaMax := sessao.getStat(Stat.MAX_HP)
-	_mostrarBarra(barraVida, vida, vidaMax, 'Vida %d/%d' % [vida, vidaMax])
-	var mana := sessao.getStat(Stat.SP)
-	var manaMax := sessao.getStat(Stat.MAX_SP)
-	_mostrarBarra(barraMana, mana, manaMax, 'Mana %d/%d' % [mana, manaMax])
-	var exp_ := sessao.getStat(Stat.BASE_EXP)
-	var proximo := sessao.getStat(Stat.NEXT_BASE_EXP)
-	if proximo > 0:
-		_mostrarBarra(barraExp, exp_, proximo, 'Exp %d/%d (%.1f%%)' % [exp_, proximo, 100.0 * exp_ / proximo])
-	else:
-		_mostrarBarra(barraExp, 1, 1, 'Exp %d (nível máximo)' % exp_)
-
-
-func _mostrarBarra(barra: ProgressBar, valor: int, maximo: int, texto: String) -> void:
-	barra.max_value = maxi(maximo, 1)
-	barra.value = valor
-	(barra.get_node('Texto') as Label).text = texto
-
-
-## O aviso de morte, no meio da tela (o OkDialog do ManaVerse): a frase e o
-## botão Reviver. Escondido até ele morrer.
-func _criarAvisoMorte() -> void:
-	avisoMorte = PanelContainer.new()
-	avisoMorte.name = 'AvisoMorte'
-	avisoMorte.visible = false
-	avisoMorte.set_anchors_preset(Control.PRESET_CENTER)
-	avisoMorte.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	avisoMorte.grow_vertical = Control.GROW_DIRECTION_BOTH
-	var caixa := VBoxContainer.new()
-	caixa.add_theme_constant_override('separation', 8)
-	avisoMorte.add_child(caixa)
-	_fraseMorte = Label.new()
-	_fraseMorte.custom_minimum_size = Vector2(260, 0)
-	_fraseMorte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_fraseMorte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caixa.add_child(_fraseMorte)
-	_botaoReviver = Button.new()
-	_botaoReviver.name = 'Reviver'
-	_botaoReviver.text = 'Reviver'
-	_botaoReviver.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_botaoReviver.pressed.connect(_reviver)
-	caixa.add_child(_botaoReviver)
-	$Interface.add_child(avisoMorte)
 
 
 ## Mostra o mapa em que o jogador está (o do mundo): o .tmx dele, os NPCs, os itens
@@ -1062,7 +879,7 @@ func _teleportado(mapId: String, cell: Vector2i) -> void:
 		_porJogador(cell)
 		return
 	_trocando = true
-	await _escurecer(1.0)
+	await fade.close()
 	# mesmo se outro warp voltou ao mapa da tela: os avisos dele, no meio, se
 	# perderam (e o jogador.parar(): o caminho era do mapa antigo)
 	_carregar()
@@ -1070,49 +887,7 @@ func _teleportado(mapId: String, cell: Vector2i) -> void:
 	_porJogador(_destinoCell)
 	_trocando = false
 	@warning_ignore("missing_await")
-	_escurecer(0.0)
-
-
-## Leva o preto do fade até [param alfa] (0 = aberto, 1 = tudo preto): FADE
-## segundos de um ao outro (menos, se começar no meio). Um novo fade substitui
-## o que estiver em andamento (um warp enquanto a tela clareia).
-func _escurecer(alfa: float) -> void:
-	if _tweenFade:
-		_tweenFade.kill()
-	_materialFade.set_shader_parameter('circular', fadeCircular)
-	var atual: float = _materialFade.get_shader_parameter('progresso')
-	_tweenFade = create_tween()
-	_tweenFade.tween_method(_progressoFade, atual, alfa, FADE * absf(alfa - atual))
-	await _tweenFade.finished
-
-
-func _progressoFade(valor: float) -> void:
-	_materialFade.set_shader_parameter('progresso', valor)
-	_centralizarFade()
-
-
-## O círculo do fadeCircular fica no meio do corpo do jogador (16 pixels acima do
-## pé), na tela, que muda com a câmera e o jogador andando.
-func _centralizarFade() -> void:
-	if not _materialFade or _materialFade.get_shader_parameter('progresso') <= 0.0:
-		return
-	_materialFade.set_shader_parameter('centro', jogador.get_global_transform_with_canvas() * Vector2(0, TmwSprite.FOOT_Y - 16))
-	_materialFade.set_shader_parameter('tamanho', _fade.size)
-
-
-func _criarFade() -> void:
-	var camada := CanvasLayer.new()
-	camada.name = 'Fade'
-	camada.layer = 100  # por cima da Interface (layer 1)
-	_fade = ColorRect.new()
-	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_materialFade = ShaderMaterial.new()
-	_materialFade.shader = preload('res://testes/fadeCircular.gdshader')
-	_materialFade.set_shader_parameter('progresso', 0.0)
-	_fade.material = _materialFade
-	camada.add_child(_fade)
-	add_child(camada)
+	fade.open()
 
 
 ## O NPC visível mais perto do ponto à frente do jogador, até ALCANCE tiles dele.
@@ -1415,82 +1190,6 @@ func _estaEmTelaCheia() -> bool:
 	return modo == DisplayServer.WINDOW_MODE_FULLSCREEN or modo == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
 
 
-## O painel do inventário, à direita, embaixo do botão da tela cheia. A lista
-## não pega o foco: as setas continuam andando, e o Enter, falando.
-func _criarInventario() -> void:
-	inventario = PanelContainer.new()
-	inventario.name = 'Inventario'
-	inventario.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	inventario.offset_left = -360.0
-	inventario.offset_top = 48.0
-	inventario.offset_right = -8.0
-	inventario.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	var caixa := VBoxContainer.new()
-	inventario.add_child(caixa)
-	var titulo := Label.new()
-	titulo.text = 'Inventário (direito: largar 1, Shift: todos)'
-	caixa.add_child(titulo)
-	listaItens = ItemList.new()
-	listaItens.focus_mode = Control.FOCUS_NONE
-	listaItens.auto_height = true
-	listaItens.fixed_icon_size = Vector2i(32, 32)
-	# o botão direito (largar) também chega ao item_clicked
-	listaItens.allow_rmb_select = true
-	listaItens.item_clicked.connect(_clicarItem)
-	caixa.add_child(listaItens)
-	$Interface.add_child(inventario)
-	# atrás da caixa de diálogo
-	$Interface.move_child(inventario, box.get_index())
-
-
-## Um item por linha, como o cliente mostra (o ícone e o nome do items.xml,
-## com a descrição e o efeito na dica), e os equipados marcados.
-func _atualizarInventario() -> void:
-	listaItens.clear()
-	for id in sessao.items:
-		var nome := TmwItems.nameOf(id)
-		if not nome:
-			nome = Registry.getItem(id).name
-		var texto := tr(nome)
-		if sessao.items[id] > 1:
-			texto += ' x%d' % sessao.items[id]
-		if sessao.isEquipped(id):
-			texto = '[E] ' + texto
-		var icone := TmwItems.iconOf(id)
-		# sem ícone, um vazio do mesmo tamanho (os nomes ficam alinhados)
-		if not icone:
-			icone = ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8))
-		var i := listaItens.add_item(texto, icone)
-		listaItens.set_item_metadata(i, id)
-		var dados := TmwItems.infoOf(id)
-		if dados:
-			var dica := tr(dados.description)
-			if dados.effect:
-				dica += '\n' + dados.effect
-			listaItens.set_item_tooltip(i, dica)
-		if sessao.isEquipped(id):
-			listaItens.set_item_custom_fg_color(i, Color.GOLD)
-
-
-## O clique pede ao servidor: equipa (ou tira, se já está equipado) o que se
-## equipa e usa o que se usa, e o botão direito larga um no chão (com o Shift,
-## todos). O servidor recusa o que não pode (conversando, gênero do item, o
-## equipamento que não se larga).
-func _clicarItem(indice: int, _posicao: Vector2, botao: int) -> void:
-	var id: int = listaItens.get_item_metadata(indice)
-	if botao == MOUSE_BUTTON_RIGHT:
-		sessao.dropItem(id, sessao.items.get(id, 0) if Input.is_key_pressed(KEY_SHIFT) else 1)
-		return
-	if botao != MOUSE_BUTTON_LEFT:
-		return
-	if sessao.isEquipped(id):
-		sessao.unequip(id)
-	elif TmwItems.isEquipment(id):
-		sessao.equip(id)
-	elif _livre():
-		sessao.useItem(id)
-
-
 ## O que o jogador já tem equipado ao entrar (o resto vem pelo equipChanged).
 func _mostrarEquipamento() -> void:
 	var posicoes: Dictionary[int, int] = {}
@@ -1499,59 +1198,3 @@ func _mostrarEquipamento() -> void:
 		posicoes[item] = posicoes.get(item, 0) | loc
 	for item in posicoes:
 		jogador.equipar(item, posicoes[item])
-	_atualizarInventario()
-
-
-## O número do dano que pula de cima do ser, como o addTextSplashEffect do
-## ManaVerse: sobe, cai, quica e some em 2 s, desbotando no último segundo.
-## As contas são as da partícula de lá, que anda 100 vezes por segundo.
-class NumeroDano extends Node2D:
-	const PASSO := 0.01
-	const VIDA := 2.0
-	const DESBOTAR := 1.0
-	const GRAVIDADE := 0.1
-	const QUIQUE := 0.5
-	const SIN45 := 0.707106781
-
-	## A posição (x, y no chão e z de altura) e a velocidade por passo.
-	var _pos := Vector3.ZERO
-	var _vel := Vector3.ZERO
-	var _tempo := 0.0
-	var _resto := 0.0
-	var _texto: Label
-
-	func _init(texto: String, cor: Color) -> void:
-		z_index = 100  # por cima do mapa e dos seres
-		_vel = Vector3((randi() % 100 - 50) / 200.0, (randi() % 100 - 50) / 200.0, (randi() % 100) / 200.0 + 4.0)
-		_texto = Label.new()
-		_texto.text = texto
-		_texto.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_texto.add_theme_font_size_override('font_size', 11)
-		_texto.add_theme_color_override('font_color', cor)
-		_texto.add_theme_constant_override('outline_size', 3)
-		_texto.add_theme_color_override('font_outline_color', Color.BLACK)
-		_texto.size = Vector2(80, 16)
-		_texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(_texto)
-		_mostrar()
-
-	func _process(delta: float) -> void:
-		_tempo += delta
-		_resto += delta
-		while _resto >= PASSO:
-			_resto -= PASSO
-			_vel.z -= GRAVIDADE
-			_pos += Vector3(_vel.x, _vel.y * SIN45, _vel.z * SIN45)
-			if _pos.z < 0.0:
-				_pos.z *= -QUIQUE
-				_vel *= QUIQUE
-				_vel.z = -_vel.z
-		if _tempo >= VIDA:
-			queue_free()
-			return
-		modulate.a = clampf((VIDA - _tempo) / DESBOTAR, 0.0, 1.0)
-		_mostrar()
-
-	## O texto centrado no ponto, subindo com a altura.
-	func _mostrar() -> void:
-		_texto.position = Vector2(_pos.x - _texto.size.x / 2.0, _pos.y - _pos.z - _texto.size.y)

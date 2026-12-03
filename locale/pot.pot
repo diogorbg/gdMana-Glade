@@ -1,6 +1,11 @@
 # LANGUAGE translation for TMW Godot for the following files:
 # res://server-data/db/items.tsv
 # res://addons/gdMana/client/dialogBox.tscn
+# res://addons/manaGlade/tmwSplashText.gd
+# res://addons/manaGlade/ui/tmwDeathNotice.gd
+# res://addons/manaGlade/ui/tmwDeathNotice.tscn
+# res://addons/manaGlade/ui/tmwInventory.tscn
+# res://addons/manaGlade/ui/tmwStatusBars.gd
 #
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
@@ -128,6 +133,70 @@ msgstr ""
 
 #: addons/gdMana/client/dialogBox.tscn
 msgid "Close"
+msgstr ""
+
+#: addons/manaGlade/tmwSplashText.gd
+msgid "dodge"
+msgstr ""
+
+#: addons/manaGlade/tmwSplashText.gd
+msgid "miss"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwDeathNotice.gd
+msgid "You are dead."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwDeathNotice.gd
+msgid "We regret to inform you that your character was killed in battle."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwDeathNotice.gd
+msgid "You are not that alive anymore."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwDeathNotice.gd
+msgid "Game Over!"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwDeathNotice.gd
+msgid "Insert coin to continue."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwDeathNotice.gd
+msgid "You're not dead yet. You're just resting."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwDeathNotice.tscn
+msgid "Revive"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwInventory.tscn
+msgid "Inventory (right-click: drop 1, Shift: all)"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStatusBars.gd
+msgid "Level %d · %d status points"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStatusBars.gd
+msgid "invincible"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStatusBars.gd
+msgid "HP %d/%d"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStatusBars.gd
+msgid "MP %d/%d"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStatusBars.gd
+msgid "Exp %d/%d (%.1f%%)"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStatusBars.gd
+msgid "Exp %d (maximum level)"
 msgstr ""
 
 msgid "TMW Godot"

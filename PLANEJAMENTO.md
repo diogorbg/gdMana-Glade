@@ -18,10 +18,9 @@ Cinco partes: **gdMana** e **Mana GlaDe** (bibliotecas em `addons/`), **server d
 - O client data é 100% compatível com o TMW: os extras do Mana GlaDe ficam numa pasta à parte, e sem eles tudo funciona.
 - O cliente só baixa dados passivos (PNG, XML, TMX, OGG, GLB): `.pck`, `.tscn`, `.scn` e `.tres` podem trazer código.
 
-- [ ] O cliente do `testePraiaPorto.gd` (1500 linhas) para o Mana GlaDe, com o `testeCliente` conferindo cada etapa. Ele já só conhece a `PlayerSession` e o `WorldView`.
-  1. A interface (`ui/`: barras, inventário, aviso de morte), o fade (`TmwFade`) e os números (`TmwSplashText`).
-  2. `TmwWorld`: NPCs, monstros e itens na tela, golpes e mortes.
-  3. `TmwControl` (clique, mira, automático, ir até, pegar) e `TmwClient` (mapa, câmera, zoom, warp), com o ajuste da `testePraiaPorto3d`. No fim, o cliente abre num projeto sem o servidor, com uma sessão falsa.
+- [ ] O cliente do `testePraiaPorto.gd` (1200 linhas) para o Mana GlaDe, com o `testeCliente` conferindo cada etapa. Ele já só conhece a `PlayerSession` e o `WorldView`.
+  1. `TmwWorld`: NPCs, monstros e itens na tela, golpes e mortes.
+  2. `TmwControl` (clique, mira, automático, ir até, pegar) e `TmwClient` (mapa, câmera, zoom, warp), com o ajuste da `testePraiaPorto3d`. No fim, o cliente abre num projeto sem o servidor, com uma sessão falsa.
   - As classes novas do Mana GlaDe têm a API em inglês. O teste fica com o servidor, os itens iniciais, o `--dados` e as medições.
 - [ ] Conferir os ids do `items.tsv` com os do `items.xml`.
 - [ ] Repositórios: primeiro o client data, depois o gdMana.

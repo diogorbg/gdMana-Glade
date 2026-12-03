@@ -1,0 +1,67 @@
+class_name TmwInventory
+extends PanelContainer
+## O inventário: um item por linha, com o ícone e o nome do [TmwItems] (a
+## descrição e o efeito na dica), e os equipados marcados. Segue a sessão dada
+## no [method setup] e faz os pedidos a ela: o clique equipa, tira ou usa, e o
+## botão direito larga um no chão (com o Shift, todos). O servidor recusa o que
+## não pode.
+##
+## A lista não pega o foco: as teclas continuam com o jogo.
+
+const EQUIPPED_COLOR := Color.GOLD
+
+## Se o jogador pode usar um item agora (a cena troca; ex.: não, na troca de
+## mapa). Equipar e largar, só o servidor decide.
+var canUse := func() -> bool: return true
+
+var _session: PlayerSession
+## O item sem ícone leva um vazio do mesmo tamanho (os nomes ficam alinhados).
+var _noIcon := ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8))
+
+@onready var _list: ItemList = %list
+
+
+## Uma vez, antes do [method PlayerSession.enter].
+func setup(session: PlayerSession) -> void:
+	_session = session
+	session.entered.connect(_refresh)
+	session.itemChanged.connect(_refresh.unbind(2))
+	session.equipChanged.connect(_refresh.unbind(3))
+
+
+func _ready() -> void:
+	_list.item_clicked.connect(_onItemClicked)
+
+
+func _refresh() -> void:
+	_list.clear()
+	for id in _session.items:
+		var amount := _session.items[id]
+		var equipped := _session.isEquipped(id)
+		var text := TmwItems.displayNameOf(id)
+		if amount > 1:
+			text += ' x%d' % amount
+		if equipped:
+			text = '[E] ' + text
+		var icon := TmwItems.iconOf(id)
+		var i := _list.add_item(text, icon if icon else _noIcon)
+		_list.set_item_metadata(i, id)
+		if equipped:
+			_list.set_item_custom_fg_color(i, EQUIPPED_COLOR)
+		var info := TmwItems.infoOf(id)
+		if info:
+			_list.set_item_tooltip(i, tr(info.description) + ('\n' + info.effect if info.effect else ''))
+
+
+func _onItemClicked(index: int, _at: Vector2, button: int) -> void:
+	var id: int = _list.get_item_metadata(index)
+	if button == MOUSE_BUTTON_RIGHT:
+		_session.dropItem(id, _session.items.get(id, 0) if Input.is_key_pressed(KEY_SHIFT) else 1)
+	elif button != MOUSE_BUTTON_LEFT:
+		return
+	elif _session.isEquipped(id):
+		_session.unequip(id)
+	elif TmwItems.isEquipment(id):
+		_session.equip(id)
+	elif canUse.call():
+		_session.useItem(id)

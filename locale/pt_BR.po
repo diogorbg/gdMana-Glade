@@ -1,6 +1,11 @@
 # LANGUAGE translation for TMW Godot for the following files:
 # res://server-data/db/items.tsv
 # res://addons/gdMana/client/dialogBox.tscn
+# res://addons/manaGlade/tmwSplashText.gd
+# res://addons/manaGlade/ui/tmwDeathNotice.gd
+# res://addons/manaGlade/ui/tmwDeathNotice.tscn
+# res://addons/manaGlade/ui/tmwInventory.tscn
+# res://addons/manaGlade/ui/tmwStatusBars.gd
 #
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
@@ -135,6 +140,70 @@ msgstr "Próximo"
 #: addons/gdMana/client/dialogBox.tscn
 msgid "Close"
 msgstr "Fechar"
+
+#: addons/manaGlade/tmwSplashText.gd
+msgid "dodge"
+msgstr "desviou"
+
+#: addons/manaGlade/tmwSplashText.gd
+msgid "miss"
+msgstr "errou"
+
+#: addons/manaGlade/ui/tmwDeathNotice.gd
+msgid "You are dead."
+msgstr "Você morreu."
+
+#: addons/manaGlade/ui/tmwDeathNotice.gd
+msgid "We regret to inform you that your character was killed in battle."
+msgstr "Lamentamos informar que o seu personagem morreu em combate."
+
+#: addons/manaGlade/ui/tmwDeathNotice.gd
+msgid "You are not that alive anymore."
+msgstr "Você não está mais tão vivo assim."
+
+#: addons/manaGlade/ui/tmwDeathNotice.gd
+msgid "Game Over!"
+msgstr "Fim de jogo!"
+
+#: addons/manaGlade/ui/tmwDeathNotice.gd
+msgid "Insert coin to continue."
+msgstr "Insira uma moeda para continuar."
+
+#: addons/manaGlade/ui/tmwDeathNotice.gd
+msgid "You're not dead yet. You're just resting."
+msgstr "Você não morreu. Só está descansando."
+
+#: addons/manaGlade/ui/tmwDeathNotice.tscn
+msgid "Revive"
+msgstr "Reviver"
+
+#: addons/manaGlade/ui/tmwInventory.tscn
+msgid "Inventory (right-click: drop 1, Shift: all)"
+msgstr "Inventário (direito: largar 1, Shift: todos)"
+
+#: addons/manaGlade/ui/tmwStatusBars.gd
+msgid "Level %d · %d status points"
+msgstr "Nível %d · %d pontos de atributo"
+
+#: addons/manaGlade/ui/tmwStatusBars.gd
+msgid "invincible"
+msgstr "invencível"
+
+#: addons/manaGlade/ui/tmwStatusBars.gd
+msgid "HP %d/%d"
+msgstr "Vida %d/%d"
+
+#: addons/manaGlade/ui/tmwStatusBars.gd
+msgid "MP %d/%d"
+msgstr "Mana %d/%d"
+
+#: addons/manaGlade/ui/tmwStatusBars.gd
+msgid "Exp %d/%d (%.1f%%)"
+msgstr "Exp %d/%d (%.1f%%)"
+
+#: addons/manaGlade/ui/tmwStatusBars.gd
+msgid "Exp %d (maximum level)"
+msgstr "Exp %d (nível máximo)"
 
 msgid "TMW Godot"
 msgstr ""

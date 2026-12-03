@@ -32,7 +32,7 @@ addons/gdMana/        módulo gdMana, independente do jogo
   shared/             DialogChannel, WorldChannel, PlayerSession, NetDialog, Registry, ItemRes, ItemTableRes
   server/             ScriptRes, ScriptNode, WarpNode, Option, Map, PlayerServer, LocalSession, Server, ConsoleChannel, SimulatedChannel, NetChannel
   client/             DialogBox, UiChannel, NetDialogClient
-addons/manaGlade/     biblioteca Mana GlaDe, independente do jogo: TmxMap, TmwSprite, TmwMob, TmwNpc, TmwItems, jogador.tscn
+addons/manaGlade/     biblioteca Mana GlaDe, independente do jogo: TmxMap, TmwSprite, TmwMob, TmwNpc, TmwItems, jogador.tscn, a interface (ui/)
 addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela)
 addons/gdManaTools/   plugin de editor (importa o items.tsv como ItemTableRes, gera o enum Item e extrai as chaves de tradução dos itens para o POT; gera o POT do servidor em Projeto > Ferramentas)
 server-data/db/       items.tsv (a tabela de itens, no formato do item_db do TMW-BR), itemIds.gd (enum Item, gerado) e ItemTable

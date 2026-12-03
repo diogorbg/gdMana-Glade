@@ -7,6 +7,10 @@
 [ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://addons/gdMana/server/playerServer.gd" id="5_player"]
 [ext_resource type="PackedScene" uid="uid://coxxebolpxxnm" path="res://addons/gdMana/client/dialogBox.tscn" id="6_box"]
 [ext_resource type="PackedScene" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/vilaPescadores.tscn" id="7_vila"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwInventory.tscn" id="8_inventario"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwStatusBars.tscn" id="9_barras"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwDeathNotice.tscn" id="10_morte"]
+[ext_resource type="Script" path="res://addons/manaGlade/tmwFade.gd" id="11_fade"]
 
 [node name="TestePraiaPorto" type="Node2D" unique_id=1135840799]
 script = ExtResource("1_teste")
@@ -56,4 +60,14 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 text = "Tela cheia 3x (F11)"
 
+[node name="Inventario" parent="Interface" instance=ExtResource("8_inventario")]
+
+[node name="Barras" parent="Interface" instance=ExtResource("9_barras")]
+
 [node name="DialogBox" parent="Interface" unique_id=2097694455 instance=ExtResource("6_box")]
+
+[node name="AvisoMorte" parent="Interface" instance=ExtResource("10_morte")]
+
+[node name="Fade" type="CanvasLayer" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("11_fade")
+target = NodePath("../Jogador")

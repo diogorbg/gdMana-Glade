@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwStatusBars.gd" id="1_bars"]
+
+[sub_resource type="StyleBoxFlat" id="background"]
+bg_color = Color(0, 0, 0, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="hpFill"]
+bg_color = Color(0.7843137, 0.1960784, 0.1960784, 1)
+
+[sub_resource type="StyleBoxFlat" id="spFill"]
+bg_color = Color(0.1960784, 0.3921569, 0.8627451, 1)
+
+[sub_resource type="StyleBoxFlat" id="expFill"]
+bg_color = Color(0.8235294, 0.7058824, 0.1960784, 1)
+
+[node name="statusBars" type="PanelContainer"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = -8.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("1_bars")
+
+[node name="box" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="level" type="Label" parent="box"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+
+[node name="hp" type="ProgressBar" parent="box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 16)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("background")
+theme_override_styles/fill = SubResource("hpFill")
+show_percentage = false
+
+[node name="text" type="Label" parent="box/hp"]
+auto_translate_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="sp" type="ProgressBar" parent="box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 16)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("background")
+theme_override_styles/fill = SubResource("spFill")
+show_percentage = false
+
+[node name="text" type="Label" parent="box/sp"]
+auto_translate_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="exp" type="ProgressBar" parent="box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 16)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("background")
+theme_override_styles/fill = SubResource("expFill")
+show_percentage = false
+
+[node name="text" type="Label" parent="box/exp"]
+auto_translate_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -75,4 +75,22 @@ Mapas do TMW-BR (`tmwdata` de 2013): `maps/007.tmx` (Praia do Porto), `maps/007-
 
 ## Itens (`TmwItems`, `tmwItems.gd`)
 
-Só `static`. Lê o `items.xml` (cópia do tmwdata, mais as entradas dos ids ≤ 25) na primeira consulta e dá a parte do item que não vem do servidor: `infoOf(id)` (`TmwItems.Info`: `name`, `description`, `effect`, `type`, `weight`, `weaponType`, `attackAction` (o `attack-action`, ou `attack`), `image`, `imageDye`, `sprites` `[[xml, tinta, gênero], ...]` e o projétil: `missile`, o caminho do `missile-particle` ou `''`, e `missileZ`/`missileSpeed`/`missileDieDistance`/`missileLifetime`, com os padrões do ManaVerse 32/7/8/500), `nameOf`, `descriptionOf`, `isEquipment(id)` (o `type` `equip-*`) e `iconOf(id)` (o ícone de `graphics/items/`, já com a tinta do `image`, guardado; null sem ícone). Os textos vêm crus (quem mostra passa pelo `tr()`). Só estão no projeto os ícones dos itens do `items.tsv`.
+Só `static`. Lê o `items.xml` (cópia do tmwdata, mais as entradas dos ids ≤ 25) na primeira consulta e dá a parte do item que não vem do servidor: `infoOf(id)` (`TmwItems.Info`: `name`, `description`, `effect`, `type`, `weight`, `weaponType`, `attackAction` (o `attack-action`, ou `attack`), `image`, `imageDye`, `sprites` `[[xml, tinta, gênero], ...]` e o projétil: `missile`, o caminho do `missile-particle` ou `''`, e `missileZ`/`missileSpeed`/`missileDieDistance`/`missileLifetime`, com os padrões do ManaVerse 32/7/8/500), `nameOf`, `descriptionOf`, `displayNameOf(id)` (o nome já pelo `tr()`; sem ele no XML, o do servidor, pelo `Registry`), `isEquipment(id)` (o `type` `equip-*`) e `iconOf(id)` (o ícone de `graphics/items/`, já com a tinta do `image`, guardado; null sem ícone). Os textos vêm crus (quem mostra passa pelo `tr()`). Só estão no projeto os ícones dos itens do `items.tsv`.
+
+## Interface (`ui/`)
+
+Cenas para pôr num `CanvasLayer` do cliente. Cada uma só conhece a `PlayerSession` (`docs/gdmana.md`, "A sessão do jogador"), dada no `setup(session)` uma vez, antes do `session.enter(...)`: ela se atualiza pelos sinais e faz os pedidos sozinha.
+
+- **`TmwStatusBars`**: o nível, os pontos de atributo e o "invencível", e a vida, a mana e a exp (contra a do próximo nível), com os números por cima. O "invencível" acaba pelo relógio, sem sinal, e é conferido a cada quadro.
+- **`TmwInventory`**: um item por linha (ícone, nome, quantidade; a descrição e o efeito na dica), os equipados marcados com `[E]`. O clique equipa, tira ou usa, e o botão direito larga um no chão (com Shift, todos). O `canUse` (um `Callable` que devolve `bool`) diz se o jogador pode usar um item agora: a cena o troca. A lista não pega o foco, e as teclas continuam com o jogo.
+- **`TmwDeathNotice`**: aparece no `died`, com uma frase sorteada e o botão Reviver com o foco (o Enter e o A do controle apertam), e some no `respawned`.
+
+**Textos:** em inglês no código, pelo `tr()` (as cenas, pela tradução automática), com o português no `locale/pt_BR.po`. O arquivo novo com textos entra no `translations_pot_files` do `project.godot`.
+
+## Textos no mapa (`TmwSplashText`, `tmwSplashText.gd`)
+
+O texto que pula de cima de um ser (o `addTextSplashEffect` do ManaVerse): sobe, cai, quica e some em 2 s. `TmwSplashText.new(texto, cor)`, ou `TmwSplashText.ofHit(dano, tipo, onPlayer)` para um golpe, que escolhe a cor e o "errou"/"desviou" do dano 0. Quem cria o põe na cena, na posição do ser + `OFFSET`. As cores (`COLOR_*`) são as do ManaVerse.
+
+## Fade (`TmwFade`, `tmwFade.gd`)
+
+O preto da troca de mapa, um `CanvasLayer` por cima de tudo: `await fade.close()` escurece e `fade.open()` clareia, em `duration` (0,15 s, linear). Com o `circular` (ligado), um círculo no meio do corpo do `target` (diâmetro = altura da tela, borda suave de 15% do raio) fecha até sumir, enquanto fora dele escurece; na saída, o contrário. Desligado, a tela toda escurece de uma vez. O centro é recalculado a cada passo, porque o jogador continua andando. Um fade novo substitui o que está em andamento, de onde ele estava, e o `await` do substituído não volta. O shader é o `fade.gdshader`.

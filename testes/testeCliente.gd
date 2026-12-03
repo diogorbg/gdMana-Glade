@@ -29,6 +29,7 @@ var verificacoes := 0
 
 
 func _ready() -> void:
+	TranslationServer.set_locale('pt_BR')  # os textos conferidos
 	tela = SubViewport.new()
 	tela.size = Vector2i(1280, 720)
 	tela.disable_3d = true

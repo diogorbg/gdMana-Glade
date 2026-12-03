@@ -65,6 +65,16 @@ static func nameOf(id: int) -> String:
 	return info.name if info else ''
 
 
+## O nome do item já traduzido (o tr()): o do items.xml ou, sem ele, o do
+## servidor (o [Registry]; '' se nenhum dos dois o conhece).
+static func displayNameOf(id: int) -> String:
+	var text := nameOf(id)
+	if not text:
+		var res := Registry.getItem(id)
+		text = res.name if res else ''
+	return TranslationServer.translate(text)
+
+
 ## A descrição do item ('' se o items.xml não tem).
 static func descriptionOf(id: int) -> String:
 	var info := infoOf(id)

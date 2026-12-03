@@ -42,10 +42,7 @@ func foot() -> Vector2:
 
 func _ready() -> void:
 	if not displayName:
-		var nome := TmwItems.nameOf(item)
-		if not nome and Registry.getItem(item):
-			nome = Registry.getItem(item).name
-		displayName = tr(nome) + (' x%d' % amount if amount > 1 else '')
+		displayName = TmwItems.displayNameOf(item) + (' x%d' % amount if amount > 1 else '')
 	var icon := TmwItems.iconOf(item)
 	var rect := Rect2()
 	if icon:
