@@ -318,7 +318,7 @@
 		description="Uma fatia de bolo."
 		effect=""
 		type="usable"
-		hp="25"
+		hp="15"
 		weight="1"/>
 	<item id="514"
 		image="use-food-xmascandycane.png"
@@ -374,7 +374,7 @@
 		effect="lvl 1, +15 Dano, 1 Alcance"
 		type="equip-1hand"
 		weapon-type="knife"
-		weight="200">
+		weight="100">
 		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="522"
@@ -2603,7 +2603,7 @@
 		image="weapon-bow-bow.png"
 		name="Arco"
 		description="Uma arma de distância."
-		effect="lvl 1, +15 Dano, 5 Range"
+		effect="lvl 1, +20 Dano, 5 Range"
 		type="equip-2hand"
 		weapon-type="bow"
 		attack-action="attack_bow"
@@ -3095,7 +3095,7 @@
 		effect="lvl 1"
 		type="equip-torso"
 		weight="35"
-		defense="2">
+		defense="8">
 		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#580000,A40000,C02020,ff6060</sprite>
 		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
@@ -3172,7 +3172,7 @@
 		effect="lvl 1"
 		type="equip-torso"
 		weight="35"
-		defense="1">
+		defense="2">
 		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
 		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
@@ -3317,7 +3317,7 @@
 		effect="lvl 30"
 		type="equip-torso"
 		weight="30"
-		defense="5">
+		defense="2">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#580000,A40000,C02020,ff6060</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
@@ -3328,7 +3328,7 @@
 		effect="lvl 30"
 		type="equip-torso"
 		weight="30"
-		defense="5">
+		defense="2">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#115511,22aa22,99dd99</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
@@ -3339,7 +3339,7 @@
 		effect="lvl 30"
 		type="equip-torso"
 		weight="30"
-		defense="5">
+		defense="2">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#222255,6666ff</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#222255,6666ff</sprite>
 	</item>
@@ -3350,7 +3350,7 @@
 		effect="lvl 30"
 		type="equip-torso"
 		weight="30"
-		defense="5">
+		defense="2">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#846211,dab333,fffb93,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
@@ -3361,7 +3361,7 @@
 		effect="lvl 30"
 		type="equip-torso"
 		weight="30"
-		defense="5">
+		defense="2">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#16486e,498ec5,e4f2fc</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
@@ -3372,7 +3372,7 @@
 		effect="lvl 30"
 		type="equip-torso"
 		weight="30"
-		defense="5">
+		defense="2">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
@@ -3383,7 +3383,7 @@
 		effect="lvl 30"
 		type="equip-torso"
 		weight="30"
-		defense="5">
+		defense="2">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
@@ -3394,7 +3394,7 @@
 		effect="lvl 30"
 		type="equip-torso"
 		weight="30"
-		defense="5">
+		defense="2">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
@@ -3405,7 +3405,7 @@
 		effect="lvl 30"
 		type="equip-torso"
 		weight="30"
-		defense="5">
+		defense="2">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#4f0a76,8010c0,d699f7</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
@@ -3416,7 +3416,7 @@
 		effect="lvl 30"
 		type="equip-torso"
 		weight="30"
-		defense="5">
+		defense="2">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#104010,208020,30c030</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#104010,208020,30c030</sprite>
 	</item>
@@ -3615,7 +3615,7 @@
 		effect=""
 		type="equip-legs"
 		weight="20"
-		defense="4">
+		defense="2">
 		<sprite>equipment/leg/leg-skirt.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2109"
@@ -4710,7 +4710,7 @@
 		description="Uma calça comprida feita de 100% algodão."
 		effect="lvl 1"
 		type="equip-legs"
-		weight="15"
+		weight="20"
 		defense="2">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#580000,A40000,C02020,ff6060</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#580000,A40000,C02020,ff6060</sprite>
@@ -4721,7 +4721,7 @@
 		description="Uma calça comprida feita de 100% algodão."
 		effect="lvl 1"
 		type="equip-legs"
-		weight="15"
+		weight="20"
 		defense="2">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#115511,22aa22,99dd99</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#115511,22aa22,99dd99</sprite>
@@ -4732,7 +4732,7 @@
 		description="Uma calça comprida feita de 100% algodão."
 		effect="lvl 1"
 		type="equip-legs"
-		weight="15"
+		weight="20"
 		defense="2">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#222255,6666ff</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#222255,6666ff</sprite>
@@ -4743,7 +4743,7 @@
 		description="Uma calça comprida feita de 100% algodão."
 		effect="lvl 1"
 		type="equip-legs"
-		weight="15"
+		weight="20"
 		defense="2">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#846211,dab333,fffb93,ffffff</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#846211,dab333,fffb93,ffffff</sprite>
@@ -4754,7 +4754,7 @@
 		description="Uma calça comprida feita de 100% algodão."
 		effect="lvl 1"
 		type="equip-legs"
-		weight="15"
+		weight="20"
 		defense="2">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#16486e,498ec5,e4f2fc</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#16486e,498ec5,e4f2fc</sprite>
@@ -4765,7 +4765,7 @@
 		description="Uma calça comprida feita de 100% algodão."
 		effect="lvl 1"
 		type="equip-legs"
-		weight="15"
+		weight="20"
 		defense="2">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
@@ -4776,7 +4776,7 @@
 		description="Uma calça comprida feita de 100% algodão."
 		effect="lvl 1"
 		type="equip-legs"
-		weight="15"
+		weight="20"
 		defense="2">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
@@ -4787,7 +4787,7 @@
 		description="Uma calça comprida feita de 100% algodão."
 		effect="lvl 1"
 		type="equip-legs"
-		weight="15"
+		weight="20"
 		defense="2">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
@@ -4798,7 +4798,7 @@
 		description="Uma calça comprida feita de 100% algodão."
 		effect="lvl 1"
 		type="equip-legs"
-		weight="15"
+		weight="20"
 		defense="2">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#520a7b,8c23c7,ca87ef</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#520a7b,8c23c7,ca87ef</sprite>
@@ -4809,7 +4809,7 @@
 		description="Uma calça comprida feita de 100% algodão."
 		effect="lvl 1"
 		type="equip-legs"
-		weight="15"
+		weight="20"
 		defense="2">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#104010,208020,30c030</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#104010,208020,30c030</sprite>
@@ -5175,7 +5175,7 @@
 		effect="Lvl:15, Dano:+28, Alcance:1"
 		type="equip-1hand"
 		weapon-type="knife"
-		weight="400">
+		weight="350">
 		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="3031"
@@ -5338,7 +5338,7 @@
 		effect=""
 		type="equip-legs"
 		weight="20"
-		defense="3">
+		defense="2">
 		<sprite>equipment/leg/leg-skirt-mini.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="3049"
@@ -6098,8 +6098,9 @@
 		image="generic-honey.png"
 		name="Favo de Mel"
 		description="Um pequeno pedaço de colmeia cheio de mel."
-		type="generic"
-		weight="50"
+		type="usable"
+		hp="75"
+		weight="1"
 	/>
 	<item id="3150"
 		image="generic-scorpionstinger.png|W:#FF8888"
@@ -6164,7 +6165,8 @@
 		name="Queijo"
 		description="um pedaço de queijo velho"
 		type="usable"
-		weight="0"
+		hp="40"
+		weight="10"
 	/>
 	<item id="3159"
 		image="generic-bonecapano.png"

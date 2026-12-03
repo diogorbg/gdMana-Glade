@@ -334,7 +334,10 @@ id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	
 3143	bilheteMagico	bilheteMagico	3	500	10	1
 3149	favoMel	Favo de Mel	0	100	50	1					2			0		itemHeal(75, 0)
 3150	ferraoAbelha	Ferrão de Abelha	3	75	50	1
+3158	queijo	Queijo	0	50	10	10					2			0		itemHeal(40, 0)
 3162	cartaNecromante	cartaNecromante	3	500	10	1
+3168	dentesRato	Dentes de Rato	3	600	150	2
+3169	caldaRato	Calda de Rato	3	600	150	2
 3217	corda	Corda	3	500	250	20
 3267	calcaAlgodao	calcaAlgodao	5	1000	500	15		2			2	1		1	0
 3418	flechaEnvenenada	Flecha (Envenenada)	10	10	3	1	75	0	0		2	32768
