@@ -79,11 +79,10 @@ static func iconOf(id: int) -> Texture2D:
 	var info := infoOf(id)
 	var icon: Texture2D = null
 	if info and info.image:
-		if ResourceLoader.exists(info.image):
-			icon = load(info.image) as Texture2D
-			if icon and info.imageDye:
-				icon = ImageTexture.create_from_image(TmwSprite.dyeImage(icon.get_image(), info.imageDye))
-		else:
+		icon = TmwData.texture(info.image)
+		if icon and info.imageDye:
+			icon = ImageTexture.create_from_image(TmwSprite.dyeImage(icon.get_image(), info.imageDye))
+		elif not icon:
 			push_warning('TmwItems: ícone do item %d não encontrado: %s' % [id, info.image])
 	_icons[id] = icon
 	return icon

@@ -25,9 +25,10 @@ signal chegou
 signal interrompido
 
 const Loc = ItemRes.Loc
-const BASE := 'graphics/sprites/player_%s_base.xml'
-## O cabelo, enquanto o personagem não traz o dele.
-const CABELO := 'graphics/sprites/hairstyles/hairstyle2.xml'
+## O corpo e o cabelo são itens de id negativo do items.xml (racesprite e
+## hairsprite, como no ManaVerse). Fixos, enquanto o personagem não traz os dele.
+const CORPO := -100
+const CABELO := -2
 ## As camadas do equipamento, de trás para a frente, como no ManaVerse com o
 ## tmwa (os slots do net/tmwa/sprite.h): [posição, nome do nó]. A posição 0 é
 ## o cabelo, que fica entre os acessórios e a cabeça. A munição não aparece.
@@ -148,7 +149,6 @@ func _ready() -> void:
 			_camadas[camada[0]] = sprite
 		move_child(sprite, corpo.get_index() + _sprites.size())
 		_sprites.append(sprite)
-	cabelo.xmlPath = TmwData.path(CABELO)
 	_vestir()
 
 
@@ -539,9 +539,14 @@ func frente() -> Vector2:
 	return Vector2.DOWN
 
 
-## O corpo do gênero e o sprite de cada camada (de novo, ao trocar o gênero).
+## O corpo e o cabelo do gênero e o sprite de cada camada (de novo, ao trocar o
+## gênero). A tinta do cabelo é a da cena.
 func _vestir() -> void:
-	corpo.xmlPath = TmwData.path(BASE % genero)
+	var sprite := _spriteDe(CORPO)
+	corpo.dye = sprite[1] if sprite else ''
+	corpo.xmlPath = sprite[0] if sprite else ''
+	sprite = _spriteDe(CABELO)
+	cabelo.xmlPath = sprite[0] if sprite else ''
 	for loc in _camadas:
 		_mostrar(loc)
 

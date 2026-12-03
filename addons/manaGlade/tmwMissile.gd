@@ -166,7 +166,7 @@ static func _readEffect(path: String) -> Effect:
 		if rot == null:
 			continue
 		var effect := Effect.new()
-		effect.texture = load(dataRoot + rot.attr('imageset').get_slice('|', 0)) as Texture2D
+		effect.texture = TmwData.texture(dataRoot + rot.attr('imageset').get_slice('|', 0))
 		if effect.texture == null:
 			push_warning('TmwMissile: imagem não encontrada: %s' % (dataRoot + rot.attr('imageset')))
 			return null

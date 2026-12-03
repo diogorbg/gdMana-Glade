@@ -66,7 +66,7 @@ extends Node2D
 ## cada tile novo do jogador, a cena avisa o servidor (p1.moveTo), que decide
 ## se é um warp. No mundo.mapEntered, a cena (com a tela escura, num círculo
 ## que fecha em volta do jogador: fadeCircular) troca o .tmx, os NPCs e os
-## monstros pelos do mapa em que o p1 está agora (client/tmwBr/maps/<id>.tmx).
+## monstros pelos do mapa em que o p1 está agora (o maps/<id>.tmx dos dados).
 ## O jogador começa no p1.cell, na frente do hospital.
 ##
 ## Inventário (à direita; I mostra e esconde): o clique num item pede ao
@@ -88,9 +88,11 @@ const ITENS_INICIAIS: Dictionary[Item, int] = {
 	Item.croconut: 2,
 	Item.gold: 5000,
 }
-const TMX := 'res://client/tmwBr/maps/%s.tmx'
+const TMX := 'maps/%s.tmx'
 ## A cena montada pelo addons/manaGlade/bakeTmx.gd (ver usarCena).
-const CENA := 'res://client/tmwBr/maps/%s.scn'
+const CENA := 'maps/%s.scn'
+## O argumento (depois de --) que troca a pasta dos dados do cliente.
+const ARG_DADOS := '--dados='
 
 ## Carrega o mapa pela cena montada (CENA), se ela existe; desligado, monta
 ## na hora pelo .tmx (TMX). Para comparar o tempo da troca de mapa.
@@ -255,6 +257,13 @@ var _invencivel := false
 var avisoMorte: PanelContainer
 var _fraseMorte: Label
 var _botaoReviver: Button
+
+
+## Antes do _ready dos filhos, que já leem os dados.
+func _enter_tree() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with(ARG_DADOS):
+			TmwData.root = arg.trim_prefix(ARG_DADOS)
 
 
 func _ready() -> void:
@@ -965,11 +974,12 @@ func _carregar() -> void:
 		jogador.reparent(self, false)
 	_mapaNaTela = mundo.mapId
 	servidor = p1.get_parent() as Map
-	var pelaCena := usarCena and ResourceLoader.exists(CENA % _mapaNaTela)
+	var cena := TmwData.path(CENA % _mapaNaTela)
+	var pelaCena := usarCena and TmwData.hasScene(cena)
 	if pelaCena:
-		mapa.loadScene(CENA % _mapaNaTela)
+		mapa.loadScene(cena)
 	else:
-		mapa.loadTmx(TMX % _mapaNaTela)
+		mapa.loadTmx(TmwData.path(TMX % _mapaNaTela))
 	var fimMapa := Time.get_ticks_usec()
 	var tamanho := mapa.mapSize * mapa.tileSize
 	camera.limit_right = tamanho.x

@@ -375,7 +375,7 @@ static func _readFile(path: String, variantNumber: int, imagesets: Dictionary[St
 				var src := node.attr('src').get_slice('|', 0)
 				if node.attr('src').contains('|'):
 					parsed.dyeSlots.append(node.attr('src').get_slice('|', 1).split(';', false))
-				iset.texture = load(dataRoot + src) as Texture2D
+				iset.texture = TmwData.texture(dataRoot + src)
 				if iset.texture == null:
 					push_error('TmwSprite: imagem não encontrada: %s' % (dataRoot + src))
 					continue

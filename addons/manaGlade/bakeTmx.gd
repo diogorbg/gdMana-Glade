@@ -28,6 +28,10 @@ func _initialize() -> void:
 		push_error('bakeTmx: configure %s no project.godot (Configurações do Projeto, com "Avançado" ligado).' % SETTING_GRIDS)
 		quit(1)
 		return
+	if not _maps.begins_with('res://'):
+		push_error('bakeTmx: só monta os mapas de dentro do projeto, e os dados estão em %s.' % TmwData.root)
+		quit(1)
+		return
 	var ids := OS.get_cmdline_user_args()
 	if ids.is_empty():
 		for file in DirAccess.get_files_at(_maps):

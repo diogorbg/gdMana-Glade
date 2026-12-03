@@ -31,6 +31,8 @@ Carrega o 007 (`praiaPorto.tscn`) com dois jogadores sem cliente e confere, sem 
 
 Mapa 007 com o jogador e os NPCs, e o 007-4 pelos warps. O combate e os monstros estão em `docs/combate.md`; as classes do cliente (`TmxMap`, `TmwSprite`, `jogador.tscn`...), em `docs/cliente-tmwBr.md`.
 
+- **Dados de outra pasta:** `-- --dados=<pasta>` troca o `TmwData.root` (vale também na `testePraiaPorto3d`). Ex.: `godot --path . res://testes/testePraiaPorto.tscn -- --dados=$HOME/.local/src/themanaworld-br/tmwdata`. No editor, em *Depurar > Personalizar Instâncias de Execução*.
+
 ### Controles
 
 - As ações `move_*` andam, a roda dá zoom (com Alt, mais depressa; o Ctrl é o ataque), F11 = tela cheia com zoom 3x. As ações `move_*` cancelam o caminho, o alvo e o automático (`jogador.interrompido`).

@@ -135,7 +135,7 @@ func _ready() -> void:
 func loadScene(path: String) -> bool:
 	clear()
 	if not _scenes.has(path):
-		var scene := load(path) as PackedScene
+		var scene := load(path) as PackedScene if TmwData.hasScene(path) else null
 		if scene == null:
 			push_error('TmxMap: cena não encontrada: %s' % path)
 			return false
@@ -309,7 +309,7 @@ func _addTileset(node: XmlNode, dir: String) -> bool:
 		push_error('TmxMap: tileset sem imagem (coleção de imagens não é suportada): %s' % ts.name)
 		return false
 	var imagePath := dir.path_join(image.attr('source')).simplify_path()
-	ts.texture = load(imagePath) as Texture2D
+	ts.texture = TmwData.texture(imagePath)
 	if ts.texture == null:
 		push_error('TmxMap: imagem do tileset não encontrada: %s' % imagePath)
 		return false

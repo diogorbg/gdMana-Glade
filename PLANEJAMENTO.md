@@ -18,7 +18,6 @@ Cinco partes: **gdMana** e **Mana GlaDe** (bibliotecas em `addons/`), **server d
 - O client data é 100% compatível com o TMW: os extras do Mana GlaDe ficam numa pasta à parte, e sem eles tudo funciona.
 - O cliente só baixa dados passivos (PNG, XML, TMX, OGG, GLB): `.pck`, `.tscn`, `.scn` e `.tres` podem trazer código.
 
-- [ ] O `TmwData` abre também imagens e mapas fora de `res://` (o `load()` só lê o que o editor importou): a Praia do Porto a partir de uma pasta comum do disco.
 - [ ] `server/` → `server-data/`, `client/tmwBr/` → `client-data/`, e o `shared/` (itens e paredes) para o `server-data/`.
 - [ ] A interface do `testePraiaPorto.gd` para o Mana GlaDe (ver "Arquivos grandes").
 - [ ] Conferir os ids do `items.tsv` com os do `items.xml`.

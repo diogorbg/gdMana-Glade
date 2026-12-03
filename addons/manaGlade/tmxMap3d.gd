@@ -63,7 +63,7 @@ static func scenePathOf(tmx: String) -> String:
 ## (ver [method build]).
 static func forMap(map: TmxMap) -> TmxMap3D:
 	var path := scenePathOf(map.tmxPath)
-	if not _scenes.has(path) and ResourceLoader.exists(path):
+	if not _scenes.has(path) and TmwData.hasScene(path):
 		_scenes[path] = load(path) as PackedScene
 	if _scenes.get(path):
 		var node := _scenes[path].instantiate() as TmxMap3D
