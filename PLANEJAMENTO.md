@@ -1,6 +1,6 @@
 # Planejamento
 
-O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os detalhes de cada tarefa ficam no histórico deste arquivo (versão longa no commit `b45ed87`).
+O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os detalhes de cada tarefa ficam no histórico deste arquivo (versão longa no commit `662624a`).
 
 ## Ordem sugerida
 
