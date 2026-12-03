@@ -5,6 +5,7 @@ class_name NPC_Veronica extends NpcBase
 # Descrição:
 #    Verônica (Premiação): troca os Pontos de Monstro (ver NPC_Igor) por itens
 #    sorteados. Cada prêmio custa um ponto a mais que o anterior (tvis).
+#    No original, uma fala por prêmio; aqui, mais de um vira uma tabela.
 
 ## Prêmios sorteados (o @Items do original; a Poção de Cactus vem duas vezes).
 const PREMIOS: Array[Item] = [
@@ -41,15 +42,22 @@ func _onTalk():
 
 	var pedidos := escolha + 1
 	var recebidos := 0
+	var premios: Dictionary[Item, int] = {}
 	while recebidos < pedidos and getQuest(Quest.mobPt) >= getQuest(Quest.tvis):
-		_darPremio()
+		var premio := _darPremio()
+		premios[premio] = premios.get(premio, 0) + 1
 		recebidos += 1
+	if recebidos == 1:
+		narrator('Você ganhou 1 %s!' % getItemName(premios.keys()[0]))
+	else:
+		await pageText('# Seus prêmios\n\n{premios}\n\nRestam **{pontos}** Pontos de Monstro.',
+			{'premios': mdItems(premios), 'pontos': getQuest(Quest.mobPt)})
 	if recebidos < pedidos: narrator('Parece que seus Pontos de Montro eram mais estimados.')
 
 ## SUB_give_item
-func _darPremio():
+func _darPremio() -> Item:
 	setQuest(Quest.mobPt, getQuest(Quest.mobPt) - getQuest(Quest.tvis))
 	setQuest(Quest.tvis, getQuest(Quest.tvis) + 1)
 	var premio := PREMIOS[rand(PREMIOS.size())]
 	addItem(premio)
-	narrator('Você ganhou 1 %s!' % getItemName(premio))
+	return premio

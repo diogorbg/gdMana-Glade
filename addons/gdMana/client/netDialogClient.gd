@@ -20,6 +20,6 @@ static func link(net: NetDialog, box: DialogBox, pages: PageBox = null) -> void:
 		net.pageReceived.connect(net.answerPage.unbind(1)) # fecha sem mostrar
 		return
 	net.pageReceived.connect(func(text: String) -> void: box.waitPage(pages.open.bind(text)))
-	net.ended.connect(func(cancelled: bool) -> void: if cancelled: pages.dismiss())
+	pages.giveWayTo(box)
 	pages.closed.connect(net.answerPage)
 	pages.pageRequested.connect(net.answerPage)

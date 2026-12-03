@@ -49,14 +49,30 @@ Para um texto maior que uma fala (livro, tabela, tutorial): a `PageBox` (`addons
 
 - **No NPC:** `await page('livroLilit')` mostra a página depois das falas e espera o jogador fechar. Serve numa opção do menu: `op('O livro de Lilit.', page.bind('livroLilit'))`. As `{vars}` entram como texto puro, com a pontuação escapada (`DialogChannel.escapeMarkdown`), também as do `setTextVarsBBCode`. Página que não existe é erro, e o script segue. NPC de teste: `server-data/npcs/npcBibliotecario.gd`.
 - **Os textos** são arquivos `<id>.<idioma>.md` (`livroLilit.pt_BR.md`), lidos pelo `ScriptPage` (`addons/gdMana/server/scriptPage.gd`) das pastas do `ScriptPage.setup([...])` (no `db`, `server-data/pages`). Vale o idioma mais parecido com o `player.lang`; sem nenhum, o inglês ou o primeiro que houver. Mudar um arquivo vale na hora; arquivo novo, só com outro `setup()`.
-- **Links:** `[texto](page:outra)` abre outra página: o cliente avisa o servidor, que manda a nova sem voltar ao script. O `DialogChannel` só aceita um link que está na página mostrada, então o cliente não escolhe qualquer uma. Com link quebrado, a mesma página volta (com erro no console). Os outros alvos ficam no cliente (`PageBox.linkClicked`), que hoje não faz nada com eles.
-- **Imagens:** `![texto](alvo)` pede a textura ao `pageBox.markdown.imageOf` (`func(alvo) -> Texture2D`); sem ela, aparece o texto. O gdMana não conhece os alvos: no Mana GlaDe, `item:<id>` é o ícone do item (`TmwItems.pageImage`).
+- **Links:** `[texto](page:outra)` abre outra página: o cliente avisa o servidor, que manda a nova sem voltar ao script. O `DialogChannel` só aceita um link que está na página mostrada, então o cliente não escolhe qualquer uma. Com link quebrado, a mesma página volta (com erro no console). O `[texto](op:x)` responde ao script (abaixo, "Páginas dinâmicas"). Os outros alvos ficam no cliente (`PageBox.linkClicked`), que hoje não faz nada com eles.
+- **Imagens:** `![texto](alvo)` pede a textura ao `pageBox.markdown.imageOf` (`func(alvo) -> Texture2D`); sem ela, aparece o texto. O gdMana só combina um alvo, `item:<id>` (`DialogChannel.ITEM_IMAGE`), o ícone do item: no Mana GlaDe, quem o dá é o `TmwItems.pageImage`.
 - **No canal:** `requestPage(texto)` → `showPage(texto)` → `answerPage(link)` (`''` = fechou). O padrão do `showPage` fecha na hora, para um canal sem páginas não travar. O `SimulatedChannel` registra `[page] <texto>` e fecha; para seguir um link, ponha o alvo na lista de escolhas (`[0, 'page:segredosLilit', 3]`).
 - **No cliente:** `UiChannel.new(dialogBox, pageBox)` ou `NetDialogClient.link(net, dialogBox, pageBox)`. A `DialogBox` espera o jogador ler a última fala, some e abre a página (`waitPage`), e volta com a próxima fala ou menu.
-- **A janela:** `open(texto)` mostra do começo (com outra página aberta, só troca o texto), e `close()`, o botão ou o `ui_cancel` fecham (sinal `closed`). Depois de um link `page:` (sinal `pageRequested`), ela não fecha nem aceita outro até o próximo `open()`, para a resposta atrasada não se misturar. O `dismiss()` some sem avisar (conversa cancelada). O `# Título` da primeira linha vira o título. Dá para usar sem NPC, como na `testePagina`.
+- **A janela:** `open(texto)` mostra do começo (com outra página aberta, só troca o texto), e `close()`, o botão ou o `ui_cancel` fecham (sinal `closed`). Depois de um link `page:` ou `op:` (sinal `pageRequested`), ela não fecha nem aceita outro até o próximo `open()`, para a resposta atrasada não se misturar. O `dismiss()` some sem avisar: é o que acontece quando a `DialogBox` aparece ou a conversa acaba (`giveWayTo`). O `# Título` da primeira linha vira o título. Dá para usar sem NPC, como na `testePagina`.
 - **O que o `Markdown` aceita** (`markdown.gd`): títulos, parágrafos, `**negrito**`, `*itálico*` ou `_itálico_`, `~~riscado~~`, `` `código` ``, listas com `-` ou `1.` (aninhadas pelo recuo; a numeração sempre começa em 1), citação com `>`, linha com `---` e tabelas com alinhamento (`:--`, `:-:`, `--:`). As linhas seguidas formam um parágrafo só: dois espaços ou `\` no fim quebram a linha. `\*` mostra a marca, e `\|` é a barra dentro da tabela. Sem HTML, sem blocos de código e sem BBCode (um `[b]` aparece escrito).
 - **Por que não converte para BBCode:** o `[img]` da Godot passa pelo `ResourceLoader`, então um texto do servidor abriria qualquer recurso, e os ícones tingidos só existem na memória. O `Markdown` monta a `RichTextLabel` pela API dela.
 - **Visual:** as cores e os tamanhos são variáveis do `pageBox.markdown`; as linhas e a borda das tabelas, do tema da `RichTextLabel` na cena.
+
+### Páginas dinâmicas
+
+O texto montado pelo script: ranking, lista de prêmios, itens a entregar, pendências. Exemplos: `server-data/npcs/npcBibliotecario.gd` e a Verônica (`server-data/npcsTmwBr/007_PraiaPorto/veronica.gd`).
+
+```gdscript
+# o texto num arquivo, traduzível, com {tabela} no lugar da parte que muda
+await page('ranking', {'tabela': mdTable(['Nº', 'Jogador', 'Pontos'], linhas)})
+# tudo no script
+await pageText('# Seus prêmios\n\n{premios}', {'premios': mdItems(premios)})
+```
+
+- **As vars da página** (o segundo argumento) valem só nela e nas que os links `page:` dela abrem, e passam na frente das do `setTextVars`.
+- **Texto puro ou Markdown:** nas vars, nas células e nas listas, o `String` (e o número) é texto puro, então um jogador chamado `a|b` não quebra a tabela nem cria um link. Só entra como Markdown o que vem dos atalhos abaixo (um `MarkdownText`, `addons/gdMana/server/markdownText.gd`). No texto do `pageText` tudo é Markdown: o que vem do jogador vai numa `{var}`, e não com `%`.
+- **Os atalhos:** `mdTable(titulos, linhas)` (a coluna só com números fica à direita), `mdList(itens, numerada)`, `mdItem(Item.x)` (ícone e nome), `mdItems({Item.x: n}, mostrarOsQueTem)` (tabela de itens, com a coluna "Você tem" para as entregas), `mdLink(texto, alvo)` e `md('**texto**')`, para o Markdown escrito à mão numa célula.
+- **O link que volta ao script:** com `[texto](op:x)`, o `page()` e o `pageText()` devolvem `'x'` (`''` = o jogador fechou). Serve de botão (`if resposta == 'entregar': ...`) e de aba: num laço, a página seguinte entra no lugar da anterior, sem fechar. Se o script não abrir outra, a página sai com a próxima fala, menu ou o fim da conversa. Até lá ela fica parada na tela, então não ponha um `sleep()` longo logo depois. O alvo não tem espaço nem parênteses. Como na escolha de um menu, confira de novo o que a resposta gasta (`changeItems`): o tempo passou.
 
 Cenas de teste: `testes/testePagina.tscn` (só a janela), `testes/testeDialogo.tscn` (com o NPC) e `testes/testeRede.tscn`.
 

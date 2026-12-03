@@ -242,14 +242,14 @@ func _setTextVar(key: String, value: Variant, bbcode: bool) -> void:
 func formatText(text: String, plain := false) -> String:
 	return _replaceVars(text, _dialogVarsPlain if plain else _dialogVars)
 
-func _replaceVars(text: String, vars: Dictionary[String, String], escape := Callable()) -> String:
+func _replaceVars(text: String, vars: Dictionary[String, String]) -> String:
 	if vars.is_empty() or not text.contains('{'): return text
 	var out := ''
 	var last := 0
 	for m in _varPattern.search_all(text):
 		var key := m.get_string(1)
 		if not vars.has(key): continue
-		out += text.substr(last, m.get_start() - last) + (escape.call(vars[key]) if escape.is_valid() else vars[key])
+		out += text.substr(last, m.get_start() - last) + vars[key]
 		last = m.get_end()
 	return out + text.substr(last)
 
@@ -659,25 +659,87 @@ func close() -> void:
 
 ## Mostra a página `id` (Markdown, do ScriptPage) no idioma do jogador, depois
 ## das falas, e espera ele fechar. Para livros, tabelas e tutoriais: o texto
-## maior que uma fala. Aceita {vars}, sempre como texto puro. Os links
-## "[texto](page:outra)" abrem outra página, sem voltar ao script.
+## maior que uma fala. Aceita {vars}, e as de `vars` só valem nesta página: o
+## que vem dos md...() entra como Markdown, e o resto, como texto puro.
 ##   await page('livroLilit')
-func page(id: String) -> void:
-	if not _inTalk('page'): return
-	var text := _pageText(id)
+##   await page('ranking', {'tabela': mdTable(['Jogador', 'Pontos'], linhas)})
+## Os links "[texto](page:outra)" abrem outra página, sem voltar ao script. Os
+## "[texto](op:x)" voltam: page() devolve 'x' ('' = o jogador fechou).
+func page(id: String, vars := {}) -> String:
+	if not _inTalk('page'): return ''
+	return await _showPage(_pageFile(id, vars), vars)
+
+## Como page(), com o texto montado no script, sem arquivo.
+##   await pageText('# Prêmios\n\n{itens}', {'itens': mdItems(ganhos)})
+func pageText(markdown: String, vars := {}) -> String:
+	if not _inTalk('pageText'): return ''
+	if not markdown.strip_edges(): error('pageText(): página vazia.')
+	return await _showPage(_fillPage(markdown, vars), vars)
+
+func _showPage(text: String, vars: Dictionary) -> String:
 	while text:
 		_pausedBy(_Pause.PAGE)
 		var link := await channel.requestPage(text)
 		await _stopIfCancelled()
-		if not link: return
+		if not link.begins_with(DialogChannel.PAGE_LINK):
+			return link.trim_prefix(DialogChannel.OPTION_LINK)
 		# link quebrado: a mesma página de novo, porque o cliente espera uma
-		var linked := _pageText(link.trim_prefix(DialogChannel.PAGE_LINK))
+		var linked := _pageFile(link.trim_prefix(DialogChannel.PAGE_LINK), vars)
 		if linked: text = linked
+	return ''
 
-func _pageText(id: String) -> String:
+func _pageFile(id: String, vars: Dictionary) -> String:
 	var text := ScriptPage.read(id, player.lang)
 	if not text: error("page('%s'): página vazia ou que não está nas pastas do ScriptPage.setup()." % id)
-	return _replaceVars(text, _dialogVarsPlain, DialogChannel.escapeMarkdown)
+	return _fillPage(text, vars)
+
+func _fillPage(text: String, vars: Dictionary) -> String:
+	var ready: Dictionary[String, String] = {}
+	for key in _dialogVarsPlain: ready[key] = MarkdownText.from(_dialogVarsPlain[key])
+	for key: String in vars: ready[key] = MarkdownText.from(vars[key])
+	return _replaceVars(text, ready)
+
+## Marca o texto como Markdown, para as vars da página, as tabelas e as listas,
+## onde um String é texto puro. Só para texto escrito no script, nunca para o
+## que vem do jogador.
+func md(markdown: String) -> MarkdownText: return MarkdownText.new(markdown)
+
+## Tabela para uma página. A coluna só com números fica à direita.
+##   mdTable(['Jogador', 'Pontos'], [['Ana', 120], ['Beto', 90]])
+func mdTable(header: Array, rows: Array) -> MarkdownText:
+	for row: Variant in rows:
+		if row is Array and (row as Array).size() <= header.size(): continue
+		error('mdTable(): cada linha é um Array com até %d célula(s), veio %s.' % [header.size(), row])
+		return md('')
+	return MarkdownText.table(header, rows)
+
+## Lista para uma página, com marcadores ou numerada.
+func mdList(items: Array, numbered := false) -> MarkdownText:
+	return MarkdownText.list(items, numbered)
+
+## Link para uma página: `target` é 'page:<id>' ou 'op:<resposta>' (ver page()).
+func mdLink(text: String, target: String) -> MarkdownText:
+	if not DialogChannel.isPageLink(target):
+		error("mdLink('%s'): o alvo é 'page:<id>' ou 'op:<resposta>', sem espaço nem parênteses." % target)
+		return md(MarkdownText.from(text))
+	return md('[%s](%s)' % [MarkdownText.from(text), target])
+
+## O ícone e o nome do item, para uma página.
+func mdItem(item: int) -> MarkdownText:
+	return md('![](%s%d) %s' % [DialogChannel.ITEM_IMAGE, item, MarkdownText.from(getItemName(item))])
+
+## Tabela de itens ({item: quantidade}) para uma página: os prêmios, ou, com
+## `showOwned`, os que o NPC pede e quantos o jogador já tem.
+##   mdItems({Item.croconut: 3}, true)
+func mdItems(items: Dictionary, showOwned := false) -> MarkdownText:
+	var header := [l('Item'), l('Amount')]
+	if showOwned: header.append(l('You have'))
+	var rows := []
+	for item: int in items:
+		var row := [mdItem(item), items[item]]
+		if showOwned: row.append(countItem(item))
+		rows.append(row)
+	return mdTable(header, rows)
 
 ## Pausa o script por `ms` milissegundos (como o `sleep2` do eAthena: o jogador
 ## continua na conversa; aqui não há `sleep` que solta o jogador). Não espera a

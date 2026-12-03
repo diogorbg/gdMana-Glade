@@ -20,6 +20,7 @@ func _init(dialogBox: DialogBox, pageBox: PageBox = null) -> void:
 	box.chose.connect(choose)
 	pages = pageBox
 	if not pages: return
+	pages.giveWayTo(box)
 	pages.closed.connect(answerPage)
 	pages.pageRequested.connect(answerPage)
 
@@ -31,8 +32,6 @@ func showOptions(options: PackedStringArray) -> void: box.showOptions(options)
 func showPage(text: String) -> void:
 	if pages: box.waitPage(pages.open.bind(text))
 	else: super(text)
-func end() -> void:
-	if pages and isCancelled: pages.dismiss()
-	box.finish(isCancelled)
+func end() -> void: box.finish(isCancelled)
 ## O idioma da interface deste cliente.
 func askLang() -> void: answerLang(TranslationServer.get_locale())

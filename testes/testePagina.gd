@@ -41,7 +41,8 @@ func _abrir(id: String) -> void:
 	pagina.open(texto.replace('{player}', 'Jogador'))
 
 func _seguirLink(alvo: String) -> void:
-	_abrir(alvo.trim_prefix(DialogChannel.PAGE_LINK))
+	if alvo.begins_with(DialogChannel.PAGE_LINK): _abrir(alvo.trim_prefix(DialogChannel.PAGE_LINK))
+	else: pagina.dismiss() # "op:": quem responde é o script do NPC
 
 # --- verificações ---------------------------------------------------------
 
@@ -75,6 +76,18 @@ func _verificar() -> void:
 		_texto(DialogChannel.escapeMarkdown(inicio), inicio + '\n')
 	pagina.open('# ' + DialogChannel.escapeMarkdown(nome))
 	_confere(pagina.titleLabel.text == nome, 'o título sem os escapes: ' + pagina.titleLabel.text)
+
+	# o que o script monta: o String é texto puro, e o MarkdownText, Markdown
+	var mau := 'a|b](page:x) **c**'
+	var montada := MarkdownText.table(['Nº', 'Nome'], [[1, mau], [2, MarkdownText.new('**d|e**')]]).text
+	_confere(montada.begins_with('| Nº | Nome |\n| --: | --- |\n'), 'só a coluna de números à direita: ' + montada)
+	var tela := _render(montada)
+	_confere(tela.contains(mau) and tela.contains('d|e') and not tela.contains('**d'), 'as células: ' + tela.c_escape())
+	_confere(not montada.contains('](page:x)'), 'um nome não cria link')
+	tela = _render(MarkdownText.list(['- um', MarkdownText.new('*dois*')]).text)
+	_confere(tela.contains('- um') and tela.contains('dois') and not tela.contains('*'), 'a lista: ' + tela.c_escape())
+	for alvo: String in ['page:a', 'op:sim']: _confere(DialogChannel.isPageLink(alvo), alvo + ' é do servidor')
+	for alvo: String in ['op:', 'op:a b', 'op:a)', 'http://x']: _confere(not DialogChannel.isPageLink(alvo), alvo + ' não é')
 
 	var fechou := [0]
 	pagina.closed.connect(func() -> void: fechou[0] += 1)

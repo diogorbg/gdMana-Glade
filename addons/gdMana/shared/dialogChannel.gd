@@ -33,6 +33,10 @@ const PAGE_BREAK := '[page]'
 ## Começo do alvo de um link para outra página do servidor, no Markdown do
 ## requestPage(): "[Capítulo 2](page:capitulo2)".
 const PAGE_LINK := 'page:'
+## Começo do alvo de um link que responde ao script: "[Aceito](op:aceito)".
+const OPTION_LINK := 'op:'
+## Começo do alvo da imagem de um item, seguido do id: "![](item:501)".
+const ITEM_IMAGE := 'item:'
 
 var isCancelled := false
 var _waiting := Wait.NONE
@@ -79,8 +83,9 @@ func showClose() -> void: pass
 ## Opções ativas. Responda com choose(index), índice nesta lista.
 func showOptions(_options: PackedStringArray) -> void: pass
 ## Uma página em Markdown (ver PageBox), depois da última fala. Responda com
-## answerPage(). Com uma página já na tela, é o link que o jogador seguiu: troque
-## o texto. O padrão responde na hora, para um canal sem páginas não travar.
+## answerPage(). Com uma página já na tela, é a resposta ao link que o jogador
+## seguiu: troque o texto. Depois de um link OPTION_LINK pode não vir outra: a
+## página sai com a próxima fala, pedido ou fim. O padrão responde na hora, para um canal sem páginas não travar.
 func showPage(_text: String) -> void: answerPage()
 ## Fim da conversa (normal ou cancelada).
 func end() -> void: pass
@@ -118,8 +123,8 @@ func answerLang(locale: String) -> void:
 	_lang = locale
 	_answered.emit()
 
-## O jogador fechou a página ('') ou seguiu o link `target` ("page:..."), que
-## precisa estar na página mostrada.
+## O jogador fechou a página ('') ou seguiu o link `target` ("page:..." ou
+## "op:..."), que precisa estar na página mostrada.
 func answerPage(target := '') -> void:
 	if _waiting != Wait.PAGE: return
 	if target and not hasPageLink(target):
@@ -129,9 +134,14 @@ func answerPage(target := '') -> void:
 	_pageLink = target
 	_answered.emit()
 
-## A página mostrada tem um link para `target` ("page:...").
+## A página mostrada tem um link para `target` ("page:..." ou "op:...").
 func hasPageLink(target: String) -> bool:
-	return target.begins_with(PAGE_LINK) and _page.contains('](%s)' % target)
+	return isPageLink(target) and _page.contains('](%s)' % target)
+
+static var _pageLinkPattern := RegEx.create_from_string('^(%s|%s)[^()\\s]+$' % [PAGE_LINK, OPTION_LINK])
+
+## `target` é um link que o servidor responde ("page:..." ou "op:...").
+static func isPageLink(target: String) -> bool: return _pageLinkPattern.search(target) != null
 
 ## Marca a conversa como cancelada e solta os pedidos pendentes deste canal.
 ## Quem impede o resto do script do NPC de rodar é o PlayerServer, que
@@ -171,7 +181,7 @@ func requestChoice(options: PackedStringArray) -> int:
 	await _awaitAnswer()
 	return _choice
 
-## Devolve o link que o jogador seguiu ("page:...") ou '' se fechou (ou cancelou).
+## Devolve o link que o jogador seguiu ("page:..." ou "op:...") ou '' se fechou (ou cancelou).
 func requestPage(text: String) -> String:
 	if isCancelled: return ''
 	_page = text

@@ -126,23 +126,39 @@ func cenarios() -> Array[Dictionary]:
 			contem = ['Tradutor: You look tired.', 'Tradutor: Welcome, sir!']},
 		# page(): segue os links do livro e volta ao menu quando fecha
 		{nome = 'Páginas, o livro e os links', player = p1, npc = 'npcBibliotecario',
-			escolhas = [0, 'page:segredosLilit', 'page:livroLilit', 1, 3],
+			escolhas = [0, 'page:segredosLilit', 'page:livroLilit', 1, 6],
 			contem = [
 				'Bibliotecário: Olá, Jogador 1! O que você quer ler?', '→ 0) O livro de Lilit.',
 				'[page] # Livro de Lilit*', '→ page:segredosLilit',
 				'[page] # Segredos de Lilit*', '→ page:livroLilit',
 				'[page] # Livro de Lilit*', '→ [fechar]',
 				'→ 1) A tabela das poções.', '[page] # Bebidas e poções*', '→ [fechar]',
-				'→ 3) Nada.', 'Bibliotecário: Volte sempre!',
+				'→ 6) Nada.', 'Bibliotecário: Volte sempre!',
 			]},
-		{nome = 'Páginas, p1 em português', player = p1, npc = 'npcBibliotecario', escolhas = [2, 3],
+		{nome = 'Páginas, p1 em português', player = p1, npc = 'npcBibliotecario', escolhas = [2, 6],
 			contem = ['[page] # Primeiros passos\\n\\nBoas-vindas, **Jogador 1**!*', 'Bibliotecário: Espero que ajude!']},
-		{nome = 'Páginas, p1 em inglês', player = p1, npc = 'npcBibliotecario', lang = '', escolhas = [2, 3],
+		{nome = 'Páginas, p1 em inglês', player = p1, npc = 'npcBibliotecario', lang = '', escolhas = [2, 6],
 			contem = ['[page] # First steps\\n\\nWelcome, **Jogador 1**!*']},
 		{nome = 'Páginas, p1 em inglês, sem a tradução', player = p1, npc = 'npcBibliotecario', lang = 'en',
-			escolhas = [0, 3], contem = ['[page] # Livro de Lilit*']},
+			escolhas = [0, 6], contem = ['[page] # Livro de Lilit*']},
 		{nome = 'Páginas, link que não está nela', player = p1, npc = 'npcBibliotecario',
 			escolhas = [1, 'page:livroLilit'], falha = \"a página não tem o link 'page:livroLilit'\"},
+		# as páginas montadas no script: o link op: volta para ele
+		{nome = 'Páginas, ranking com links op:', player = p1, npc = 'npcBibliotecario',
+			escolhas = [3, 'op:nome', 'op:nivel', 6],
+			contem = [
+				'[page] # Ranking*| Nº | Jogador | Nível |\\n| --: | --- | --: |\\n| 1 | Jogador 1 | 1 |\\n| 2 | Jogador 2 | 1 |*',
+				'→ op:nome', '[page] # Ranking*', '→ op:nivel', '[page] # Ranking*', '→ [fechar]', '→ 6) Nada.',
+			]},
+		{nome = 'Páginas, encomenda incompleta', player = p1, npc = 'npcBibliotecario', items = {I.pocaoCactus: 1},
+			escolhas = [4, 5, 6], itemsFim = {I.pocaoCactus: 1},
+			contem = [
+				'[page] # Encomenda*| Item | Quantidade | Você tem |\\n| --- | --: | --: |\\n| ![](item:502) * | 2 | 1 |\\n*| 5 | 0 |*Ainda falta*',
+				'[page] # Pendências\\n\\n- Registrar\\\\-se com Igor*\\n- Juntar a **encomenda** do*', '→ [fechar]',
+			]},
+		{nome = 'Páginas, encomenda entregue', player = p1, npc = 'npcBibliotecario',
+			items = {I.pocaoCactus: 3, I.pataInseto: 5}, escolhas = [4, 'op:entregar', 6], itemsFim = {I.pocaoCactus: 1},
+			contem = ['→ op:entregar', 'Bibliotecário: Era isso mesmo. Obrigado!']},
 		# flow(): cada nó devolve o próximo; _explicacao, _continuacao2 e
 		# _curar são alcançados por mais de um caminho
 		# p1 é feminino: confere o {o}/{um} da Camélia

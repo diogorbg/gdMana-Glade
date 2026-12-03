@@ -1,8 +1,8 @@
 extends Node
 
 ## Os monstros dos scripts na Praia do Porto (007): o evento de morte do
-## Mob007, o monster/areaMonster/killMonster/mobCount, o message e as cartolas
-## do Miraj (o npcTalk). Termina com "N verificação(ões) ok" ou as falhas, e
+## Mob007, o monster/areaMonster/killMonster/mobCount, o message, a Verônica (que
+## troca os pontos dos monstros) e as cartolas do Miraj (o npcTalk). Termina com "N verificação(ões) ok" ou as falhas, e
 ## sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeMobs.tscn
 
@@ -30,6 +30,7 @@ func _ready() -> void:
 	p1.world = mundo
 	await get_tree().process_frame
 	await _eventosDeMorte()
+	await _veronica()
 	await _cartolas()
 	print()
 	if falhas.is_empty():
@@ -172,6 +173,35 @@ func _temporarios() -> Array[Mob]:
 	return out
 
 # --- As cartolas do Miraj ---------------------------------------------------
+
+## Um prêmio é uma narração; mais de um, uma página com os iguais somados.
+func _veronica() -> void:
+	print('\nVerônica')
+	var antes := p1.cell
+	p1.cell = Vector2i(84, 54) # ao lado dela
+	p1.setQuest(Q.mpQuest, 1)
+	p1.setQuest(Q.tvis, 1)
+	p1.setQuest(Q.mobPt, 60)
+	p1.items.clear()
+	var sim := await p1.simulate('veronica', [0])
+	checa(sim.ok and not _pagina(sim) and Array(sim.transcript).any(func(t: String) -> bool:
+		return t.begins_with('[narração] Você ganhou 1 ')), 'um prêmio: só a narração')
+	p1.items.clear()
+	sim = await p1.simulate('veronica', [8])
+	var pagina := _pagina(sim)
+	var total := 0
+	for item in p1.items:
+		total += p1.items[item]
+		if not pagina.contains('](item:%d) ' % item) or not pagina.contains(' | %d |' % p1.items[item]): total = -999
+	checa(sim.ok and total == 9, 'nove prêmios: a página tem todos (%d)' % total)
+	checa(pagina.count('](item:') == p1.items.size(), 'uma linha por tipo de item')
+	checa(p1.getQuest(Q.mobPt) == 5 and pagina.contains('Restam **5** Pontos'), 'e os pontos que restam')
+	p1.cell = antes
+
+func _pagina(sim: SimulatedChannel) -> String:
+	for t in sim.transcript:
+		if t.begins_with('[page] '): return t
+	return ''
 
 func _bichosDa(cartola: String) -> Array[Mob]:
 	var e := Mob.eventOf(Callable(map.getNpc(cartola), &'_onSolto'))

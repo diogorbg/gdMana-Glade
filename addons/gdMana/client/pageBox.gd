@@ -9,8 +9,9 @@ class_name PageBox extends PanelContainer
 
 ## O jogador fechou a página.
 signal closed
-## O jogador clicou num link para outra página ("page:..."). Até o próximo
-## open(), a janela não aceita outro link nem fecha (a resposta pode demorar).
+## O jogador clicou num link que o servidor responde ("page:..." ou "op:..."). Até
+## o próximo open() ou dismiss(), a janela não aceita outro link nem fecha (a
+## resposta pode demorar).
 signal pageRequested(target: String)
 ## O jogador clicou num link de outro tipo. A janela não abre nada sozinha: quem
 ## a usa decide o que fazer com o alvo.
@@ -18,7 +19,7 @@ signal linkClicked(target: String)
 
 ## As cores, os tamanhos e o `imageOf` (as imagens do texto).
 var markdown := Markdown.new()
-## Pediu outra página e ainda não a recebeu.
+## Seguiu um link e ainda não veio a resposta.
 var _waiting := false
 
 @onready var titleLabel: Label = %titleLabel
@@ -47,14 +48,21 @@ func close() -> void:
 	hide()
 	closed.emit()
 
-## Some sem o `closed` (a conversa foi cancelada).
+## Some sem o `closed` (a conversa seguiu ou foi cancelada).
 func dismiss() -> void:
 	_waiting = false
 	hide()
 
+## Some quando a [param box] aparece ou a conversa dela acaba: depois de um link
+## "op:...", o script pode não abrir outra página.
+func giveWayTo(box: DialogBox) -> void:
+	if box.closed.is_connected(dismiss): return
+	box.closed.connect(dismiss)
+	box.visibility_changed.connect(func() -> void: if box.visible: dismiss())
+
 func _onLink(target: String) -> void:
 	if _waiting: return
-	if not target.begins_with(DialogChannel.PAGE_LINK):
+	if not DialogChannel.isPageLink(target):
 		linkClicked.emit(target)
 		return
 	_waiting = true

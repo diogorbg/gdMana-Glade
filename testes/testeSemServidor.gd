@@ -26,6 +26,7 @@ class SessaoFalsa extends PlayerSession:
 	var tile := INICIO
 	var mapa := '007'
 	var conversando := false
+	var resposta := ''
 	var vidaMob := 20
 	var atacando := 0
 	var golpeEm := 0
@@ -61,7 +62,9 @@ class SessaoFalsa extends PlayerSession:
 		var link := await dialogo.requestPage('# Página falsa\n![](item:%d) [outra](page:outra)' % FLECHA)
 		if link == 'page:outra': await dialogo.requestPage('# Outra')
 		dialogo.showLines([{'name': 'NPC falso', 'text': 'Já leu?'}] as Array[Dictionary])
-		await dialogo.requestClose()
+		resposta = await dialogo.requestPage('# Botão\n[sim](op:sim)')
+		dialogo.showLines([{'name': 'NPC falso', 'text': 'Que bom!'}] as Array[Dictionary])
+		await dialogo.requestPage('# Último\n[sair](op:sair)')
 		dialogo.end()
 		conversando = false
 
@@ -118,10 +121,7 @@ func _ready() -> void:
 	checa(MapGrid.distance(sessao.tile, INICIO + Vector2i(-5, 0)) <= TmwControl.TALK_RANGE, 'e a sessão soube do caminho %s' % sessao.tile)
 	var pagina := cliente.pageBox
 	checa(not pagina.visible, 'a página espera a fala')
-	for i in 100:
-		if pagina.visible: break
-		await quadros(3)
-		cliente.dialogBox._onAdvanceInput()
+	await lerAtePagina()
 	checa(pagina.visible and not cliente.dialogBox.visible and pagina.titleLabel.text == 'Página falsa', 'e abre no lugar da caixa')
 	var zoom := cliente.camera.zoom
 	var roda := InputEventMouseButton.new()
@@ -138,10 +138,14 @@ func _ready() -> void:
 	esc.pressed = true
 	get_viewport().push_input(esc)
 	checa(not pagina.visible and cliente.dialogBox.visible, 'o Esc fecha, e a conversa segue')
-	for i in 100:
-		if not sessao.conversando: break
-		await quadros(3)
-		cliente.dialogBox._onAdvanceInput()
+	await lerAtePagina()
+	pagina.textLabel.meta_clicked.emit('op:sim')
+	checa(sessao.resposta == 'op:sim' and not pagina.visible and cliente.dialogBox.visible,
+			'o link op: responde, e a página dá lugar à fala')
+	await lerAtePagina()
+	checa(pagina.visible and pagina.titleLabel.text == 'Último', 'e outra página depois dela')
+	pagina.textLabel.meta_clicked.emit('op:sair')
+	checa(not pagina.visible and not cliente.dialogBox.visible, 'o link op: no fim da conversa fecha a página')
 	checa(await ate(c.isFree), 'a conversa acaba')
 
 	var mob := cliente.world.mobs[1]
@@ -183,6 +187,14 @@ func checa(ok: bool, oQue: String) -> void:
 
 func quadros(n: int) -> void:
 	for i in n: await get_tree().physics_frame
+
+
+## Passa as falas até a página abrir.
+func lerAtePagina() -> void:
+	for i in 100:
+		if cliente.pageBox.visible: break
+		await quadros(3)
+		cliente.dialogBox._onAdvanceInput()
 
 
 ## Espera a [param condicao] por até [param prazo] segundos. Devolve se ela veio.
