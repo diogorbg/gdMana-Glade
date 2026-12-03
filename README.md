@@ -31,7 +31,7 @@ As pastas de dados são separadas pelo destino: o `server-data/` vai só para o 
 ```
 addons/gdMana/        módulo gdMana, independente do jogo
   shared/             DialogChannel, WorldChannel, PlayerSession, NetDialog, Registry, ItemRes, ItemTableRes
-  server/             ScriptRes, ScriptNode, WarpNode, Option, Map, PlayerServer, LocalSession, Server, ConsoleChannel, SimulatedChannel, NetChannel
+  server/             ScriptRes, ScriptNode, WarpNode, Option, Map, PlayerServer, LocalSession, Server, ConsoleChannel, SimulatedChannel, NetChannel, ScriptPage
   client/             DialogBox, PageBox, Markdown, UiChannel, NetDialogClient, WorldView
 addons/manaGlade/     biblioteca Mana GlaDe, independente do jogo: TmxMap, TmwSprite, TmwMob, TmwNpc, TmwItems, jogador.tscn, TmwWorld, TmwControl, a interface (ui/) e o cliente pronto (tmwClient.tscn)
 addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela)
@@ -41,6 +41,7 @@ server-data/npcs/     o jogo no servidor: Enums, ItemDb (autoload db), NpcBase e
 server-data/npcsTmwBr/ NPCs do TMW-BR, uma cena Map por pasta, e o mobs.tsv
 server-data/maps/     as paredes de cada mapa (geradas pelo bakeTmx.gd)
 server-data/locale/   tradução das falas dos NPCs (server.pot, pt_BR.po)
+server-data/pages/    as páginas do page(), em Markdown, um arquivo por idioma
 server-data/server.tscn  autoload server
 client-data/          os dados do cliente, sem código: graphics/, maps/ e os XML, na estrutura do TMW
 locale/               tradução da interface e dos itens (pt_BR.po, pot.pot)
@@ -152,6 +153,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.attack(mobId)` / `player.stopAttack()` | O ataque contínuo do cliente (`docs/combate.md`). | `pc_attack` / `pc_stopattack` |
 | `player.getEquipId(Loc.WEAPON)` | O item equipado na posição (`ItemRes.Loc`), ou **0** se ela está vazia (no eAthena, -1). `equip_hand1` = `Loc.WEAPON`, `equip_hand2` = `Loc.SHIELD`. | `getequipid` |
 | `player.isEquipped(Item.x)` | Se o item está equipado. | `isequipped` (Hercules, com um item) |
+| `await page('livroLilit')` | Mostra uma página em Markdown (livro, tabela, tutorial) e espera o jogador fechar (`docs/gdmana.md`, "Páginas"). | `readbook` (Hercules, parecido) |
 | `await sleep(1000)` | Espera um tempo (em milissegundos), com o jogador ainda na conversa. Não espera a leitura. | `sleep2(1000)` |
 | `await askYesNo()` | Opções "Yes."/"No." prontas; devolve `true` no sim. | `askyesno` (ML) |
 | `rand(n)` / `rand(a, b)` | Número sorteado de 0 a n - 1 / de a a b (inclusive). | `rand` |
@@ -233,6 +235,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `PlayerServer.setupLevels(exp.txt, statpoint.txt)` | Lê as tabelas de nível do jogo, no formato do eAthena (no `db`: as do TMW-BR, em `server-data/npcsTmwBr/`). |
 | `listQuests()`, `listItems()`, `player.listStatus()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |
 | `ScriptLang.setup([pastas])` | Carrega os `.po` que o `l()`/`lg()` usam (no `db`: `server-data/locale` e `locale`). Chamar de novo relê os arquivos. |
+| `ScriptPage.setup([pastas])` | As pastas dos textos do `page()`, `<id>.<idioma>.md` (no `db`: `server-data/pages`). |
 | `ScriptLang.exportPot(pot, [pastas])` | Gera o `.pot` com os textos de `l()` e `lg()` dos scripts (ver "Tradução"). |
 
 ## Tradução

@@ -45,6 +45,12 @@ func showOptions(options: PackedStringArray) -> void:
 	_lastSpeaker = ''
 	choose.call_deferred(choice)
 
+func showPage(text: String) -> void:
+	debugCmd('[page]')
+	print(text) # Markdown, e não BBCode
+	_lastSpeaker = ''
+	answerPage.call_deferred()
+
 func askLang() -> void:
 	var lang := clientLang if clientLang else TranslationServer.get_locale()
 	debugCmd('[lang] %s' % lang)

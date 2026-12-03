@@ -104,6 +104,12 @@ static func iconOf(id: int) -> Texture2D:
 	return icon
 
 
+## A imagem do alvo "item:<id>" de uma página: o ícone do item. É o imageOf do
+## [Markdown] (null com outro alvo).
+static func pageImage(target: String) -> Texture2D:
+	return iconOf(int(target.trim_prefix('item:'))) if target.begins_with('item:') else null
+
+
 static func _loadDb() -> void:
 	var root := TmxMap.readXml(TmwData.path(ITEMS_XML))
 	if root == null:

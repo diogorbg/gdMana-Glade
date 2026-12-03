@@ -22,6 +22,8 @@ func _init() -> void:
 	# As falas dos NPCs (server-data/locale) e, para o getItemName(), os nomes dos
 	# itens (locale, o .po do projeto).
 	ScriptLang.setup(['res://server-data/locale', 'res://locale'])
+	# os textos do page()
+	ScriptPage.setup(['res://server-data/pages'])
 
 const MOB_DB := 'res://server-data/npcsTmwBr/mobs.tsv'
 ## As colunas do mobs.tsv com outro nome no MobRes (as outras têm o mesmo).

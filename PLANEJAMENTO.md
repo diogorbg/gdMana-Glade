@@ -54,7 +54,6 @@ Cinco partes: **gdMana** e **Mana GlaDe** (bibliotecas em `addons/`), **server d
 
 ## Fase 7: interface de diálogo
 
-- [ ] Páginas em Markdown (`docs/gdmana.md`, "Páginas"; a janela está pronta): o comando `await page('id')` do NPC pelo `DialogChannel` e pela rede, os textos no `server-data/` (um `.md` por idioma), as `{vars}` com escape do Markdown e a `PageBox` no `TmwClient`.
 - [ ] Tag `[item=...]` como link clicável.
 - [ ] `Tween.tween_await()` em cutscenes.
 
@@ -65,7 +64,7 @@ Ordem: mapa em camadas → itens público/privado → autoloads → presets → 
 - [ ] Mapa em duas camadas: `mapa.tscn` (compartilhado) e `mapa_npcs.tscn` (só servidor).
 - [ ] Itens divididos em público (nome, ícone) e privado (scripts, drops).
 - [ ] Separar os autoloads `db` e `server`, que hoje quebram o preset do cliente.
-- [ ] Presets de exportação do cliente e do servidor, conferidos em `.zip`.
+- [ ] Presets de exportação do cliente e do servidor, conferidos em `.zip`. O do servidor precisa do filtro `server-data/pages/*.md` (a Godot não exporta `.md` sozinha).
 - [ ] Manter o modo "tudo junto" (listen server).
 - [ ] Rede por módulos ([REDE.md](REDE.md)).
 - [ ] Autenticação, AFK, `MultiplayerSpawner` e servidor headless.

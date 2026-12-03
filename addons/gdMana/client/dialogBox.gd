@@ -40,7 +40,7 @@ signal chose(index: int)
 ## A caixa fechou no fim da conversa.
 signal closed
 
-enum _Pending { NONE, NEXT, CLOSE, OPTIONS, END }
+enum _Pending { NONE, NEXT, CLOSE, OPTIONS, PAGE, END }
 
 ## Letras por segundo da máquina de escrever (0 = texto inteiro na hora).
 @export var charsPerSecond := 40.0
@@ -66,6 +66,8 @@ enum _Pending { NONE, NEXT, CLOSE, OPTIONS, END }
 var _queue: Array[Dictionary] = []
 var _pending := _Pending.NONE
 var _optionTexts := PackedStringArray()
+## Abre a página pedida no waitPage.
+var _openPage := Callable()
 ## A fala na tela ainda não foi passada pelo jogador (até a última página).
 var _hasLine := false
 var _tween: Tween
@@ -127,6 +129,7 @@ func begin() -> void:
 	_stopTyping()
 	_queue.clear()
 	_pending = _Pending.NONE
+	_openPage = Callable()
 	_hasLine = false
 	_stopWaiting()
 	nameLabel.text = ''
@@ -159,7 +162,16 @@ func waitClose() -> void:
 func showOptions(texts: PackedStringArray) -> void:
 	_pending = _Pending.OPTIONS
 	_optionTexts = texts
+	if not _hasLine and _queue.is_empty(): show() # pode estar fechada (close() ou página)
 	_refresh()
+
+## O script pediu uma página: depois da última fala, a caixa some e chama
+## `open`, que mostra a página. Ela volta com a próxima fala ou pedido.
+func waitPage(open: Callable) -> void:
+	_pending = _Pending.PAGE
+	_openPage = open
+	if _hasLine or not _queue.is_empty(): _refresh()
+	else: _givePlaceToPage()
 
 ## Fim da conversa. Cancelada = fecha na hora. Senão, se ainda há fala para
 ## ler, deixa o jogador terminar e mostra "fechar".
@@ -237,6 +249,8 @@ func _onAdvanceInput() -> void:
 			hide()
 			_refresh()
 			advanced.emit()
+		_Pending.PAGE:
+			_givePlaceToPage()
 		_Pending.END:
 			_close()
 		_Pending.NONE:
@@ -253,6 +267,15 @@ func _onOptionPressed(index: int) -> void:
 	chose.emit(index)
 
 # --- interno --------------------------------------------------------------
+
+func _givePlaceToPage() -> void:
+	_pending = _Pending.NONE
+	_hasLine = false
+	hide()
+	_refresh()
+	var open := _openPage
+	_openPage = Callable()
+	open.call()
 
 func _showNextLine() -> void:
 	if _queue.is_empty(): return
@@ -440,7 +463,7 @@ func _refresh() -> void:
 	var typed := not _isTyping()
 	var lastPage := typed and not _hasMorePages()
 	var drained := lastPage and _queue.is_empty()
-	nextButton.visible = typed and (not lastPage or not _queue.is_empty() or _pending == _Pending.NEXT)
+	nextButton.visible = typed and (not lastPage or not _queue.is_empty() or _pending in [_Pending.NEXT, _Pending.PAGE])
 	closeButton.visible = drained and _pending in [_Pending.CLOSE, _Pending.END]
 	var wantOptions := drained and _pending == _Pending.OPTIONS
 	if wantOptions and options.get_child_count() == 0: _buildOptions()

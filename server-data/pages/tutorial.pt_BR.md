@@ -1,5 +1,7 @@
 # Primeiros passos
 
+Boas-vindas, **{player}**!
+
 ## Como lutar
 
 1. Clique num monstro para **atacar**.

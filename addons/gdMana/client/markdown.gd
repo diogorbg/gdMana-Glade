@@ -26,6 +26,7 @@ var blockGap := 0.5
 ## ou se ela devolver null, aparece o texto.
 var imageOf := Callable()
 
+static var _escaped := RegEx.create_from_string('\\\\([!-/:-@\\[-`{-~])')
 static var _heading := RegEx.create_from_string('^(#{1,6})\\s+(.*?)\\s*#*$')
 static var _rule := RegEx.create_from_string('^([-*_])(\\s*\\1){2,}$')
 static var _item := RegEx.create_from_string('^(\\s*)([-*+]|\\d+[.)])\\s+(.*)$')
@@ -47,6 +48,10 @@ const _PIPE := ''
 
 var _label: RichTextLabel
 var _fontSize := 16
+
+## O texto sem as "\" de escape, para um Label (o título da janela).
+static func unescape(text: String) -> String:
+	return _escaped.sub(text, '$1', true)
 
 ## Troca o conteúdo da [param label] pelo [param text].
 func render(text: String, label: RichTextLabel) -> void:

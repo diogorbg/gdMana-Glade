@@ -8,11 +8,11 @@ O script embutido (estende `Map`) roda **cenários de simulação** nomeados (`c
 
 ## `testes/testeDialogo.tscn`: caixa de diálogo
 
-Botão por NPC, uso do Croconut e cancelamento. Para testá-la no headless, rode um `--script` que chame `Registry.setup(...)`, instancie a cena e acione `box._onAdvanceInput()`/`box._onOptionPressed(i)`.
+Botão por NPC (o Bibliotecário mostra as páginas), uso do Croconut e cancelamento. Para testá-la no headless, rode um `--script` que chame `Registry.setup(...)`, instancie a cena e acione `box._onAdvanceInput()`/`box._onOptionPressed(i)`.
 
 ## `testes/testePagina.tscn`: janela de página
 
-Um botão por texto de `testes/paginas/*.md` (livro, tabela de itens, tutorial), com os links entre eles (`docs/gdmana.md`, "Páginas"). `-- <página>` já abre nela. No headless, confere o conversor e a janela e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1); o aviso `imagem não encontrada: outra:1` é do próprio teste.
+A janela sozinha, sem servidor: um botão por texto em português de `server-data/pages/` (livro, tabela de itens, tutorial), com os links entre eles (`docs/gdmana.md`, "Páginas"). `-- <página>` já abre nela. No headless, confere o conversor e a janela e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1); o aviso `imagem não encontrada: outra:1` é do próprio teste.
 
 ## `testes/testeVilaPescadores.tscn`: NPCs do TMW-BR com interface
 
@@ -41,7 +41,7 @@ Abre a `testePraiaPorto` num `SubViewport` e joga com eventos de mouse e de tecl
 
 ## `testes/testeSemServidor.tscn`: o cliente sem o servidor
 
-O `TmwClient` com uma `SessaoFalsa`, que faz de servidor: anda, conversa, ataca, pega um item, morre, revive e troca de mapa. Sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1), em uns 15 s. É também o exemplo de uma `PlayerSession`.
+O `TmwClient` com uma `SessaoFalsa`, que faz de servidor: anda, conversa (com uma página), ataca, pega um item, morre, revive e troca de mapa. Sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1), em uns 15 s. É também o exemplo de uma `PlayerSession`.
 
 - **Num projeto só com o cliente** (a prova de que ele não depende do servidor): copie para uma pasta vazia o `addons/manaGlade/`, o `addons/gdMana/shared/` e o `client/`, o `testes/testeSemServidor.*`, o `locale/pt_BR.po` e o `client-data/`; num `project.godot` novo, só as seções `[input]`, `[internationalization]` (com o `.po`) e `[managlade]` (o `data/root`) daqui. Rode `--import` e a cena. O `client-data/` também pode ficar fora do projeto, com o caminho absoluto no `data/root`.
 

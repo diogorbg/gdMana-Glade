@@ -5,8 +5,9 @@ class_name NetDialog extends Node
 ## e números.
 ##
 ##   servidor → cliente: begin, showLines, showNext, showClose, showOptions,
-##                       end, askLang
-##   cliente → servidor: advance, choose(index), answerLang(locale)
+##                       showPage, end, askLang
+##   cliente → servidor: advance, choose(index), answerPage(target),
+##                       answerLang(locale)
 ##
 ## No servidor, cada jogador tem um NetChannel (um DialogChannel) registrado
 ## aqui pelo id do peer: as respostas que chegam vão para o canal de quem as
@@ -23,6 +24,7 @@ signal linesReceived(lines: Array[Dictionary])
 signal nextRequested
 signal closeRequested
 signal optionsReceived(options: PackedStringArray)
+signal pageReceived(text: String)
 signal ended(cancelled: bool)
 signal langRequested
 
@@ -59,6 +61,9 @@ func sendClose(peer: int) -> void:
 func sendOptions(peer: int, options: PackedStringArray) -> void:
 	if _connected(peer): _showOptions.rpc_id(peer, options)
 
+func sendPage(peer: int, text: String) -> void:
+	if _connected(peer): _showPage.rpc_id(peer, text)
+
 func sendEnd(peer: int, cancelled: bool) -> void:
 	if _connected(peer): _end.rpc_id(peer, cancelled)
 
@@ -83,6 +88,10 @@ func advance() -> void:
 ## O jogador escolheu a opção `index` (na lista recebida).
 func choose(index: int) -> void:
 	_choose.rpc_id(1, index)
+
+## O jogador fechou a página ('') ou seguiu o link `target` dela.
+func answerPage(target := '') -> void:
+	_answerPage.rpc_id(1, target)
 
 ## Idioma da interface deste cliente (resposta ao langRequested).
 func answerLang(locale: String) -> void:
@@ -114,6 +123,10 @@ func _showOptions(options: PackedStringArray) -> void:
 	optionsReceived.emit(options)
 
 @rpc('authority', 'call_remote', 'reliable')
+func _showPage(text: String) -> void:
+	pageReceived.emit(text)
+
+@rpc('authority', 'call_remote', 'reliable')
 func _end(cancelled: bool) -> void:
 	ended.emit(cancelled)
 
@@ -122,7 +135,7 @@ func _askLang() -> void:
 	langRequested.emit()
 
 # --- RPCs: cliente → servidor ---------------------------------------------
-# O DialogChannel ignora respostas fora de hora e confere o índice.
+# O DialogChannel ignora respostas fora de hora e confere o índice e o link.
 
 @rpc('any_peer', 'call_remote', 'reliable')
 func _advance() -> void:
@@ -133,6 +146,11 @@ func _advance() -> void:
 func _choose(index: int) -> void:
 	var channel := _senderChannel()
 	if channel: channel.choose(index)
+
+@rpc('any_peer', 'call_remote', 'reliable')
+func _answerPage(target: String) -> void:
+	var channel := _senderChannel()
+	if channel: channel.answerPage(target)
 
 @rpc('any_peer', 'call_remote', 'reliable')
 func _answerLang(locale: String) -> void:

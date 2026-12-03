@@ -5,7 +5,7 @@ extends Node
 ##
 ## Servidor: abre a porta e instancia o mapa com os NPCs (testeRedeMapa.tscn).
 ## Cada cliente que entra vira um PlayerServer no mapa, com um NetChannel.
-## Cliente: só a DialogBox (ligada pelo NetDialogClient) e um botão por NPC,
+## Cliente: só a DialogBox e a PageBox (ligadas pelo NetDialogClient) e um botão por NPC,
 ## com a lista que o servidor manda. Não roda script de NPC.
 ##
 ## Papel pelos argumentos (depois de "--"): --servidor ou --cliente, e
@@ -21,6 +21,7 @@ const MAX_JOGADORES := 8
 
 @onready var net: NetDialog = $net
 @onready var box: DialogBox = %dialogBox
+@onready var pagina: PageBox = %pageBox
 @onready var status: Label = %status
 @onready var botoes: VBoxContainer = %botoes
 
@@ -149,7 +150,8 @@ func _cliente() -> void:
 	multiplayer.connected_to_server.connect(_onConectou)
 	multiplayer.connection_failed.connect(_status.bind('Cliente: não conectou em %s:%d.' % [ENDERECO, porta]))
 	multiplayer.server_disconnected.connect(_onServidorCaiu)
-	NetDialogClient.link(net, box)
+	pagina.markdown.imageOf = TmwItems.pageImage
+	NetDialogClient.link(net, box, pagina)
 	_status('Cliente: conectando em %s:%d...' % [ENDERECO, porta])
 
 func _onConectou() -> void:
@@ -159,6 +161,7 @@ func _onConectou() -> void:
 func _onServidorCaiu() -> void:
 	_limparBotoes()
 	box.finish(true)
+	pagina.dismiss()
 	_status('Cliente: o servidor desconectou.')
 
 ## Resposta do servidor ao _entrar: o nome do jogador e os NPCs do mapa.
@@ -173,7 +176,7 @@ func _bemVindo(nome: String, ids: PackedStringArray, nomes: PackedStringArray) -
 
 ## Os pedidos só saem sem conversa na tela (o servidor também confere).
 func _pedirFala(npcId: String) -> void:
-	if not box.visible: _falar.rpc_id(1, npcId)
+	if not box.visible and not pagina.visible: _falar.rpc_id(1, npcId)
 
 func _pedirCroconut() -> void:
-	if not box.visible: _usarCroconut.rpc_id(1)
+	if not box.visible and not pagina.visible: _usarCroconut.rpc_id(1)

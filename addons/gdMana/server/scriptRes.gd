@@ -39,7 +39,7 @@ var channel: DialogChannel:
 @export_multiline var desc: String
 
 ## Pausas da conversa, para achar as repetidas (ver next() e close()).
-enum _Pause { START, NEXT, CLOSE, CHOICE }
+enum _Pause { START, NEXT, CLOSE, CHOICE, PAGE }
 var _lastPause := _Pause.START
 ## O jogador tem algo novo para ver desde a última pausa. Hoje só as falas
 ## contam: comandos com efeito visível (câmera, warp, emote...) devem chamar
@@ -240,14 +240,16 @@ func _setTextVar(key: String, value: Variant, bbcode: bool) -> void:
 ## variável x). Chave sem variável fica como está. `plain` = texto puro
 ## (o nome do falante), sem o escape do BBCode.
 func formatText(text: String, plain := false) -> String:
-	var vars := _dialogVarsPlain if plain else _dialogVars
+	return _replaceVars(text, _dialogVarsPlain if plain else _dialogVars)
+
+func _replaceVars(text: String, vars: Dictionary[String, String], escape := Callable()) -> String:
 	if vars.is_empty() or not text.contains('{'): return text
 	var out := ''
 	var last := 0
 	for m in _varPattern.search_all(text):
 		var key := m.get_string(1)
 		if not vars.has(key): continue
-		out += text.substr(last, m.get_start() - last) + vars[key]
+		out += text.substr(last, m.get_start() - last) + (escape.call(vars[key]) if escape.is_valid() else vars[key])
 		last = m.get_end()
 	return out + text.substr(last)
 
@@ -645,7 +647,7 @@ func next() -> void:
 ## escolha, sem nada novo, a pausa acontece com o aviso, como no next().
 func close() -> void:
 	if not _inTalk('close'): return
-	if not _shownSincePause and _lastPause in [_Pause.START, _Pause.CLOSE]:
+	if not _shownSincePause and _lastPause in [_Pause.START, _Pause.CLOSE, _Pause.PAGE]:
 		# Espera um frame: um laço de close() não pode travar o servidor.
 		await (Engine.get_main_loop() as SceneTree).process_frame
 		await _stopIfCancelled()
@@ -654,6 +656,28 @@ func close() -> void:
 	_pausedBy(_Pause.CLOSE)
 	await channel.requestClose()
 	await _stopIfCancelled()
+
+## Mostra a página `id` (Markdown, do ScriptPage) no idioma do jogador, depois
+## das falas, e espera ele fechar. Para livros, tabelas e tutoriais: o texto
+## maior que uma fala. Aceita {vars}, sempre como texto puro. Os links
+## "[texto](page:outra)" abrem outra página, sem voltar ao script.
+##   await page('livroLilit')
+func page(id: String) -> void:
+	if not _inTalk('page'): return
+	var text := _pageText(id)
+	while text:
+		_pausedBy(_Pause.PAGE)
+		var link := await channel.requestPage(text)
+		await _stopIfCancelled()
+		if not link: return
+		# link quebrado: a mesma página de novo, porque o cliente espera uma
+		var linked := _pageText(link.trim_prefix(DialogChannel.PAGE_LINK))
+		if linked: text = linked
+
+func _pageText(id: String) -> String:
+	var text := ScriptPage.read(id, player.lang)
+	if not text: error("page('%s'): página vazia ou que não está nas pastas do ScriptPage.setup()." % id)
+	return _replaceVars(text, _dialogVarsPlain, DialogChannel.escapeMarkdown)
 
 ## Pausa o script por `ms` milissegundos (como o `sleep2` do eAthena: o jogador
 ## continua na conversa; aqui não há `sleep` que solta o jogador). Não espera a
@@ -686,5 +710,6 @@ func _warnRepeatedPause(cmd: String) -> void:
 		_Pause.NEXT: 'o next() anterior',
 		_Pause.CLOSE: 'o close() anterior',
 		_Pause.CHOICE: 'a escolha anterior',
+		_Pause.PAGE: 'a página anterior',
 	}[_lastPause]
 	warning('%s() sem nada novo desde %s: o jogador só vê "...". Tire a pausa, a não ser que ela segure algo que ele vê (câmera, warp...).' % [cmd, since])

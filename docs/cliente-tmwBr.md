@@ -97,7 +97,7 @@ As ações que o projeto precisa ter (a seção `[input]` do `project.godot` daq
 
 ## O cliente (`TmwClient`, `tmwClient.tscn`)
 
-A cena que junta tudo: `Map`, `Player`, `World`, `Control`, `Interface` (as barras, o inventário, a conversa, o aviso de morte e o botão de tela cheia) e `Fade`. Ponha-a na cena e chame `enter(session)`, uma vez. Ela só conhece a `PlayerSession`: o exemplo com o servidor junto é a `testePraiaPorto`, e o com uma sessão de mentira, a `testeSemServidor` (`docs/cenas-de-teste.md`).
+A cena que junta tudo: `Map`, `Player`, `World`, `Control`, `Interface` (as barras, o inventário, a conversa, a página, o aviso de morte e o botão de tela cheia) e `Fade`. Ponha-a na cena e chame `enter(session)`, uma vez. Ela só conhece a `PlayerSession`: o exemplo com o servidor junto é a `testePraiaPorto`, e o com uma sessão de mentira, a `testeSemServidor` (`docs/cenas-de-teste.md`).
 
 - **O projeto** precisa do `addons/manaGlade`, do `shared/` e do `client/` do gdMana, das ações de entrada (acima), da pasta dos dados (`managlade/data/root`) e, para o português, do `locale/pt_BR.po`.
 - **Mapa:** no `view.mapEntered` (o primeiro mapa também), carrega o `maps/<id do mapa>.tmx` dos dados, ou a cena montada dele, se existe (`useScenes`), entre o `clear()` e o `build()` do `TmwWorld`, e avisa pelo `mapLoaded`. O `loadTime` é quanto isso levou.
@@ -124,7 +124,7 @@ A cena que junta tudo: `Map`, `Player`, `World`, `Control`, `Interface` (as barr
 
 ## Itens (`TmwItems`, `tmwItems.gd`)
 
-Só `static`. Lê o `items.xml` (cópia do tmwdata, mais as entradas dos ids ≤ 25, com os números do `items.tsv`; `docs/dados.md`) na primeira consulta e dá a parte do item que não vem do servidor: `infoOf(id)` (`TmwItems.Info`: `name`, `description`, `effect`, `type`, `weight`, `weaponType`, `attackAction` (o `attack-action`, ou `attack`), `image`, `imageDye`, `sprites` `[[xml, tinta, gênero], ...]` e o projétil: `missile`, o caminho do `missile-particle` ou `''`, e `missileZ`/`missileSpeed`/`missileDieDistance`/`missileLifetime`, com os padrões do ManaVerse 32/7/8/500), `nameOf`, `descriptionOf`, `displayNameOf(id)` (o nome já pelo `tr()`; sem ele no XML, o do servidor, pelo `Registry`), `isEquipment(id)` (o `type` `equip-*`) e `iconOf(id)` (o ícone de `graphics/items/`, já com a tinta do `image`, guardado; null sem ícone). Os textos vêm crus (quem mostra passa pelo `tr()`). Só estão no projeto os ícones dos itens do `items.tsv`.
+Só `static`. Lê o `items.xml` (cópia do tmwdata, mais as entradas dos ids ≤ 25, com os números do `items.tsv`; `docs/dados.md`) na primeira consulta e dá a parte do item que não vem do servidor: `infoOf(id)` (`TmwItems.Info`: `name`, `description`, `effect`, `type`, `weight`, `weaponType`, `attackAction` (o `attack-action`, ou `attack`), `image`, `imageDye`, `sprites` `[[xml, tinta, gênero], ...]` e o projétil: `missile`, o caminho do `missile-particle` ou `''`, e `missileZ`/`missileSpeed`/`missileDieDistance`/`missileLifetime`, com os padrões do ManaVerse 32/7/8/500), `nameOf`, `descriptionOf`, `displayNameOf(id)` (o nome já pelo `tr()`; sem ele no XML, o do servidor, pelo `Registry`), `isEquipment(id)` (o `type` `equip-*`) e `iconOf(id)` (o ícone de `graphics/items/`, já com a tinta do `image`, guardado; null sem ícone). O `pageImage('item:<id>')` é o mesmo ícone para as páginas (`docs/gdmana.md`, "Páginas"). Os textos vêm crus (quem mostra passa pelo `tr()`). Só estão no projeto os ícones dos itens do `items.tsv`.
 
 ## Interface (`ui/`)
 

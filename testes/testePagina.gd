@@ -1,10 +1,12 @@
 extends Control
-## Teste da janela de página (PageBox e Markdown), com os textos de testes/paginas.
+## Teste da janela de página (PageBox e Markdown), sem servidor, com os textos de
+## server-data/pages (<id>.<idioma>.md).
 ## Rode com F6: um botão por página, e os links entre elas funcionam. No headless,
 ## confere o conversor e a janela e sai com "N verificação(ões) ok" ou as falhas:
 ##   godot --headless --path . res://testes/testePagina.tscn
 
-const PASTA := 'res://testes/paginas'
+const PASTA := 'res://server-data/pages'
+const IDIOMA := 'pt_BR'
 
 @onready var pagina: PageBox = %pageBox
 @onready var menu: VBoxContainer = %menu
@@ -13,14 +15,13 @@ var falhas := PackedStringArray()
 var verificacoes := 0
 
 func _ready() -> void:
-	pagina.markdown.imageOf = _imagem
-	pagina.linkClicked.connect(_seguirLink)
-	for arquivo in DirAccess.get_files_at(PASTA):
-		if arquivo.get_extension() != 'md': continue
+	pagina.markdown.imageOf = TmwItems.pageImage
+	pagina.pageRequested.connect(_seguirLink)
+	for id in _ids():
 		var b := Button.new()
-		b.text = arquivo.get_basename()
+		b.text = id
 		b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(_abrir.bind(arquivo.get_basename()))
+		b.pressed.connect(_abrir.bind(id))
 		menu.add_child(b)
 	if DisplayServer.get_name() == 'headless':
 		await _verificar()
@@ -29,14 +30,18 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	_abrir(args[0] if args else 'livroLilit')
 
+func _ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for arquivo in DirAccess.get_files_at(PASTA):
+		if arquivo.ends_with('.%s.md' % IDIOMA): ids.append(arquivo.get_slice('.', 0))
+	return ids
+
 func _abrir(id: String) -> void:
-	pagina.open(FileAccess.get_file_as_string(PASTA.path_join(id + '.md')))
+	var texto := FileAccess.get_file_as_string(PASTA.path_join('%s.%s.md' % [id, IDIOMA]))
+	pagina.open(texto.replace('{player}', 'Jogador'))
 
 func _seguirLink(alvo: String) -> void:
-	if alvo.begins_with('page:'): _abrir(alvo.trim_prefix('page:'))
-
-func _imagem(alvo: String) -> Texture2D:
-	return TmwItems.iconOf(int(alvo.trim_prefix('item:'))) if alvo.begins_with('item:') else null
+	_abrir(alvo.trim_prefix(DialogChannel.PAGE_LINK))
 
 # --- verificações ---------------------------------------------------------
 
@@ -63,17 +68,29 @@ func _verificar() -> void:
 	for parte: String in ['um continua', 'dois', 'dentro', 'três', 'fim']:
 		_confere(lista.contains(parte), 'a lista tem "%s": %s' % [parte, lista.c_escape()])
 
+	# o que o servidor escapa aparece como está
+	var nome := '[b]*a_b*[/b] | `x` \\ ~~# <1.>!'
+	_texto(DialogChannel.escapeMarkdown(nome), nome + '\n')
+	for inicio: String in ['# a', '- a', '1. a', '> a', '---', '[a](page:b)', '![a](item:535)']:
+		_texto(DialogChannel.escapeMarkdown(inicio), inicio + '\n')
+	pagina.open('# ' + DialogChannel.escapeMarkdown(nome))
+	_confere(pagina.titleLabel.text == nome, 'o título sem os escapes: ' + pagina.titleLabel.text)
+
 	var fechou := [0]
 	pagina.closed.connect(func() -> void: fechou[0] += 1)
-	for arquivo in DirAccess.get_files_at(PASTA):
-		if arquivo.get_extension() != 'md': continue
-		_abrir(arquivo.get_basename())
+	for id in _ids():
+		_abrir(id)
 		await get_tree().process_frame
-		_confere(pagina.visible and pagina.titleLabel.text != '', '%s abre com título' % arquivo)
-		_confere(pagina.textLabel.get_content_height() > 0, '%s tem texto' % arquivo)
+		_confere(pagina.visible and pagina.titleLabel.text != '', '%s abre com título' % id)
+		_confere(pagina.textLabel.get_content_height() > 0, '%s tem texto' % id)
 	_confere(fechou[0] == 0, 'trocar de página não fecha')
 	pagina.textLabel.meta_clicked.emit('page:itens')
 	_confere(pagina.titleLabel.text == 'Bebidas e poções', 'o link abre a outra página')
+	pagina.pageRequested.disconnect(_seguirLink) # como se a resposta demorasse
+	pagina.textLabel.meta_clicked.emit('page:tutorial')
+	pagina.close()
+	_confere(pagina.visible, 'esperando a outra página, não fecha')
+	_abrir('tutorial')
 	var esc := InputEventAction.new()
 	esc.action = 'ui_cancel'
 	esc.pressed = true

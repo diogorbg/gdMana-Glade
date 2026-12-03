@@ -8,6 +8,8 @@
 [ext_resource type="Script" uid="uid://md3fgw6nu7oo" path="res://server-data/npcs/narrator.gd" id="6_6in8p"]
 [ext_resource type="Script" uid="uid://chopgeomfr6b" path="res://server-data/npcs/elmoSailors.gd" id="7_wp1d2"]
 [ext_resource type="PackedScene" uid="uid://coxxebolpxxnm" path="res://addons/gdMana/client/dialogBox.tscn" id="9_tjuyp"]
+[ext_resource type="PackedScene" path="res://addons/gdMana/client/pageBox.tscn" id="10_page"]
+[ext_resource type="Script" path="res://server-data/npcs/npcBibliotecario.gd" id="11_bib"]
 
 [sub_resource type="Resource" id="Resource_c41ji"]
 script = ExtResource("4_spc8n")
@@ -28,6 +30,11 @@ desc = "Narrator explain to the player that he is dreaming."
 script = ExtResource("7_wp1d2")
 name = "Elmo 5"
 desc = "..."
+
+[sub_resource type="Resource" id="Resource_bib01"]
+script = ExtResource("11_bib")
+name = "Bibliotecário"
+desc = "Um npc de testes das páginas (page)."
 
 [node name="testeDialogo" type="Node" unique_id=1956966180]
 script = ExtResource("1_sj4fa")
@@ -53,6 +60,10 @@ npc = SubResource("Resource_vwb6e")
 script = ExtResource("3_j8ius")
 npc = SubResource("Resource_hbf8l")
 
+[node name="npcBibliotecario" type="Node2D" parent="."]
+script = ExtResource("3_j8ius")
+npc = SubResource("Resource_bib01")
+
 [node name="ui" type="CanvasLayer" parent="." unique_id=1527455137]
 
 [node name="menu" type="VBoxContainer" parent="ui" unique_id=1761707740]
@@ -61,4 +72,7 @@ offset_left = 16.0
 offset_top = 16.0
 
 [node name="dialogBox" parent="ui" unique_id=869578341 instance=ExtResource("9_tjuyp")]
+unique_name_in_owner = true
+
+[node name="pageBox" parent="ui" instance=ExtResource("10_page")]
 unique_name_in_owner = true

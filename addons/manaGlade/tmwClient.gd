@@ -31,6 +31,7 @@ const ZOOM_FULLSCREEN := 3.0
 @onready var control: TmwControl = $Control
 @onready var fade: TmwFade = $Fade
 @onready var dialogBox: DialogBox = $Interface/DialogBox
+@onready var pageBox: PageBox = $Interface/PageBox
 @onready var inventory: TmwInventory = $Interface/Inventory
 @onready var fullscreenButton: CheckButton = $Interface/Fullscreen
 
@@ -53,6 +54,7 @@ var _windowZoom := Vector2.ONE
 func _ready() -> void:
 	view.mapEntered.connect(_onMapEntered)
 	inventory.canUse = control.isFree
+	pageBox.markdown.imageOf = TmwItems.pageImage
 	fullscreenButton.toggled.connect(setFullscreen)
 
 
@@ -64,7 +66,7 @@ func enter(newSession: PlayerSession) -> void:
 	inventory.setup(session)
 	($Interface/StatusBars as TmwStatusBars).setup(session)
 	($Interface/DeathNotice as TmwDeathNotice).setup(session)
-	session.enter(view, UiChannel.new(dialogBox), TranslationServer.get_locale())
+	session.enter(view, UiChannel.new(dialogBox, pageBox), TranslationServer.get_locale())
 
 
 # --- O mapa -----------------------------------------------------------------

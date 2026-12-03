@@ -1,19 +1,21 @@
 extends Map
 
-## Teste da caixa de diálogo (UiChannel + DialogBox). Rode com F6: um botão
+## Teste da caixa de diálogo e das páginas (UiChannel + DialogBox + PageBox). Rode com F6: um botão
 ## por NPC do mapa, um para usar o Croconut e um para cancelar a conversa.
 ## Na caixa, clique (ou Enter/Espaço) para completar o texto e passar as falas.
 
 @onready var p1: PlayerServer = $p1
 @onready var box: DialogBox = %dialogBox
+@onready var pagina: PageBox = %pageBox
 @onready var menu: VBoxContainer = %menu
 
 func _ready() -> void:
 	super._ready()
-	p1.channel = UiChannel.new(box)
+	p1.channel = UiChannel.new(box, pagina)
 	# Tudo junto: o jogador entra no idioma deste cliente (os NPCs traduzem
 	# pelo player.lang, e não pelo idioma do processo).
 	p1.lang = TranslationServer.get_locale()
+	pagina.markdown.imageOf = TmwItems.pageImage
 	for npcId in npcs:
 		if not npcId.begins_with('npc'): continue
 		_botao('Falar: %s' % npcs[npcId].name, _falar.bind(npcId))

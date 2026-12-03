@@ -3,10 +3,10 @@
 ## Ligação entre o NPC (que roda no servidor) e quem mostra a conversa:
 ## console, simulador, UI ou rede.
 ##
-## O NPC (via ScriptRes) chama requestNext(), requestClose(), requestChoice()
-## e requestLang() com await. A implementação mostra o que foi pedido e,
-## quando o jogador responder, chama advance(), choose(index), answerLang()
-## ou cancel(). Ela pode
+## O NPC (via ScriptRes) chama requestNext(), requestClose(), requestChoice(),
+## requestPage() e requestLang() com await. A implementação mostra o que foi
+## pedido e, quando o jogador responder, chama advance(), choose(index),
+## answerPage(), answerLang() ou cancel(). Ela pode
 ## responder na hora (dentro do show...) ou depois (frame seguinte,
 ## clique, RPC): os dois jeitos funcionam.
 
@@ -17,7 +17,7 @@ signal cancelled
 ## Uso interno: é por ele que o NPC espera.
 signal _answered
 
-enum Wait { NONE, ADVANCE, CHOICE, LANG }
+enum Wait { NONE, ADVANCE, CHOICE, LANG, PAGE }
 
 ## Como uma fala é apresentada. SPEECH = alguém falando (janela de diálogo);
 ## NARRATION = narrador, sem falante (no Evol aparecia como legenda).
@@ -30,11 +30,17 @@ enum Style { SPEECH, NARRATION }
 ## fala, e a tag ficaria sem par. ([br] é a quebra de linha do BBCode.)
 const PAGE_BREAK := '[page]'
 
+## Começo do alvo de um link para outra página do servidor, no Markdown do
+## requestPage(): "[Capítulo 2](page:capitulo2)".
+const PAGE_LINK := 'page:'
+
 var isCancelled := false
 var _waiting := Wait.NONE
 var _optionCount := 0
 var _choice := -1
 var _lang := ''
+var _page := ''
+var _pageLink := ''
 
 ## Tags BBCode da Godot tiradas por plainText() (as outras, como "[next]", ficam).
 static var _bbcodeTag := RegEx.create_from_string('\\[/?(?:b|i|u|s|code|p|center|left|right|fill|indent|url|hint|font|font_size|outline_size|outline_color|color|bgcolor|fgcolor|wave|tornado|shake|fade|rainbow|pulse|lang|char)(?:[= ][^\\]]*)?\\]')
@@ -51,6 +57,13 @@ static func plainText(bbcode: String) -> String:
 static func escapeBBCode(text: String) -> String:
 	return text.replace('[', '[lb]')
 
+static var _markdownMark := RegEx.create_from_string('[!-/:-@\\[-`{-~]')
+
+## Texto puro → Markdown que mostra o texto como está, numa linha só: toda a
+## pontuação ganha uma "\" antes.
+static func escapeMarkdown(text: String) -> String:
+	return _markdownMark.sub(text.replace('\n', ' '), '\\$0', true)
+
 # --- para a implementação sobrescrever -----------------------------------
 
 ## Começo de uma conversa.
@@ -65,6 +78,10 @@ func showNext() -> void: pass
 func showClose() -> void: pass
 ## Opções ativas. Responda com choose(index), índice nesta lista.
 func showOptions(_options: PackedStringArray) -> void: pass
+## Uma página em Markdown (ver PageBox), depois da última fala. Responda com
+## answerPage(). Com uma página já na tela, é o link que o jogador seguiu: troque
+## o texto. O padrão responde na hora, para um canal sem páginas não travar.
+func showPage(_text: String) -> void: answerPage()
 ## Fim da conversa (normal ou cancelada).
 func end() -> void: pass
 ## O script do NPC parou por um erro (ex.: menu sem opção ativa). Logo depois
@@ -100,6 +117,21 @@ func answerLang(locale: String) -> void:
 	_waiting = Wait.NONE
 	_lang = locale
 	_answered.emit()
+
+## O jogador fechou a página ('') ou seguiu o link `target` ("page:..."), que
+## precisa estar na página mostrada.
+func answerPage(target := '') -> void:
+	if _waiting != Wait.PAGE: return
+	if target and not hasPageLink(target):
+		push_warning("DialogChannel: o link '%s' não está na página." % target)
+		return
+	_waiting = Wait.NONE
+	_pageLink = target
+	_answered.emit()
+
+## A página mostrada tem um link para `target` ("page:...").
+func hasPageLink(target: String) -> bool:
+	return target.begins_with(PAGE_LINK) and _page.contains('](%s)' % target)
 
 ## Marca a conversa como cancelada e solta os pedidos pendentes deste canal.
 ## Quem impede o resto do script do NPC de rodar é o PlayerServer, que
@@ -138,6 +170,17 @@ func requestChoice(options: PackedStringArray) -> int:
 	showOptions(options)
 	await _awaitAnswer()
 	return _choice
+
+## Devolve o link que o jogador seguiu ("page:...") ou '' se fechou (ou cancelou).
+func requestPage(text: String) -> String:
+	if isCancelled: return ''
+	_page = text
+	_pageLink = ''
+	_waiting = Wait.PAGE
+	showPage(text)
+	await _awaitAnswer()
+	_page = ''
+	return _pageLink
 
 ## Devolve o idioma que o cliente informou ('' se não sabe ou cancelou).
 func requestLang() -> String:

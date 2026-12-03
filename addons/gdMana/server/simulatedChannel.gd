@@ -8,6 +8,9 @@ class_name SimulatedChannel extends DialogChannel
 ## clicaria). Se as escolhas acabarem ou o índice não existir, a simulação
 ## falha e a conversa é cancelada. Sobrar escolha no fim também é falha:
 ## o caminho do NPC mudou.
+##
+## Numa página (page()), um texto na vez dele é o link que o jogador segue
+## ('page:capitulo2'). Sem texto, ele fecha a página.
 
 ## Pedido para cancelar a conversa (PlayerServer.simulate liga ao cancelTalk).
 signal failed
@@ -94,6 +97,19 @@ func showOptions(options: PackedStringArray) -> void:
 		return
 	note('→ %d) %s' % [choice, plainText(options[choice])], 'ffffff')
 	_respond(choose.bind(choice))
+
+## O texto vai em Markdown, como o NPC mandou, numa linha só do transcript.
+func showPage(text: String) -> void:
+	note('[page] ' + text, 'ffeda1')
+	var link := ''
+	if _next < _choices.size() and _choices[_next] is String:
+		link = _choices[_next]
+		_next += 1
+		if not hasPageLink(link):
+			_fail("a página não tem o link '%s'" % link)
+			return
+	note('→ ' + (link if link else '[fechar]'), 'ffffff')
+	_respond(answerPage.bind(link))
 
 func askLang() -> void:
 	var lang := clientLang if clientLang else TranslationServer.get_locale()

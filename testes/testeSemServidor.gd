@@ -58,6 +58,9 @@ class SessaoFalsa extends PlayerSession:
 		dialogo.reset()
 		dialogo.begin()
 		dialogo.showLines([{'name': 'NPC falso', 'text': 'Aqui não tem servidor.'}] as Array[Dictionary])
+		var link := await dialogo.requestPage('# Página falsa\n![](item:%d) [outra](page:outra)' % FLECHA)
+		if link == 'page:outra': await dialogo.requestPage('# Outra')
+		dialogo.showLines([{'name': 'NPC falso', 'text': 'Já leu?'}] as Array[Dictionary])
 		await dialogo.requestClose()
 		dialogo.end()
 		conversando = false
@@ -113,6 +116,28 @@ func _ready() -> void:
 	c.goTo(cliente.world.npcs['npc'], TmwControl.Action.TALK)
 	checa(await ate(func() -> bool: return cliente.dialogBox.visible), 'vai até o NPC e conversa')
 	checa(MapGrid.distance(sessao.tile, INICIO + Vector2i(-5, 0)) <= TmwControl.TALK_RANGE, 'e a sessão soube do caminho %s' % sessao.tile)
+	var pagina := cliente.pageBox
+	checa(not pagina.visible, 'a página espera a fala')
+	for i in 100:
+		if pagina.visible: break
+		await quadros(3)
+		cliente.dialogBox._onAdvanceInput()
+	checa(pagina.visible and not cliente.dialogBox.visible and pagina.titleLabel.text == 'Página falsa', 'e abre no lugar da caixa')
+	var zoom := cliente.camera.zoom
+	var roda := InputEventMouseButton.new()
+	roda.button_index = MOUSE_BUTTON_WHEEL_UP
+	roda.pressed = true
+	roda.position = pagina.textLabel.get_global_rect().get_center()
+	roda.global_position = roda.position
+	get_viewport().push_input(roda)
+	checa(cliente.camera.zoom == zoom, 'a roda do mouse nela não mexe no zoom')
+	pagina.textLabel.meta_clicked.emit('page:outra')
+	checa(pagina.visible and pagina.titleLabel.text == 'Outra', 'o link abre a outra')
+	var esc := InputEventAction.new()
+	esc.action = 'ui_cancel'
+	esc.pressed = true
+	get_viewport().push_input(esc)
+	checa(not pagina.visible and cliente.dialogBox.visible, 'o Esc fecha, e a conversa segue')
 	for i in 100:
 		if not sessao.conversando: break
 		await quadros(3)
