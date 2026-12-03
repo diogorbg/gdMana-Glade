@@ -143,6 +143,14 @@ msgstr ""
 msgid "miss"
 msgstr ""
 
+#: addons/manaGlade/tmwWorld.gd
+msgid "level %d!"
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Item belongs to someone else."
+msgstr ""
+
 #: addons/manaGlade/ui/tmwDeathNotice.gd
 msgid "You are dead."
 msgstr ""

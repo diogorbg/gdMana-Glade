@@ -73,4 +73,4 @@ O cliente não lê os `Mob`. O `map.mobList()` dá os vivos, cada um como `{'id'
 - `mobDied(mobId)`.
 - `playerHitMob(player, mobId, damage, hit, delay)` e `mobHitPlayer(mobId, player, damage, hit, delay)`: os golpes (até os que erraram, com dano 0). O `delay` é o `adelay` de quem golpeou.
 
-O corpo é do cliente. Na `testePraiaPorto` (`docs/cenas-de-teste.md`), a mira deduz pelos golpes quem está atacando o jogador: o servidor não conta o alvo do monstro.
+O corpo é do cliente (o `TmwWorld`; `docs/cliente-tmwBr.md`). Na `testePraiaPorto` (`docs/cenas-de-teste.md`), a mira deduz pelos golpes quem está atacando o jogador: o servidor não conta o alvo do monstro.

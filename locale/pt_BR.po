@@ -149,6 +149,14 @@ msgstr "desviou"
 msgid "miss"
 msgstr "errou"
 
+#: addons/manaGlade/tmwWorld.gd
+msgid "level %d!"
+msgstr "nível %d!"
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Item belongs to someone else."
+msgstr "O item é de outra pessoa."
+
 #: addons/manaGlade/ui/tmwDeathNotice.gd
 msgid "You are dead."
 msgstr "Você morreu."

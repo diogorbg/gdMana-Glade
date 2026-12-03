@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwStatusBars.tscn" id="9_barras"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwDeathNotice.tscn" id="10_morte"]
 [ext_resource type="Script" path="res://addons/manaGlade/tmwFade.gd" id="11_fade"]
+[ext_resource type="Script" path="res://addons/manaGlade/tmwWorld.gd" id="12_world"]
 
 [node name="TestePraiaPorto" type="Node2D" unique_id=1135840799]
 script = ExtResource("1_teste")
@@ -19,6 +20,11 @@ script = ExtResource("1_teste")
 script = ExtResource("2_tmx")
 
 [node name="Jogador" parent="." unique_id=331789574 instance=ExtResource("3_jogador")]
+
+[node name="Seres" type="Node" parent="." node_paths=PackedStringArray("map", "player")]
+script = ExtResource("12_world")
+map = NodePath("../Mapa")
+player = NodePath("../Jogador")
 
 [node name="Servidor" type="Node" parent="." unique_id=1113763129]
 
