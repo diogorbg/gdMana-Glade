@@ -57,6 +57,10 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá (e, em part
 
 - [ ] Toque ao chegar sem andar (o `pc_movepos` do eAthena).
 - [ ] Comandos que faltam: `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`.
+- [ ] Contador de missão na tela ("Larvas: 3/5"), **com ressalvas**: o TMW não ser automatizado é parte do desafio, e a facilidade vem de dentro do mundo (a vidente que lê o futuro dá a pista, não a interface).
+	- Só aparece quando o script pede, nunca sozinho para toda quest, e com um motivo na história (ex.: a caderneta que o NPC entrega).
+	- Só conta o que o jogador já fez: sem seta, marca no mapa, caminho automático ou lista do próximo passo.
+	- Antes de usar, ver se uma fala resolve ("ainda faltam duas").
 
 ## Ferramentas (opcionais)
 
