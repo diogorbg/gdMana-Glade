@@ -112,9 +112,83 @@ func _verificar() -> void:
 	pagina.open('sem título')
 	_confere(pagina.titleLabel.text == '' and pagina.textLabel.get_parsed_text() == 'sem título\n', 'página sem título')
 
+	await _verificarArrasto()
+
 	for f in falhas: printerr('FALHOU: ', f)
 	print('%d verificação(ões) ok' % verificacoes if not falhas else '%d falha(s)' % falhas.size())
 	get_tree().quit(1 if falhas else 0)
+
+## Segurar e arrastar rola, sem clicar no link de baixo do ponteiro.
+func _verificarArrasto() -> void:
+	get_window().size = Vector2i(1280, 720) # no headless, a janela nasce com 64x64
+	var links := PackedStringArray()
+	pagina.linkClicked.connect(func(alvo: String) -> void: links.append(alvo))
+	var barra := pagina.textLabel.get_v_scroll_bar()
+	pagina.open('[um link](outro:x)' + '\n\ntexto'.repeat(100))
+	await _quadros(3)
+	var noLink := pagina.textLabel.get_global_rect().position + Vector2(20, 15)
+	_botao(noLink, true)
+	_mover(noLink, Vector2(0, -3))
+	_botao(noLink + Vector2(0, -3), false)
+	_confere(links.size() == 1 and barra.value == 0.0, 'o clique tremido ainda é clique: %s' % links)
+
+	var y := await _arrastar(noLink + Vector2(0, 300), -10.0, 20)
+	_confere(barra.value > 150.0, 'arrastar para cima rola o texto: %s' % barra.value)
+	var antes := barra.value
+	_botao(y, false)
+	await _quadros(5)
+	_confere(barra.value > antes, 'e ele segue no embalo')
+	_botao(y, true)
+	antes = barra.value
+	await _quadros(5)
+	_confere(barra.value == antes, 'que para com um toque')
+	_botao(y, false)
+
+	barra.value = 0.0
+	y = await _arrastar(noLink, 2.0, 10)
+	_botao(y, false)
+	_confere(links.size() == 1 and barra.value == 0.0, 'arrastar a partir do link não clica: %s' % links)
+
+	await _quadros(2)
+	y = await _arrastar(noLink + Vector2(0, 300), -10.0, 10)
+	_botao(y, false)
+	barra.value = 700.0
+	await _quadros(5)
+	_confere(barra.value == 700.0, 'a barra vale mais que o embalo: %s' % barra.value)
+	y = await _arrastar(noLink + Vector2(0, 300), -10.0, 10)
+	pagina.open('texto' + '\n\ntexto'.repeat(100))
+	_mover(y, Vector2(0, -50))
+	await _quadros(5)
+	_confere(barra.value == 0.0, 'a página nova começa parada: %s' % barra.value)
+	_botao(y, false)
+
+## Aperta em [param de] e anda [param passo] por quadro. Devolve onde parou, ainda apertado.
+func _arrastar(de: Vector2, passo: float, vezes: int) -> Vector2:
+	_botao(de, true)
+	for i in vezes:
+		_mover(de, Vector2(0, passo))
+		de.y += passo
+		await get_tree().process_frame
+	return de
+
+func _botao(onde: Vector2, apertado: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = apertado
+	e.position = onde
+	e.global_position = onde
+	get_viewport().push_input(e, true)
+
+func _mover(de: Vector2, quanto: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT
+	e.position = de + quanto
+	e.global_position = e.position
+	e.relative = quanto
+	get_viewport().push_input(e, true)
+
+func _quadros(n: int) -> void:
+	for i in n: await get_tree().process_frame
 
 func _render(markdown: String) -> String:
 	pagina.markdown.render(markdown, pagina.textLabel)

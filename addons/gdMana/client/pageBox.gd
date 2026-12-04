@@ -5,7 +5,8 @@ class_name PageBox extends PanelContainer
 ## recebe o texto e responde com os sinais.
 ##
 ## O título da janela é o "# Título" da primeira linha do texto. As setas, Page
-## Up/Down, Home e End rolam; ui_cancel (Esc) ou o botão fecham.
+## Up/Down, Home e End rolam, e também segurar e arrastar o texto; ui_cancel (Esc)
+## ou o botão fecham.
 
 ## O jogador fechou a página.
 signal closed
@@ -17,10 +18,29 @@ signal pageRequested(target: String)
 ## a usa decide o que fazer com o alvo.
 signal linkClicked(target: String)
 
+## Quanto o ponteiro anda (em pixels) até o clique virar arrasto.
+const DRAG_THRESHOLD := 8.0
+## O atrito do embalo depois de soltar: maior para antes.
+const GLIDE_FRICTION := 4.0
+## Abaixo disto (pixels por segundo), o embalo acaba.
+const GLIDE_MIN_SPEED := 20.0
+
 ## As cores, os tamanhos e o `imageOf` (as imagens do texto).
 var markdown := Markdown.new()
 ## Seguiu um link e ainda não veio a resposta.
 var _waiting := false
+
+## O botão desceu no texto e não subiu.
+var _holding := false
+## O toque atual rola o texto: ao soltar, não clica em link.
+var _dragging := false
+var _dragStartY := 0.0
+## A rolagem com fração (a barra arredonda), a do quadro anterior e a que ficou na barra.
+var _scroll := 0.0
+var _lastScroll := 0.0
+var _barValue := 0.0
+## Pixels por segundo.
+var _scrollSpeed := 0.0
 
 @onready var titleLabel: Label = %titleLabel
 @onready var textLabel: RichTextLabel = %textLabel
@@ -29,11 +49,15 @@ var _waiting := false
 func _ready() -> void:
 	closeButton.pressed.connect(close)
 	textLabel.meta_clicked.connect(func(meta: Variant) -> void: _onLink(str(meta)))
+	textLabel.gui_input.connect(_onTextInput)
+	hidden.connect(_stopScroll)
+	set_process(false)
 	hide()
 
 ## Mostra a página, do começo. Com outra aberta, só troca o texto (sem `closed`).
 func open(text: String) -> void:
 	_waiting = false
+	_stopScroll()
 	text = text.strip_edges()
 	var firstLine := text.get_slice('\n', 0)
 	var hasTitle := firstLine.begins_with('# ')
@@ -67,6 +91,63 @@ func _onLink(target: String) -> void:
 		return
 	_waiting = true
 	pageRequested.emit(target)
+
+## Arrastar o texto, como no celular. O toque chega aqui como mouse
+## (`emulate_mouse_from_touch`, ligado por padrão).
+func _onTextInput(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button and button.button_index == MOUSE_BUTTON_LEFT:
+		if button.pressed:
+			var gliding := is_processing()
+			_stopScroll()
+			_holding = true
+			_dragging = gliding # o toque que para o embalo não clica
+			_dragStartY = button.position.y
+		else:
+			if _dragging: textLabel.accept_event() # senão, clicaria no link
+			_holding = false
+			_dragging = false
+		return
+	var motion := event as InputEventMouseMotion
+	if not motion or not _holding: return
+	if is_processing():
+		_scrollBy(-motion.relative.y)
+	elif absf(motion.position.y - _dragStartY) >= DRAG_THRESHOLD and _maxScroll() > 0.0:
+		_dragging = true
+		_scroll = textLabel.get_v_scroll_bar().value
+		_lastScroll = _scroll
+		_barValue = _scroll
+		set_process(true)
+
+## Só roda durante o arrasto, para medir a velocidade, e no embalo.
+func _process(delta: float) -> void:
+	if _holding:
+		_scrollSpeed = lerpf(_scrollSpeed, (_scroll - _lastScroll) / maxf(delta, 0.001), 1.0 - exp(-20.0 * delta))
+		_lastScroll = _scroll
+		return
+	# a roda, as teclas ou a barra mexeram na rolagem: valem elas
+	if textLabel.get_v_scroll_bar().value != _barValue or absf(_scrollSpeed) < GLIDE_MIN_SPEED:
+		_stopScroll()
+		return
+	_scrollBy(_scrollSpeed * delta)
+	_scrollSpeed *= exp(-GLIDE_FRICTION * delta)
+	if _scroll <= 0.0 or _scroll >= _maxScroll(): _stopScroll()
+
+func _scrollBy(pixels: float) -> void:
+	var bar := textLabel.get_v_scroll_bar()
+	_scroll = clampf(_scroll + pixels, 0.0, _maxScroll())
+	bar.value = _scroll
+	_barValue = bar.value
+
+func _maxScroll() -> float:
+	var bar := textLabel.get_v_scroll_bar()
+	return maxf(bar.max_value - bar.page, 0.0)
+
+func _stopScroll() -> void:
+	_holding = false
+	_dragging = false
+	_scrollSpeed = 0.0
+	set_process(false)
 
 ## A roda do mouse no começo ou no fim do texto não passa para o jogo (o zoom).
 func _gui_input(event: InputEvent) -> void:
