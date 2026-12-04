@@ -139,8 +139,8 @@ func cenarios() -> Array[Dictionary]:
 			contem = ['[page] # Primeiros passos\\n\\nBoas-vindas, **Jogador 1**!*', 'Bibliotecário: Espero que ajude!']},
 		{nome = 'Páginas, p1 em inglês', player = p1, npc = 'npcBibliotecario', lang = '', escolhas = [2, 6],
 			contem = ['[page] # First steps\\n\\nWelcome, **Jogador 1**!*']},
-		{nome = 'Páginas, p1 em inglês, sem a tradução', player = p1, npc = 'npcBibliotecario', lang = 'en',
-			escolhas = [0, 6], contem = ['[page] # Livro de Lilit*']},
+		{nome = 'Páginas, p1 em francês, sem a tradução, cai no inglês', player = p1, npc = 'npcBibliotecario', lang = 'fr',
+			escolhas = [0, 6], contem = ['[page] # Book of Lilit*']},
 		{nome = 'Páginas, link que não está nela', player = p1, npc = 'npcBibliotecario',
 			escolhas = [1, 'page:livroLilit'], falha = \"a página não tem o link 'page:livroLilit'\"},
 		# as páginas montadas no script: o link op: volta para ele

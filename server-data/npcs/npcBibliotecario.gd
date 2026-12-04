@@ -1,5 +1,5 @@
 ## NPC de testes das páginas: as de arquivo (page), um livro com links, uma tabela
-## e um tutorial (que também está em inglês), e as montadas pelo script: um
+## e um tutorial, e as montadas pelo script: um
 ## ranking, uma encomenda e as pendências. Os textos estão em server-data/pages.
 class_name NPC_Bibliotecario extends NpcBase
 

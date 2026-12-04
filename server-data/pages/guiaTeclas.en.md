@@ -1,0 +1,27 @@
+# Controls
+
+| Action                | Mouse                  | Keyboard            | Gamepad    |
+|-----------------------|------------------------|---------------------|------------|
+| Walk                  | Click the ground       | Arrows or `WASD`    | D-pad      |
+| Walk tile by tile     |                        | `Alt` + arrows      |            |
+| Talk                  | Click the NPC          | `Enter` or `Space`  | `A`        |
+| Attack                | Right-click            | `Ctrl`              | `X`        |
+| Auto-attack           | `Shift` + right-click  |                     |            |
+| Pick up an item       | Click the item         | `Z`                 | `A`        |
+| Pick up all around    | `Shift` + click        |                     |            |
+| Stop auto-attack      | Click the ground       | `Esc`               |            |
+| Inventory             |                        | `I`                 |            |
+| Zoom                  | Wheel                  | `0` resets it       |            |
+| Full screen           |                        | `F11`               |            |
+
+## Tips
+
+- **Hold** instead of pressing repeatedly: with `Ctrl`, you attack one monster after
+  another; with `Z`, you pick up items as you walk.
+- Hold the left button on the ground, and your character follows the mouse.
+- Auto-attack only looks for monsters near where you clicked. With none around, it turns
+  itself off.
+
+---
+
+[Combat](page:guiaCombate) · [Items](page:guiaItens)
