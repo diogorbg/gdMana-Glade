@@ -32,6 +32,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 | `PLANEJAMENTO.md` | O que falta fazer (o feito fica em `docs/` e no git) |
 | `REDE.md` | O plano da rede por módulos |
 | `README.md` | Tabela "Comandos: gdMana × eAthena" e "Exclusivos do gdMana" |
+| `README.en.md` | A apresentação em inglês, sem as tabelas de comandos (aponta para as do `README.md`). Ao mudar no `README.md` a apresentação, as cenas ou a estrutura, mude aqui também |
 
 Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este. Aqui ficam só as regras que valem sempre.
 

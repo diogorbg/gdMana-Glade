@@ -321,6 +321,210 @@ msgstr ""
 msgid "You perfectly cut your {croconut} into two edible parts."
 msgstr ""
 
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:26
+msgid "Fred the Guide: What would you like to know more about?"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:28
+msgid "Combat"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:29
+msgid "Attributes"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:30
+msgid "Monsters"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:31
+msgid "Items"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:32
+msgid "Controls"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:33
+msgid "People and quests"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:34
+msgid "Magic"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:35
+msgid "Fred the Guide: Many years ago there was the so-called 'Mana Sphere'. It was on the mainland, but it disappeared a long time ago!"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:36
+msgid "Fred the Guide: Until the Mana Sphere is found, no one can gain magic powers in this world. Unless you were already born with them."
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:38
+msgid "Laws"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:38
+msgid "Fred the Guide: Jaime can help you with them."
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:39
+msgid "I already know everything!"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:39
+msgid "Fred the Guide: Have fun!"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:54
+msgid "Strength"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:54
+msgid "Agility"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:54
+msgid "Vitality"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:55
+msgid "Intelligence"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:55
+msgid "Dexterity"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:55 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:74
+msgid "Luck"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:60
+msgid "Attribute"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:60 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:67
+msgid "You"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:60
+msgid "Points to raise by 1"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:67
+msgid "Comes from"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:68
+msgid "Attack"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:68
+msgid "Attributes + equipment"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:69
+msgid "One hit every"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:69
+msgid "Weapon, agility and dexterity"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:70 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+msgid "Accuracy"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:70
+msgid "Level and dexterity"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:72
+msgid "Critical"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:72
+msgid "Luck and dexterity"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:73
+msgid "Dodge"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:73
+msgid "Level and agility"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:74
+msgid "Perfect dodge"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:75
+msgid "Damage reduction"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:75
+msgid "%d%% and %d"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:75
+msgid "Clothes and vitality"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:76 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+msgid "HP"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:76
+msgid "Level and vitality"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:77
+msgid "MP"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:77
+msgid "Level and intelligence"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+msgid "Monster"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+msgid "Level"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+msgid "Behavior"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:95
+msgid "Plant"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:96
+msgid "Aggressive"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:97
+msgid "Calm"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:97
+msgid "Still"
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:100
+msgid "."
+msgstr ""
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:110
+msgid "Fred the Guide: Hey, you've been doing good, let me give you this."
+msgstr ""
+
 #: addons/gdMana/server/scriptRes.gd:489
 msgid "Yes."
 msgstr ""

@@ -1,10 +1,16 @@
 # gdMana - Mana GlaDe
 
+**Português** · [English](README.en.md)
+
 Duas bibliotecas para **The Mana World (TMW)** na **Godot 4.7**, ainda experimentais, e um jogo de exemplo:
 
 - **gdMana** (`addons/gdMana/`): o servidor e os scripts de NPC em GDScript, portados do eAthena/Hercules (TMW-BR, Evol Online, Moubootaur Legends), com diálogos, quests, itens, monstros, combate e tradução.
 - **Mana GlaDe** (`addons/manaGlade/`, no começo): o cliente do jogador, com mapas, sprites e seres do TMW. Vai conectar nos servidores atuais do TMW e no servidor gdMana.
 - **O jogo**, só dados, hoje com mapas e NPCs do TMW-BR: o `server-data/` (o mundo: NPCs, itens, monstros) e o `client-data/` (o que o jogador baixa: imagens, mapas e XML, como no TMW).
+
+![A Praia do Porto rodando pelo editor da Godot: o jogador luta com um verme perto de alguns NPCs](docs/screen1.png)
+
+*A Praia do Porto (mapa 007 do TMW-BR) rodando pelo editor da Godot.*
 
 ## Requisitos
 

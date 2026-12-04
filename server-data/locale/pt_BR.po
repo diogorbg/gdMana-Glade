@@ -326,6 +326,214 @@ msgstr "Você abriu o {croconut} em duas partes, mas esmagou uma delas."
 msgid "You perfectly cut your {croconut} into two edible parts."
 msgstr "Você cortou perfeitamente seu {croconut} em duas partes comestíveis."
 
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:26
+msgid "Fred the Guide: What would you like to know more about?"
+msgstr "Fred o Guia: Sobre o quê você gostaria de obter mais informações?"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:28
+msgid "Combat"
+msgstr "Combate"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:29
+msgid "Attributes"
+msgstr "Atributos"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:30
+msgid "Monsters"
+msgstr "Monstros"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:31
+msgid "Items"
+msgstr "Itens"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:32
+msgid "Controls"
+msgstr "Teclas"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:33
+msgid "People and quests"
+msgstr "Pessoas e quests"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:34
+msgid "Magic"
+msgstr "Mágica"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:35
+msgid "Fred the Guide: Many years ago there was the so-called 'Mana Sphere'. It was on the mainland, but it disappeared a long time ago!"
+msgstr "Fred o Guia: Há muitos anos existia a chamada 'Esfera de Mana'. Ela ficava no continente, mas faz muito tempo que ela desapareceu!"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:36
+msgid "Fred the Guide: Until the Mana Sphere is found, no one can gain magic powers in this world. Unless you were already born with them."
+msgstr "Fred o Guia: Enquanto a Esfera de Mana não for encontrada não será possível conseguir poderes mágicos neste mundo. A não ser que você já tenha nascido com tais poderes."
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:38
+msgid "Laws"
+msgstr "Leis"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:38
+msgid "Fred the Guide: Jaime can help you with them."
+msgstr "Fred o Guia: O Jaime pode ajudá-lo com elas."
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:39
+msgid "I already know everything!"
+msgstr "Eu já sei tudo!"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:39
+msgid "Fred the Guide: Have fun!"
+msgstr "Fred o Guia: Tenha um bom jogo!"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:54
+msgid "Strength"
+msgstr "Força"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:54
+msgid "Agility"
+msgstr "Agilidade"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:54
+msgid "Vitality"
+msgstr "Vitalidade"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:55
+msgid "Intelligence"
+msgstr "Inteligência"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:55
+msgid "Dexterity"
+msgstr "Destreza"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:55
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:74
+msgid "Luck"
+msgstr "Sorte"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:60
+msgid "Attribute"
+msgstr "Atributo"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:60
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:67
+msgid "You"
+msgstr "Você"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:60
+msgid "Points to raise by 1"
+msgstr "Pontos para subir 1"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:67
+msgid "Comes from"
+msgstr "Vem de"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:68
+msgid "Attack"
+msgstr "Ataque"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:68
+msgid "Attributes + equipment"
+msgstr "Atributos + equipamento"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:69
+msgid "One hit every"
+msgstr "Um golpe a cada"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:69
+msgid "Weapon, agility and dexterity"
+msgstr "Arma, agilidade e destreza"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:70
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+msgid "Accuracy"
+msgstr "Acerto"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:70
+msgid "Level and dexterity"
+msgstr "Nível e destreza"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:72
+msgid "Critical"
+msgstr "Crítico"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:72
+msgid "Luck and dexterity"
+msgstr "Sorte e destreza"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:73
+msgid "Dodge"
+msgstr "Esquiva"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:73
+msgid "Level and agility"
+msgstr "Nível e agilidade"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:74
+msgid "Perfect dodge"
+msgstr "Esquiva perfeita"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:75
+msgid "Damage reduction"
+msgstr "Dano a menos"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:75
+msgid "%d%% and %d"
+msgstr "%d%% e %d"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:75
+msgid "Clothes and vitality"
+msgstr "Roupas e vitalidade"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:76
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+msgid "HP"
+msgstr "Vida"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:76
+msgid "Level and vitality"
+msgstr "Nível e vitalidade"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:77
+msgid "MP"
+msgstr "Mana"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:77
+msgid "Level and intelligence"
+msgstr "Nível e inteligência"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+msgid "Monster"
+msgstr "Monstro"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+msgid "Level"
+msgstr "Nível"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+msgid "Behavior"
+msgstr "Jeito"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:95
+msgid "Plant"
+msgstr "Planta"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:96
+msgid "Aggressive"
+msgstr "Agressivo"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:97
+msgid "Calm"
+msgstr "Calmo"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:97
+msgid "Still"
+msgstr "Parado"
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:100
+msgid "."
+msgstr ","
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:110
+msgid "Fred the Guide: Hey, you've been doing good, let me give you this."
+msgstr "Fred o Guia: Hey, você está indo muito bem, deixe-me lhe dar isto."
+
 #: addons/gdMana/server/scriptRes.gd:489
 msgid "Yes."
 msgstr "Sim."
