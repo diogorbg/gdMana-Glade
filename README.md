@@ -257,4 +257,12 @@ São duas traduções separadas:
 
 ## Créditos
 
-Os diálogos e a lógica dos NPCs são baseados nos scripts do **Evol Online** e do **Moubootaur Legends**, cujos autores originais estão listados no cabeçalho de cada arquivo em `server-data/npcs/`.
+O projeto usa código, scripts e arte do **The Mana World**, do **The Mana World Brasil (TMW-BR)**, do **eAthena**, do **tmwAthena**, do **ManaVerse** e do **Evol Online**. Os autores, as origens e as licenças de cada parte estão em [CREDITS.md](CREDITS.md).
+
+## Licença
+
+Copyright (C) 2025-2026 Diogo RBG e os autores citados em [CREDITS.md](CREDITS.md).
+
+Este programa é software livre: você pode redistribuí-lo e modificá-lo sob os termos da **GNU General Public License**, versão 3 ou (a seu critério) qualquer versão posterior (`GPL-3.0-or-later`). Ele é distribuído sem nenhuma garantia. O texto completo está em [LICENSE](LICENSE).
+
+**Exceção:** os dados que vêm do TMW-BR (o `client-data/` e, no `server-data/`, o `npcsTmwBr/`, os mapas e as tabelas) continuam sob a licença original, a GNU GPL versão 2 ([client-data/COPYING](client-data/COPYING)).
