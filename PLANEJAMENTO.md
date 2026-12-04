@@ -4,11 +4,12 @@ O que falta fazer, em uma linha por tarefa. O feito fica em `docs/` e no git; os
 
 ## Ordem sugerida
 
-1. **Fase 4** (salvar e carregar).
-2. **Combate** e **Fase 3**, conforme o incômodo aparecer ao portar NPCs.
-3. **Fases 6, 7 e 8**, quando o sistema sair do console.
-4. **Fase 10**, depois da separação cliente/servidor da Fase 8.
-5. **Fase 9**, só se o profiler mostrar gargalo.
+1. **Seres, efeitos e regras**: fica mais caro a cada função de combate portada.
+2. **Fase 4** (salvar e carregar).
+3. **Combate**, **Mapas e scripts no ar** e **Fase 3**, conforme o incômodo aparecer ao portar NPCs.
+4. **Fases 6, 7 e 8**, quando o sistema sair do console.
+5. **Fase 10**, depois da separação cliente/servidor da Fase 8.
+6. **Fase 9**, só se o profiler mostrar gargalo.
 
 ## Separação em bibliotecas e dados
 
@@ -20,11 +21,22 @@ Cinco partes: **gdMana** e **Mana GlaDe** (bibliotecas em `addons/`), **server d
 
 - [ ] Repositórios: primeiro o client data, depois o gdMana.
 
-## Fase 4: dados do jogador (próxima)
+## Seres, efeitos e regras (próxima)
+
+Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá (e, em parte, no Hercules), cada efeito e cada regra é código do servidor, e outro jogo precisa mudar o motor.
+
+- [ ] Base comum do `PlayerServer` e do `Mob` (tile, vida, dano, efeitos), com um `takeDamage` só.
+- [ ] Efeitos com duração (o `sc_start`) definidos pelo jogo: cada um é uma lista de modificadores de status, e só os que fazem algo a mais (veneno) têm script. Primeiros casos: as poções 567 (ataque) e 568 (velocidade de ataque), que hoje não se usam.
+- [ ] Os bônus do equipamento (`equipScript`, o `bonus`) pelos mesmos modificadores.
+- [ ] Avisar o cliente do começo e do fim do efeito (`PlayerSession`).
+- [ ] Regras de combate e de status entregues pelo jogo, como o `Registry`: as contas do `Battle` e do `calcStatus` e as constantes do TMW-BR (`JOB_*`, `PENALTY_*`...). As do TMW-BR são o padrão.
+- [ ] Golpe entre quaisquer seres (PvP, invocação, pet), no lugar do par `playerAttack`/`mobAttack`.
+
+## Fase 4: dados do jogador
 
 - [ ] Salvar e carregar quests, itens e equipamento. ⚠️ O JSON da Godot lê números como `float`: use `ConfigFile`/`var_to_str`.
 - [ ] Limite de itens no inventário.
-- [ ] Equipamento: `equipScript`/`mbonus`, flechas, sprite da arma no ataque, equipar pela rede.
+- [ ] Equipamento: `mbonus`, flechas, sprite da arma no ataque, equipar pela rede.
 
 ## Combate
 
@@ -32,7 +44,14 @@ Cinco partes: **gdMana** e **Mana GlaDe** (bibliotecas em `addons/`), **server d
 
 - [ ] Peso: o máximo, a vida que não volta com metade dele, o item do chão que não cabe.
 - [ ] Nível da profissão e os pontos de habilidade.
+- [ ] Uso de habilidade pelo jogador (botão, alvo, custo e recarga), com o efeito num script do jogo. Depende dos efeitos.
 - [ ] Interface: gastar os pontos de atributo (`statusUp`).
+
+## Mapas e scripts no ar
+
+- [ ] Instâncias (`instance_create`...): uma cópia do mapa por jogador ou grupo, para chefes, eventos e cenas. Hoje, duas cópias da mesma cena dividem os NPCs (o `npc.map` fica com a última) e o `MapGrid`, e o id do mapa é o nome do nó.
+- [ ] Paredes que mudam (`setcells`/`delcells`): o `MapGrid.setWall` já vale no servidor. Faltam o comando, o aviso ao cliente (`WorldChannel`) e o caminho de quem já está andando.
+- [ ] Recarregar scripts e tabelas com o servidor ligado (`@reloadnpc`). O `GDScript.reload(true)` funciona com cópias vivas, mas cancela os `await` e deixa `null` as variáveis novas: antes, encerrar as conversas do NPC; depois, descartar as cópias.
 
 ## Fase 3: conforto ao escrever NPC
 
@@ -66,6 +85,7 @@ Ordem: mapa em camadas → itens público/privado → autoloads → presets → 
 - [ ] Presets de exportação do cliente e do servidor, conferidos em `.zip`. O do servidor precisa do filtro `server-data/pages/*.md` (a Godot não exporta `.md` sozinha).
 - [ ] Manter o modo "tudo junto" (listen server).
 - [ ] Rede por módulos ([REDE.md](REDE.md)).
+- [ ] ⚠️ Antes de abrir para fora: o `moveTo` conferir se o tile é vizinho do anterior e a velocidade. Hoje um cliente alterado se teleporta.
 - [ ] Autenticação, AFK, `MultiplayerSpawner` e servidor headless.
 
 ## Fase 9: desempenho (opcional)
