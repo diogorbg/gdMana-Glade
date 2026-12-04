@@ -47,8 +47,8 @@ enum Action { TALK, ATTACK, TAKE }
 enum Auto { NONE, ATTACK, TAKE }
 
 @export var map: TmxMap
-## O jogador (jogador.tscn).
-@export var player: CharacterBody2D
+## O jogador (tmwPlayer.tscn).
+@export var player: TmwPlayer
 @export var world: TmwWorld
 ## Aberta, o jogador não anda nem clica.
 @export var dialogBox: DialogBox
@@ -93,7 +93,7 @@ var _circle := Vector2.INF
 
 func _init() -> void:
 	z_index = 100  # o círculo da mira, por cima do mapa e dos seres
-	# antes do jogador: ele anda já com o podeAndar e o caminho deste quadro
+	# antes do jogador: ele anda já com o canWalk e o caminho deste quadro
 	process_physics_priority = -1
 
 
@@ -106,11 +106,11 @@ func setup(session: PlayerSession) -> void:
 
 func _physics_process(_delta: float) -> void:
 	var free := isFree()
-	player.podeAndar = free or (changingMap and not _isTalking())
+	player.canWalk = free or (changingMap and not _isTalking())
 	_highlight(_npcInReach() if free else null)
 	if not free:
 		return
-	var walking: bool = player.andandoPelasAcoes()
+	var walking := player.isWalkingByInput()
 	if walking:
 		cancel()
 	# o servidor decide se o tile é de um warp (e aí a troca de mapa já começou)
@@ -223,7 +223,7 @@ func clear() -> void:
 	select(null)
 	_highlight(null)
 	_skipped.clear()
-	player.parar()
+	player.stop()
 
 
 # --- Ir até o alvo ----------------------------------------------------------
@@ -237,10 +237,10 @@ func _followTarget() -> void:
 	var cell := map.cellAt(player.position)
 	if _isInRange(cell) or _canTalkFrom(cell):
 		# termina o passo no centro do tile, como no TMW
-		if player.andandoSozinho() and player.destino() != map.cellCenter(cell):
-			player.andarPor(PackedVector2Array([map.cellCenter(cell)]))
-		if not player.andandoSozinho():
-			player.olharPara(target.position)
+		if player.isFollowingPath() and player.destination() != map.cellCenter(cell):
+			player.walk(PackedVector2Array([map.cellCenter(cell)]))
+		if not player.isFollowingPath():
+			player.faceTo(target.position)
 			_act()
 		return
 	_attacking = false
@@ -248,7 +248,7 @@ func _followTarget() -> void:
 	if targetCell != _targetCell:
 		_targetCell = targetCell
 		_walkPath(targetCell)
-	elif not player.andandoSozinho():
+	elif not player.isFollowingPath():
 		# chegou ao fim do caminho e não ficou perto: não tem como chegar
 		var being := target
 		_skipped.append(being)
@@ -283,7 +283,7 @@ func _isInRange(cell: Vector2i) -> bool:
 ## mapa): parado no fim do caminho, se o [param cell] já é o mais perto a que se
 ## chega (o fim de um caminho novo dali), fala dali, a até TALK_AREA tiles.
 func _canTalkFrom(cell: Vector2i) -> bool:
-	if action != Action.TALK or player.andandoSozinho() or MapGrid.distance(cell, world.cellOf(target)) > TALK_AREA:
+	if action != Action.TALK or player.isFollowingPath() or MapGrid.distance(cell, world.cellOf(target)) > TALK_AREA:
 		return false
 	var path := map.findPath(cell, world.cellOf(target))
 	return path.is_empty() or path[-1] == cell
@@ -296,7 +296,7 @@ func _walkPath(cell: Vector2i) -> void:
 	# o primeiro é o tile em que ele já está: vai direto para o seguinte
 	if points.size() > 1:
 		points.remove_at(0)
-	player.andarPor(points)
+	player.walk(points)
 
 
 func _forgetTarget() -> void:
@@ -306,13 +306,13 @@ func _forgetTarget() -> void:
 	_attacking = false
 	if action == Action.ATTACK:
 		_session.stopAttack()
-		player.pararAtaque()
+		player.stopAttack()
 
 
 func _talk(npc: TmwNpc) -> void:
 	cancel()
-	player.parar()
-	player.olharPara(npc.position)
+	player.stop()
+	player.faceTo(npc.position)
 	_session.talk(npc.npcId)
 
 
@@ -462,7 +462,7 @@ func _takeNear() -> void:
 
 ## O NPC visível mais perto do ponto à frente do jogador, até TALK_RANGE tiles dele.
 func _npcInReach() -> TmwNpc:
-	var point: Vector2 = player.position + player.frente() * FRONT
+	var point := player.position + player.facing() * FRONT
 	var cell := map.cellAt(player.position)
 	var best: TmwNpc = null
 	var bestDist := INF

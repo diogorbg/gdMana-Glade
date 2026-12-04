@@ -200,7 +200,7 @@ func mapaNaTela() -> String:
 
 
 func parado() -> bool:
-	return not cliente.player.andandoSozinho()
+	return not cliente.player.isFollowingPath()
 
 
 func livre() -> bool:
@@ -501,7 +501,7 @@ func _inventario() -> void:
 	await quadros(2)
 	checa(p1.isEquipped(Item.adaga), 'o clique equipa a adaga')
 	checa('[E]' in lista.get_item_text(_linha(lista, Item.adaga)), 'ela fica marcada na lista')
-	checa(cliente.player.get('_itens').values().has(Item.adaga), 'e vai para a camada do jogador')
+	checa(cliente.player.get('_items').values().has(Item.adaga), 'e vai para a camada do jogador')
 	_clicarItem(lista, Item.adaga)
 	await quadros(2)
 	checa(not p1.isEquipped(Item.adaga), 'o clique de novo tira')
@@ -552,13 +552,13 @@ func _morte() -> void:
 	p1.takeDamage(99999)
 	await quadros(2)
 	var aviso := da('DeathNotice') as Control
-	checa(aviso.visible and cliente.player.morto, 'o jogador deita e o aviso aparece')
+	checa(aviso.visible and cliente.player.dead, 'o jogador deita e o aviso aparece')
 	var onde := p1.cell
 	await clique(doTile(CAMPO + Vector2i(-4, 0)))
 	await segundos(0.4)
 	checa(p1.cell == onde, 'morto, não anda')
 	await acao('ui_accept')
-	checa(not p1.isDead() and not aviso.visible and not cliente.player.morto, 'o botão Reviver (pelo ui_accept) revive')
+	checa(not p1.isDead() and not aviso.visible and not cliente.player.dead, 'o botão Reviver (pelo ui_accept) revive')
 	checa(p1.hp < p1.maxHp and mostra('StatusBars', 'Vida %d/' % p1.hp), 'com metade da vida')
 	checa(await ate(func() -> bool: return mapaNaTela() == '007-4'), 'e leva ao hospital (%s)' % mapaNaTela())
 	await segundos(0.5)

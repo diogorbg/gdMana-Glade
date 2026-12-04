@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://b147sv3274r1k" path="res://addons/manaGlade/tmwPlayer.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://bp1ri38258588" path="res://addons/manaGlade/tmwSprite.gd" id="2_sprite"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_foot"]
+radius = 8.0
+
+[node name="Player" type="CharacterBody2D"]
+motion_mode = 1
+script = ExtResource("1_player")
+
+[node name="Foot" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_foot")
+
+[node name="Body" type="Node2D" parent="."]
+script = ExtResource("2_sprite")
+
+[node name="Hair" type="Node2D" parent="."]
+script = ExtResource("2_sprite")
+dye = "#8c4b41,da9041,ffffff"
+
+[node name="Camera2D" type="Camera2D" parent="."]
+limit_left = 0
+limit_top = 0

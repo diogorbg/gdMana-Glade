@@ -25,7 +25,7 @@ const ZOOM_FULLSCREEN := 3.0
 @export var useScenes := true
 
 @onready var map: TmxMap = $Map
-@onready var player: CharacterBody2D = $Player
+@onready var player: TmwPlayer = $Player
 @onready var camera: Camera2D = $Player/Camera2D
 @onready var world: TmwWorld = $World
 @onready var control: TmwControl = $Control
@@ -83,7 +83,7 @@ func _onMapEntered(mapId: String, cell: Vector2i) -> void:
 		return
 	control.cancel()
 	if mapId == world.mapId:
-		player.parar()
+		player.stop()
 		_placePlayer()
 		return
 	control.changingMap = true

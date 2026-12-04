@@ -25,8 +25,8 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | canais R, G, Y, B, M, C, W | `resources/dye/dye.cpp:43` `Dye::Dye` | as letras e a ordem (o S, o A e as paletas com nome, sem `#`, ficam de fora) |
 | pintura do pixel (shader e `dyeImage`) | `resources/dye/dye.cpp:158` `Dye::normalDye` | o canal pelas componentes que estão no máximo, a intensidade pelo máximo |
 | `paletteColor` | `resources/dye/dyepalette.cpp:152` `DyePalette::getColor`; leitura das cores em `:68` e `:125` | começa no preto; a cor k de N em 255 × k / N |
-| o tempo do golpe (`TmwMob.attack`, `jogador.atacar`) | `resources/sprite/animatedsprite.cpp:217` `AnimatedSprite::updateCurrentAnimation` (o `delay` de cada quadro, sem fator) e o `<end>` que volta à `stand` (`:208`); `being/being.cpp:1932` (ação `ATTACK` no `Being::logic`) | lá, o golpe anda no tempo do XML; o `mAttackSpeed` (o `ASPD`, `net/tmwa/playerhandler.cpp:476`) só decide quando o jogador local volta a andar pelo caminho. Aqui, também no tempo do XML, mas apertado quando não cabe no `adelay`; o jogador acerta o impacto com o servidor (`docs/cliente-tmwBr.md`), o que o ManaVerse não faz |
-| a ação do golpe em `jogador.atacar` (`TmwItems.Info.attackAction`) | `being/being.cpp:1607` (`BeingAction::ATTACK` no `Being::setAction`), `:1475` `Being::getWeaponAttackAction`; `resources/db/itemdb.cpp:330` e `resources/iteminfo.cpp:121` `ItemInfo::setAttackAction` | o `attack-action` da arma equipada (o `attack_bow` dos arcos), ou `attack` sem ele. Falta o `skyattack-`/`waterattack-`/`rideattack-action` (não há no TMW-BR) |
+| o tempo do golpe (`TmwMob.attack`, `TmwPlayer.attack`) | `resources/sprite/animatedsprite.cpp:217` `AnimatedSprite::updateCurrentAnimation` (o `delay` de cada quadro, sem fator) e o `<end>` que volta à `stand` (`:208`); `being/being.cpp:1932` (ação `ATTACK` no `Being::logic`) | lá, o golpe anda no tempo do XML; o `mAttackSpeed` (o `ASPD`, `net/tmwa/playerhandler.cpp:476`) só decide quando o jogador local volta a andar pelo caminho. Aqui, também no tempo do XML, mas apertado quando não cabe no `adelay`; o jogador acerta o impacto com o servidor (`docs/cliente-tmwBr.md`), o que o ManaVerse não faz |
+| a ação do golpe em `TmwPlayer.attack` (`TmwItems.Info.attackAction`) | `being/being.cpp:1607` (`BeingAction::ATTACK` no `Being::setAction`), `:1475` `Being::getWeaponAttackAction`; `resources/db/itemdb.cpp:330` e `resources/iteminfo.cpp:121` `ItemInfo::setAttackAction` | o `attack-action` da arma equipada (o `attack_bow` dos arcos), ou `attack` sem ele. Falta o `skyattack-`/`waterattack-`/`rideattack-action` (não há no TMW-BR) |
 
 ## Seres (`tmwBeing.gd`, `tmwMob.gd`, `tmwNpc.gd`)
 
@@ -50,20 +50,20 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | a ação `attack` (`TmwControl._aimAround`) | `actions/actions.cpp:915` `targetAttack` (`progs/manaverse/`); a tecla em `input/inputactionmap.h:119` (`keyTargetAttack`, o LCtrl) | o alvo marcado, senão o monstro vivo mais perto (lá, até 90 tiles; aqui, `AUTO_RADIUS`, e pela `_priority`). O X do controle é nosso |
 | `TmwWorld._onPickedUp` e `_onPickupFailed` | `being/localplayer.cpp:972` e `:1011` (`addMessageToQueue` com o `PICKUP_INFO`), `gui/userpalette.cpp:245` (`0x28dc28`); a recusa em `:942` | o nome do item pego e o "Item belongs to someone else." traduzido |
 
-## Jogador (`addons/manaGlade/jogador.gd`)
+## Jogador (`addons/manaGlade/tmwPlayer.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| `CAMADAS` (ordem de desenho) | `net/tmwa/sprite.h` (os `SPRITE_*`) | corpo, pés, pernas, torso, acessórios, cabelo, cabeça, capa, luvas, arma, escudo |
-| corpo (`CORPO`) e cabelo (`CABELO`) como itens negativos | `being/being.cpp:374` `Being::setSubtype` (raça = -100 - id) e `net/tmwa/beingrecv.cpp:150` (cabelo = -id) | o sprite do `racesprite`/`hairsprite` do `items.xml`; faltam a raça e o cabelo do personagem, e a cor pelo `hair.xml` |
+| `LAYERS` (ordem de desenho) | `net/tmwa/sprite.h` (os `SPRITE_*`) | corpo, pés, pernas, torso, acessórios, cabelo, cabeça, capa, luvas, arma, escudo |
+| corpo (`BODY`) e cabelo (`HAIR`) como itens negativos | `being/being.cpp:374` `Being::setSubtype` (raça = -100 - id) e `net/tmwa/beingrecv.cpp:150` (cabelo = -id) | o sprite do `racesprite`/`hairsprite` do `items.xml`; faltam a raça e o cabelo do personagem, e a cor pelo `hair.xml` |
 | sprite do item por gênero | `resources/db/itemdb.cpp:966` `loadSpriteRef` | o `<sprite gender="...">` do `items.xml` |
-| `move_grid` (Alt) vira (`_velocidadeNaGrade`) | `progs/manaverse/actions/move.cpp:67` `moveUp` (e os outros: com o `EMOTE`, o `directUp` em `:200`); a tecla em `input/inputactionmap.h:868` (`keySmilie`, Alt esquerdo); `game.cpp:992` (com o `EMOTE`, não anda) | lá, Alt + direção só vira. Aqui, vira e, segurando, anda de tile em tile (o passo do ManaVerse); o Alt não abre os emotes |
+| `move_grid` (Alt) vira (`_gridVelocity`) | `progs/manaverse/actions/move.cpp:67` `moveUp` (e os outros: com o `EMOTE`, o `directUp` em `:200`); a tecla em `input/inputactionmap.h:868` (`keySmilie`, Alt esquerdo); `game.cpp:992` (com o `EMOTE`, não anda) | lá, Alt + direção só vira. Aqui, vira e, segurando, anda de tile em tile (o passo do ManaVerse); o Alt não abre os emotes |
 
 ## Projétil (`addons/manaGlade/tmwMissile.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| `jogador.atacar(alvo, ...)` atira | `being/being.cpp:986` `Being::handleAttack` (o `fireMissile` da arma equipada em `:1002`) | o projétil do golpe do servidor (até no que errou). Lá, sai na deixa; aqui, no quadro do impacto, e o dano e a morte esperam ela chegar |
+| `TmwPlayer.attack(target, ...)` atira | `being/being.cpp:986` `Being::handleAttack` (o `fireMissile` da arma equipada em `:1002`) | o projétil do golpe do servidor (até no que errou). Lá, sai na deixa; aqui, no quadro do impacto, e o dano e a morte esperam ela chegar |
 | `TmwMissile.fire` | `being/being.cpp:1401` `Being::fireMissile` | a partícula no pé de quem atira; o alvo é o pé do outro + `missile-z`; `setDestination(alvo, speed, 0)`, `setDieDistance`, `setLifetime` |
 | `TmwItems.Info.missile*` | `resources/db/itemdb.cpp:371` e `resources/missileinfo.h` | `missile-particle`, `-z` 32, `-lifetime` 500, `-speed` 7, `-diedistance` 8 |
 | `TmwMissile._step` | `particle/particle.cpp:130` `Particle::updateSelf` | passo de 10 ms; sem inércia (momentum 0), a velocidade aponta para o alvo com o tamanho `speed`; o `SIN45` no x da distância e no y/z do passo; some perto do alvo, no chão ou no fim do tempo |

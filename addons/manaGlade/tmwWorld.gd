@@ -20,8 +20,8 @@ const DEATH_WAIT := 2.0
 const OVER_HEAD := Vector2(0, -32)
 
 @export var map: TmxMap
-## O jogador (jogador.tscn).
-@export var player: CharacterBody2D
+## O jogador (tmwPlayer.tscn).
+@export var player: TmwPlayer
 
 ## O mapa que está na tela. Na troca, o WorldView já é o do mapa novo, e os
 ## avisos dele são ignorados até o [method build], que o lê inteiro.
@@ -57,9 +57,9 @@ func setup(session: PlayerSession, view: WorldView) -> void:
 	view.playerHitMob.connect(_onPlayerHitMob)
 	view.mobHitPlayer.connect(_onMobHitPlayer)
 	session.entered.connect(_onEntered)
-	session.equipChanged.connect(player.equipar)
-	session.died.connect(player.morrer)
-	session.respawned.connect(player.reviver)
+	session.equipChanged.connect(player.equip)
+	session.died.connect(player.die)
+	session.respawned.connect(player.revive)
 	session.leveledUp.connect(_onLeveledUp)
 	session.pickedUp.connect(_onPickedUp)
 	session.pickupFailed.connect(_onPickupFailed)
@@ -275,7 +275,7 @@ func _onPlayerHitMob(playerName: String, mobId: int, damage: int, hit: WorldChan
 		return
 	if playerName == _session.playerName:
 		_pendingHits[mob] = _pendingHits.get(mob, 0) + 1
-		player.atacar(mob, delay / 1000.0, _showHit.bind(mob, damage, hit))
+		player.attack(mob, delay / 1000.0, _showHit.bind(mob, damage, hit))
 	else:
 		_splash(TmwSplashText.ofHit(damage, hit), mob.position)
 
@@ -315,13 +315,13 @@ func _splash(splash: TmwSplashText, origin: Vector2) -> void:
 ## O estado do jogador chegou: mostra o que ele é e veste (o resto vem pelo
 ## equipChanged).
 func _onEntered() -> void:
-	player.genero = 'female' if _session.female else 'male'
+	player.gender = 'female' if _session.female else 'male'
 	var positions: Dictionary[int, int] = {}
 	for loc in _session.equipment:
 		var item := _session.equipment[loc]
 		positions[item] = positions.get(item, 0) | loc
 	for item in positions:
-		player.equipar(item, positions[item])
+		player.equip(item, positions[item])
 
 
 ## Um aviso que sobe de cima da cabeça do jogador.

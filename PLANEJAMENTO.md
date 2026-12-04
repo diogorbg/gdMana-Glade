@@ -18,7 +18,6 @@ Cinco partes: **gdMana** e **Mana GlaDe** (bibliotecas em `addons/`), **server d
 - O client data é 100% compatível com o TMW: os extras do Mana GlaDe ficam numa pasta à parte, e sem eles tudo funciona.
 - O cliente só baixa dados passivos (PNG, XML, TMX, OGG, GLB): `.pck`, `.tscn`, `.scn` e `.tres` podem trazer código.
 
-- [ ] O `jogador.gd` com a API em inglês, como as outras classes do Mana GlaDe.
 - [ ] Repositórios: primeiro o client data, depois o gdMana.
 
 ## Fase 4: dados do jogador (próxima)
