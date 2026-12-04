@@ -26,6 +26,8 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 | `docs/ref-manaverse.md` | **Antes de abrir o código do ManaVerse:** cada regra copiada → arquivo:linha |
 | `docs/COMANDOS_HERCULES.md` | Comandos do Hercules/Evol/ML, para portar scripts e ter ideias para a API |
 | `docs/TMW-BR.md` | Os repositórios antigos do TMW-BR em `~/.local/src/` |
+| `docs/tmw-mcp.md` | O protocolo do tmwAthena visto pelo cliente: pacotes, login, dados baixados, e a ligação com a `PlayerSession`, o `WorldChannel` e o `DialogChannel`. **Antes de conectar o Mana GlaDe num servidor do TMW** |
+| `docs/sourceofmana.md` | Como o Source of Mana (MMORPG na Godot) resolve rede, área de interesse, mapas vazios, banco de dados, exportação e interface, e o que aproveitar em cada fase |
 | `docs/SEGURANCA.local.md` | Segurança do login no ecossistema TMW/ML. **Local, fora do git** (`*.local.md` no `.gitignore`): não publicar |
 | `PLANEJAMENTO.md` | O que falta fazer (o feito fica em `docs/` e no git) |
 | `REDE.md` | O plano da rede por módulos |
@@ -49,8 +51,8 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
   - Documentação (branch `4.7`): `~/.local/src/godot-docs-4.7/` (`.rst`). Tutoriais em `tutorials/`, guia do GDScript em `tutorials/scripting/gdscript/`.
 - **Originais** (só leitura, em `~/.local/src/`): eAthena do TMW-BR (`tmw-br-dev/`), dados do TMW-BR (`themanaworld-br/`), `tmwa/`, `manaverse/`, `hercules/`, `hercules-ml/`, `evol-hercules/`. Consulte primeiro as tabelas `docs/ref-*.md`.
 - **Outros projetos, para consulta** (só leitura, em `~/.local/src/`):
-  - `tmw-mcp/`: cliente do TMW sem tela, em Python (MIT). Referência curta do protocolo do tmwAthena para o Mana GlaDe conectar nos servidores atuais: `tmw_mcp/net.py`, `packets.py`, `game.py` e `resources.py` (os dados baixados do servidor). Não tem tudo (ex.: magias): o resto está no `manaverse/` e no `tmwa/tools/protocol.py`.
-  - `sourceofmana/`: MMORPG com cliente e servidor na Godot 4.7.1 (código MIT; a arte tem licença à parte, ver o `LICENSE.md`). Para comparar soluções de rede, interface e exportação. Não abra no editor: ele reimportaria os assets do clone.
+  - `tmw-mcp/`: cliente do TMW sem tela, em Python (MIT). Referência curta do protocolo do tmwAthena: `docs/tmw-mcp.md`.
+  - `sourceofmana/`: MMORPG com cliente e servidor na Godot 4.7.1 (código MIT; a arte tem licença à parte): `docs/sourceofmana.md`. Não abra no editor: ele reimportaria os assets do clone.
 - POT das falas dos NPCs (o gerador da Godot não conhece o `l()`): `godot --headless --path . --script res://addons/gdMana/server/exportPot.gd` (no editor, **Projeto > Ferramentas > Gerar POT do servidor**). Os dois leem o `.pot` e as pastas das configurações `gdmana/translation/server_pot` e `server_pot_sources` do `project.godot` (`ScriptLang.SETTING_POT`/`SETTING_SOURCES`); o comando também aceita `-- <arquivo.pot> <pastas>...`. Depois, `msgmerge -U --no-wrap server-data/locale/pt_BR.po server-data/locale/server.pot` (ou o Poedit do usuário) e traduzir as entradas novas.
 - Mapas assados do TMW-BR: `godot --headless --path . --script res://addons/manaGlade/bakeTmx.gd -- 007 007-4` (sem argumentos, todos). Rode de novo quando o `.tmx` mudar.
 - O cliente: `godot --headless --path . res://testes/testeCliente.tscn` joga a `testePraiaPorto` por um roteiro (uns 50 s) e termina com `N verificação(ões) ok`. Rode depois de mexer no cliente, e também a `testeSemServidor.tscn` (o cliente com uma sessão de mentira).
