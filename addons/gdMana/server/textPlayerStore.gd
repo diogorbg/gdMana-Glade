@@ -2,9 +2,13 @@
 ## ler e conferir à mão o que se salva. Os valores simples ficam em [player], e
 ## cada Dictionary (quests, items...) numa seção com o nome dele; itens e
 ## equipamento levam o nome do item num comentário, e os tempos das quests, a data.
-## Antes de gravar, copia o arquivo bom para <nome>.cfg.bak, que o loadData usa
-## se o .cfg não der para ler. Serve para testes, não para produção.
+## A última linha é END: sem ela, o arquivo parou no meio e não é lido. Antes
+## de gravar, copia o arquivo inteiro para <nome>.cfg.bak, que o loadData usa se
+## o .cfg não se lê. Serve para testes, não para produção.
 class_name TextPlayerStore extends PlayerStore
+
+## A última linha do arquivo inteiro.
+const END := '; fim'
 
 ## A pasta dos arquivos.
 var folder: String
@@ -29,11 +33,8 @@ func loadData(playerName: String) -> Dictionary:
 	return data
 
 func _readFile(path: String, playerName: String) -> Dictionary:
-	var cfg := ConfigFile.new()
-	var err := cfg.load(path)
-	if err:
-		push_error("TextPlayerStore: não consegui ler '%s' (%s)." % [path, error_string(err)])
-		return {}
+	var cfg := _loadWhole(path, true)
+	if not cfg: return {}
 	var data := {}
 	for section in cfg.get_sections():
 		var dict := {}
@@ -59,7 +60,7 @@ func saveData(playerName: String, data: Dictionary) -> Error:
 	var err := DirAccess.make_dir_recursive_absolute(folder)
 	if err: return err
 	# só o arquivo que se lê vira cópia, senão um save quebrado apagaria a boa
-	if other: DirAccess.copy_absolute(path, path + '.bak')
+	if other and _loadWhole(path): DirAccess.copy_absolute(path, path + '.bak')
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if not f:
 		push_error("TextPlayerStore: não consegui gravar '%s' (%s)." % [path, error_string(FileAccess.get_open_error())])
@@ -83,6 +84,21 @@ func playerNames() -> PackedStringArray:
 		if playerName: names.append(playerName)
 	return names
 
+## O arquivo lido, se foi gravado até o END (null se não).
+func _loadWhole(path: String, report := false) -> ConfigFile:
+	var text := FileAccess.get_file_as_string(path)
+	# rstrip: editado à mão, pode vir com CRLF ou sem a quebra final
+	if not text.rstrip(' \t\r\n').ends_with('\n' + END):
+		if report:
+			push_error("TextPlayerStore: '%s' parou no meio (falta a última linha, '%s')." % [path, END])
+		return null
+	var cfg := ConfigFile.new()
+	var err := cfg.parse(text)
+	if err:
+		if report: push_error("TextPlayerStore: não consegui ler '%s' (%s)." % [path, error_string(err)])
+		return null
+	return cfg
+
 ## O nome do jogador gravado no arquivo ('' se não há arquivo ou nome).
 func _nameIn(path: String) -> String:
 	var cfg := ConfigFile.new()
@@ -103,6 +119,7 @@ func _toText(playerName: String, data: Dictionary) -> String:
 			var line := '%s=%s' % [_key(key), var_to_str(dict[key])]
 			var note := _note(section, key, dict[key])
 			lines.append(line + (' ; ' + note if note else ''))
+	lines.append_array(['', END])
 	return '\n'.join(lines) + '\n'
 
 ## A chave no formato do ConfigFile (entre aspas, se não é só letras, números e _).

@@ -60,17 +60,24 @@ func _ready() -> void:
 	checa(morto.hp == b.maxHp >> 1 and morto.map == '007-4' and morto.cell == Vector2i(101, 20),
 		'o morto é salvo revivido no ponto de retorno (hp %d, %s %s)' % [morto.hp, morto.map, morto.cell])
 
-	# o .bak: o segundo save copia o primeiro, e o .cfg quebrado carrega dele
+	# o fim do arquivo e o .bak: o segundo save copia o primeiro, e o .cfg que
+	# parou no meio (mesmo legível) carrega dele
 	var cfg := store.pathOf(a.playerName)
+	var texto := FileAccess.get_file_as_string(cfg)
+	checa(texto.ends_with('\n%s\n' % TextPlayerStore.END), 'o arquivo termina com a linha do fim')
+	FileAccess.open(cfg, FileAccess.WRITE).store_string(texto.replace('\n', '\r\n'))
+	checa(not store.loadData('Ana Maria').is_empty(), 'o arquivo com CRLF carrega')
 	checa(not FileAccess.file_exists(cfg + '.bak'), 'o primeiro save não tem .bak')
 	a.baseLevel = 11
 	checa(store.savePlayer(a) == OK and FileAccess.file_exists(cfg + '.bak'), 'o segundo save faz o .bak')
-	FileAccess.open(cfg, FileAccess.WRITE).store_string('[player\nname=')
+	texto = FileAccess.get_file_as_string(cfg)
+	FileAccess.open(cfg, FileAccess.WRITE).store_string(texto.left(texto.find('[items]')))
 	var bak := _jogador('f', 'Ana Maria')
-	checa(store.loadPlayer(bak) == OK and bak.baseLevel == 10, 'o .cfg quebrado carrega o .bak (erro esperado): nível %d' % bak.baseLevel)
+	checa(store.loadPlayer(bak) == OK and bak.baseLevel == 10 and bak.countItem(I.croconut) == 5,
+		'o .cfg que parou antes de [items] carrega o .bak (erro esperado): nível %d' % bak.baseLevel)
 	var copia := ConfigFile.new()
 	checa(store.savePlayer(a) == OK and copia.load(cfg + '.bak') == OK
-		and copia.get_value('player', 'baseLevel') == 10, 'salvar sobre o .cfg quebrado mantém o .bak (erro esperado)')
+		and copia.get_value('player', 'baseLevel') == 10, 'salvar sobre ele mantém o .bak')
 	a.baseLevel = 10
 
 	checa(store.loadPlayer(_jogador('c', 'Novo')) == ERR_DOES_NOT_EXIST, 'personagem novo')
