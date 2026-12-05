@@ -45,6 +45,9 @@ func dropItem(item: int, amount: int) -> void: player.dropItem(item, amount)
 func unequip(item: int) -> void: player.unequip(item)
 func respawn() -> void: player.respawn()
 
+func statusUp(stat: Stat) -> void:
+	if stat in PARAMS: player.statusUp((stat - Stat.STR) as PlayerServer.Param)
+
 @warning_ignore("missing_await") # o fim da conversa vem pelo DialogChannel
 func talk(npcId: String) -> void: player.talkNpc(npcId)
 

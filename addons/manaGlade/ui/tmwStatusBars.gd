@@ -31,7 +31,7 @@ func _process(_delta: float) -> void:
 
 func _refresh() -> void:
 	_invincible = _session.isInvincible()
-	_level.text = tr('Level %d · %d status points') % [_session.getStat(Stat.BASE_LEVEL), _session.getStat(Stat.STATUS_POINT)]
+	_level.text = tr('Level %d · %d status points (F2)') % [_session.getStat(Stat.BASE_LEVEL), _session.getStat(Stat.STATUS_POINT)]
 	if _invincible:
 		_level.text += ' · ' + tr('invincible')
 	var hp := [_session.getStat(Stat.HP), _session.getStat(Stat.MAX_HP)]

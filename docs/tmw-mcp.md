@@ -80,12 +80,13 @@ O cliente só conhece a `PlayerSession`, o `WorldChannel` e o `DialogChannel` (`
 | `takeItem(floorId)` | `0x009f` | resposta em `0x00a0`, com o motivo da recusa |
 | `dropItem`, `equip`, `unequip`, `useItem` | `0x00a2`, `0x00a9`, `0x00ab`, `0x00a7` | levam a **posição no inventário**, e não o id do item |
 | `respawn()` | `0x00b2`, 0 | 1 = trocar de personagem |
+| `statusUp(stat)` | `0x00bb`, com o `SP_STR`... (13 a 18) | resposta em `0x00bc` (deu certo, valor novo), mais os `0x00b0`/`0x00be` do status |
 
 **Estado (`PlayerSession`)**
 
 | Nosso | Pacote |
 |---|---|
-| `setStat` | `0x00b0`, `0x00b1`, `0x0141` (um valor) e `0x00bd` (todos os atributos). Os códigos estão em `game.py:119` (`SP_*`) |
+| `setStat` | `0x00b0`, `0x00b1`, `0x0141` (um valor), `0x00be` (o custo de um atributo, os `*_COST`) e `0x00bd` (todos os atributos, com os custos). Os códigos estão em `game.py:119` (`SP_*`) |
 | `setItem` | `0x01ee` (lista) e `0x00a0`, `0x00af`, `0x01c8` (mudanças) |
 | `setEquip` | `0x00a4` (lista), `0x00aa`, `0x00ac` e, só para a flecha, `0x013c` |
 | `pickedUp`, `pickupFailed` | `0x00a0` (o `pickup_fail`) |
@@ -113,7 +114,7 @@ O cliente só conhece a `PlayerSession`, o `WorldChannel` e o `DialogChannel` (`
 | `showClose` | `0x00b6` → `0x0146` |
 | sem equivalente | digitar número (`0x0142` → `0x0143`) ou texto (`0x01d4` → `0x01d5`) |
 
-**O que as interfaces ainda não cobrem:** outros jogadores (`0x01d8` e `0x01da`: o mesmo formato dos seres, mais o nível), chat (`0x008c`, `0x008d`, `0x008e`), mensagem particular (`0x0096`, `0x0097`), lojas (`0x00c4` a `0x00cb`), troca entre jogadores (`0x00e4` a `0x00f0`), emotes (`0x00bf`, `0x00c0`), gastar ponto de atributo (`0x00bb`) e a lista de quem está online (`0x0210`, `0x0211`).
+**O que as interfaces ainda não cobrem:** outros jogadores (`0x01d8` e `0x01da`: o mesmo formato dos seres, mais o nível), chat (`0x008c`, `0x008d`, `0x008e`), mensagem particular (`0x0096`, `0x0097`), lojas (`0x00c4` a `0x00cb`), troca entre jogadores (`0x00e4` a `0x00f0`), emotes (`0x00bf`, `0x00c0`) e a lista de quem está online (`0x0210`, `0x0211`).
 
 **Quem é o ser:** NPCs e monstros chegam pelos mesmos pacotes, e a diferença é o campo `species`. O tmw-mcp trata 1002 ou mais como monstro e 45 como warp (`monsters.py`). O nome do monstro vem do `monsters.xml`; o dos outros se pede com `0x0094` (resposta em `0x0095`).
 

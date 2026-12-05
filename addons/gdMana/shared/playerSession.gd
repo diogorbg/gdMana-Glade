@@ -32,9 +32,14 @@ signal pickupFailed(floorId: int, reason: PickupFail)
 signal messaged(text: String)
 
 ## Os valores do status que o servidor manda (os SP_* do eAthena). Os atributos
-## são os valores base.
+## são os valores base, e os *_COST, os pontos que o próximo +1 em cada um custa
+## (os SP_USTR..., 0 = no máximo), na mesma ordem.
 enum Stat { HP, MAX_HP, SP, MAX_SP, BASE_LEVEL, BASE_EXP, NEXT_BASE_EXP, JOB_EXP, STATUS_POINT,
-	STR, AGI, VIT, INT, DEX, LUK, ATTACK_RANGE }
+	STR, AGI, VIT, INT, DEX, LUK, ATTACK_RANGE,
+	STR_COST, AGI_COST, VIT_COST, INT_COST, DEX_COST, LUK_COST }
+
+## Os atributos que o statusUp sobe.
+const PARAMS: Array[Stat] = [Stat.STR, Stat.AGI, Stat.VIT, Stat.INT, Stat.DEX, Stat.LUK]
 
 ## Por que o item não entrou no inventário (o PickupFail do tmwa, com os mesmos
 ## números).
@@ -55,6 +60,15 @@ var equipment: Dictionary[int, int] = {}
 func getStat(type: Stat) -> int: return stats.get(type, 0)
 func isDead() -> bool: return getStat(Stat.HP) <= 0
 func isEquipped(item: int) -> bool: return item in equipment.values()
+## Os pontos que o próximo +1 no atributo [param stat] (um dos PARAMS) custa
+## (0 = no máximo, ou o servidor não mandou).
+func statusUpCost(stat: Stat) -> int: return getStat(costOf(stat))
+## Se dá para subir o atributo agora (o servidor ainda pode recusar).
+func canStatusUp(stat: Stat) -> bool:
+	var cost := statusUpCost(stat)
+	return cost > 0 and cost <= getStat(Stat.STATUS_POINT)
+## O Stat do custo do atributo [param stat] (Stat.STR → Stat.STR_COST).
+static func costOf(stat: Stat) -> Stat: return (Stat.STR_COST + stat - Stat.STR) as Stat
 ## Se os monstros ignoram o jogador agora. Acaba pelo relógio, sem sinal. O
 ## servidor do TMW não conta isso ao cliente.
 func isInvincible() -> bool: return false
@@ -78,6 +92,9 @@ func isInvincible() -> bool: return false
 @abstract func equip(item: int) -> void
 @abstract func unequip(item: int) -> void
 @abstract func useItem(item: int) -> void
+## Sobe 1 no atributo [param stat] (um dos PARAMS), pagando os pontos: a
+## resposta são os statusChanged do atributo, do custo e dos pontos.
+@abstract func statusUp(stat: Stat) -> void
 ## O morto volta no ponto de retorno (respawned).
 @abstract func respawn() -> void
 

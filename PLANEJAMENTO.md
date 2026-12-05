@@ -47,7 +47,6 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá (e, em part
 - [ ] Peso: o máximo (base + STR × 300; a base vem do `job_db1.txt`, 20000 no TMW-BR, e aqui seria dado do jogo), a vida que não volta com metade dele, o item do chão que não cabe.
 - [ ] Nível da profissão e os pontos de habilidade.
 - [ ] Uso de habilidade pelo jogador (botão, alvo, custo e recarga), com o efeito num script do jogo. Depende dos efeitos.
-- [ ] Interface: gastar os pontos de atributo (`statusUp`).
 
 ## Mapas e scripts no ar
 

@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwDeathNotice.tscn" id="9_death"]
 [ext_resource type="Script" path="res://addons/manaGlade/tmwFade.gd" id="10_fade"]
 [ext_resource type="PackedScene" path="res://addons/gdMana/client/pageBox.tscn" id="11_page"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwStats.tscn" id="12_stats"]
 
 [node name="TmwClient" type="Node2D"]
 script = ExtResource("1_client")
@@ -54,6 +55,9 @@ text = "Full screen 3x (F11)"
 [node name="Inventory" parent="Interface" instance=ExtResource("6_inventory")]
 
 [node name="StatusBars" parent="Interface" instance=ExtResource("7_bars")]
+
+[node name="Stats" parent="Interface" instance=ExtResource("12_stats")]
+visible = false
 
 [node name="DialogBox" parent="Interface" instance=ExtResource("8_box")]
 

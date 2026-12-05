@@ -38,7 +38,10 @@ class SessaoFalsa extends PlayerSession:
 		dialogo = dialog
 		playerName = 'Falso'
 		stats = {Stat.HP: 50, Stat.MAX_HP: 50, Stat.SP: 10, Stat.MAX_SP: 10, Stat.BASE_LEVEL: 3,
-				Stat.NEXT_BASE_EXP: 100, Stat.ATTACK_RANGE: 1}
+				Stat.NEXT_BASE_EXP: 100, Stat.ATTACK_RANGE: 1, Stat.STATUS_POINT: 3}
+		for stat in PARAMS:
+			stats[stat] = 5
+			stats[costOf(stat)] = 2
 		entered.emit()
 		ir('007', INICIO)
 
@@ -94,6 +97,11 @@ class SessaoFalsa extends PlayerSession:
 	func equip(_item: int) -> void: pass
 	func unequip(_item: int) -> void: pass
 	func useItem(_item: int) -> void: pass
+
+	func statusUp(stat: Stat) -> void:
+		if not canStatusUp(stat): return
+		setStat(Stat.STATUS_POINT, getStat(Stat.STATUS_POINT) - statusUpCost(stat))
+		setStat(stat, getStat(stat) + 1)
 
 	func morrer() -> void:
 		setStat(Stat.HP, 0)
@@ -156,6 +164,12 @@ func _ready() -> void:
 	c.goTo(cliente.world.floorItems[1], TmwControl.Action.TAKE)
 	checa(await ate(func() -> bool: return sessao.items.get(FLECHA, 0) == 2), 'pega o item do chão')
 	checa(cliente.world.floorItems.is_empty(), 'e ele sai da tela')
+
+	var atributos := cliente.stats
+	var mais := atributos.find_child('AGI', true, false) as Button
+	mais.pressed.emit()
+	checa(sessao.getStat(PlayerSession.Stat.AGI) == 6 and sessao.getStat(PlayerSession.Stat.STATUS_POINT) == 1, 'o + dos atributos pede o statusUp')
+	checa(mais.disabled, 'e desliga sem pontos para o próximo')
 
 	sessao.morrer()
 	var aviso := cliente.get_node('Interface/DeathNotice') as Control

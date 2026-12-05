@@ -97,12 +97,12 @@ As ações que o projeto precisa ter (a seção `[input]` do `project.godot` daq
 
 ## O cliente (`TmwClient`, `tmwClient.tscn`)
 
-A cena que junta tudo: `Map`, `Player`, `World`, `Control`, `Interface` (as barras, o inventário, a conversa, a página, o aviso de morte e o botão de tela cheia) e `Fade`. Ponha-a na cena e chame `enter(session)`, uma vez. Ela só conhece a `PlayerSession`: o exemplo com o servidor junto é a `testePraiaPorto`, e o com uma sessão de mentira, a `testeSemServidor` (`docs/cenas-de-teste.md`).
+A cena que junta tudo: `Map`, `Player`, `World`, `Control`, `Interface` (as barras, o inventário, os atributos, a conversa, a página, o aviso de morte e o botão de tela cheia) e `Fade`. Ponha-a na cena e chame `enter(session)`, uma vez. Ela só conhece a `PlayerSession`: o exemplo com o servidor junto é a `testePraiaPorto`, e o com uma sessão de mentira, a `testeSemServidor` (`docs/cenas-de-teste.md`).
 
 - **O projeto** precisa do `addons/manaGlade`, do `shared/` e do `client/` do gdMana, das ações de entrada (acima), da pasta dos dados (`managlade/data/root`) e, para o português, do `locale/pt_BR.po`.
 - **Mapa:** no `view.mapEntered` (o primeiro mapa também), carrega o `maps/<id do mapa>.tmx` dos dados, ou a cena montada dele, se existe (`useScenes`), entre o `clear()` e o `build()` do `TmwWorld`, e avisa pelo `mapLoaded`. O `loadTime` é quanto isso levou.
 - **Troca de mapa:** com a tela escura, pelo `TmwFade`. Enquanto escurece (`control.changingMap`), o jogador continua andando no mapa antigo, mas não avisa o servidor nem clica. Logo depois da troca, ele já anda no novo, enquanto a tela clareia. Se vier outro warp enquanto escurece, a troca vai para o destino mais novo (e recarrega mesmo se ele voltou ao mapa da tela, porque os avisos dele no meio se perderam). O warp dentro do mesmo mapa não tem fade.
-- **Teclas:** a roda dá zoom (com Alt, mais depressa; o Ctrl é o ataque), 0 volta ao zoom 1, I mostra e esconde o inventário, F11 liga a tela cheia com zoom 3x, e o Esc sai dela ou tira a seleção e desliga o automático.
+- **Teclas:** a roda dá zoom (com Alt, mais depressa; o Ctrl é o ataque), 0 volta ao zoom 1, I mostra e esconde o inventário, F2 os atributos (começam escondidos), F11 liga a tela cheia com zoom 3x, e o Esc sai dela ou tira a seleção e desliga o automático.
 
 ## Jogador (`TmwPlayer`, `tmwPlayer.tscn`)
 
@@ -130,8 +130,9 @@ Só `static`. Lê o `items.xml` (cópia do tmwdata, mais as entradas dos ids ≤
 
 Cenas para pôr num `CanvasLayer` do cliente. Cada uma só conhece a `PlayerSession` (`docs/gdmana.md`, "A sessão do jogador"), dada no `setup(session)` uma vez, antes do `session.enter(...)`: ela se atualiza pelos sinais e faz os pedidos sozinha.
 
-- **`TmwStatusBars`**: o nível, os pontos de atributo e o "invencível", e a vida, a mana e a exp (contra a do próximo nível), com os números por cima. O "invencível" acaba pelo relógio, sem sinal, e é conferido a cada quadro.
+- **`TmwStatusBars`**: o nível, os pontos de atributo (com a dica do F2) e o "invencível", e a vida, a mana e a exp (contra a do próximo nível), com os números por cima. O "invencível" acaba pelo relógio, sem sinal, e é conferido a cada quadro.
 - **`TmwInventory`**: um item por linha (ícone, nome, quantidade; a descrição e o efeito na dica), os equipados marcados com `[E]`. O clique equipa, tira ou usa, e o botão direito larga um no chão (com Shift, todos). O `canUse` (um `Callable` que devolve `bool`) diz se o jogador pode usar um item agora (no `TmwClient`, o `control.isFree`). A lista não pega o foco, e as teclas continuam com o jogo.
+- **`TmwStats`**: os pontos para gastar e, por atributo, o nome, o valor, o botão + e o custo do próximo +1 ("máx." no máximo), como a janela de status do ManaVerse. O + pede o `statusUp` e fica desligado quando o `canStatusUp` diz que não dá. Diferente do ManaVerse, não desconta antes da resposta: a janela só muda pelo `statusChanged`. Os botões não pegam o foco.
 - **`TmwDeathNotice`**: aparece no `died`, com uma frase sorteada e o botão Reviver com o foco (o Enter e o A do controle apertam), e some no `respawned`.
 
 **Textos:** em inglês no código, pelo `tr()` (as cenas, pela tradução automática), com o português no `locale/pt_BR.po`. O arquivo novo com textos entra no `translations_pot_files` do `project.godot`.

@@ -6,9 +6,9 @@ extends Node2D
 ## docs/cliente-tmwBr.md, "O cliente".
 ##   $Cliente.enter(LocalSession.new(p1))
 ##
-## Teclas: a roda dá zoom, 0 volta ao zoom 1, I mostra o inventário, F11 liga a
-## tela cheia e o Esc sai dela, ou tira a seleção e desliga o automático. O resto
-## é do TmwControl.
+## Teclas: a roda dá zoom, 0 volta ao zoom 1, I mostra o inventário, F2 os
+## atributos, F11 liga a tela cheia e o Esc sai dela, ou tira a seleção e
+## desliga o automático. O resto é do TmwControl.
 
 ## O mapa em que o jogador está foi carregado, com os seres.
 signal mapLoaded
@@ -33,6 +33,7 @@ const ZOOM_FULLSCREEN := 3.0
 @onready var dialogBox: DialogBox = $Interface/DialogBox
 @onready var pageBox: PageBox = $Interface/PageBox
 @onready var inventory: TmwInventory = $Interface/Inventory
+@onready var stats: TmwStats = $Interface/Stats
 @onready var fullscreenButton: CheckButton = $Interface/Fullscreen
 
 ## O jogador como o cliente o vê (null = ainda não entrou).
@@ -64,6 +65,7 @@ func enter(newSession: PlayerSession) -> void:
 	world.setup(session, view)
 	control.setup(session)
 	inventory.setup(session)
+	stats.setup(session)
 	($Interface/StatusBars as TmwStatusBars).setup(session)
 	($Interface/DeathNotice as TmwDeathNotice).setup(session)
 	session.enter(view, UiChannel.new(dialogBox, pageBox), TranslationServer.get_locale())
@@ -144,6 +146,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				camera.zoom = Vector2.ONE
 			KEY_I:
 				inventory.visible = not inventory.visible
+			KEY_F2:
+				stats.visible = not stats.visible
 			KEY_F11:
 				setFullscreen(not isFullscreen())
 			KEY_ESCAPE when isFullscreen():

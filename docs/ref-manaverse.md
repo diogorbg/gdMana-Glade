@@ -82,6 +82,12 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `OFFSET`, 16 pixels acima do pé | `being/being.cpp:805` (`mPixelY - 16`) | — |
 | sobe, cai, quica e some em 2 s | `particle/particleengine.cpp:279` `ParticleEngine::addTextSplashEffect`; a física em `particle/particle.cpp:130` `Particle::updateSelf` | a velocidade sorteada, a gravidade 0,1 e o passo de 10 ms |
 
+## Atributos (`addons/manaGlade/ui/tmwStats.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| a linha de cada atributo no `TmwStats` | `gui/widgets/attrs/changedisplay.cpp:40` `ChangeDisplay::ChangeDisplay` e `:61` `ChangeDisplay::update` | nome, valor, botão + e o custo ("Max" com custo 0); o + só com pontos que bastem. Falta o `quickStats` (vários cliques de uma vez, `:86`) e o desconto antes da resposta (de propósito) |
+
 ## Morte do jogador (`addons/manaGlade/ui/tmwDeathNotice.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |

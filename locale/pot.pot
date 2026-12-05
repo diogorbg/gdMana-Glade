@@ -200,7 +200,7 @@ msgid "Inventory (right-click: drop 1, Shift: all)"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwStatusBars.gd
-msgid "Level %d · %d status points"
+msgid "Level %d · %d status points (F2)"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwStatusBars.gd
@@ -224,4 +224,44 @@ msgid "Exp %d (maximum level)"
 msgstr ""
 
 msgid "TMW Godot"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStats.tscn
+msgid "Attributes (F2)"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStats.gd
+msgid "%d points to spend"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStats.gd
+msgid "Strength"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStats.gd
+msgid "Agility"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStats.gd
+msgid "Vitality"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStats.gd
+msgid "Intelligence"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStats.gd
+msgid "Dexterity"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStats.gd
+msgid "Luck"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStats.gd
+msgid "%d pts"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStats.gd
+msgid "max."
 msgstr ""

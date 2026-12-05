@@ -273,10 +273,16 @@ func _setParam(param: Param, value: int) -> void:
 		Param.DEX: dexterity = value
 		Param.LUK: luck = value
 
-## Um atributo mudou: avisa o cliente e recalcula.
+## Um atributo mudou: avisa o cliente (o valor e o custo) e recalcula.
 func _paramChanged(type: Stat, value: int) -> void:
 	statusChanged.emit(type, value)
+	statusChanged.emit(PlayerSession.costOf(type), _costToSend(type))
 	_recalcStatus()
+
+## O *_COST do cliente: o statusUpCost, ou 0 no MAX_PARAMETER.
+func _costToSend(type: Stat) -> int:
+	var param := (type - Stat.STR) as Param
+	return 0 if readParam(param) >= MAX_PARAMETER else statusUpCost(param)
 
 ## O nível ou um atributo mudou: recalcula, se o jogador já está pronto (na
 ## carga da cena, quem calcula é o _ready, depois de todos os valores).
@@ -381,7 +387,10 @@ func statList() -> Dictionary[int, int]:
 		Stat.BASE_LEVEL: baseLevel, Stat.BASE_EXP: baseExp, Stat.NEXT_BASE_EXP: nextBaseExp(),
 		Stat.JOB_EXP: jobExp, Stat.STATUS_POINT: statusPoint, Stat.STR: strength, Stat.AGI: agility,
 		Stat.VIT: vitality, Stat.INT: intelligence, Stat.DEX: dexterity, Stat.LUK: luck,
-		Stat.ATTACK_RANGE: attackRange}
+		Stat.ATTACK_RANGE: attackRange,
+		Stat.STR_COST: _costToSend(Stat.STR), Stat.AGI_COST: _costToSend(Stat.AGI),
+		Stat.VIT_COST: _costToSend(Stat.VIT), Stat.INT_COST: _costToSend(Stat.INT),
+		Stat.DEX_COST: _costToSend(Stat.DEX), Stat.LUK_COST: _costToSend(Stat.LUK)}
 
 ## O status calculado, para depuração.
 func listStatus() -> void:

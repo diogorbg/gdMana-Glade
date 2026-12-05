@@ -2,7 +2,8 @@ extends Node
 
 ## O cliente jogado por um roteiro: abre a testePraiaPorto num SubViewport e
 ## joga com eventos de mouse e de teclado (push_input), como um jogador: anda,
-## conversa, ataca, pega e larga itens, equipa, morre, revive e troca de mapa.
+## conversa, ataca, pega e larga itens, equipa, sobe atributos, morre, revive e
+## troca de mapa.
 ## Confere o que o servidor (p1) e a tela mostram, sem chamar as funções da
 ## cena: o teste continua valendo quando o código muda de lugar. Termina com
 ## "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver docs/cenas-de-teste.md.
@@ -54,6 +55,7 @@ func _ready() -> void:
 	await _itens()
 	await _inventario()
 	await _avisos()
+	await _atributos()
 	await _morte()
 	await _warp()
 	print()
@@ -543,6 +545,33 @@ func _avisos() -> void:
 	checa(not fred.visible, 'o NPC desligado some')
 	servidor().enableNpc('fred')
 	checa(fred.visible, 'e volta')
+
+
+func _atributos() -> void:
+	print('== Atributos ==')
+	var painel := da('Stats') as Control
+	checa(not painel.visible, 'a janela dos atributos começa escondida')
+	await tecla(KEY_F2)
+	checa(painel.visible, 'a tecla F2 mostra')
+	checa(mostra('Stats', '%d pontos para gastar' % p1.statusPoint), 'com os %d pontos do p1' % p1.statusPoint)
+	var mais := painel.find_child('STR', true, false) as Button
+	var forca := p1.strength
+	var pontos := p1.statusPoint
+	var custo := p1.statusUpCost(PlayerServer.Param.STR)
+	await clique(mais.get_global_rect().get_center())
+	await quadros(2)
+	checa(p1.strength == forca + 1 and p1.statusPoint == pontos - custo, 'o + sobe a força (%d → %d) e paga %d' % [forca, p1.strength, custo])
+	checa(mostra('Stats', '%d pontos para gastar' % p1.statusPoint), 'e a janela mostra os pontos que sobraram')
+	p1.statusPoint = 0
+	await quadros(1)
+	checa(mais.disabled, 'sem pontos, o + desliga')
+	p1.statusPoint = pontos
+	p1.strength = PlayerServer.MAX_PARAMETER
+	await quadros(1)
+	checa(mais.disabled and mostra('Stats', 'máx.'), 'no máximo também, e mostra "máx."')
+	p1.strength = forca
+	await tecla(KEY_F2)
+	checa(not painel.visible, 'e o F2 esconde')
 
 
 func _morte() -> void:

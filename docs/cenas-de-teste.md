@@ -41,15 +41,15 @@ Carrega o 007 (`praiaPorto.tscn`) com dois jogadores sem cliente e confere, sem 
 
 ## `testes/testeCliente.tscn`: o cliente jogado por um roteiro
 
-Abre a `testePraiaPorto` num `SubViewport` e joga com eventos de mouse e de teclado (`push_input`): andar, conversar, mira, ataque, automático, itens no chão, inventário, avisos, morte, reviver e warp. Rode com `godot --headless --path . res://testes/testeCliente.tscn`: leva uns 50 s e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Rode depois de mexer no cliente ou no que ele recebe do servidor.
+Abre a `testePraiaPorto` num `SubViewport` e joga com eventos de mouse e de teclado (`push_input`): andar, conversar, mira, ataque, automático, itens no chão, inventário, avisos, atributos, morte, reviver e warp. Rode com `godot --headless --path . res://testes/testeCliente.tscn`: leva uns 50 s e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Rode depois de mexer no cliente ou no que ele recebe do servidor.
 
-- **Não chama as funções da cena:** confere o `p1` e o que está na tela. Os textos são conferidos em português (ela troca o idioma para `pt_BR`). Do cliente, só usa o `map`, o `player` e os nós pelo nome (`StatusBars`, `Inventory`, `DeathNotice`, e o `Selecionado` da cena). Assim, ela continua valendo quando o código muda de lugar.
+- **Não chama as funções da cena:** confere o `p1` e o que está na tela. Os textos são conferidos em português (ela troca o idioma para `pt_BR`). Do cliente, só usa o `map`, o `player` e os nós pelo nome (`StatusBars`, `Inventory`, `Stats`, `DeathNotice`, e o `Selecionado` da cena). Assim, ela continua valendo quando o código muda de lugar.
 - **Por que o `SubViewport`:** nele, a posição do mouse é a do último evento empurrado, então o clique e o picking funcionam no headless (com `notify_mouse_entered()`). Para o botão segurado, o evento vai também para o `Input` (`parse_input_event` e `flush_buffered_events`).
 - Os monstros do mapa ficam parados, e os do `CAMPO` saem, para um não se meter na vez do outro.
 
 ## `testes/testeSemServidor.tscn`: o cliente sem o servidor
 
-O `TmwClient` com uma `SessaoFalsa`, que faz de servidor: anda, conversa (com uma página), ataca, pega um item, morre, revive e troca de mapa. Sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1), em uns 15 s. É também o exemplo de uma `PlayerSession`.
+O `TmwClient` com uma `SessaoFalsa`, que faz de servidor: anda, conversa (com uma página), ataca, pega um item, sobe um atributo, morre, revive e troca de mapa. Sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1), em uns 15 s. É também o exemplo de uma `PlayerSession`.
 
 - **Num projeto só com o cliente** (a prova de que ele não depende do servidor): copie para uma pasta vazia o `addons/manaGlade/`, o `addons/gdMana/shared/` e o `client/`, o `testes/testeSemServidor.*`, o `locale/pt_BR.po` e o `client-data/`; num `project.godot` novo, só as seções `[input]`, `[internationalization]` (com o `.po`) e `[managlade]` (o `data/root`) daqui. Rode `--import` e a cena. O `client-data/` também pode ficar fora do projeto, com o caminho absoluto no `data/root`.
 
