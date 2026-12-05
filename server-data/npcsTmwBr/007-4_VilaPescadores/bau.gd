@@ -34,9 +34,10 @@ func _onTalk():
 func _abrir(texto: String, item: Item) -> bool:
 	# O original conferia a Chave do Tesouro (537) no lugar da do baú, e caía no
 	# _vazio depois do _lotado (faltava o close).
-	if not changeItems({Item.chaveBau: 1}, {item: 1}):
+	if not checkItems({Item.chaveBau: 1}, {item: 1}):
 		dialog('Baú de Achados e Perdidos: Você não tem espaço para carregar o que se encontra dentro do baú. Talvez você deva tentar novamente mais tarde.') # _lotado
 		return false
+	changeItems({Item.chaveBau: 1}, {item: 1})
 	dialog('Baú de Achados e Perdidos: ' + texto)
 	return true
 

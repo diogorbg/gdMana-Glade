@@ -170,9 +170,10 @@ func _fim():
 		'Você começa a desconfiar que esta espada é de fato indestrutível, e tenta um último golpe, visando a base de sua lâmina, mas erra o alvo e arranca um pedaço da rocha!',
 	)
 	await next() # segura a leitura antes de dar o pedaço da rocha
-	if not addItem(Item.lascaRocha):
+	if not checkItems({}, {Item.lascaRocha: 1}):
 		narrator('Você causou um belo estrago na rocha que sustenta a espada, arrancando um pedaço da mesma. No entanto, você não tem espaço em seu inventário para carregar este pedaço de rocha. Talvez seja interessante se livrar de alguns itens e tentar arrancar outro pedaço...')
 		return
+	addItem(Item.lascaRocha)
 	narrator('Você pega o pedaço de rocha e decide não mais perturbar esta entidade tão poderosa. Ao menos você se sente satisfeito, pois o pedaço de rocha que carrega em suas mãos torna-se um simbolo do seu próprio poder')
 	#player.baseExp += 100000
 	setQuest(Quest.espada, 1)

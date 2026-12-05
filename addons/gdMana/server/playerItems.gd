@@ -22,15 +22,16 @@ func hasItem(item: int, amount := 1) -> bool:
 	debugVar('%s >= %d ... %s' % [_itemKey(item), amount, 'sim' if has >= amount else 'não (tem %d)' % has])
 	return has >= amount
 
-## Dá `amount` (> 0) de `item` ao jogador (getitem do eAthena). Se não cabe (ver
-## fitItems), não dá nada e devolve false; lá, o item cairia no chão.
+## Dá `amount` (> 0) de `item` ao jogador (getitem do eAthena). Como lá, o que
+## não cabe (fitItems) cai no chão em volta dele (_dropGiven), e não se perde:
+## para avisar antes de dar, confira com checkItems({}, {item: amount}).
+## Devolve false só com item inexistente ou quantidade <= 0.
 func addItem(item: int, amount := 1) -> bool:
 	if not _validItem(item, 'addItem'): return false
 	if amount <= 0:
 		_error('addItem: a quantidade deve ser positiva (%s += %d).' % [_itemKey(item), amount])
 		return false
-	if fitItems({item: amount}) != PlayerSession.PickupFail.OKAY: return false
-	_changeItem(item, amount)
+	_giveItem(item, amount)
 	return true
 
 ## Tira `amount` (> 0) de `item` do jogador (delitem do eAthena). Se ele não tem
@@ -64,6 +65,10 @@ func checkItems(take: Dictionary, give := {}) -> bool:
 	return _checkItems(take, give, 'checkItems')
 
 func _checkItems(take: Dictionary, give: Dictionary, caller: String) -> bool:
+	return _hasItems(take, give, caller) and fitItems(give, take) == PlayerSession.PickupFail.OKAY
+
+## Os itens são válidos e o jogador tem os de `take`.
+func _hasItems(take: Dictionary, give: Dictionary, caller: String) -> bool:
 	if not _validAmounts(take, caller, 'take') or not _validAmounts(give, caller, 'give'):
 		return false
 	var ok := true
@@ -72,7 +77,7 @@ func _checkItems(take: Dictionary, give: Dictionary, caller: String) -> bool:
 		var has: int = items.get(item, 0)
 		debugVar('%s -= %d ... %s' % [_itemKey(item), amount, 'ok' if has >= amount else 'falha (tem %d)' % has])
 		if has < amount: ok = false
-	return ok and fitItems(give, take) == PlayerSession.PickupFail.OKAY
+	return ok
 
 # --- Limite do inventário -------------------------------------------------
 # Como o pc_checkadditem do eAthena, com o maxStack por item (o Stack do
@@ -119,17 +124,30 @@ func fitItems(give: Dictionary, take := {}) -> PlayerSession.PickupFail:
 		return PlayerSession.PickupFail.INV_FULL
 	return PlayerSession.PickupFail.OKAY
 
-## Troca atômica: tira os itens de `take` e dá os de `give` ({Item.x: quantidade},
-## sempre positiva), ou não faz nada se o jogador não tem os de `take` ou se os
-## de `give` não cabem (checkItems).
+## Troca: tira os itens de `take` e dá os de `give` ({Item.x: quantidade},
+## sempre positiva), ou não faz nada se o jogador não tem os de `take`. Como no
+## addItem, o item de `give` que não cabe cai no chão: para avisar antes,
+## confira a troca com checkItems.
 ## Como em addItem/delItem, o sentido vem do parâmetro e não do sinal: uma
 ## quantidade negativa numa variável não inverte a troca, é erro.
 ##   changeItems({Item.gold: 50}, {Item.croconut: 1})
 func changeItems(take: Dictionary, give := {}) -> bool:
-	if not _checkItems(take, give, 'changeItems'): return false
+	if not _hasItems(take, give, 'changeItems'): return false
 	for item in take: _changeItem(item, -take[item])
-	for item in give: _changeItem(item, give[item])
+	for item in give: _giveItem(item, give[item])
 	return true
+
+## Dá o item (já conferido): no inventário, se cabe; senão, no chão. Sem chão
+## (fora de um mapa, sem tile livre), entra mesmo assim, passando do limite.
+func _giveItem(item: int, amount: int) -> void:
+	var fail := fitItems({item: amount})
+	if fail != PlayerSession.PickupFail.OKAY and _dropGiven(item, amount, fail): return
+	_changeItem(item, amount)
+
+## O item dado que não coube vai para o chão: o PlayerLife (que sabe onde o
+## jogador está) sobrescreve. Devolve se caiu.
+func _dropGiven(_item: int, _amount: int, _reason: PlayerSession.PickupFail) -> bool:
+	return false
 
 ## Itens existem e quantidades são inteiras e positivas.
 func _validAmounts(amounts: Dictionary, caller: String, param: String) -> bool:

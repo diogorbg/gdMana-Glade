@@ -63,7 +63,8 @@ func _onTalk():
 
 ## SUB_give_item: só cobra os pontos se o prêmio couber.
 func _darPremio(premio: Item) -> bool:
-	if not addItem(premio): return false
+	if not checkItems({}, {premio: 1}): return false
+	addItem(premio)
 	setQuest(Quest.mobPt, getQuest(Quest.mobPt) - getQuest(Quest.tvis))
 	setQuest(Quest.tvis, getQuest(Quest.tvis) + 1)
 	return true

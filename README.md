@@ -145,7 +145,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `getQuestTime(Quest.x)` / `setQuestTime(Quest.x, t)` | Hora guardada na quest (segundos Unix, à parte do valor; padrão: agora). | `getqtime` / `setqtime` (Evol) |
 | `now()` | Agora, em segundos Unix. | `gettimetick(2)` |
 | `countItem(Item.x)` | Quantidade do item no inventário. | `countitem` |
-| `addItem(Item.x, n)` / `delItem(Item.x, n)` | Dá / tira itens (`delItem` sem itens suficientes não tira nada e devolve `false`). | `getitem` / `delitem` |
+| `addItem(Item.x, n)` / `delItem(Item.x, n)` | Dá / tira itens (o que não cabe cai no chão; `delItem` sem itens suficientes não tira nada e devolve `false`). | `getitem` / `delitem` |
 | `getItemName(Item.x)` | Nome traduzido do item. | `getitemname` |
 | `player.useItem(Item.x)` | Usa o item: roda o `_onUse()` do script dele (`ItemUse.setup`) ou os comandos do `ItemRes.useScript`, e aí gasta um. | `pc_useitem` (o `UseScript` do `item_db`) |
 | `itemHeal(hp, sp)` (no `useScript`) | Comando do `useScript` da tabela de itens: soma vida e mana. Por enquanto cura de uma vez (no eAthena, a cura vem aos poucos). | `itemheal` |
@@ -208,8 +208,8 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `map.isNpcEnabled(id)` | Confere se o NPC está ligado. |
 | `hasItem(Item.x, n)` | Atalho para `countItem(x) >= n`. |
 | `delItemAll(Item.x)` | Tira todos (atalho para `delItem(x, countItem(x))`); devolve quantos tirou. |
-| `changeItems(take, give)` | Troca atômica: tira `take` e dá `give`, ou nada. Ex.: `changeItems({Item.croconut: 1}, {Item.halfCroconut: 2})`. |
-| `checkItems(take, give)` | Os mesmos argumentos do `changeItems`, só confere se a troca é possível. |
+| `changeItems(take, give)` | Troca: tira `take` e dá `give`, ou nada, se falta algo de `take` (o que não cabe cai no chão, como no `addItem`). Ex.: `changeItems({Item.croconut: 1}, {Item.halfCroconut: 2})`. |
+| `checkItems(take, give)` | Os mesmos argumentos do `changeItems`, só confere se a troca é possível (e se `give` cabe). |
 | `player.fitItems(give, take)` | Se os itens cabem no inventário (espaços e máximo da pilha): `OKAY`, `INV_FULL` ou `STACK_FULL`. |
 | `questStateError(Quest.x)` | Estado de quest inesperado: avisa o jogador e registra o erro com a linha do NPC. |
 | `warning(msg)` | Aviso com arquivo e linha do script do NPC. |

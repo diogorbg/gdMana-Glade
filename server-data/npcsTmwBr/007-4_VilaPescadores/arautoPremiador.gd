@@ -166,9 +166,10 @@ func _delNome(vaga: int):
 
 ## Dá o prêmio da vaga a quem fala e a esvazia. Sem espaço, o prêmio fica.
 func _entregar(vaga: int):
-	if not addItem(itens[vaga] as Item, quantidades[vaga]):
+	if not checkItems({}, {itens[vaga] as Item: quantidades[vaga]}):
 		dialog('Arauto Premiador: =( Você não tem espaço para carregar este prêmio! Abra espaço e volte para buscá-lo.')
 		return
+	addItem(itens[vaga] as Item, quantidades[vaga])
 	_limpar(vaga)
 
 func _limpar(vaga: int):

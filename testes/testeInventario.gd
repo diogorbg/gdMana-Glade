@@ -1,8 +1,8 @@
 extends Node
 
 ## O limite do inventário: o maxStack de cada item, os espaços (com poucos, pela
-## configuração), as bolsas que não contam (o gold), o changeItems e o pegar do
-## chão. Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver
+## configuração), as bolsas que não contam (o gold), o changeItems, o item dado
+## que não cabe e cai no chão, e o pegar do chão. Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver
 ## docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeInventario.tscn
 
@@ -28,6 +28,7 @@ func _ready() -> void:
 	_espacos()
 	_troca()
 	_alemDoLimite()
+	_queda()
 	_chao()
 	print()
 	if falhas.is_empty():
@@ -59,11 +60,11 @@ func _pilha() -> void:
 	_espacosDe(100)
 	p1.items.clear()
 	checa(p1.addItem(I.croconut, 30000), 'cabem 30000 croconuts (o padrão)')
-	checa(not p1.addItem(I.croconut), 'o 30001º não entra')
-	checa(p1.countItem(I.croconut) == 30000, 'e o inventário não muda')
-	checa(p1.fitItems({I.croconut: 1}) == Fail.STACK_FULL, 'fitItems diz STACK_FULL')
-	checa(p1.addItem(I.gold, 100000), 'o gold tem stack próprio (100000 entram)')
-	checa(not p1.addItem(I.gold, 1000000000), 'mas não passa de 1000000000')
+	checa(p1.fitItems({I.croconut: 1}) == Fail.STACK_FULL, 'o 30001º não: fitItems diz STACK_FULL')
+	checa(not p1.checkItems({}, {I.croconut: 1}), 'e o checkItems recusa')
+	checa(p1.checkItems({}, {I.gold: 100000}), 'o gold tem stack próprio (100000 entram)')
+	p1.addItem(I.gold, 100000)
+	checa(not p1.checkItems({}, {I.gold: 1000000000}), 'mas não passa de 1000000000')
 
 func _espacos() -> void:
 	print('--- os espaços (3)')
@@ -72,10 +73,9 @@ func _espacos() -> void:
 	checa(p1.addItem(I.knife, 2), '2 facas: um espaço cada')
 	checa(p1.usedSlots() == 2, 'ocupam 2')
 	checa(p1.addItem(I.croconut), 'o croconut ocupa o 3º')
-	checa(not p1.addItem(I.bebidaCactus), 'a bebida não cabe')
-	checa(p1.fitItems({I.bebidaCactus: 1}) == Fail.INV_FULL, 'fitItems diz INV_FULL')
-	checa(p1.addItem(I.croconut, 5), 'mais croconut entra na pilha dele')
-	checa(not p1.addItem(I.knife), 'mais uma faca não')
+	checa(p1.fitItems({I.bebidaCactus: 1}) == Fail.INV_FULL, 'a bebida não cabe: fitItems diz INV_FULL')
+	checa(p1.checkItems({}, {I.croconut: 5}), 'mais croconut entra na pilha dele')
+	checa(not p1.checkItems({}, {I.knife: 1}), 'mais uma faca não')
 	checa(p1.addItem(I.gold, 500), 'o gold não ocupa espaço')
 	checa(p1.usedSlots() == 3, 'continuam 3 espaços')
 
@@ -87,11 +87,13 @@ func _troca() -> void:
 	p1.addItem(I.croconut, 2)
 	checa(not p1.checkItems({I.gold: 1}, {I.bebidaCactus: 1}), 'sem gold, recusa')
 	p1.addItem(I.gold, 10)
-	checa(not p1.changeItems({I.gold: 5}, {I.bebidaCactus: 1}), 'a bebida não cabe: troca recusada')
+	checa(not p1.checkItems({I.gold: 5}, {I.bebidaCactus: 1}), 'a bebida não cabe: checkItems recusa')
+	checa(not p1.changeItems({I.bebidaCactus: 1}, {I.gold: 1}), 'sem o item, changeItems recusa')
 	checa(p1.countItem(I.gold) == 10, 'e o gold fica')
 	checa(p1.changeItems({I.croconut: 2}, {I.bebidaCactus: 1}), 'tirando o croconut, a bebida cabe')
-	checa(p1.changeItems({I.knife: 1}, {I.halfCroconut: 1}), 'a faca vale um espaço')
-	checa(not p1.changeItems({I.bebidaCactus: 1}, {I.croconut: 1, I.slimeSoap: 1}), 'um espaço não dá para dois')
+	checa(p1.checkItems({I.knife: 1}, {I.halfCroconut: 1}), 'a faca vale um espaço')
+	p1.changeItems({I.knife: 1}, {I.halfCroconut: 1})
+	checa(not p1.checkItems({I.bebidaCactus: 1}, {I.croconut: 1, I.slimeSoap: 1}), 'um espaço não dá para dois')
 	checa(p1.changeItems({I.halfCroconut: 1}, {I.halfCroconut: 2}), 'o mesmo item nos dois lados')
 	checa(p1.countItem(I.halfCroconut) == 2, 'fica com 2')
 
@@ -102,14 +104,52 @@ func _alemDoLimite() -> void:
 	p1.addItem(I.knife, 3)
 	_espacosDe(1)
 	checa(p1.usedSlots() == 3, '3 espaços de 1')
-	checa(not p1.addItem(I.croconut), 'não cresce')
+	checa(not p1.checkItems({}, {I.croconut: 1}), 'não cresce')
 	checa(p1.delItem(I.knife), 'mas tira')
-	checa(p1.changeItems({I.knife: 2}, {I.croconut: 1}), 'e troca, se não cresce')
+	checa(p1.checkItems({I.knife: 2}, {I.croconut: 1}), 'e troca, se não cresce')
+
+func _queda() -> void:
+	print('--- o item dado que não cabe cai no chão')
+	_espacosDe(1)
+	p1.items.clear()
+	recusas.clear()
+	p1.addItem(I.knife)
+	var antes := map.floorItems.keys()
+	checa(p1.addItem(I.bebidaCactus, 2), 'o addItem que não cabe não falha')
+	checa(not p1.hasItem(I.bebidaCactus), 'a bebida não entra')
+	var novos := _novosNoChao(antes)
+	checa(novos.size() == 1 and _noChao(novos[0], I.bebidaCactus, 2), 'cai no chão, perto e sem dono')
+	checa(recusas == [Fail.INV_FULL], 'o cliente sabe (pickupFailed com INV_FULL)')
+	_espacosDe(2)
+	p1.addItem(I.croconut, 29999)
+	antes = map.floorItems.keys()
+	checa(p1.changeItems({I.knife: 1}, {I.croconut: 2, I.halfCroconut: 1}), 'a troca não falha')
+	checa(not p1.hasItem(I.knife), 'tira o item de take')
+	checa(p1.countItem(I.croconut) == 29999, 'o croconut passaria da pilha...')
+	checa(p1.countItem(I.halfCroconut) == 1, '...e o meio croconut cabe no espaço da faca')
+	novos = _novosNoChao(antes)
+	checa(novos.size() == 1 and _noChao(novos[0], I.croconut, 2), 'os 2 croconuts caem juntos')
+	var fora := PlayerServer.new()
+	fora.playerName = 'fora'
+	fora.addItem(I.knife)
+	fora.addItem(I.knife)
+	checa(fora.countItem(I.knife) == 2, 'fora de um mapa, sem chão, passa do limite')
+	fora.free()
+
+## Os ids dos itens que caíram no chão depois de [param antes].
+func _novosNoChao(antes: Array) -> Array:
+	return map.floorItems.keys().filter(func(id: int) -> bool: return id not in antes)
+
+func _noChao(id: int, item: int, amount: int) -> bool:
+	var fi: Map.FloorItem = map.floorItems[id]
+	var d := (fi.cell - p1.cell).abs()
+	return fi.item == item and fi.amount == amount and d.x <= 1 and d.y <= 1 and fi.canBeTakenBy(p2)
 
 func _chao() -> void:
 	print('--- pegar do chão')
 	_espacosDe(1)
 	p1.items.clear()
+	recusas.clear()
 	p1.addItem(I.knife)
 	var id := map.addFloorItem(I.bebidaCactus, 1, p1.cell)
 	checa(not p1.takeItem(id), 'sem espaço, não pega')

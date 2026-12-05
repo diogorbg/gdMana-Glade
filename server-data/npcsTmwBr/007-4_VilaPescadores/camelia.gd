@@ -201,9 +201,10 @@ func _chave3():
 
 ## Dá a chave do baú e passa a quest para `estado`. Devolve se deu.
 func _darChave(estado: int) -> bool:
-	if not addItem(Item.chaveBau):
+	if not checkItems({}, {Item.chaveBau: 1}):
 		dialog('{camelia}: Você não tem espaço para a minha chave. Volte mais tarde.') # _lotado
 		return false
+	addItem(Item.chaveBau)
 	setQuest(Quest.bauCamelia, estado)
 	return true
 

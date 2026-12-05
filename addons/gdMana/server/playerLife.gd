@@ -308,6 +308,19 @@ func dropItem(item: int, amount := 1) -> bool:
 	_changeItem(item, -amount)
 	return true
 
+## O item dado pelo script (addItem, changeItems) que não cabe no inventário
+## cai em volta do jogador, sem dono (o getitem do eAthena), e o cliente é
+## avisado pelo pickupFailed, com o motivo (o clif_additem com o flag).
+func _dropGiven(item: int, amount: int, reason: PlayerSession.PickupFail) -> bool:
+	var map := get_parent() as Map
+	var id := map.addFloorItem(item, amount, cell) if map else 0
+	if not id:
+		debugVar('%s += %d não cabe nem tem chão: passa do limite.' % [_itemKey(item), amount])
+		return false
+	debugVar('%s += %d não cabe: caiu no chão (%d).' % [_itemKey(item), amount, id])
+	pickupFailed.emit(id, reason)
+	return true
+
 ## O pedido do cliente pode ser atendido agora (vivo e sem conversar)?
 func _canAct(caller: String) -> bool:
 	if isDead():

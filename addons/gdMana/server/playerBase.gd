@@ -38,7 +38,8 @@ signal statusChanged(type: Stat, value: int)
 signal pickedUp(item: int, amount: int)
 ## O jogador tentou pegar o item [param floorId] do chão e não conseguiu (o
 ## clif_additem com o flag): ainda é a vez de outro dono (DROP_STEAL), ou o item
-## não cabe no inventário (INV_FULL, STACK_FULL).
+## não cabe no inventário (INV_FULL, STACK_FULL). Também sai quando o item dado
+## pelo script não cabe e cai no chão (o [param floorId] dele).
 signal pickupFailed(floorId: int, reason: PlayerSession.PickupFail)
 ## Um aviso do servidor ao jogador (o message do eAthena, PlayerServer.message):
 ## a deixa do cliente para mostrá-lo.

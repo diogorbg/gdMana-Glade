@@ -68,7 +68,8 @@ Os erros mais comuns:
 - **`await`:** função que pausa (tem `select`, `menu`, `next`, `close` ou `sleep` dentro) precisa dele em toda chamada.
 - **`menu` e o retorno:** o `menu` ignora o que a função da opção devolve. Num nó do `flow()`, a opção que salta fica sem função e o salto vem depois: `if _op == 2: return _curar`.
 - **Sem lambda** nas opções: função com nome, ou `funcao.bind(arg)`.
-- **Pagar e receber:** `changeItems({...}, {...})`, que confere e troca de uma vez, no lugar de `countitem` + `delitem` + `getitem`.
+- **Pagar e receber:** `changeItems({...}, {...})`, que confere o pagamento e troca de uma vez, no lugar de `countitem` + `delitem` + `getitem`.
+- **Inventário cheio** (`@inventorylist_count`, o rótulo `L_Lotado`/`_cheio`): `if not checkItems({}, {Item.x: n})` antes de dar (ou `checkItems(paga, recebe)` antes do `changeItems`), com a fala do original. O `addItem` e o `changeItems` não recusam o que não cabe: deixam cair no chão.
 - **Gênero:** um texto só, com variáveis (`setTextVars({'o': g('a', 'o')})` e `Obrigad{o}`), e não o menu repetido para cada sexo. O feminino vem primeiro.
 - **Falas sem aspas** no original costumam ser narração: `narrator()`.
 - **`rand`:** `rand(3)` dá 0, 1 ou 2, como no original. Se ele tem uma quarta opção que nunca sai, mantenha o comportamento e comente.
