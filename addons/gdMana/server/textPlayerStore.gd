@@ -1,0 +1,112 @@
+## PlayerStore em texto: um arquivo por jogador, no formato do ConfigFile, para
+## ler e conferir à mão o que se salva. Os valores simples ficam em [player], e
+## cada Dictionary (quests, items...) numa seção com o nome dele; itens e
+## equipamento levam o nome do item num comentário.
+## Grava por cima do arquivo: se o servidor cair no meio, o jogador se perde.
+## Serve para testes, não para produção.
+class_name TextPlayerStore extends PlayerStore
+
+## A pasta dos arquivos.
+var folder: String
+
+func _init(path := 'user://players') -> void:
+	folder = path
+
+## O arquivo do jogador (o nome vira um nome de arquivo válido).
+func pathOf(playerName: String) -> String:
+	return folder.path_join(playerName.validate_filename() + '.cfg')
+
+func hasPlayer(playerName: String) -> bool:
+	return FileAccess.file_exists(pathOf(playerName))
+
+func loadData(playerName: String) -> Dictionary:
+	var path := pathOf(playerName)
+	if not FileAccess.file_exists(path): return {}
+	var cfg := ConfigFile.new()
+	var err := cfg.load(path)
+	if err:
+		push_error("TextPlayerStore: não consegui ler '%s' (%s)." % [path, error_string(err)])
+		return {}
+	var data := {}
+	for section in cfg.get_sections():
+		var dict := {}
+		for key in cfg.get_section_keys(section):
+			dict[int(key) if key.is_valid_int() else key] = cfg.get_value(section, key)
+		if section == 'player': data.merge(dict)
+		else: data[section] = dict
+	# dois nomes podem dar o mesmo arquivo ('a/b' e 'a_b')
+	if data.get('name') != playerName:
+		push_error("TextPlayerStore: '%s' é de '%s', não de '%s'." % [path, data.get('name'), playerName])
+		return {}
+	return data
+
+func saveData(playerName: String, data: Dictionary) -> Error:
+	if not playerName:
+		push_error('TextPlayerStore: jogador sem nome.')
+		return ERR_INVALID_PARAMETER
+	var path := pathOf(playerName)
+	var other := _nameIn(path)
+	if other and other != playerName:
+		push_error("TextPlayerStore: '%s' já é de '%s', não salvei '%s'." % [path, other, playerName])
+		return ERR_ALREADY_EXISTS
+	var err := DirAccess.make_dir_recursive_absolute(folder)
+	if err: return err
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if not f:
+		push_error("TextPlayerStore: não consegui gravar '%s' (%s)." % [path, error_string(FileAccess.get_open_error())])
+		return FileAccess.get_open_error()
+	f.store_string(_toText(playerName, data))
+	return OK
+
+func erasePlayer(playerName: String) -> Error:
+	if not hasPlayer(playerName): return ERR_DOES_NOT_EXIST
+	if _nameIn(pathOf(playerName)) != playerName: return ERR_FILE_NO_PERMISSION
+	return DirAccess.remove_absolute(pathOf(playerName))
+
+func playerNames() -> PackedStringArray:
+	var names := PackedStringArray()
+	if not DirAccess.dir_exists_absolute(folder): return names
+	for file in DirAccess.get_files_at(folder):
+		if file.get_extension() != 'cfg': continue
+		var playerName := _nameIn(folder.path_join(file))
+		if playerName: names.append(playerName)
+	return names
+
+## O nome do jogador gravado no arquivo ('' se não há arquivo ou nome).
+func _nameIn(path: String) -> String:
+	var cfg := ConfigFile.new()
+	if cfg.load(path): return ''
+	return str(cfg.get_value('player', 'name', ''))
+
+func _toText(playerName: String, data: Dictionary) -> String:
+	var lines := PackedStringArray(['; %s, salvo em %s (TextPlayerStore)' % [
+		playerName, Time.get_datetime_string_from_system(false, true)], '', '[player]'])
+	var sections := PackedStringArray()
+	for key in data:
+		if data[key] is Dictionary: sections.append(key)
+		else: lines.append('%s=%s' % [_key(key), var_to_str(data[key])])
+	for section in sections:
+		lines.append_array(['', '[%s]' % section])
+		var dict: Dictionary = data[section]
+		for key in dict:
+			var line := '%s=%s' % [_key(key), var_to_str(dict[key])]
+			var note := _note(section, key, dict[key])
+			lines.append(line + (' ; ' + note if note else ''))
+	return '\n'.join(lines) + '\n'
+
+## A chave no formato do ConfigFile (entre aspas, se não é só letras, números e _).
+static func _key(key: Variant) -> String:
+	var text := str(key)
+	for c in text:
+		if not (c.is_valid_identifier() or c.is_valid_int()):
+			return '"%s"' % text.c_escape()
+	return text
+
+## O comentário da linha: o nome do item (e a posição, no equipamento).
+static func _note(section: String, key: Variant, value: Variant) -> String:
+	match section:
+		'items': return Registry.itemName(key)
+		'equipment':
+			var loc: Variant = ItemRes.Loc.find_key(key)
+			return '%s: %s' % [loc if loc != null else key, Registry.itemName(value)]
+	return ''

@@ -240,6 +240,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.leveledUp(nivel)` | Sinal da subida de nível, para o efeito do cliente. |
 | `player.statusChanged(tipo, valor)` | Sinal de um valor do status que mudou (`PlayerServer.Stat`: vida, mana, os máximos, nível, exp, pontos, atributos e alcance), para as barras do cliente (o `clif_updatestatus` do eAthena). |
 | `player.isInvincible()` / `player.endInvincible()` | Os monstros ignoram o jogador 5 s depois de entrar no jogo, do warp e do respawn; andar, usar um item ou atacar acaba antes. |
+| `PlayerStore` / `TextPlayerStore.new(pasta)` / `player.toData()` / `fromData(dados)` | Onde o servidor guarda os jogadores (interface) / a versão em texto, um arquivo por jogador, para conferir o que se salva / os dados do jogador que duram entre sessões / pôr os dados no jogador antes de ele entrar no mapa (`docs/gdmana.md`, "Salvar e carregar"). |
 | `PlayerServer.setupLevels(exp.txt, statpoint.txt)` | Lê as tabelas de nível do jogo, no formato do eAthena (no `db`: as do TMW-BR, em `server-data/npcsTmwBr/`). |
 | `listQuests()`, `listItems()`, `player.listStatus()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |
 | `ScriptLang.setup([pastas])` | Carrega os `.po` que o `l()`/`lg()` usam (no `db`: `server-data/locale` e `locale`). Chamar de novo relê os arquivos. |

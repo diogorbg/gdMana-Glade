@@ -360,6 +360,21 @@ static func _hpSigma(level: int) -> int:
 	return k
 @warning_ignore_restore("integer_division")
 
+## O nível, a exp e os atributos base (ver PlayerBase.toData).
+func toData() -> Dictionary:
+	var data := super()
+	data.merge({baseLevel = baseLevel, baseExp = baseExp, jobExp = jobExp, statusPoint = statusPoint,
+		strength = strength, agility = agility, vitality = vitality,
+		intelligence = intelligence, dexterity = dexterity, luck = luck})
+	return data
+
+func fromData(data: Dictionary) -> bool:
+	if not super(data): return false
+	for key: String in ['baseLevel', 'baseExp', 'jobExp', 'statusPoint',
+			'strength', 'agility', 'vitality', 'intelligence', 'dexterity', 'luck']:
+		if key in data: set(key, int(data[key]))
+	return true
+
 ## Todos os valores do statusChanged, para o cliente que acabou de entrar.
 func statList() -> Dictionary[int, int]:
 	return {Stat.HP: hp, Stat.MAX_HP: maxHp, Stat.SP: sp, Stat.MAX_SP: maxSp,

@@ -34,7 +34,8 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá (e, em part
 
 ## Fase 4: dados do jogador
 
-- [ ] Salvar e carregar quests, itens e equipamento. ⚠️ O JSON da Godot lê números como `float`: use `ConfigFile`/`var_to_str`.
+- [ ] Salvar no login, no logout e de tempos em tempos (o `PlayerStore` e o `TextPlayerStore` já existem: `docs/gdmana.md`, "Salvar e carregar").
+- [ ] Um `PlayerStore` para produção, que não perca dados numa queda: arquivo gravado num temporário e trocado pelo antigo (`OS.set_use_file_access_save_and_swap`), com `.bak`, ou SQLite (`godot-sqlite`).
 - [ ] Limite de itens no inventário.
 - [ ] Equipamento: `mbonus`, flechas, sprite da arma no ataque, equipar pela rede.
 

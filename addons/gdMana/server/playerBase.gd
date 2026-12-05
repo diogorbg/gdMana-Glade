@@ -259,6 +259,51 @@ func _validBit(bit: int, caller: String) -> bool:
 	_error('%s: bit %d fora de 0 a 63.' % [caller, bit])
 	return false
 
+# --- Salvar e carregar ------------------------------------------------------
+# Cada camada acrescenta os valores dela (super). O que não está aqui (vida
+# máxima, status calculado, temp, cópias dos NPCs) não se salva.
+
+## O que se salva do jogador (ver PlayerStore): as quests pelo nome, os itens
+## e o equipamento pelo id.
+func toData() -> Dictionary:
+	return {version = PlayerStore.VERSION, name = playerName, sex = sex, lang = lang, hp = hp, sp = sp,
+		quests = quests.duplicate(), questTimes = questTimes.duplicate(),
+		items = items.duplicate(), equipment = equipment.duplicate()}
+
+## Põe no jogador os dados do toData(), antes de ele entrar no mapa (o _ready
+## recalcula o status). O que falta nos dados fica como está. Devolve false se
+## os dados não servem (o jogador fica como estava).
+func fromData(data: Dictionary) -> bool:
+	if is_inside_tree():
+		_error('fromData: %s já está no mapa: carregue antes do add_child.' % name)
+		return false
+	if int(data.get('version', 0)) > PlayerStore.VERSION:
+		_error('fromData: os dados de %s são da versão %s, e este servidor lê até a %d.' % [
+			data.get('name'), data.get('version'), PlayerStore.VERSION])
+		return false
+	playerName = data.get('name', playerName)
+	sex = int(data.get('sex', sex)) as Sex
+	lang = data.get('lang', lang)
+	hp = data.get('hp', hp)
+	sp = data.get('sp', sp)
+	quests.clear()
+	for qName: String in data.get('quests', {}):
+		quests[qName] = int(data.quests[qName])
+	questTimes.clear()
+	for qName: String in data.get('questTimes', {}):
+		questTimes[qName] = int(data.questTimes[qName])
+	items.clear()
+	for item: int in data.get('items', {}):
+		# o item que saiu do jogo fica guardado, sem uso
+		if not Registry.itemName(item): push_warning('fromData: %s tem o item %d, que não existe.' % [playerName, item])
+		items[item] = int(data.items[item])
+	equipment.clear()
+	for bit: int in data.get('equipment', {}):
+		var item := int(data.equipment[bit])
+		if item in items: equipment[bit] = item
+		else: push_warning('fromData: %s tinha o item %d equipado sem tê-lo: ficou de fora.' % [playerName, item])
+	return true
+
 ## Listagem de depuração (como db.listItems e map.listNpcs).
 func listQuests() -> void:
 	print('=== Quests de %s ===' % playerName)

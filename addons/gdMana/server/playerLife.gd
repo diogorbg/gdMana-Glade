@@ -10,6 +10,9 @@ class_name PlayerLife extends PlayerItems
 ## pelo savePoint(). Vazio = o respawn deixa o jogador onde está.
 @export var saveMap := ''
 @export var saveCell := Vector2i.ZERO
+## O mapa (o nome do nó Map) em que o jogador estava quando foi salvo: quem
+## o carrega (fromData) o põe nele. Fora de um mapa, é o que o toData salva.
+var loadedMap := ''
 ## Até quando (Time.get_ticks_msec()) os monstros ignoram o jogador: o
 ## invincible_timer do eAthena, de INVINCIBLE_TIME ao entrar no jogo e ao
 ## chegar pelo warp (e pelo respawn). Acaba antes se ele anda (moveTo), usa um
@@ -103,6 +106,22 @@ func savePoint(mapId: String, x: int, y: int) -> void:
 	saveMap = mapId
 	saveCell = Vector2i(x, y)
 	debugVar('%s: ponto de retorno %s (%d, %d)' % [playerName, mapId, x, y])
+
+## O mapa, o tile e o ponto de retorno (ver PlayerBase.toData).
+func toData() -> Dictionary:
+	var data := super()
+	var map := get_parent() as Map
+	data.merge({map = String(map.name) if map else loadedMap, cell = cell,
+		saveMap = saveMap, saveCell = saveCell})
+	return data
+
+func fromData(data: Dictionary) -> bool:
+	if not super(data): return false
+	loadedMap = data.get('map', loadedMap)
+	cell = data.get('cell', cell)
+	saveMap = data.get('saveMap', saveMap)
+	saveCell = data.get('saveCell', saveCell)
+	return true
 
 ## Se os monstros ignoram o jogador agora (ver invincibleUntil).
 func isInvincible() -> bool:

@@ -1,0 +1,95 @@
+extends Node
+
+## Salvar e carregar o jogador pelo PlayerStore, com o TextPlayerStore: salva
+## um jogador, mostra o arquivo, carrega num jogador novo e compara. Termina
+## com "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver
+## docs/cenas-de-teste.md.
+##   godot --headless --path . res://testes/testeSalvar.tscn
+
+const Q := Enums.Quest
+const I := Enums.Item
+const PASTA := 'user://teste-salvar'
+
+var falhas := PackedStringArray()
+var verificacoes := 0
+
+func _ready() -> void:
+	var store := TextPlayerStore.new(PASTA)
+	for playerName in store.playerNames():
+		store.erasePlayer(playerName)
+	var map := Map.new()
+	map.name = '007'
+	add_child(map)
+
+	var a := _jogador('a', 'Ana Maria')
+	a.sex = PlayerServer.Sex.MALE
+	a.lang = 'pt_BR'
+	a.cell = Vector2i(10, 12)
+	map.add_child(a)
+	a.baseLevel = 10
+	a.strength = 12
+	a.baseExp = 50
+	a.statusPoint = 7
+	a.setQuest(Q.generalNarrator, 3)
+	a.setQuestTime(Q.generalNarrator, 1700000000)
+	a.addItem(I.croconut, 5)
+	a.addItem(I.knife)
+	checa(a.equip(I.knife), 'a faca equipa')
+	a.savePoint('007-4', 101, 20)
+	a.hp = 30
+
+	checa(store.savePlayer(a) == OK, 'salva')
+	print('\n--- %s ---\n%s---' % [ProjectSettings.globalize_path(store.pathOf(a.playerName)),
+		FileAccess.get_file_as_string(store.pathOf(a.playerName))])
+	checa(store.hasPlayer('Ana Maria'), 'hasPlayer')
+	checa(store.playerNames() == PackedStringArray(['Ana Maria']), 'playerNames: %s' % store.playerNames())
+
+	var b := _jogador('b', 'Ana Maria')
+	checa(store.loadPlayer(b) == OK, 'carrega')
+	checa(b.loadedMap == '007', 'o mapa salvo: %s' % b.loadedMap)
+	map.add_child(b)
+	var da := a.toData()
+	var db_ := b.toData()
+	for key in da:
+		checa(da[key] == db_.get(key), '%s: %s' % [key, db_.get(key)])
+	checa(b.isEquipped(I.knife), 'a faca continua equipada')
+	checa(b.maxHp == a.maxHp and b.watk == a.watk, 'o status recalculado: hp %d, watk %d' % [b.maxHp, b.watk])
+	checa(not b.fromData(da), 'fromData recusa quem já está no mapa (o erro acima é esperado)')
+
+	checa(store.loadPlayer(_jogador('c', 'Novo')) == ERR_DOES_NOT_EXIST, 'personagem novo')
+	# 'A/B' e 'A_B' dão o mesmo arquivo: o segundo não apaga o primeiro
+	checa(store.saveData('A/B', {name = 'A/B'}) == OK, 'salva A/B')
+	checa(store.saveData('A_B', {name = 'A_B'}) == ERR_ALREADY_EXISTS, 'A_B não sobrescreve A/B (erro esperado)')
+	checa(store.loadPlayer(_jogador('d', 'A_B')) == ERR_FILE_CORRUPT, 'A_B não carrega A/B (erro esperado)')
+	checa(store.erasePlayer('A/B') == OK and not store.hasPlayer('A/B'), 'apaga A/B')
+	checa(store.saveData('Futuro', {version = 99, name = 'Futuro'}) == OK, 'salva a versão 99')
+	checa(store.loadPlayer(_jogador('e', 'Futuro')) == ERR_INVALID_DATA, 'a versão 99 não carrega (erro esperado)')
+	store.erasePlayer('Futuro')
+
+	print()
+	if falhas.is_empty():
+		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
+	else:
+		print_rich('[color=red]%d falha(s):[/color]\n  %s' % [falhas.size(), '\n  '.join(falhas)])
+	map.queue_free()
+	await get_tree().process_frame
+	get_tree().quit(1 if falhas else 0)
+
+var _soltos: Array[PlayerServer] = []
+
+func _jogador(nodeName: String, playerName: String) -> PlayerServer:
+	var p := PlayerServer.new()
+	p.name = nodeName
+	p.playerName = playerName
+	_soltos.append(p)
+	return p
+
+func _exit_tree() -> void:
+	# os que não entraram no mapa não são liberados com ele
+	for p in _soltos:
+		if is_instance_valid(p) and not p.is_inside_tree(): p.free()
+
+func checa(ok: bool, oQue: String) -> void:
+	verificacoes += 1
+	print_rich(('  [color=green]ok[/color]  ' if ok else '  [color=red]FALHOU[/color]  ') + oQue)
+	if not ok: falhas.append(oQue)
