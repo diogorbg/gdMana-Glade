@@ -19,7 +19,7 @@ cell = Vector2i(63, 32)
 saveMap = "007-4"
 saveCell = Vector2i(101, 20)
 baseLevel = 50
-playerName = "Jogador 1"
+playerName = "DiogoRBG"
 sex = 1
 
 [node name="007-4" parent="Servidor" unique_id=708436211 instance=ExtResource("7_vila")]
