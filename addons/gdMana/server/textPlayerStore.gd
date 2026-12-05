@@ -2,8 +2,8 @@
 ## ler e conferir à mão o que se salva. Os valores simples ficam em [player], e
 ## cada Dictionary (quests, items...) numa seção com o nome dele; itens e
 ## equipamento levam o nome do item num comentário, e os tempos das quests, a data.
-## Grava por cima do arquivo: se o servidor cair no meio, o jogador se perde.
-## Serve para testes, não para produção.
+## Antes de gravar, copia o arquivo bom para <nome>.cfg.bak, que o loadData usa
+## se o .cfg não der para ler. Serve para testes, não para produção.
 class_name TextPlayerStore extends PlayerStore
 
 ## A pasta dos arquivos.
@@ -22,6 +22,13 @@ func hasPlayer(playerName: String) -> bool:
 func loadData(playerName: String) -> Dictionary:
 	var path := pathOf(playerName)
 	if not FileAccess.file_exists(path): return {}
+	var data := _readFile(path, playerName)
+	if data.is_empty() and FileAccess.file_exists(path + '.bak'):
+		push_warning("TextPlayerStore: usei a cópia '%s.bak'." % path)
+		data = _readFile(path + '.bak', playerName)
+	return data
+
+func _readFile(path: String, playerName: String) -> Dictionary:
 	var cfg := ConfigFile.new()
 	var err := cfg.load(path)
 	if err:
@@ -51,6 +58,8 @@ func saveData(playerName: String, data: Dictionary) -> Error:
 		return ERR_ALREADY_EXISTS
 	var err := DirAccess.make_dir_recursive_absolute(folder)
 	if err: return err
+	# só o arquivo que se lê vira cópia, senão um save quebrado apagaria a boa
+	if other: DirAccess.copy_absolute(path, path + '.bak')
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if not f:
 		push_error("TextPlayerStore: não consegui gravar '%s' (%s)." % [path, error_string(FileAccess.get_open_error())])
@@ -60,8 +69,10 @@ func saveData(playerName: String, data: Dictionary) -> Error:
 
 func erasePlayer(playerName: String) -> Error:
 	if not hasPlayer(playerName): return ERR_DOES_NOT_EXIST
-	if _nameIn(pathOf(playerName)) != playerName: return ERR_FILE_NO_PERMISSION
-	return DirAccess.remove_absolute(pathOf(playerName))
+	var path := pathOf(playerName)
+	if _nameIn(path) != playerName: return ERR_FILE_NO_PERMISSION
+	if FileAccess.file_exists(path + '.bak'): DirAccess.remove_absolute(path + '.bak')
+	return DirAccess.remove_absolute(path)
 
 func playerNames() -> PackedStringArray:
 	var names := PackedStringArray()

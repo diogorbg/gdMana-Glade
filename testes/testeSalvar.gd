@@ -60,6 +60,19 @@ func _ready() -> void:
 	checa(morto.hp == b.maxHp >> 1 and morto.map == '007-4' and morto.cell == Vector2i(101, 20),
 		'o morto é salvo revivido no ponto de retorno (hp %d, %s %s)' % [morto.hp, morto.map, morto.cell])
 
+	# o .bak: o segundo save copia o primeiro, e o .cfg quebrado carrega dele
+	var cfg := store.pathOf(a.playerName)
+	checa(not FileAccess.file_exists(cfg + '.bak'), 'o primeiro save não tem .bak')
+	a.baseLevel = 11
+	checa(store.savePlayer(a) == OK and FileAccess.file_exists(cfg + '.bak'), 'o segundo save faz o .bak')
+	FileAccess.open(cfg, FileAccess.WRITE).store_string('[player\nname=')
+	var bak := _jogador('f', 'Ana Maria')
+	checa(store.loadPlayer(bak) == OK and bak.baseLevel == 10, 'o .cfg quebrado carrega o .bak (erro esperado): nível %d' % bak.baseLevel)
+	var copia := ConfigFile.new()
+	checa(store.savePlayer(a) == OK and copia.load(cfg + '.bak') == OK
+		and copia.get_value('player', 'baseLevel') == 10, 'salvar sobre o .cfg quebrado mantém o .bak (erro esperado)')
+	a.baseLevel = 10
+
 	checa(store.loadPlayer(_jogador('c', 'Novo')) == ERR_DOES_NOT_EXIST, 'personagem novo')
 	# 'A/B' e 'A_B' dão o mesmo arquivo: o segundo não apaga o primeiro
 	checa(store.saveData('A/B', {name = 'A/B'}) == OK, 'salva A/B')

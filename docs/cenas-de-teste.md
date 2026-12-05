@@ -29,7 +29,7 @@ Servidor e cliente ENet em `127.0.0.1:6901`, a mesma cena nos dois lados, porque
 
 ## `testes/testeSalvar.tscn`: salvar e carregar
 
-Salva um jogador pelo `TextPlayerStore` em `user://teste-salvar/`, mostra o arquivo, carrega os dados num jogador novo e compara campo a campo. Confere também o personagem novo, os dois nomes que dão o mesmo arquivo e os dados de uma versão futura (`docs/gdmana.md`, "Salvar e carregar"). Rode com `godot --headless --path . res://testes/testeSalvar.tscn`: sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Os quatro `ERROR` são esperados (o teste avisa cada um). O arquivo do jogador fica na pasta para ser aberto.
+Salva um jogador pelo `TextPlayerStore` em `user://teste-salvar/`, mostra o arquivo, carrega os dados num jogador novo e compara campo a campo. Confere também o `.bak` (o `.cfg` quebrado carrega dele), o personagem novo, os dois nomes que dão o mesmo arquivo e os dados de uma versão futura (`docs/gdmana.md`, "Salvar e carregar"). Rode com `godot --headless --path . res://testes/testeSalvar.tscn`: sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Os `ERROR` são esperados (o teste avisa cada um com "erro esperado"). O arquivo do jogador fica na pasta para ser aberto.
 
 ## `testes/testeMobs.tscn`: monstros dos scripts
 

@@ -35,7 +35,8 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá (e, em part
 ## Fase 4: dados do jogador
 
 - [ ] Salvar no login, no logout e de tempos em tempos (o `PlayerStore` e o `TextPlayerStore` já existem: `docs/gdmana.md`, "Salvar e carregar").
-- [ ] Um `PlayerStore` para produção, que não perca dados numa queda: arquivo gravado num temporário e trocado pelo antigo (`OS.set_use_file_access_save_and_swap`), com `.bak`, ou SQLite (`godot-sqlite`).
+- [ ] Um `PlayerStore` para produção, em SQLite (`godot-sqlite`), com o `saveMany` numa transação. Gravar arquivo num temporário e trocá-lo pelo antigo (`OS.set_use_file_access_save_and_swap`) não perde dados numa queda, mas não evita a duplicação: na troca, cair entre um arquivo e outro deixa o item nos dois jogadores.
+- [ ] Salvar os dois lados juntos (`saveMany`) em toda passagem de item entre jogadores (troca, item do chão largado por um e pego por outro), e não só no save periódico: com cada jogador salvo numa hora diferente, uma queda entre os dois saves também duplica.
 - [ ] Limite de itens no inventário.
 - [ ] Equipamento: `mbonus`, flechas, sprite da arma no ataque, equipar pela rede.
 
