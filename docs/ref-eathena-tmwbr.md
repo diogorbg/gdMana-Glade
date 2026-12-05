@@ -109,6 +109,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `heal` (a morte) | `map/pc.c:6411` `pc_heal` | a vida até 0 mata | — |
 | `respawn` | `map/clif.c:7439` `clif_parse_Restart`, `map/pc.c:325` `pc_setrestartvalue` | metade da vida (Novice) | — |
 | `savePoint` | `map/script.c:4185` `buildin_savepoint` | — | — |
+| `toData` (o morto e o mapa) | `map/pc.c:451` `pc_makesavestatus` | o morto é salvo com a vida do `respawn`, no ponto de retorno | lá, o jogador vivo também muda (o `pc_setrestartvalue`); o mapa `nosave` (salva noutro lugar); a cor da roupa |
 | `isInvincible`, `endInvincible` | `map/pc.c:193` `pc_setinvincibletimer` (no `clif_parse_LoadEndAck`, `map/clif.c:6803`) | 5 s; acaba ao andar, usar item ou atacar (`map/clif.c:7008`, `:7687`, `:7413`) | — |
 | `addItem` / `delItem` | `map/pc.c:3446` `pc_additem`, `:3511` `pc_delitem` | o item zerado sai do corpo antes | — |
 | `useItem` / `ItemUse` | `map/pc.c:3718` `pc_useitem` | gasta um depois dos comandos | — |

@@ -107,12 +107,18 @@ func savePoint(mapId: String, x: int, y: int) -> void:
 	saveCell = Vector2i(x, y)
 	debugVar('%s: ponto de retorno %s (%d, %d)' % [playerName, mapId, x, y])
 
-## O mapa, o tile e o ponto de retorno (ver PlayerBase.toData).
+## O mapa, o tile e o ponto de retorno (ver PlayerBase.toData). Como o
+## pc_makesavestatus, o morto é salvo já revivido (a vida do respawn), no
+## ponto de retorno: ele volta vivo, sem o aviso de morte.
 func toData() -> Dictionary:
 	var data := super()
 	var map := get_parent() as Map
 	data.merge({map = String(map.name) if map else loadedMap, cell = cell,
 		saveMap = saveMap, saveCell = saveCell})
+	if isDead():
+		@warning_ignore("integer_division")
+		data.hp = maxi(maxHp / 2, 1)
+		if saveMap: data.merge({map = saveMap, cell = saveCell}, true)
 	return data
 
 func fromData(data: Dictionary) -> bool:

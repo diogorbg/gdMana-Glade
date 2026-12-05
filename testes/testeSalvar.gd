@@ -55,6 +55,10 @@ func _ready() -> void:
 	checa(b.isEquipped(I.knife), 'a faca continua equipada')
 	checa(b.maxHp == a.maxHp and b.watk == a.watk, 'o status recalculado: hp %d, watk %d' % [b.maxHp, b.watk])
 	checa(not b.fromData(da), 'fromData recusa quem já está no mapa (o erro acima é esperado)')
+	b.takeDamage(9999)
+	var morto := b.toData()
+	checa(morto.hp == b.maxHp >> 1 and morto.map == '007-4' and morto.cell == Vector2i(101, 20),
+		'o morto é salvo revivido no ponto de retorno (hp %d, %s %s)' % [morto.hp, morto.map, morto.cell])
 
 	checa(store.loadPlayer(_jogador('c', 'Novo')) == ERR_DOES_NOT_EXIST, 'personagem novo')
 	# 'A/B' e 'A_B' dão o mesmo arquivo: o segundo não apaga o primeiro

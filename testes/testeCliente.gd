@@ -37,6 +37,7 @@ func _ready() -> void:
 	add_child(tela)
 	get_tree().node_added.connect(_entrou)
 	jogo = (load(JOGO) as PackedScene).instantiate()
+	jogo.salvar = false # o roteiro conta com o p1 da cena
 	p1 = jogo.get_node('Servidor/007/p1')
 	cliente = jogo.get_node('Cliente')
 	p1.talkEnded.connect(func(npc: ScriptRes, _cancelada: bool) -> void: conversas.append(npc.name))
