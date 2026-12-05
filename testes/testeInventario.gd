@@ -123,3 +123,6 @@ func _chao() -> void:
 	recusas.clear()
 	checa(not p1.takeItem(id), 'o item de outro não')
 	checa(recusas == [Fail.DROP_STEAL], 'pickupFailed com DROP_STEAL')
+	p1.addItem(I.gold, 10)
+	checa(not p1.dropItem(I.gold, 5), 'a moeda não se larga')
+	checa(p1.countItem(I.gold) == 10, 'e fica no inventário')

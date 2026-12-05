@@ -36,7 +36,7 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá (e, em part
 
 - [ ] Salvar no login, no logout e de tempos em tempos (o `PlayerStore` e o `TextPlayerStore` já existem: `docs/gdmana.md`, "Salvar e carregar").
 - [ ] Salvar os dois lados juntos (`saveMany`) em toda passagem de item entre jogadores (troca, item do chão largado por um e pego por outro), e não só no save periódico: com cada jogador salvo numa hora diferente, uma queda entre os dois saves também duplica.
-- [ ] Bolsas no cliente: o `ItemRes.bag` (as moedas, os itens de quest) numa aba à parte do inventário, e o atalho do gold na interface. Escolher as moedas e os itens de quest do TMW-BR que vão para elas (ex.: as Moedas de Cassino, 503).
+- [ ] Abas no cliente: as moedas (`ItemRes.Type.COIN`) e os itens de quest à parte do inventário, e o atalho do gold na interface. Escolher o que do TMW-BR vira moeda (ex.: as Moedas de Cassino, 503) e como marcar os itens de quest.
 - [ ] Loja que cobra em outra moeda (o `price`/`sell` são em gold), como as lojas em item do Hercules.
 - [ ] Equipamento: `mbonus`, flechas, sprite da arma no ataque, equipar pela rede.
 

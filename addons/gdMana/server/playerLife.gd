@@ -283,7 +283,8 @@ func takeItem(floorId: int) -> bool:
 ## O largar do cliente (o clif_parse_DropItem e o pc_dropitem do eAthena): tira
 ## [param amount] do [param item] do inventário e solta no chão, em volta do tile
 ## do jogador e sem dono (Map.addFloorItem). Como no TMW-BR, o equipamento
-## (ItemRes.type acima de ETC, menos a flecha) não se larga, e o item largado
+## (ItemRes.type acima de ETC, menos a flecha) e a moeda (COIN, como o Zeny) não
+## se largam, e o item largado
 ## sai do corpo (a flecha equipada). Devolve se largou. Item inexistente é erro;
 ## o resto (não ter o bastante, quantidade <= 0) só é ignorado.
 func dropItem(item: int, amount := 1) -> bool:
@@ -294,6 +295,9 @@ func dropItem(item: int, amount := 1) -> bool:
 		debugVar('dropItem: %s não tem %d de %s.' % [playerName, amount, _itemKey(item)])
 		return false
 	var type := Registry.getItem(item).type
+	if type == ItemRes.Type.COIN:
+		debugVar('dropItem: %s é moeda e não se larga (como o Zeny).' % _itemKey(item))
+		return false
 	if type > ItemRes.Type.ETC and type != ItemRes.Type.ARROW:
 		debugVar('dropItem: %s é equipamento e não se larga (regra do TMW-BR).' % _itemKey(item))
 		return false

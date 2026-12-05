@@ -76,9 +76,9 @@ func _checkItems(take: Dictionary, give: Dictionary, caller: String) -> bool:
 
 # --- Limite do inventário -------------------------------------------------
 # Como o pc_checkadditem do eAthena, com o maxStack por item (o Stack do
-# Hercules). O inventário (ItemRes.bag vazio) tem inventorySlots() espaços: cada
-# item empilhável ocupa um, e cada equipamento, um por unidade. As outras bolsas
-# (as moedas...) não contam. Ainda não há o peso.
+# Hercules). O inventário tem inventorySlots() espaços: cada item empilhável
+# ocupa um, cada equipamento, um por unidade, e a moeda (ItemRes.Type.COIN),
+# nenhum. Ainda não há o peso.
 
 ## Quantos espaços o inventário tem (o MAX_INVENTORY do TMW).
 const SETTING_SLOTS := 'gdmana/items/inventory_slots'

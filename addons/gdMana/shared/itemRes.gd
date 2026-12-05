@@ -7,9 +7,9 @@ class_name ItemRes
 # Os campos e os valores são os do item_db.txt do eAthena (a descrição de cada
 # um está no topo do items.tsv). Célula vazia vale 0, como o atoi do eAthena.
 # A descrição do item não é do servidor: fica no items.xml do cliente.
-# O stack e o bag não são do item_db: são do gdMana (o limite do inventário).
-# Por enquanto, o gdMana só usa o key, o name, o type, o useScript, o loc, o
-# gender (equipamento), o stack e o bag: o resto fica guardado para quando
+# O stack e o tipo COIN não são do item_db: são do gdMana (o limite do
+# inventário). Por enquanto, o gdMana só usa o key, o name, o type, o stack, o
+# useScript, o loc e o gender (equipamento): o resto fica guardado para quando
 # houver loja e combate.
 
 ## Os tipos do item_db (Type), com os mesmos números.
@@ -24,6 +24,7 @@ enum Type {
 	PET_EQUIP = 8,
 	ARROW = 10,
 	DELAYED_USE = 11, ## uso demorado
+	COIN = 20, ## moeda (do gdMana, fora dos números do eAthena e do Hercules): não ocupa espaço no inventário nem se larga
 }
 
 ## As posições de equipamento (os bits do Loc do item_db), com os nomes do
@@ -55,6 +56,9 @@ enum Loc {
 ## Preço de venda (0 = metade do price, como no eAthena). Ver sellPrice().
 @export var sell: int
 @export var weight: int
+## Quanto o jogador pode ter do item (o Stack do Hercules; o item_db do TMW não
+## tem). 0 = o padrão, a configuração SETTING_MAX_STACK. Ver maxStack().
+@export var stack: int
 @export var atk: int
 @export var def: int
 ## Alcance do ataque da arma, em tiles.
@@ -79,12 +83,6 @@ enum Loc {
 ## Como o useScript, para quando o item é equipado (o EquipScript do item_db).
 ## '' = nenhum. Ainda não roda: o PlayerServer equipa, mas não tem atributos.
 @export var equipScript: String
-## Quanto o jogador pode ter do item (o Stack do Hercules; o item_db do TMW não
-## tem). 0 = o padrão, a configuração SETTING_MAX_STACK. Ver maxStack().
-@export var stack: int
-## A bolsa do item (as moedas, os itens de quest...), que o cliente pode mostrar
-## numa aba à parte. '' = o inventário, o único que conta espaços. Ver slotsFor().
-@export var bag: String
 
 ## O padrão do stack (o MAX_AMOUNT do TMW).
 const SETTING_MAX_STACK := 'gdmana/items/max_stack'
@@ -97,11 +95,11 @@ func maxStack() -> int:
 ## Se o item se empilha (o contrário do itemdb_isequip2 do tmwa): o equipamento
 ## não, e cada um ocupa um espaço.
 func isStackable() -> bool:
-	return type in [Type.HEALING, Type.USABLE, Type.ETC, Type.CARD, Type.ARROW]
+	return type in [Type.HEALING, Type.USABLE, Type.ETC, Type.CARD, Type.ARROW, Type.COIN]
 
-## Quantos espaços do inventário [param amount] do item ocupam.
+## Quantos espaços do inventário [param amount] do item ocupam (a moeda, nenhum).
 func slotsFor(amount: int) -> int:
-	if amount <= 0 or not bag.is_empty(): return 0
+	if amount <= 0 or type == Type.COIN: return 0
 	return 1 if isStackable() else amount
 
 ## o preço de venda (o sell, ou metade do price se ele é 0)
