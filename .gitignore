@@ -18,5 +18,8 @@ mono_crash.*.json
 # Claude Code (configurações pessoais)
 .claude/settings.local.json
 
+# godot-sqlite: baixado pelo addons/gdManaTools/installSqlite.gd
+addons/godot-sqlite/
+
 # Anotações locais (não publicar)
 *.local.md

@@ -90,6 +90,9 @@ func _ready() -> void:
 	checa(store.loadPlayer(_jogador('e', 'Futuro')) == ERR_INVALID_DATA, 'a versão 99 não carrega (erro esperado)')
 	store.erasePlayer('Futuro')
 
+	a.baseLevel = 10
+	_sqlite(a)
+
 	print()
 	if falhas.is_empty():
 		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
@@ -98,6 +101,50 @@ func _ready() -> void:
 	map.queue_free()
 	await get_tree().process_frame
 	get_tree().quit(1 if falhas else 0)
+
+## O mesmo jogador no SqlitePlayerStore, e a transação do saveMany: um gatilho
+## recusa o jogador 'Falha', e o outro do mesmo saveMany não muda.
+func _sqlite(a: PlayerServer) -> void:
+	print('\n--- SqlitePlayerStore ---')
+	if not SqlitePlayerStore.available():
+		print_rich('  [color=yellow]pulado[/color]  falta a extensão (addons/gdManaTools/installSqlite.gd)')
+		return
+	var banco := PASTA.path_join('players.db')
+	for sufixo in ['', '-wal', '-shm']:
+		DirAccess.remove_absolute(banco + sufixo)
+	var store := SqlitePlayerStore.new(banco)
+	checa(store.savePlayer(a) == OK, 'salva')
+	checa(store.hasPlayer('Ana Maria') and not store.hasPlayer('ana maria'), 'hasPlayer')
+	store.close()
+	store = SqlitePlayerStore.new(banco)
+	var b := _jogador('s1', 'Ana Maria')
+	checa(store.loadPlayer(b) == OK, 'carrega de outra conexão')
+	var da := a.toData()
+	var db_ := b.toData()
+	for key in da:
+		checa(da[key] == db_.get(key), '%s: %s' % [key, db_.get(key)])
+
+	store._query("CREATE TRIGGER falha BEFORE INSERT ON players WHEN NEW.name = 'Falha' "
+		+ "BEGIN SELECT RAISE(ABORT, 'teste'); END")
+	var mudado := a.toData()
+	mudado.baseLevel = 99
+	checa(store.saveMany({'Ana Maria': mudado, 'Falha': {name = 'Falha'}}) == FAILED,
+		'o saveMany com uma falha devolve erro (erro esperado)')
+	checa(store.loadData('Ana Maria').baseLevel == 10, 'e não salva o outro: nível %d' % store.loadData('Ana Maria').baseLevel)
+	checa(store.saveMany({'Ana Maria': mudado, 'Bia': {name = 'Bia'}}) == OK
+		and store.loadData('Ana Maria').baseLevel == 99, 'sem a falha, salva os dois')
+
+	checa(store.saveData('A/B', {name = 'A/B'}) == OK and store.saveData('A_B', {name = 'A_B'}) == OK,
+		'A/B e A_B são dois jogadores')
+	checa(store.playerNames() == PackedStringArray(['A/B', 'A_B', 'Ana Maria', 'Bia']), 'playerNames: %s' % store.playerNames())
+	checa(store.erasePlayer('A/B') == OK and not store.hasPlayer('A/B') and store.hasPlayer('A_B'), 'apaga A/B')
+	checa(store.erasePlayer('A/B') == ERR_DOES_NOT_EXIST, 'apagar de novo')
+	checa(store.loadPlayer(_jogador('s2', 'Novo')) == ERR_DOES_NOT_EXIST, 'personagem novo')
+	store.saveData('Futuro', {version = 99, name = 'Futuro'})
+	checa(store.loadPlayer(_jogador('s3', 'Futuro')) == ERR_INVALID_DATA, 'a versão 99 não carrega (erro esperado)')
+	store._query("UPDATE players SET data = 'lixo' WHERE name = 'Bia'")
+	checa(store.loadPlayer(_jogador('s4', 'Bia')) == ERR_FILE_CORRUPT, 'dados que não se leem (erro esperado)')
+	print('  o banco: %s' % ProjectSettings.globalize_path(banco))
 
 var _soltos: Array[PlayerServer] = []
 
