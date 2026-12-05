@@ -77,6 +77,10 @@ func _checagemFloresta():
 	_florestaCorda6()
 
 func _florestaCorda6():
+	if not checkItems({}, {Item.corda: 1}):
+		# a quest fica em 2 (pago): a corda sai quando o jogador voltar
+		dialog('Pescador: Já tenho tudo para fazer a sua corda, mas você não tem espaço para carregá-la. Abra espaço e volte aqui.')
+		return
 	narrator(
 		'O pescador guarda o dinheiro em um dos bolsos e no outro as raízes.',
 		'Ele vai até a parte de trás da sua casa e traz um pote de conteúdo oleoso com um cheiro igual ao de peixe.',

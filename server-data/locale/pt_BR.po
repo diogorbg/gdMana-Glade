@@ -298,31 +298,35 @@ msgstr "{Sailors}: Este náufrago precisa de ajuda, vamos ao resgate!"
 msgid "The sailors take you aboard their ship."
 msgstr "Os marinheiros levam você a bordo do navio deles."
 
-#: server-data/npcs/items/croconut.gd:19
+#: server-data/npcs/items/croconut.gd:21
+msgid "You don't have room for the parts of this {croconut}."
+msgstr "Você não tem espaço para as partes deste {croconut}."
+
+#: server-data/npcs/items/croconut.gd:23
 msgid "Do you want to cut this {croconut}?"
 msgstr "Você quer cortar este {croconut}?"
 
-#: server-data/npcs/items/croconut.gd:23
+#: server-data/npcs/items/croconut.gd:27
 msgid "Which of your weapons do you want to use in order to cut this {croconut}?"
 msgstr "Qual de suas armas você quer usar para cortar este {croconut}?"
 
-#: server-data/npcs/items/croconut.gd:30
+#: server-data/npcs/items/croconut.gd:34
 msgid "Bare Hands"
 msgstr "Mãos nuas"
 
-#: server-data/npcs/items/croconut.gd:40
+#: server-data/npcs/items/croconut.gd:44
 msgid "You hit too hard with your fist, you destroyed your {croconut}."
 msgstr "Você bateu forte demais com o punho e destruiu seu {croconut}."
 
-#: server-data/npcs/items/croconut.gd:43
+#: server-data/npcs/items/croconut.gd:47
 msgid "Your hands are too weak, you did not succeed in opening this {croconut}."
 msgstr "Suas mãos são muito fracas, você não conseguiu abrir este {croconut}."
 
-#: server-data/npcs/items/croconut.gd:48
+#: server-data/npcs/items/croconut.gd:52
 msgid "You opened the {croconut} in two parts, but you crushed one of them."
 msgstr "Você abriu o {croconut} em duas partes, mas esmagou uma delas."
 
-#: server-data/npcs/items/croconut.gd:52
+#: server-data/npcs/items/croconut.gd:56
 msgid "You perfectly cut your {croconut} into two edible parts."
 msgstr "Você cortou perfeitamente seu {croconut} em duas partes comestíveis."
 
@@ -530,7 +534,11 @@ msgstr "Parado"
 msgid "."
 msgstr ","
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:110
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:106
+msgid "Fred the Guide: I wanted to give you something, but you don't have room for it."
+msgstr "Fred o Guia: Eu queria lhe dar uma coisa, mas você não tem espaço para ela."
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:109
 msgid "Fred the Guide: Hey, you've been doing good, let me give you this."
 msgstr "Fred o Guia: Hey, você está indo muito bem, deixe-me lhe dar isto."
 

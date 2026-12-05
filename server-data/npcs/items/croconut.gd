@@ -16,6 +16,10 @@ class_name ITEM_Croconut extends NpcBase
 func _onUse():
 	#setTextVars({'croconut': db.getItemTag(Item.croconut)})
 	setTextVars({'croconut': getItemName(Item.croconut)})
+	if not checkItems({Item.croconut: 1}, {Item.halfCroconut: 2}):
+		# Você não tem espaço para as partes deste {croconut}.
+		narrator(l("You don't have room for the parts of this {croconut}."))
+		return
 	narrator(l("Do you want to cut this {croconut}?"))
 	if await askYesNo(): await _weapon()
 

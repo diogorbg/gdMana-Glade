@@ -42,22 +42,28 @@ func _onTalk():
 
 	var pedidos := escolha + 1
 	var recebidos := 0
+	var cheio := false
 	var premios: Dictionary[Item, int] = {}
 	while recebidos < pedidos and getQuest(Quest.mobPt) >= getQuest(Quest.tvis):
-		var premio := _darPremio()
+		var premio := PREMIOS[rand(PREMIOS.size())]
+		if not _darPremio(premio):
+			cheio = true
+			break
 		premios[premio] = premios.get(premio, 0) + 1
 		recebidos += 1
 	if recebidos == 1:
 		narrator('Você ganhou 1 %s!' % getItemName(premios.keys()[0]))
-	else:
+	elif recebidos > 1:
 		await pageText('# Seus prêmios\n\n{premios}\n\nRestam **{pontos}** Pontos de Monstro.',
 			{'premios': mdItems(premios), 'pontos': getQuest(Quest.mobPt)})
-	if recebidos < pedidos: narrator('Parece que seus Pontos de Montro eram mais estimados.')
+	if cheio:
+		dialog('Verônica (Premiação): Seu inventário está cheio! Abra espaço e volte para trocar o resto dos seus pontos.')
+	elif recebidos < pedidos:
+		narrator('Parece que seus Pontos de Montro eram mais estimados.')
 
-## SUB_give_item
-func _darPremio() -> Item:
+## SUB_give_item: só cobra os pontos se o prêmio couber.
+func _darPremio(premio: Item) -> bool:
+	if not addItem(premio): return false
 	setQuest(Quest.mobPt, getQuest(Quest.mobPt) - getQuest(Quest.tvis))
 	setQuest(Quest.tvis, getQuest(Quest.tvis) + 1)
-	var premio := PREMIOS[rand(PREMIOS.size())]
-	addItem(premio)
-	return premio
+	return true

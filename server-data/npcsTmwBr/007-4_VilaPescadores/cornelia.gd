@@ -100,10 +100,10 @@ func _entregarCesta():
 	setQuest(Quest.praia, 4)
 
 func _tortaPronta():
-	##fixme: o gdMana ainda não tem limite de inventário (@inventorylist_count)
-	#if inventarioCheio and not hasItem(Item.tortaMaca):
-		#_cheio()
-		#return
+	# as 15 fatias e a da prima
+	if not checkItems({}, {Item.tortaMaca: 16}):
+		_cheio()
+		return
 	setQuestTime(Quest.praia, 0)
 	dialog(
 		'Cornélia: A torta de maçã está pronta!',
@@ -136,10 +136,9 @@ func _roloMacarrao():
 		'Cornélia: Eu gostaria muito de te ajudar em sua jornada, mas não tenho muito a oferecer.',
 	)
 	await select('Eu não recusaria ajuda dada de bom grado.')
-	##fixme: o gdMana ainda não tem limite de inventário (@inventorylist_count)
-	#if inventarioCheio and not hasItem(Item.roloMacarrao):
-		#_cheio()
-		#return
+	if not checkItems({}, {Item.roloMacarrao: 1}):
+		_cheio()
+		return
 	dialog('Cornélia: Neste caso fique com este Rolo de Macarrão. Não é exatamente uma arma, mas servirá para matar alguns Vermes.')
 	addItem(Item.roloMacarrao)
 	setQuest(Quest.praia, 7)

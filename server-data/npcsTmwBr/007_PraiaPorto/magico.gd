@@ -88,12 +88,16 @@ func _semBilhete():
 	#await select('Ops! Tinha me esquecido deste detalhe.', 'Heheh... é véro!', 'Oo')
 
 func _entregarPremio():
-	dialog(
-		'Miraj, o mágico: Parabéns! Você achou o meu coelho!',
-		'Miraj, o mágico: E como prometido, aqui está o grande prêmio. =)',
-	)
+	dialog('Miraj, o mágico: Parabéns! Você achou o meu coelho!')
+	if not checkItems({}, {PREMIO: 1}):
+		# o prêmio fica guardado até o jogador voltar com espaço
+		dialog(
+			'Miraj, o mágico: Mas como vou te dar o grande prêmio se não tem espaço nem em seus bolsos?',
+			'Miraj, o mágico: Abra espaço e volte para buscá-lo. =)',
+		)
+		return
+	dialog('Miraj, o mágico: E como prometido, aqui está o grande prêmio. =)')
 	await next()
-	##fixme: o gdMana ainda não tem limite de inventário: o prêmio sempre cabe.
 	player.temp['CARTOLA_premio'] = false
 	addItem(PREMIO)
 	narrator('Você recebeu [Orelhas de Lebre].')
@@ -108,7 +112,7 @@ func _comprarBilhete():
 	var quantos := await select('Apenas 1 (500 GP)', 'Apenas 2 (1.000 GP)', 'Apenas 3 (1.500 GP)', 'Nenhum') + 1
 	if quantos < 1 or quantos > 3: return
 
-	if not changeItems({Item.gold: 500 * quantos}, {Item.bilheteMagico: quantos}):
+	if not hasItem(Item.gold, 500 * quantos):
 		# _semGrana
 		dialog(
 			'Miraj, o mágico: Você não tem grana o suficiente para comprar os bilhetes.',
@@ -116,6 +120,13 @@ func _comprarBilhete():
 		)
 		narrator('Ao dizer estas palavras, Miraj, tira uma moeda de sua orelha.')
 		dialog('Miraj, o mágico: Mas esta moeda não vale... ela é minha. XD')
+		return
+	if not changeItems({Item.gold: 500 * quantos}, {Item.bilheteMagico: quantos}):
+		# _semEspaco
+		dialog(
+			'Miraj, o mágico: Como você quer comprar um bilhete se não tem espaço nem em seus bolsos?',
+			'Miraj, o mágico: Você quer que eu faça mágica?!',
+		)
 		return
 	dialog('Miraj, o mágico: Aqui estão os seus bilhetes.')
 

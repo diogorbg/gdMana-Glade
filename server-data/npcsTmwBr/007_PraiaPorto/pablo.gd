@@ -103,13 +103,12 @@ func _trouxeRosa():
 	)
 
 func _premioFacao():
-	##fixme: o gdMana ainda não tem limite de inventário (@inventorylist_count)
-	#if inventarioCheio:
-		#dialog(
-			#'Pablo o pescador: Pretendia lhe dar algo, mas parece que seu inventário está cheio.',
-			#'Pablo o pescador: Volte mais tarde.',
-		#)
-		#return
+	if not checkItems({}, {Item.facao: 1}):
+		dialog(
+			'Pablo o pescador: Pretendia lhe dar algo, mas parece que seu inventário está cheio.',
+			'Pablo o pescador: Volte mais tarde.',
+		)
+		return
 	dialog(
 		"Pablo o pescador: Voltando ao assunto do 'Rolo de Macarrão'...",
 		'Pablo o pescador: Definitivamente um Rolo de Macarrão não é uma arma. Este Facão é que é uma arma.',

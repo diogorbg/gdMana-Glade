@@ -18,27 +18,27 @@ func _onTalk():
 		return
 	match getQuest(Quest.bauCamelia):
 		2:
-			_abrir('Você o abriu o baú e encontrou uma [Faca Afiada]!', Item.facaAfiada)
-			setQuest(Quest.bauCamelia, 3)
+			if _abrir('Você o abriu o baú e encontrou uma [Faca Afiada]!', Item.facaAfiada):
+				setQuest(Quest.bauCamelia, 3)
 		6:
-			_abrir('Você o abriu o baú e encontrou uma [Adaga]!', Item.adaga)
-			setQuest(Quest.bauCamelia, 7)
+			if _abrir('Você o abriu o baú e encontrou uma [Adaga]!', Item.adaga):
+				setQuest(Quest.bauCamelia, 7)
 		10:
-			_abrir('Você o abriu o baú e encontrou um [Short de Algodão]!', Item.shortAlgodao)
-			setQuestBit(Quest.questMask1, Mask1.CAMELIA_BAU)
-			setQuest(Quest.bauCamelia, 0)
+			if _abrir('Você o abriu o baú e encontrou um [Short de Algodão]!', Item.shortAlgodao):
+				setQuestBit(Quest.questMask1, Mask1.CAMELIA_BAU)
+				setQuest(Quest.bauCamelia, 0)
 		_:
 			_vazio()
 
-func _abrir(texto: String, item: Item):
-	##fixme: o gdMana ainda não tem limite de inventário (@inventorylist_count)
-	# O original conferia a Chave do Tesouro (537) no lugar do item do baú.
-	#if inventarioCheio and countItem(Item.chaveTesouro) > 1:
-		#dialog('Baú de Achados e Perdidos: Você não tem espaço para carregar o que se encontra dentro do baú. Talvez você deva tentar novamente mais tarde.')
-		#_vazio() # o original não tinha close depois do _lotado
-		#return
+## Troca a chave pelo item do baú. Devolve se trocou.
+func _abrir(texto: String, item: Item) -> bool:
+	# O original conferia a Chave do Tesouro (537) no lugar da do baú, e caía no
+	# _vazio depois do _lotado (faltava o close).
+	if not changeItems({Item.chaveBau: 1}, {item: 1}):
+		dialog('Baú de Achados e Perdidos: Você não tem espaço para carregar o que se encontra dentro do baú. Talvez você deva tentar novamente mais tarde.') # _lotado
+		return false
 	dialog('Baú de Achados e Perdidos: ' + texto)
-	changeItems({Item.chaveBau: 1}, {item: 1})
+	return true
 
 func _vazio():
 	dialog('Baú de Achados e Perdidos: Infelizmente, não há nada no baú.')

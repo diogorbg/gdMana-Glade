@@ -90,8 +90,7 @@ func _testFake(vaga: int):
 		narrator(' * Comando de Ajuda → @wgm <explicação>[br] * Acesso ao Fórum → forums.themanaworld.com.br')
 		return
 	#npctalk("##0XD "+strcharinfo(0)+" recebeu o prêmio de ##3"+qtd+"##0 unidade(s) de '##3ID"+id+"##0'!")
-	addItem(itens[vaga] as Item, quantidades[vaga])
-	_limpar(vaga)
+	_entregar(vaga)
 
 # --- Menu do GM -----------------------------------------------------------
 
@@ -163,7 +162,13 @@ func _erroAdd(vaga: int):
 
 func _delNome(vaga: int):
 	#npctalk("##0=( "+strcharinfo(0)+" removeu o seu prêmio de '##3"+$ArautoPremidador_ItemID[@menu]+"##0'!")
-	addItem(itens[vaga] as Item, quantidades[vaga])
+	_entregar(vaga)
+
+## Dá o prêmio da vaga a quem fala e a esvazia. Sem espaço, o prêmio fica.
+func _entregar(vaga: int):
+	if not addItem(itens[vaga] as Item, quantidades[vaga]):
+		dialog('Arauto Premiador: =( Você não tem espaço para carregar este prêmio! Abra espaço e volte para buscá-lo.')
+		return
 	_limpar(vaga)
 
 func _limpar(vaga: int):

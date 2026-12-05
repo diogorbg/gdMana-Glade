@@ -323,16 +323,14 @@ func _comprarBilhete() -> bool:
 		narrator('Ao dizer estas palavras, Miraj, tira uma moeda de sua orelha.')
 		dialog('Miraj, o mágico: Mas esta moeda não vale... ela é minha. XD')
 		return false
-	##fixme: o gdMana ainda não tem limite de inventário (@inventorylist_count)
-	#if inventarioCheio:
-		#dialog(
-			#'Miraj, o mágico: Como você quer comprar um bilhete se não tem espaço nem em seus bolsos?',
-			#'Miraj, o mágico: Você quer que eu faça mágica?!',
-		#)
-		#return false
-
+	if not changeItems({Item.gold: 500 * quantos}, {Item.bilheteMagico: quantos}):
+		# _semEspaco
+		dialog(
+			'Miraj, o mágico: Como você quer comprar um bilhete se não tem espaço nem em seus bolsos?',
+			'Miraj, o mágico: Você quer que eu faça mágica?!',
+		)
+		return false
 	dialog('Miraj, o mágico: Aqui estão os seus bilhetes.')
-	changeItems({Item.gold: 500 * quantos}, {Item.bilheteMagico: quantos})
 	return true
 
 # --- Informações ----------------------------------------------------------

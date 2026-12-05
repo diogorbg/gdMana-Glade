@@ -101,11 +101,10 @@ func _decimal(valor: float) -> String: return String.num(valor, 1).replace('.', 
 
 ## S_Grad: o presente de quem já viu as regras e chegou ao nível 10.
 func _graduacao():
-	##fixme: o gdMana ainda não tem limite de inventário (@inventorylist_count)
-	#if inventarioCheio:
-		## Fred o Guia: Eu queria lhe dar uma coisa, mas você não tem espaço para ela.
-		#dialog(l("Fred the Guide: I wanted to give you something, but you don't have room for it."))
-		#return
+	if not checkItems({}, {Item.chapeuGraduacao: 1}):
+		# Fred o Guia: Eu queria lhe dar uma coisa, mas você não tem espaço para ela.
+		dialog(l("Fred the Guide: I wanted to give you something, but you don't have room for it."))
+		return
 	# Fred o Guia: Hey, você está indo muito bem, deixe-me lhe dar isto.
 	dialog(l("Fred the Guide: Hey, you've been doing good, let me give you this."))
 	addItem(Item.chapeuGraduacao)

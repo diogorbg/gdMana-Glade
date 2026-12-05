@@ -88,7 +88,9 @@ func mobContagem(maximo: int, quest: Quest, flag: String) -> void:
 ## magico.gd), uma vez por sessão.
 func bilheteVermeGuloso() -> void:
 	if player.temp.get('bilheteVerme', 0) > 1: return
-	addItem(Item.bilheteMagico)
+	if not addItem(Item.bilheteMagico):
+		player.message('Encontrei um Bilhete Mágico, mas não tenho espaço para carregá-lo!')
+		return
 	player.temp['bilheteVerme'] = 2
 	player.message('Consegui um Bilhete Mágico!')
 
