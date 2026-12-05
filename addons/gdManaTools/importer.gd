@@ -31,7 +31,7 @@ func _get_import_order() -> int:
 	return 0
 
 func _get_format_version() -> int:
-	return 3 # 3: ItemRes no formato do item_db (type e loc em número, sem desc)
+	return 4 # 4: stack e bag
 
 func _can_import_threaded() -> bool:
 	return false # grava o script do enum

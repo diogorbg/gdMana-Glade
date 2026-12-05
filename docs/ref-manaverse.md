@@ -48,7 +48,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `TmwControl.Action.TAKE` (a até 1 tile) | `being/localplayer.cpp:514` `LocalPlayer::pickUp` (o 3x3 em `:521`) | perto, pega; longe, anda até o item e pega ao chegar |
 | a ação `pickup` (`TmwControl._takeNear`) | `being/localplayer.cpp:1612` `LocalPlayer::pickUpItems`; a tecla em `input/inputactionmap.h:277` (`keyPickup`) | o item do tile do jogador; sem ele, um em volta. A tecla Z (o botão 1 do controle de lá vira o A daqui) |
 | a ação `attack` (`TmwControl._aimAround`) | `actions/actions.cpp:915` `targetAttack` (`progs/manaverse/`); a tecla em `input/inputactionmap.h:119` (`keyTargetAttack`, o LCtrl) | o alvo marcado, senão o monstro vivo mais perto (lá, até 90 tiles; aqui, `AUTO_RADIUS`, e pela `_priority`). O X do controle é nosso |
-| `TmwWorld._onPickedUp` e `_onPickupFailed` | `being/localplayer.cpp:972` e `:1011` (`addMessageToQueue` com o `PICKUP_INFO`), `gui/userpalette.cpp:245` (`0x28dc28`); a recusa em `:942` | o nome do item pego e o "Item belongs to someone else." traduzido |
+| `TmwWorld._onPickedUp` e `_onPickupFailed` | `being/localplayer.cpp:972` e `:1011` (`addMessageToQueue` com o `PICKUP_INFO`), `gui/userpalette.cpp:245` (`0x28dc28`); as recusas em `:918` (o `Pickup` em `enums/being/pickup.h:31`) | o nome do item pego e as recusas traduzidas: "Item belongs to someone else.", "Inventory is full.", "Stack is too big." e "Item is too heavy." |
 
 ## Jogador (`addons/manaGlade/tmwPlayer.gd`)
 

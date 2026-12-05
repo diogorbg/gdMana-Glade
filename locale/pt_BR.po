@@ -161,6 +161,18 @@ msgstr "nível %d!"
 msgid "Item belongs to someone else."
 msgstr "O item é de outra pessoa."
 
+#: addons/manaGlade/tmwWorld.gd
+msgid "Item is too heavy."
+msgstr "O item é pesado demais."
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Inventory is full."
+msgstr "O inventário está cheio."
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Stack is too big."
+msgstr "A pilha passaria do máximo."
+
 #: addons/manaGlade/ui/tmwDeathNotice.gd
 msgid "You are dead."
 msgstr "Você morreu."

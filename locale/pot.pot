@@ -155,6 +155,18 @@ msgstr ""
 msgid "Item belongs to someone else."
 msgstr ""
 
+#: addons/manaGlade/tmwWorld.gd
+msgid "Item is too heavy."
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Inventory is full."
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Stack is too big."
+msgstr ""
+
 #: addons/manaGlade/ui/tmwDeathNotice.gd
 msgid "You are dead."
 msgstr ""

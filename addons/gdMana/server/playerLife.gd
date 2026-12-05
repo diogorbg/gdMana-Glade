@@ -251,10 +251,11 @@ func _forgetOtherCopies() -> void:
 
 ## O pegar do cliente (o clif_parse_TakeItem e o pc_takeitem do eAthena): pega o
 ## item [param floorId] do chão do mapa do jogador, a até 1 tile dele, se é a
-## vez dele (Map.FloorItem.canBeTakenBy; senão, o sinal pickupFailed). O item
+## vez dele (Map.FloorItem.canBeTakenBy) e se cabe no inventário (fitItems);
+## senão, o sinal pickupFailed, com o motivo, e o item fica no chão. O item
 ## vai para o inventário (pickedUp) e sai do chão (Map.floorItemRemoved, com o
 ## jogador). O PlayerCombat também para o ataque. Devolve se pegou. Ainda não
-## há o peso nem o limite do inventário.
+## há o peso.
 func takeItem(floorId: int) -> bool:
 	var map := get_parent() as Map
 	if not map or not _canAct('takeItem'): return false
@@ -268,7 +269,11 @@ func takeItem(floorId: int) -> bool:
 		return false
 	if not fi.canBeTakenBy(self):
 		debugVar('takeItem: o item %d (%s) ainda é de outro.' % [floorId, _itemKey(fi.item)])
-		pickupFailed.emit(floorId)
+		pickupFailed.emit(floorId, PlayerSession.PickupFail.DROP_STEAL)
+		return false
+	var fail := fitItems({fi.item: fi.amount})
+	if fail != PlayerSession.PickupFail.OKAY:
+		pickupFailed.emit(floorId, fail)
 		return false
 	addItem(fi.item, fi.amount)
 	pickedUp.emit(fi.item, fi.amount)

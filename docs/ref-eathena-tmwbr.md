@@ -86,7 +86,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | tile do item | `map/map.c:815` `map_searchrandfreecell` | o sorteio no 3x3 | — |
 | `FLOOR_ITEM_LIFETIME`, `Map.clearFloorItem` | `flooritem_lifetime` (`conf/battle_athena.conf:78`), `map/map.c:788` `map_clearflooritem_timer` | 120 s | — |
 | `Map.makeItem` | `map/script.c:3080` `buildin_makeitem` | o item e a quantidade, em volta do tile, sem dono | o mapa vai pelo `Map` (`map.getMap(id)`, e não o nome ou `"this"`); o item pelo nome e o sorteado (id negativo) |
-| `PlayerServer.takeItem` | `map/clif.c:7603` `clif_parse_TakeItem`, `map/pc.c:3621` `pc_takeitem` | vivo, sem NPC, a até 1 tile; os donos repetidos; para o ataque (pelo `Map.floorItemRemoved`) | peso (`pc_additem` falha) |
+| `PlayerServer.takeItem` | `map/clif.c:7603` `clif_parse_TakeItem`, `map/pc.c:3621` `pc_takeitem` | vivo, sem NPC, a até 1 tile; os donos repetidos; o item que não cabe fica no chão (`pickupFailed` com o motivo); para o ataque (pelo `Map.floorItemRemoved`) | peso |
 | `Map.FloorItem._ownerAllows` | `map/pc.c:3583` `can_pick_item_up_from` | ninguém, ele mesmo, fora do jogo ou do mapa, a mais de 20 tiles (`drop_pickup_safety_zone`, o padrão em `map/battle.c:5478`) | grupo e casamento |
 | `PlayerServer.dropItem` | `map/clif.c:7643` `clif_parse_DropItem`, `map/pc.c:3545` `pc_dropitem` | vivo, sem NPC; o equipamento não se larga (o `FIXME TMW-BR`, `type > 3` menos a flecha); o `pc_unequipinvyitem`; no tile do jogador, sem dono | o mapflag `no_player_drops`; troca e armazém; sem tile livre, lá o item some do inventário |
 
@@ -112,6 +112,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `toData` (o morto e o mapa) | `map/pc.c:451` `pc_makesavestatus` | o morto é salvo com a vida do `respawn`, no ponto de retorno | lá, o jogador vivo também muda (o `pc_setrestartvalue`); o mapa `nosave` (salva noutro lugar); a cor da roupa |
 | `isInvincible`, `endInvincible` | `map/pc.c:193` `pc_setinvincibletimer` (no `clif_parse_LoadEndAck`, `map/clif.c:6803`) | 5 s; acaba ao andar, usar item ou atacar (`map/clif.c:7008`, `:7687`, `:7413`) | — |
 | `addItem` / `delItem` | `map/pc.c:3446` `pc_additem`, `:3511` `pc_delitem` | o item zerado sai do corpo antes | — |
+| `PlayerItems.fitItems`, `ItemRes.maxStack`/`slotsFor` | `map/pc.c:3295` `pc_checkadditem`, `:3446` `pc_additem`; `common/mmo.h:25` `MAX_INVENTORY`, `:26` `MAX_AMOUNT` | os espaços (o equipamento, um por unidade) e o máximo da pilha, os dois por configuração e o máximo também por item (o `Stack` do Hercules); as bolsas (`bag`) não contam; o `getitem` que não cabe não joga o item no chão: o `addItem` devolve `false` | peso (`TOO_HEAVY`) |
 | `useItem` / `ItemUse` | `map/pc.c:3718` `pc_useitem` | gasta um depois dos comandos | — |
 | `itemHeal` | `map/script.c:2392` `buildin_itemheal` | a cura entra de uma vez | lá vem aos poucos (0,5 s) |
 | `equip` / `unequip` | `map/pc.c:7445` `pc_equipitem`, `:7622` `pc_unequipitem` | todas as posições do `loc` | regra dos acessórios `0x88` |

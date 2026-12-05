@@ -210,6 +210,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `delItemAll(Item.x)` | Tira todos (atalho para `delItem(x, countItem(x))`); devolve quantos tirou. |
 | `changeItems(take, give)` | Troca atômica: tira `take` e dá `give`, ou nada. Ex.: `changeItems({Item.croconut: 1}, {Item.halfCroconut: 2})`. |
 | `checkItems(take, give)` | Os mesmos argumentos do `changeItems`, só confere se a troca é possível. |
+| `player.fitItems(give, take)` | Se os itens cabem no inventário (espaços e máximo da pilha): `OKAY`, `INV_FULL` ou `STACK_FULL`. |
 | `questStateError(Quest.x)` | Estado de quest inesperado: avisa o jogador e registra o erro com a linha do NPC. |
 | `warning(msg)` | Aviso com arquivo e linha do script do NPC. |
 | `hasUnread()` | Há fala nova desde a última pausa? Ex.: `if hasUnread(): await close()`. |

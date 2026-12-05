@@ -25,7 +25,7 @@ Adicionar uma linha em `server-data/db/items.tsv` (no editor, aba TSV → **Linh
 
 ### Novo campo de item
 
-Só se ele existe no `item_db.txt`. `@export var` no `ItemRes` (int, float, bool, String ou enum) + coluna com o mesmo nome no `items.tsv`. Enum se escreve pelo número ou pelo nome, sem diferenciar caixa (`2` ou `usable`). Coluna que o `ItemRes` não tem é erro. Célula vazia vale 0 (o zero do tipo). Descreva a coluna no topo do `items.tsv` (`# @campo(tipo): texto`). Ao mudar o formato do recurso importado, suba `_get_format_version()` no `importer.gd`.
+Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa no código (como o `stack` e o `bag`, `docs/gdmana.md`, "Limite do inventário"): essas ficam depois do `equipScript`. `@export var` no `ItemRes` (int, float, bool, String ou enum) + coluna com o mesmo nome no `items.tsv`. Enum se escreve pelo número ou pelo nome, sem diferenciar caixa (`2` ou `usable`). Coluna que o `ItemRes` não tem é erro. Célula vazia vale 0 (o zero do tipo). Descreva a coluna no topo do `items.tsv` (`# @campo(tipo): texto`). Ao mudar o formato do recurso importado, suba `_get_format_version()` no `importer.gd`.
 
 ## `server-data/npcsTmwBr/mobs.tsv`
 

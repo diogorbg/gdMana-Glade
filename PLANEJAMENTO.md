@@ -36,14 +36,15 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá (e, em part
 
 - [ ] Salvar no login, no logout e de tempos em tempos (o `PlayerStore` e o `TextPlayerStore` já existem: `docs/gdmana.md`, "Salvar e carregar").
 - [ ] Salvar os dois lados juntos (`saveMany`) em toda passagem de item entre jogadores (troca, item do chão largado por um e pego por outro), e não só no save periódico: com cada jogador salvo numa hora diferente, uma queda entre os dois saves também duplica.
-- [ ] Limite de itens no inventário.
+- [ ] Bolsas no cliente: o `ItemRes.bag` (as moedas, os itens de quest) numa aba à parte do inventário, e o atalho do gold na interface. Escolher as moedas e os itens de quest do TMW-BR que vão para elas (ex.: as Moedas de Cassino, 503).
+- [ ] Loja que cobra em outra moeda (o `price`/`sell` são em gold), como as lojas em item do Hercules.
 - [ ] Equipamento: `mbonus`, flechas, sprite da arma no ataque, equipar pela rede.
 
 ## Combate
 
 - [ ] O `mob_ai_lazy`: o mapa sem jogador ainda pensa a cada 100 ms.
 
-- [ ] Peso: o máximo, a vida que não volta com metade dele, o item do chão que não cabe.
+- [ ] Peso: o máximo (base + STR × 300; a base vem do `job_db1.txt`, 20000 no TMW-BR, e aqui seria dado do jogo), a vida que não volta com metade dele, o item do chão que não cabe.
 - [ ] Nível da profissão e os pontos de habilidade.
 - [ ] Uso de habilidade pelo jogador (botão, alvo, custo e recarga), com o efeito num script do jogo. Depende dos efeitos.
 - [ ] Interface: gastar os pontos de atributo (`statusUp`).

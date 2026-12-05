@@ -26,8 +26,8 @@ signal respawned
 signal leveledUp(level: int)
 ## O item veio do chão.
 signal pickedUp(item: int, amount: int)
-## O item do chão ainda é de outro dono.
-signal pickupFailed(floorId: int)
+## O item do chão não veio: [param reason] diz por quê.
+signal pickupFailed(floorId: int, reason: PickupFail)
 ## Um aviso do servidor (o message do eAthena).
 signal messaged(text: String)
 
@@ -35,6 +35,10 @@ signal messaged(text: String)
 ## são os valores base.
 enum Stat { HP, MAX_HP, SP, MAX_SP, BASE_LEVEL, BASE_EXP, NEXT_BASE_EXP, JOB_EXP, STATUS_POINT,
 	STR, AGI, VIT, INT, DEX, LUK, ATTACK_RANGE }
+
+## Por que o item não entrou no inventário (o PickupFail do tmwa, com os mesmos
+## números).
+enum PickupFail { OKAY = 0, TOO_HEAVY = 2, INV_FULL = 4, STACK_FULL = 5, DROP_STEAL = 6 }
 
 ## O nome do jogador, que o identifica nos golpes do WorldChannel.
 var playerName := ''

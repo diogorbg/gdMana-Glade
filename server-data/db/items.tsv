@@ -6,9 +6,9 @@
 # as células vazias) são os de lá. Célula vazia vale 0, como no eAthena (ele lê
 # com atoi). As linhas "@coluna:" que começam com "Servidor:" dizem o que o
 # eAthena do TMW-BR faz com o campo (conferido no itemdb.c, pc.c, battle.c e
-# npc.c, do tmw-br-dev). O gdMana, por enquanto, só usa o key, o name, o
-# useScript, o loc e o gender (PlayerServer.equip): o resto fica guardado para
-# quando houver loja, atributos e combate.
+# npc.c, do tmw-br-dev). O gdMana, por enquanto, só usa o key, o name, o type, o
+# useScript, o loc e o gender (PlayerServer.equip), o stack e o bag: o resto fica
+# guardado para quando houver loja, atributos e combate.
 #
 # A descrição não é do servidor: fica no items.xml do cliente
 # (client-data/items.xml), com o ícone e o nome que o jogador vê.
@@ -28,6 +28,9 @@
 #   inglês, traduzidos no locale/pt_BR.po). As armas seguem o padrão da Adaga.
 # - def: a Túnica de Seda (720) e o Suéter Vermelho com Decote em V (2060) têm 2,
 #   como os das outras cores. No item_db têm 5 e 8, que parecem erro.
+# - stack e bag: não existem no item_db (são do gdMana). Vêm depois do
+#   equipScript.
+# - O dinheiro é um item (o gold, na bolsa coins), e não o Zeny do eAthena.
 #
 # O item_db tem dois cabeçalhos: vale o segundo (#ID,Name,Label,...,Mbonus,
 # Slot,...), que é o que o itemdb.c lê. O primeiro ainda tem a coluna Job, e o
@@ -75,8 +78,10 @@
 # @equipScript(string): EquipScript. Como o useScript, para quando o item é equipado. Vazio = nenhum. O gdMana já equipa (PlayerServer.equip), mas ainda não roda esta coluna (o jogador não tem atributos), e a importação não a confere.
 # @equipScript: No item_db, era o próprio script (ex.: { bonus bAgi,3; }). Dos itens daqui, só o Boné GM (725) tinha um: { bonus bNoWeaponDamage, 1; bonus bNoMagicDamage, 1; }.
 # @equipScript: Servidor: roda de novo cada vez que ele recalcula os atributos do jogador, com as variáveis @slotId e @itemId.
-id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	useScript	equipScript
-1	gold	Gold	3	1		0
+# @stack(int): Quanto o jogador pode ter do item (o Stack do Hercules). Vazio = o padrão, a configuração gdmana/items/max_stack (30000, o MAX_AMOUNT do TMW).
+# @bag(string): A bolsa do item (ex.: coins), que o cliente pode mostrar numa aba à parte. Vazio = o inventário, o único que tem limite de espaços (gdmana/items/inventory_slots, 100).
+id	key	name	type	price	sell	weight	atk	def	range	mbonus	gender	loc	wlv	lvl	view	useScript	equipScript	stack	bag
+1	gold	Gold	3	1		0												1000000000	coins
 2	crystallizedNectar	Crystallized Nectar	3	100		0
 11	slimeSoap	Slime Soap	3	15		2
 12	johanneKey	La Johanne's Key	3	0		1

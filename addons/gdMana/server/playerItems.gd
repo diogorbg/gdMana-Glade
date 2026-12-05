@@ -22,12 +22,14 @@ func hasItem(item: int, amount := 1) -> bool:
 	debugVar('%s >= %d ... %s' % [_itemKey(item), amount, 'sim' if has >= amount else 'não (tem %d)' % has])
 	return has >= amount
 
-## Dá `amount` (> 0) de `item` ao jogador (getitem do eAthena).
+## Dá `amount` (> 0) de `item` ao jogador (getitem do eAthena). Se não cabe (ver
+## fitItems), não dá nada e devolve false; lá, o item cairia no chão.
 func addItem(item: int, amount := 1) -> bool:
 	if not _validItem(item, 'addItem'): return false
 	if amount <= 0:
 		_error('addItem: a quantidade deve ser positiva (%s += %d).' % [_itemKey(item), amount])
 		return false
+	if fitItems({item: amount}) != PlayerSession.PickupFail.OKAY: return false
 	_changeItem(item, amount)
 	return true
 
@@ -55,8 +57,8 @@ func delItemAll(item: int) -> int:
 	return has
 
 ## Confere se a troca de changeItems(take, give) pode ser feita: se o jogador
-## tem os itens de `take`. Não muda nada. Recebe os mesmos argumentos de
-## changeItems (`give` ainda não é conferido: não há limite de itens).
+## tem os itens de `take` e se os de `give` cabem depois (fitItems). Não muda
+## nada. Recebe os mesmos argumentos de changeItems.
 ## Formato inválido (item inexistente, quantidade não inteira ou <= 0) é erro.
 func checkItems(take: Dictionary, give := {}) -> bool:
 	return _checkItems(take, give, 'checkItems')
@@ -70,16 +72,61 @@ func _checkItems(take: Dictionary, give: Dictionary, caller: String) -> bool:
 		var has: int = items.get(item, 0)
 		debugVar('%s -= %d ... %s' % [_itemKey(item), amount, 'ok' if has >= amount else 'falha (tem %d)' % has])
 		if has < amount: ok = false
-	return ok
+	return ok and fitItems(give, take) == PlayerSession.PickupFail.OKAY
+
+# --- Limite do inventário -------------------------------------------------
+# Como o pc_checkadditem do eAthena, com o maxStack por item (o Stack do
+# Hercules). O inventário (ItemRes.bag vazio) tem inventorySlots() espaços: cada
+# item empilhável ocupa um, e cada equipamento, um por unidade. As outras bolsas
+# (as moedas...) não contam. Ainda não há o peso.
+
+## Quantos espaços o inventário tem (o MAX_INVENTORY do TMW).
+const SETTING_SLOTS := 'gdmana/items/inventory_slots'
+const DEFAULT_SLOTS := 100
+
+static func inventorySlots() -> int:
+	return int(ProjectSettings.get_setting(SETTING_SLOTS, DEFAULT_SLOTS))
+
+## Quantos espaços do inventário estão ocupados.
+func usedSlots() -> int:
+	var n := 0
+	for item in items:
+		var res := Registry.getItem(item)
+		if res: n += res.slotsFor(items[item])
+	return n
+
+## Se os itens de [param give] ({Item.x: quantidade}, já conferidos) cabem
+## depois de tirar os de [param take]: OKAY, STACK_FULL (passaria do maxStack do
+## item) ou INV_FULL (faltam espaços). O inventário que já passou do limite (o
+## jogador carregado depois de uma mudança na configuração) só não pode crescer.
+func fitItems(give: Dictionary, take := {}) -> PlayerSession.PickupFail:
+	var before := usedSlots()
+	var after := before
+	for item in take:
+		var has: int = items.get(item, 0)
+		var res := Registry.getItem(item)
+		after += res.slotsFor(maxi(has - take[item], 0)) - res.slotsFor(has)
+	for item in give:
+		var has: int = maxi(items.get(item, 0) - take.get(item, 0), 0)
+		var res := Registry.getItem(item)
+		var total: int = has + give[item]
+		if total > res.maxStack():
+			debugVar('%s += %d: passa do máximo (%d)' % [_itemKey(item), give[item], res.maxStack()])
+			return PlayerSession.PickupFail.STACK_FULL
+		after += res.slotsFor(total) - res.slotsFor(has)
+	if after > inventorySlots() and after > before:
+		debugVar('inventário cheio: %d de %d espaços' % [after, inventorySlots()])
+		return PlayerSession.PickupFail.INV_FULL
+	return PlayerSession.PickupFail.OKAY
 
 ## Troca atômica: tira os itens de `take` e dá os de `give` ({Item.x: quantidade},
-## sempre positiva), ou não faz nada se o jogador não tem os de `take`.
+## sempre positiva), ou não faz nada se o jogador não tem os de `take` ou se os
+## de `give` não cabem (checkItems).
 ## Como em addItem/delItem, o sentido vem do parâmetro e não do sinal: uma
 ## quantidade negativa numa variável não inverte a troca, é erro.
 ##   changeItems({Item.gold: 50}, {Item.croconut: 1})
 func changeItems(take: Dictionary, give := {}) -> bool:
 	if not _checkItems(take, give, 'changeItems'): return false
-	# a conferência garante que as remoções cabem (limite de itens: não conferido)
 	for item in take: _changeItem(item, -take[item])
 	for item in give: _changeItem(item, give[item])
 	return true

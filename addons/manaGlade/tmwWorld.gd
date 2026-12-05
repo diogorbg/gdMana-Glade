@@ -337,5 +337,11 @@ func _onPickedUp(item: int, amount: int) -> void:
 	_notice(TmwItems.displayNameOf(item) + (' x%d' % amount if amount > 1 else ''), TmwSplashText.COLOR_PICKUP)
 
 
-func _onPickupFailed(_floorId: int) -> void:
-	_notice(tr('Item belongs to someone else.'), TmwSplashText.COLOR_PICKUP)
+func _onPickupFailed(_floorId: int, reason: PlayerSession.PickupFail) -> void:
+	var text: String
+	match reason:
+		PlayerSession.PickupFail.TOO_HEAVY: text = tr('Item is too heavy.')
+		PlayerSession.PickupFail.INV_FULL: text = tr('Inventory is full.')
+		PlayerSession.PickupFail.STACK_FULL: text = tr('Stack is too big.')
+		_: text = tr('Item belongs to someone else.')
+	_notice(text, TmwSplashText.COLOR_PICKUP)

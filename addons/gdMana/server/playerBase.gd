@@ -36,10 +36,10 @@ signal statusChanged(type: Stat, value: int)
 ## O jogador pegou do chão [param amount] do [param item], que já está no
 ## inventário (o clif_additem do pc_takeitem): a deixa do cliente para o aviso.
 signal pickedUp(item: int, amount: int)
-## O jogador tentou pegar o item [param floorId] do chão, mas ainda é a vez de
-## outro dono (o clif_additem com o flag 6, o "Item belongs to someone else."
-## do ManaVerse).
-signal pickupFailed(floorId: int)
+## O jogador tentou pegar o item [param floorId] do chão e não conseguiu (o
+## clif_additem com o flag): ainda é a vez de outro dono (DROP_STEAL), ou o item
+## não cabe no inventário (INV_FULL, STACK_FULL).
+signal pickupFailed(floorId: int, reason: PlayerSession.PickupFail)
 ## Um aviso do servidor ao jogador (o message do eAthena, PlayerServer.message):
 ## a deixa do cliente para mostrá-lo.
 signal messaged(text: String)
