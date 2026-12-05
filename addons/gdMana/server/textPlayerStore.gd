@@ -1,7 +1,7 @@
 ## PlayerStore em texto: um arquivo por jogador, no formato do ConfigFile, para
 ## ler e conferir à mão o que se salva. Os valores simples ficam em [player], e
 ## cada Dictionary (quests, items...) numa seção com o nome dele; itens e
-## equipamento levam o nome do item num comentário.
+## equipamento levam o nome do item num comentário, e os tempos das quests, a data.
 ## Grava por cima do arquivo: se o servidor cair no meio, o jogador se perde.
 ## Serve para testes, não para produção.
 class_name TextPlayerStore extends PlayerStore
@@ -102,9 +102,13 @@ static func _key(key: Variant) -> String:
 			return '"%s"' % text.c_escape()
 	return text
 
-## O comentário da linha: o nome do item (e a posição, no equipamento).
+## O comentário da linha: o nome do item (e a posição, no equipamento), ou a
+## data do tempo da quest.
 static func _note(section: String, key: Variant, value: Variant) -> String:
 	match section:
+		'questTimes':
+			if value is int and value > 0:
+				return Time.get_datetime_string_from_unix_time(value, true) + ' UTC'
 		'items': return Registry.itemName(key)
 		'equipment':
 			var loc: Variant = ItemRes.Loc.find_key(key)
