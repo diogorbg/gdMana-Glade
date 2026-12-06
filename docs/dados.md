@@ -51,7 +51,7 @@ Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa
 
 ## `server-data/db/exp.txt` e `statpoint.txt`
 
-Cópias sem mudança do `db/` do eAthena do TMW-BR (`themanaworld-br/eathena-data/db/`): a exp de cada nível (14 colunas por linha, uma por classe; o gdMana só lê a 1ª, a do Novice; o nível com 0 é o último, o 99) e os pontos de atributo de cada nível (um por linha, para o `resetStatus`). O autoload `db` passa os dois ao `PlayerServer.setupLevels` (`docs/gdmana.md`, "Personagem").
+Do `db/` do eAthena do TMW-BR (`themanaworld-br/eathena-data/db/`), um número por linha: a exp que cada nível pede para o próximo (o nível com 0 é o último, o 99) e os pontos de atributo de cada nível (para o `resetStatus`). O `exp.txt` original tem 14 colunas, os grupos de classe do Ragnarok (7 de exp base e 7 de profissão); no TMW todo personagem é Novice, então ficou só a 1ª (as outras nunca valeram no TMW-BR, que trocou a exp de profissão por fórmula). O `setupLevels` ainda aceita o formato de 14 colunas, lendo a 1ª. A curva é a mesma do TMW (tmwa) até o 98 e a do Moubootaur Legends até o 60. O autoload `db` passa os dois ao `PlayerServer.setupLevels` (`docs/gdmana.md`, "Personagem").
 
 ## NPCs do TMW-BR (`server-data/npcsTmwBr/`)
 

@@ -155,25 +155,24 @@ func readParam(param: Param) -> int:
 ## O maior valor de um atributo base (o max_parameter do battle_athena.conf).
 const MAX_PARAMETER := 99
 
-## A exp que cada nível pede para o próximo (o exp.txt do eAthena, a coluna
-## do Novice): o índice é o nível - 1, e 0 = o último nível. Vazia (o jogo não
-## chamou o setupLevels), ninguém sobe de nível.
+## A exp que cada nível pede para o próximo (o exp.txt): o índice é o
+## nível - 1, e 0 = o último nível. Vazia (o jogo não chamou o setupLevels),
+## ninguém sobe de nível.
 static var expTable := PackedInt64Array()
 ## Os pontos de atributo de cada nível (o statpoint.txt; índice = nível - 1),
 ## que o resetStatus() devolve.
 static var statPointTable := PackedInt32Array()
 
 ## O pc_readdb e o pc_statpointdb do eAthena: lê as tabelas de nível do jogo,
-## nos formatos de lá. [param expTxt] tem 14 números por linha (a 1ª coluna é
-## a do Novice), e [param statPointTxt], um por linha. O jogo chama uma vez, ao
-## iniciar (como o Registry.setup).
+## um número por linha. Do exp.txt do eAthena (14 colunas, uma por classe),
+## vale só a 1ª, a do Novice. O jogo chama uma vez, ao iniciar (como o
+## Registry.setup).
 ##   PlayerServer.setupLevels('res://db/exp.txt', 'res://db/statpoint.txt')
 static func setupLevels(expTxt: String, statPointTxt: String) -> void:
 	expTable.clear()
 	for line in _readLines(expTxt):
-		var fields := line.split(',')
-		if line.begins_with('//') or fields.size() != 14: continue
-		expTable.append(int(fields[0]))
+		if line.begins_with('//'): continue
+		expTable.append(int(line.get_slice(',', 0)))
 	statPointTable.clear()
 	for line in _readLines(statPointTxt):
 		statPointTable.append(int(line))
