@@ -119,6 +119,9 @@ func read(row: Dictionary) -> String:
 	if lvText and (not lvText.is_valid_int() or int(lvText) < 1):
 		return "level: '%s' não é um número maior que 0" % lvText
 	level = int(lvText) if lvText else 1
+	var maxLevel := Registry.skillMaxLevel(skill)
+	if maxLevel and level > maxLevel:
+		return 'level: %d passa do máximo de %s (%d)' % [level, sName, maxLevel]
 	var tName := _cell(row, 'target').to_snake_case().to_upper()
 	if tName and tName not in Target:
 		return "target: '%s' não existe (%s)" % [_cell(row, 'target'), ', '.join(_targetNames())]

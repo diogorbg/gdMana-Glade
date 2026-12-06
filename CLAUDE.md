@@ -20,7 +20,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 | `docs/cenas-de-teste.md` | O que cada cena de teste faz e como dirigi-la no headless (`testePraiaPorto`, `testeRede`, `testeDialogo`...) |
 | `docs/cliente-tmwBr.md` | Mana GlaDe (`addons/manaGlade/`): `TmwData`, `TmxMap`, `TmwSprite` e a tinta, `TmwBeing`/`TmwMob`/`TmwNpc`, `TmwPlayer`, `TmwItems`, o `TmwWorld` (o mundo na tela), o `TmwControl` (os comandos do jogador), o `TmwClient` (a cena que junta tudo), a interface (`ui/`), o fade e os textos no mapa |
 | `docs/combate.md` | Monstros e combate do gdMana (`Mob`, `MobSpawnNode`, `MobStatus`, `MobRes`, `Battle`, `PlayerCombat`) |
-| `docs/dados.md` | `items.tsv`, `spells.tsv` e `mobs.tsv`: colunas, novo item, novo campo de item; NPCs do TMW-BR |
+| `docs/dados.md` | `items.tsv`, `skills.tsv`, `spells.tsv` e `mobs.tsv`: colunas, novo item, novo campo de item, nova skill; NPCs do TMW-BR |
 | `docs/ferramentas.md` | Plugins de editor: `tsvEditor` (aba TSV, tipos das colunas) e `gdManaTools` (importador de itens, POT) |
 | `docs/ref-eathena-tmwbr.md` | **Antes de abrir o código C do eAthena/tmwa:** cada coisa portada → arquivo:linha do original |
 | `docs/ref-manaverse.md` | **Antes de abrir o código do ManaVerse:** cada regra copiada → arquivo:linha |
@@ -72,9 +72,9 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 | `addons/gdMana/client/` | `DialogBox` (`.gd` + `.tscn`), `PageBox` (a janela de página) e o `Markdown` dela, `UiChannel`, `NetDialogClient` e `WorldView` |
 | `addons/manaGlade/` | Biblioteca **Mana GlaDe** (sem `plugin.cfg`): mapas, sprites, seres, jogador, itens, o mundo na tela (`TmwWorld`), o controle (`TmwControl`), a interface (`ui/`) e a cena do cliente (`TmwClient`), e o `bakeTmx.gd` (`docs/cliente-tmwBr.md`). **Não depende do jogo** e, do gdMana, só usa o `shared/` e o `client/`, nunca o `server/`: os dados são achados pelo `TmwData` (configuração `managlade/data/root`), nunca por um caminho fixo. Para conferir, copie a pasta, o `addons/gdMana/shared/` e o `client/` para um projeto vazio e rode `--check-only` em cada `.gd` (para jogar sem o servidor, a `testeSemServidor`, `docs/cenas-de-teste.md`) |
 | `addons/tsvEditor/`, `addons/gdManaTools/` | Plugins de editor (`docs/ferramentas.md`) |
-| `server-data/db/` | `items.tsv` (a tabela de itens, do `item_db.txt` do TMW-BR; `docs/dados.md`), `itemIds.gd` (enum `Item`, **gerado**), `ItemTable` e `spells.tsv` (as magias, do `magic.conf`) |
+| `server-data/db/` | `items.tsv` (a tabela de itens, do `item_db.txt` do TMW-BR; `docs/dados.md`), `itemIds.gd` (enum `Item`, **gerado**), `ItemTable`, `skills.tsv` (as skills, do `skill_db.txt`), `skillIds.gd` (enum `Skill`, **gerado**) e `spells.tsv` (as magias, do `magic.conf`) |
 | `server-data/maps/` | `<id>_grid.res`: as paredes de cada mapa (`MapGrid`), **geradas** pelo `bakeTmx.gd` e citadas pela cena do `Map` |
-| `server-data/npcs/` | O jogo no servidor: `Enums` (enum `Quest`; o `Item` vem do `itemIds.gd`), `ItemDb` (autoload `db`), `NpcBase` e os NPCs portados (`.gd` + `.txt` original); `items/`: scripts de uso de item (`ITEM_*`) |
+| `server-data/npcs/` | O jogo no servidor: `Enums` (enum `Quest`; o `Item` e o `Skill` vêm do `itemIds.gd` e do `skillIds.gd`), `ItemDb` (autoload `db`), `NpcBase` e os NPCs portados (`.gd` + `.txt` original); `items/`: scripts de uso de item (`ITEM_*`) |
 | `server-data/npcsTmwBr/` | NPCs do TMW-BR (mapas 007 e 007-4, `.conf` original ao lado), uma cena `Map` por pasta, e o `mobs.tsv` (`docs/dados.md`) |
 | `server-data/locale/` | Tradução das falas dos NPCs: `server.pot` (**gerado** pelo `exportPot.gd`, não edite) e `pt_BR.po` |
 | `server-data/pages/` | As páginas do `page()` em Markdown, `<id>.<idioma>.md` (`docs/gdmana.md`, "Páginas") |
@@ -119,6 +119,6 @@ Os detalhes estão em `docs/gdmana.md`.
 
 ## Cuidados
 
-- `server-data/db/itemIds.gd` é gerado: não edite, mude o `server-data/db/items.tsv`. Ele fica no git para o projeto compilar num clone novo antes da primeira importação.
+- `server-data/db/itemIds.gd` e `skillIds.gd` são gerados: não edite, mude o `items.tsv` ou o `skills.tsv`. Eles ficam no git para o projeto compilar num clone novo antes da primeira importação.
 - Não edite `.godot/`, `*.import`, `*.res` binários nem os `.glb`. Mantenha os arquivos `.uid` junto dos scripts ao mover/renomear (prefira mover pelo editor). Scripts e cenas em texto dá para mover com `git mv` (com o `.uid`), trocando os `path=` e rodando `--import`. Já os `.glb.import` guardam os caminhos dos sub-recursos extraídos (`.res`, materiais): mova os modelos só pelo editor.
 - `.tscn`/`.tres` podem ser editados como texto, mas preserve `uid`, `ExtResource` ids e `load_steps`. Algumas cenas têm scripts embutidos (`sub_resource type="GDScript"`).

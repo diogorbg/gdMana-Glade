@@ -14,6 +14,8 @@ static var mobData: Dictionary = {}
 ## Enum de skills do jogo (nome → id). O gdMana só guarda o nível de cada uma:
 ## o sentido (classe, escola de magia, profissão) é do jogo.
 static var skills: Dictionary = {}
+## Nível máximo de cada skill (id → nível). A que não está aqui não tem limite.
+static var skillMaxLevels: Dictionary = {}
 
 static func setup(questEnum: Dictionary, itemEnum: Dictionary, itemTable: Dictionary) -> void:
 	quests = questEnum
@@ -23,8 +25,13 @@ static func setup(questEnum: Dictionary, itemEnum: Dictionary, itemTable: Dictio
 static func setupMobs(mobTable: Dictionary) -> void:
 	mobData = mobTable
 
-static func setupSkills(skillEnum: Dictionary) -> void:
+static func setupSkills(skillEnum: Dictionary, maxLevels: Dictionary = {}) -> void:
 	skills = skillEnum
+	skillMaxLevels = maxLevels
+
+## Nível máximo da skill (0 = sem limite).
+static func skillMaxLevel(skill: int) -> int:
+	return skillMaxLevels.get(skill, 0)
 
 ## Dados da classe de monstro (null se não está na tabela).
 static func getMob(mobClass: int) -> MobRes:

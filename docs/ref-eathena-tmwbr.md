@@ -142,11 +142,12 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 
 ## Habilidades e magias (portadas as skills no jogador e a tabela de magias)
 
-As habilidades do TMW-BR são as magias do tmwAthena, num arquivo à parte, e não as do `skill_db.txt`: ali só há as básicas e passivas herdadas do Ragnarok (Emote, Trade, Party, regeneração, carga). A magia sai digitando a palavra (`#flame`) no chat.
+As habilidades do TMW-BR são as magias do tmwAthena, num arquivo à parte, e não as do `skill_db.txt`: ali ficam só o id e o nível máximo das escolas e das classes, ao lado das básicas e passivas herdadas do Ragnarok (Emote, Trade, Party, regeneração, carga). A magia sai digitando a palavra (`#flame`) no chat.
 
 | O quê | Original | Observação |
 |---|---|---|
 | magias do TMW-BR → `server-data/db/spells.tsv` (as 7 de classe) | `conf/magic.conf:600` (as de classe; os comandos de GM vêm antes) | as de classe estão na tabela, sem os `sfx`: `#hulk` (cavaleiro), `#flame` (mago), `#lum` (druida), `#summon-sukeruton` (necromante), `#summon-tenshi` (paladino), `#tsukuru-doku` e `#traslar` (ninja), e as avulsas (`#curar`, `#dracum`, `#afrontar`, `#koi`, `#poisonarrow`...) |
+| as skills → `server-data/db/skills.tsv` (enum `Skill` gerado) | `db/skill_db.txt:2` (1 a 3), `:26` (340 a 345), `:54` (397), `:60` (400 a 405) | o id e o `max` (o `maxLevel`, que o `setSkill` confere). As outras colunas (alcance, `inf`, `skill_type`, `pool`) ficam de fora; os nomes das classes vêm do `tmwdata/skills.xml` |
 | `PlayerBase.setSkill`/`getSkillLv` (portado; ids em `Enums.Skill`) | `map/script.c:3883` `buildin_setskill`, `:3923` `buildin_getskilllv` (o `pc_checkskill`, `map/pc.c:4661`) | o nível por id, salvo; falta mandar ao cliente (`clif_skillinfoblock`, o `0x010f`) |
 | as classes (`CONST CAVALEIRO = 400`...) | `conf/magic.conf:22`; nomes em `themanaworld-br/tmwdata/skills.xml` (400 a 405) | o nível da "skill" da classe escala alcance, mana, recarga e efeito |
 | quem dá a classe | `themanaworld-br/eathena-data/npc/halicarnazo/MestreDosCavaleiros.conf`, `npc/froz001/MestreDosNinjas.conf`, `npc/halloween/2011/mestreMagia.conf` (`setskill`) | NPCs a portar |

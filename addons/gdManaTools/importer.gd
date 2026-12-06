@@ -7,6 +7,7 @@ extends EditorImportPlugin
 
 const TsvData := preload("res://addons/tsvEditor/tsvData.gd")
 const ItemTsv := preload("itemTsv.gd")
+const TableImporter := preload("res://addons/tsvEditor/tableImporter.gd")
 const IMPORTER_NAME := "gdmana.item_table"
 
 func _get_importer_name() -> String:
@@ -68,30 +69,7 @@ func _import(sourceFile: String, savePath: String, options: Dictionary, _platfor
 		return ERR_PARSE_ERROR
 	var enumPath: String = options.get("enum_script", "")
 	if not enumPath.is_empty():
-		err = writeEnum(enumPath, conv.enumSource(table, options.get("enum_name", "Item"), sourceFile))
+		err = TableImporter.writeEnum(enumPath, conv.enumSource(table, options.get("enum_name", "Item"), sourceFile))
 		if err != OK:
 			return err
 	return ResourceSaver.save(table, "%s.%s" % [savePath, _get_save_extension()])
-
-# só grava se mudou (não mexe no git nem recarrega à toa)
-func writeEnum(path: String, text: String) -> Error:
-	if FileAccess.file_exists(path) and FileAccess.get_file_as_string(path) == text:
-		return OK
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		var err := FileAccess.get_open_error()
-		push_error("gdManaTools:não deu para gravar '%s' (%s)" % [path, error_string(err)])
-		return err
-	f.store_string(text)
-	f.close()
-	print("gdManaTools:%s atualizado" % path)
-	refreshScript.call_deferred(path)
-	return OK
-
-# o editor relê o script gerado (os NPCs passam a ver as keys novas)
-static func refreshScript(path: String) -> void:
-	EditorInterface.get_resource_filesystem().update_file(path)
-	var s := ResourceLoader.get_cached_ref(path) as GDScript
-	if s:
-		s.source_code = FileAccess.get_file_as_string(path)
-		s.reload(true)

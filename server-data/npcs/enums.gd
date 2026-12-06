@@ -34,27 +34,6 @@ enum Quest {
 	mobsQueimaduraEscorpiao = 28, # MOBS_queimaduraEscorpiao
 }
 
-## As skills do TMW-BR (os ids do magic.conf e do tmwdata/skills.xml). O gdMana
-## só guarda o nível; uma classe só por jogador é regra dos mestres (QUEST_Classe).
-enum Skill {
-	emoticons = 1,
-	trades = 2, # sem ela, o jogador está preso (as magias conferem)
-	partyes = 3,
-	magic = 340, # as escolas de magia do TMW
-	life = 341,
-	war = 342,
-	transmute = 343,
-	nature = 344,
-	astral = 345,
-	bruxaria = 397,
-	cavaleiro = 400,
-	druida = 401,
-	mago = 402,
-	ninja = 403,
-	paladino = 404,
-	necromante = 405,
-}
-
 ## Bits da quest questMask1 (os MASK1_* do const.txt do TMW-BR), pela posição:
 ## o MASK1_PRAIA1 = 1 é o bit 0. Use com getQuestBit/setQuestBit.
 enum Mask1 {
@@ -86,3 +65,6 @@ enum Mask1 {
 # Gerado pelo importador de server-data/db/items.tsv (coluna key): para criar um
 # item, adicione uma linha na tabela.
 const Item = preload("res://server-data/db/itemIds.gd").Item
+
+# Gerado pelo importador de server-data/db/skills.tsv (coluna key), como o Item.
+const Skill = preload("res://server-data/db/skillIds.gd").Skill

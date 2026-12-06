@@ -284,6 +284,10 @@ func setSkill(skill: int, level: int) -> int:
 	if level < 0:
 		_error('setSkill: nível negativo (%s: %d).' % [sName, level])
 		return before
+	var maxLevel := Registry.skillMaxLevel(skill)
+	if maxLevel and level > maxLevel:
+		_error('setSkill: nível %d acima do máximo de %s (%d).' % [level, sName, maxLevel])
+		return before
 	if level == before: return level
 	if level: skills[skill] = level
 	else: skills.erase(skill)
@@ -338,6 +342,9 @@ func fromData(data: Dictionary) -> bool:
 		if level <= 0: continue
 		# como o item, a skill que saiu do jogo fica guardada, sem uso
 		if not Registry.skillName(skill): push_warning('fromData: %s tem a skill %d, que não existe.' % [playerName, skill])
+		# o máximo que baixou na tabela não tira o nível de quem já tinha
+		elif Registry.skillMaxLevel(skill) and level > Registry.skillMaxLevel(skill):
+			push_warning('fromData: %s tem %s %d, acima do máximo (%d).' % [playerName, Registry.skillName(skill), level, Registry.skillMaxLevel(skill)])
 		skills[skill] = level
 	items.clear()
 	for item: int in data.get('items', {}):

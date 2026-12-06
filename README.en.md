@@ -54,9 +54,9 @@ The data folders are split by destination: `server-data/` goes only to the serve
 ```
 addons/gdMana/         the gdMana module, independent of the game (shared/, server/, client/)
 addons/manaGlade/      the Mana GlaDe library, independent of the game, with a ready-made client (tmwClient.tscn)
-addons/tsvEditor/      editor plugin: edits .tsv files as tables
+addons/tsvEditor/      editor plugin: edits .tsv files as tables (its importer can generate an enum, like Skill)
 addons/gdManaTools/    editor plugin: imports the item table and generates the translation templates
-server-data/db/        the item table (items.tsv), in the format of the TMW-BR item_db, and the spells (spells.tsv)
+server-data/db/        the item table (items.tsv), in the format of the TMW-BR item_db, the skills (skills.tsv) and the spells (spells.tsv)
 server-data/npcs/      the game on the server: quests, item database and NPCs ported from Evol Online
 server-data/npcsTmwBr/ NPCs from TMW-BR, one map scene per folder, and the monster table (mobs.tsv)
 server-data/maps/      the walls of each map (generated)

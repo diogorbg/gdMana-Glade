@@ -53,7 +53,7 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá (e, em part
 	- Colunas que podem vir do `SkillCell` do Source of Mana (`presets/cells/skills/*.tres`): tempo de conjuração, projétil, modificadores.
 	- Lançar também pelo chat (`#flame`), como no original.
 	- As classes vêm dos mestres (NPCs a portar), que dão a "skill" da classe.
-	- Do Moubootaur Legends (`docs/gdmana.md`, "Magias"): o nível máximo de cada skill (hoje o `setSkill` aceita qualquer nível positivo); lançar num nível abaixo do aprendido (um nível opcional no `castSpell`, limitado ao `getSkillLv`); e contar quantas vezes cada magia foi usada, salvo no jogador, se o jogo quiser aprender pelo uso.
+	- Do Moubootaur Legends (`docs/gdmana.md`, "Magias"; o nível máximo de cada skill já existe, no `skills.tsv`): lançar num nível abaixo do aprendido (um nível opcional no `castSpell`, limitado ao `getSkillLv`); e contar quantas vezes cada magia foi usada, salvo no jogador, se o jogo quiser aprender pelo uso.
 
 ## Mapas e scripts no ar
 

@@ -1,6 +1,6 @@
-# Tabelas de dados (`items.tsv`, `spells.tsv` e `mobs.tsv`)
+# Tabelas de dados (`items.tsv`, `skills.tsv`, `spells.tsv` e `mobs.tsv`)
 
-São TSV editados na aba **TSV** do editor (`docs/ferramentas.md`). As fontes da verdade são o `item_db.txt` e o `mob_db.txt` do TMW-BR (`~/.local/src/themanaworld-br/eathena-data/db/`) e, para as magias, o `conf/magic.conf`.
+São TSV editados na aba **TSV** do editor (`docs/ferramentas.md`). As fontes da verdade são o `item_db.txt` o `skill_db.txt` e o `mob_db.txt` do TMW-BR (`~/.local/src/themanaworld-br/eathena-data/db/`) e, para as magias, o `conf/magic.conf`.
 
 ## `server-data/db/items.tsv`
 
@@ -26,6 +26,13 @@ Adicionar uma linha em `server-data/db/items.tsv` (no editor, aba TSV → **Linh
 ### Novo campo de item
 
 Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa no código (como o `stack`, depois do `weight`; `docs/gdmana.md`, "Limite do inventário"). `@export var` no `ItemRes` (int, float, bool, String ou enum) + coluna com o mesmo nome no `items.tsv`. Enum se escreve pelo número ou pelo nome, sem diferenciar caixa (`2` ou `usable`). Coluna que o `ItemRes` não tem é erro. Célula vazia vale 0 (o zero do tipo). Descreva a coluna no topo do `items.tsv` (`# @campo(tipo): texto`). Ao mudar o formato do recurso importado, suba `_get_format_version()` no `importer.gd`.
+
+## `server-data/db/skills.tsv`
+
+- As skills, uma linha por skill: hoje as do TMW-BR (as básicas, as escolas de magia do TMW e as classes), com os ids do `skill_db.txt` e do `magic.conf`. Importada como "Tabela TSV" com a opção `enum_script` (`docs/ferramentas.md`), que gera o enum `Skill` em `server-data/db/skillIds.gd` (não edite; o `Enums.Skill` aponta para ele, como o `Item`).
+- Colunas (descritas no topo da tabela): `id`, `key` (o nome no enum), `name` (em inglês, como o dos itens; ainda sem uso), `kind` (`basic`, `school`, `class`, `passive`; só para quem lê a tabela) e `maxLevel` (o `max` do `skill_db.txt`; vazio = sem limite).
+- O autoload `db` lê o `maxLevel` (`_loadSkillLevels`, fora do editor) e o entrega pelo `Registry.setupSkills` (`docs/gdmana.md`, "Personagem").
+- **Nova skill:** uma linha na tabela, e a reimportação regera o `skillIds.gd` (fora do editor, `godot --headless --path . --import`). A magia que a usa vai no `spells.tsv`.
 
 ## `server-data/db/spells.tsv`
 

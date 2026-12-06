@@ -8,6 +8,7 @@
 
 [node name="TestePraiaPorto" type="Node2D" unique_id=1135840799]
 script = ExtResource("1_teste")
+personagem = 2
 
 [node name="Servidor" type="Node" parent="." unique_id=1113763129]
 

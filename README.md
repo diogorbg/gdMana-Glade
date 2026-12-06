@@ -40,9 +40,9 @@ addons/gdMana/        módulo gdMana, independente do jogo
   server/             ScriptRes, ScriptNode, WarpNode, Option, Map, PlayerServer, LocalSession, Server, ConsoleChannel, SimulatedChannel, NetChannel, ScriptPage
   client/             DialogBox, PageBox, Markdown, UiChannel, NetDialogClient, WorldView
 addons/manaGlade/     biblioteca Mana GlaDe, independente do jogo: TmxMap, TmwSprite, TmwMob, TmwNpc, TmwItems, TmwPlayer, TmwWorld, TmwControl, a interface (ui/) e o cliente pronto (tmwClient.tscn)
-addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela)
+addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela; o importador pode gerar um enum, como o Skill)
 addons/gdManaTools/   plugin de editor (importa o items.tsv como ItemTableRes, gera o enum Item e extrai as chaves de tradução dos itens para o POT; gera o POT do servidor em Projeto > Ferramentas)
-server-data/db/       items.tsv (a tabela de itens, no formato do item_db do TMW-BR), itemIds.gd (enum Item, gerado), ItemTable e spells.tsv (as magias)
+server-data/db/       items.tsv (a tabela de itens, no formato do item_db do TMW-BR), itemIds.gd (enum Item, gerado), ItemTable, skills.tsv (as skills), skillIds.gd (enum Skill, gerado) e spells.tsv (as magias)
 server-data/npcs/     o jogo no servidor: Enums, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original); os NPCs ficam embutidos nos nós ScriptNode das cenas
 server-data/npcsTmwBr/ NPCs do TMW-BR, uma cena Map por pasta, e o mobs.tsv
 server-data/maps/     as paredes de cada mapa (geradas pelo bakeTmx.gd)

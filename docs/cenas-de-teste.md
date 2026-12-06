@@ -37,7 +37,7 @@ Carrega o 007 (`praiaPorto.tscn`) com dois jogadores sem cliente e confere o lim
 
 ## `testes/testeMagias.tscn`: magias
 
-Confere as magias do `spells.tsv` (`docs/gdmana.md`, "Magias"), sem mapa de verdade: as 7 de classe lidas, o `byWord`/`find`, as fórmulas pelo nível da skill (mana, recarga e alcance), cada motivo do `checkCast` (sem skill, sem grimório, sem componente, sem mana, preso), o lançamento do `#lum` (no próprio druida e em outro pelo nome, o alcance, a recarga, o gasto, o morto) e do `#flame` (no lançador, e o `injure` que ainda não existe) e os erros de cada coluna no `read`. Rode com `godot --headless --path . res://testes/testeMagias.tscn`: sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Os `ERROR` do `injure` e da word repetida são esperados.
+Confere as magias do `spells.tsv` (`docs/gdmana.md`, "Magias") e o `maxLevel` do `skills.tsv` (o `setSkill` acima dele e a magia que pede mais), sem mapa de verdade: as 7 de classe lidas, o `byWord`/`find`, as fórmulas pelo nível da skill (mana, recarga e alcance), cada motivo do `checkCast` (sem skill, sem grimório, sem componente, sem mana, preso), o lançamento do `#lum` (no próprio druida e em outro pelo nome, o alcance, a recarga, o gasto, o morto) e do `#flame` (no lançador, e o `injure` que ainda não existe) e os erros de cada coluna no `read`. Rode com `godot --headless --path . res://testes/testeMagias.tscn`: sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Os `ERROR` do `injure` e da word repetida são esperados.
 
 ## `testes/testeMobs.tscn`: monstros dos scripts
 

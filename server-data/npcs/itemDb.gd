@@ -17,6 +17,7 @@ func _init() -> void:
 	Registry.setupSkills(Enums.Skill)
 	# o TsvTable não é @tool: no editor, só um placeholder
 	if not Engine.is_editor_hint():
+		Registry.setupSkills(Enums.Skill, _loadSkillLevels(SKILL_DB))
 		Registry.setupMobs(_loadMobs(MOB_DB))
 		Spell.setup(_loadSpells(SPELL_DB))
 	ItemUse.setup(useScripts)
@@ -53,6 +54,25 @@ func _loadMobs(path: String) -> Dictionary[int, MobRes]:
 		res.afterRead()
 		mobs[res.id] = res
 	return mobs
+
+const SKILL_DB := 'res://server-data/db/skills.tsv'
+
+## O maxLevel do skills.tsv (id → nível), para o Registry.setupSkills. O
+## vazio fica de fora (sem limite).
+func _loadSkillLevels(path: String) -> Dictionary[int, int]:
+	var levels: Dictionary[int, int] = {}
+	var table := load(path) as TsvTable
+	if table == null:
+		push_error('db: tabela de skills não encontrada (importada como Tabela TSV?): %s' % path)
+		return levels
+	for i in table.rows.size():
+		var text := table.value(i, 'maxLevel').strip_edges()
+		if not text: continue
+		if not text.is_valid_int() or int(text) < 1:
+			push_error("%s, skill %s: maxLevel '%s' não é um número maior que 0" % [path.get_file(), table.value(i, 'key'), text])
+			continue
+		levels[int(table.value(i, 'id'))] = int(text)
+	return levels
 
 const SPELL_DB := 'res://server-data/db/spells.tsv'
 

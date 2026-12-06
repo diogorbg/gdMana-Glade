@@ -1,6 +1,6 @@
 extends Node
 
-## As magias do spells.tsv (Spell): a leitura da tabela, as fórmulas pelo
+## As magias do spells.tsv (Spell) e o maxLevel do skills.tsv: a leitura da tabela, as fórmulas pelo
 ## nível da skill, o que impede o lançamento (checkCast), o lançamento do #lum
 ## (cast) e os erros de linha.
 ## Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver
@@ -100,6 +100,9 @@ func _lancar(p: PlayerServer) -> void:
 	checa(traslar.checkCast(p) == Fail.SKILL, 'ninja 3 não lança #traslar: SKILL')
 	p.setSkill(S.ninja, 4)
 	checa(traslar.checkCast(p) == Fail.OK, 'ninja 4: OK')
+	checa(Registry.skillMaxLevel(S.ninja) == 5 and Registry.skillMaxLevel(S.partyes) == 2,
+		'o maxLevel do skills.tsv')
+	checa(p.setSkill(S.ninja, 6) == 4 and p.getSkillLv(S.ninja) == 4, 'ninja 6 passa do máximo: fica 4 (erro esperado)')
 
 ## O cast: o alvo pelo nome, o alcance, a recarga, o gasto e o effect.
 func _lum(map: Map) -> void:
@@ -162,6 +165,7 @@ func _erros() -> void:
 		'word com espaço': {word = '#a b'},
 		'skill que não existe': {skill = 'pirata'},
 		'level 0': {level = '0'},
+		'level acima do máximo da skill': {level = '6'},
 		'target que não existe': {target = 'todos'},
 		'item que não existe': {catalysts = '{Item.nada: 1}'},
 		'quantidade 0': {components = '{Item.osso: 0}'},
