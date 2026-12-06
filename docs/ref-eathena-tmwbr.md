@@ -10,6 +10,7 @@ Tabela de consulta rápida: para cada coisa portada, onde está o original. Assi
 | `db/` | `themanaworld-br/eathena-data/db/` (`item_db.txt`, `mob_db.txt`, `job_db1.txt`, `exp.txt`) | 09/2013 |
 | `conf/` | `themanaworld-br/eathena-data/conf/` (`battle_athena.conf`) | 09/2013 |
 | `tmwa/` | `tmwa/src/map/` (tmwAthena atual, C++; o mesmo ramo do eAthena do TMW) | `552e58f`, 12/11/2026 |
+| `tmwa-conf/` | `tmwa-server-data/world/map/conf/` (as magias do TMW, `magic-*.sex`) | `b645d401`, 17/09/2014 |
 
 As linhas são as do começo da função. Os comandos de script (`mes`, `getitem`, `warp`...) não estão aqui: a tabela "Comandos: gdMana × eAthena" fica no `README.md`, e os do Hercules/Evol, em `docs/COMANDOS_HERCULES.md`.
 
@@ -138,3 +139,18 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `moveTo` recusa parede | `map/pc.c:4359` `pc_walk` (o caminho do `path_search` não entra em parede) | o tile de parede não muda o `cell` | não confere se o tile é vizinho do anterior |
 | `_caminhoFacil` (monstros) | `map/path.c:271` `path_search` (`tmwa/path.cpp`) | diagonal até alinhar, depois reto | — |
 | `_podeMover`, `MapGrid.findPath` (diagonal; o `TmxMap.findPath` e o `map.findPath` usam ele) | `map/path.c:196` `can_move` (`tmwa/path.cpp:227`) | diagonal só com os dois vizinhos livres | o `findPath` usa o `AStarGrid2D` |
+
+## Habilidades e magias (ainda não portado)
+
+As habilidades do TMW-BR são as magias do tmwAthena, num arquivo à parte, e não as do `skill_db.txt`: ali só há as básicas e passivas herdadas do Ragnarok (Emote, Trade, Party, regeneração, carga). A magia sai digitando a palavra (`#flame`) no chat.
+
+| O quê | Original | Observação |
+|---|---|---|
+| magias do TMW-BR | `conf/magic.conf:600` (as de classe; os comandos de GM vêm antes) | `#hulk` (cavaleiro), `#flame` (mago), `#lum` (druida), `#summon-sukeruton` (necromante), `#summon-tenshi` (paladino), `#tsukuru-doku` e `#traslar` (ninja), e as avulsas (`#curar`, `#dracum`, `#afrontar`, `#koi`, `#poisonarrow`...) |
+| as classes (`CONST CAVALEIRO = 400`...) | `conf/magic.conf:22`; nomes em `themanaworld-br/tmwdata/skills.xml` (400 a 405) | o nível da "skill" da classe escala alcance, mana, recarga e efeito |
+| quem dá a classe | `themanaworld-br/eathena-data/npc/halicarnazo/MestreDosCavaleiros.conf`, `npc/froz001/MestreDosNinjas.conf`, `npc/halloween/2011/mestreMagia.conf` (`setskill`) | NPCs a portar |
+| ícones | `themanaworld-br/tmwdata/graphics/skills/` (`magic/`, `basic/`) | — |
+| catálogo do TMW | `tmwa-conf/magic-level1.sex` a `magic-level5.sex` (`#lum`, `#flar`, `#chiza`, `#confringo`...) | cerca de 54 magias, no mesmo formato |
+| a palavra no chat → magia | `map/magic.c:57` `magic_message`; `map/magic-interpreter-base.c:66` `magic_find_spell` | — |
+| requisitos, custo e recarga | `map/magic-interpreter-base.c:288` `spellguard_can_satisfy`; `:264` `check_prerequisites`, `:278` `consume_components` | `CATALYSTS` (itens que precisam estar no inventário), `COMPONENTS` (gastos), `MANA`, `REQUIRE`. O `CASTTIME` é uma recarga **única do jogador** (`cast_tick`), não por magia, e é salva no `MAGIC_CAST_TICK` (`map/pc.c:834`, `:9147`) |
+| os efeitos | `map/magic-stmt.c:713` `op_injure`, `:295` `op_instaheal`, `:625` `op_spawn`; execução em `:1518` `spell_execute_d` | — |
