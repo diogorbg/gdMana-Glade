@@ -9,14 +9,16 @@ var useScripts: Dictionary[Enums.Item, Script] = {
 	Enums.Item.croconut: ITEM_Croconut,
 }
 
-# Entrega ao gdMana os enums e a tabela de itens do jogo, os scripts de uso,
-# as tabelas de nível e as traduções dos scripts. É um autoload, então roda
+# Entrega ao gdMana os enums e a tabela de itens do jogo, os monstros, as
+# magias, os scripts de uso, as tabelas de nível e as traduções dos scripts. É um autoload, então roda
 # antes de qualquer mapa ou NPC.
 func _init() -> void:
 	Registry.setup(Enums.Quest, Enums.Item, ItemTable.ITEMS)
 	Registry.setupSkills(Enums.Skill)
 	# o TsvTable não é @tool: no editor, só um placeholder
-	if not Engine.is_editor_hint(): Registry.setupMobs(_loadMobs(MOB_DB))
+	if not Engine.is_editor_hint():
+		Registry.setupMobs(_loadMobs(MOB_DB))
+		SpellRes.setup(_loadSpells(SPELL_DB))
 	ItemUse.setup(useScripts)
 	# a exp de cada nível e os pontos de atributo, os do TMW-BR (db/ do eAthena)
 	PlayerServer.setupLevels('res://server-data/npcsTmwBr/exp.txt', 'res://server-data/npcsTmwBr/statpoint.txt')
@@ -51,6 +53,26 @@ func _loadMobs(path: String) -> Dictionary[int, MobRes]:
 		res.afterRead()
 		mobs[res.id] = res
 	return mobs
+
+const SPELL_DB := 'res://server-data/db/spells.tsv'
+
+## O spells.tsv (um TsvTable) como as magias do SpellRes.setup. A linha com
+## erro fica de fora, com o erro no Output.
+func _loadSpells(path: String) -> Array[SpellRes]:
+	var spells: Array[SpellRes] = []
+	var table := load(path) as TsvTable
+	if table == null:
+		push_error('db: tabela de magias não encontrada (importada como Tabela TSV?): %s' % path)
+		return spells
+	for i in table.rows.size():
+		var row := {}
+		for c in table.header.size():
+			row[table.header[c]] = table.rows[i][c] if c < table.rows[i].size() else ''
+		var spell := SpellRes.new()
+		var err := spell.read(row)
+		if err: push_error('%s, magia %s: %s' % [path.get_file(), row.get('key', '#%d' % (i + 1)), err])
+		else: spells.append(spell)
+	return spells
 
 func listItems(items: Array[Enums.Item] = []) -> void:
 	#print(TranslationServer.get_tool_locale())

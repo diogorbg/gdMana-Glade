@@ -1,0 +1,28 @@
+# Magias do jogo, uma linha por magia: o SPELL do magic.conf do TMW-BR
+# (themanaworld-br/eathena-data/conf/magic.conf:600, as magias de classe). O
+# autoload db lê esta tabela (Tabela TSV) e entrega ao gdMana como SpellRes
+# (docs/gdmana.md, "Magias"). As fórmulas e o effect são texto no formato da
+# GDScript, lido pela Expression da Godot: veem lv (o nível da skill da magia),
+# caster (o jogador que lança), skill(Skill.x) (o nível de outra skill dele) e
+# os enums Item e Skill. Os efeitos visuais (sfx) do original ficam de fora.
+#
+# @key(string): O nome da magia (o SPELL x do magic.conf).
+# @word(string): O que o jogador diz no chat para lançá-la, sem espaço.
+# @skill(string): A skill que dá a magia (nome no enum Skill). O nível dela é o lv das fórmulas.
+# @level(int): O nível mínimo da skill (vazio = 1). O REQUIRE skill(caster, X) >= n do original.
+# @target(enum none=sem alvo, player=jogador, otherPlayer=outro jogador, mob=monstro, being=jogador ou monstro): Em quem a magia é lançada (vazio = sem alvo). O (alvo : PC) do original; com REQUIRE alvo <> caster, outro jogador.
+# @catalysts(string): Itens que precisam estar no inventário e não se gastam, como no checkItems: {Item.x: 1}. O CATALYSTS do original.
+# @components(string): Itens que se gastam a cada vez: {Item.x: 1, Item.y: 15}. O COMPONENTS do original.
+# @mana(string): Fórmula da mana gasta (vazio = 0). O MANA do original.
+# @castTime(string): Fórmula da recarga, em ms (vazio = 0). O CASTTIME do original: uma recarga só do jogador, e não por magia.
+# @range(string): Fórmula do alcance, em tiles (vazio = sem limite). O REQUIRE rdistance(...) <= n do original.
+# @require(string): Condição a mais (true ou false). O skill(Skill.trades) >= 1 é o "não está preso" do TMW-BR.
+# @effect(string): Os comandos do efeito, separados por ";", como o useScript dos itens. Ainda não rodam: os comandos virão com o lançamento.
+key	word	skill	level	target	catalysts	components	mana	castTime	range	require	effect
+cavaleiroForca	#hulk	cavaleiro			{Item.grimoriumAzul: 1}		caster.maxSp / (lv + 1)	60000 / lv			scStart(Sc.raiseAttackStrength, 30 * lv + 30, 90)
+magoFogo	#flame	mago		otherPlayer	{Item.grimoriumPurpura: 1}		caster.maxSp / lv	60000 / lv	lv * 2	skill(Skill.trades) >= 1	injure(target, caster.strength * lv)
+necromanteEsqueleto	#summon-sukeruton	necromante			{Item.grimoriumNegro: 1}	{Item.osso: 1}	caster.maxSp / 3	60000 / lv		skill(Skill.trades) >= 1	spawn(1302, lv, 30000)
+druidaCurar	#lum	druida		player	{Item.grimoriumVerde: 1}		caster.maxSp / lv	60000 / lv	lv * 2	skill(Skill.trades) >= 1	instaHeal(target, target.maxHp, 0)
+ninjaPoison	#tsukuru-doku	ninja			{Item.grimoriumRubro: 1}	{Item.frascoVazio: 1, Item.ervaMauva: 15, Item.ferraoEscorpiao: 3}				skill(Skill.trades) >= 1	addItem(Item.venenoDeNinfas, 1)
+paladinoAnjo	#summon-tenshi	paladino			{Item.grimoriumBranco: 1}	{Item.penaDeAnjo: 1}	caster.maxSp / 3	60000 / lv		skill(Skill.trades) >= 1	spawn(1373, lv, 30000)
+ninjaTeleporte	#traslar	ninja	4	otherPlayer	{Item.grimoriumRubro: 1}	{Item.cartaNinja: 1}	caster.maxSp / lv	60000 / lv		skill(Skill.trades) >= 1	warp(caster, location(target))

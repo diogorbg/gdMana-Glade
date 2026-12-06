@@ -140,18 +140,18 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `_caminhoFacil` (monstros) | `map/path.c:271` `path_search` (`tmwa/path.cpp`) | diagonal até alinhar, depois reto | — |
 | `_podeMover`, `MapGrid.findPath` (diagonal; o `TmxMap.findPath` e o `map.findPath` usam ele) | `map/path.c:196` `can_move` (`tmwa/path.cpp:227`) | diagonal só com os dois vizinhos livres | o `findPath` usa o `AStarGrid2D` |
 
-## Habilidades e magias (portadas só as skills no jogador)
+## Habilidades e magias (portadas as skills no jogador e a tabela de magias)
 
 As habilidades do TMW-BR são as magias do tmwAthena, num arquivo à parte, e não as do `skill_db.txt`: ali só há as básicas e passivas herdadas do Ragnarok (Emote, Trade, Party, regeneração, carga). A magia sai digitando a palavra (`#flame`) no chat.
 
 | O quê | Original | Observação |
 |---|---|---|
-| magias do TMW-BR | `conf/magic.conf:600` (as de classe; os comandos de GM vêm antes) | `#hulk` (cavaleiro), `#flame` (mago), `#lum` (druida), `#summon-sukeruton` (necromante), `#summon-tenshi` (paladino), `#tsukuru-doku` e `#traslar` (ninja), e as avulsas (`#curar`, `#dracum`, `#afrontar`, `#koi`, `#poisonarrow`...) |
+| magias do TMW-BR → `server-data/db/spells.tsv` (as 7 de classe) | `conf/magic.conf:600` (as de classe; os comandos de GM vêm antes) | as de classe estão na tabela, sem os `sfx`: `#hulk` (cavaleiro), `#flame` (mago), `#lum` (druida), `#summon-sukeruton` (necromante), `#summon-tenshi` (paladino), `#tsukuru-doku` e `#traslar` (ninja), e as avulsas (`#curar`, `#dracum`, `#afrontar`, `#koi`, `#poisonarrow`...) |
 | `PlayerBase.setSkill`/`getSkillLv` (portado; ids em `Enums.Skill`) | `map/script.c:3883` `buildin_setskill`, `:3923` `buildin_getskilllv` (o `pc_checkskill`, `map/pc.c:4661`) | o nível por id, salvo; falta mandar ao cliente (`clif_skillinfoblock`, o `0x010f`) |
 | as classes (`CONST CAVALEIRO = 400`...) | `conf/magic.conf:22`; nomes em `themanaworld-br/tmwdata/skills.xml` (400 a 405) | o nível da "skill" da classe escala alcance, mana, recarga e efeito |
 | quem dá a classe | `themanaworld-br/eathena-data/npc/halicarnazo/MestreDosCavaleiros.conf`, `npc/froz001/MestreDosNinjas.conf`, `npc/halloween/2011/mestreMagia.conf` (`setskill`) | NPCs a portar |
 | ícones | `themanaworld-br/tmwdata/graphics/skills/` (`magic/`, `basic/`) | — |
 | catálogo do TMW | `tmwa-conf/magic-level1.sex` a `magic-level5.sex` (`#lum`, `#flar`, `#chiza`, `#confringo`...) | cerca de 54 magias, no mesmo formato |
 | a palavra no chat → magia | `map/magic.c:57` `magic_message`; `map/magic-interpreter-base.c:66` `magic_find_spell` | — |
-| requisitos, custo e recarga | `map/magic-interpreter-base.c:288` `spellguard_can_satisfy`; `:264` `check_prerequisites`, `:278` `consume_components` | `CATALYSTS` (itens que precisam estar no inventário), `COMPONENTS` (gastos), `MANA`, `REQUIRE`. O `CASTTIME` é uma recarga **única do jogador** (`cast_tick`), não por magia, e é salva no `MAGIC_CAST_TICK` (`map/pc.c:834`, `:9147`) |
-| os efeitos | `map/magic-stmt.c:713` `op_injure`, `:295` `op_instaheal`, `:625` `op_spawn`; execução em `:1518` `spell_execute_d` | — |
+| requisitos, custo e recarga → `SpellRes.checkCast`, `manaCost`, `castDelay`, `rangeOf` | `map/magic-interpreter-base.c:288` `spellguard_can_satisfy`; `:264` `check_prerequisites`, `:278` `consume_components` | `CATALYSTS` (itens que precisam estar no inventário), `COMPONENTS` (gastos), `MANA`, `REQUIRE`. O `CASTTIME` é uma recarga **única do jogador** (`cast_tick`), não por magia, e é salva no `MAGIC_CAST_TICK` (`map/pc.c:834`, `:9147`). O `checkCast` confere nível, itens, mana e `require`; falta gastar (`consume_components`) e a recarga |
+| os efeitos | `map/magic-stmt.c:713` `op_injure`, `:295` `op_instaheal`, `:625` `op_spawn`; execução em `:1518` `spell_execute_d` | a portar: o `effect` da tabela já cita `injure`, `instaHeal`, `spawn`, `scStart` e `warp` |

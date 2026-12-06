@@ -35,6 +35,10 @@ Salva um jogador pelo `TextPlayerStore` em `user://teste-salvar/`, mostra o arqu
 
 Carrega o 007 (`praiaPorto.tscn`) com dois jogadores sem cliente e confere o limite do inventário (`docs/gdmana.md`, "Limite do inventário"): o máximo da pilha (o padrão e o do gold), os espaços (poucos, mudando a configuração na hora), o gold (moeda) que não ocupa espaço, o `checkItems`/`changeItems`, o inventário além do limite, o item dado que não cabe e cai no chão e o pegar do chão (`INV_FULL` e `DROP_STEAL`). Rode com `godot --headless --path . res://testes/testeInventario.tscn`: sai sozinha em menos de 1 s, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1).
 
+## `testes/testeMagias.tscn`: magias
+
+Confere as magias do `spells.tsv` (`docs/gdmana.md`, "Magias"), sem mapa de verdade: as 7 de classe lidas, o `byWord`/`find`, as fórmulas pelo nível da skill (mana, recarga e alcance), cada motivo do `checkCast` (sem skill, sem grimório, sem componente, sem mana, preso) e os erros de cada coluna no `read`. Rode com `godot --headless --path . res://testes/testeMagias.tscn`: sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). O `ERROR` da word repetida é esperado.
+
 ## `testes/testeMobs.tscn`: monstros dos scripts
 
 Carrega o 007 (`praiaPorto.tscn`) com dois jogadores sem cliente e confere, sem tela: o evento de morte do `Mob007` (pontos, contagem, o bilhete do Verme guloso, as abelhas de cada colmeia), o `monster`/`areaMonster`/`killMonster`/`mobCount` (`docs/combate.md`, "Monstros nos scripts"), as cartolas do Miraj (sem caixa, as falas do `npcTalk`, o coelho e o rato que pulam e o prêmio) e a Verônica (um prêmio na narração, vários numa página). Rode com `godot --headless --path . res://testes/testeMobs.tscn`: leva uns 5 s (a espera da cartola) e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Os dois `ERROR` do lambda e da classe inexistente são esperados.
