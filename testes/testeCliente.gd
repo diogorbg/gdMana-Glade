@@ -11,6 +11,7 @@ extends Node
 
 const Item := Enums.Item
 const JOGO := 'res://testes/testePraiaPorto.tscn'
+const PraiaPorto := preload('res://testes/testePraiaPorto.gd')
 const VERME := 1002
 const LIMO_VERMELHO := 1008  # agressivo
 ## Um lugar do 007 sem paredes em volta (10 tiles para os lados, 6 para cima e
@@ -39,6 +40,7 @@ func _ready() -> void:
 	get_tree().node_added.connect(_entrou)
 	jogo = (load(JOGO) as PackedScene).instantiate()
 	jogo.salvar = false # o roteiro conta com o p1 da cena
+	jogo.personagem = PraiaPorto.Personagem.NIVEL_50 # os itens pedem o nível 50
 	p1 = jogo.get_node('Servidor/007/p1')
 	cliente = jogo.get_node('Cliente')
 	p1.talkEnded.connect(func(npc: ScriptRes, _cancelada: bool) -> void: conversas.append(npc.name))

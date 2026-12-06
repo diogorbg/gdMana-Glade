@@ -5,21 +5,35 @@ extends Node2D
 ## docs/cenas-de-teste.md.
 ##
 ## O servidor são os mapas em Servidor, com o jogador p1, que começa no p1.cell,
-## na frente do hospital, com os ITENS_INICIAIS. O cliente só conhece a
-## LocalSession do p1.
+## na frente do hospital, como um dos PERSONAGENS (o [member personagem]). O
+## cliente só conhece a LocalSession do p1.
 ##
-## O p1 é salvo em texto (TextPlayerStore, em PASTA_SAVE) e, salvo, volta de
-## onde parou: ver docs/cenas-de-teste.md.
+## O p1 é salvo em texto (TextPlayerStore, em PASTA_SAVE), um arquivo por
+## personagem, e, salvo, volta de onde parou: ver docs/cenas-de-teste.md.
 ##
-## Aqui fica só o que é do teste: a pasta dos dados pela linha de comando, os
-## itens iniciais, o salvamento, os números do monstro selecionado (lidos do
-## servidor) e as medições da troca de mapa.
+## Aqui fica só o que é do teste: a pasta dos dados e o personagem pela linha de
+## comando, os personagens, o salvamento, os números do monstro selecionado
+## (lidos do servidor) e as medições da troca de mapa.
 
 const Item = Enums.Item
+const Param = PlayerServer.Param
+
+enum Personagem { NOOB, NIVEL_25, NIVEL_50 }
+
+## O personagem novo do TMW-BR: as roupas, a adaga e um pouco de dinheiro.
+const ITENS_NOOB: Dictionary[Item, int] = {
+	Item.camisetaAzulClara: 1, Item.shortAlgodao: 1, Item.adaga: 1,
+	Item.croconut: 2, Item.gold: 50,
+}
+const ITENS_25: Dictionary[Item, int] = {
+	Item.camisetaAzulClara: 1, Item.calcaAzulEscuraAlgodao: 1, Item.botasPretasAlgodao: 1,
+	Item.luvasAlgodao: 1, Item.chapeuDesertoVerde: 1, Item.adaga: 1,
+	Item.croconut: 5, Item.gold: 1000,
+}
 ## Para testar o equipamento: um de cada posição, a Setzer e o Escudo de Aço da
-## espada da rocha (os dois pedem o nível 50, e o p1 começa nele), a saia,
-## que é só feminina (o p1 é masculino), e o arco com dois tipos de flecha.
-const ITENS_INICIAIS: Dictionary[Item, int] = {
+## espada da rocha (os dois pedem o nível 50), a saia, que é só feminina (o p1
+## é masculino), e o arco com dois tipos de flecha.
+const ITENS_50: Dictionary[Item, int] = {
 	Item.sueterVermelhoDecoteV: 1, Item.camisetaAzulClara: 1, Item.calcaAzulEscuraAlgodao: 1,
 	Item.shortAlgodao: 1, Item.botasPretasAlgodao: 1, Item.luvasAlgodao: 1,
 	Item.chapeuDesertoVerde: 1, Item.orelhasLebre: 1, Item.boneGm: 1,
@@ -28,16 +42,37 @@ const ITENS_INICIAIS: Dictionary[Item, int] = {
 	Item.croconut: 2,
 	Item.gold: 5000,
 }
-const DICAS := 'setas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · segurando: repete · Shift + direito/item: automático · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário'
+const DICAS := 'setas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · segurando: repete · Shift + direito/item: automático · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário · F2: atributos'
 ## O argumento (depois de --) que troca a pasta dos dados do cliente.
 const ARG_DADOS := '--dados='
 ## O argumento que ignora o p1 salvo: ele começa da cena (e o save novo
 ## substitui o antigo).
 const ARG_NOVO := '--novo'
+## O argumento que escolhe o personagem: --personagem=noob, 25 ou 50.
+const ARG_PERSONAGEM := '--personagem='
+
+## Cada personagem tem o seu save (pelo nome). Os atributos partem de 1 com os
+## pontos do nível no statpoint.txt (o resetStatus): os de [code]atributos[/code]
+## são gastos como no statusUp, e o resto fica para gastar. O Noob fica com os
+## 48 do nível 1, que levam todos os atributos a 5: a soma 30 do personagem
+## novo do TMW-BR.
+const PERSONAGENS := {
+	Personagem.NOOB: {nome = 'Noob', nivel = 1, atributos = {}, itens = ITENS_NOOB},
+	Personagem.NIVEL_25: {nome = 'Aventureiro', nivel = 25, itens = ITENS_25,
+		atributos = {Param.STR: 20, Param.AGI: 20, Param.VIT: 15, Param.DEX: 15}},
+	Personagem.NIVEL_50: {nome = 'Veterano', nivel = 50, itens = ITENS_50,
+		atributos = {Param.STR: 25, Param.AGI: 40, Param.VIT: 30, Param.DEX: 50, Param.LUK: 10}},
+}
+## O atributo de cada Param, para gastar os pontos sem o statusUp (que avisa
+## cada +1 no console).
+const CAMPOS := {Param.STR: 'strength', Param.AGI: 'agility', Param.VIT: 'vitality',
+	Param.INT: 'intelligence', Param.DEX: 'dexterity', Param.LUK: 'luck'}
 ## Onde o p1 é salvo, e de quanto em quanto tempo (segundos).
 const PASTA_SAVE := 'user://players'
 const INTERVALO_SAVE := 10.0
 
+## Com quem jogar (a linha de comando, --personagem=, tem a preferência).
+@export var personagem := Personagem.NOOB
 ## Mostra no console quanto a troca de mapa levou: o mapa, os seres e até o
 ## primeiro quadro do mapa novo ser desenhado.
 @export var medirTroca := true
@@ -46,7 +81,7 @@ const INTERVALO_SAVE := 10.0
 @export var salvar := true
 
 var store := TextPlayerStore.new(PASTA_SAVE)
-## O p1 veio do save (senão, começa da cena, com os ITENS_INICIAIS).
+## O p1 veio do save (senão, começa como o personagem, com os itens dele).
 var carregado := false
 
 @onready var cliente: TmwClient = $Cliente
@@ -66,7 +101,29 @@ func _enter_tree() -> void:
 			TmwData.root = arg.trim_prefix(ARG_DADOS)
 		elif arg == ARG_NOVO:
 			novo = true
+		elif arg.begins_with(ARG_PERSONAGEM):
+			match arg.trim_prefix(ARG_PERSONAGEM):
+				'noob': personagem = Personagem.NOOB
+				'25': personagem = Personagem.NIVEL_25
+				'50': personagem = Personagem.NIVEL_50
+				var outro: push_error("testePraiaPorto: personagem '%s' não existe (noob, 25 ou 50)." % outro)
+	_criar()
 	if salvar and not novo: _carregar()
+
+
+## Faz do p1 o personagem novo (o save, se houver, vem por cima).
+func _criar() -> void:
+	var dados: Dictionary = PERSONAGENS[personagem]
+	p1.playerName = dados.nome
+	p1.baseLevel = dados.nivel
+	p1.resetStatus()
+	var atributos: Dictionary = dados.atributos
+	for param: Param in atributos:
+		while p1.readParam(param) < atributos[param]:
+			p1.statusPoint -= p1.statusUpCost(param)
+			p1.set(CAMPOS[param], p1.readParam(param) + 1)
+	if p1.statusPoint < 0:
+		push_error('testePraiaPorto: os atributos de %s pedem %d pontos a mais.' % [p1.playerName, -p1.statusPoint])
 
 
 func _ready() -> void:
@@ -77,8 +134,12 @@ func _ready() -> void:
 	cliente.view.playerHitMob.connect(_atualizarSelecionado.unbind(5))
 	cliente.view.mobHitPlayer.connect(_atualizarSelecionado.unbind(5))
 	if not carregado:
-		for item in ITENS_INICIAIS:
-			p1.addItem(item, ITENS_INICIAIS[item])
+		var itens: Dictionary[Item, int] = PERSONAGENS[personagem].itens
+		for item in itens:
+			p1.addItem(item, itens[item])
+		# o status só é calculado no _ready do p1
+		p1.hp = p1.maxHp
+		p1.sp = p1.maxSp
 	if salvar: _ligarSave()
 	cliente.enter(LocalSession.new(p1))
 
