@@ -49,6 +49,10 @@ func noteQuest(questName: String, before: Variant, after: Variant) -> void:
 func noteItem(item: int, before: int, after: int) -> void:
 	note('[item] %s: %d → %d' % [Registry.itemName(item), before, after], 'a1ffe0')
 
+## Ligado ao PlayerServer.skillChanged.
+func noteSkill(skill: int, before: int, after: int) -> void:
+	note('[skill] %s: %d → %d' % [Registry.skillName(skill), before, after], 'a1ffe0')
+
 ## Ligado ao PlayerServer.equipChanged.
 func noteEquip(item: int, pos: int, equipped: bool) -> void:
 	var locs := PackedStringArray()

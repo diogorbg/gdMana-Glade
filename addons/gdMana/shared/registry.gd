@@ -11,6 +11,9 @@ static var items: Dictionary = {}
 static var itemData: Dictionary = {}
 ## Dados de cada classe de monstro (id → MobRes).
 static var mobData: Dictionary = {}
+## Enum de skills do jogo (nome → id). O gdMana só guarda o nível de cada uma:
+## o sentido (classe, escola de magia, profissão) é do jogo.
+static var skills: Dictionary = {}
 
 static func setup(questEnum: Dictionary, itemEnum: Dictionary, itemTable: Dictionary) -> void:
 	quests = questEnum
@@ -19,6 +22,9 @@ static func setup(questEnum: Dictionary, itemEnum: Dictionary, itemTable: Dictio
 
 static func setupMobs(mobTable: Dictionary) -> void:
 	mobData = mobTable
+
+static func setupSkills(skillEnum: Dictionary) -> void:
+	skills = skillEnum
 
 ## Dados da classe de monstro (null se não está na tabela).
 static func getMob(mobClass: int) -> MobRes:
@@ -32,6 +38,11 @@ static func questName(quest: Variant) -> String:
 ## Nome do item no enum do jogo ('' se não existe).
 static func itemName(item: Variant) -> String:
 	var k: Variant = items.find_key(item) if item is int else null
+	return String(k) if k != null else ''
+
+## Nome da skill no enum do jogo ('' se não existe).
+static func skillName(skill: Variant) -> String:
+	var k: Variant = skills.find_key(skill) if skill is int else null
 	return String(k) if k != null else ''
 
 ## Dados do item (null se não está na tabela).

@@ -8,6 +8,7 @@ extends Node
 
 const Q := Enums.Quest
 const I := Enums.Item
+const S := Enums.Skill
 const PASTA := 'user://teste-salvar'
 
 var falhas := PackedStringArray()
@@ -32,6 +33,7 @@ func _ready() -> void:
 	a.statusPoint = 7
 	a.setQuest(Q.generalNarrator, 3)
 	a.setQuestTime(Q.generalNarrator, 1700000000)
+	_skills(a)
 	a.addItem(I.croconut, 5)
 	a.addItem(I.knife)
 	checa(a.equip(I.knife), 'a faca equipa')
@@ -101,6 +103,25 @@ func _ready() -> void:
 	map.queue_free()
 	await get_tree().process_frame
 	get_tree().quit(1 if falhas else 0)
+
+## setSkill/getSkillLv e o sinal. Termina com mago 2 e trades 1, para o save.
+func _skills(a: PlayerServer) -> void:
+	var mudancas := []
+	var anota := func(skill: int, antes: int, depois: int) -> void: mudancas.append([skill, antes, depois])
+	a.skillChanged.connect(anota)
+	checa(a.getSkillLv(S.mago) == 0, 'sem a skill, nível 0')
+	checa(a.setSkill(S.mago, 1) == 1 and a.getSkillLv(S.mago) == 1, 'setSkill dá a skill')
+	a.setSkill(S.mago, 1)
+	checa(a.setSkill(S.mago, 2) == 2 and a.skills == {S.mago: 2}, 'setSkill muda o nível: %s' % a.skills)
+	checa(a.setSkill(S.mago, -1) == 2 and a.getSkillLv(S.mago) == 2, 'nível negativo não muda (erro esperado)')
+	checa(a.setSkill(9999, 1) == 0 and a.getSkillLv(9999) == 0 and 9999 not in a.skills,
+		'skill fora do enum (dois erros esperados)')
+	a.setSkill(S.trades, 1)
+	checa(a.setSkill(S.trades, 0) == 0 and S.trades not in a.skills, 'nível 0 tira a skill')
+	a.setSkill(S.trades, 1)
+	checa(mudancas == [[S.mago, 0, 1], [S.mago, 1, 2], [S.trades, 0, 1], [S.trades, 1, 0], [S.trades, 0, 1]],
+		'skillChanged só quando muda: %s' % [mudancas])
+	a.skillChanged.disconnect(anota)
 
 ## O mesmo jogador no SqlitePlayerStore, e a transação do saveMany: um gatilho
 ## recusa o jogador 'Falha', e o outro do mesmo saveMany não muda.

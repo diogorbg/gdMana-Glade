@@ -140,13 +140,14 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `_caminhoFacil` (monstros) | `map/path.c:271` `path_search` (`tmwa/path.cpp`) | diagonal até alinhar, depois reto | — |
 | `_podeMover`, `MapGrid.findPath` (diagonal; o `TmxMap.findPath` e o `map.findPath` usam ele) | `map/path.c:196` `can_move` (`tmwa/path.cpp:227`) | diagonal só com os dois vizinhos livres | o `findPath` usa o `AStarGrid2D` |
 
-## Habilidades e magias (ainda não portado)
+## Habilidades e magias (portadas só as skills no jogador)
 
 As habilidades do TMW-BR são as magias do tmwAthena, num arquivo à parte, e não as do `skill_db.txt`: ali só há as básicas e passivas herdadas do Ragnarok (Emote, Trade, Party, regeneração, carga). A magia sai digitando a palavra (`#flame`) no chat.
 
 | O quê | Original | Observação |
 |---|---|---|
 | magias do TMW-BR | `conf/magic.conf:600` (as de classe; os comandos de GM vêm antes) | `#hulk` (cavaleiro), `#flame` (mago), `#lum` (druida), `#summon-sukeruton` (necromante), `#summon-tenshi` (paladino), `#tsukuru-doku` e `#traslar` (ninja), e as avulsas (`#curar`, `#dracum`, `#afrontar`, `#koi`, `#poisonarrow`...) |
+| `PlayerBase.setSkill`/`getSkillLv` (portado; ids em `Enums.Skill`) | `map/script.c:3883` `buildin_setskill`, `:3923` `buildin_getskilllv` (o `pc_checkskill`, `map/pc.c:4661`) | o nível por id, salvo; falta mandar ao cliente (`clif_skillinfoblock`, o `0x010f`) |
 | as classes (`CONST CAVALEIRO = 400`...) | `conf/magic.conf:22`; nomes em `themanaworld-br/tmwdata/skills.xml` (400 a 405) | o nível da "skill" da classe escala alcance, mana, recarga e efeito |
 | quem dá a classe | `themanaworld-br/eathena-data/npc/halicarnazo/MestreDosCavaleiros.conf`, `npc/froz001/MestreDosNinjas.conf`, `npc/halloween/2011/mestreMagia.conf` (`setskill`) | NPCs a portar |
 | ícones | `themanaworld-br/tmwdata/graphics/skills/` (`magic/`, `basic/`) | — |

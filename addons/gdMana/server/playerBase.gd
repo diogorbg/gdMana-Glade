@@ -1,6 +1,6 @@
 class_name PlayerBase extends Node2D
-## O começo do jogador do servidor: os sinais, os dados (quests, inventário,
-## equipamento, conversa) e as quests. O PlayerServer é dividido em camadas,
+## O começo do jogador do servidor: os sinais, os dados (quests, skills,
+## inventário, equipamento, conversa), as quests e as skills. O PlayerServer é dividido em camadas,
 ## cada uma em cima da anterior: PlayerBase → PlayerStatus (atributos e status)
 ## → PlayerItems (inventário e equipamento) → PlayerLife (vida, morte e warp)
 ## → PlayerCombat (o ataque) → PlayerServer (conversa e andar). Use sempre o
@@ -10,6 +10,8 @@ class_name PlayerBase extends Node2D
 signal talkEnded(npc: ScriptRes, cancelled: bool)
 ## Quest alterada por setQuest/delQuest (null = não existia / apagada).
 signal questChanged(questName: String, before: Variant, after: Variant)
+## Nível da skill alterado por setSkill (0 = não tinha / tirada).
+signal skillChanged(skill: int, before: int, after: int)
 ## Item alterado por addItem/delItem/delItemAll/changeItems (0 = não tinha / acabou).
 signal itemChanged(item: int, before: int, after: int)
 ## Item equipado ou desequipado (equip, unequip, nude, ou o delItem que tirou o
@@ -79,6 +81,10 @@ var quests: Dictionary[String, int] = {}
 ## Hora guardada em cada quest (segundos Unix), pelo nome, como o tempo do
 ## getq/setq do Evol. Fica à parte do valor: mudar um não mexe no outro.
 var questTimes: Dictionary[String, int] = {}
+
+## Nível de cada skill, pelo id do enum de skills do jogo (Registry.skills; só
+## nível > 0). Mude pelo setSkill, que avisa (skillChanged).
+var skills: Dictionary[int, int] = {}
 
 ## Variáveis temporárias do personagem (as @vars do eAthena): valem para todos
 ## os NPCs e mapas até o logout e não são salvas. As variáveis da cópia do NPC
@@ -260,15 +266,48 @@ func _validBit(bit: int, caller: String) -> bool:
 	_error('%s: bit %d fora de 0 a 63.' % [caller, bit])
 	return false
 
+# --- Skills -----------------------------------------------------------------
+
+## getskilllv: o nível da skill (0 = não tem).
+func getSkillLv(skill: int) -> int:
+	var sName := _skillName(skill, 'getSkillLv')
+	if not sName: return 0
+	var level: int = skills.get(skill, 0)
+	debugVar('%s lv -> %d' % [sName, level])
+	return level
+
+## setskill: muda o nível da skill (0 tira). Devolve o nível que ficou.
+func setSkill(skill: int, level: int) -> int:
+	var sName := _skillName(skill, 'setSkill')
+	if not sName: return 0
+	var before: int = skills.get(skill, 0)
+	if level < 0:
+		_error('setSkill: nível negativo (%s: %d).' % [sName, level])
+		return before
+	if level == before: return level
+	if level: skills[skill] = level
+	else: skills.erase(skill)
+	debugVar('set %s lv: %d' % [sName, level])
+	skillChanged.emit(skill, before, level)
+	return level
+
+## Nome da skill no enum do jogo ('' e erro se não existe).
+func _skillName(skill: Variant, caller: String) -> String:
+	var sName := Registry.skillName(skill)
+	if not sName:
+		var hint := ' (Registry.skills vazio: o jogo precisa chamar Registry.setupSkills())' if Registry.skills.is_empty() else ''
+		_error('%s: skill %s não existe em Registry.skills.%s' % [caller, skill, hint])
+	return sName
+
 # --- Salvar e carregar ------------------------------------------------------
 # Cada camada acrescenta os valores dela (super). O que não está aqui (vida
 # máxima, status calculado, temp, cópias dos NPCs) não se salva.
 
-## O que se salva do jogador (ver PlayerStore): as quests pelo nome, os itens
-## e o equipamento pelo id.
+## O que se salva do jogador (ver PlayerStore): as quests pelo nome, as skills,
+## os itens e o equipamento pelo id.
 func toData() -> Dictionary:
 	return {version = PlayerStore.VERSION, name = playerName, sex = sex, lang = lang, hp = hp, sp = sp,
-		quests = quests.duplicate(), questTimes = questTimes.duplicate(),
+		quests = quests.duplicate(), questTimes = questTimes.duplicate(), skills = skills.duplicate(),
 		items = items.duplicate(), equipment = equipment.duplicate()}
 
 ## Põe no jogador os dados do toData(), antes de ele entrar no mapa (o _ready
@@ -293,6 +332,13 @@ func fromData(data: Dictionary) -> bool:
 	questTimes.clear()
 	for qName: String in data.get('questTimes', {}):
 		questTimes[qName] = int(data.questTimes[qName])
+	skills.clear()
+	for skill: int in data.get('skills', {}):
+		var level := int(data.skills[skill])
+		if level <= 0: continue
+		# como o item, a skill que saiu do jogo fica guardada, sem uso
+		if not Registry.skillName(skill): push_warning('fromData: %s tem a skill %d, que não existe.' % [playerName, skill])
+		skills[skill] = level
 	items.clear()
 	for item: int in data.get('items', {}):
 		# o item que saiu do jogo fica guardado, sem uso

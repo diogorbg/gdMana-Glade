@@ -14,6 +14,7 @@ var useScripts: Dictionary[Enums.Item, Script] = {
 # antes de qualquer mapa ou NPC.
 func _init() -> void:
 	Registry.setup(Enums.Quest, Enums.Item, ItemTable.ITEMS)
+	Registry.setupSkills(Enums.Skill)
 	# o TsvTable não é @tool: no editor, só um placeholder
 	if not Engine.is_editor_hint(): Registry.setupMobs(_loadMobs(MOB_DB))
 	ItemUse.setup(useScripts)

@@ -82,6 +82,7 @@ func _simulate(npcId: String, item: int, choices: Array, delay: float, touched :
 	var previous := channel
 	channel = sim
 	questChanged.connect(sim.noteQuest)
+	skillChanged.connect(sim.noteSkill)
 	itemChanged.connect(sim.noteItem)
 	equipChanged.connect(sim.noteEquip)
 	warped.connect(sim.noteWarp)
@@ -91,6 +92,7 @@ func _simulate(npcId: String, item: int, choices: Array, delay: float, touched :
 	elif touched: started = await touchNpc(npcId)
 	else: started = await talkNpc(npcId)
 	questChanged.disconnect(sim.noteQuest)
+	skillChanged.disconnect(sim.noteSkill)
 	itemChanged.disconnect(sim.noteItem)
 	equipChanged.disconnect(sim.noteEquip)
 	warped.disconnect(sim.noteWarp)
