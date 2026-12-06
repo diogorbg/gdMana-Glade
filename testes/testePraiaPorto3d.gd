@@ -29,7 +29,7 @@ const ZOOM_MAX := 8
 const CAMADA_ESCONDIDA := 1 << 19
 
 ## Pixels da tela por pixel do sprite.
-@export_range(ZOOM_MIN, ZOOM_MAX) var zoom := 3
+@export_range(ZOOM_MIN, ZOOM_MAX) var zoom := 2
 ## Campo de visão vertical da câmera, em graus.
 @export var fov := 10.0
 ## Estica o chão por √2 (ver o TmxMap3D).

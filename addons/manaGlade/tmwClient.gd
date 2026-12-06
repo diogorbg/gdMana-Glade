@@ -6,7 +6,7 @@ extends Node2D
 ## docs/cliente-tmwBr.md, "O cliente".
 ##   $Cliente.enter(LocalSession.new(p1))
 ##
-## Teclas: a roda dá zoom, 0 volta ao zoom 1, I mostra o inventário, F2 os
+## Teclas: a roda dá zoom, 0 volta ao zoom padrão, I mostra o inventário, F2 os
 ## atributos, F11 liga a tela cheia e o Esc sai dela, ou tira a seleção e
 ## desliga o automático. O resto é do TmwControl.
 
@@ -18,7 +18,8 @@ const TMX := 'maps/%s.tmx'
 const SCENE := 'maps/%s.scn'
 const ZOOM_MIN := 0.125
 const ZOOM_MAX := 8.0
-const ZOOM_FULLSCREEN := 3.0
+## O zoom ao abrir, ao entrar na tela cheia e na tecla 0.
+const ZOOM_DEFAULT := 2.0
 
 ## Carrega o mapa pela cena montada (SCENE), se ela existe; desligado, monta na
 ## hora pelo .tmx. Para comparar o tempo da troca de mapa.
@@ -49,10 +50,11 @@ var loadTime := Vector2.ZERO
 ## do view).
 var _arrival := Vector2i.ZERO
 ## O zoom da janela, para voltar a ele quando sai da tela cheia.
-var _windowZoom := Vector2.ONE
+var _windowZoom := Vector2.ONE * ZOOM_DEFAULT
 
 
 func _ready() -> void:
+	camera.zoom = Vector2.ONE * ZOOM_DEFAULT
 	view.mapEntered.connect(_onMapEntered)
 	inventory.canUse = control.isFree
 	pageBox.markdown.imageOf = TmwItems.pageImage
@@ -143,7 +145,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_0, KEY_KP_0:
-				camera.zoom = Vector2.ONE
+				camera.zoom = Vector2.ONE * ZOOM_DEFAULT
 			KEY_I:
 				inventory.visible = not inventory.visible
 			KEY_F2:
@@ -161,7 +163,7 @@ func _zoomBy(factor: float) -> void:
 	camera.zoom = (camera.zoom * factor).clampf(ZOOM_MIN, ZOOM_MAX)
 
 
-## Na tela cheia, o zoom vai para o ZOOM_FULLSCREEN; ao sair, volta ao de antes.
+## Na tela cheia, o zoom vai para o ZOOM_DEFAULT; ao sair, volta ao de antes.
 func setFullscreen(on: bool) -> void:
 	fullscreenButton.set_pressed_no_signal(on)
 	if on == isFullscreen():
@@ -169,7 +171,7 @@ func setFullscreen(on: bool) -> void:
 	if on:
 		_windowZoom = camera.zoom
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-		camera.zoom = Vector2.ONE * ZOOM_FULLSCREEN
+		camera.zoom = Vector2.ONE * ZOOM_DEFAULT
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 		camera.zoom = _windowZoom

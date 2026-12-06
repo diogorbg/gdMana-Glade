@@ -45,6 +45,8 @@ func _ready() -> void:
 	cliente = jogo.get_node('Cliente')
 	p1.talkEnded.connect(func(npc: ScriptRes, _cancelada: bool) -> void: conversas.append(npc.name))
 	tela.add_child(jogo)
+	# o roteiro clica em seres a até 10 tiles do jogador: no zoom padrão, saem da tela
+	cliente.camera.zoom = Vector2.ONE
 	# sem isto, o picking de física (o ser embaixo do mouse) ignora os eventos
 	tela.notify_mouse_entered()
 	box = da('DialogBox')

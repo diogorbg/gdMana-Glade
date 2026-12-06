@@ -29,7 +29,7 @@ const ALTURA_MARCA := 0.02
 
 ## Pixels da tela por pixel do sprite: o texto é desenhado nesse tamanho, para
 ## ficar nítido.
-var zoom := 3
+var zoom := 2
 
 ## Tamanho do tile, em pixels (o do mapa).
 var _tile := 32.0

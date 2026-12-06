@@ -102,7 +102,7 @@ A cena que junta tudo: `Map`, `Player`, `World`, `Control`, `Interface` (as barr
 - **O projeto** precisa do `addons/manaGlade`, do `shared/` e do `client/` do gdMana, das ações de entrada (acima), da pasta dos dados (`managlade/data/root`) e, para o português, do `locale/pt_BR.po`.
 - **Mapa:** no `view.mapEntered` (o primeiro mapa também), carrega o `maps/<id do mapa>.tmx` dos dados, ou a cena montada dele, se existe (`useScenes`), entre o `clear()` e o `build()` do `TmwWorld`, e avisa pelo `mapLoaded`. O `loadTime` é quanto isso levou.
 - **Troca de mapa:** com a tela escura, pelo `TmwFade`. Enquanto escurece (`control.changingMap`), o jogador continua andando no mapa antigo, mas não avisa o servidor nem clica. Logo depois da troca, ele já anda no novo, enquanto a tela clareia. Se vier outro warp enquanto escurece, a troca vai para o destino mais novo (e recarrega mesmo se ele voltou ao mapa da tela, porque os avisos dele no meio se perderam). O warp dentro do mesmo mapa não tem fade.
-- **Teclas:** a roda dá zoom (com Alt, mais depressa; o Ctrl é o ataque), 0 volta ao zoom 1, I mostra e esconde o inventário, F2 os atributos (começam escondidos), F11 liga a tela cheia com zoom 3x, e o Esc sai dela ou tira a seleção e desliga o automático.
+- **Teclas:** a roda dá zoom (com Alt, mais depressa; o Ctrl é o ataque), 0 volta ao zoom padrão (2x), I mostra e esconde o inventário, F2 os atributos (começam escondidos), F11 liga a tela cheia com zoom 2x (ao sair, volta o da janela), e o Esc sai dela ou tira a seleção e desliga o automático.
 
 ## Jogador (`TmwPlayer`, `tmwPlayer.tscn`)
 
