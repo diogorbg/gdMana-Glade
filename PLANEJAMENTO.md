@@ -45,6 +45,15 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá (e, em part
 - [ ] O `mob_ai_lazy`: o mapa sem jogador ainda pensa a cada 100 ms.
 
 - [ ] Peso: o máximo (base + STR × 300; a base vem do `job_db1.txt`, 20000 no TMW-BR, e aqui seria dado do jogo), a vida que não volta com metade dele, o item do chão que não cabe.
+- [ ] Sacola da morte: parte dos pertences cai numa sacola no local da morte, salva no jogador e nunca perdida. O dono volta e a pega, ou, depois de 30 min, paga um NPC para resgatá-la. Hoje a morte tira 50% da exp do nível (o TMW-BR; o ML tira 3,21%), injusto quando o lag mata.
+	- O gdMana dá o mecanismo (a sacola no `toData` do `PlayerLife`, criada junto com a saída dos itens, para não duplicar), e o jogo decide o que cai por um evento de morte no script (o `OnPCDieEvent`, pelo `runEvent`).
+	- Só o dono a vê (no `showMap` dele), e ninguém mais a pega, nem quem o matou no PvP. Ela não é um `FloorItem`, que some em 120 s.
+	- O que cai: não o equipado (senão a volta é sem armadura), nunca os itens de quest (marcar no `items.tsv`), a moeda numa porcentagem ou não, nada abaixo de um nível (como o 20 de hoje).
+	- Os 30 min pelo relógio real (`Time.get_unix_time_from_system()`), senão quem sai do jogo congela a contagem.
+	- Uma sacola por vez: ao morrer de novo, a antiga vai direto para o NPC. Também vai a do mapa para onde não se volta (instância, evento, warp de mão única), por uma flag do mapa.
+	- Pegar com o inventário cheio: o que cabe (`fitItems`); o resto fica na sacola.
+	- O NPC: pelo preço de venda (ou uma fração; acima dele, ninguém paga), escolhendo quais itens. Sem dinheiro, nada se perde. Ele diz onde a sacola caiu ("perto do porto"), em vez de uma seta no minimapa.
+	- Depois, a exp: diminuir para perto do ML, ou trocar por uma fraqueza de alguns minutos (`scStart`, depende dos efeitos).
 - [ ] Nível da profissão e os pontos de habilidade.
 - [ ] Uso de habilidade pelo jogador (botão, alvo, custo e recarga), com o efeito num script do jogo (como o `ITEM_*`). Depende dos efeitos.
 	- As skills no jogador já existem (só o nível; `docs/gdmana.md`, "Personagem"). Falta mandá-las ao cliente (a `PlayerSession`, como o `0x010f` do tmwa: id, nível e, por magia, o custo, o alcance e o alvo já calculados).
