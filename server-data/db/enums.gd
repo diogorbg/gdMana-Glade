@@ -34,6 +34,20 @@ enum Quest {
 	mobsQueimaduraEscorpiao = 28, # MOBS_queimaduraEscorpiao
 }
 
+## Os efeitos com duração (o sc_start), com os números dos SC_* do eAthena do
+## TMW-BR (src/map/skill.h). Só os que os scripts de lá usam. O que cada um faz
+## ainda não existe: o gdMana só guarda o valor e o tempo.
+enum Effect {
+	blessing = 10, # SC_BLESSING
+	increaseAgi = 12, # SC_INCREASEAGI
+	slowPoison = 14, # SC_SLOWPOISON
+	speedPotion0 = 37, # SC_SPEEDPOTION0 (Poção de Concentração, 568)
+	poison = 132, # SC_POISON
+	atkPot = 185, # SC_ATKPOT (Poção Energética, 567)
+	matkPot = 186, # SC_MATKPOT
+	brHide = 200, # SC_BR_HIDE: os monstros não veem o jogador
+}
+
 ## Bits da quest questMask1 (os MASK1_* do const.txt do TMW-BR), pela posição:
 ## o MASK1_PRAIA1 = 1 é o bit 0. Use com getQuestBit/setQuestBit.
 enum Mask1 {

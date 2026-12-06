@@ -1,6 +1,7 @@
 class_name PlayerBase extends Node2D
 ## O começo do jogador do servidor: os sinais, os dados (quests, skills,
-## inventário, equipamento, conversa), as quests e as skills. O PlayerServer é dividido em camadas,
+## inventário, equipamento, conversa), as quests, as skills, a aparência e os
+## efeitos. O PlayerServer é dividido em camadas,
 ## cada uma em cima da anterior: PlayerBase → PlayerStatus (atributos e status)
 ## → PlayerItems (inventário e equipamento) → PlayerLife (vida, morte e warp)
 ## → PlayerCombat (o ataque) → PlayerServer (conversa e andar). Use sempre o
@@ -46,6 +47,13 @@ signal pickupFailed(floorId: int, reason: PlayerSession.PickupFail)
 ## Um aviso do servidor ao jogador (o message do eAthena, PlayerServer.message):
 ## a deixa do cliente para mostrá-lo.
 signal messaged(text: String)
+## A aparência mudou (o clif_changelook do eAthena): a deixa do cliente para o sprite.
+signal lookChanged(type: Look, value: int)
+## O efeito começou (ou recomeçou) com o [param value] e dura [param msLeft] ms
+## (o clif_status_change ligado).
+signal effectStarted(effect: int, value: int, msLeft: int)
+## O efeito acabou: pelo tempo, pelo scEnd ou pela morte.
+signal effectEnded(effect: int)
 
 ## Os valores são os do Sex do Hercules (0 = feminino). Ver ScriptRes.g().
 enum Sex { FEMALE, MALE }
@@ -54,9 +62,24 @@ enum Sex { FEMALE, MALE }
 enum Param { STR, AGI, VIT, INT, DEX, LUK }
 ## O que o statusChanged avisa. Fica no PlayerSession, porque o cliente também o lê.
 const Stat = PlayerSession.Stat
+## As partes da aparência (os LOOK_* do eAthena). Ver setLook().
+const Look = PlayerSession.Look
 
 @export var playerName: String
 @export var sex := Sex.FEMALE
+## O estilo e a cor do cabelo (o hair e o hair_color do eAthena). Os números são
+## do jogo: no TMW, o estilo N é o item -N do items.xml (o hairsprite), e a cor,
+## a do id N no hair.xml. Mudar avisa o cliente (lookChanged).
+@export var hairStyle := 2:
+	set(value):
+		if value == hairStyle: return
+		hairStyle = value
+		lookChanged.emit(Look.HAIR, value)
+@export var hairColor := 0:
+	set(value):
+		if value == hairColor: return
+		hairColor = value
+		lookChanged.emit(Look.HAIR_COLOR, value)
 ## Idioma do jogador (locale da Godot, ex.: 'pt_BR'), como a variável Lang do
 ## Evol: é por ele que o l() e o lg() dos NPCs traduzem (ver ScriptLang).
 ## Vazio = o idioma em que os scripts foram escritos (inglês).
@@ -81,10 +104,19 @@ var quests: Dictionary[String, int] = {}
 ## Hora guardada em cada quest (segundos Unix), pelo nome, como o tempo do
 ## getq/setq do Evol. Fica à parte do valor: mudar um não mexe no outro.
 var questTimes: Dictionary[String, int] = {}
+## Texto guardado em cada quest, pelo nome (as variáveis VAR$ do eAthena), à
+## parte do valor e da hora.
+var questTexts: Dictionary[String, String] = {}
 
 ## Nível de cada skill, pelo id do enum de skills do jogo (Registry.skills; só
 ## nível > 0). Mude pelo setSkill, que avisa (skillChanged).
 var skills: Dictionary[int, int] = {}
+
+## Os efeitos ativos (o sc_data do eAthena), pelo id do enum de efeitos do jogo
+## (Registry.effects): o valor (o val1, que o jogo interpreta) e até quando
+## duram (Time.get_ticks_msec()). Mude pelo scStart/scEnd, que avisam.
+var effects: Dictionary[int, int] = {}
+var effectEnds: Dictionary[int, int] = {}
 
 ## Variáveis temporárias do personagem (as @vars do eAthena): valem para todos
 ## os NPCs e mapas até o logout e não são salvas. As variáveis da cópia do NPC
@@ -242,11 +274,30 @@ func _timeText(time: int) -> String:
 	if time <= 0: return 'nunca'
 	return '%d (%s UTC)' % [time, Time.get_datetime_string_from_unix_time(time, true)]
 
-## Apaga o valor e o tempo da quest.
+## O texto guardado na quest (a variável VAR$ do eAthena; '' = nenhum).
+func getQuestText(quest: int) -> String:
+	var qName := _questName(quest, 'getQuestText')
+	if not qName: return ''
+	var text: String = questTexts.get(qName, '')
+	debugVar('%s text -> "%s"' % [qName, text.c_escape()])
+	return text
+
+## Guarda o `text` na quest, sem mexer no valor nem na hora. '' apaga.
+## Devolve o texto guardado.
+func setQuestText(quest: int, text: String) -> String:
+	var qName := _questName(quest, 'setQuestText')
+	if not qName: return ''
+	if text: questTexts[qName] = text
+	else: questTexts.erase(qName)
+	debugVar('set %s text: "%s"' % [qName, text.c_escape()])
+	return text
+
+## Apaga o valor, o tempo e o texto da quest.
 func delQuest(quest: int) -> void:
 	var qName := _questName(quest, 'delQuest')
 	if not qName: return
 	questTimes.erase(qName)
+	questTexts.erase(qName)
 	var before: Variant = quests.get(qName)
 	if quests.erase(qName):
 		debugVar('%s deleted' % qName)
@@ -303,16 +354,123 @@ func _skillName(skill: Variant, caller: String) -> String:
 		_error('%s: skill %s não existe em Registry.skills.%s' % [caller, skill, hint])
 	return sName
 
+# --- Aparência ----------------------------------------------------------------
+
+## setlook do eAthena: muda uma parte da aparência (Look.HAIR, Look.HAIR_COLOR).
+## Negativo é erro e não muda. Quem vê o valor (a cor que não existe, por
+## exemplo) é o cliente.
+func setLook(type: Look, value: int) -> void:
+	if value < 0:
+		_error('setLook: valor negativo (%s: %d).' % [Look.find_key(type), value])
+		return
+	match type:
+		Look.HAIR: hairStyle = value
+		Look.HAIR_COLOR: hairColor = value
+		_:
+			_error('setLook: a parte %s não existe.' % type)
+			return
+	debugVar('%s: %s = %d' % [playerName, Look.find_key(type), value])
+
+## getlook do eAthena: o valor de uma parte da aparência.
+func getLook(type: Look) -> int:
+	match type:
+		Look.HAIR: return hairStyle
+		Look.HAIR_COLOR: return hairColor
+	_error('getLook: a parte %s não existe.' % type)
+	return 0
+
+## Toda a aparência, para o cliente que acabou de entrar.
+func lookList() -> Dictionary[int, int]:
+	return {Look.HAIR: hairStyle, Look.HAIR_COLOR: hairColor}
+
+# --- Efeitos ------------------------------------------------------------------
+# O gdMana só guarda o efeito, o valor e o tempo. O que cada um faz (o bônus,
+# o veneno) ainda não existe: ver PLANEJAMENTO.md, "Seres, efeitos e regras".
+
+## sc_start do eAthena: o efeito por `ms` milissegundos, com o `value` (o val1).
+## Se ele já está ativo com um valor maior, não muda (como lá); senão, recomeça
+## com o tempo e o valor novos. O morto não recebe efeito (como no Hercules).
+## Devolve se começou.
+##   player.scStart(Effect.atkPot, 90000, 60)
+func scStart(effect: int, ms: int, value := 0) -> bool:
+	var eName := _effectName(effect, 'scStart')
+	if not eName: return false
+	if ms <= 0:
+		_error('scStart: duração de %d ms (%s).' % [ms, eName])
+		return false
+	if isDead():
+		debugVar('%s está morto: %s ignorado.' % [playerName, eName])
+		return false
+	if effect in effects and effects[effect] > value:
+		debugVar('%s: %s %d já está ativo, %d ignorado.' % [playerName, eName, effects[effect], value])
+		return false
+	effects[effect] = value
+	effectEnds[effect] = Time.get_ticks_msec() + ms
+	debugVar('%s: %s %d por %d ms' % [playerName, eName, value, ms])
+	effectStarted.emit(effect, value, ms)
+	return true
+
+## sc_end do eAthena: acaba com o efeito. Devolve se ele estava ativo.
+func scEnd(effect: int) -> bool:
+	if not _effectName(effect, 'scEnd') or effect not in effects: return false
+	_endEffect(effect)
+	return true
+
+## Acaba com todos os efeitos (o status_change_clear do eAthena, que a morte chama).
+func endAllEffects() -> void:
+	for effect: int in effects.keys(): _endEffect(effect)
+
+## sc_check do eAthena: se o efeito está ativo.
+func scCheck(effect: int) -> bool:
+	return _effectName(effect, 'scCheck') != '' and effect in effects
+
+## O valor do efeito (0 = não está ativo; o getstatus(x, 1) do Hercules).
+func effectValue(effect: int) -> int:
+	if not _effectName(effect, 'effectValue'): return 0
+	return effects.get(effect, 0)
+
+## Os ms que faltam do efeito (0 = não está ativo; o getstatus(x, 5) do Hercules).
+func effectTimeLeft(effect: int) -> int:
+	if not _effectName(effect, 'effectTimeLeft') or effect not in effectEnds: return 0
+	return maxi(effectEnds[effect] - Time.get_ticks_msec(), 0)
+
+func _endEffect(effect: int) -> void:
+	effects.erase(effect)
+	effectEnds.erase(effect)
+	debugVar('%s: %s acabou' % [playerName, Registry.effectName(effect)])
+	effectEnded.emit(effect)
+
+## Acaba com os efeitos cujo tempo passou (no _process do PlayerServer).
+func _effectTick(now: int) -> void:
+	if effectEnds.is_empty(): return
+	for effect: int in effectEnds.keys():
+		if now >= effectEnds[effect]: _endEffect(effect)
+
+## Nome do efeito no enum do jogo ('' e erro se não existe).
+func _effectName(effect: Variant, caller: String) -> String:
+	var eName := Registry.effectName(effect)
+	if not eName:
+		var hint := ' (Registry.effects vazio: o jogo precisa chamar Registry.setupEffects())' if Registry.effects.is_empty() else ''
+		_error('%s: efeito %s não existe em Registry.effects.%s' % [caller, effect, hint])
+	return eName
+
 # --- Salvar e carregar ------------------------------------------------------
 # Cada camada acrescenta os valores dela (super). O que não está aqui (vida
 # máxima, status calculado, temp, cópias dos NPCs) não se salva.
 
 ## O que se salva do jogador (ver PlayerStore): as quests pelo nome, as skills,
-## os itens e o equipamento pelo id.
+## os itens e o equipamento pelo id, e os efeitos pelo id, com o tempo que falta
+## ([ms, valor], como o sc_data do Hercules: fora do jogo, o tempo não corre).
 func toData() -> Dictionary:
-	return {version = PlayerStore.VERSION, name = playerName, sex = sex, lang = lang, hp = hp, sp = sp,
-		quests = quests.duplicate(), questTimes = questTimes.duplicate(), skills = skills.duplicate(),
-		items = items.duplicate(), equipment = equipment.duplicate()}
+	var now := Time.get_ticks_msec()
+	var effectData := {}
+	for effect in effects:
+		effectData[effect] = [maxi(effectEnds[effect] - now, 0), effects[effect]]
+	return {version = PlayerStore.VERSION, name = playerName, sex = sex, lang = lang,
+		hairStyle = hairStyle, hairColor = hairColor, hp = hp, sp = sp,
+		quests = quests.duplicate(), questTimes = questTimes.duplicate(), questTexts = questTexts.duplicate(),
+		skills = skills.duplicate(), items = items.duplicate(), equipment = equipment.duplicate(),
+		effects = effectData}
 
 ## Põe no jogador os dados do toData(), antes de ele entrar no mapa (o _ready
 ## recalcula o status). O que falta nos dados fica como está. Devolve false se
@@ -328,6 +486,8 @@ func fromData(data: Dictionary) -> bool:
 	playerName = data.get('name', playerName)
 	sex = int(data.get('sex', sex)) as Sex
 	lang = data.get('lang', lang)
+	hairStyle = int(data.get('hairStyle', hairStyle))
+	hairColor = int(data.get('hairColor', hairColor))
 	hp = data.get('hp', hp)
 	sp = data.get('sp', sp)
 	quests.clear()
@@ -336,6 +496,20 @@ func fromData(data: Dictionary) -> bool:
 	questTimes.clear()
 	for qName: String in data.get('questTimes', {}):
 		questTimes[qName] = int(data.questTimes[qName])
+	questTexts.clear()
+	for qName: String in data.get('questTexts', {}):
+		questTexts[qName] = str(data.questTexts[qName])
+	effects.clear()
+	effectEnds.clear()
+	var now := Time.get_ticks_msec()
+	for effect: int in data.get('effects', {}):
+		var saved: Array = data.effects[effect]
+		# o efeito que saiu do jogo acaba (diferente do item, ele não dura)
+		if not Registry.effectName(effect):
+			push_warning('fromData: %s tinha o efeito %d, que não existe: ficou de fora.' % [playerName, effect])
+		elif int(saved[0]) > 0:
+			effects[effect] = int(saved[1])
+			effectEnds[effect] = now + int(saved[0])
 	skills.clear()
 	for skill: int in data.get('skills', {}):
 		var level := int(data.skills[skill])
@@ -361,11 +535,12 @@ func fromData(data: Dictionary) -> bool:
 ## Listagem de depuração (como db.listItems e map.listNpcs).
 func listQuests() -> void:
 	print('=== Quests de %s ===' % playerName)
-	if quests.is_empty() and questTimes.is_empty(): print('(nenhuma)')
+	if quests.is_empty() and questTimes.is_empty() and questTexts.is_empty(): print('(nenhuma)')
 	var names := quests.keys()
-	for qName in questTimes:
-		if qName not in quests: names.append(qName)
+	for qName in questTimes.keys() + questTexts.keys():
+		if qName not in names: names.append(qName)
 	for qName: String in names:
 		var value: String = str(quests[qName]) if qName in quests else '-'
 		var time := ', tempo %s' % _timeText(questTimes[qName]) if qName in questTimes else ''
-		print_rich('[color=#a1ffe0]%s[/color]: %s%s' % [qName, value, time])
+		var text := ', texto "%s"' % questTexts[qName].c_escape() if qName in questTexts else ''
+		print_rich('[color=#a1ffe0]%s[/color]: %s%s%s' % [qName, value, time, text])

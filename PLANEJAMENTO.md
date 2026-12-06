@@ -26,9 +26,9 @@ Cinco partes: **gdMana** e **Mana GlaDe** (bibliotecas em `addons/`), **server d
 Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá (e, em parte, no Hercules), cada efeito e cada regra é código do servidor, e outro jogo precisa mudar o motor.
 
 - [ ] Base comum do `PlayerServer` e do `Mob` (tile, vida, dano, efeitos), com um `takeDamage` só.
-- [ ] Efeitos com duração (o `sc_start`) definidos pelo jogo: cada um é uma lista de modificadores de status, e só os que fazem algo a mais (veneno) têm script. Primeiros casos: as poções 567 (ataque) e 568 (velocidade de ataque), que hoje não se usam.
+- [ ] O que os efeitos com duração fazem: o `scStart`, o tempo, o salvar e os sinais ao cliente já existem (`docs/gdmana.md`, "Personagem"). Falta o jogo definir cada um como uma lista de modificadores de status, e só os que fazem algo a mais (veneno) com script. Primeiros casos: as poções 567 (ataque) e 568 (velocidade de ataque), que hoje não se usam (depois, o `scStart` nos comandos do `useScript` e no `effect` das magias). E as regras de cada um (as poções que sempre recomeçam, os que não renovam).
 - [ ] Os bônus do equipamento (`equipScript`, o `bonus`) pelos mesmos modificadores.
-- [ ] Avisar o cliente do começo e do fim do efeito (`PlayerSession`).
+- [ ] Mostrar os efeitos no cliente (o ícone e o tempo, como o `status-effects.xml` do ManaVerse): a `PlayerSession` já os recebe.
 - [ ] Regras de combate e de status entregues pelo jogo, como o `Registry`: as contas do `Battle` e do `calcStatus` e as constantes do TMW-BR (`JOB_*`, `PENALTY_*`...). As do TMW-BR são o padrão.
 - [ ] Golpe entre quaisquer seres (PvP, invocação, pet), no lugar do par `playerAttack`/`mobAttack`.
 

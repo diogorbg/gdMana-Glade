@@ -143,6 +143,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `getQuest(Quest.x)` / `setQuest(Quest.x, v)` | Estado de quest do jogador. | `getq` / `setq` |
 | `compareAndSetQuest(Quest.x, esperado, v)` | Só muda a quest se ela vale `esperado`; devolve se mudou (evita pular etapa). | `compareandsetq` (ML) |
 | `getQuestTime(Quest.x)` / `setQuestTime(Quest.x, t)` | Hora guardada na quest (segundos Unix, à parte do valor; padrão: agora). | `getqtime` / `setqtime` (Evol) |
+| `getQuestText(Quest.x)` / `setQuestText(Quest.x, 'texto')` | Texto guardado na quest (à parte do valor e da hora; `''` apaga). | `VAR$` (variável de texto) |
 | `now()` | Agora, em segundos Unix. | `gettimetick(2)` |
 | `getSkillLv(Skill.x)` / `setSkill(Skill.x, nivel)` | Nível da skill do jogador (0 = não tem) / muda o nível (0 tira). O sentido da skill (classe, magia...) é do jogo. | `getskilllv` / `setskill` |
 | `countItem(Item.x)` | Quantidade do item no inventário. | `countitem` |
@@ -170,6 +171,9 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `g(fem, masc)` | Texto pelo sexo do jogador (`player.sex`); o feminino vem primeiro. | `g` (ML) |
 | `player.heal(hp, sp)` / `player.percentHeal(hp%, sp%)` | Soma (ou tira, se negativo) vida e mana, sem passar do máximo nem de 0. A vida que chega a 0 mata; o morto não é curado. | `heal` / `percentheal` |
 | `player.isDead()` | Sem vida. | `ispcdead` (Evol) |
+| `player.setLook(Look.HAIR, n)` / `player.getLook(Look.HAIR_COLOR)` | Estilo e cor do cabelo (`player.hairStyle`, `hairColor`), salvos e mandados ao cliente. | `setlook` / `getlook` |
+| `player.scStart(Effect.x, ms, valor)` / `player.scEnd(Effect.x)` | Começa (devolve se começou: o valor menor que o ativo não muda; o morto não recebe) / acaba com um efeito com duração. Salvo com o tempo que falta; a morte acaba com todos. O efeito ainda não faz nada (`docs/gdmana.md`, "Personagem"). | `sc_start` / `sc_end` |
+| `player.scCheck(Effect.x)` / `player.effectValue(Effect.x)` / `player.effectTimeLeft(Effect.x)` | Se o efeito está ativo / o valor dele / os ms que faltam (0 = não está). | `sc_check` / `getstatus(x, 1)` / `getstatus(x, 5)` (Hercules) |
 | `player.baseLevel` | Nível do personagem. Mudar recalcula o status. | `BaseLevel` |
 | `player.baseExp` / `player.jobExp` | A exp do nível e a da profissão. | `BaseExp` / `JobExp` |
 | `player.getExp(base, job)` | Dá exp ao jogador (o monstro morto dá as duas) e sobe quantos níveis ela alcançar (pelo `exp.txt`; a exp que chegaria à do nível seguinte perde 10% até não chegar). O jogador morto não ganha. | `getexp` |

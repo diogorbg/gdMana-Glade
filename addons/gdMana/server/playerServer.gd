@@ -20,12 +20,14 @@ func _ready() -> void:
 	_healTick = Time.get_ticks_msec()
 
 ## O pc_natural_heal do eAthena: a cada NATURAL_HEAL_INTERVAL, a vida e a mana
-## que voltam sozinhas, pelo tempo que passou desde a última vez.
+## que voltam sozinhas, pelo tempo que passou desde a última vez. E o fim dos
+## efeitos e o ataque contínuo.
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_msec()
 	if now - _healTick >= NATURAL_HEAL_INTERVAL:
 		_naturalHeal(now - _healTick)
 		_healTick = now
+	_effectTick(now)
 	_attackTick(now)
 
 # --- Conversa -------------------------------------------------------------

@@ -106,7 +106,7 @@ A cena que junta tudo: `Map`, `Player`, `World`, `Control`, `Interface` (as barr
 
 ## Jogador (`TmwPlayer`, `tmwPlayer.tscn`)
 
-- O corpo e o cabelo são itens de id negativo do `items.xml` (`BODY` e `HAIR`, por enquanto fixos), e a cor do cabelo é a da cena.
+- O corpo e o cabelo são itens de id negativo do `items.xml`: o corpo é o `BODY` (fixo), e o cabelo, o item -`hairStyle` (0 = sem cabelo), com a tinta da cor `hairColor` do `hair.xml` (`TmwHairColors`, abaixo). Os dois vêm da sessão: o `TmwWorld` os põe no `entered` e liga o `lookChanged` ao `setLook(tipo, valor)`.
 - `CharacterBody2D` com corpo, cabelo e câmera, andando pelas ações `move_left/right/up/down` do projeto (teclado e controle), ou sozinho pelos pontos de `walk(path)` (sinal `arrived`; `stop()`, `isFollowingPath()`, `destination()`).
 - As ações têm a preferência e cancelam o caminho (`isWalkingByInput()` diz se elas mandam nele agora), e preso numa parede por `STUCK_TIME` segundos ele desiste (e avisa o `arrived`).
 - **Na grade:** o movimento é livre, mas segurando a ação `move_grid` (Alt) ele anda de tile em tile, de centro a centro, em 8 direções (`_gridVelocity`). A direção nova primeiro só vira o jogador (o Alt do ManaVerse só vira); segurada por `TURN_TIME` (0,12 s), ou já virado para ela, ele anda. O passo começado vai até o centro do tile, mesmo soltando o Alt, e os passos na mesma direção emendam. A parede é conferida antes (`test_move`): na diagonal, o círculo encosta na quina e só passa com os dois vizinhos livres, como no tmwa. O passo começa no centro do tile em que ele está (fora do centro, o primeiro passo é mais curto ou mais longo). `tileSize` (32) é o tamanho do passo.
@@ -125,6 +125,10 @@ A cena que junta tudo: `Map`, `Player`, `World`, `Control`, `Interface` (as barr
 ## Itens (`TmwItems`, `tmwItems.gd`)
 
 Só `static`. Lê o `items.xml` (cópia do tmwdata, mais as entradas dos ids ≤ 25, com os números do `items.tsv`; `docs/dados.md`) na primeira consulta e dá a parte do item que não vem do servidor: `infoOf(id)` (`TmwItems.Info`: `name`, `description`, `effect`, `type`, `weight`, `weaponType`, `attackAction` (o `attack-action`, ou `attack`), `image`, `imageDye`, `sprites` `[[xml, tinta, gênero], ...]` e o projétil: `missile`, o caminho do `missile-particle` ou `''`, e `missileZ`/`missileSpeed`/`missileDieDistance`/`missileLifetime`, com os padrões do ManaVerse 32/7/8/500), `nameOf`, `descriptionOf`, `displayNameOf(id)` (o nome já pelo `tr()`; sem ele no XML, o do servidor, pelo `Registry`), `isEquipment(id)` (o `type` `equip-*`) e `iconOf(id)` (o ícone de `graphics/items/`, já com a tinta do `image`, guardado; null sem ícone). O `pageImage('item:<id>')` é o mesmo ícone para as páginas (`docs/gdmana.md`, "Páginas"). Os textos vêm crus (quem mostra passa pelo `tr()`). Só estão no projeto os ícones dos itens do `items.tsv`.
+
+## Cores do cabelo (`TmwHairColors`, `tmwHairColors.gd`)
+
+Só `static`, como o `ColorDB` do ManaVerse. Lê o `hair.xml` (cópia do `tmwdata` do TMW-BR) na primeira consulta: `dyeOf(id)` (a tinta, no formato do `TmwSprite.dye`) e `nameOf(id)` (o nome da cor, como está no XML), `''` com o id que não existe (o cabelo fica sem tinta).
 
 ## Interface (`ui/`)
 

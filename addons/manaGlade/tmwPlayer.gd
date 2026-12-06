@@ -24,10 +24,11 @@ extends CharacterBody2D
 signal arrived
 
 const Loc = ItemRes.Loc
+const Look = PlayerSession.Look
 ## O corpo e o cabelo são itens de id negativo do items.xml (racesprite e
-## hairsprite, como no ManaVerse). Fixos, enquanto o personagem não traz os dele.
+## hairsprite, como no ManaVerse): o corpo é fixo, e o cabelo é o item
+## -[member hairStyle].
 const BODY := -100
-const HAIR := -2
 ## As camadas do equipamento, de trás para a frente, como no ManaVerse com o
 ## tmwa (os slots do net/tmwa/sprite.h): [posição, nome do nó]. A posição 0 é
 ## o cabelo, que fica entre os acessórios e a cabeça. A munição não aparece.
@@ -56,6 +57,18 @@ const LAYER_PRIORITY := [Loc.WEAPON, Loc.SHIELD, Loc.TORSO, Loc.LEGS, Loc.HEAD,
 		gender = value
 		if is_node_ready():
 			_dress()
+## O estilo do cabelo (o item -N do items.xml; 0 = sem cabelo) e a cor (o id
+## do hair.xml, ver TmwHairColors). Vêm do PlayerSession (ver [method setLook]).
+@export var hairStyle := 2:
+	set(value):
+		hairStyle = value
+		if is_node_ready():
+			_dressHair()
+@export var hairColor := 0:
+	set(value):
+		hairColor = value
+		if is_node_ready():
+			_dressHair()
 
 @onready var body: TmwSprite = $Body
 @onready var hair: TmwSprite = $Hair
@@ -531,6 +544,15 @@ func equip(item: int, pos: int, equipped := true) -> void:
 	_showItem(loc)
 
 
+## Muda uma parte da aparência. Tem a assinatura do
+## PlayerSession.lookChanged, para ligar direto:
+##   session.lookChanged.connect(player.setLook)
+func setLook(type: Look, value: int) -> void:
+	match type:
+		Look.HAIR: hairStyle = value
+		Look.HAIR_COLOR: hairColor = value
+
+
 ## Vira para um ponto do mapa (ex.: o NPC com quem vai conversar).
 func faceTo(point: Vector2) -> void:
 	var d := point - position
@@ -548,15 +570,22 @@ func facing() -> Vector2:
 
 
 ## O corpo e o cabelo do gênero e o sprite de cada camada (de novo, ao trocar o
-## gênero). A tinta do cabelo é a da cena.
+## gênero).
 func _dress() -> void:
 	var sprite := _spriteOf(BODY)
 	body.dye = sprite[1] if sprite else ''
 	body.xmlPath = sprite[0] if sprite else ''
-	sprite = _spriteOf(HAIR)
-	hair.xmlPath = sprite[0] if sprite else ''
+	_dressHair()
 	for loc in _layers:
 		_showItem(loc)
+
+
+## O sprite do cabelo, com a tinta da cor, no mesmo passo da animação do corpo.
+func _dressHair() -> void:
+	var sprite := _spriteOf(-hairStyle) if hairStyle > 0 else []
+	hair.dye = TmwHairColors.dyeOf(hairColor)
+	hair.xmlPath = sprite[0] if sprite else ''
+	hair.syncTo(body)
 
 
 ## Põe na camada [param loc] o sprite do item dela (ou nada), no mesmo passo

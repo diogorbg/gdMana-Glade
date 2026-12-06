@@ -58,6 +58,7 @@ func setup(session: PlayerSession, view: WorldView) -> void:
 	view.mobHitPlayer.connect(_onMobHitPlayer)
 	session.entered.connect(_onEntered)
 	session.equipChanged.connect(player.equip)
+	session.lookChanged.connect(player.setLook)
 	session.died.connect(player.die)
 	session.respawned.connect(player.revive)
 	session.leveledUp.connect(_onLeveledUp)
@@ -316,6 +317,8 @@ func _splash(splash: TmwSplashText, origin: Vector2) -> void:
 ## equipChanged).
 func _onEntered() -> void:
 	player.gender = 'female' if _session.female else 'male'
+	for type in _session.looks:
+		player.setLook(type as PlayerSession.Look, _session.looks[type])
 	var positions: Dictionary[int, int] = {}
 	for loc in _session.equipment:
 		var item := _session.equipment[loc]

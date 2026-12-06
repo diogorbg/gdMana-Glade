@@ -9,6 +9,9 @@ const Loc = ItemRes.Loc
 ## Os atributos do personagem (o bStr... do eAthena), para o
 ## player.readParam(Param.STR).
 const Param = PlayerServer.Param
+## As partes da aparência (o LOOK_* do eAthena), para o
+## player.setLook(Look.HAIR, 3).
+const Look = PlayerSession.Look
 
 var map: Map
 var player: PlayerServer
@@ -549,6 +552,8 @@ func setQuestBit(quest: int, bit: int, on := true) -> int: return player.setQues
 func compareAndSetQuest(quest: int, expected: int, value: int) -> bool: return player.compareAndSetQuest(quest, expected, value)
 func getQuestTime(quest: int) -> int: return player.getQuestTime(quest)
 func setQuestTime(quest: int, time := now()) -> int: return player.setQuestTime(quest, time)
+func getQuestText(quest: int) -> String: return player.getQuestText(quest)
+func setQuestText(quest: int, text: String) -> String: return player.setQuestText(quest, text)
 
 func getSkillLv(skill: int) -> int: return player.getSkillLv(skill)
 func setSkill(skill: int, level: int) -> int: return player.setSkill(skill, level)

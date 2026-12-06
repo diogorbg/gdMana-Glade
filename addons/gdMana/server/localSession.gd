@@ -23,7 +23,14 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	stats = player.statList()
 	items = player.items.duplicate()
 	equipment = player.equipment.duplicate()
+	looks = player.lookList()
+	effects = player.effects.duplicate()
+	for effect in effects:
+		effectEnds[effect] = Time.get_ticks_msec() + player.effectTimeLeft(effect)
 	player.statusChanged.connect(setStat)
+	player.lookChanged.connect(setLook)
+	player.effectStarted.connect(setEffect)
+	player.effectEnded.connect(_onEffectEnded)
 	player.itemChanged.connect(_onItemChanged)
 	player.equipChanged.connect(setEquip)
 	player.died.connect(died.emit)
@@ -36,6 +43,7 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	player.world = world # manda o mapa atual
 
 func _onItemChanged(item: int, _before: int, after: int) -> void: setItem(item, after)
+func _onEffectEnded(effect: int) -> void: setEffect(effect, 0, 0)
 
 func moveTo(cell: Vector2i) -> void: player.moveTo(cell)
 func attack(mobId: int) -> void: player.attack(mobId)

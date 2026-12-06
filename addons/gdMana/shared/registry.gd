@@ -16,6 +16,9 @@ static var mobData: Dictionary = {}
 static var skills: Dictionary = {}
 ## Nível máximo de cada skill (id → nível). A que não está aqui não tem limite.
 static var skillMaxLevels: Dictionary = {}
+## Enum de efeitos com duração do jogo (nome → id; os SC_* do eAthena). O
+## gdMana só guarda o valor e o tempo de cada um.
+static var effects: Dictionary = {}
 
 static func setup(questEnum: Dictionary, itemEnum: Dictionary, itemTable: Dictionary) -> void:
 	quests = questEnum
@@ -28,6 +31,9 @@ static func setupMobs(mobTable: Dictionary) -> void:
 static func setupSkills(skillEnum: Dictionary, maxLevels: Dictionary = {}) -> void:
 	skills = skillEnum
 	skillMaxLevels = maxLevels
+
+static func setupEffects(effectEnum: Dictionary) -> void:
+	effects = effectEnum
 
 ## Nível máximo da skill (0 = sem limite).
 static func skillMaxLevel(skill: int) -> int:
@@ -50,6 +56,11 @@ static func itemName(item: Variant) -> String:
 ## Nome da skill no enum do jogo ('' se não existe).
 static func skillName(skill: Variant) -> String:
 	var k: Variant = skills.find_key(skill) if skill is int else null
+	return String(k) if k != null else ''
+
+## Nome do efeito no enum do jogo ('' se não existe).
+static func effectName(effect: Variant) -> String:
+	var k: Variant = effects.find_key(effect) if effect is int else null
 	return String(k) if k != null else ''
 
 ## Dados do item (null se não está na tabela).

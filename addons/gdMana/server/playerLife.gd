@@ -78,6 +78,7 @@ func _die() -> void:
 		# como no C, a conta é em double e corta para inteiro
 		baseExp = maxi(int(baseExp - nextBaseExp() * DEATH_PENALTY_BASE / 10000.0), 0)
 		debugVar('%s: exp %d -> %d (penalidade da morte)' % [playerName, before, baseExp])
+	endAllEffects()
 	debugVar('%s morreu.' % playerName)
 	died.emit()
 

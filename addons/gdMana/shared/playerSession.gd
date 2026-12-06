@@ -30,6 +30,11 @@ signal pickedUp(item: int, amount: int)
 signal pickupFailed(floorId: int, reason: PickupFail)
 ## Um aviso do servidor (o message do eAthena).
 signal messaged(text: String)
+## Uma parte da aparência mudou (o clif_changelook do eAthena).
+signal lookChanged(type: Look, value: int)
+## O efeito começou (ou recomeçou) e dura [param msLeft] ms.
+signal effectStarted(effect: int, value: int, msLeft: int)
+signal effectEnded(effect: int)
 
 ## Os valores do status que o servidor manda (os SP_* do eAthena). Os atributos
 ## são os valores base, e os *_COST, os pontos que o próximo +1 em cada um custa
@@ -45,6 +50,10 @@ const PARAMS: Array[Stat] = [Stat.STR, Stat.AGI, Stat.VIT, Stat.INT, Stat.DEX, S
 ## números).
 enum PickupFail { OKAY = 0, TOO_HEAVY = 2, INV_FULL = 4, STACK_FULL = 5, DROP_STEAL = 6 }
 
+## As partes da aparência, com os números dos LOOK_* do eAthena. No TMW, o
+## estilo N do cabelo é o item -N do items.xml, e a cor, a do id N no hair.xml.
+enum Look { HAIR = 1, HAIR_COLOR = 6 }
+
 ## O nome do jogador, que o identifica nos golpes do WorldChannel.
 var playerName := ''
 var female := false
@@ -55,9 +64,21 @@ var items: Dictionary[int, int] = {}
 ## O item de cada posição, por um bit de ItemRes.Loc (a arma de duas mãos
 ## aparece nas duas).
 var equipment: Dictionary[int, int] = {}
+## A aparência, por Look (ver getLook).
+var looks: Dictionary[int, int] = {}
+## Os efeitos ativos: o valor de cada um, pelo id do enum de efeitos do jogo, e
+## até quando duram (Time.get_ticks_msec() deste cliente).
+var effects: Dictionary[int, int] = {}
+var effectEnds: Dictionary[int, int] = {}
 
 ## O valor do status (0 = o servidor ainda não mandou).
 func getStat(type: Stat) -> int: return stats.get(type, 0)
+## A parte da aparência (0 = o servidor ainda não mandou).
+func getLook(type: Look) -> int: return looks.get(type, 0)
+func hasEffect(effect: int) -> bool: return effect in effects
+## Os ms que faltam do efeito (0 = não está ativo).
+func effectTimeLeft(effect: int) -> int:
+	return maxi(effectEnds[effect] - Time.get_ticks_msec(), 0) if effect in effectEnds else 0
 func isDead() -> bool: return getStat(Stat.HP) <= 0
 func isEquipped(item: int) -> bool: return item in equipment.values()
 ## Os pontos que o próximo +1 no atributo [param stat] (um dos PARAMS) custa
@@ -117,3 +138,17 @@ func setEquip(item: int, pos: int, equipped: bool) -> void:
 		if equipped: equipment[bit] = item
 		elif equipment.get(bit, 0) == item: equipment.erase(bit)
 	equipChanged.emit(item, pos, equipped)
+
+func setLook(type: Look, value: int) -> void:
+	looks[type] = value
+	lookChanged.emit(type, value)
+
+## O efeito começou com [param value] e dura [param msLeft] ms (0 = acabou).
+func setEffect(effect: int, value: int, msLeft: int) -> void:
+	if msLeft > 0:
+		effects[effect] = value
+		effectEnds[effect] = Time.get_ticks_msec() + msLeft
+		effectStarted.emit(effect, value, msLeft)
+	elif effects.erase(effect):
+		effectEnds.erase(effect)
+		effectEnded.emit(effect)

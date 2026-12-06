@@ -6,6 +6,7 @@
 const Item = Enums.Item
 const Quest = Enums.Quest
 const Skill = Enums.Skill
+const Effect = Enums.Effect
 const Mask1 = Enums.Mask1
 
 # Os erros devem apontar a linha do NPC, não a destes repasses.
@@ -26,6 +27,8 @@ func setQuestBit(quest: Quest, bit: int, on := true) -> int: return super(quest,
 func compareAndSetQuest(quest: Quest, expected: int, value: int) -> bool: return super(quest, expected, value)
 func getQuestTime(quest: Quest) -> int: return super(quest)
 func setQuestTime(quest: Quest, time := now()) -> int: return super(quest, time)
+func getQuestText(quest: Quest) -> String: return super(quest)
+func setQuestText(quest: Quest, text: String) -> String: return super(quest, text)
 func questStateError(quest: Quest, context := '') -> void: super(quest, context)
 
 func getSkillLv(skill: Skill) -> int: return super(skill)

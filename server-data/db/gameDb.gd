@@ -15,6 +15,7 @@ var useScripts: Dictionary[Enums.Item, Script] = {
 func _init() -> void:
 	Registry.setup(Enums.Quest, Enums.Item, ItemTable.ITEMS)
 	Registry.setupSkills(Enums.Skill)
+	Registry.setupEffects(Enums.Effect)
 	# o TsvTable não é @tool: no editor, só um placeholder
 	if not Engine.is_editor_hint():
 		Registry.setupSkills(Enums.Skill, _loadSkillLevels(SKILL_DB))
