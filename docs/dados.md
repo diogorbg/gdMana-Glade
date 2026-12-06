@@ -17,7 +17,7 @@ São TSV editados na aba **TSV** do editor (`docs/ferramentas.md`). As fontes da
 
 Adicionar uma linha em `server-data/db/items.tsv` (no editor, aba TSV → **Linha**; o id vem preenchido) com `key` (nome no enum), `name` e o resto (os valores do `item_db.txt`, se o item é do TMW-BR; se ele se usa, `useScript` = os comandos, como `itemHeal(15, 0)`, ou, se o uso conversa, um script `ITEM_*` no `useScripts` do `server-data/db/gameDb.gd`) → salvar.
 
-- A descrição e o ícone vão no `client-data/items.xml`.
+- A descrição e o ícone vão no `client-data/items.xml`, que só tem os itens do `items.tsv` (e os de id negativo, corpo e cabelo): se o item é do TMW-BR, copie a entrada do `tmwdata/items.xml` e o ícone de `tmwdata/graphics/items/` (`docs/TMW-BR.md`).
 - A reimportação regera `server-data/db/itemIds.gd`, e `Item.<key>` passa a existir. Fora do editor, rode `godot --headless --path . --import`.
 - Depois regere o POT e atualize o `.po`.
 - Tabela com erro não é importada (o recurso e o enum ficam como estavam), e os erros saem no Output com `items.tsv:linha`.
