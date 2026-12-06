@@ -18,6 +18,7 @@ As fases são as do `PLANEJAMENTO.md`.
 | Fase 9 (desempenho) | Área de interesse, mapa vazio que dorme, criação dos seres com limite de tempo por quadro | Mundo |
 | Cliente e interface | Janelas, controle e toque, balões que não se cobrem | Interface |
 | NPCs | Câmera, destaque da interface, gatilhos | NPCs |
+| Magias (Combate) | A skill mandada ao cliente, o nível de skill para usar uma arma | Habilidades |
 
 ## Diferenças para o nosso
 
@@ -120,6 +121,14 @@ Cada NPC tem dois scripts, os dois `NpcScript` (`actor/agent/NpcScript.gd`): o `
 - `Think` e `Narrate`: pensamento e narração, separados da fala.
 - `ExchangeItems` (`:367`): tira e dá itens numa operação só, que falha inteira se não couber.
 - O gatilho de warp ignora quem já está em warp (`isWarping`, `scripts/generic/WarpGlobal.gd:9`), para não disparar duas vezes.
+
+## Habilidades
+
+Uma habilidade é um `SkillCell` (`cell/SkillCell.gd`), um `.tres` por habilidade em `/presets/cells/skills/`. A categoria pode ser magia (`SPELL`), golpe (`PHYSICAL`) ou habilidade (`ABILITY`), e cada uma tem alcance, alvo, recarga, tempo de conjuração, projétil e modificadores (custo de mana e de fôlego, dano, cura).
+
+- **No jogador:** só o nível, `Progress.skills: Dictionary[int, int]` (`actor/Progress.gd:7`), salvo na tabela `skill (char_id, skill_id, level)` (`sql/SQL.gd:324`). É o mesmo modelo do nosso `PlayerServer.skills` e do Hercules.
+- **O nível só libera:** `HasSkill(cell, nível)` (`Progress.gd:55`) e, nas armas, `requiredSkillLevel` (`skill/SkillCommons.gd:156`). Os modificadores são fixos, e o nível não muda nem custo nem efeito. Aqui, o `lv` entra nas fórmulas (`docs/gdmana.md`, "Magias").
+- **Quem ensina:** o NPC, pelo `TeachSkill(id, nível)` (`actor/agent/NpcCommons.gd:207`). A mudança vai ao cliente na hora (`Network.UpdateSkill`, `Progress.gd:73`), o que falta aqui.
 
 ## Banco de dados
 
