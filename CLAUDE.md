@@ -88,13 +88,13 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 
 Os detalhes estão em `docs/gdmana.md`.
 
-- **Hierarquia:** `ScriptRes` (gdMana) → `NpcBase` (jogo, com `const Item = Enums.Item` e `const Quest = Enums.Quest`) → `NPC_*` / `ITEM_*`. O `NpcBase` sobrescreve os atalhos de quest e item com os tipos do jogo e repassa com `super`: se o gdMana mudar uma assinatura, acompanhe no `NpcBase`.
+- **Hierarquia:** `ScriptRes` (gdMana) → `NpcBase` (jogo, com `const Item = Enums.Item`, `const Quest = Enums.Quest` e `const Skill = Enums.Skill`) → `NPC_*` / `ITEM_*`. O `NpcBase` sobrescreve os atalhos de quest, skill e item com os tipos do jogo e repassa com `super`: se o gdMana mudar uma assinatura, acompanhe no `NpcBase`.
 - Para o gdMana, quests e itens são só **ids (`int`)**: o jogo os entrega pelo `Registry.setup(...)` no autoload `db`.
 - **Sem ciclos de referência:** quem guarda as cópias dos NPCs é o jogador (Node), nunca o Resource original, e nenhum Resource guarda `self` numa variável.
 - **Pausar não é paginar:** `dialog()` e `narrator()` não pausam; paginar é papel do canal. `await next()` só antes de um efeito que deve esperar a leitura. Ao portar, descarte os `next;` que só separam falas.
 - `debug/gdscript/warnings/missing_await` é **Error**: corrotina sem `await` não compila (para disparar sem esperar, `@warning_ignore("missing_await")`).
 - **Erros** em `addons/gdMana/`: `error(msg)` ou `ScriptRes.scriptLocation()`, e não `push_error` puro, para apontar a linha do NPC.
-- **Funções do personagem** (vida, nível, exp...) ficam só no `PlayerServer` (`player.heal(...)`). Os atalhos do `ScriptRes` são só os de quest e inventário.
+- **Funções do personagem** (vida, nível, exp...) ficam só no `PlayerServer` (`player.heal(...)`). Os atalhos do `ScriptRes` são só os de quest, skill e inventário.
 - **Tradução:** as falas usam `l()`/`lg()` (idioma por jogador), e não o `tr()`, que fica para o cliente.
 - Não volte para a Godot 4.6 (o cancelamento de conversa vazava; corrigido na 4.7).
 

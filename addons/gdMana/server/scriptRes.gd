@@ -550,6 +550,9 @@ func compareAndSetQuest(quest: int, expected: int, value: int) -> bool: return p
 func getQuestTime(quest: int) -> int: return player.getQuestTime(quest)
 func setQuestTime(quest: int, time := now()) -> int: return player.setQuestTime(quest, time)
 
+func getSkillLv(skill: int) -> int: return player.getSkillLv(skill)
+func setSkill(skill: int, level: int) -> int: return player.setSkill(skill, level)
+
 # --- Tempo -----------------------------------------------------------------
 
 ## Durações em segundos, para os tempos das quests: hasElapsed(t, 2 * HOUR).

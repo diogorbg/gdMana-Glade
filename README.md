@@ -144,7 +144,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `compareAndSetQuest(Quest.x, esperado, v)` | Só muda a quest se ela vale `esperado`; devolve se mudou (evita pular etapa). | `compareandsetq` (ML) |
 | `getQuestTime(Quest.x)` / `setQuestTime(Quest.x, t)` | Hora guardada na quest (segundos Unix, à parte do valor; padrão: agora). | `getqtime` / `setqtime` (Evol) |
 | `now()` | Agora, em segundos Unix. | `gettimetick(2)` |
-| `player.getSkillLv(Skill.x)` / `player.setSkill(Skill.x, nivel)` | Nível da skill do jogador (0 = não tem) / muda o nível (0 tira). O sentido da skill (classe, magia...) é do jogo. | `getskilllv` / `setskill` |
+| `getSkillLv(Skill.x)` / `setSkill(Skill.x, nivel)` | Nível da skill do jogador (0 = não tem) / muda o nível (0 tira). O sentido da skill (classe, magia...) é do jogo. | `getskilllv` / `setskill` |
 | `countItem(Item.x)` | Quantidade do item no inventário. | `countitem` |
 | `addItem(Item.x, n)` / `delItem(Item.x, n)` | Dá / tira itens (o que não cabe cai no chão; `delItem` sem itens suficientes não tira nada e devolve `false`). | `getitem` / `delitem` |
 | `getItemName(Item.x)` | Nome traduzido do item. | `getitemname` |

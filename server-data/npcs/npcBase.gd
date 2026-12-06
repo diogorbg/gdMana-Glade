@@ -1,6 +1,6 @@
 ## Base dos scripts deste jogo (NPC_* e ITEM_*). O gdMana (ScriptRes) só
 ## conhece ids; aqui os enums do jogo ganham nome, e os scripts escrevem
-## Item.croconut e Quest.x (também como tipo: func f(i: Item)).
+## Item.croconut, Quest.x e Skill.x (também como tipo: func f(i: Item)).
 @abstract class_name NpcBase extends ScriptRes
 
 const Item = Enums.Item
@@ -27,6 +27,9 @@ func compareAndSetQuest(quest: Quest, expected: int, value: int) -> bool: return
 func getQuestTime(quest: Quest) -> int: return super(quest)
 func setQuestTime(quest: Quest, time := now()) -> int: return super(quest, time)
 func questStateError(quest: Quest, context := '') -> void: super(quest, context)
+
+func getSkillLv(skill: Skill) -> int: return super(skill)
+func setSkill(skill: Skill, level: int) -> int: return super(skill, level)
 
 func countItem(item: Item) -> int: return super(item)
 func hasItem(item: Item, amount := 1) -> bool: return super(item, amount)
