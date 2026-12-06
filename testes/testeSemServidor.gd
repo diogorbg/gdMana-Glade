@@ -124,6 +124,19 @@ func _ready() -> void:
 	var c := cliente.control
 	checa(cliente.world.mapId == '007' and cliente.map.cellAt(cliente.player.position) == INICIO, 'entra no 007')
 	checa(cliente.world.npcs.size() == 1 and cliente.world.mobs.size() == 1, 'com um NPC e um monstro')
+	checa(cliente.camera.zoom == Vector2.ONE * 2, 'abre no zoom 2x')
+	var zooms := []
+	for tecla in [KEY_EQUAL, KEY_MINUS, KEY_MINUS, KEY_MINUS, KEY_KP_ADD, KEY_0]:
+		apertar(tecla)
+		zooms.append(cliente.camera.zoom.x)
+	checa(zooms == [3.0, 2.0, 1.0, 0.5, 1.0, 2.0], 'o + e o - vão de pixel exato em pixel exato, e o 0 volta %s' % [zooms])
+	cliente.camera.zoom = Vector2.ONE * 1.25 # como depois da roda
+	apertar(KEY_EQUAL)
+	var depois := cliente.camera.zoom.x
+	cliente.camera.zoom = Vector2.ONE * 1.25
+	apertar(KEY_MINUS)
+	checa(depois == 2.0 and cliente.camera.zoom.x == 1.0, 'entre dois, vão ao de cima e ao de baixo')
+	apertar(KEY_0)
 
 	c.goTo(cliente.world.npcs['npc'], TmwControl.Action.TALK)
 	checa(await ate(func() -> bool: return cliente.dialogBox.visible), 'vai até o NPC e conversa')
@@ -198,6 +211,15 @@ func checa(ok: bool, oQue: String) -> void:
 	verificacoes += 1
 	print_rich(('  [color=green]ok[/color]  ' if ok else '  [color=red]FALHOU[/color]  ') + oQue)
 	if not ok: falhas.append(oQue)
+
+
+## Aperta e solta a tecla (pela posição: o + é a do =).
+func apertar(tecla: Key) -> void:
+	for pressionada in [true, false]:
+		var evento := InputEventKey.new()
+		evento.physical_keycode = tecla
+		evento.pressed = pressionada
+		get_viewport().push_input(evento)
 
 
 func quadros(n: int) -> void:

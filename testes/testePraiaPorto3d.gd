@@ -15,7 +15,8 @@ extends Node3D
 ##   centro; longe dele, a perspectiva muda um pouco).
 ##
 ## Entrada: as teclas vão para o jogo 2D (push_input), menos o E (liga/desliga
-## o esticarChao, ver TmxMap3D). A roda muda o zoom do 3D. O mouse em cima da
+## o esticarChao, ver TmxMap3D) e o + e o -, que, como a roda, mudam o zoom do
+## 3D (os do jogo 2D não aparecem). O mouse em cima da
 ## interface vai como está; no mapa, a posição vira a do mesmo ponto no 2D: em
 ## cima de um ser, o ponto do sprite 2D com o mesmo pixel (Espelho.pontoNoSer);
 ## senão, o chão embaixo do mouse. Assim o clique, o picking e o "segurar" do
@@ -107,7 +108,7 @@ func _process(_delta: float) -> void:
 	_moverMouse()
 
 	var cell := mapa.cellAt(origem)
-	info.text = '3D: %s, tile (%d, %d) · zoom %dx · FOV %s · distância %.1f · chão %s\nE: esticar o chão · roda: zoom do 3D · o resto, como no testePraiaPorto' % [
+	info.text = '3D: %s, tile (%d, %d) · zoom %dx · FOV %s · distância %.1f · chão %s\nE: esticar o chão · roda, + e -: zoom do 3D · o resto, como no testePraiaPorto' % [
 			mapa3d.scene_file_path.get_file() if mapa3d.scene_file_path else 'montado na hora',
 			cell.x, cell.y, zoom, fov, distancia, 'esticado √2 (igual ao 2D)' if esticarChao else 'sem esticar (70%)']
 
@@ -141,6 +142,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if tecla and tecla.physical_keycode == KEY_E:
 		if tecla.pressed and not tecla.echo:
 			esticarChao = not esticarChao
+		return
+	if tecla and tecla.physical_keycode in [KEY_EQUAL, KEY_KP_ADD, KEY_MINUS, KEY_KP_SUBTRACT]:
+		if tecla.pressed and not tecla.echo:
+			var mais := tecla.physical_keycode in [KEY_EQUAL, KEY_KP_ADD]
+			zoom = clampi(zoom + (1 if mais else -1), ZOOM_MIN, ZOOM_MAX)
 		return
 	var mouse := event as InputEventMouse
 	if mouse == null:

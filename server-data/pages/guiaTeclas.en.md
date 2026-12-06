@@ -11,7 +11,7 @@
 | Pick up all around    | `Shift` + click        |                     |            |
 | Stop auto-attack      | Click the ground       | `Esc`               |            |
 | Inventory             |                        | `I`                 |            |
-| Zoom                  | Wheel                  | `0` resets it       |            |
+| Zoom                  | Wheel                  | `+` `-`, `0` resets |            |
 | Full screen           |                        | `F11`               |            |
 
 ## Tips

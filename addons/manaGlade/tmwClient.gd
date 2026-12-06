@@ -6,9 +6,9 @@ extends Node2D
 ## docs/cliente-tmwBr.md, "O cliente".
 ##   $Cliente.enter(LocalSession.new(p1))
 ##
-## Teclas: a roda dá zoom, 0 volta ao zoom padrão, I mostra o inventário, F2 os
-## atributos, F11 liga a tela cheia e o Esc sai dela, ou tira a seleção e
-## desliga o automático. O resto é do TmwControl.
+## Teclas: a roda dá zoom, + e - também (em pixels exatos), 0 volta ao zoom
+## padrão, I mostra o inventário, F2 os atributos, F11 liga a tela cheia e o Esc
+## sai dela, ou tira a seleção e desliga o automático. O resto é do TmwControl.
 
 ## O mapa em que o jogador está foi carregado, com os seres.
 signal mapLoaded
@@ -20,6 +20,9 @@ const ZOOM_MIN := 0.125
 const ZOOM_MAX := 8.0
 ## O zoom ao abrir, ao entrar na tela cheia e na tecla 0.
 const ZOOM_DEFAULT := 2.0
+## Os zooms do + e do -: cada pixel do mapa vira um número inteiro de pixels da
+## tela (ou o contrário).
+const ZOOM_PIXEL: Array[float] = [0.125, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
 
 ## Carrega o mapa pela cena montada (SCENE), se ela existe; desligado, monta na
 ## hora pelo .tmx. Para comparar o tempo da troca de mapa.
@@ -146,6 +149,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.physical_keycode:
 			KEY_0, KEY_KP_0:
 				camera.zoom = Vector2.ONE * ZOOM_DEFAULT
+			KEY_EQUAL, KEY_KP_ADD:
+				_zoomPixel(1)
+			KEY_MINUS, KEY_KP_SUBTRACT:
+				_zoomPixel(-1)
 			KEY_I:
 				inventory.visible = not inventory.visible
 			KEY_F2:
@@ -161,6 +168,20 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _zoomBy(factor: float) -> void:
 	camera.zoom = (camera.zoom * factor).clampf(ZOOM_MIN, ZOOM_MAX)
+
+
+## O próximo zoom do ZOOM_PIXEL acima (direction 1) ou abaixo (-1) do atual,
+## que pode estar entre dois (depois da roda).
+func _zoomPixel(direction: int) -> void:
+	var zoom := camera.zoom.x
+	var target := zoom
+	for step in ZOOM_PIXEL:
+		if direction > 0 and step > zoom + 0.001:
+			target = step
+			break
+		if direction < 0 and step < zoom - 0.001:
+			target = step
+	camera.zoom = Vector2.ONE * target
 
 
 ## Na tela cheia, o zoom vai para o ZOOM_DEFAULT; ao sair, volta ao de antes.

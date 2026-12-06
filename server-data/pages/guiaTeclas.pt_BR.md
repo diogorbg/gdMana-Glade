@@ -11,7 +11,7 @@
 | Pegar todos em volta  | `Shift` + clique       |                     |            |
 | Parar o automático    | Clique no chão         | `Esc`               |            |
 | Inventário            |                        | `I`                 |            |
-| Zoom                  | Roda                   | `0` volta ao normal |            |
+| Zoom                  | Roda                   | `+` `-`, `0` normal |            |
 | Tela cheia            |                        | `F11`               |            |
 
 ## Dicas
