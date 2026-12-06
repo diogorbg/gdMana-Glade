@@ -15,7 +15,7 @@ São TSV editados na aba **TSV** do editor (`docs/ferramentas.md`). As fontes da
 
 ### Novo item
 
-Adicionar uma linha em `server-data/db/items.tsv` (no editor, aba TSV → **Linha**; o id vem preenchido) com `key` (nome no enum), `name` e o resto (os valores do `item_db.txt`, se o item é do TMW-BR; se ele se usa, `useScript` = os comandos, como `itemHeal(15, 0)`, ou, se o uso conversa, um script `ITEM_*` no `useScripts` do `server-data/npcs/itemDb.gd`) → salvar.
+Adicionar uma linha em `server-data/db/items.tsv` (no editor, aba TSV → **Linha**; o id vem preenchido) com `key` (nome no enum), `name` e o resto (os valores do `item_db.txt`, se o item é do TMW-BR; se ele se usa, `useScript` = os comandos, como `itemHeal(15, 0)`, ou, se o uso conversa, um script `ITEM_*` no `useScripts` do `server-data/db/gameDb.gd`) → salvar.
 
 - A descrição e o ícone vão no `client-data/items.xml`.
 - A reimportação regera `server-data/db/itemIds.gd`, e `Item.<key>` passa a existir. Fora do editor, rode `godot --headless --path . --import`.
@@ -42,14 +42,14 @@ Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa
 - O `effect` está escrito com os comandos do lançamento (`docs/gdmana.md`, "Magias"). Só o `instaHeal` existe: as magias com os outros ainda não saem.
 - Os itens das magias (os grimórios, 3207 a 3212, e os componentes) vieram do `item_db.txt` para o `items.tsv`. Os grimórios ainda não se usam: o uso deles é o `openGrimorium` (`npc/functions/livros/book_Grimoriums.conf`), um script a portar.
 
-## `server-data/npcsTmwBr/mobs.tsv`
+## `server-data/db/mobs.tsv`
 
 - O `mob_db.txt` do TMW-BR em TSV: uma linha por monstro, as colunas na ordem do eAthena em camelCase, com `key` no lugar do `Name`.
 - Os comentários originais estão no topo, como `# @coluna:`, completados pelo código do eAthena do TMW-BR (`~/.local/src/tmw-br-dev/eathena/src/map/mob.c`, linhas "Servidor:"). Os monstros desativados no original estão lá como `#1311...`.
 - As colunas depois do `drop8Per` seguem o que o `mob.c` lê (o `mob_readdb`), e não o cabeçalho original (`mexp` onde ele dizia `Item1`). As 5 que o servidor não usa foram tiradas (`range2`, `range3`, `expPer` e as duas antes das mutações), e todas as colunas têm tipo.
 - É importado como "Tabela TSV" (`TsvTable`, do tsvEditor). O autoload `db` o lê (`_loadMobs`, fora do editor) e o entrega ao gdMana como `MobRes` (`docs/combate.md`).
 
-## `server-data/npcsTmwBr/exp.txt` e `statpoint.txt`
+## `server-data/db/exp.txt` e `statpoint.txt`
 
 Cópias sem mudança do `db/` do eAthena do TMW-BR (`themanaworld-br/eathena-data/db/`): a exp de cada nível (14 colunas por linha, uma por classe; o gdMana só lê a 1ª, a do Novice; o nível com 0 é o último, o 99) e os pontos de atributo de cada nível (um por linha, para o `resetStatus`). O autoload `db` passa os dois ao `PlayerServer.setupLevels` (`docs/gdmana.md`, "Personagem").
 

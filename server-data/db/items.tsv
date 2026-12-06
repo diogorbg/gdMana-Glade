@@ -76,7 +76,7 @@
 # @view: Servidor: com 0, ele usa o id do item no lugar. Nas armas isso não serve como tipo: preencha.
 # @useScript(string): UseScript. O que o item faz ao ser usado: comandos separados por ";", no formato da GDScript (ex.: itemHeal(250, 0); addItem(Item.garrafaVazia, 1)). Depois deles, um item é gasto. Vazio = o item não se usa, ou se usa por um script.
 # @useScript: No item_db, é o script entre chaves (ex.: { itemheal 15,0; } nas comidas). Os comandos são os do ItemUse.Commands: itemHeal(hp, sp) e addItem(Item.x, quantidade), o getitem. Os itens vão pelo nome no enum (Item.x). A importação confere o texto, os comandos e os itens.
-# @useScript: O uso que conversa, espera ou decide (o doevent e o callfunc do item_db) não fica aqui: é um script ITEM_* (um NPC sem mapa), ligado ao item no useScripts do server-data/npcs/itemDb.gd. Ex.: o Croconut.
+# @useScript: O uso que conversa, espera ou decide (o doevent e o callfunc do item_db) não fica aqui: é um script ITEM_* (um NPC sem mapa), ligado ao item no useScripts do server-data/db/gameDb.gd. Ex.: o Croconut.
 # @useScript: Servidor: roda o script e gasta o item. O itemheal positivo cura aos poucos (a cada 0,5 s); aqui, por enquanto, cura de uma vez.
 # @equipScript(string): EquipScript. Como o useScript, para quando o item é equipado. Vazio = nenhum. O gdMana já equipa (PlayerServer.equip), mas ainda não roda esta coluna (o jogador não tem atributos), e a importação não a confere.
 # @equipScript: No item_db, era o próprio script (ex.: { bonus bAgi,3; }). Dos itens daqui, só o Boné GM (725) tinha um: { bonus bNoWeaponDamage, 1; bonus bNoMagicDamage, 1; }.

@@ -42,9 +42,9 @@ addons/gdMana/        módulo gdMana, independente do jogo
 addons/manaGlade/     biblioteca Mana GlaDe, independente do jogo: TmxMap, TmwSprite, TmwMob, TmwNpc, TmwItems, TmwPlayer, TmwWorld, TmwControl, a interface (ui/) e o cliente pronto (tmwClient.tscn)
 addons/tsvEditor/     plugin de editor (aba TSV: edita arquivos .tsv como tabela; o importador pode gerar um enum, como o Skill)
 addons/gdManaTools/   plugin de editor (importa o items.tsv como ItemTableRes, gera o enum Item e extrai as chaves de tradução dos itens para o POT; gera o POT do servidor em Projeto > Ferramentas)
-server-data/db/       items.tsv (a tabela de itens, no formato do item_db do TMW-BR), itemIds.gd (enum Item, gerado), ItemTable, skills.tsv (as skills), skillIds.gd (enum Skill, gerado) e spells.tsv (as magias)
-server-data/npcs/     o jogo no servidor: Enums, ItemDb (autoload db), NpcBase e NPCs portados (.gd + .txt original); os NPCs ficam embutidos nos nós ScriptNode das cenas
-server-data/npcsTmwBr/ NPCs do TMW-BR, uma cena Map por pasta, e o mobs.tsv
+server-data/db/       as tabelas do jogo e quem as carrega: GameDb (autoload db), Enums (quests; Item e Skill dos enums gerados), items.tsv (no formato do item_db do TMW-BR), itemIds.gd (enum Item, gerado), ItemTable, skills.tsv, skillIds.gd (enum Skill, gerado), spells.tsv, mobs.tsv, exp.txt e statpoint.txt
+server-data/npcs/     NpcBase e NPCs portados (.gd + .txt original); os NPCs ficam embutidos nos nós ScriptNode das cenas
+server-data/npcsTmwBr/ NPCs do TMW-BR, uma cena Map por pasta
 server-data/maps/     as paredes de cada mapa (geradas pelo bakeTmx.gd)
 server-data/locale/   tradução das falas dos NPCs (server.pot, pt_BR.po)
 server-data/pages/    as páginas do page(), em Markdown, um arquivo por idioma
@@ -245,7 +245,7 @@ Assim, a profundidade é o número de submenus que existem no script, e não o n
 | `player.statusChanged(tipo, valor)` | Sinal de um valor do status que mudou (`PlayerServer.Stat`: vida, mana, os máximos, nível, exp, pontos, atributos e alcance), para as barras do cliente (o `clif_updatestatus` do eAthena). |
 | `player.isInvincible()` / `player.endInvincible()` | Os monstros ignoram o jogador 5 s depois de entrar no jogo, do warp e do respawn; andar, usar um item ou atacar acaba antes. |
 | `PlayerStore` / `TextPlayerStore.new(pasta)` / `SqlitePlayerStore.new(banco)` / `player.toData()` / `fromData(dados)` | Onde o servidor guarda os jogadores (interface) / a versão em texto, um arquivo por jogador, para conferir o que se salva / a de produção, em SQLite, com o `saveMany` numa transação / os dados do jogador que duram entre sessões / pôr os dados no jogador antes de ele entrar no mapa (`docs/gdmana.md`, "Salvar e carregar"). |
-| `PlayerServer.setupLevels(exp.txt, statpoint.txt)` | Lê as tabelas de nível do jogo, no formato do eAthena (no `db`: as do TMW-BR, em `server-data/npcsTmwBr/`). |
+| `PlayerServer.setupLevels(exp.txt, statpoint.txt)` | Lê as tabelas de nível do jogo, no formato do eAthena (no `db`: as do TMW-BR, em `server-data/db/`). |
 | `listQuests()`, `listItems()`, `player.listStatus()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |
 | `ScriptLang.setup([pastas])` | Carrega os `.po` que o `l()`/`lg()` usam (no `db`: `server-data/locale` e `locale`). Chamar de novo relê os arquivos. |
 | `ScriptPage.setup([pastas])` | As pastas dos textos do `page()`, `<id>.<idioma>.md` (no `db`: `server-data/pages`). |

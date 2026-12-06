@@ -129,10 +129,10 @@ Cópia do eAthena do TMW (2011-03-14, "Fork do eAthena"), com o código próprio
 |---|---|
 | Pasta `npc/<mapa>/` + `_import.txt` | Cena do mapa (`Map`) com um `ScriptNode` por NPC |
 | `_warps.txt`/`_mobs.txt` gerados do `.tmx` pelo TMW-Maker | Ainda não existe (seria a cena do mapa no editor) |
-| Variáveis `QUEST_*`, `NATAL2_*`, `*_capitulo` | Enum `Quest` (`server-data/npcs/enums.gd`) |
+| Variáveis `QUEST_*`, `NATAL2_*`, `*_capitulo` | Enum `Quest` (`server-data/db/enums.gd`) |
 | Tempos à parte (`TICK_*`, `QUEST_praiaTime`) | `getQuestTime`/`setQuestTime` |
 | `db/item_db.txt` + `tmwdata/items.xml` | `server-data/db/items.tsv` |
-| `functions/items/*.conf` | `server-data/npcs/items/` (`ITEM_*`, ligados aos itens no `useScripts` do `server-data/npcs/itemDb.gd`) |
+| `functions/items/*.conf` | `server-data/npcs/items/` (`ITEM_*`, ligados aos itens no `useScripts` do `server-data/db/gameDb.gd`) |
 | `if (Sex == 0) ... if (Sex == 1)` | `g(fem, masc)` / `lg()` |
 | `getitem [biscoitoGengibre], 1` (tmw-br-dev) | `addItem(Item.biscoitoGengibre)`: a mesma ideia, conferida pelo compilador |
 | `switch` (tmw-br-dev) | `match` com o índice do `select`/`menu` |

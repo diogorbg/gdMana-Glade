@@ -56,9 +56,9 @@ addons/gdMana/         the gdMana module, independent of the game (shared/, serv
 addons/manaGlade/      the Mana GlaDe library, independent of the game, with a ready-made client (tmwClient.tscn)
 addons/tsvEditor/      editor plugin: edits .tsv files as tables (its importer can generate an enum, like Skill)
 addons/gdManaTools/    editor plugin: imports the item table and generates the translation templates
-server-data/db/        the item table (items.tsv), in the format of the TMW-BR item_db, the skills (skills.tsv) and the spells (spells.tsv)
-server-data/npcs/      the game on the server: quests, item database and NPCs ported from Evol Online
-server-data/npcsTmwBr/ NPCs from TMW-BR, one map scene per folder, and the monster table (mobs.tsv)
+server-data/db/        the game tables and their loader (autoload db, quests): items (items.tsv, in the format of the TMW-BR item_db), skills, spells, monsters (mobs.tsv) and level tables
+server-data/npcs/      NPCs ported from Evol Online
+server-data/npcsTmwBr/ NPCs from TMW-BR, one map scene per folder
 server-data/maps/      the walls of each map (generated)
 server-data/locale/    translation of the NPC lines
 server-data/pages/     books, rules and guides in Markdown, one file per language

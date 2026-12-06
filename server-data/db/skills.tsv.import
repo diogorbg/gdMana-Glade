@@ -13,7 +13,3 @@ dest_files=["res://.godot/imported/skills.tsv-210a953d4ea668303fa9c138d1bc1302.r
 
 [params]
 
-enum_script="res://server-data/db/skillIds.gd"
-enum_name="Skill"
-enum_key="key"
-enum_value="id"

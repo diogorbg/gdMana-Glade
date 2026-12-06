@@ -35,7 +35,7 @@ Se o comando não está no README, veja o que ele faz em `docs/COMANDOS_HERCULES
 Leia o script inteiro e desenhe o fluxo antes de escrever. Anote:
 
 - **Itens** (`getitem 3022`): confira cada id em `server-data/db/items.tsv` (`grep -P '^3022\t'`). Se falta, siga `docs/dados.md`, "Novo item". `zeny` é `Item.gold`.
-- **Variáveis permanentes** (`QUEST_x`, sem `@` nem `$`): são quests no `server-data/npcs/enums.gd`. Procure antes de criar. A nova leva o próximo número e o nome original no comentário. `QUEST_xTime` não vira outra quest: é a hora dela (`getQuestTime`).
+- **Variáveis permanentes** (`QUEST_x`, sem `@` nem `$`): são quests no `server-data/db/enums.gd`. Procure antes de criar. A nova leva o próximo número e o nome original no comentário. `QUEST_xTime` não vira outra quest: é a hora dela (`getQuestTime`).
 - **`QUEST_MASK1 & MASK1_X`:** `getQuestBit(Quest.questMask1, Mask1.X)`.
 - **`@var`:** local, se só vale nesta conversa; `player.temp['x']`, se outro NPC ou outra conversa lê.
 - **`callfunc`:** a função está em `npc/functions/`. Pequena e só deste NPC, porte junto. Usada por muitos, pergunte antes de criar uma versão comum.
@@ -94,7 +94,7 @@ Se o usuário está com a cena aberta no editor, ela pode sobrescrever a sua edi
 
 Se o mapa ainda não tem cena, pare e combine com o usuário: é outra tarefa (`.tmx`, paredes, warps e monstros).
 
-Script de uso de item não vai no mapa: entra no `useScripts` do `server-data/npcs/itemDb.gd`.
+Script de uso de item não vai no mapa: entra no `useScripts` do `server-data/db/gameDb.gd`.
 
 ## 5. Testar
 

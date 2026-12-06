@@ -20,7 +20,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-db="*res://server-data/npcs/itemDb.gd"
+db="*res://server-data/db/gameDb.gd"
 server="res://server-data/server.tscn"
 
 [debug]

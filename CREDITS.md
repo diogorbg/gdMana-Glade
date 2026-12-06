@@ -21,7 +21,7 @@ O que veio de cada função está em [docs/ref-eathena-tmwbr.md](docs/ref-eathen
 | `server-data/npcs/narrator` | Evol Online (o cabeçalho também cita o Moubootaur Legends) | Reid, Jesusalva | GPL 3 |
 | `server-data/npcs/items/croconut` | Evol Online | 4144, Reid | GPL 3 |
 | `server-data/npcsTmwBr/` | The Mana World Brasil (TMW-BR) | Diogo_RBG, Lunovox, alastrim, tmw.org e a equipe do TMW-BR; o cabeçalho de cada arquivo diz o autor, quando conhecido | GPL (distribuído com o texto da versão 2) |
-| `server-data/db/items.tsv`, `server-data/npcsTmwBr/mobs.tsv`, `server-data/maps/` | TMW-BR | equipe do TMW-BR e do The Mana World | idem |
+| `server-data/db/items.tsv`, `server-data/db/mobs.tsv`, `server-data/maps/` | TMW-BR | equipe do TMW-BR e do The Mana World | idem |
 
 Os `.gd` portados seguem a licença do script original.
 

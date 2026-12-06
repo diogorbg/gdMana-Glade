@@ -1,5 +1,5 @@
 @tool
-class_name ItemDb extends Node
+class_name GameDb extends Node
 
 ## Os itens que se usam por um script (ITEM_*, um NPC sem mapa, em
 ## server-data/npcs/items/): os que conversam, esperam ou decidem. Os outros se
@@ -22,14 +22,14 @@ func _init() -> void:
 		Spell.setup(_loadSpells(SPELL_DB))
 	ItemUse.setup(useScripts)
 	# a exp de cada nível e os pontos de atributo, os do TMW-BR (db/ do eAthena)
-	PlayerServer.setupLevels('res://server-data/npcsTmwBr/exp.txt', 'res://server-data/npcsTmwBr/statpoint.txt')
+	PlayerServer.setupLevels('res://server-data/db/exp.txt', 'res://server-data/db/statpoint.txt')
 	# As falas dos NPCs (server-data/locale) e, para o getItemName(), os nomes dos
 	# itens (locale, o .po do projeto).
 	ScriptLang.setup(['res://server-data/locale', 'res://locale'])
 	# os textos do page()
 	ScriptPage.setup(['res://server-data/pages'])
 
-const MOB_DB := 'res://server-data/npcsTmwBr/mobs.tsv'
+const MOB_DB := 'res://server-data/db/mobs.tsv'
 ## As colunas do mobs.tsv com outro nome no MobRes (as outras têm o mesmo).
 const MOB_COLUMNS := {'range1': 'attackRange', 'str': 'strength', 'agi': 'agility', 'vit': 'vitality',
 	'int': 'intelligence', 'dex': 'dexterity', 'luk': 'luck'}
