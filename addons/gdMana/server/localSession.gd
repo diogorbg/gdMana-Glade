@@ -44,6 +44,7 @@ func takeItem(floorId: int) -> void: player.takeItem(floorId)
 func dropItem(item: int, amount: int) -> void: player.dropItem(item, amount)
 func unequip(item: int) -> void: player.unequip(item)
 func respawn() -> void: player.respawn()
+func castSpell(word: String, targetName: String) -> void: player.castSpell(word, targetName)
 
 func statusUp(stat: Stat) -> void:
 	if stat in PARAMS: player.statusUp((stat - Stat.STR) as PlayerServer.Param)

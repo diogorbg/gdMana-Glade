@@ -18,7 +18,7 @@ func _init() -> void:
 	# o TsvTable não é @tool: no editor, só um placeholder
 	if not Engine.is_editor_hint():
 		Registry.setupMobs(_loadMobs(MOB_DB))
-		SpellRes.setup(_loadSpells(SPELL_DB))
+		Spell.setup(_loadSpells(SPELL_DB))
 	ItemUse.setup(useScripts)
 	# a exp de cada nível e os pontos de atributo, os do TMW-BR (db/ do eAthena)
 	PlayerServer.setupLevels('res://server-data/npcsTmwBr/exp.txt', 'res://server-data/npcsTmwBr/statpoint.txt')
@@ -56,10 +56,10 @@ func _loadMobs(path: String) -> Dictionary[int, MobRes]:
 
 const SPELL_DB := 'res://server-data/db/spells.tsv'
 
-## O spells.tsv (um TsvTable) como as magias do SpellRes.setup. A linha com
+## O spells.tsv (um TsvTable) como as magias do Spell.setup. A linha com
 ## erro fica de fora, com o erro no Output.
-func _loadSpells(path: String) -> Array[SpellRes]:
-	var spells: Array[SpellRes] = []
+func _loadSpells(path: String) -> Array[Spell]:
+	var spells: Array[Spell] = []
 	var table := load(path) as TsvTable
 	if table == null:
 		push_error('db: tabela de magias não encontrada (importada como Tabela TSV?): %s' % path)
@@ -68,7 +68,7 @@ func _loadSpells(path: String) -> Array[SpellRes]:
 		var row := {}
 		for c in table.header.size():
 			row[table.header[c]] = table.rows[i][c] if c < table.rows[i].size() else ''
-		var spell := SpellRes.new()
+		var spell := Spell.new()
 		var err := spell.read(row)
 		if err: push_error('%s, magia %s: %s' % [path.get_file(), row.get('key', '#%d' % (i + 1)), err])
 		else: spells.append(spell)

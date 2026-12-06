@@ -1,14 +1,15 @@
 extends Node
 
-## As magias do spells.tsv (SpellRes): a leitura da tabela, as fórmulas pelo
-## nível da skill, o que impede o lançamento (checkCast) e os erros de linha.
+## As magias do spells.tsv (Spell): a leitura da tabela, as fórmulas pelo
+## nível da skill, o que impede o lançamento (checkCast), o lançamento do #lum
+## (cast) e os erros de linha.
 ## Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver
 ## docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeMagias.tscn
 
 const I := Enums.Item
 const S := Enums.Skill
-const Fail := SpellRes.Fail
+const Fail := Spell.Fail
 
 var falhas := PackedStringArray()
 var verificacoes := 0
@@ -25,6 +26,7 @@ func _ready() -> void:
 	_tabela()
 	_formulas(p)
 	_lancar(p)
+	_lum(map)
 	_erros()
 
 	print()
@@ -37,21 +39,21 @@ func _ready() -> void:
 	get_tree().quit(1 if falhas else 0)
 
 func _tabela() -> void:
-	var keys := SpellRes.all().map(func(s: SpellRes) -> String: return s.key)
+	var keys := Spell.all().map(func(s: Spell) -> String: return s.key)
 	checa(keys == ['cavaleiroForca', 'magoFogo', 'necromanteEsqueleto', 'druidaCurar', 'ninjaPoison',
 		'paladinoAnjo', 'ninjaTeleporte'], 'as 7 magias de classe, na ordem: %s' % [keys])
-	var flame := SpellRes.byWord('#flame')
+	var flame := Spell.byWord('#flame')
 	checa(flame and flame.key == 'magoFogo' and flame.skill == S.mago and flame.level == 1
-		and flame.target == SpellRes.Target.OTHER_PLAYER, 'byWord(#flame)')
+		and flame.target == Spell.Target.OTHER_PLAYER, 'byWord(#flame)')
 	checa(flame.catalysts == {I.grimoriumPurpura: 1} and flame.components.is_empty(), 'o grimório é catalisador')
-	var doku := SpellRes.find('ninjaPoison')
+	var doku := Spell.find('ninjaPoison')
 	checa(doku.components == {I.frascoVazio: 1, I.ervaMauva: 15, I.ferraoEscorpiao: 3}, 'os componentes: %s' % doku.components)
-	checa(SpellRes.find('ninjaTeleporte').level == 4, '#traslar pede ninja 4')
-	checa(SpellRes.find('druidaCurar').target == SpellRes.Target.PLAYER, '#lum pode curar o próprio lançador')
-	checa(SpellRes.byWord('#nada') == null and SpellRes.find('nada') == null, 'magia que não existe: null')
+	checa(Spell.find('ninjaTeleporte').level == 4, '#traslar pede ninja 4')
+	checa(Spell.find('druidaCurar').target == Spell.Target.PLAYER, '#lum pode curar o próprio lançador')
+	checa(Spell.byWord('#nada') == null and Spell.find('nada') == null, 'magia que não existe: null')
 
 func _formulas(p: PlayerServer) -> void:
-	var flame := SpellRes.byWord('#flame')
+	var flame := Spell.byWord('#flame')
 	p.setSkill(S.mago, 1)
 	checa(flame.levelOf(p) == 1 and flame.manaCost(p) == p.maxSp and flame.castDelay(p) == 60000
 		and flame.rangeOf(p) == 2, 'mago 1: mana %d (máx. %d), recarga %d, alcance %d' % [
@@ -59,15 +61,15 @@ func _formulas(p: PlayerServer) -> void:
 	p.setSkill(S.mago, 3)
 	checa(flame.manaCost(p) == p.maxSp / 3 and flame.castDelay(p) == 20000 and flame.rangeOf(p) == 6,
 		'mago 3: mana %d, recarga %d, alcance %d' % [flame.manaCost(p), flame.castDelay(p), flame.rangeOf(p)])
-	var hulk := SpellRes.byWord('#hulk')
+	var hulk := Spell.byWord('#hulk')
 	p.setSkill(S.cavaleiro, 1)
 	checa(hulk.manaCost(p) == p.maxSp / 2 and hulk.rangeOf(p) == -1, '#hulk: maxSp / (lv + 1), sem limite de alcance')
-	var doku := SpellRes.byWord('#tsukuru-doku')
+	var doku := Spell.byWord('#tsukuru-doku')
 	checa(doku.manaCost(p) == 0 and doku.castDelay(p) == 0, 'sem fórmula: sem custo e sem recarga')
 	p.setSkill(S.cavaleiro, 0)
 
 func _lancar(p: PlayerServer) -> void:
-	var flame := SpellRes.byWord('#flame')
+	var flame := Spell.byWord('#flame')
 	p.setSkill(S.mago, 0)
 	checa(flame.checkCast(p) == Fail.SKILL, 'sem a skill: SKILL')
 	p.setSkill(S.mago, 1)
@@ -81,7 +83,7 @@ func _lancar(p: PlayerServer) -> void:
 	checa(flame.checkCast(p) == Fail.MANA, 'sem a mana toda (mago 1): MANA')
 	checa(p.countItem(I.grimoriumPurpura) == 1, 'conferir não gasta nada')
 
-	var doku := SpellRes.byWord('#tsukuru-doku')
+	var doku := Spell.byWord('#tsukuru-doku')
 	p.setSkill(S.ninja, 1)
 	p.addItem(I.grimoriumRubro)
 	p.addItem(I.frascoVazio)
@@ -91,7 +93,7 @@ func _lancar(p: PlayerServer) -> void:
 	p.addItem(I.ervaMauva)
 	checa(doku.checkCast(p) == Fail.OK, 'com as 15: OK, mesmo sem mana (custo 0)')
 
-	var traslar := SpellRes.byWord('#traslar')
+	var traslar := Spell.byWord('#traslar')
 	p.addItem(I.cartaNinja)
 	p.sp = p.maxSp
 	p.setSkill(S.ninja, 3)
@@ -99,11 +101,62 @@ func _lancar(p: PlayerServer) -> void:
 	p.setSkill(S.ninja, 4)
 	checa(traslar.checkCast(p) == Fail.OK, 'ninja 4: OK')
 
+## O cast: o alvo pelo nome, o alcance, a recarga, o gasto e o effect.
+func _lum(map: Map) -> void:
+	var d := _jogador(map, 'Druida')
+	var ferido := _jogador(map, 'Ferido')
+	var lum := Spell.byWord('#lum')
+	d.setSkill(S.trades, 1)
+	d.setSkill(S.druida, 1)
+	d.addItem(I.grimoriumVerde)
+	d.sp = d.maxSp
+	d.hp = 1
+	checa(d.castSpell('#lum') and d.hp == d.maxHp, '#lum sem alvo cura o próprio druida (%d/%d)' % [d.hp, d.maxHp])
+	checa(d.sp == 0 and d.countItem(I.grimoriumVerde) == 1, 'druida 1 gasta a mana toda, e o grimório fica')
+	checa(d.castUntil - Time.get_ticks_msec() > 59000, 'e espera 60 s')
+	d.sp = d.maxSp
+	checa(lum.cast(d, d) == Fail.DELAY and d.sp == d.maxSp, 'antes disso: DELAY, sem gastar')
+	d.castUntil = 0
+	d.setSkill(S.druida, 3)
+	ferido.hp = 1
+	ferido.cell = d.cell + Vector2i(7, 0)
+	checa(lum.cast(d, ferido) == Fail.RANGE and ferido.hp == 1, 'druida 3 (alcance 6), a 7 tiles: RANGE')
+	ferido.cell = d.cell + Vector2i(6, 6)
+	checa(d.castSpell('#lum', 'Ferido') and ferido.hp == ferido.maxHp, 'a 6 tiles, pelo nome: cura o outro')
+	checa(d.sp == d.maxSp - d.maxSp / 3, 'druida 3 gasta um terço da mana (%d/%d)' % [d.sp, d.maxSp])
+	d.castUntil = 0
+	d.hp = 1
+	checa(d.castSpell('#lum', 'Ninguém') and d.hp == d.maxHp, 'nome que não está no mapa: o próprio druida')
+	d.castUntil = 0
+	ferido.takeDamage(ferido.hp)
+	checa(d.castSpell('#lum', 'Ferido') and ferido.isDead(), 'o morto não é curado')
+
+	var flame := Spell.byWord('#flame')
+	d.setSkill(S.mago, 1)
+	d.addItem(I.grimoriumPurpura)
+	d.castUntil = 0
+	d.sp = d.maxSp
+	checa(flame.cast(d, d) == Fail.TARGET, '#flame no próprio lançador: TARGET')
+	ferido.cell = d.cell + Vector2i(1, 0)
+	checa(flame.cast(d, ferido) == Fail.EFFECT and d.sp == d.maxSp and d.castUntil == 0,
+		'o injure ainda não existe: EFFECT, sem gastar (erro esperado)')
+	checa('instaHeal' in Spell.commandNames() and 'skill' not in Spell.commandNames(),
+		'os comandos: %s' % [Spell.commandNames()])
+	d.free()
+	ferido.free()
+
+func _jogador(map: Map, nome: String) -> PlayerServer:
+	var p := PlayerServer.new()
+	p.name = nome
+	p.playerName = nome
+	map.add_child(p)
+	return p
+
 ## Cada linha ruim dá erro no read (e o setup recusa a repetida).
 func _erros() -> void:
 	var boa := {key = 'teste', word = '#teste', skill = 'mago', mana = 'caster.maxSp / lv',
 		catalysts = '{Item.grimoriumPurpura: 1}', require = 'skill(Skill.trades) >= 1'}
-	checa(SpellRes.new().read(boa) == '', 'a linha boa: %s' % SpellRes.new().read(boa))
+	checa(Spell.new().read(boa) == '', 'a linha boa: %s' % Spell.new().read(boa))
 	var ruins := {
 		'sem key': {key = ''},
 		'word com espaço': {word = '#a b'},
@@ -122,17 +175,17 @@ func _erros() -> void:
 	for caso: String in ruins:
 		var linha := boa.duplicate()
 		linha.merge(ruins[caso], true)
-		var err := SpellRes.new().read(linha)
+		var err := Spell.new().read(linha)
 		checa(err != '', '%s: %s' % [caso, err])
-	var todas := SpellRes.all()
-	var repetida := SpellRes.new()
+	var todas := Spell.all()
+	var repetida := Spell.new()
 	repetida.read(boa.merged({word = '#flame'}, true))
 	var comRepetida := todas.duplicate()
 	comRepetida.append(repetida)
-	SpellRes.setup(comRepetida)
-	checa(SpellRes.all().size() == 7 and SpellRes.byWord('#flame').key == 'magoFogo',
+	Spell.setup(comRepetida)
+	checa(Spell.all().size() == 7 and Spell.byWord('#flame').key == 'magoFogo',
 		'word repetida fica de fora (erro esperado)')
-	SpellRes.setup(todas)
+	Spell.setup(todas)
 
 func checa(ok: bool, oQue: String) -> void:
 	verificacoes += 1

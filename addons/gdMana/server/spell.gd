@@ -3,7 +3,7 @@
 ## nível dela é o `lv` das fórmulas (mana, recarga, alcance, requisito), que a
 ## Expression da Godot lê. O efeito são comandos, como o useScript dos itens.
 ## O jogo lê a tabela (read) e entrega as magias (setup). Ver docs/gdmana.md, "Magias".
-class_name SpellRes extends Resource
+class_name Spell extends RefCounted
 
 ## Em quem a magia é lançada.
 enum Target {
@@ -14,7 +14,7 @@ enum Target {
 	BEING, ## um jogador ou um monstro
 }
 
-## Por que a magia não sai (checkCast).
+## Por que a magia não sai (checkCast e cast).
 enum Fail {
 	OK,
 	SKILL, ## o nível da skill não chega ao `level`
@@ -22,6 +22,10 @@ enum Fail {
 	COMPONENT, ## falta um item dos `components`
 	MANA, ## a mana não paga o custo
 	REQUIRE, ## o `require` deu falso
+	TARGET, ## o alvo não serve (ex.: o próprio lançador, num otherPlayer)
+	RANGE, ## o alvo está longe, ou noutro mapa
+	DELAY, ## a recarga do lançador (castUntil) não passou
+	EFFECT, ## o effect usa um comando que ainda não existe
 }
 
 ## O que as fórmulas enxergam, além dos enums Item e Skill do jogo:
@@ -41,6 +45,23 @@ class Context extends RefCounted:
 	## O nível de uma skill do lançador (o skill(caster, X) do magic.conf).
 	func skill(id: int) -> int:
 		return caster.skills.get(id, 0)
+
+## O que o effect enxerga: o Context, o alvo e os comandos (as funções públicas
+## daqui que não são do Context).
+##   instaHeal(target, target.maxHp, 0)
+class Effect extends Context:
+	## O alvo (null na magia sem alvo).
+	var target: PlayerServer
+
+	@warning_ignore("shadowed_variable")
+	func _init(caster: PlayerServer, lv: int, target: PlayerServer) -> void:
+		super(caster, lv)
+		self.target = target
+
+	## instaheal do magic.conf: soma `hp` à vida e `sp` à mana de `being`, de
+	## uma vez. O morto não é curado.
+	func instaHeal(being: PlayerServer, hp: int, sp: int) -> void:
+		being.heal(hp, sp)
 
 ## As colunas com fórmula, na ordem em que o read as confere.
 const FORMULAS: Array[String] = ['mana', 'castTime', 'range', 'require']
@@ -68,11 +89,17 @@ var castTime := ''
 ## Em tiles.
 var range := ''
 var require := ''
-## Os comandos do efeito, separados por ";". Por enquanto só se confere se
-## eles se leem: os comandos virão com o lançamento.
+## Os comandos do efeito, separados por ";": as funções do Effect. O read só
+## confere se eles se leem: o comando que ainda não existe impede o cast.
 var effect := ''
 
 var _parsed: Dictionary[String, Expression] = {}
+var _effect: Array[Expression] = []
+## O primeiro comando do effect que o Effect não tem ('' = todos existem).
+var _missingCommand := ''
+
+static var _commandNames: PackedStringArray = []
+static var _callPattern := RegEx.create_from_string('^([A-Za-z_]\\w*)\\s*\\(')
 
 # --- Leitura -----------------------------------------------------------------
 
@@ -130,9 +157,11 @@ func _readItems(column: String, text: String) -> String:
 	return ''
 
 ## Lê as fórmulas e roda cada uma num jogador de teste, com o nível mínimo:
-## acha o nome errado e o tipo errado já ao ler a tabela.
+## acha o nome errado e o tipo errado já ao ler a tabela. O effect só é lido.
 func _checkFormulas() -> String:
 	_parsed.clear()
+	_effect.clear()
+	_missingCommand = ''
 	for column in FORMULAS:
 		var text: String = get(column)
 		if not text: continue
@@ -142,6 +171,10 @@ func _checkFormulas() -> String:
 	for part in ItemUse.splitCommands(effect):
 		var e := Expression.new()
 		if e.parse(part, INPUTS): return "effect: '%s': %s" % [part, e.get_error_text()]
+		_effect.append(e)
+		var m := _callPattern.search(part)
+		var cmd := m.get_string(1) if m else part
+		if not _missingCommand and cmd not in commandNames(): _missingCommand = cmd
 	var dummy := PlayerServer.new()
 	var ctx := Context.new(dummy, level)
 	var err := ''
@@ -187,42 +220,91 @@ func checkCast(caster: PlayerServer) -> Fail:
 	if require and _run('require', caster, false) != true: return Fail.REQUIRE
 	return Fail.OK
 
+## O lançamento (o spellguard_can_satisfy e o spell_execute do eAthena): o
+## checkCast, o alvo, o alcance e a recarga; depois gasta os componentes e a
+## mana, arma a recarga do lançador (castUntil) e roda o effect. `subject` é o
+## alvo já achado (quem chama põe o lançador quando ninguém foi dito; é
+## ignorado na magia sem alvo). Devolve por que não saiu (Fail.OK = saiu).
+func cast(caster: PlayerServer, subject: PlayerServer) -> Fail:
+	var fail := checkCast(caster)
+	if fail: return fail
+	match target:
+		Target.NONE:
+			subject = null
+		Target.PLAYER:
+			if not subject: return Fail.TARGET
+		Target.OTHER_PLAYER:
+			if not subject or subject == caster: return Fail.TARGET
+		_: # os monstros ainda não são alvo
+			return Fail.TARGET
+	var maxRange := rangeOf(caster)
+	if subject and maxRange >= 0 and (subject.get_parent() != caster.get_parent()
+			or Map.distance(caster.cell, subject.cell) > maxRange):
+		return Fail.RANGE
+	var now := Time.get_ticks_msec()
+	if now < caster.castUntil: return Fail.DELAY
+	if _missingCommand:
+		push_error("Spell: o effect de '%s' usa '%s', que ainda não existe (existem: %s)." % [
+			key, _missingCommand, ', '.join(commandNames())])
+		return Fail.EFFECT
+	var mana := manaCost(caster)
+	caster.castUntil = now + castDelay(caster)
+	for item in components: caster.delItem(item, components[item])
+	caster.heal(0, -mana)
+	var base := Effect.new(caster, levelOf(caster), subject)
+	for e in _effect:
+		e.execute([Registry.items, Registry.skills], base, false)
+		if e.has_execute_failed():
+			push_error("Spell: o effect de '%s' ('%s') falhou: %s" % [key, effect, e.get_error_text()])
+			break
+	return Fail.OK
+
+## Os comandos do effect (as funções públicas do Effect que não são do Context).
+static func commandNames() -> PackedStringArray:
+	if _commandNames.is_empty():
+		var ctx := PackedStringArray()
+		for m in (Context as Script).get_script_method_list(): ctx.append(m.name)
+		for m in (Effect as Script).get_script_method_list():
+			var n: String = m.name
+			if not n.begins_with('_') and n not in ctx and n not in _commandNames: _commandNames.append(n)
+	return _commandNames
+
 func _run(column: String, caster: PlayerServer, default: Variant) -> Variant:
 	var e: Expression = _parsed.get(column)
 	if not e: return default
 	var value: Variant = e.execute([Registry.items, Registry.skills], Context.new(caster, levelOf(caster)), false)
 	if e.has_execute_failed():
-		push_error("SpellRes: %s de '%s' ('%s') falhou: %s" % [column, key, get(column), e.get_error_text()])
+		push_error("Spell: %s de '%s' ('%s') falhou: %s" % [column, key, get(column), e.get_error_text()])
 		return default
 	return value
 
 # --- As magias do jogo ---------------------------------------------------------
 
-static var _byKey: Dictionary[String, SpellRes] = {}
-static var _byWord: Dictionary[String, SpellRes] = {}
+static var _byKey: Dictionary[String, Spell] = {}
+static var _byWord: Dictionary[String, Spell] = {}
 
 ## Entrega as magias do jogo, já lidas pelo read. Key ou word repetida é erro,
 ## e a repetida fica de fora.
-static func setup(spells: Array[SpellRes]) -> void:
+static func setup(spells: Array[Spell]) -> void:
 	_byKey.clear()
 	_byWord.clear()
 	for spell in spells:
 		if spell.key in _byKey or spell.word in _byWord:
-			push_error("SpellRes.setup: a magia '%s' (%s) repete a key ou a word de outra." % [spell.key, spell.word])
+			push_error("Spell.setup: a magia '%s' (%s) repete a key ou a word de outra." % [spell.key, spell.word])
 			continue
 		_byKey[spell.key] = spell
 		_byWord[spell.word] = spell
 
 ## A magia pela key (null se não existe).
-static func find(spellKey: String) -> SpellRes:
+static func find(spellKey: String) -> Spell:
 	return _byKey.get(spellKey)
 
 ## A magia pela palavra dita (null se não existe).
-static func byWord(spellWord: String) -> SpellRes:
+static func byWord(spellWord: String) -> Spell:
 	return _byWord.get(spellWord)
 
 ## Todas, na ordem da tabela.
-static func all() -> Array[SpellRes]:
-	var out: Array[SpellRes] = []
+static func all() -> Array[Spell]:
+	var out: Array[Spell] = []
 	out.assign(_byKey.values())
 	return out

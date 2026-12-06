@@ -48,7 +48,7 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá (e, em part
 - [ ] Nível da profissão e os pontos de habilidade.
 - [ ] Uso de habilidade pelo jogador (botão, alvo, custo e recarga), com o efeito num script do jogo (como o `ITEM_*`). Depende dos efeitos.
 	- As skills no jogador já existem (só o nível; `docs/gdmana.md`, "Personagem"). Falta mandá-las ao cliente (a `PlayerSession`, como o `0x010f` do tmwa: id, nível e, por magia, o custo, o alcance e o alvo já calculados).
-	- A tabela das magias de classe do TMW-BR já existe (`server-data/db/spells.tsv`, `SpellRes`; `docs/gdmana.md`, "Magias"), com as fórmulas e o `checkCast`. Falta o lançamento: alvo, alcance, a recarga do jogador, gastar mana e componentes, e os comandos do `effect` (`scStart`, `injure`, `spawn` de ajudantes, `instaHeal`, `warp`). O catálogo do TMW serve se faltar alguma magia.
+	- A tabela das magias de classe do TMW-BR e o lançamento já existem (`server-data/db/spells.tsv`, `Spell.cast`, `player.castSpell`; `docs/gdmana.md`, "Magias"), e o `#lum` sai. Faltam os outros comandos do `effect` (`scStart`, `injure`, `spawn` de ajudantes, `warp`), os monstros como alvo, o `matk` e salvar a recarga. O catálogo do TMW serve se faltar alguma magia.
 	- Os grimórios (3207 a 3212) ainda não se usam: portar o `openGrimorium`, que mostra as palavras.
 	- Colunas que podem vir do `SkillCell` do Source of Mana (`presets/cells/skills/*.tres`): tempo de conjuração, projétil, modificadores.
 	- Lançar também pelo chat (`#flame`), como no original.

@@ -29,10 +29,10 @@ Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa
 
 ## `server-data/db/spells.tsv`
 
-- As magias, uma linha por magia: hoje as 7 de classe do TMW-BR (`magic.conf:600`): `#hulk`, `#flame`, `#summon-sukeruton`, `#lum`, `#tsukuru-doku`, `#summon-tenshi` e `#traslar`. Importada como "Tabela TSV" (`TsvTable`): o autoload `db` a lê (`_loadSpells`, fora do editor) e entrega ao gdMana como `SpellRes` (`docs/gdmana.md`, "Magias"). A linha com erro fica de fora, com o erro no Output (`spells.tsv, magia <key>: ...`).
+- As magias, uma linha por magia: hoje as 7 de classe do TMW-BR (`magic.conf:600`): `#hulk`, `#flame`, `#summon-sukeruton`, `#lum`, `#tsukuru-doku`, `#summon-tenshi` e `#traslar`. Importada como "Tabela TSV" (`TsvTable`): o autoload `db` a lê (`_loadSpells`, fora do editor) e entrega ao gdMana como `Spell` (`docs/gdmana.md`, "Magias"). A linha com erro fica de fora, com o erro no Output (`spells.tsv, magia <key>: ...`).
 - Colunas (descritas no topo da tabela): `key`, `word` (o que se diz no chat), `skill` (o nome no enum `Skill`), `level`, `target` (`none`, `player`, `otherPlayer`, `mob`, `being`), `catalysts`, `components`, as fórmulas `mana`, `castTime`, `range` e `require`, e o `effect`.
 - Do original: `CATALYSTS`, `COMPONENTS`, `MANA` e `CASTTIME` têm coluna própria; `REQUIRE skill(caster, X) >= n` vira `skill` + `level`; `REQUIRE rdistance(...) <= n` vira `range`; `REQUIRE alvo <> caster` vira o `target` `otherPlayer`; o resto do `REQUIRE` vai no `require`. Os `sfx` ficam de fora.
-- O `effect` está escrito com os comandos que o lançamento vai ter: ainda não roda.
+- O `effect` está escrito com os comandos do lançamento (`docs/gdmana.md`, "Magias"). Só o `instaHeal` existe: as magias com os outros ainda não saem.
 - Os itens das magias (os grimórios, 3207 a 3212, e os componentes) vieram do `item_db.txt` para o `items.tsv`. Os grimórios ainda não se usam: o uso deles é o `openGrimorium` (`npc/functions/livros/book_Grimoriums.conf`), um script a portar.
 
 ## `server-data/npcsTmwBr/mobs.tsv`

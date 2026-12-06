@@ -5,6 +5,9 @@ class_name PlayerServer extends PlayerCombat
 
 ## O último tile de parede que o moveTo recusou (para avisar uma vez só).
 var _refusedCell := Vector2i(-1, -1)
+## Até quando (Time.get_ticks_msec()) o jogador não lança magia: o cast_tick do
+## eAthena, uma recarga só para todas (Spell.castTime). Não é salva.
+var castUntil := 0
 
 func _ready() -> void:
 	if not playerName: playerName = name
@@ -162,6 +165,21 @@ func runEvent(npc: ScriptRes, method: StringName, args: Array) -> void:
 	if not copy.map: copy.map = get_parent() as Map
 	@warning_ignore("missing_await")
 	copy.runEvent(self, method, args)
+
+## A magia dita no chat (o magic_message do eAthena): `word` é a palavra
+## ('#lum') e `targetName`, o nome do alvo. Como lá, o nome vazio ou de quem não
+## está (aqui, no mapa) faz do próprio jogador o alvo. Devolve se a magia saiu;
+## o motivo de não sair vai para o console. Ver Spell.cast.
+func castSpell(word: String, targetName := '') -> bool:
+	var spell := Spell.byWord(word)
+	if not spell or not _canAct('castSpell'): return false
+	var subject: PlayerServer = self
+	if targetName:
+		for p in (get_parent() as Map).players():
+			if p.playerName == targetName: subject = p
+	var fail := spell.cast(self, subject)
+	if fail: debugVar('%s: %s não saiu (%s).' % [playerName, word, Spell.Fail.find_key(fail)])
+	return fail == Spell.Fail.OK
 
 ## O message do eAthena: um aviso só para este jogador (sinal messaged).
 func message(text: String) -> void:

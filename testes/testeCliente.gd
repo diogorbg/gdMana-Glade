@@ -58,6 +58,7 @@ func _ready() -> void:
 	await _inventario()
 	await _avisos()
 	await _atributos()
+	await _magia()
 	await _morte()
 	await _warp()
 	print()
@@ -574,6 +575,20 @@ func _atributos() -> void:
 	p1.strength = forca
 	await tecla(KEY_F2)
 	checa(not painel.visible, 'e o F2 esconde')
+
+
+## O L da cena lança o #lum do Veterano (druida 3) nele mesmo.
+func _magia() -> void:
+	print('== Magia ==')
+	p1.hp = p1.maxHp / 2
+	p1.sp = p1.maxSp
+	await tecla(KEY_L)
+	checa(p1.hp == p1.maxHp and p1.sp == p1.maxSp - p1.maxSp / 3,
+		'a tecla L cura com o #lum (vida %d/%d, mana %d/%d)' % [p1.hp, p1.maxHp, p1.sp, p1.maxSp])
+	checa(mostra('StatusBars', 'Vida %d/%d' % [p1.hp, p1.maxHp]), 'as barras mostram a cura')
+	p1.hp = 1
+	await tecla(KEY_L)
+	checa(p1.hp == 1, 'de novo, antes da recarga: nada')
 
 
 func _morte() -> void:

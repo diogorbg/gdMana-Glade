@@ -13,9 +13,11 @@ extends Node2D
 ##
 ## Aqui fica só o que é do teste: a pasta dos dados e o personagem pela linha de
 ## comando, os personagens, o salvamento, os números do monstro selecionado
-## (lidos do servidor) e as medições da troca de mapa.
+## (lidos do servidor), as medições da troca de mapa e a tecla L, que lança o
+## #lum do Veterano.
 
 const Item = Enums.Item
+const Skill = Enums.Skill
 const Param = PlayerServer.Param
 
 enum Personagem { NOOB, NIVEL_25, NIVEL_50 }
@@ -32,18 +34,18 @@ const ITENS_25: Dictionary[Item, int] = {
 }
 ## Para testar o equipamento: um de cada posição, a Setzer e o Escudo de Aço da
 ## espada da rocha (os dois pedem o nível 50), a saia, que é só feminina (o p1
-## é masculino), e o arco com dois tipos de flecha.
+## é masculino), o arco com dois tipos de flecha e o Grimorium Verde do #lum.
 const ITENS_50: Dictionary[Item, int] = {
 	Item.sueterVermelhoDecoteV: 1, Item.camisetaAzulClara: 1, Item.calcaAzulEscuraAlgodao: 1,
 	Item.shortAlgodao: 1, Item.botasPretasAlgodao: 1, Item.luvasAlgodao: 1,
 	Item.chapeuDesertoVerde: 1, Item.orelhasLebre: 1, Item.boneGm: 1,
 	Item.setzer: 1, Item.escudoAco: 1, Item.adaga: 1, Item.saiaAlgodao: 1,
 	Item.arcoFloresta: 1, Item.flecha: 30, Item.flechaFerro: 10,
-	Item.croconut: 2,
+	Item.croconut: 2, Item.grimoriumVerde: 1,
 	Item.gold: 5000,
 }
 #const DICAS := 'setas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · segurando: repete · Shift + direito/item: automático · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário · F2: atributos'
-const DICAS := 'direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · F11: tela cheia · I: inventário · F2: atributos · roda: zoom · 0: zoom 1'
+const DICAS := 'direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · F11: tela cheia · I: inventário · F2: atributos · L: #lum · roda: zoom · 0: zoom 1'
 ## O argumento (depois de --) que troca a pasta dos dados do cliente.
 const ARG_DADOS := '--dados='
 ## O argumento que ignora o p1 salvo: ele começa da cena (e o save novo
@@ -56,13 +58,17 @@ const ARG_PERSONAGEM := '--personagem='
 ## pontos do nível no statpoint.txt (o resetStatus): os de [code]atributos[/code]
 ## são gastos como no statusUp, e o resto fica para gastar. O Noob fica com os
 ## 48 do nível 1, que levam todos os atributos a 5: a soma 30 do personagem
-## novo do TMW-BR.
+## novo do TMW-BR. Sem a skill trades, o jogador está preso (as magias
+## conferem); o Veterano é druida, para o #lum.
 const PERSONAGENS := {
-	Personagem.NOOB: {nome = 'Noob', nivel = 1, atributos = {}, itens = ITENS_NOOB},
+	Personagem.NOOB: {nome = 'Noob', nivel = 1, atributos = {}, itens = ITENS_NOOB,
+		skills = {Skill.trades: 1}},
 	Personagem.NIVEL_25: {nome = 'Aventureiro', nivel = 25, itens = ITENS_25,
-		atributos = {Param.STR: 20, Param.AGI: 20, Param.VIT: 15, Param.DEX: 15}},
+		atributos = {Param.STR: 20, Param.AGI: 20, Param.VIT: 15, Param.DEX: 15},
+		skills = {Skill.trades: 1}},
 	Personagem.NIVEL_50: {nome = 'Veterano', nivel = 50, itens = ITENS_50,
-		atributos = {Param.STR: 25, Param.AGI: 40, Param.VIT: 30, Param.DEX: 50, Param.LUK: 10}},
+		atributos = {Param.STR: 25, Param.AGI: 40, Param.VIT: 30, Param.DEX: 50, Param.LUK: 10},
+		skills = {Skill.trades: 1, Skill.druida: 3}},
 }
 ## O atributo de cada Param, para gastar os pontos sem o statusUp (que avisa
 ## cada +1 no console).
@@ -125,6 +131,9 @@ func _criar() -> void:
 			p1.set(CAMPOS[param], p1.readParam(param) + 1)
 	if p1.statusPoint < 0:
 		push_error('testePraiaPorto: os atributos de %s pedem %d pontos a mais.' % [p1.playerName, -p1.statusPoint])
+	var skills: Dictionary = dados.skills
+	for skill: Skill in skills:
+		p1.setSkill(skill, skills[skill])
 
 
 func _ready() -> void:
@@ -185,6 +194,12 @@ func _ligarSave() -> void:
 func _salvar() -> void:
 	var err := store.savePlayer(p1)
 	if err: push_error('testePraiaPorto: não consegui salvar %s (%s).' % [p1.playerName, error_string(err)])
+
+
+## O L lança o #lum no próprio jogador, como o "#lum" dito no chat.
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_L:
+		cliente.session.castSpell('#lum', '')
 
 
 func _exit_tree() -> void:

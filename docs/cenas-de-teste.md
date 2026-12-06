@@ -37,7 +37,7 @@ Carrega o 007 (`praiaPorto.tscn`) com dois jogadores sem cliente e confere o lim
 
 ## `testes/testeMagias.tscn`: magias
 
-Confere as magias do `spells.tsv` (`docs/gdmana.md`, "Magias"), sem mapa de verdade: as 7 de classe lidas, o `byWord`/`find`, as fórmulas pelo nível da skill (mana, recarga e alcance), cada motivo do `checkCast` (sem skill, sem grimório, sem componente, sem mana, preso) e os erros de cada coluna no `read`. Rode com `godot --headless --path . res://testes/testeMagias.tscn`: sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). O `ERROR` da word repetida é esperado.
+Confere as magias do `spells.tsv` (`docs/gdmana.md`, "Magias"), sem mapa de verdade: as 7 de classe lidas, o `byWord`/`find`, as fórmulas pelo nível da skill (mana, recarga e alcance), cada motivo do `checkCast` (sem skill, sem grimório, sem componente, sem mana, preso), o lançamento do `#lum` (no próprio druida e em outro pelo nome, o alcance, a recarga, o gasto, o morto) e do `#flame` (no lançador, e o `injure` que ainda não existe) e os erros de cada coluna no `read`. Rode com `godot --headless --path . res://testes/testeMagias.tscn`: sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Os `ERROR` do `injure` e da word repetida são esperados.
 
 ## `testes/testeMobs.tscn`: monstros dos scripts
 
@@ -45,7 +45,7 @@ Carrega o 007 (`praiaPorto.tscn`) com dois jogadores sem cliente e confere, sem 
 
 ## `testes/testeCliente.tscn`: o cliente jogado por um roteiro
 
-Abre a `testePraiaPorto` num `SubViewport` e joga com eventos de mouse e de teclado (`push_input`): andar, conversar, mira, ataque, automático, itens no chão, inventário, avisos, atributos, morte, reviver e warp. Rode com `godot --headless --path . res://testes/testeCliente.tscn`: leva uns 50 s e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Rode depois de mexer no cliente ou no que ele recebe do servidor.
+Abre a `testePraiaPorto` num `SubViewport` e joga com eventos de mouse e de teclado (`push_input`): andar, conversar, mira, ataque, automático, itens no chão, inventário, avisos, atributos, a magia (o L da cena), morte, reviver e warp. Rode com `godot --headless --path . res://testes/testeCliente.tscn`: leva uns 50 s e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Rode depois de mexer no cliente ou no que ele recebe do servidor.
 
 - **Não chama as funções da cena:** confere o `p1` e o que está na tela. Os textos são conferidos em português (ela troca o idioma para `pt_BR`). Do cliente, só usa o `map`, o `player` e os nós pelo nome (`StatusBars`, `Inventory`, `Stats`, `DeathNotice`, e o `Selecionado` da cena). Assim, ela continua valendo quando o código muda de lugar.
 - **Por que o `SubViewport`:** nele, a posição do mouse é a do último evento empurrado, então o clique e o picking funcionam no headless (com `notify_mouse_entered()`). Para o botão segurado, o evento vai também para o `Input` (`parse_input_event` e `flush_buffered_events`).
@@ -65,10 +65,12 @@ O cliente do Mana GlaDe (o nó `Cliente`; os controles, o mapa e a troca estão 
 - **Personagens:** o `p1` é um dos `PERSONAGENS`, escolhido pelo `personagem` (export) ou por `-- --personagem=noob`, `25` ou `50` (tem a preferência):
   - **Noob** (nível 1): os atributos em 1 e os 48 pontos do nível 1 para gastar (o que leva todos a 5, a soma 30 do personagem novo do TMW-BR), com roupa, adaga e 50 gp.
   - **Aventureiro** (nível 25): força 20, agilidade 20, vitalidade 15 e destreza 15, com 46 pontos sobrando, roupas de algodão e a adaga.
-  - **Veterano** (nível 50): força 25, agilidade 40, vitalidade 30, destreza 50 e sorte 10, com 21 pontos sobrando, e os itens para testar o equipamento: um de cada posição, a Setzer e o Escudo de Aço da espada da rocha (pedem o nível 50), a saia, que o `p1` masculino não veste, e o Arco da Floresta com flechas e flechas de ferro. É o da `testeCliente`.
+  - **Veterano** (nível 50): força 25, agilidade 40, vitalidade 30, destreza 50 e sorte 10, com 21 pontos sobrando, e os itens para testar o equipamento: um de cada posição, a Setzer e o Escudo de Aço da espada da rocha (pedem o nível 50), a saia, que o `p1` masculino não veste, e o Arco da Floresta com flechas e flechas de ferro. É druida 3, com o Grimorium Verde, para o `#lum`. É o da `testeCliente`.
+
+  Os três têm a skill `trades` (sem ela, o jogador está preso e as magias não saem). As skills vêm da cena: o save de antes delas não as tem (use `-- --novo`).
 
   Os atributos partem do `resetStatus` (todos em 1, com os pontos do `statpoint.txt`) e sobem pagando o custo do `statusUp`, e a vida e a mana começam cheias.
-- **Do teste:** as dicas no alto, e o que está selecionado embaixo delas, com os números do monstro (`_descrever` lê o `Mob` direto do servidor) e o automático.
+- **Do teste:** as dicas no alto, e o que está selecionado embaixo delas, com os números do monstro (`_descrever` lê o `Mob` direto do servidor) e o automático. A tecla L lança o `#lum` no próprio jogador (o pedido `castSpell` da sessão), enquanto o cliente não tem chat; o motivo de não sair (recarga, mana, sem a skill) vai para o console.
 - **Salvar:** cada personagem é salvo pelo `TextPlayerStore` em `user://players/<nome>.cfg` (no WSL, `~/.local/share/godot/app_userdata/gdMana - Mana GlaDe/players/`) ao abrir, a cada 10 s, ao trocar de mapa, ao fim de cada conversa e ao fechar. Com o save, ele volta de onde parou (o mapa, o tile, a vida, os atributos, os itens, as quests), e os itens iniciais não se repetem. `-- --novo` ignora o save do personagem escolhido e começa de novo (o save novo substitui o antigo); apagar o arquivo também. Save que não carrega desliga o salvamento, para não ser apagado. O `salvar` (export) desliga tudo: a `testeCliente` desliga, porque o roteiro conta com o Veterano novo (`docs/gdmana.md`, "Salvar e carregar").
 - **Dados de outra pasta:** `-- --dados=<pasta>` troca o `TmwData.root` (vale também na `testePraiaPorto3d`). Ex.: `godot --path . res://testes/testePraiaPorto.tscn -- --dados=$HOME/.local/src/themanaworld-br/tmwdata`. No editor, em *Depurar > Personalizar Instâncias de Execução*.
 - `medirTroca` (export, ligado): mostra no console o tempo da carga do mapa, por partes (mapa, seres), e o tempo até o fim do primeiro quadro desenhado com o mapa novo (`RenderingServer.frame_post_draw`; no headless, sem renderização, essa linha não aparece). Para comparar com o mapa montado na hora, desligue o `useScenes` do `Cliente`.
