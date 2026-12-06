@@ -1,0 +1,76 @@
+# Planejamento
+
+O que falta fazer, uma linha por tarefa. O feito fica nos outros docs e no git; a versão longa deste arquivo está no histórico (commit `662624a`).
+
+## Para o gdMana ser funcional
+
+Hoje o gdMana roda um mundo inteiro **num processo só**: o jogador do mesmo processo anda, conversa, luta, ganha nível e salva. Para virar um servidor onde várias pessoas jogam juntas, falta, nesta ordem:
+
+1. [ ] **Ver os outros jogadores.** O `WorldChannel` só mostra NPCs, monstros e itens no chão. Faltam os jogadores do mapa: entrar e sair, andar, aparência e equipamento, golpes, morte.
+2. [ ] **A sessão e o mundo pela rede.** Só a conversa vai pela rede (`NetDialog`). Falta uma `PlayerSession` e um `WorldChannel` pelo ENet, com as filas por módulo, a tabela de tipos e a `PROTOCOL_VERSION` (`docs/rede.md`).
+3. [ ] **Um servidor de verdade.** O `Server` (`addons/gdMana/server/server.gd`) está vazio. Falta: conta e senha (PBKDF2 no formato do ML; `docs/SEGURANCA.local.md`), criar e escolher personagem, entrar no mapa salvo (`player.loadedMap`), a queda e o logout (`cancelTalk`), salvar no `SqlitePlayerStore` no login, no logout e de tempos em tempos, AFK e servidor headless.
+4. [ ] **Não confiar no cliente.** O `moveTo` conferir se o tile é vizinho do anterior e a velocidade (hoje um cliente alterado se teleporta), um intervalo mínimo por pedido e um tamanho máximo por mensagem.
+5. [ ] **Chat**: no mapa, sussurro e global, com anti-flood. A magia pela palavra (`#flame`) sai dele.
+6. [ ] **Lojas**: comprar e vender com NPC (os `_shops.txt` do 007 e do 007-4 ainda não foram portados).
+7. [ ] **Troca entre jogadores**, salvando os dois lados juntos (`saveMany`), como toda passagem de item entre jogadores (o item largado por um e pego por outro também): com cada um salvo numa hora, uma queda entre os dois saves duplica.
+8. [ ] **Separar cliente e servidor na exportação**: os autoloads `db` e `server` (hoje quebram o preset do cliente), a cena do mapa em duas camadas (`<mapa>.tscn` compartilhada e `<mapa>_npcs.tscn` só do servidor), os itens em público (nome, ícone) e privado (scripts, drops), e os presets conferidos em `.zip` (o do servidor com o filtro `server-data/pages/*.md`). Manter o modo "tudo junto" (listen server).
+9. [ ] **Mapa sem jogador dorme** (o `mob_ai_lazy`; hoje pensa a cada 100 ms) e **área de interesse** (mandar só o que está perto): com todos os mapas carregados, o custo cresce com o tamanho do mundo, e não com os jogadores.
+
+Depois disso o servidor funciona, e o resto abaixo é o jogo ficar completo.
+
+## Seres, efeitos e regras
+
+Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeito e cada regra é código do servidor, e outro jogo precisa mudar o motor.
+
+- [ ] Base comum do `PlayerServer` e do `Mob` (tile, vida, dano, efeitos), com um `takeDamage` só, e o golpe entre quaisquer seres (PvP, invocação, pet).
+- [ ] O que os efeitos fazem (o `scStart`, o tempo e o salvar já existem): uma lista de modificadores de status por efeito, e script só para os que fazem algo a mais (veneno). Primeiros casos: as poções 567 (ataque) e 568 (velocidade de ataque). Depois, o `scStart` no `useScript` e no `effect` das magias.
+- [ ] Os bônus do equipamento (`equipScript`, `bonus`, `mbonus`) pelos mesmos modificadores.
+- [ ] Mostrar os efeitos no cliente (ícone e tempo, como o `status-effects.xml` do ManaVerse).
+- [ ] Regras de combate e de status entregues pelo jogo, como o `Registry` (as contas do `Battle` e do `calcStatus`, as constantes `JOB_*`, `PENALTY_*`), com as do TMW-BR como padrão.
+
+## Itens e personagem
+
+- [ ] **Peso:** o máximo (base + STR × 300; a base, 20000 no TMW-BR, como dado do jogo), a vida que não volta com metade dele, o item do chão que não cabe.
+- [ ] **Sacola da morte**, no lugar dos 50% da exp do nível (injustos quando o lag mata):
+	- O gdMana dá o mecanismo (a sacola no `toData` do `PlayerLife`, criada junto com a saída dos itens, para não duplicar), e o jogo decide o que cai num evento de morte (o `OnPCDieEvent`, pelo `runEvent`).
+	- Só o dono a vê e a pega (nem quem o matou no PvP); não é um `FloorItem`, que some em 120 s.
+	- Não cai o equipado nem os itens de quest (marcar no `items.tsv`); a moeda, numa porcentagem ou não; nada abaixo de um nível.
+	- Depois de 30 min (relógio real, `Time.get_unix_time_from_system()`), um NPC a resgata pelo preço de venda (ou uma fração), escolhendo os itens; sem dinheiro, nada se perde. Ele diz onde ela caiu, em vez de uma seta no minimapa.
+	- Uma sacola por vez: morrer de novo, ou num mapa sem volta (flag do mapa), manda a antiga ao NPC. Com o inventário cheio, pega o que cabe.
+	- Depois, a exp: diminuir para perto do ML (3,21%) ou trocar por uma fraqueza de alguns minutos (`scStart`).
+- [ ] Abas no cliente: as moedas (`ItemRes.Type.COIN`) e os itens de quest à parte, e o gold na interface. Escolher o que do TMW-BR vira moeda (ex.: as Moedas de Cassino, 503) e como marcar os itens de quest.
+- [ ] Loja que cobra em outra moeda, como as do Hercules.
+- [ ] Equipamento: flechas, sprite da arma no ataque.
+- [ ] Grupo (o `party.conf` do 007-4) e armazém.
+
+## Habilidades e magias
+
+- [ ] Nível da profissão e pontos de habilidade.
+- [ ] Mandar as skills ao cliente pela `PlayerSession` (como o `0x010f` do tmwa: id, nível e, por magia, custo, alcance e alvo já calculados) e o uso pelo jogador (botão, alvo, custo, recarga), com o efeito num script do jogo. Depende dos efeitos.
+- [ ] Os outros comandos do `effect` (`scStart`, `injure`, `spawn`, `warp`), os monstros como alvo, o `matk` e salvar a recarga.
+- [ ] Os grimórios (3207 a 3212): portar o `openGrimorium`. As classes vêm dos mestres (NPCs a portar).
+- [ ] Do ML: lançar num nível abaixo do aprendido, e contar os usos de cada magia, se o jogo quiser aprender pelo uso. Do Source of Mana (`docs/sourceofmana.md`, "Habilidades"): tempo de conjuração, projétil, modificadores.
+
+## Mapas e scripts no ar
+
+- [ ] Instâncias (`instance_create`): uma cópia do mapa por jogador ou grupo. Hoje duas cópias da mesma cena dividem os NPCs e o `MapGrid`, e o id do mapa é o nome do nó.
+- [ ] Paredes que mudam (`setcells`/`delcells`): o `MapGrid.setWall` já vale no servidor; faltam o comando, o aviso ao cliente e o caminho de quem já está andando.
+- [ ] Recarregar scripts e tabelas com o servidor ligado (`@reloadnpc`): o `GDScript.reload(true)` cancela os `await`, então encerrar as conversas do NPC antes e descartar as cópias depois.
+
+## Escrever NPC
+
+- [ ] Toque ao chegar sem andar (o `pc_movepos`).
+- [ ] Comandos: `setcamnpc`/`restorecam`, `addtimer`/`deltimer`, `isLegacyAccount`, `displayBottom`, `npcTalk3`, os eventos do jogador (entrou no mapa, morreu, subiu de nível).
+- [ ] `ln(singular, plural, n)` e o `msgid_plural` no `exportPot`; nome e descrição do `items.xml` no POT.
+- [ ] Tag `[item=...]` como link clicável; `Tween.tween_await()` em cutscenes.
+- [ ] Contador de missão na tela, **com ressalvas**: só quando o script pede, com motivo na história (a caderneta do NPC), só contando o que o jogador já fez (sem seta nem caminho automático), e antes ver se uma fala resolve.
+- [ ] Ferramentas: testes comparando o `sim.transcript`, botão "Testar conversa" no inspetor do `ScriptNode`, contagem de objetos antes e depois dos cenários.
+
+## Cliente oficial do TMW (protocolo tmwAthena)
+
+O jogador conecta no gdMana com o ManaVerse sem perceber a diferença (`docs/tmw-mcp.md`; referência: `tools/protocol.py` do tmwa): login, personagem e mapa → andar e ver os outros → chat → NPC pelo `TmwaChannel` → inventário, itens e warp → monstros e combate. Depende dos itens 1 a 3 de "Para o gdMana ser funcional".
+
+## Depois
+
+- [ ] Desempenho: medir primeiro. Monstros em arrays, IA em 10 Hz; GDExtension só em último caso.
+- [ ] Repositórios separados (primeiro o client data, depois o gdMana), publicados daqui com `git subtree split`. Mudar só os dados não pode exigir outro servidor nem outro cliente. O client data continua 100% compatível com o TMW (os extras numa pasta à parte), e o cliente só baixa dados passivos (PNG, XML, TMX, OGG, GLB; nunca `.pck`, `.tscn`, `.scn` ou `.tres`, que podem trazer código).

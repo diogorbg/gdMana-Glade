@@ -385,7 +385,7 @@ func lookList() -> Dictionary[int, int]:
 
 # --- Efeitos ------------------------------------------------------------------
 # O gdMana só guarda o efeito, o valor e o tempo. O que cada um faz (o bônus,
-# o veneno) ainda não existe: ver PLANEJAMENTO.md, "Seres, efeitos e regras".
+# o veneno) ainda não existe: ver docs/planejamento.md.
 
 ## sc_start do eAthena: o efeito por `ms` milissegundos, com o `value` (o val1).
 ## Se ele já está ativo com um valor maior, não muda (como lá); senão, recomeça

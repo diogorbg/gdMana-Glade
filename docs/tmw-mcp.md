@@ -1,6 +1,6 @@
 # tmw-mcp: o protocolo do TMW num cliente curto
 
-Um cliente do The Mana World sem tela, em Python, feito pelo Thorbjørn Lindeijer para um agente de IA jogar pelo MCP. Para nós, é a **referência mais curta do protocolo do tmwAthena visto pelo cliente**: serve para o Mana GlaDe conectar nos servidores atuais (a `PlayerSession` do TMW) e, na Fase 10 do `PLANEJAMENTO.md`, para testar o gdMana falando esse protocolo.
+Um cliente do The Mana World sem tela, em Python, feito pelo Thorbjørn Lindeijer para um agente de IA jogar pelo MCP. Para nós, é a **referência mais curta do protocolo do tmwAthena visto pelo cliente**: serve para o Mana GlaDe conectar nos servidores atuais (a `PlayerSession` do TMW) e, no "Cliente oficial do TMW" do `docs/planejamento.md`, para testar o gdMana falando esse protocolo.
 
 **Onde está:** `~/.local/src/tmw-mcp/` (só leitura), commit `af0ce0e` (30/11/2026), versão 0.1.4, licença MIT, de [github.com/bjorn/tmw-mcp](https://github.com/bjorn/tmw-mcp). Os caminhos abaixo são relativos a `tmw_mcp/`. Nada dele foi portado ainda.
 
@@ -150,7 +150,7 @@ Dos 173 pacotes da tabela, uns 57 não são lidos nem montados: são pulados pel
 - **O login que bloqueia.** Ele espera cada resposta parado, numa thread. No cliente, use `await` num sinal da sessão ou uma máquina de estados.
 - **A colisão (`maps.py:204`).** Só lê camadas em CSV. Os mapas do TMW-BR são base64 com gzip, e nós já temos o `TmxMap` e o `MapGrid`.
 
-## Como ferramenta de teste (Fase 10)
+## Como ferramenta de teste (cliente oficial do TMW)
 
 Quando o gdMana falar o protocolo do tmwAthena, o tmw-mcp pode ser o cliente dos testes, sem tela e sem compilar o ManaVerse:
 

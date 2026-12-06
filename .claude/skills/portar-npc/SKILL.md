@@ -10,12 +10,12 @@ Pedido: $ARGUMENTS
 
 Os detalhes da API não estão aqui. Antes de escrever, leia:
 
-- `README.md`, tabela "Comandos: gdMana × eAthena" e "Exclusivos do gdMana": o equivalente de cada comando;
+- `docs/comandos.md`: o equivalente de cada comando;
 - `docs/gdmana.md`, "API de diálogo" (e a seção do que o NPC usa: toque, quests, itens, warp);
 - `docs/combate.md`, "Monstros nos scripts", só se ele cria ou conta monstros;
 - `CLAUDE.md`, "Convenções".
 
-Se o comando não está no README, veja o que ele faz em `docs/COMANDOS_HERCULES.md`.
+Se o comando não está no `docs/comandos.md`, veja o que ele faz em `docs/COMANDOS_HERCULES.md`.
 
 ## 1. Achar o original
 
@@ -76,7 +76,7 @@ Os erros mais comuns:
 
 O texto: corrija ortografia e acentos, mas não reescreva, corte nem invente falas. Ideias para melhorar a conversa vão no resumo, para o usuário decidir.
 
-Comando sem equivalente fica comentado no lugar dele (`#emotion(7)`), e o que muda o resultado do NPC leva `##fixme:` com o motivo. Não crie comando novo no gdMana por conta própria: diga no resumo qual faltou. **Os portes antigos comentam comandos que já existem hoje** (`message`, `npctalk`, `warp`): decida pelo README, e não pelo que os outros NPCs fazem.
+Comando sem equivalente fica comentado no lugar dele (`#emotion(7)`), e o que muda o resultado do NPC leva `##fixme:` com o motivo. Não crie comando novo no gdMana por conta própria: diga no resumo qual faltou. **Os portes antigos comentam comandos que já existem hoje** (`message`, `npctalk`, `warp`): decida pelo `docs/comandos.md`, e não pelo que os outros NPCs fazem.
 
 Defeito do original (rótulo que não existe, condição trocada): conserte se a intenção é clara, com um comentário de uma linha. Se há dúvida, mantenha e avise.
 

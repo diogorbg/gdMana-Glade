@@ -16,7 +16,7 @@ class_name NetDialog extends Node
 ## NetDialogClient liga à DialogBox.
 ##
 ## Primeira versão: um nó só para todos os jogadores (o servidor separa pelo
-## remetente). O plano (Fase 8) é levar as RPCs para o nó de cada jogador.
+## remetente). O plano é virar a fila da conversa (docs/rede.md).
 
 ## Cliente: pedidos do servidor (os mesmos métodos da DialogBox).
 signal began

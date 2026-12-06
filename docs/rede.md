@@ -1,8 +1,6 @@
 # Rede por módulos
 
-Plano da tarefa "Rede por módulos" (Fase 8 do `PLANEJAMENTO.md`): agrupar por quadro, isolar falhas e aceitar versões diferentes de cliente e servidor.
-
-Ponto de partida: a primeira versão, só local (`testes/testeRede.tscn`), com um `NetDialog` para todos os jogadores (ver `docs/gdmana.md`, "Canal de diálogo e caixa").
+Plano da rede do gdMana (`docs/planejamento.md`): agrupar por quadro, isolar falhas e aceitar versões diferentes de cliente e servidor. Hoje só a conversa vai pela rede, num `NetDialog` para todos os jogadores (`testes/testeRede.tscn`; `docs/gdmana.md`, "Canal de diálogo e caixa").
 
 ## Por quê
 
@@ -27,7 +25,7 @@ A via é por onde a fila sai: um canal do ENet, uma conexão WebSocket própria 
 | Estado (itens, quests, vida, exp) | reliable | 3 | junta as mudanças do mesmo quadro |
 | Chat | reliable | 4 | tamanho máximo, anti-flood, descarte do global, prioridade baixa |
 | Efeitos (dano na tela, emotes) | unreliable | 5 | perder não importa: a vida de verdade vem pelo estado |
-| Movimento | unreliable_ordered | 6 | uma foto por tick, só de quem está perto (área de interesse, Fase 9); pode ser o `MultiplayerSynchronizer` |
+| Movimento | unreliable_ordered | 6 | uma foto por tick, só de quem está perto (área de interesse); pode ser o `MultiplayerSynchronizer` |
 | Arquivos grandes (mapas, sprites, atualizações) | HTTP | fora do jogo | como a URL de updates do `0x0063` do tmwa |
 
 ## Mensagens e versão
@@ -47,11 +45,11 @@ O `NetDialog` vira a fila e a via da conversa (canal 2), com a tabela de tipos e
 | ENet (UDP, o atual) | canais, reliable e unreliable, nativo | não funciona no navegador |
 | WebSocket (TCP) | navegador, atravessa firewall | um fluxo só, tudo reliable e em ordem; dá para usar várias conexões (uma por módulo) |
 | WebRTC | canais reliable e unreliable no navegador | no desktop precisa do plugin `webrtc-native` (GDExtension) e de um servidor de sinalização |
-| TCP puro | é o que o cliente oficial fala (Fase 10) | um fluxo só por conexão |
+| TCP puro | é o que o cliente oficial do TMW fala | um fluxo só por conexão |
 | HTTP | o que não é tempo real (atualizações, conta, histórico de chat) | não serve para o jogo em si |
 
 O QUIC/WebTransport (fluxos independentes numa conexão só) resolveria ordem e via de uma vez, mas a Godot 4.7.2 não tem nenhum dos dois.
 
-## E o `TmwaChannel` (Fase 10)
+## E o `TmwaChannel` (cliente oficial do TMW)
 
 Não depende disto. Ele terá a própria sessão, com buffer de bytes enviado no fim do quadro e `no_delay` ligado (o `StreamPeerTCP` manda na hora no `put_data`, e o Nagle, ligado por padrão, pode segurar dezenas de ms). Como no tmwa, tudo vai num TCP só, sem a separação por canal. Os canais de diálogo só traduzem; quem junta e envia é a sessão.

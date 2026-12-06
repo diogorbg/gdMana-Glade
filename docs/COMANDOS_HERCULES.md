@@ -19,7 +19,7 @@ Um script do ML mistura três origens. Saber de onde vem cada comando ajuda a de
 
 - ✅ já existe no gdMana, com o nome entre parênteses
 - ⭐ **interessante para o gdMana**
-- 📝 já está previsto (stub no `npc.txt` ou item do `PLANEJAMENTO.md`)
+- 📝 já está previsto (stub no `npc.txt` ou item do `docs/planejamento.md`)
 - ➖ não precisa: a Godot/GDScript já resolve, ou é coisa específica de Ragnarok
 
 ---
@@ -28,11 +28,7 @@ Um script do ML mistura três origens. Saber de onde vem cada comando ajuda a de
 
 Em ordem de quanto mudariam a escrita de NPCs:
 
-1. ⭐ **Eventos** (`OnInit`, `OnTouch`, `OnTimer`, `OnPCLoadMapEvent`, `OnNPCKillEvent`...). Hoje o gdMana tem `_onInit`, `_onStart`, `_onTalk` e `_onUse`. Faltam:
-   - `_onTouch`: o jogador entrou na área do NPC (um `Area3D`).
-   - Eventos do jogador: entrou no mapa, saiu, matou um monstro, subiu de nível.
-
-   No Hercules, o próprio label do script é o evento. Aqui, o natural seria um método virtual no `ScriptRes` disparado por sinais do `Map`/`PlayerServer`.
+1. ⭐ **Eventos** (`OnInit`, `OnTouch`, `OnTimer`, `OnPCLoadMapEvent`, `OnNPCKillEvent`...). Hoje o gdMana tem `_onInit`, `_onStart`, `_onTalk`, `_onUse`, `_onTouch` e o evento de morte do monstro (`player.runEvent`). Faltam os eventos do jogador: entrou no mapa, saiu, morreu, subiu de nível. No Hercules, o próprio label do script é o evento; aqui, uma função do NPC disparada pelos sinais do `Map`/`PlayerServer`, pelo `runEvent`.
 2. ⭐ **Escopos de variável** (ver a [tabela abaixo](#escopos-de-variável)). O plano de criar as cópias quando o jogador entra no mapa e apagar quando ele sai casa bem com o Hercules, onde o NPC não guarda nada do jogador. O que precisa sobreviver vai para a quest. ✅ A **variável temporária do personagem** (`@x`), que dura até o logout e atravessa mapas, é o `player.temp`.
 3. ✅ **Quest com tempo** (`getqtime` do Evol): `getQuestTime`/`setQuestTime`, à parte do valor, com `hasElapsed`, `timeLeft` e `isToday` para as quests diárias e as esperas do ML ("volte amanhã"). O `getq2`/`getq3` ficam de fora: a quest é um `int` de 64 bits, e os bits cobrem.
 4. ⭐ **Timers**:
@@ -40,9 +36,9 @@ Em ordem de quanto mudariam a escrita de NPCs:
    - `initnpctimer` + `OnTimer<ms>`: do NPC, sem jogador.
 
    📝 No plano por mapa, um timer de jogador ligado à cópia some quando ele sai do mapa. Decidir se o timer é do jogador (sobrevive) ou do NPC (cancelado junto).
-5. ⭐ **Falas fora do diálogo**: `npctalk` (balão para todos), `npctalk3` (só para o jogador) e `emotion`. Dão vida ao mapa sem abrir a caixa. 📝 O `npcTalk3` já está previsto.
-6. 📝 **Câmera**: `setcamnpc`, `setcam`, `movecam` e `restorecam`. Combina com o `Tween.tween_await()` da 4.7, previsto na Fase 7.
-7. 📝 **`warp` e `savepoint`**. São a ponte com o plano de mapas: o `warp` é justamente "sair do mapa" (descartar as cópias e cancelar a conversa).
+5. **Falas fora do diálogo**: ✅ `npctalk` (`npcTalk`); 📝 `npctalk3` (só para o jogador); ⭐ `emotion`.
+6. 📝 **Câmera**: `setcamnpc`, `setcam`, `movecam` e `restorecam`. Combina com o `Tween.tween_await()` da 4.7.
+7. ✅ **`warp` e `savepoint`** (`player.warp`, `player.savePoint`): o warp descarta as cópias dos NPCs do mapa antigo, e a conversa continua.
 8. ⭐ **NPC que se mexe e some**:
    - `npcwalkto`, `setnpcdir`, `npcsit`/`npcstand` e `movenpc`.
    - Para todos: `enablenpc`/`disablenpc` e `hideonnpc`/`hideoffnpc`.
@@ -55,10 +51,10 @@ Em ordem de quanto mudariam a escrita de NPCs:
     - `setcells`/`delcells` mudam a colisão (porta que abre).
     - `setfakecells` faz o mesmo só para um jogador.
 
-    Na Godot, isso vira visibilidade de nós e regiões de NavMesh/colisão.
-13. ⭐ **Monstros com evento**: `monster`/`areamonster` com `"NPC::OnMorte"`, `killmonster` e `mobcount`. É o padrão de "mate 5 slimes que eu invoquei".
+    Na Godot, isso vira visibilidade de nós e o `MapGrid.setWall` (que já existe no servidor).
+13. ✅ **Monstros com evento**: `monster`/`areamonster` com `"NPC::OnMorte"`, `killmonster` e `mobcount` (`map.monster`... `docs/combate.md`).
 14. ⭐ **Instâncias** (`instance_create`, `instance_attachmap`...): um mapa privado por jogador ou grupo, com NPCs próprios. O plano de "NPCs vivem enquanto o jogador está no mapa" é meio caminho andado.
-15. **Utilidades do ML** que valem como atalho: ✅ `any(...)`, `askYesNo()` e `g(fem, masc)`. Falta o `lg` (tradução pelo gênero, ver Fase 6).
+15. ✅ **Utilidades do ML** que valem como atalho: `any(...)`, `askYesNo()`, `g(fem, masc)` e `lg`.
 
 ---
 
@@ -134,7 +130,7 @@ OnTouch:                         // jogador pisou na área 2x2
 | `mesq "texto"` (ML) | fala entre aspas | ✅ (`dialog`) |
 | `mesc "texto", cor` (ML) | linha colorida (`##N...##0`) | ✅ BBCode na fala |
 | `col`, `b` (ML) | cor e negrito no meio do texto | ✅ BBCode |
-| `img "nome"` (ML) | imagem na caixa | ⭐ BBCode `[img]` já serve |
+| `img "nome"` (ML) | imagem na caixa | ⭐ (o `[img]` do BBCode abre qualquer recurso; nas páginas, `![](item:id)`) |
 | `narrator {flags,} "texto"...` (ML) | narração sem falante | ✅ (`narrator`) |
 | `speech {flags,} "texto"...` (ML) | várias falas do NPC de uma vez | ✅ (`dialog` com várias strings) |
 | `mesf "fmt", ...` | `mes` com `sprintf` | ✅ (`setTextVars`) |
@@ -146,8 +142,8 @@ OnTouch:                         // jogador pisou na área 2x2
 | `setnpcdialogtitle "t"` (Evol) | título da caixa | ⭐ |
 | `showavatar {id}` (Evol) | retrato na caixa | ⭐ |
 | `dispbottom "texto"` | mensagem no chat do jogador | 📝 (`displayBottom`) |
-| `message "jogador", "texto"` | idem, para outro jogador | ⭐ |
-| `npctalk "texto" {,"npc"}` | balão sobre o NPC, para todos | ⭐ |
+| `message "jogador", "texto"` | idem, para outro jogador | ✅ (`player.message`) |
+| `npctalk "texto" {,"npc"}` | balão sobre o NPC, para todos | ✅ (`npcTalk`) |
 | `npctalk3 "texto"` (Evol) | balão sobre o NPC, só para o jogador | 📝 (`npcTalk3`) |
 | `npctalkonce "texto"` (ML) | `npctalk` com trava de tempo (não repete) | ⭐ |
 | `announce`, `mapannounce`, `areaannounce` | anúncio global, no mapa ou numa área | ⭐ |
@@ -166,16 +162,16 @@ OnTouch:                         // jogador pisou na área 2x2
 | `askyesno()` (ML) | menu sim/não pronto | ✅ (`await askYesNo()`, devolve `bool`) |
 | `input .@var {,min, max}` | pede número ou texto | ⭐ |
 | `requestitem` / `requestitems {n}` (Evol) | o jogador escolhe item(ns) do inventário | ⭐ |
-| `requestlang` (Evol) | pergunta o idioma | ➖ cliente |
+| `requestlang` (Evol) | pergunta o idioma | ✅ (`await requestLang()`) |
 
 ## Tradução e texto
 
 | Comando | O que faz | gdMana |
 |---|---|---|
-| `l("texto", args...)` (Evol) | traduz pelo idioma **do jogador** | 📝 (`l()`, Fase 6; hoje é `tr()`) |
-| `lg(...)` (Evol, obsoleto) | tradução pelo gênero | 📝 (Fase 6) |
+| `l("texto", args...)` (Evol) | traduz pelo idioma **do jogador** | ✅ (`l()`) |
+| `lg(...)` (Evol, obsoleto) | tradução pelo gênero | ✅ (`lg()`) |
 | `g(fem, masc)` (ML) | escolhe pelo `Sex` (`Sex == 0`, feminino, é o primeiro) | ✅ (`g`, com `player.sex`) |
-| `getitemlink(id)` (Evol) | link clicável do item | ✅ (`db.getItemTag`; o clique 📝 na Fase 7) |
+| `getitemlink(id)` (Evol) | link clicável do item | ✅ (`db.getItemTag`; o clique 📝) |
 | `getquestlink`, `getmonsterlink` (ML) | links de quest e de monstro | ⭐ junto com o do item |
 | `sprintf`, `sscanf` | formatação | ➖ `%` / `format()` do GDScript |
 | `getstrlen`, `substr`, `explode`, `implode`, `strpos`, `replacestr`, `strtolower` | strings | ➖ métodos de `String` |
@@ -204,14 +200,14 @@ OnTouch:                         // jogador pisou na área 2x2
 | `countitem(id)` | quantidade | ✅ (`countItem`, `hasItem`) |
 | `getitemname(id)` | nome traduzido | ✅ (`getItemName`) |
 | `getiteminfo(id, tipo)` | campo da item_db | ✅ (`Registry.getItem(id).campo`) |
-| `checkweight(id, n)` | cabe no inventário? | 📝 (limite de itens, Fase 4) |
+| `checkweight(id, n)` | cabe no inventário? | ✅ (`checkItems`, `player.fitItems`; o peso 📝) |
 | `getitem2`, `delitem2`, `countitem2` | item com refino e cartas | ➖ Ragnarok |
 | `getinventorylist` | preenche arrays `@inventorylist_*` | ✅ (`listItems`) |
 | `rentitem id, segundos` | item que expira | ⭐ talvez |
-| `makeitem id, n, "mapa", x, y` | larga item no chão | ⭐ |
+| `makeitem id, n, "mapa", x, y` | larga item no chão | ✅ (`map.makeItem`) |
 | `getareadropitem(...)` (Evol) | conta itens no chão de uma área | ⭐ |
-| `Zeny += n` | dinheiro (é um parâmetro do personagem) | ⭐ moeda como item ou campo do `PlayerServer` |
-| `equip`, `unequip`, `unequipbyid` (Evol), `getequipid`, `getequipisequiped` | equipamento | ⭐ quando houver equipamento |
+| `Zeny += n` | dinheiro (é um parâmetro do personagem) | ✅ moeda como item (`ItemRes.Type.COIN`) |
+| `equip`, `unequip`, `unequipbyid` (Evol), `getequipid`, `getequipisequiped` | equipamento | ✅ (`player.equip`, `unequip`, `getEquipId`, `isEquipped`, `nude`) |
 | `callshop`, `npcshopitem`, `sellitem`, `shop "nome"` (Evol), `OnBuyItem` | lojas | ⭐ |
 | `requestcraft`, `initcraft`, `usecraft`... (Evol, 14 comandos) | crafting com o cliente | ⭐ depois |
 | `successrefitem`, cartas, `getitemoption...` (Evol) | refino e opções | ➖ Ragnarok |
@@ -221,17 +217,17 @@ OnTouch:                         // jogador pisou na área 2x2
 | Comando | O que faz | gdMana |
 |---|---|---|
 | `strcharinfo(0)` | nome do jogador | ✅ (`{player}`) |
-| `getcharid(0)`, `readparam(p)`, `BaseLevel`, `Sex`, `Class` | dados do personagem | ⭐ `PlayerServer` |
+| `getcharid(0)`, `readparam(p)`, `BaseLevel`, `Sex`, `Class` | dados do personagem | ✅ (`player.readParam`, `baseLevel`, `sex`); a classe é do jogo (skill) |
 | `getmapxy(.@m$, .@x, .@y)` | posição | ⭐ |
 | `isin("mapa", x1, y1, x2, y2)`, `isat(...)` (ML) | está nesta área? | ⭐ |
 | `getmapname()` (Evol), `getmap()` (ML) | mapa atual | ⭐ |
 | `heal hp, sp`, `percentheal` | vida e mana | ✅ (`player.heal`, `player.percentHeal`) |
-| `itemheal`, `die()` (ML) | cura de item, morte | ⭐ uso de poção |
-| `getexp base, job` | experiência | ⭐ recompensa de quest |
-| `sc_start SC_x, ms, v`, `sc_end`, `getstatus` | buffs e status | ⭐ |
-| `skill`, `addtoskill`, `getskilllv` | habilidades | ⭐ depois |
-| `setlook`, `setskin`, `setmount` (Evol) | aparência | ⭐ |
-| `jobchange`, `resetstatus` | classe | ➖ Ragnarok |
+| `itemheal`, `die()` (ML) | cura de item, morte | ✅ (`itemHeal` no `useScript`; `player.takeDamage`) |
+| `getexp base, job` | experiência | ✅ (`player.getExp`) |
+| `sc_start SC_x, ms, v`, `sc_end`, `getstatus` | buffs e status | ✅ (`player.scStart`, `scEnd`, `effectValue`; o efeito em si 📝) |
+| `skill`, `addtoskill`, `getskilllv` | habilidades | ✅ (`setSkill`, `getSkillLv`) |
+| `setlook`, `setskin`, `setmount` (Evol) | aparência | ✅ (`player.setLook`); o resto ⭐ |
+| `jobchange`, `resetstatus` | classe, atributos | ➖ / ✅ (`player.resetStatus`) |
 | `ispcdead()` (Evol) | morto? | ✅ (`player.isDead()`) |
 | `isloggedin(id)` | está on-line? | ⭐ |
 | `slide x, y` (Evol) | move o jogador na hora, no mesmo mapa | ⭐ |
@@ -242,12 +238,12 @@ OnTouch:                         // jogador pisou na área 2x2
 
 | Comando | O que faz | gdMana |
 |---|---|---|
-| `warp "mapa", x, y` | teleporta (outro mapa ou o mesmo) | 📝 (`warp`) |
+| `warp "mapa", x, y` | teleporta (outro mapa ou o mesmo) | ✅ (`player.warp`) |
 | `areawarp`, `warpparty`, `warpchar` | teleporta grupos | ⭐ depois |
-| `savepoint "mapa", x, y` | onde renasce | 📝 (`savepoint`) |
+| `savepoint "mapa", x, y` | onde renasce | ✅ (`player.savePoint`) |
 | `setcamnpc {"npc"}`, `setcam x, y`, `movecam x, y`, `restorecam` (Evol) | câmera | 📝 |
 | `setmapmask`, `addmapmask`, `removemapmask`, `sendmapmask`, `getmapmask` (Evol) | camadas do mapa, para todos ou por jogador | ⭐ |
-| `setcells`, `delcells`, `setfakecells`, `checknpccell` (Evol) | colisão dinâmica | ⭐ |
+| `setcells`, `delcells`, `setfakecells`, `checknpccell` (Evol) | colisão dinâmica | 📝 (o `MapGrid.setWall` já existe) |
 | `setcell`, `setwall`, `delwall`, `checkcell` | idem, do Hercules | ⭐ |
 | `setmapflag`, `removemapflag`, `getmapflag` | regras do mapa (PvP, sem teleporte...) | ⭐ propriedades do `Map` |
 | `changemusic "mapa", "arq"`, `changeplayermusic "arq"` (Evol) | música | ⭐ |
@@ -263,7 +259,7 @@ OnTouch:                         // jogador pisou na área 2x2
 | `hideonnpc` / `hideoffnpc "npc"` | esconde, para todos | ⭐ |
 | `cloakonnpc` / `cloakoffnpc "npc" {,conta}` | esconde **para um jogador** | ⭐ |
 | `movenpc "npc", x, y` | move na hora | ⭐ |
-| `npcwalkto x, y` (Evol), `unitwalk`, `npcspeed` | anda até lá | ⭐ NavMesh |
+| `npcwalkto x, y` (Evol), `unitwalk`, `npcspeed` | anda até lá | ⭐ `map.findPath` |
 | `setnpcdir {"npc",} dir`, `npcsit`, `npcstand` (Evol) | direção, sentar, levantar | ⭐ |
 | `setnpcsex` (Evol), `setnpcdisplay` | troca sprite e gênero | ⭐ |
 | `duplicatenpc`, `unloadnpc` | cria e remove NPC em tempo de execução | ⭐ instanciar `ScriptNode` |
@@ -282,7 +278,7 @@ OnTouch:                         // jogador pisou na área 2x2
 | `gettime(...)`, `gettimestr(...)` | hora, dia, mês | ➖ `Time.get_datetime_dict_from_system()` |
 | `OnInit` | servidor (ou NPC) carregou | ✅ (`_onInit`) |
 | `OnClock0600`, `OnMinute30`, `OnHour12`, `OnDay1225` | relógio do mundo | ⭐ eventos de horário (dia e noite, festas) |
-| `OnTouch` / `OnTouch_` / `OnTouchNPC` | entrou na área do NPC (o primeiro / cada um / um NPC) | ⭐ (`_onTouch`, `Area3D`) |
+| `OnTouch` / `OnTouch_` / `OnTouchNPC` | entrou na área do NPC (o primeiro / cada um / um NPC) | ✅ (`_onTouch`, cada um) |
 | `OnPCLoginEvent`, `OnPCLogoutEvent` | login e logout | ⭐ |
 | `OnPCLoadMapEvent` (com o mapflag `loadevent`) | jogador entrou no mapa | ⭐ casa com o plano das cópias por mapa |
 | `OnPCDieEvent`, `OnPCKillEvent`, `OnNPCKillEvent`, `OnPCBaseLvUpEvent` | morreu, matou jogador, matou monstro, subiu de nível | ⭐ |
@@ -293,10 +289,10 @@ OnTouch:                         // jogador pisou na área 2x2
 
 | Comando | O que faz | gdMana |
 |---|---|---|
-| `monster "mapa", x, y, "nome", id, n {,"NPC::OnMorte"}` | invoca, com evento na morte | ⭐ |
-| `areamonster` | idem, numa área | ⭐ |
-| `killmonster "mapa", "NPC::evento"`, `killmonsterall` | remove os invocados | ⭐ |
-| `mobcount("mapa", "NPC::evento")` | quantos ainda vivos | ⭐ |
+| `monster "mapa", x, y, "nome", id, n {,"NPC::OnMorte"}` | invoca, com evento na morte | ✅ (`map.monster`) |
+| `areamonster` | idem, numa área | ✅ (`map.areaMonster`) |
+| `killmonster "mapa", "NPC::evento"`, `killmonsterall` | remove os invocados | ✅ (`map.killMonster`) |
+| `mobcount("mapa", "NPC::evento")` | quantos ainda vivos | ✅ (`map.mobCount`) |
 | `getunitdata` / `setunitdata`, `unitkill`, `unitwarp`, `unitattack`, `unittalk` | mexe em qualquer unidade | ⭐ |
 | `aggravate` (Evol), `isunitwalking` (Evol) | provoca, anda? | ⭐ |
 | `getmobdrops` | drops | ⭐ |
@@ -317,7 +313,7 @@ Na Godot, cada instância seria uma cópia da subárvore do mapa (só existe uma
 
 | Comando | O que faz | gdMana |
 |---|---|---|
-| `rand(a, b)`, `rand2` (ML) | aleatório | ➖ `randi_range` |
+| `rand(a, b)`, `rand2` (ML) | aleatório | ✅ (`rand`, `randWeighted`, `chance`) |
 | `any(a, b, ...)`, `any_of(arr)` (ML) | um aleatório | ✅ (`any(a, b, ...)`; para lista, `pick_random()`) |
 | `min`, `max`, `pow`, `sqrt`, `distance`, `cap_value` | matemática | ➖ |
 | `setarray`, `getarraysize`, `deletearray`, `cleanarray`, `copyarray`, `inarray` | arrays | ➖ `Array` |

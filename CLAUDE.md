@@ -16,6 +16,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 
 | Arquivo | Quando ler |
 |---|---|
+| `docs/comandos.md` | Todos os comandos dos scripts, com o equivalente no eAthena ("gdMana × eAthena" e "Exclusivos do gdMana") |
 | `docs/gdmana.md` | NPCs e o módulo: mapa, warp, toque, canal e caixa de diálogo, páginas em Markdown, API de diálogo e menus, quests, tradução, inventário, equipamento, status, uso de item |
 | `docs/cenas-de-teste.md` | O que cada cena de teste faz e como dirigi-la no headless (`testePraiaPorto`, `testeRede`, `testeDialogo`...) |
 | `docs/cliente-tmwBr.md` | Mana GlaDe (`addons/manaGlade/`): `TmwData`, `TmxMap`, `TmwSprite` e a tinta, `TmwBeing`/`TmwMob`/`TmwNpc`, `TmwPlayer`, `TmwItems`, o `TmwWorld` (o mundo na tela), o `TmwControl` (os comandos do jogador), o `TmwClient` (a cena que junta tudo), a interface (`ui/`), o fade e os textos no mapa |
@@ -29,10 +30,9 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 | `docs/tmw-mcp.md` | O protocolo do tmwAthena visto pelo cliente: pacotes, login, dados baixados, e a ligação com a `PlayerSession`, o `WorldChannel` e o `DialogChannel`. **Antes de conectar o Mana GlaDe num servidor do TMW** |
 | `docs/sourceofmana.md` | Como o Source of Mana (MMORPG na Godot) resolve rede, área de interesse, mapas vazios, banco de dados, exportação e interface, e o que aproveitar em cada fase |
 | `docs/SEGURANCA.local.md` | Segurança do login no ecossistema TMW/ML. **Local, fora do git** (`*.local.md` no `.gitignore`): não publicar |
-| `PLANEJAMENTO.md` | O que falta fazer (o feito fica em `docs/` e no git) |
-| `REDE.md` | O plano da rede por módulos |
-| `README.md` | Tabela "Comandos: gdMana × eAthena" e "Exclusivos do gdMana" |
-| `README.en.md` | A apresentação em inglês, sem as tabelas de comandos (aponta para as do `README.md`). Ao mudar no `README.md` a apresentação, as cenas ou a estrutura, mude aqui também |
+| `docs/planejamento.md` | O que falta fazer, começando pelo que o gdMana precisa para ser funcional (o feito fica nos outros docs e no git) |
+| `docs/rede.md` | O plano da rede por módulos |
+| `README.md` / `README.en.md` | A apresentação, em português e em inglês. Ao mudar um, mude o outro |
 
 Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este. Aqui ficam só as regras que valem sempre.
 
@@ -62,7 +62,7 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 
 ## Estrutura
 
-**Pastas por destino** (para os presets de exportação, `PLANEJAMENTO.md` Fase 8): `server-data/` vai só para o servidor e `client-data/` só para o cliente, e nenhuma das duas cita a outra nos dados (o que as liga são os ids). No gdMana, as subpastas são `shared/` (os dois lados), `server/` e `client/`: nada em `shared/` cita as outras, e nada em `client/` cita `server/`. As pastas da raiz que não são de destino (`testes/`, `locale/`, `docs/`) podem citar qualquer uma.
+**Pastas por destino** (para os presets de exportação, `docs/planejamento.md`): `server-data/` vai só para o servidor e `client-data/` só para o cliente, e nenhuma das duas cita a outra nos dados (o que as liga são os ids). No gdMana, as subpastas são `shared/` (os dois lados), `server/` e `client/`: nada em `shared/` cita as outras, e nada em `client/` cita `server/`. As pastas da raiz que não são de destino (`testes/`, `locale/`, `docs/`) podem citar qualquer uma.
 
 | Pasta | Conteúdo |
 |---|---|
@@ -103,7 +103,7 @@ Os detalhes estão em `docs/gdmana.md`.
 - **Porte de scripts:** mantenha o `.txt` original ao lado do `.gd`. Cabeçalho com autores originais e `Description`/`Descrição`. Textos em inglês dentro de `l()` (ou `lg()`), sempre como texto literal (senão não entram no `.pot`), com a tradução pt-BR comentada acima do primeiro bloco. O `tr()` fica para o cliente (interface). Comandos ainda sem equivalente ficam comentados (`#warp(...)`, `#savepoint(...)`, `#setcamnpc()`); stubs ficam sob o comentário `# descobrir o comportamento destas funções` ou `##fixme`. O `select`/`menu` do gdMana devolve o índice **a partir de 0** (o eAthena começa em 1; as escondidas contam nos dois): ao portar, `case N:` vira `N - 1:`, conferindo pelo texto da opção, e não só pelo número. Se der, prefira `menu([op(texto, falas/função), ...])`, que dispensa o número. O menu que volta para ele mesmo (`goto L_Menu` no fim das opções) vira `menuLoop([...])`, com `.exit()` nas opções que saem. O rótulo que recebe `goto` de vários lugares vira um nó do `flow()`: `goto L_X` → `return _x`, nunca `await _x()` (recursão).
 - **Idioma:** a API do **gdMana** (`addons/gdMana/`: classes, funções, variáveis, sinais) é em **inglês**, porque pode ser compartilhada; os **comentários** continuam em pt-BR. O código do jogo (`server-data/`, `testes/`) é em português, fora a API do eAthena que os scripts chamam. Comando com equivalente no eAthena/Evol leva o nome dele em camelCase (`countitem` → `countItem`, `getitemname` → `getItemName`); sem equivalente, um nome descritivo em inglês (`checkItems`, `getQuestBit`, `questStateError`). Não invente nomes que pareçam do eAthena. Mensagens de erro e textos de log do módulo também ficam em pt-BR (ex.: `'a conversa não começou'`, `[cancelado]`).
 - **Nomes:** funções e variáveis em camelCase (`talkNpc`, `setTextVars`), não snake_case. **Parâmetro só leva `_` se não for usado** (na Godot, o `_` silencia o `UNUSED_PARAMETER`; ex.: `_delta`, ou os métodos vazios do `DialogChannel`). Se o nome sombrear um membro, escolha outro (`converse(withPlayer)` com o membro `player`) ou, em construtor, use `@warning_ignore("shadowed_variable")` com `self.x = x` (como no `Option._init`). Locais ainda costumam ter `_`. Classes de NPC: `NPC_Nome`; de item: `ITEM_Nome`.
-- **Comando novo** (no `ScriptRes`, `PlayerServer`, `Map`...) entra também no `README.md`: na tabela "Comandos: gdMana × eAthena" se tem equivalente, senão em "Exclusivos do gdMana".
+- **Comando novo** (no `ScriptRes`, `PlayerServer`, `Map`...) entra também no `docs/comandos.md`: na tabela "gdMana × eAthena" se tem equivalente, senão em "Exclusivos do gdMana".
 - **Porte do eAthena ou do ManaVerse:** ao portar uma função nova, acrescente a linha dela em `docs/ref-eathena-tmwbr.md` ou `docs/ref-manaverse.md` (nosso código, arquivo:linha do original, o que foi portado e o que falta).
 - Indentação com **tabs**; comentários e mensagens de commit em pt-BR, curtos.
 - **Comentários só quando necessários, e resumidos** (vale sobretudo no gdMana): uma linha que diga o porquê ou o que não é óbvio. Não repita o que o código ou o nome já dizem, nem narre o histórico da mudança; a explicação longa vai para `docs/`.

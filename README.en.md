@@ -99,7 +99,7 @@ If you come from eAthena or Hercules:
 - `goto L_Menu` becomes `menuLoop()`, or a `while` loop. Do not make a function call itself to go back to a menu: that is recursion, not a jump.
 - `l()` translates the text into the language of each player. Write the text in English, as a literal string.
 
-The full list of commands, side by side with their eAthena equivalents, is in the [Portuguese README](README.md#comandos-gdmana--eathena). For a complete NPC, see [narrator.gd](server-data/npcs/narrator.gd), ported from Evol Online, with the [original script](server-data/npcs/narrator.txt) next to it.
+The full list of commands, side by side with their eAthena equivalents, is in [docs/comandos.md](docs/comandos.md) (in Portuguese). For a complete NPC, see [narrator.gd](server-data/npcs/narrator.gd), ported from Evol Online, with the [original script](server-data/npcs/narrator.txt) next to it.
 
 ## Credits
 

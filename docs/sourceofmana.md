@@ -8,14 +8,14 @@ MMORPG 2D de veteranos do TMW, com cliente e servidor em GDScript no mesmo proje
 
 ## O que aproveitar, por fase
 
-As fases são as do `PLANEJAMENTO.md`.
+As tarefas são as do `docs/planejamento.md`.
 
 | Para | Veja | Seção |
 |---|---|---|
-| Fase 4 (salvar) | Migrações numeradas, cópias de segurança | Banco de dados |
-| Fase 8 (rede) e `REDE.md` | Conferência de versão antes de aceitar o cliente, agrupamento de mensagens, intervalo mínimo por pedido, vários transportes juntos | Rede |
-| Fase 8 (exportação) | Preset do servidor sem os visuais, CI, atualização do cliente, reinício com aviso | Exportação e operação |
-| Fase 9 (desempenho) | Área de interesse, mapa vazio que dorme, criação dos seres com limite de tempo por quadro | Mundo |
+| Salvar | Migrações numeradas, cópias de segurança | Banco de dados |
+| Rede (`docs/rede.md`) | Conferência de versão antes de aceitar o cliente, agrupamento de mensagens, intervalo mínimo por pedido, vários transportes juntos | Rede |
+| Exportação | Preset do servidor sem os visuais, CI, atualização do cliente, reinício com aviso | Exportação e operação |
+| Desempenho | Área de interesse, mapa vazio que dorme, criação dos seres com limite de tempo por quadro | Mundo |
 | Cliente e interface | Janelas, controle e toque, balões que não se cobrem | Interface |
 | NPCs | Câmera, destaque da interface, gatilhos | NPCs |
 | Magias (Combate) | A skill mandada ao cliente, o nível de skill para usar uma arma | Habilidades |
@@ -54,7 +54,7 @@ As fases são as do `PLANEJAMENTO.md`.
 
 ## Rede
 
-Leia junto com o `REDE.md`.
+Leia junto com o `docs/rede.md`.
 
 **Um ponto de saída.** Todas as `@rpc` ficam no autoload `network/Network.gd`, e toda chamada passa por `CallServer` (`:581`) ou `CallClient` (`:597`), que escolhem o transporte. No mesmo processo, chamam o objeto direto com `callv.call_deferred`: o jogo local percorre o mesmo caminho do remoto. É o papel da nossa `PlayerSession`, resolvido com um nó só em vez de uma interface.
 
@@ -69,7 +69,7 @@ Leia junto com o `REDE.md`.
 
 **Versão.** `ComputeProtocolVersion` (`NetworkCommons.gd:66`) faz o hash dos nomes e da configuração (modo, canal, entrega) de todas as RPCs. O servidor confere no `auth_callback` da `SceneMultiplayer`, antes de aceitar o peer (`Server.gd:587`). Vale copiar a **conferência no `auth_callback`**. O hash não vê os argumentos, então mudar a assinatura de uma função passa despercebido: o nosso `PROTOCOL_VERSION` escrito à mão continua necessário.
 
-**Pedidos demais.** Cada método tem um intervalo mínimo por peer (`Peers.Footprint`, `network/server/Peers.gd:99`): 50 ms por padrão, 1 s no login, nenhum para andar (`NetworkCommons.gd:51`). O pedido adiantado é descartado. É mais simples que o orçamento por módulo do `REDE.md`, mas não limita o total.
+**Pedidos demais.** Cada método tem um intervalo mínimo por peer (`Peers.Footprint`, `network/server/Peers.gd:99`): 50 ms por padrão, 1 s no login, nenhum para andar (`NetworkCommons.gd:51`). O pedido adiantado é descartado. É mais simples que o orçamento por módulo do `docs/rede.md`, mas não limita o total.
 
 ## Movimento
 

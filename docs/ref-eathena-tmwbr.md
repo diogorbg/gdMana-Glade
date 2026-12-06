@@ -12,7 +12,7 @@ Tabela de consulta rápida: para cada coisa portada, onde está o original. Assi
 | `tmwa/` | `tmwa/src/map/` (tmwAthena atual, C++; o mesmo ramo do eAthena do TMW) | `552e58f`, 12/11/2026 |
 | `tmwa-conf/` | `tmwa-server-data/world/map/conf/` (as magias do TMW, `magic-*.sex`) | `b645d401`, 17/09/2014 |
 
-As linhas são as do começo da função. Os comandos de script (`mes`, `getitem`, `warp`...) não estão aqui: a tabela "Comandos: gdMana × eAthena" fica no `README.md`, e os do Hercules/Evol, em `docs/COMANDOS_HERCULES.md`.
+As linhas são as do começo da função. Os comandos de script (`mes`, `getitem`, `warp`...) não estão aqui: a tabela deles fica no `docs/comandos.md`, e os do Hercules/Evol, em `docs/COMANDOS_HERCULES.md`.
 
 ## Combate
 
