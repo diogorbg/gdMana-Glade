@@ -1,4 +1,4 @@
-@abstract class_name Enums extends Resource
+@abstract class_name Enums
 
 enum Quest {
 	referalProg = 1,
