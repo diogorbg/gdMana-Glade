@@ -4,7 +4,7 @@ Cada cena roda sozinha (F6 no editor; não há `run/main_scene`). Os comandos ge
 
 ## `testes/testeGodette.tscn`: sistema de NPCs
 
-O script embutido (estende `Map`) roda **cenários de simulação** nomeados (`cenarios()`) e termina com um resumo `N cenário(s) ok` ou a lista das falhas. `SO` filtra pelo nome; cenários com player ou NPC invisível são pulados. Use `--quit-after 3000` (o Godette espera um timer de 1 s). Sai **sem** `ObjectDB instances leaked` nem `resources still in use at exit` (ver `CLAUDE.md`).
+O script embutido (estende `Map`) roda **cenários de simulação** nomeados (`cenarios()`) e termina com um resumo `N cenário(s) ok` ou a lista das falhas. `SO` filtra pelo nome; cenários com player ou NPC invisível são pulados. No headless, sai sozinha ao fim dos cenários, em uns 5 s (saída 0, ou 1 com falhas). Sai **sem** `ObjectDB instances leaked` nem `resources still in use at exit` (ver `CLAUDE.md`).
 
 ## `testes/testeDialogo.tscn`: caixa de diálogo
 

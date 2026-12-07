@@ -172,7 +172,9 @@ func _aparencia(a: PlayerServer) -> void:
 	a.setVar('segredo', 7)
 	checa(mudancas == [['hairStyle', 5], ['hairColor', 11], ['casado', 1], ['apelido', 'Aninha'], ['segredo', 7]],
 		'varChanged só quando muda: %s' % [mudancas])
+	# só as deste teste: o db declara outras
 	var doCliente := a.clientVars()
+	for v in doCliente.keys(): if v not in ['hairStyle', 'hairColor', 'casado', 'apelido', 'segredo']: doCliente.erase(v)
 	checa(doCliente == {'hairStyle': 5, 'hairColor': 11, 'casado': 1, 'apelido': 'Aninha'}, 'o cliente não recebe a do servidor: %s' % doCliente)
 	a.varChanged.disconnect(anota)
 

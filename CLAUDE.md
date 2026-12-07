@@ -41,7 +41,7 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 ## Executando
 
 - O editor roda no Windows, mas há um binário Linux **4.7.2 headless** no WSL (`godot` → `~/.local/opt/godot-4.7.2/`). Há também 4.6.1 (`~/.local/opt/godot/`), 4.6.3 e 4.8-beta4 em `~/.local/opt/godot-<versão>/`, só para comparar comportamento numa **cópia** do projeto. Use-o para validar código; o visual (renderização 2.5D, shaders) só o usuário consegue conferir no editor.
-  - Rodar a cena de NPCs: `godot --headless --path . res://testes/testeGodette.tscn --quit-after 3000` (a saída do `print_rich` vem com códigos ANSI). Ela roda os cenários de simulação (`cenarios()`, `SO` filtra pelo nome) e termina com `N cenário(s) ok` ou a lista das falhas.
+  - Rodar a cena de NPCs: `godot --headless --path . res://testes/testeGodette.tscn` (a saída do `print_rich` vem com códigos ANSI). Ela roda os cenários de simulação (`cenarios()`, `SO` filtra pelo nome) e termina com `N cenário(s) ok` ou a lista das falhas.
   - Checar um script: `godot --headless --path . --check-only --script res://<arquivo>.gd`.
   - A `testeGodette.tscn` sai **sem** `ObjectDB instances leaked` nem `resources still in use at exit`. Se voltarem a aparecer, é um ciclo de referências novo: rode com `--verbose` para ver os objetos, ou use o ObjectDB Profiler (*Inbound References* mostra quem segura a cópia).
   - Depois de criar um script com `class_name`, rode `godot --headless --path . --import` para registrar a classe (e gerar o `.uid`), senão ela não é encontrada.
