@@ -68,7 +68,7 @@ func _ready() -> void:
 	checa(b.isEquipped(I.knife), 'a faca continua equipada')
 	checa(b.maxHp == a.maxHp and b.watk == a.watk, 'o status recalculado: hp %d, watk %d' % [b.maxHp, b.watk])
 	checa(b.getQuestText(Q.porto) == TEXTO, 'o texto da quest volta igual')
-	checa(b.lookList() == {Look.HAIR: 5, Look.HAIR_COLOR: 11}, 'a aparência volta: %s' % b.lookList())
+	checa(b.hairStyle == 5 and b.hairColor == 11 and b.getVar('apelido') == 'Aninha', 'as variáveis voltam: %s' % b.vars)
 	checa(b.effectValue(E.atkPot) == 60 and absi(b.effectTimeLeft(E.atkPot) - a.effectTimeLeft(E.atkPot)) < 1000,
 		'o efeito volta com o tempo que faltava: %d ms' % b.effectTimeLeft(E.atkPot))
 	checa(not b.fromData(da), 'fromData recusa quem já está no mapa (o erro acima é esperado)')
@@ -83,6 +83,12 @@ func _ready() -> void:
 	var velho := _jogador('g', 'Velho')
 	checa(velho.fromData({name = 'Velho', effects = {9999: [5000, 1], E.poison: [0, 1]}}) and velho.effects.is_empty(),
 		'o efeito que saiu do jogo e o que acabou ficam de fora (aviso esperado)')
+	var v1 := _jogador('h', 'Versão 1')
+	checa(v1.fromData({version = 1, name = 'Versão 1', hairStyle = 7, hairColor = 3}) and v1.vars == {'hairStyle': 7, 'hairColor': 3},
+		'a versão 1: o cabelo vira variável')
+	var outra := _jogador('i', 'Outra')
+	checa(outra.fromData({name = 'Outra', vars = {'sumiu': 1, 'casado': 'sim'}}) and outra.vars == {'sumiu': 1},
+		'a variável que saiu do jogo fica, e a de outro tipo sai (dois avisos esperados)')
 
 	# o fim do arquivo e o .bak: o segundo save copia o primeiro, e o .cfg que
 	# parou no meio (mesmo legível) carrega dele
@@ -145,19 +151,45 @@ func _skills(a: PlayerServer) -> void:
 		'skillChanged só quando muda: %s' % [mudancas])
 	a.skillChanged.disconnect(anota)
 
-## setLook/getLook e o sinal. Termina com o cabelo 5, cor 11, para o save.
+## setLook/getLook, as variáveis do jogo e o varChanged. Termina com o cabelo 5,
+## cor 11, casado 1 e o apelido, para o save.
 func _aparencia(a: PlayerServer) -> void:
+	Registry.declareVar('casado', Registry.VarScope.PUBLIC, 0, 0, 1)
+	Registry.declareVar('apelido', Registry.VarScope.OWNER, '')
+	Registry.declareVar('segredo', Registry.VarScope.SERVER, 0)
 	var mudancas := []
-	var anota := func(type: int, value: int) -> void: mudancas.append([type, value])
-	a.lookChanged.connect(anota)
-	checa(a.getLook(Look.HAIR) == 2 and a.getLook(Look.HAIR_COLOR) == 0, 'a aparência padrão: cabelo 2, cor 0')
+	var anota := func(varName: String, value: Variant) -> void: mudancas.append([varName, value])
+	a.varChanged.connect(anota)
+	checa(a.getLook(Look.HAIR) == 2 and a.getLook(Look.HAIR_COLOR) == 0 and a.vars.is_empty(),
+		'a aparência padrão, sem nada guardado: cabelo 2, cor 0')
 	a.setLook(Look.HAIR, 5)
 	a.setLook(Look.HAIR, 5)
 	a.setLook(Look.HAIR_COLOR, 11)
 	a.setLook(Look.HAIR, -1)
-	checa(a.hairStyle == 5 and a.getLook(Look.HAIR_COLOR) == 11, 'setLook muda (negativo não, erro esperado)')
-	checa(mudancas == [[Look.HAIR, 5], [Look.HAIR_COLOR, 11]], 'lookChanged só quando muda: %s' % [mudancas])
-	a.lookChanged.disconnect(anota)
+	checa(a.hairStyle == 5 and a.getVar('hairColor') == 11, 'setLook muda (negativo não, erro esperado)')
+	a.hairStyle = 5 # pela fachada, igual: sem sinal
+	checa(a.setVar('casado', 1) == 1 and a.setVar('casado', 2) == 1, 'o int acima do máximo não muda (erro esperado)')
+	checa(a.setVar('apelido', 3) == '' and a.setVar('apelido', 'Aninha') == 'Aninha', 'o tipo errado não muda (erro esperado)')
+	checa(a.getVar('naoExiste') == null and a.setVar('naoExiste', 1) == null and 'naoExiste' not in a.vars,
+		'a variável sem declaração (dois erros esperados)')
+	a.setVar('segredo', 7)
+	checa(mudancas == [['hairStyle', 5], ['hairColor', 11], ['casado', 1], ['apelido', 'Aninha'], ['segredo', 7]],
+		'varChanged só quando muda: %s' % [mudancas])
+	var doCliente := a.clientVars()
+	checa(doCliente == {'hairStyle': 5, 'hairColor': 11, 'casado': 1, 'apelido': 'Aninha'}, 'o cliente não recebe a do servidor: %s' % doCliente)
+	a.varChanged.disconnect(anota)
+
+	var s := LocalSession.new(a)
+	var sinais := []
+	s.lookChanged.connect(func(type: int, value: int) -> void: sinais.append([type, value]))
+	s.vars = a.clientVars()
+	a.varChanged.connect(s._onVarChanged)
+	a.setLook(Look.HAIR_COLOR, 12)
+	a.setVar('segredo', 8)
+	a.setLook(Look.HAIR_COLOR, 11)
+	checa(sinais == [[Look.HAIR_COLOR, 12], [Look.HAIR_COLOR, 11]] and s.getVar('segredo') == null and s.getLook(Look.HAIR) == 5,
+		'a sessão: o lookChanged sai da variável, e a do servidor não chega: %s' % [sinais])
+	a.varChanged.disconnect(s._onVarChanged)
 
 ## scStart/scEnd, o valor menor recusado e o fim pelo tempo. Termina com a
 ## atkPot 60 por 90 s, para o save.

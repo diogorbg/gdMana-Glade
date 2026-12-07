@@ -47,8 +47,9 @@ signal pickupFailed(floorId: int, reason: PlayerSession.PickupFail)
 ## Um aviso do servidor ao jogador (o message do eAthena, PlayerServer.message):
 ## a deixa do cliente para mostrá-lo.
 signal messaged(text: String)
-## A aparência mudou (o clif_changelook do eAthena): a deixa do cliente para o sprite.
-signal lookChanged(type: Look, value: int)
+## Uma variável do jogador mudou (setVar). O escopo dela (Registry.VarScope)
+## diz a que cliente vai; a da aparência é a deixa para o sprite.
+signal varChanged(varName: String, value: Variant)
 ## O efeito começou (ou recomeçou) com o [param value] e dura [param msLeft] ms
 ## (o clif_status_change ligado).
 signal effectStarted(effect: int, value: int, msLeft: int)
@@ -67,19 +68,15 @@ const Look = PlayerSession.Look
 
 @export var playerName: String
 @export var sex := Sex.FEMALE
-## O estilo e a cor do cabelo (o hair e o hair_color do eAthena). Os números são
-## do jogo: no TMW, o estilo N é o item -N do items.xml (o hairsprite), e a cor,
-## a do id N no hair.xml. Mudar avisa o cliente (lookChanged).
-@export var hairStyle := 2:
-	set(value):
-		if value == hairStyle: return
-		hairStyle = value
-		lookChanged.emit(Look.HAIR, value)
-@export var hairColor := 0:
-	set(value):
-		if value == hairColor: return
-		hairColor = value
-		lookChanged.emit(Look.HAIR_COLOR, value)
+## O estilo e a cor do cabelo (o hair e o hair_color do eAthena): atalhos das
+## variáveis hairStyle e hairColor (ver setVar). Os números são do jogo: no TMW,
+## o estilo N é o item -N do items.xml (o hairsprite), e a cor, a do id N no hair.xml.
+var hairStyle: int:
+	get: return getVar('hairStyle')
+	set(value): setVar('hairStyle', value)
+var hairColor: int:
+	get: return getVar('hairColor')
+	set(value): setVar('hairColor', value)
 ## Idioma do jogador (locale da Godot, ex.: 'pt_BR'), como a variável Lang do
 ## Evol: é por ele que o l() e o lg() dos NPCs traduzem (ver ScriptLang).
 ## Vazio = o idioma em que os scripts foram escritos (inglês).
@@ -107,6 +104,10 @@ var questTimes: Dictionary[String, int] = {}
 ## Texto guardado em cada quest, pelo nome (as variáveis VAR$ do eAthena), à
 ## parte do valor e da hora.
 var questTexts: Dictionary[String, String] = {}
+
+## As variáveis do jogador declaradas no Registry (a aparência e as do jogo),
+## pelo nome. A que não está aqui vale o padrão. Mude pelo setVar, que avisa.
+var vars: Dictionary[String, Variant] = {}
 
 ## Nível de cada skill, pelo id do enum de skills do jogo (Registry.skills; só
 ## nível > 0). Mude pelo setSkill, que avisa (skillChanged).
@@ -354,34 +355,65 @@ func _skillName(skill: Variant, caller: String) -> String:
 		_error('%s: skill %s não existe em Registry.skills.%s' % [caller, skill, hint])
 	return sName
 
-# --- Aparência ----------------------------------------------------------------
+# --- Variáveis e aparência ----------------------------------------------------
 
-## setlook do eAthena: muda uma parte da aparência (Look.HAIR, Look.HAIR_COLOR).
-## Negativo é erro e não muda. Quem vê o valor (a cor que não existe, por
-## exemplo) é o cliente.
+## O valor da variável (o padrão, se nunca mudou). Fora do Registry é erro (null).
+func getVar(varName: String) -> Variant:
+	var def := _varDef(varName, 'getVar')
+	if not def: return null
+	return vars.get(varName, def.defaultValue)
+
+## Muda a variável. O tipo errado ou o int fora dos limites da declaração é
+## erro e não muda. Devolve o valor que ficou.
+##   player.setVar('casado', 1)
+func setVar(varName: String, value: Variant) -> Variant:
+	var def := _varDef(varName, 'setVar')
+	if not def: return null
+	var before: Variant = vars.get(varName, def.defaultValue)
+	if typeof(value) != typeof(def.defaultValue):
+		_error('setVar: %s é %s, e não %s (%s).' % [varName, type_string(typeof(def.defaultValue)),
+			type_string(typeof(value)), value])
+		return before
+	if value is int and ((def.minValue != null and value < def.minValue) or (def.maxValue != null and value > def.maxValue)):
+		_error('setVar: %s = %d fora de %s a %s.' % [varName, value,
+			'-' if def.minValue == null else def.minValue, '-' if def.maxValue == null else def.maxValue])
+		return before
+	if varName in vars and value == before: return before
+	vars[varName] = value
+	if value == before: return value
+	debugVar('%s: %s = %s' % [playerName, varName, value])
+	varChanged.emit(varName, value)
+	return value
+
+## As variáveis que vão ao cliente do dono (as que não são só do servidor),
+## todas, com o padrão.
+func clientVars() -> Dictionary[String, Variant]:
+	var out: Dictionary[String, Variant] = {}
+	for varName in Registry.playerVars:
+		var def := Registry.playerVars[varName]
+		if def.scope != Registry.VarScope.SERVER: out[varName] = vars.get(varName, def.defaultValue)
+	return out
+
+func _varDef(varName: String, caller: String) -> Registry.VarDef:
+	var def := Registry.varDef(varName)
+	if not def: _error('%s: a variável %s não foi declarada (Registry.declareVar).' % [caller, varName])
+	return def
+
+## setlook do eAthena: muda uma parte da aparência (Look.HAIR, Look.HAIR_COLOR),
+## pela variável dela (PlayerSession.LOOK_VARS). Negativo é erro e não muda.
+## Quem vê o valor (a cor que não existe, por exemplo) é o cliente.
 func setLook(type: Look, value: int) -> void:
-	if value < 0:
-		_error('setLook: valor negativo (%s: %d).' % [Look.find_key(type), value])
+	if type not in PlayerSession.LOOK_VARS:
+		_error('setLook: a parte %s não existe.' % type)
 		return
-	match type:
-		Look.HAIR: hairStyle = value
-		Look.HAIR_COLOR: hairColor = value
-		_:
-			_error('setLook: a parte %s não existe.' % type)
-			return
-	debugVar('%s: %s = %d' % [playerName, Look.find_key(type), value])
+	setVar(PlayerSession.LOOK_VARS[type], value)
 
 ## getlook do eAthena: o valor de uma parte da aparência.
 func getLook(type: Look) -> int:
-	match type:
-		Look.HAIR: return hairStyle
-		Look.HAIR_COLOR: return hairColor
-	_error('getLook: a parte %s não existe.' % type)
-	return 0
-
-## Toda a aparência, para o cliente que acabou de entrar.
-func lookList() -> Dictionary[int, int]:
-	return {Look.HAIR: hairStyle, Look.HAIR_COLOR: hairColor}
+	if type not in PlayerSession.LOOK_VARS:
+		_error('getLook: a parte %s não existe.' % type)
+		return 0
+	return getVar(PlayerSession.LOOK_VARS[type])
 
 # --- Efeitos ------------------------------------------------------------------
 # O gdMana só guarda o efeito, o valor e o tempo. O que cada um faz (o bônus,
@@ -458,7 +490,7 @@ func _effectName(effect: Variant, caller: String) -> String:
 # Cada camada acrescenta os valores dela (super). O que não está aqui (vida
 # máxima, status calculado, temp, cópias dos NPCs) não se salva.
 
-## O que se salva do jogador (ver PlayerStore): as quests pelo nome, as skills,
+## O que se salva do jogador (ver PlayerStore): as quests e as variáveis pelo nome, as skills,
 ## os itens e o equipamento pelo id, e os efeitos pelo id, com o tempo que falta
 ## ([ms, valor], como o sc_data do Hercules: fora do jogo, o tempo não corre).
 func toData() -> Dictionary:
@@ -467,7 +499,7 @@ func toData() -> Dictionary:
 	for effect in effects:
 		effectData[effect] = [maxi(effectEnds[effect] - now, 0), effects[effect]]
 	return {version = PlayerStore.VERSION, name = playerName, sex = sex, lang = lang,
-		hairStyle = hairStyle, hairColor = hairColor, hp = hp, sp = sp,
+		hp = hp, sp = sp, vars = vars.duplicate(),
 		quests = quests.duplicate(), questTimes = questTimes.duplicate(), questTexts = questTexts.duplicate(),
 		skills = skills.duplicate(), items = items.duplicate(), equipment = equipment.duplicate(),
 		effects = effectData}
@@ -486,10 +518,23 @@ func fromData(data: Dictionary) -> bool:
 	playerName = data.get('name', playerName)
 	sex = int(data.get('sex', sex)) as Sex
 	lang = data.get('lang', lang)
-	hairStyle = int(data.get('hairStyle', hairStyle))
-	hairColor = int(data.get('hairColor', hairColor))
 	hp = data.get('hp', hp)
 	sp = data.get('sp', sp)
+	vars.clear()
+	for varName: String in data.get('vars', {}):
+		var value: Variant = data.vars[varName]
+		var def := Registry.varDef(varName)
+		# como a quest, a variável que saiu do jogo fica guardada, sem uso
+		if not def: push_warning('fromData: %s tem a variável %s, que não foi declarada.' % [playerName, varName])
+		elif typeof(value) != typeof(def.defaultValue):
+			push_warning('fromData: %s tinha %s = %s, que não é %s: ficou de fora.' % [
+				playerName, varName, value, type_string(typeof(def.defaultValue))])
+			continue
+		vars[varName] = value
+	# versão 1: o cabelo era um campo à parte
+	if int(data.get('version', 0)) < 2:
+		for varName: String in ['hairStyle', 'hairColor']:
+			if varName in data: vars[varName] = int(data[varName])
 	quests.clear()
 	for qName: String in data.get('quests', {}):
 		quests[qName] = int(data.quests[qName])

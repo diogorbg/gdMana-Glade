@@ -317,8 +317,9 @@ func _splash(splash: TmwSplashText, origin: Vector2) -> void:
 ## equipChanged).
 func _onEntered() -> void:
 	player.gender = 'female' if _session.female else 'male'
-	for type in _session.looks:
-		player.setLook(type as PlayerSession.Look, _session.looks[type])
+	for type in PlayerSession.LOOK_VARS:
+		if PlayerSession.LOOK_VARS[type] in _session.vars:
+			player.setLook(type as PlayerSession.Look, _session.getLook(type))
 	var positions: Dictionary[int, int] = {}
 	for loc in _session.equipment:
 		var item := _session.equipment[loc]

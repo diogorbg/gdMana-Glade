@@ -23,12 +23,12 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	stats = player.statList()
 	items = player.items.duplicate()
 	equipment = player.equipment.duplicate()
-	looks = player.lookList()
+	vars = player.clientVars()
 	effects = player.effects.duplicate()
 	for effect in effects:
 		effectEnds[effect] = Time.get_ticks_msec() + player.effectTimeLeft(effect)
 	player.statusChanged.connect(setStat)
-	player.lookChanged.connect(setLook)
+	player.varChanged.connect(_onVarChanged)
 	player.effectStarted.connect(setEffect)
 	player.effectEnded.connect(_onEffectEnded)
 	player.itemChanged.connect(_onItemChanged)
@@ -44,6 +44,10 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 
 func _onItemChanged(item: int, _before: int, after: int) -> void: setItem(item, after)
 func _onEffectEnded(effect: int) -> void: setEffect(effect, 0, 0)
+
+func _onVarChanged(varName: String, value: Variant) -> void:
+	var def := Registry.varDef(varName)
+	if def and def.scope != Registry.VarScope.SERVER: setVar(varName, value)
 
 func moveTo(cell: Vector2i) -> void: player.moveTo(cell)
 func attack(mobId: int) -> void: player.attack(mobId)

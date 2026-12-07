@@ -20,6 +20,47 @@ static var skillMaxLevels: Dictionary = {}
 ## gdMana só guarda o valor e o tempo de cada um.
 static var effects: Dictionary = {}
 
+## Quem vê a variável do jogador: só o servidor, o dono (o cliente dele) ou
+## também quem está perto.
+enum VarScope { SERVER, OWNER, PUBLIC }
+
+## A declaração de uma variável do jogador (ver declareVar).
+class VarDef:
+	var scope: int
+	## O valor de quem nunca a mudou. O tipo dele (int ou String) é o da variável.
+	var defaultValue: Variant
+	## Os limites do int (null = sem limite).
+	var minValue: Variant
+	var maxValue: Variant
+
+	@warning_ignore("shadowed_variable")
+	func _init(scope: int, defaultValue: Variant, minValue: Variant = null, maxValue: Variant = null) -> void:
+		self.scope = scope
+		self.defaultValue = defaultValue
+		self.minValue = minValue
+		self.maxValue = maxValue
+
+## As variáveis do jogador (nome → VarDef). A aparência é do gdMana, porque o
+## cliente a desenha; o jogo acrescenta as dele com o declareVar.
+static var playerVars: Dictionary[String, VarDef] = {
+	PlayerSession.LOOK_VARS[PlayerSession.Look.HAIR]: VarDef.new(VarScope.PUBLIC, 2, 0),
+	PlayerSession.LOOK_VARS[PlayerSession.Look.HAIR_COLOR]: VarDef.new(VarScope.PUBLIC, 0, 0),
+}
+
+## Declara (ou redeclara) uma variável do jogador: [param defaultValue] dá o
+## tipo (int ou String), e os limites valem só para o int.
+##   Registry.declareVar('casado', Registry.VarScope.PUBLIC, 0, 0, 1)
+static func declareVar(varName: String, scope: VarScope, defaultValue: Variant = 0,
+		minValue: Variant = null, maxValue: Variant = null) -> void:
+	if not (defaultValue is int or defaultValue is String):
+		push_error('Registry.declareVar: %s precisa de um padrão int ou String, e não %s.' % [varName, type_string(typeof(defaultValue))])
+		return
+	playerVars[varName] = VarDef.new(scope, defaultValue, minValue, maxValue)
+
+## A declaração da variável (null se não existe).
+static func varDef(varName: String) -> VarDef:
+	return playerVars.get(varName)
+
 static func setup(questEnum: Dictionary, itemEnum: Dictionary, itemTable: Dictionary) -> void:
 	quests = questEnum
 	items = itemEnum

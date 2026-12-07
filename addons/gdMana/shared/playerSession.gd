@@ -30,7 +30,10 @@ signal pickedUp(item: int, amount: int)
 signal pickupFailed(floorId: int, reason: PickupFail)
 ## Um aviso do servidor (o message do eAthena).
 signal messaged(text: String)
-## Uma parte da aparência mudou (o clif_changelook do eAthena).
+## Uma variável do jogador mudou (as que não são só do servidor, Registry.VarScope).
+signal varChanged(varName: String, value: Variant)
+## Uma parte da aparência mudou (o clif_changelook do eAthena). Sai do
+## varChanged da variável dela (LOOK_VARS).
 signal lookChanged(type: Look, value: int)
 ## O efeito começou (ou recomeçou) e dura [param msLeft] ms.
 signal effectStarted(effect: int, value: int, msLeft: int)
@@ -53,6 +56,8 @@ enum PickupFail { OKAY = 0, TOO_HEAVY = 2, INV_FULL = 4, STACK_FULL = 5, DROP_ST
 ## As partes da aparência, com os números dos LOOK_* do eAthena. No TMW, o
 ## estilo N do cabelo é o item -N do items.xml, e a cor, a do id N no hair.xml.
 enum Look { HAIR = 1, HAIR_COLOR = 6 }
+## A variável do jogador de cada parte da aparência (Registry.playerVars).
+const LOOK_VARS: Dictionary[int, String] = {Look.HAIR: 'hairStyle', Look.HAIR_COLOR: 'hairColor'}
 
 ## O nome do jogador, que o identifica nos golpes do WorldChannel.
 var playerName := ''
@@ -64,8 +69,8 @@ var items: Dictionary[int, int] = {}
 ## O item de cada posição, por um bit de ItemRes.Loc (a arma de duas mãos
 ## aparece nas duas).
 var equipment: Dictionary[int, int] = {}
-## A aparência, por Look (ver getLook).
-var looks: Dictionary[int, int] = {}
+## As variáveis do jogador, pelo nome (a aparência entre elas, ver getLook).
+var vars: Dictionary[String, Variant] = {}
 ## Os efeitos ativos: o valor de cada um, pelo id do enum de efeitos do jogo, e
 ## até quando duram (Time.get_ticks_msec() deste cliente).
 var effects: Dictionary[int, int] = {}
@@ -73,8 +78,10 @@ var effectEnds: Dictionary[int, int] = {}
 
 ## O valor do status (0 = o servidor ainda não mandou).
 func getStat(type: Stat) -> int: return stats.get(type, 0)
+## A variável do jogador (null = o servidor não mandou).
+func getVar(varName: String) -> Variant: return vars.get(varName)
 ## A parte da aparência (0 = o servidor ainda não mandou).
-func getLook(type: Look) -> int: return looks.get(type, 0)
+func getLook(type: Look) -> int: return vars.get(LOOK_VARS.get(type, ''), 0)
 func hasEffect(effect: int) -> bool: return effect in effects
 ## Os ms que faltam do efeito (0 = não está ativo).
 func effectTimeLeft(effect: int) -> int:
@@ -139,9 +146,11 @@ func setEquip(item: int, pos: int, equipped: bool) -> void:
 		elif equipment.get(bit, 0) == item: equipment.erase(bit)
 	equipChanged.emit(item, pos, equipped)
 
-func setLook(type: Look, value: int) -> void:
-	looks[type] = value
-	lookChanged.emit(type, value)
+func setVar(varName: String, value: Variant) -> void:
+	vars[varName] = value
+	varChanged.emit(varName, value)
+	var type: Variant = LOOK_VARS.find_key(varName)
+	if type != null: lookChanged.emit(type, value)
 
 ## O efeito começou com [param value] e dura [param msLeft] ms (0 = acabou).
 func setEffect(effect: int, value: int, msLeft: int) -> void:
