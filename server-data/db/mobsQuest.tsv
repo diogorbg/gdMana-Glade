@@ -1,0 +1,18 @@
+# As contagens das quests de caça: o Hercules põe isto no quest_db (os
+# Targets), e o TMW-BR, no _mobs.txt de cada mapa (o mobContagem). O autoload
+# db lê esta tabela (Tabela TSV) e conta na recompensa de cada morte, para
+# cada jogador que bateu no monstro (docs/combate.md, "Recompensa").
+#
+# @quest(string): A quest que precisa estar no estado (nome no enum Quest).
+# @state(string): Os estados da quest em que a morte conta, separados por vírgula: 7 ou 1, 2.
+# @mob(int): A classe do monstro (o id do mobs.tsv).
+# @counter(string): A quest que guarda a contagem (nome no enum Quest).
+# @count(int): Quantos matar: a contagem para aí.
+# @map(string): Só conta neste mapa (o id, como 007). Vazio = em todos.
+quest	state	mob	counter	count	map
+praia	7	1002	contaMobs	15	007
+praia	12	1003	contaMobs	30	007
+pocaoQueimadura	2	1003	mobsQueimaduraEscorpiao	20	007
+cogumelo	2	1013	mobsCogumelo	40	007
+trasgo	8	1018	mobsTrasgo	35	007
+ursinho	1, 2	1049	ursinhoAbelhas	1125	007

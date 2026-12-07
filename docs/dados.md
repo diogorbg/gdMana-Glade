@@ -49,6 +49,11 @@ Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa
 - As colunas depois do `drop8Per` seguem o que o `mob.c` lê (o `mob_readdb`), e não o cabeçalho original (`mexp` onde ele dizia `Item1`). As 5 que o servidor não usa foram tiradas (`range2`, `range3`, `expPer` e as duas antes das mutações), e todas as colunas têm tipo. O `jobExp` também saiu: a exp da profissão, num jogo que a tenha, sai da exp na recompensa (`docs/combate.md`, "Recompensa").
 - É importado como "Tabela TSV" (`TsvTable`, do tsvEditor). O autoload `db` entrega as linhas (`TsvTable.rowsOf`, fora do editor) ao `MobRes.readRows` (`docs/combate.md`).
 
+## `server-data/db/mobsQuest.tsv`
+
+- As contagens das quests de caça, uma linha por monstro e quest: `quest` e `state` (a quest, pelo nome no enum `Quest`, e os estados em que a morte conta, separados por vírgula), `mob` (a classe), `counter` (a quest que guarda a contagem), `count` (o máximo) e `map` (só neste mapa; vazio, em todos). O autoload `db` lê as linhas (Tabela TSV) e conta na recompensa (`docs/combate.md`, "Recompensa"). A linha com erro fica de fora, com o erro no Output.
+- Quest nova de caça: uma linha, sem script de mapa. Hoje, as do `_mobs.txt` do 007 do TMW-BR, todas com `map` 007, como lá (os spawns de outros mapas não contavam).
+
 ## `server-data/db/exp.txt` e `statpoint.txt`
 
 Do `db/` do eAthena do TMW-BR (`themanaworld-br/eathena-data/db/`), um número por linha: a exp que cada nível pede para o próximo (o nível com 0 é o último, o 99) e os pontos de atributo de cada nível (para o `resetStatus`). O `exp.txt` original tem 14 colunas, os grupos de classe do Ragnarok (7 de exp base e 7 de profissão); no TMW todo personagem é Novice, então ficou só a 1ª (as outras nunca valeram no TMW-BR, que trocou a exp de profissão por fórmula). O `setupLevels` ainda aceita o formato de 14 colunas, lendo a 1ª. A curva é a mesma do TMW (tmwa) até o 98 e a do Moubootaur Legends até o 60. O autoload `db` passa os dois ao `PlayerServer.setupLevels` (`docs/gdmana.md`, "Personagem").

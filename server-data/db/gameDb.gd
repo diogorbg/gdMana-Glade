@@ -10,9 +10,19 @@ var useScripts: Dictionary[Enums.Item, Script] = {
 	Enums.Item.elixirSabedoria: ITEM_ElixirSabedoria,
 }
 
+## Os Pontos de Monstro (os do Igor) são a exp ganha dividida por isto, de 1 a
+## PONTOS_MAX por monstro. O 7 fica perto da tabela fixa do TMW-BR.
+const EXP_POR_PONTO := 7
+const PONTOS_MAX := 100
+
+## As linhas do mobsQuest.tsv pela classe do monstro: {quest, states, counter,
+## count, map}.
+var _mobsQuest: Dictionary[int, Array] = {}
+
 # Entrega ao gdMana os enums e a tabela de itens do jogo, os monstros, as
-# magias, os scripts de uso, as tabelas de nível e as traduções dos scripts. É um autoload, então roda
-# antes de qualquer mapa ou NPC.
+# magias, os scripts de uso, as tabelas de nível e as traduções dos scripts, e
+# lê as contagens de caça. É um autoload, então roda antes de qualquer mapa ou
+# NPC.
 func _init() -> void:
 	Registry.setup(Enums.Quest, Enums.Item, ItemTable.ITEMS)
 	Registry.setupSkills(Enums.Skill)
@@ -22,6 +32,7 @@ func _init() -> void:
 		Registry.setupSkills(Enums.Skill, TsvTable.rowsOf('res://server-data/db/skills.tsv'))
 		Registry.setupMobs(MobRes.readRows(TsvTable.rowsOf('res://server-data/db/mobs.tsv')))
 		Spell.setup(Spell.readRows(TsvTable.rowsOf('res://server-data/db/spells.tsv')))
+		_mobsQuest = _lerMobsQuest(TsvTable.rowsOf('res://server-data/db/mobsQuest.tsv'))
 	ItemUse.setup(useScripts)
 	Registry.declareVar(ITEM_ElixirSabedoria.EXP_VAR, Registry.VarScope.OWNER, 0, 0)
 	Mob.setupReward(_recompensa)
@@ -34,13 +45,62 @@ func _init() -> void:
 	ScriptPage.setup(['res://server-data/pages'])
 
 ## O que cada jogador ganha pela morte de um monstro (docs/combate.md,
-## "Recompensa"): a exp do nível, dobrada enquanto dura o Elixir da Sabedoria.
+## "Recompensa"): a exp do nível, dobrada enquanto dura o Elixir da Sabedoria,
+## os Pontos de Monstro e as contagens do mobsQuest.tsv.
 func _recompensa(p: PlayerServer, mob: Mob, share: float) -> void:
 	var ganho := mob.expFor(share)
 	if p.getVar(ITEM_ElixirSabedoria.EXP_VAR) > 0:
 		p.runEvent(ItemUse.scriptOf(Enums.Item.elixirSabedoria), &'_onExp', [ganho])
 	else:
 		p.getExp(ganho)
+	if p.getQuest(Enums.Quest.mpQuest) == 1:
+		p.setQuest(Enums.Quest.mobPt, p.getQuest(Enums.Quest.mobPt) + pontosDeMonstro(ganho))
+	for linha: Dictionary in _mobsQuest.get(mob.spawn.mobClass, []):
+		_contar(p, mob, linha)
+
+## Os Pontos de Monstro de uma exp [param ganho] (sem o Elixir da Sabedoria).
+static func pontosDeMonstro(ganho: int) -> int:
+	@warning_ignore("integer_division")
+	return clampi(ganho / EXP_POR_PONTO, 1, PONTOS_MAX)
+
+## O mobContagem do TMW-BR: soma a morte ao counter, até o count, e avisa o
+## jogador no primeiro, a cada 10 e no último.
+func _contar(p: PlayerServer, mob: Mob, linha: Dictionary) -> void:
+	if p.getQuest(linha.quest) not in linha.states: return
+	if linha.map and String(mob.map().name) != linha.map: return
+	var mortos := p.getQuest(linha.counter)
+	# 1 = já disse quantos faltam, 2 = já disse que acabou
+	var flag := 'mobsQuest%d' % linha.counter
+	var avisou: int = p.temp.get(flag, 0)
+	if mortos < linha.count: mortos += 1
+	if mortos == linha.count and avisou != 2:
+		p.message(['Aeee... Já matei todos!', 'Ufa... Ainda bem que acabou!'].pick_random())
+		avisou = 2
+	elif mortos % 10 == 0 and avisou != 2:
+		p.message('Já matei %d destes monstros.' % mortos)
+	elif avisou == 0:
+		p.message('Preciso matar mais %d destes monstros.' % (linha.count - mortos))
+		avisou = 1
+	p.setQuest(linha.counter, mortos)
+	p.temp[flag] = avisou
+
+func _lerMobsQuest(rows: Array[Dictionary]) -> Dictionary[int, Array]:
+	var out: Dictionary[int, Array] = {}
+	for row in rows:
+		var linha := {
+			'quest': Enums.Quest.get(row.quest, -1),
+			'states': Array(row.state.split(',', false)).map(func(s: String) -> int: return s.strip_edges().to_int()),
+			'counter': Enums.Quest.get(row.counter, -1),
+			'count': row.count.to_int(),
+			'map': row.map,
+		}
+		if linha.quest < 0 or linha.counter < 0 or linha.states.is_empty() or not row.mob.is_valid_int():
+			push_error('mobsQuest.tsv: linha inválida %s' % row)
+			continue
+		var mobClass: int = row.mob.to_int()
+		if not out.has(mobClass): out[mobClass] = []
+		out[mobClass].append(linha)
+	return out
 
 func listItems(items: Array[Enums.Item] = []) -> void:
 	#print(TranslationServer.get_tool_locale())

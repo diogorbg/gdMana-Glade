@@ -1,8 +1,9 @@
 extends Node
 
 ## Os monstros dos scripts na Praia do Porto (007): o evento de morte do
-## Mob007, o monster/areaMonster/killMonster/mobCount, o message, o Elixir da
-## Sabedoria (a recompensa do db), a Verônica (que
+## Mob007, o monster/areaMonster/killMonster/mobCount, o message, a recompensa
+## do db (os Pontos de Monstro, o mobsQuest.tsv e o Elixir da Sabedoria), a
+## Verônica (que
 ## troca os pontos dos monstros) e as cartolas do Miraj (o npcTalk). Termina com "N verificação(ões) ok" ou as falhas, e
 ## sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeMobs.tscn
@@ -75,6 +76,12 @@ func _vivosCom(metodo: StringName) -> int:
 		if not mob.isDead() and mob.event and mob.event[1] == metodo: n += 1
 	return n
 
+func _vivosDeSpawn() -> int:
+	var n := 0
+	for mob: Mob in map.mobs.values():
+		if not mob.isDead() and not mob.spawn.temporary: n += 1
+	return n
+
 func _matar(mob: Mob) -> void:
 	mob.takeDamage(p1, 999999)
 
@@ -90,18 +97,38 @@ func _eventosDeMorte() -> void:
 	var comEvento := 0
 	for mob: Mob in map.mobs.values():
 		if mob.event and mob.event[0] == npc: comEvento += 1
-	checa(comEvento == map.mobs.size(), 'os %d monstros do 007 têm evento (%d)' % [map.mobs.size(), comEvento])
+	checa(comEvento == 8, 'só as 7 colmeias e o Verme guloso têm evento (%d)' % comEvento)
 
-	# verme com a quest da praia em 7 e registrado no Igor
+	# verme com a quest da praia em 7 e registrado no Igor: o mobsQuest.tsv
 	p1.setQuest(Q.mpQuest, 1)
 	p1.setQuest(Q.praia, 7)
 	var verme := _spawnDe('Verme (10)')
+	var pontos: int = db.pontosDeMonstro(verme.expFor(1.0))
 	_matar(verme)
 	await get_tree().process_frame
-	checa(p1.getQuest(Q.mobPt) == 1, 'verme: 1 ponto de monstro (%d)' % p1.getQuest(Q.mobPt))
+	checa(pontos == 1 and p1.getQuest(Q.mobPt) == 1, 'verme: 1 ponto de monstro, o mínimo (%d)' % p1.getQuest(Q.mobPt))
 	checa(p1.getQuest(Q.contaMobs) == 1, 'verme: contaMobs 1 (%d)' % p1.getQuest(Q.contaMobs))
 	checa(mensagens.p1 == PackedStringArray(['Preciso matar mais 14 destes monstros.']), 'verme: aviso %s' % mensagens.p1)
 	checa(verme.isDead() and is_instance_valid(verme) and verme.get_parent() == map, 'verme de spawn continua no mapa, morto')
+	# o escorpião não conta no estado 7 da praia, só no 12
+	_matar(_spawnDe('Escorpião (5)'))
+	checa(p1.getQuest(Q.contaMobs) == 1, 'escorpião na praia 7: não conta')
+	p1.setQuest(Q.praia, 12)
+	p1.setQuest(Q.contaMobs, 0)
+	_matar(_spawnDe('Escorpião (5)'))
+	checa(p1.getQuest(Q.contaMobs) == 1, 'escorpião na praia 12: conta')
+	# os pontos seguem a exp, até 100 (o Jack-O dá 16130)
+	var jack: Mob = map.monster(p1.cell.x, p1.cell.y, 1022)[0]
+	var antes := p1.getQuest(Q.mobPt)
+	pontos = db.pontosDeMonstro(jack.expFor(1.0))
+	_matar(jack)
+	checa(pontos == GameDb.PONTOS_MAX and p1.getQuest(Q.mobPt) - antes == pontos, 'Jack-O: %d pontos, o máximo' % (p1.getQuest(Q.mobPt) - antes))
+	p1.setQuest(Q.mpQuest, 0)
+	antes = p1.getQuest(Q.mobPt)
+	_matar(_spawnDe('Escorpião (5)'))
+	checa(p1.getQuest(Q.mobPt) == antes, 'sem o registro no Igor, sem pontos')
+	p1.setQuest(Q.mpQuest, 1)
+	await get_tree().process_frame
 
 	# o Verme guloso dá o bilhete uma vez
 	mensagens.p1.clear()
@@ -142,18 +169,18 @@ func _eventosDeMorte() -> void:
 	map.killMonster(abelhas1)
 	checa(map.mobCount(abelhas1) == 0 and map.mobCount(_abelhas('Colmeia 2')) == 5, 'killMonster(abelhas da 1)')
 	checa(p1.baseExp == exp, 'killMonster não dá exp')
-	# com o evento de um spawn: os vermes morrem e ficam no mapa
-	var vermesVivos := _vivosCom(&'_onVerme')
-	map.killMonster(Callable(npc, &'_onVerme'))
-	checa(vermesVivos > 0 and _vivosCom(&'_onVerme') == 0, 'killMonster(_onVerme): %d vermes' % vermesVivos)
+	# com o evento de um spawn: as colmeias morrem e ficam no mapa
+	var colmeiasVivas := _vivosCom(&'_onColmeia')
+	map.killMonster(Callable(npc, &'_onColmeia'))
+	checa(colmeiasVivas > 0 and _vivosCom(&'_onColmeia') == 0, 'killMonster(_onColmeia): %d colmeias' % colmeiasVivas)
 	# sem evento: só os temporários
-	var trasgos := _vivosCom(&'_onTrasgo')
+	var deSpawn := _vivosDeSpawn()
 	map.monster(60, 60, 1323, 3)
 	await get_tree().process_frame
 	map.killMonster()
 	await get_tree().process_frame
 	checa(map.mobCount(_abelhas('Colmeia 2')) == 0, 'killMonster(): as abelhas da 2 somem')
-	checa(_vivosCom(&'_onTrasgo') == trasgos, 'killMonster(): os de spawn ficam')
+	checa(_vivosDeSpawn() == deSpawn, 'killMonster(): os de spawn ficam')
 	checa(_temporarios().is_empty(), 'killMonster(): nenhum temporário (%d)' % _temporarios().size())
 
 	# monster com evento de outro NPC, e os erros

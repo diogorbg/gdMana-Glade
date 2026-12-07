@@ -2,8 +2,8 @@
 ## `amount` monstros da classe `mobClass` na área. A posição é o canto do tile,
 ## como no WarpNode.
 ##   007.gat,140,100,31,17	monster	Verme (10)	1002,10,0,0,Mob007::On1002
-##   → nó em (4480, 3200), mobClass 1002, amount 10, size (31, 17),
-##     npc Mob007, event _onVerme
+##   → nó em (4480, 3200), mobClass 1002, amount 10, size (31, 17), e o
+##     Mob007::On1002 vira npc + event (uma função do NPC Mob007)
 class_name MobSpawnNode extends Node2D
 
 @export var mobClass := 0
