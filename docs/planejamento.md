@@ -43,6 +43,8 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 - [ ] Equipamento: flechas, sprite da arma no ataque.
 - [ ] Grupo (o `party.conf` do 007-4) e armazém.
 - [ ] Variáveis do jogador com visibilidade: **servidor** (quest), **dono** (skills, exp, pontos; vão só ao cliente dele) e **pública** (visual, casado, título; vão à área de interesse), com sinal de mudança e save. O jogo declara as suas (ex.: casado) sem campo novo no `PlayerServer`. Os atalhos tipados (`getq`, `getSkillLv`, `countItem`) seguem como fachadas que validam o id; skill e item mantêm as tabelas, porque o motor os lê.
+	- A aparência (`hairStyle`, `hairColor`) é a 1ª pública, hoje montada à mão (setter, `getLook`/`setLook`, `lookList()`, `toData`). Vira variável declarada pelo gdMana (o cliente a desenha), e o `hairStyle` fica como fachada (`get`/`set` sobre o `getVar`/`setVar`), sem quebrar quem o usa; perde o `@export`. As do jogo (casado, título) o cliente só repassa.
+	- Hoje o `lookChanged` só chega ao dono: o escopo público passa pelo `WorldChannel` quando os outros jogadores aparecerem na tela.
 
 ## Habilidades e magias
 
