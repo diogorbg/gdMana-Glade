@@ -1,6 +1,6 @@
 class_name ITEM_ElixirSabedoria extends NpcBase
 
-# Mana GlaDe (TMW-BR), sem original.
+# Mana Glade (TMW-BR), sem original.
 # Description:
 #    Elixir of Wisdom: stores experience that doubles the experience from
 #    monsters until it runs out.
@@ -15,10 +15,15 @@ const EXP_VAR := 'expSabedoria'
 const EXP_POR_ELIXIR := 1000
 
 func _onUse():
+	var guardada: int = player.getVar(EXP_VAR)
+	if guardada > 0:
+		# O elixir ainda guarda %d de exp. Quer tomar mais um?
+		narrator(l("The elixir still holds %d experience. Do you want to drink another one?") % guardada)
+		if not await askYesNo(): return
 	if not delItem(Item.elixirSabedoria): return
-	player.setVar(EXP_VAR, player.getVar(EXP_VAR) + EXP_POR_ELIXIR)
+	player.setVar(EXP_VAR, guardada + EXP_POR_ELIXIR)
 	# Você se sente mais sábia/sábio: a experiência dos monstros dobra por mais %d pontos.
-	player.message(lg("You feel wiser: the experience from monsters is doubled for %d more points.") % player.getVar(EXP_VAR))
+	narrator(lg("You feel wiser: the experience from monsters is doubled for %d more points.") % (guardada + EXP_POR_ELIXIR))
 
 ## A exp [param ganho] de um monstro morto, mais a guardada que couber.
 func _onExp(ganho: int):

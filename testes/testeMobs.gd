@@ -177,9 +177,19 @@ func _elixir() -> void:
 	p1.baseExp = 0
 	p1.addItem(ELIXIR)
 	mensagens.p1.clear()
-	checa(await p1.useItem(ELIXIR) and p1.countItem(ELIXIR) == 0, 'o elixir se usa e é gasto')
+	var sim := await p1.simulateItem(ELIXIR)
+	checa(sim.ok and p1.countItem(ELIXIR) == 0, 'o elixir se usa e é gasto')
 	checa(p1.getVar(VAR) == GUARDA, 'guarda %d de exp (%d)' % [GUARDA, p1.getVar(VAR)])
-	checa(mensagens.p1.size() == 1, 'avisa ao usar: %s' % mensagens.p1)
+	checa(_narrou(sim, str(GUARDA)), 'narra ao usar: %s' % sim.transcript)
+	# com exp guardada, pergunta antes: "não" guarda o item, "sim" soma
+	p1.addItem(ELIXIR)
+	sim = await p1.simulateItem(ELIXIR, [1])
+	checa(sim.ok and p1.countItem(ELIXIR) == 1 and p1.getVar(VAR) == GUARDA, 'recusar outro elixir não gasta')
+	sim = await p1.simulateItem(ELIXIR, [0])
+	checa(sim.ok and p1.countItem(ELIXIR) == 0 and p1.getVar(VAR) == 2 * GUARDA
+		and _narrou(sim, str(2 * GUARDA)), 'outro elixir soma: %d' % p1.getVar(VAR))
+	p1.setVar(VAR, GUARDA)
+	checa(mensagens.p1.is_empty(), 'usar não manda message: %s' % mensagens.p1)
 
 	var ganho := await _matarUmVerme()
 	checa(p1.baseExp == 2 * ganho and p1.getVar(VAR) == GUARDA - ganho,
@@ -188,10 +198,10 @@ func _elixir() -> void:
 	var antes := p1.baseExp
 	ganho = await _matarUmVerme()
 	checa(p1.baseExp - antes == ganho + 1 and p1.getVar(VAR) == 0, 'o resto do elixir soma só 1')
-	checa(mensagens.p1.size() == 2, 'avisa que acabou: %s' % mensagens.p1)
+	checa(mensagens.p1.size() == 1, 'avisa que acabou: %s' % mensagens.p1)
 	antes = p1.baseExp
 	ganho = await _matarUmVerme()
-	checa(p1.baseExp - antes == ganho and mensagens.p1.size() == 2, 'sem o elixir, só a exp do monstro')
+	checa(p1.baseExp - antes == ganho and mensagens.p1.size() == 1, 'sem o elixir, só a exp do monstro')
 	p1.baseLevel = nivel
 	p1.baseExp = 0
 
@@ -238,6 +248,12 @@ func _veronica() -> void:
 	checa(pagina.count('](item:') == p1.items.size(), 'uma linha por tipo de item')
 	checa(p1.getQuest(Q.mobPt) == 5 and pagina.contains('Restam **5** Pontos'), 'e os pontos que restam')
 	p1.cell = antes
+
+## Se alguma narração do [param sim] contém [param texto].
+func _narrou(sim: SimulatedChannel, texto: String) -> bool:
+	for t in sim.transcript:
+		if t.begins_with('[narração] ') and t.contains(texto): return true
+	return false
 
 func _pagina(sim: SimulatedChannel) -> String:
 	for t in sim.transcript:

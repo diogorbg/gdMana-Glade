@@ -57,7 +57,7 @@ O gdMana só divide a morte entre os jogadores; o que cada um ganha é regra do 
 
 Para usar as funções de um script (quests, `message`, `l()`), a recompensa chama um evento numa cópia do NPC: `p.runEvent(npc, &'_onX', [...])`, como o `OnNPCKillEvent` do Hercules.
 
-**No jogo** (`GameDb._recompensa`): a exp do nível e o **Elixir da Sabedoria** (771, `ITEM_ElixirSabedoria`, em `server-data/npcs/items/`). Usar o elixir soma `EXP_POR_ELIXIR` (1000) à variável `expSabedoria` (`OWNER`). Enquanto ela é maior que 0, a recompensa passa a exp para o `_onExp` do elixir (pelo `runEvent`), que dobra cada ganho com o que ainda está guardado e avisa quando acaba. Como o item guarda pontos, e não tempo, o elixir dura um número de mortes, e não um intervalo.
+**No jogo** (`GameDb._recompensa`): a exp do nível e o **Elixir da Sabedoria** (771, `ITEM_ElixirSabedoria`, em `server-data/npcs/items/`). Usar o elixir soma `EXP_POR_ELIXIR` (1000) à variável `expSabedoria` (`OWNER`) e narra o total; se ainda houver exp guardada, ele pergunta antes (no "não", o item fica). Enquanto ela é maior que 0, a recompensa passa a exp para o `_onExp` do elixir (pelo `runEvent`), que dobra cada ganho com o que ainda está guardado e avisa quando acaba. Como o item guarda pontos, e não tempo, o elixir dura um número de mortes, e não um intervalo.
 
 Outras regras entram na mesma função. Ex.: a profissão como uma porção da exp, num jogo que a tenha (com o `Registry.declareVar(PlayerSession.JOB_EXP_VAR, ...)` no `db`):
 

@@ -326,16 +326,20 @@ msgid "You perfectly cut your {croconut} into two edible parts."
 msgstr ""
 
 #: server-data/npcs/items/elixirSabedoria.gd:21
+msgid "The elixir still holds %d experience. Do you want to drink another one?"
+msgstr ""
+
+#: server-data/npcs/items/elixirSabedoria.gd:26
 msgctxt "female"
 msgid "You feel wiser: the experience from monsters is doubled for %d more points."
 msgstr ""
 
-#: server-data/npcs/items/elixirSabedoria.gd:21
+#: server-data/npcs/items/elixirSabedoria.gd:26
 msgctxt "male"
 msgid "You feel wiser: the experience from monsters is doubled for %d more points."
 msgstr ""
 
-#: server-data/npcs/items/elixirSabedoria.gd:31
+#: server-data/npcs/items/elixirSabedoria.gd:36
 msgid "The Elixir of Wisdom has worn off."
 msgstr ""
 
