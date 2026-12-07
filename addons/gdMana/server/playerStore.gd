@@ -11,7 +11,7 @@
 
 ## Versão do formato do toData(): sobe quando um campo muda de sentido, para o
 ## fromData() saber converter os dados antigos.
-const VERSION := 2
+const VERSION := 1
 
 ## Se há dados salvos do jogador.
 @abstract func hasPlayer(playerName: String) -> bool

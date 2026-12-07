@@ -83,9 +83,6 @@ func _ready() -> void:
 	var velho := _jogador('g', 'Velho')
 	checa(velho.fromData({name = 'Velho', effects = {9999: [5000, 1], E.poison: [0, 1]}}) and velho.effects.is_empty(),
 		'o efeito que saiu do jogo e o que acabou ficam de fora (aviso esperado)')
-	var v1 := _jogador('h', 'Versão 1')
-	checa(v1.fromData({version = 1, name = 'Versão 1', hairStyle = 7, hairColor = 3}) and v1.vars == {'hairStyle': 7, 'hairColor': 3},
-		'a versão 1: o cabelo vira variável')
 	var outra := _jogador('i', 'Outra')
 	checa(outra.fromData({name = 'Outra', vars = {'sumiu': 1, 'casado': 'sim'}}) and outra.vars == {'sumiu': 1},
 		'a variável que saiu do jogo fica, e a de outro tipo sai (dois avisos esperados)')

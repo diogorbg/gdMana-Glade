@@ -531,10 +531,6 @@ func fromData(data: Dictionary) -> bool:
 				playerName, varName, value, type_string(typeof(def.defaultValue))])
 			continue
 		vars[varName] = value
-	# versão 1: o cabelo era um campo à parte
-	if int(data.get('version', 0)) < 2:
-		for varName: String in ['hairStyle', 'hairColor']:
-			if varName in data: vars[varName] = int(data[varName])
 	quests.clear()
 	for qName: String in data.get('quests', {}):
 		quests[qName] = int(data.quests[qName])
