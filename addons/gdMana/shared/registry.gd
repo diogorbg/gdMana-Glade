@@ -40,11 +40,14 @@ class VarDef:
 		self.minValue = minValue
 		self.maxValue = maxValue
 
-## As variáveis do jogador (nome → VarDef). A aparência é do gdMana, porque o
-## cliente a desenha; o jogo acrescenta as dele com o declareVar.
+## As variáveis do jogador (nome → VarDef). A aparência e a profissão são do
+## gdMana, porque o cliente as mostra e o servidor do TMW as manda; o jogo
+## acrescenta as dele com o declareVar.
 static var playerVars: Dictionary[String, VarDef] = {
 	PlayerSession.LOOK_VARS[PlayerSession.Look.HAIR]: VarDef.new(VarScope.PUBLIC, 2, 0),
 	PlayerSession.LOOK_VARS[PlayerSession.Look.HAIR_COLOR]: VarDef.new(VarScope.PUBLIC, 0, 0),
+	PlayerSession.JOB_EXP_VAR: VarDef.new(VarScope.OWNER, 0, 0),
+	PlayerSession.JOB_LEVEL_VAR: VarDef.new(VarScope.OWNER, 1, 1),
 }
 
 ## Declara (ou redeclara) uma variável do jogador: [param defaultValue] dá o

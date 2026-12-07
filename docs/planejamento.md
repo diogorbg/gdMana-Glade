@@ -48,7 +48,7 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 
 ## Habilidades e magias
 
-- [ ] Pontos de habilidade: regra do jogo, por variável e NPC (no TMW-BR, os mestres e o `QUEST_Classe`). O gdMana não tem nível de profissão; o `jobExp` fica como contador cru, ou sai, se nenhum jogo o usar.
+- [ ] Pontos de habilidade: regra do jogo, por variável e NPC (no TMW-BR, os mestres e o `QUEST_Classe`; no tmw.org, um ponto a cada job, `pc_checkjoblevelup`). O `jobExp` e o `jobLevel` já são variáveis (`docs/gdmana.md`, "Profissão"); falta um gancho no servidor para o script do jogo saber que o `jobExp` mudou e subir o `jobLevel`.
 - [ ] Mandar as skills ao cliente pela `PlayerSession` (como o `0x010f` do tmwa: id, nível e, por magia, custo, alcance e alvo já calculados) e o uso pelo jogador (botão, alvo, custo, recarga), com o efeito num script do jogo. Depende dos efeitos.
 - [ ] Os outros comandos do `effect` (`scStart`, `injure`, `spawn`, `warp`), os monstros como alvo, o `matk` e salvar a recarga.
 - [ ] Os grimórios (3207 a 3212): portar o `openGrimorium`. As classes vêm dos mestres (NPCs a portar).

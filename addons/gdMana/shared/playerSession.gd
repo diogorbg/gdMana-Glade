@@ -42,7 +42,7 @@ signal effectEnded(effect: int)
 ## Os valores do status que o servidor manda (os SP_* do eAthena). Os atributos
 ## são os valores base, e os *_COST, os pontos que o próximo +1 em cada um custa
 ## (os SP_USTR..., 0 = no máximo), na mesma ordem.
-enum Stat { HP, MAX_HP, SP, MAX_SP, BASE_LEVEL, BASE_EXP, NEXT_BASE_EXP, JOB_EXP, STATUS_POINT,
+enum Stat { HP, MAX_HP, SP, MAX_SP, BASE_LEVEL, BASE_EXP, NEXT_BASE_EXP, STATUS_POINT,
 	STR, AGI, VIT, INT, DEX, LUK, ATTACK_RANGE,
 	STR_COST, AGI_COST, VIT_COST, INT_COST, DEX_COST, LUK_COST }
 
@@ -58,6 +58,10 @@ enum PickupFail { OKAY = 0, TOO_HEAVY = 2, INV_FULL = 4, STACK_FULL = 5, DROP_ST
 enum Look { HAIR = 1, HAIR_COLOR = 6 }
 ## A variável do jogador de cada parte da aparência (Registry.playerVars).
 const LOOK_VARS: Dictionary[int, String] = {Look.HAIR: 'hairStyle', Look.HAIR_COLOR: 'hairColor'}
+## As variáveis da profissão (o JobExp e o JobLevel do eAthena), no
+## Registry.playerVars. O monstro dá o jobExp; o resto é regra do jogo.
+const JOB_EXP_VAR := 'jobExp'
+const JOB_LEVEL_VAR := 'jobLevel'
 
 ## O nome do jogador, que o identifica nos golpes do WorldChannel.
 var playerName := ''

@@ -47,17 +47,13 @@ class_name PlayerStatus extends PlayerBase
 		if value == luck: return
 		luck = value
 		_paramChanged(Stat.LUK, value)
-## A exp do nível e a da profissão (o BaseExp e o JobExp do eAthena). Ver getExp().
+## A exp do nível (o BaseExp do eAthena). Ver getExp(). A da profissão é a
+## variável PlayerSession.JOB_EXP_VAR.
 @export var baseExp := 0:
 	set(value):
 		if value == baseExp: return
 		baseExp = value
 		statusChanged.emit(Stat.BASE_EXP, value)
-@export var jobExp := 0:
-	set(value):
-		if value == jobExp: return
-		jobExp = value
-		statusChanged.emit(Stat.JOB_EXP, value)
 ## Os pontos para subir os atributos (o StatusPoint do eAthena): cada nível
 ## novo dá (nível + 14) / 4. Ver statusUp().
 @export var statusPoint := 0:
@@ -196,13 +192,12 @@ func _nextBaseAfter() -> int:
 	return expTable[baseLevel]
 
 ## getexp do eAthena (o pc_gainexp): soma [param base] à exp do nível e
-## [param job] à da profissão (o monstro morto dá as duas), e sobe quantos
-## níveis a exp alcançar (o pc_checkbaselevelup). Como o multi_level_up do
-## TMW-BR é "no", a exp que chegaria à do nível seguinte perde 10% até não
-## chegar mais (a conta de lá, que compara a exp acumulada com a do nível
-## seguinte). O jogador morto não ganha nada.
-## A profissão não tem nível: o TMW-BR o usa para os pontos de habilidade, que
-## não existem aqui.
+## [param job] à da profissão (a variável JOB_EXP_VAR; o monstro morto dá as
+## duas), e sobe quantos níveis a exp alcançar (o pc_checkbaselevelup). Como o
+## multi_level_up do TMW-BR é "no", a exp que chegaria à do nível seguinte
+## perde 10% até não chegar mais (a conta de lá, que compara a exp acumulada
+## com a do nível seguinte). O jogador morto não ganha nada.
+## O nível da profissão (JOB_LEVEL_VAR) é regra do jogo: aqui, não sobe.
 func getExp(base: int, job := 0) -> void:
 	if isDead():
 		return
@@ -211,7 +206,8 @@ func getExp(base: int, job := 0) -> void:
 	while base > 0 and after > 0 and baseExp + base >= after and baseExp <= nextBaseExp():
 		base = int(base * 0.9)
 	baseExp = maxi(baseExp + base, 0)
-	jobExp = maxi(jobExp + job, 0)
+	if job != 0:
+		setVar(PlayerSession.JOB_EXP_VAR, maxi(getVar(PlayerSession.JOB_EXP_VAR) + job, 0))
 	debugVar('%s: exp %d -> %d, exp de profissão +%d' % [playerName, antes, baseExp, job])
 	while _checkBaseLevelUp(): pass
 
@@ -368,14 +364,14 @@ static func _hpSigma(level: int) -> int:
 ## O nível, a exp e os atributos base (ver PlayerBase.toData).
 func toData() -> Dictionary:
 	var data := super()
-	data.merge({baseLevel = baseLevel, baseExp = baseExp, jobExp = jobExp, statusPoint = statusPoint,
+	data.merge({baseLevel = baseLevel, baseExp = baseExp, statusPoint = statusPoint,
 		strength = strength, agility = agility, vitality = vitality,
 		intelligence = intelligence, dexterity = dexterity, luck = luck})
 	return data
 
 func fromData(data: Dictionary) -> bool:
 	if not super(data): return false
-	for key: String in ['baseLevel', 'baseExp', 'jobExp', 'statusPoint',
+	for key: String in ['baseLevel', 'baseExp', 'statusPoint',
 			'strength', 'agility', 'vitality', 'intelligence', 'dexterity', 'luck']:
 		if key in data: set(key, int(data[key]))
 	return true
@@ -384,7 +380,7 @@ func fromData(data: Dictionary) -> bool:
 func statList() -> Dictionary[int, int]:
 	return {Stat.HP: hp, Stat.MAX_HP: maxHp, Stat.SP: sp, Stat.MAX_SP: maxSp,
 		Stat.BASE_LEVEL: baseLevel, Stat.BASE_EXP: baseExp, Stat.NEXT_BASE_EXP: nextBaseExp(),
-		Stat.JOB_EXP: jobExp, Stat.STATUS_POINT: statusPoint, Stat.STR: strength, Stat.AGI: agility,
+		Stat.STATUS_POINT: statusPoint, Stat.STR: strength, Stat.AGI: agility,
 		Stat.VIT: vitality, Stat.INT: intelligence, Stat.DEX: dexterity, Stat.LUK: luck,
 		Stat.ATTACK_RANGE: attackRange,
 		Stat.STR_COST: _costToSend(Stat.STR), Stat.AGI_COST: _costToSend(Stat.AGI),
@@ -393,7 +389,7 @@ func statList() -> Dictionary[int, int]:
 
 ## O status calculado, para depuração.
 func listStatus() -> void:
-	print_rich('[color=#a1ffe0]%s: nível %d (exp %d/%d, profissão %d) · for %d agi %d vit %d int %d des %d sor %d (%d pontos)[/color]' % [
-		playerName, baseLevel, baseExp, nextBaseExp(), jobExp, strength, agility, vitality, intelligence, dexterity, luck, statusPoint])
+	print_rich('[color=#a1ffe0]%s: nível %d (exp %d/%d, profissão %d, exp %d) · for %d agi %d vit %d int %d des %d sor %d (%d pontos)[/color]' % [
+		playerName, baseLevel, baseExp, nextBaseExp(), getVar(PlayerSession.JOB_LEVEL_VAR), getVar(PlayerSession.JOB_EXP_VAR), strength, agility, vitality, intelligence, dexterity, luck, statusPoint])
 	print_rich('[color=#a1ffe0]  hp %d/%d (+%d) · sp %d/%d (+%d) · atk %d + %d (flecha %d) · def %d + %d · hit %d · flee %d (%d) · crítico %d · alcance %d · arma %d · aspd %d · dmotion %d[/color]' % [
 		hp, maxHp, nhealHp, sp, maxSp, nhealSp, baseAtk, watk, arrowAtk, def, def2, hit, flee, flee2, critical, attackRange, weaponType, aspd, dmotion])

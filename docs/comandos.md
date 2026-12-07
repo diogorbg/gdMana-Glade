@@ -55,7 +55,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `player.scStart(Effect.x, ms, valor)` / `player.scEnd(Effect.x)` | Começa (devolve se começou: o valor menor que o ativo não muda; o morto não recebe) / acaba com um efeito com duração. Salvo com o tempo que falta; a morte acaba com todos. O efeito ainda não faz nada (`docs/gdmana.md`, "Personagem"). | `sc_start` / `sc_end` |
 | `player.scCheck(Effect.x)` / `player.effectValue(Effect.x)` / `player.effectTimeLeft(Effect.x)` | Se o efeito está ativo / o valor dele / os ms que faltam (0 = não está). | `sc_check` / `getstatus(x, 1)` / `getstatus(x, 5)` (Hercules) |
 | `player.baseLevel` | Nível do personagem. Mudar recalcula o status. | `BaseLevel` |
-| `player.baseExp` / `player.jobExp` | A exp do nível e a da profissão. | `BaseExp` / `JobExp` |
+| `player.baseExp` / `player.getVar('jobExp')` / `player.getVar('jobLevel')` | A exp do nível, a exp e o nível da profissão (variáveis do gdMana; `docs/gdmana.md`, "Profissão"). | `BaseExp` / `JobExp` / `JobLevel` |
 | `player.getExp(base, job)` | Dá exp ao jogador (o monstro morto dá as duas) e sobe quantos níveis ela alcançar (pelo `exp.txt`; a exp que chegaria à do nível seguinte perde 10% até não chegar). O jogador morto não ganha. | `getexp` |
 | `player.nextBaseExp()` | A exp que o nível pede para o próximo (0 no último). | `readparam(NextBaseExp)` |
 | `player.statusPoint` / `player.statusUp(Param.VIT)` | Os pontos de atributo (cada nível dá (nível + 14) / 4) / sobe 1 no atributo, pagando (valor + 9) / 10 + 1 pontos (`statusUpCost`). | `StatusPoint` / `statusup` |

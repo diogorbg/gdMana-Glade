@@ -50,7 +50,7 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 - **Referência da Godot 4.7.2** (fora do repo, só leitura; consulte antes de responder de memória sobre a API/engine):
   - Código-fonte na tag `4.7.2-stable`: `~/.local/src/godot-4.7.2/`. A referência de classes fica em `doc/classes/*.xml` (e `modules/*/doc_classes/`), e o GDScript em `modules/gdscript/`.
   - Documentação (branch `4.7`): `~/.local/src/godot-docs-4.7/` (`.rst`). Tutoriais em `tutorials/`, guia do GDScript em `tutorials/scripting/gdscript/`.
-- **Originais** (só leitura, em `~/.local/src/`): eAthena do TMW-BR (`tmw-br-dev/`), dados do TMW-BR (`themanaworld-br/`), `tmwa/`, `manaverse/`, `hercules/`, `hercules-ml/`, `evol-hercules/`, e os dados do Moubootaur Legends (`ml-serverdata/`, `ml-clientdata/`, clones rasos de `git.themanaworld.org/ml/`). Consulte primeiro as tabelas `docs/ref-*.md`.
+- **Originais** (só leitura, em `~/.local/src/`): eAthena do TMW-BR (`tmw-br-dev/`), dados do TMW-BR (`themanaworld-br/`), `tmwa/` (o servidor do TMW), os dados atuais do TMW (`tmw-serverdata/`, `tmw-clientdata/`, clones rasos de `git.themanaworld.org/legacy/`), `manaverse/`, `hercules/`, `hercules-ml/`, `evol-hercules/`, e os dados do Moubootaur Legends (`ml-serverdata/`, `ml-clientdata/`, clones rasos de `git.themanaworld.org/ml/`). Consulte primeiro as tabelas `docs/ref-*.md`.
 - **Outros projetos, para consulta** (só leitura, em `~/.local/src/`):
   - `tmw-mcp/`: cliente do TMW sem tela, em Python (MIT). Referência curta do protocolo do tmwAthena: `docs/tmw-mcp.md`.
   - `sourceofmana/`: MMORPG com cliente e servidor na Godot 4.7.1 (código MIT; a arte tem licença à parte): `docs/sourceofmana.md`. Não abra no editor: ele reimportaria os assets do clone.
