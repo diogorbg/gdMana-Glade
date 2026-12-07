@@ -42,10 +42,11 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 - [ ] Loja que cobra em outra moeda, como as do Hercules.
 - [ ] Equipamento: flechas, sprite da arma no ataque.
 - [ ] Grupo (o `party.conf` do 007-4) e armazém.
+- [ ] Variáveis do jogador com visibilidade: **servidor** (quest), **dono** (skills, exp, pontos; vão só ao cliente dele) e **pública** (visual, casado, título; vão à área de interesse), com sinal de mudança e save. O jogo declara as suas (ex.: casado) sem campo novo no `PlayerServer`. Os atalhos tipados (`getq`, `getSkillLv`, `countItem`) seguem como fachadas que validam o id; skill e item mantêm as tabelas, porque o motor os lê.
 
 ## Habilidades e magias
 
-- [ ] Nível da profissão e pontos de habilidade.
+- [ ] Pontos de habilidade: regra do jogo, por variável e NPC (no TMW-BR, os mestres e o `QUEST_Classe`). O gdMana não tem nível de profissão; o `jobExp` fica como contador cru, ou sai, se nenhum jogo o usar.
 - [ ] Mandar as skills ao cliente pela `PlayerSession` (como o `0x010f` do tmwa: id, nível e, por magia, custo, alcance e alvo já calculados) e o uso pelo jogador (botão, alvo, custo, recarga), com o efeito num script do jogo. Depende dos efeitos.
 - [ ] Os outros comandos do `effect` (`scStart`, `injure`, `spawn`, `warp`), os monstros como alvo, o `matk` e salvar a recarga.
 - [ ] Os grimórios (3207 a 3212): portar o `openGrimorium`. As classes vêm dos mestres (NPCs a portar).
