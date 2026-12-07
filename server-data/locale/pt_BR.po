@@ -330,6 +330,20 @@ msgstr "Você abriu o {croconut} em duas partes, mas esmagou uma delas."
 msgid "You perfectly cut your {croconut} into two edible parts."
 msgstr "Você cortou perfeitamente seu {croconut} em duas partes comestíveis."
 
+#: server-data/npcs/items/elixirSabedoria.gd:21
+msgctxt "female"
+msgid "You feel wiser: the experience from monsters is doubled for %d more points."
+msgstr "Você se sente mais sábia: a experiência dos monstros dobra por mais %d pontos."
+
+#: server-data/npcs/items/elixirSabedoria.gd:21
+msgctxt "male"
+msgid "You feel wiser: the experience from monsters is doubled for %d more points."
+msgstr "Você se sente mais sábio: a experiência dos monstros dobra por mais %d pontos."
+
+#: server-data/npcs/items/elixirSabedoria.gd:31
+msgid "The Elixir of Wisdom has worn off."
+msgstr "O Elixir da Sabedoria acabou."
+
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:26
 msgid "Fred the Guide: What would you like to know more about?"
 msgstr "Fred o Guia: Sobre o quê você gostaria de obter mais informações?"
@@ -542,30 +556,30 @@ msgstr "Fred o Guia: Eu queria lhe dar uma coisa, mas você não tem espaço par
 msgid "Fred the Guide: Hey, you've been doing good, let me give you this."
 msgstr "Fred o Guia: Hey, você está indo muito bem, deixe-me lhe dar isto."
 
-#: addons/gdMana/server/scriptRes.gd:489
+#: addons/gdMana/server/scriptRes.gd:492
 msgid "Yes."
 msgstr "Sim."
 
-#: addons/gdMana/server/scriptRes.gd:489
+#: addons/gdMana/server/scriptRes.gd:492
 msgid "No."
 msgstr "Não."
 
-#: addons/gdMana/server/scriptRes.gd:626
+#: addons/gdMana/server/scriptRes.gd:634
 msgid "ERROR - %s.'%s': %s state %s in %s"
 msgstr "ERRO - %s.'%s': %s estado %s em %s"
 
-#: addons/gdMana/server/scriptRes.gd:627
+#: addons/gdMana/server/scriptRes.gd:635
 msgid "Please contact the staff for technical support."
 msgstr "Entre em contato com a equipe para obter suporte técnico."
 
-#: addons/gdMana/server/scriptRes.gd:735
+#: addons/gdMana/server/scriptRes.gd:743
 msgid "Item"
 msgstr "Item"
 
-#: addons/gdMana/server/scriptRes.gd:735
+#: addons/gdMana/server/scriptRes.gd:743
 msgid "Amount"
 msgstr "Quantidade"
 
-#: addons/gdMana/server/scriptRes.gd:736
+#: addons/gdMana/server/scriptRes.gd:744
 msgid "You have"
 msgstr "Você tem"

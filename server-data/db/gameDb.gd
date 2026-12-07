@@ -7,6 +7,7 @@ class_name GameDb extends Node
 ## É var, e não const: o nome de uma classe global não conta como constante.
 var useScripts: Dictionary[Enums.Item, Script] = {
 	Enums.Item.croconut: ITEM_Croconut,
+	Enums.Item.elixirSabedoria: ITEM_ElixirSabedoria,
 }
 
 # Entrega ao gdMana os enums e a tabela de itens do jogo, os monstros, as
@@ -22,6 +23,8 @@ func _init() -> void:
 		Registry.setupMobs(_loadMobs(MOB_DB))
 		Spell.setup(_loadSpells(SPELL_DB))
 	ItemUse.setup(useScripts)
+	Registry.declareVar(ITEM_ElixirSabedoria.EXP_VAR, Registry.VarScope.OWNER, 0, 0)
+	Mob.setupReward(_recompensa)
 	# a exp de cada nível e os pontos de atributo, os do TMW-BR (db/ do eAthena)
 	PlayerServer.setupLevels('res://server-data/db/exp.txt', 'res://server-data/db/statpoint.txt')
 	# As falas dos NPCs (server-data/locale) e, para o getItemName(), os nomes dos
@@ -29,6 +32,15 @@ func _init() -> void:
 	ScriptLang.setup(['res://server-data/locale', 'res://locale'])
 	# os textos do page()
 	ScriptPage.setup(['res://server-data/pages'])
+
+## O que cada jogador ganha pela morte de um monstro (docs/combate.md,
+## "Recompensa"): a exp do nível, dobrada enquanto dura o Elixir da Sabedoria.
+func _recompensa(p: PlayerServer, mob: Mob, share: float) -> void:
+	var ganho := mob.expFor(share)
+	if p.getVar(ITEM_ElixirSabedoria.EXP_VAR) > 0:
+		p.runEvent(ItemUse.scriptOf(Enums.Item.elixirSabedoria), &'_onExp', [ganho])
+	else:
+		p.getExp(ganho)
 
 const MOB_DB := 'res://server-data/db/mobs.tsv'
 ## As colunas do mobs.tsv com outro nome no MobRes (as outras têm o mesmo).

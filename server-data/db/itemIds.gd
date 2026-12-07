@@ -98,6 +98,7 @@ enum Item {
 	hasteRosa = 751,
 	chapeuFofinho = 752,
 	flechaTerranite = 762,
+	elixirSabedoria = 771,
 	osso = 775,
 	flecha = 1199,
 	arco = 1200,

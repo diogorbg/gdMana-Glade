@@ -53,28 +53,18 @@ Com 3 ou mais no mesmo alvo (o `agi_penaly` e o `vit_penaly` do TMW-BR, nos dois
 
 ## Recompensa
 
-O gdMana só divide a morte entre os jogadores; o que cada um ganha é regra do jogo, que a troca no autoload `db` com `Mob.setupReward(func(player, mob, share))`. A função roda uma vez por jogador vivo no mapa que bateu, antes dos drops e do evento de morte, e recebe a parte dele: `share`, de 1/256 a 2 (o dano dele sobre a vida do monstro, vezes o bônus de grupo). `mob.expFor(share)` é a exp do monstro para essa parte, com o `xpBonus` das mutações (pelo menos 1). Sem gancho (o TMW-BR), só a exp do nível: `player.getExp(mob.expFor(share))`.
+O gdMana só divide a morte entre os jogadores; o que cada um ganha é regra do jogo, que a troca no autoload `db` com `Mob.setupReward(func(player, mob, share))`. A função roda uma vez por jogador vivo no mapa que bateu, antes dos drops e do evento de morte, e recebe a parte dele: `share`, de 1/256 a 2 (o dano dele sobre a vida do monstro, vezes o bônus de grupo). `mob.expFor(share)` é a exp do monstro para essa parte, com o `xpBonus` das mutações (pelo menos 1). Sem gancho, só a exp do nível: `player.getExp(mob.expFor(share))`.
 
-Exemplo, com a profissão como uma porção da exp e um item que guarda exp e a repassa no ritmo das mortes (o jogador ganha em dobro até ele acabar; o uso do item soma à variável `expGuardada`):
+Para usar as funções de um script (quests, `message`, `l()`), a recompensa chama um evento numa cópia do NPC: `p.runEvent(npc, &'_onX', [...])`, como o `OnNPCKillEvent` do Hercules.
+
+**No jogo** (`GameDb._recompensa`): a exp do nível e o **Elixir da Sabedoria** (771, `ITEM_ElixirSabedoria`, em `server-data/npcs/items/`). Usar o elixir soma `EXP_POR_ELIXIR` (1000) à variável `expSabedoria` (`OWNER`). Enquanto ela é maior que 0, a recompensa passa a exp para o `_onExp` do elixir (pelo `runEvent`), que dobra cada ganho com o que ainda está guardado e avisa quando acaba. Como o item guarda pontos, e não tempo, o elixir dura um número de mortes, e não um intervalo.
+
+Outras regras entram na mesma função. Ex.: a profissão como uma porção da exp, num jogo que a tenha (com o `Registry.declareVar(PlayerSession.JOB_EXP_VAR, ...)` no `db`):
 
 ```gdscript
-# server-data/db/gameDb.gd
-func _init() -> void:
-	...
-	Registry.declareVar(PlayerSession.JOB_EXP_VAR, Registry.VarScope.OWNER, 0, 0)
-	Registry.declareVar('expGuardada', Registry.VarScope.OWNER, 0, 0)
-	Mob.setupReward(_recompensa)
-
-func _recompensa(p: PlayerServer, mob: Mob, share: float) -> void:
-	var exp := mob.expFor(share)
-	var extra := mini(exp, p.getVar('expGuardada'))
-	if extra: p.setVar('expGuardada', p.getVar('expGuardada') - extra)
-	p.getExp(exp + extra)
-	@warning_ignore("integer_division")
-	p.setVar(PlayerSession.JOB_EXP_VAR, p.getVar(PlayerSession.JOB_EXP_VAR) + exp / 3)
+@warning_ignore("integer_division")
+p.setVar(PlayerSession.JOB_EXP_VAR, p.getVar(PlayerSession.JOB_EXP_VAR) + mob.expFor(share) / 3)
 ```
-
-Para a recompensa usar as funções de um script (quests, `message`, `l()`), ela chama um evento numa cópia do NPC: `p.runEvent(npc, &'_onRecompensa', [mob, share])`, como o `OnNPCKillEvent` do Hercules.
 
 ## Monstros nos scripts
 

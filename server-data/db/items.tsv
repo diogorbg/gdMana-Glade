@@ -26,6 +26,8 @@
 #   colunas).
 # - Os itens de 1 a 25 não existem no TMW-BR: são experimentos do jogo (em
 #   inglês, traduzidos no locale/pt_BR.po). As armas seguem o padrão da Adaga.
+# - O 771 (Elixir da Sabedoria) também não existe lá: é do jogo, com o ícone
+#   use-potion-e do tmwdata (docs/combate.md, "Recompensa").
 # - def: a Túnica de Seda (720) e o Suéter Vermelho com Decote em V (2060) têm 2,
 #   como os das outras cores. No item_db têm 5 e 8, que parecem erro.
 # - stack: não existe no item_db (é do gdMana, como o Stack do Hercules). Vem
@@ -179,6 +181,7 @@ id	key	name	type	price	sell	weight	stack	atk	def	range	mbonus	gender	loc	wlv	lvl
 751	hasteRosa	Haste Rosa	5	5000	1000	5			1		1	2	256		0	0		
 752	chapeuFofinho	Chapeu Fofinho	5	7000	2000	10			2			2	256		0	0		
 762	flechaTerranite	Flecha de Terranite	10	3	1	1		25	0	0		2	32768					
+771	elixirSabedoria	Elixir da Sabedoria	0	3000		10						2			0			
 775	osso	Osso	3	140	70	10												
 1199	flecha	Flecha	10	3	1	1		25	0	0		2	32768					
 1200	arco	Arco	4	1000	500	20		20		5		2	34	1	1	11		

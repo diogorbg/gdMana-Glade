@@ -1,7 +1,8 @@
 extends Node
 
 ## Os monstros dos scripts na Praia do Porto (007): o evento de morte do
-## Mob007, o monster/areaMonster/killMonster/mobCount, o message, a Verônica (que
+## Mob007, o monster/areaMonster/killMonster/mobCount, o message, o Elixir da
+## Sabedoria (a recompensa do db), a Verônica (que
 ## troca os pontos dos monstros) e as cartolas do Miraj (o npcTalk). Termina com "N verificação(ões) ok" ou as falhas, e
 ## sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeMobs.tscn
@@ -30,6 +31,7 @@ func _ready() -> void:
 	p1.world = mundo
 	await get_tree().process_frame
 	await _eventosDeMorte()
+	await _elixir()
 	await _veronica()
 	await _cartolas()
 	print()
@@ -162,6 +164,45 @@ func _eventosDeMorte() -> void:
 	checa(map.monster(56, 70, 999, 1).is_empty(), 'classe inexistente é recusada')
 	map.killMonster()
 	await get_tree().process_frame
+
+# --- O Elixir da Sabedoria (a recompensa do db) -----------------------------
+
+func _elixir() -> void:
+	print('== Elixir da Sabedoria ==')
+	const ELIXIR := Enums.Item.elixirSabedoria
+	const VAR := ITEM_ElixirSabedoria.EXP_VAR
+	const GUARDA := ITEM_ElixirSabedoria.EXP_POR_ELIXIR
+	var nivel := p1.baseLevel
+	p1.baseLevel = 50 # longe do próximo nível, para a exp não perder os 10%
+	p1.baseExp = 0
+	p1.addItem(ELIXIR)
+	mensagens.p1.clear()
+	checa(await p1.useItem(ELIXIR) and p1.countItem(ELIXIR) == 0, 'o elixir se usa e é gasto')
+	checa(p1.getVar(VAR) == GUARDA, 'guarda %d de exp (%d)' % [GUARDA, p1.getVar(VAR)])
+	checa(mensagens.p1.size() == 1, 'avisa ao usar: %s' % mensagens.p1)
+
+	var ganho := await _matarUmVerme()
+	checa(p1.baseExp == 2 * ganho and p1.getVar(VAR) == GUARDA - ganho,
+		'com o elixir, a exp dobra: %d de %d, sobram %d' % [p1.baseExp, ganho, p1.getVar(VAR)])
+	p1.setVar(VAR, 1)
+	var antes := p1.baseExp
+	ganho = await _matarUmVerme()
+	checa(p1.baseExp - antes == ganho + 1 and p1.getVar(VAR) == 0, 'o resto do elixir soma só 1')
+	checa(mensagens.p1.size() == 2, 'avisa que acabou: %s' % mensagens.p1)
+	antes = p1.baseExp
+	ganho = await _matarUmVerme()
+	checa(p1.baseExp - antes == ganho and mensagens.p1.size() == 2, 'sem o elixir, só a exp do monstro')
+	p1.baseLevel = nivel
+	p1.baseExp = 0
+
+## Mata um verme temporário (sem evento) no tile do p1 e devolve a exp dele
+## (sozinho, o p1 fica com a parte inteira).
+func _matarUmVerme() -> int:
+	var mob: Mob = map.monster(p1.cell.x, p1.cell.y, 1002)[0]
+	var ganho := mob.expFor(1.0)
+	_matar(mob)
+	await get_tree().process_frame
+	return ganho
 
 func _lambdaRecusado() -> Callable:
 	return func(_m: Mob) -> void: pass

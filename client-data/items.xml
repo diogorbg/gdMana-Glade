@@ -823,6 +823,13 @@
 		effect=""
 		type="equip-ammo"
 		weight="1"/>
+	<item id="771"
+		image="use-potion-e.png|R:#a06000,ffc020,fff0a0;G:#9e8e5e"
+		name="Elixir da Sabedoria"
+		description="Um líquido dourado com a sabedoria de antigos aventureiros."
+		effect="Dobra a experiência dos monstros, até 1000 pontos"
+		type="usable"
+		weight="10"/>
 	<item id="775"
 		image="generic-bone.png"
 		name="Osso"
