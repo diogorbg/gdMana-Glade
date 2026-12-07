@@ -58,7 +58,7 @@ Ao mudar um comportamento, atualize o arquivo de `docs/` do assunto, e não este
 - O SQLite (`godot-sqlite`) fica fora do git: instale uma vez por clone com `godot --headless --path . --script res://addons/gdManaTools/installSqlite.gd` (`docs/ferramentas.md`). Sem ele, tudo compila e só o `SqlitePlayerStore` fica sem uso.
 - Mapas assados do TMW-BR: `godot --headless --path . --script res://addons/manaGlade/bakeTmx.gd -- 007 007-4` (sem argumentos, todos). Rode de novo quando o `.tmx` mudar.
 - O cliente: `godot --headless --path . res://testes/testeCliente.tscn` joga a `testePraiaPorto` por um roteiro (uns 50 s) e termina com `N verificação(ões) ok`. Rode depois de mexer no cliente, e também a `testeSemServidor.tscn` (o cliente com uma sessão de mentira).
-- As outras cenas de teste e como dirigi-las no headless: `docs/cenas-de-teste.md`.
+- As outras cenas de teste e como dirigi-las no headless: `docs/cenas-de-teste.md`. Para rodar todas as automáticas em paralelo (ou só algumas, pelo nome): `bash testes/rodarTodos.sh` (mesmo doc).
 
 ## Estrutura
 

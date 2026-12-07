@@ -2,6 +2,10 @@
 
 Cada cena roda sozinha (F6 no editor; não há `run/main_scene`). Os comandos gerais do headless estão no `CLAUDE.md`, "Executando".
 
+## `testes/rodarTodos.sh`: as automáticas em paralelo
+
+`bash testes/rodarTodos.sh` roda no headless, ao mesmo tempo, as cenas que saem sozinhas (`testeGodette`, `testePagina`, `testeSalvar`, `testeInventario`, `testeMagias`, `testeMobs`, `testeSemServidor` e `testeCliente`) e mostra, por cena, o tempo e o resumo dela, os avisos de vazamento na saída e se o `git status` mudou (reimportação). Leva o tempo da mais lenta, a `testeCliente` (uns 30 s). Com nomes, roda só as que os contêm (`bash testes/rodarTodos.sh godette mobs`, sem diferenciar maiúsculas). `GODOT=<binário>` troca o executável. Os logs ficam numa pasta temporária, cujo caminho aparece no fim. Sai com 1 se alguma cena falhar ou terminar sem o resumo. Cena nova que sai sozinha entra na lista `TODAS` do script.
+
 ## `testes/testeGodette.tscn`: sistema de NPCs
 
 O script embutido (estende `Map`) roda **cenários de simulação** nomeados (`cenarios()`) e termina com um resumo `N cenário(s) ok` ou a lista das falhas. `SO` filtra pelo nome; cenários com player ou NPC invisível são pulados. No headless, sai sozinha ao fim dos cenários, em uns 5 s (saída 0, ou 1 com falhas). Sai **sem** `ObjectDB instances leaked` nem `resources still in use at exit` (ver `CLAUDE.md`).
