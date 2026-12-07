@@ -58,8 +58,9 @@ enum PickupFail { OKAY = 0, TOO_HEAVY = 2, INV_FULL = 4, STACK_FULL = 5, DROP_ST
 enum Look { HAIR = 1, HAIR_COLOR = 6 }
 ## A variável do jogador de cada parte da aparência (Registry.playerVars).
 const LOOK_VARS: Dictionary[int, String] = {Look.HAIR: 'hairStyle', Look.HAIR_COLOR: 'hairColor'}
-## As variáveis da profissão (o JobExp e o JobLevel do eAthena), no
-## Registry.playerVars. O monstro dá o jobExp; o resto é regra do jogo.
+## Os nomes das variáveis da profissão (o JobExp e o JobLevel do eAthena), que
+## o servidor do TMW manda. No gdMana, a profissão é regra do jogo: ele as
+## declara (Registry.declareVar) e as soma no Mob.setupReward.
 const JOB_EXP_VAR := 'jobExp'
 const JOB_LEVEL_VAR := 'jobLevel'
 

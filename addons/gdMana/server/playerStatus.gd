@@ -191,14 +191,13 @@ func _nextBaseAfter() -> int:
 	if baseLevel < 1 or baseLevel >= expTable.size(): return 0
 	return expTable[baseLevel]
 
-## getexp do eAthena (o pc_gainexp): soma [param base] à exp do nível e
-## [param job] à da profissão (a variável JOB_EXP_VAR; o monstro morto dá as
-## duas), e sobe quantos níveis a exp alcançar (o pc_checkbaselevelup). Como o
+## getexp do eAthena (o pc_gainexp), só a exp do nível (a da profissão é
+## regra do jogo, docs/combate.md, "Recompensa"): soma [param base] e sobe
+## quantos níveis a exp alcançar (o pc_checkbaselevelup). Como o
 ## multi_level_up do TMW-BR é "no", a exp que chegaria à do nível seguinte
 ## perde 10% até não chegar mais (a conta de lá, que compara a exp acumulada
 ## com a do nível seguinte). O jogador morto não ganha nada.
-## O nível da profissão (JOB_LEVEL_VAR) é regra do jogo: aqui, não sobe.
-func getExp(base: int, job := 0) -> void:
+func getExp(base: int) -> void:
 	if isDead():
 		return
 	var antes := baseExp
@@ -206,9 +205,7 @@ func getExp(base: int, job := 0) -> void:
 	while base > 0 and after > 0 and baseExp + base >= after and baseExp <= nextBaseExp():
 		base = int(base * 0.9)
 	baseExp = maxi(baseExp + base, 0)
-	if job != 0:
-		setVar(PlayerSession.JOB_EXP_VAR, maxi(getVar(PlayerSession.JOB_EXP_VAR) + job, 0))
-	debugVar('%s: exp %d -> %d, exp de profissão +%d' % [playerName, antes, baseExp, job])
+	debugVar('%s: exp %d -> %d' % [playerName, antes, baseExp])
 	while _checkBaseLevelUp(): pass
 
 ## O pc_checkbaselevelup: com a exp do nível, sobe um: a exp dele sai, o

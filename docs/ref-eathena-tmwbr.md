@@ -100,7 +100,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `_isWalking`, `WALK_STEP` | o `walktimer`; `DEFAULT_WALK_SPEED` (150) em `tmw-br-dev/eathena/src/common/mmo.h:33` | andando = entrou num tile há menos de 2 passos | o servidor não tem o caminho |
 | vida pelo nível | `map/pc.c:8991` `pc_calc_sigma` (`hp_sigma_val`) | — | — |
 | dados da classe (`JOB_*`) | `db/job_db1.txt`, lido em `map/pc.c:8678` `pc_readdb` | só Novice | — |
-| `getExp` | `map/pc.c:5224` `pc_gainexp` (o `multi_level_up` em `:5261`) | sobe de nível | o nível da profissão (`pc_checkjoblevelup`, `:5184`) |
+| `getExp` | `map/pc.c:5224` `pc_gainexp` (o `multi_level_up` em `:5261`) | só a exp do nível; sobe de nível | — (a profissão, `pc_checkjoblevelup` em `:5184`, é do jogo: `Mob.setupReward`) |
 | `_checkBaseLevelUp`, `nextBaseExp` | `map/pc.c:5104` `pc_checkbaselevelup`, `:5343` `pc_nextbaseexp` | pontos (nível + 14) / 4, vida e mana cheias | — |
 | `setupLevels` (`expTable`, `statPointTable`) | `db/exp.txt` lido em `map/pc.c:8678` `pc_readdb`, `db/statpoint.txt` em `:9008` `pc_statpointdb` | só a coluna do Novice | — |
 | `statusUp`, `statusUpCost` | `map/script.c:3776` `buildin_statusup`, `map/pc.c:5473` `pc_statusup`, `:5451` `pc_need_status_point` | até o `max_parameter` (99) | — |

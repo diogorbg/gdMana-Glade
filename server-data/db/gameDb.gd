@@ -34,7 +34,7 @@ const MOB_DB := 'res://server-data/db/mobs.tsv'
 ## As colunas do mobs.tsv com outro nome no MobRes (as outras têm o mesmo).
 const MOB_COLUMNS := {'range1': 'attackRange', 'str': 'strength', 'agi': 'agility', 'vit': 'vitality',
 	'int': 'intelligence', 'dex': 'dexterity', 'luk': 'luck'}
-const MOB_FIELDS: Array[String] = ['id', 'level', 'hp', 'exp', 'jobExp', 'range1', 'atk1', 'atk2', 'def',
+const MOB_FIELDS: Array[String] = ['id', 'level', 'hp', 'exp', 'range1', 'atk1', 'atk2', 'def',
 	'mdef', 'str', 'agi', 'vit', 'int', 'dex', 'luk', 'element', 'mode', 'speed', 'adelay', 'amotion',
 	'dmotion', 'mutationCount', 'mutationStrength']
 

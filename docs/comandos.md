@@ -55,8 +55,8 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `player.scStart(Effect.x, ms, valor)` / `player.scEnd(Effect.x)` | Começa (devolve se começou: o valor menor que o ativo não muda; o morto não recebe) / acaba com um efeito com duração. Salvo com o tempo que falta; a morte acaba com todos. O efeito ainda não faz nada (`docs/gdmana.md`, "Personagem"). | `sc_start` / `sc_end` |
 | `player.scCheck(Effect.x)` / `player.effectValue(Effect.x)` / `player.effectTimeLeft(Effect.x)` | Se o efeito está ativo / o valor dele / os ms que faltam (0 = não está). | `sc_check` / `getstatus(x, 1)` / `getstatus(x, 5)` (Hercules) |
 | `player.baseLevel` | Nível do personagem. Mudar recalcula o status. | `BaseLevel` |
-| `player.baseExp` / `player.getVar('jobExp')` / `player.getVar('jobLevel')` | A exp do nível, a exp e o nível da profissão (variáveis do gdMana; `docs/gdmana.md`, "Profissão"). | `BaseExp` / `JobExp` / `JobLevel` |
-| `player.getExp(base, job)` | Dá exp ao jogador (o monstro morto dá as duas) e sobe quantos níveis ela alcançar (pelo `exp.txt`; a exp que chegaria à do nível seguinte perde 10% até não chegar). O jogador morto não ganha. | `getexp` |
+| `player.baseExp` | A exp do nível. A profissão (`JobExp`, `JobLevel`) é do jogo: `docs/gdmana.md`, "Profissão". | `BaseExp` |
+| `player.getExp(base)` | Dá exp do nível ao jogador e sobe quantos níveis ela alcançar (pelo `exp.txt`; a exp que chegaria à do nível seguinte perde 10% até não chegar). O jogador morto não ganha. | `getexp` |
 | `player.nextBaseExp()` | A exp que o nível pede para o próximo (0 no último). | `readparam(NextBaseExp)` |
 | `player.statusPoint` / `player.statusUp(Param.VIT)` | Os pontos de atributo (cada nível dá (nível + 14) / 4) / sobe 1 no atributo, pagando (valor + 9) / 10 + 1 pontos (`statusUpCost`). | `StatusPoint` / `statusup` |
 | `player.resetStatus()` | Os atributos voltam a 1, com os pontos do nível no `statpoint.txt`. | `resetstatus` |
@@ -120,6 +120,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `map.npcList()` / `map.npcChanged(id, ligado)` | Os NPCs com aparência, como o cliente os desenha (`id`, `name`, `sprite`, `cell`, `enabled`) / sinal de NPC ligado ou desligado (chega ao cliente pelo `player.world`). |
 | `map.mobs`, `getMob(id)`, `mobList()`, `checkRange(...)`; sinais `mobSpawned`, `mobWalked`, `mobDied`, `playerHitMob`, `mobHitPlayer` | Os monstros do mapa e os avisos, que chegam ao cliente pelo `player.world` (`docs/combate.md`). |
 | `Registry.setupMobs(tabela)` | A tabela de monstros do jogo (`MobRes`; `docs/combate.md`). |
+| `Mob.setupReward(func(player, mob, share))` / `mob.expFor(share)` | O que cada jogador ganha pela morte de um monstro (padrão: só a exp do nível) / a exp do monstro para a parte `share` do jogador (`docs/combate.md`, "Recompensa"). |
 | `map.addFloorItem(...)`, `clearFloorItem`, `floorItemList`, `floorItemAdded`/`Removed`; `player.pickedUp`/`pickupFailed` | Itens no chão com donos (os drops) e os avisos (`docs/gdmana.md`, "Itens no chão"). |
 | `map.isNpcNear(id, cell)` | Do tile `cell` dá para conversar com o NPC? (a até `Map.AREA_SIZE + 1` = 15 tiles; o sem aparência, de qualquer lugar). O `talkNpc` confere e recusa quem está longe (o `npc_checknear` do eAthena). |
 | `Map.distance(a, b)` | A distância em tiles como o eAthena conta: o maior dos dois eixos (a diagonal vale 1). |

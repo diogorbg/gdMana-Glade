@@ -40,6 +40,8 @@ const DAMAGE_BONUS_FACTOR: Array[float] = [1.0, 1.0, 2.0, 2.5, 2.75, 2.9, 3.0]
 const DROP_DELAY := 500
 
 static var _nextId := 1
+## O que cada jogador ganha pela morte (regra do jogo, ver setupReward).
+static var _reward := Callable()
 
 var id := 0
 var spawn: MobSpawnNode
@@ -398,10 +400,22 @@ func _vanish() -> void:
 		_respawnAt = maxi(maxi(_bornAt + spawn.delay1, now + spawn.delay2), now + RESPAWN_MIN)
 	map().mobDied.emit(id)
 
-## A exp da fórmula do Fate: cada jogador do mapa ganha pela parte da vida que
-## tirou, com o bônus de grupo. Devolve os donos dos drops: [o mvp, o second,
-## o third]. Assim no original: o 2º e o 3º são os que eram o mvp antes de
-## outro passar, e não os do 2º e 3º maior dano.
+## Troca o que cada jogador ganha pela morte de um monstro (docs/combate.md,
+## "Recompensa"): [param reward] recebe (player, mob, share), a parte dele de
+## 1/256 a 2. Sem ele (ou com Callable()), só a exp do nível.
+##   Mob.setupReward(func(p, mob, share): p.getExp(mob.expFor(share) * 2))
+static func setupReward(reward: Callable) -> void:
+	_reward = reward
+
+## A exp da fórmula do Fate para a parte [param share] (ver setupReward), com
+## o xpBonus das mutações. Pelo menos 1.
+func expFor(share: float) -> int:
+	return maxi(int(((status.res.exp * status.xpBonus) >> 10) * share), 1)
+
+## A fórmula do Fate: cada jogador vivo do mapa ganha pela parte da vida que
+## tirou, com o bônus de grupo (o quê, decide o setupReward). Devolve os donos
+## dos drops: [o mvp, o second, o third]. Assim no original: o 2º e o 3º são os
+## que eram o mvp antes de outro passar, e não os do 2º e 3º maior dano.
 func _giveExp(killer: PlayerServer) -> Array[PlayerServer]:
 	var valid: Array[PlayerServer] = []
 	for p in status.damageLog:
@@ -413,12 +427,12 @@ func _giveExp(killer: PlayerServer) -> Array[PlayerServer]:
 			owners = [p, owners[0], owners[1]]
 			mvpDamage = status.damageLog[p]
 	for p in valid:
-		if not _onMap(p): continue
+		if not _onMap(p) or p.isDead(): continue
 		var per := float(status.damageLog[p]) * 256 / status.maxHp
 		per *= DAMAGE_BONUS_FACTOR[mini(valid.size(), DAMAGE_BONUS_FACTOR.size() - 1)]
-		per = clampf(per, 1, 512)
-		var base := maxi(int(((status.res.exp * status.xpBonus) >> 10) * per / 256), 1)
-		p.getExp(base, maxi(int(status.res.jobExp * per / 256), 1))
+		var share := clampf(per, 1, 512) / 256
+		if _reward.is_valid(): _reward.call(p, self, share)
+		else: p.getExp(expFor(share))
 	return owners
 
 ## Cada drop sai com a chance dele e cai no chão DROP_DELAY depois (o

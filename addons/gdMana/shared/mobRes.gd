@@ -16,7 +16,6 @@ const DROP_MAX := 10000
 @export var hp: int
 ## 0 = a calculada pelo generateExp (ver afterRead).
 @export var exp: int
-@export var jobExp: int
 ## O range1.
 @export var attackRange: int
 @export var atk1: int

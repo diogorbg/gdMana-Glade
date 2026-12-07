@@ -223,7 +223,7 @@ OnTouch:                         // jogador pisou na área 2x2
 | `getmapname()` (Evol), `getmap()` (ML) | mapa atual | ⭐ |
 | `heal hp, sp`, `percentheal` | vida e mana | ✅ (`player.heal`, `player.percentHeal`) |
 | `itemheal`, `die()` (ML) | cura de item, morte | ✅ (`itemHeal` no `useScript`; `player.takeDamage`) |
-| `getexp base, job` | experiência | ✅ (`player.getExp`) |
+| `getexp base, job` | experiência | ✅ (`player.getExp(base)`; o job é do jogo) |
 | `sc_start SC_x, ms, v`, `sc_end`, `getstatus` | buffs e status | ✅ (`player.scStart`, `scEnd`, `effectValue`; o efeito em si 📝) |
 | `skill`, `addtoskill`, `getskilllv` | habilidades | ✅ (`setSkill`, `getSkillLv`) |
 | `setlook`, `setskin`, `setmount` (Evol) | aparência | ✅ (`player.setLook`); o resto ⭐ |

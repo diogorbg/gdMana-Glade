@@ -45,11 +45,36 @@ Com 3 ou mais no mesmo alvo (o `agi_penaly` e o `vit_penaly` do TMW-BR, nos dois
 
 ## Morte e renascimento
 
-- **Exp** (a fórmula do Fate): cada jogador do mapa ganha pela parte da vida que tirou (o `MobStatus.damageLog`), com o `xpBonus` das mutações e o bônus de grupo, via `player.getExp`. O dano que passa da vida não conta.
+- **Exp** (a fórmula do Fate): cada jogador vivo do mapa ganha pela parte da vida que tirou (o `MobStatus.damageLog`), com o bônus de grupo. O dano que passa da vida não conta. O que ele ganha é a recompensa (abaixo).
 - **Drops:** cada um sai com a chance dele (em centésimos de %; a sorte do jogador não muda nada, porque o `drops_by_luk` do TMW-BR é 0) e cai no chão meio segundo depois (mais 1 ms por drop), em volta do tile do monstro (`Map.addFloorItem`). Os donos são três: o primeiro é quem causou mais dano (sem ninguém no mapa, quem matou), e os outros, como lá, são os que eram o primeiro antes de outro passar, e não o 2º e o 3º maior dano. Drop fora da tabela de itens só é avisado.
 - Quem atacava o morto para. O `Mob` fica no mapa (`isDead()`) e renasce no mesmo nó (mesmo id), noutro tile da área e com mutações novas, no mais tarde entre o nascimento + `delay1`, a morte + `delay2` e 5 s (o `mob_setdelayspawn`). O de script (abaixo) não renasce: sai do mapa no fim do quadro.
 - Depois, o evento de morte, se houver (abaixo).
 - Os monstros esquecem o jogador morto no próximo golpe deles (o `mob_check_attack`).
+
+## Recompensa
+
+O gdMana só divide a morte entre os jogadores; o que cada um ganha é regra do jogo, que a troca no autoload `db` com `Mob.setupReward(func(player, mob, share))`. A função roda uma vez por jogador vivo no mapa que bateu, antes dos drops e do evento de morte, e recebe a parte dele: `share`, de 1/256 a 2 (o dano dele sobre a vida do monstro, vezes o bônus de grupo). `mob.expFor(share)` é a exp do monstro para essa parte, com o `xpBonus` das mutações (pelo menos 1). Sem gancho (o TMW-BR), só a exp do nível: `player.getExp(mob.expFor(share))`.
+
+Exemplo, com a profissão como uma porção da exp e um item que guarda exp e a repassa no ritmo das mortes (o jogador ganha em dobro até ele acabar; o uso do item soma à variável `expGuardada`):
+
+```gdscript
+# server-data/db/gameDb.gd
+func _init() -> void:
+	...
+	Registry.declareVar(PlayerSession.JOB_EXP_VAR, Registry.VarScope.OWNER, 0, 0)
+	Registry.declareVar('expGuardada', Registry.VarScope.OWNER, 0, 0)
+	Mob.setupReward(_recompensa)
+
+func _recompensa(p: PlayerServer, mob: Mob, share: float) -> void:
+	var exp := mob.expFor(share)
+	var extra := mini(exp, p.getVar('expGuardada'))
+	if extra: p.setVar('expGuardada', p.getVar('expGuardada') - extra)
+	p.getExp(exp + extra)
+	@warning_ignore("integer_division")
+	p.setVar(PlayerSession.JOB_EXP_VAR, p.getVar(PlayerSession.JOB_EXP_VAR) + exp / 3)
+```
+
+Para a recompensa usar as funções de um script (quests, `message`, `l()`), ela chama um evento numa cópia do NPC: `p.runEvent(npc, &'_onRecompensa', [mob, share])`, como o `OnNPCKillEvent` do Hercules.
 
 ## Monstros nos scripts
 
