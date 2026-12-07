@@ -1,6 +1,6 @@
 class_name MobRes extends Resource
-## Uma classe de monstro: uma linha do mob_db do eAthena. O jogo monta a tabela
-## e a entrega pelo Registry.setupMobs (docs/combate.md).
+## Uma classe de monstro: uma linha do mob_db do eAthena. O jogo lê a tabela
+## (readRows) e a entrega pelo Registry.setupMobs (docs/combate.md).
 
 ## Os bits do mode.
 enum Mode { CAN_MOVE = 1, AGGRESSIVE = 4, PLANT = 0x40, CAN_ATTACK = 0x80 }
@@ -9,6 +9,13 @@ enum Mode { CAN_MOVE = 1, AGGRESSIVE = 4, PLANT = 0x40, CAN_ATTACK = 0x80 }
 ## battle_athena.conf do TMW-BR).
 const DROP_MIN := 1
 const DROP_MAX := 10000
+
+## As colunas numéricas do mob_db, e o nome das que mudam aqui.
+const INT_COLUMNS: Array[String] = ['id', 'level', 'hp', 'exp', 'range1', 'atk1', 'atk2', 'def',
+	'mdef', 'str', 'agi', 'vit', 'int', 'dex', 'luk', 'element', 'mode', 'speed', 'adelay', 'amotion',
+	'dmotion', 'mutationCount', 'mutationStrength']
+const RENAMED := {'range1': 'attackRange', 'str': 'strength', 'agi': 'agility', 'vit': 'vitality',
+	'int': 'intelligence', 'dex': 'dexterity', 'luk': 'luck'}
 
 @export var id: int
 @export var name: String
@@ -39,6 +46,26 @@ const DROP_MAX := 10000
 @export var mutationStrength: int
 ## [[item, chance em centésimos de %], ...]
 @export var drops: Array = []
+
+## As linhas da tabela (coluna → texto) como a tabela do Registry.setupMobs.
+static func readRows(rows: Array[Dictionary]) -> Dictionary[int, MobRes]:
+	var mobs: Dictionary[int, MobRes] = {}
+	for row in rows:
+		var res := MobRes.new()
+		res.read(row)
+		mobs[res.id] = res
+	return mobs
+
+## Preenche com uma linha da tabela, com as colunas do mob_db e drop1Id/drop1Per
+## até drop8Id/drop8Per, e chama o afterRead.
+func read(row: Dictionary) -> void:
+	name = str(row.get('name', ''))
+	for column in INT_COLUMNS:
+		set(RENAMED.get(column, column), int(row.get(column, '')))
+	drops = []
+	for n in range(1, 9):
+		drops.append([int(row.get('drop%dId' % n, '')), int(row.get('drop%dPer' % n, ''))])
+	afterRead()
 
 ## O que o mob_readdb acerta ao ler: a exp 0 vira a calculada, a chance de
 ## drop fica nos limites, e o drop de item 0 sai. Chame depois de preencher.

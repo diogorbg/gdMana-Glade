@@ -70,9 +70,18 @@ static func setup(questEnum: Dictionary, itemEnum: Dictionary, itemTable: Dictio
 static func setupMobs(mobTable: Dictionary) -> void:
 	mobData = mobTable
 
-static func setupSkills(skillEnum: Dictionary, maxLevels: Dictionary = {}) -> void:
+## O enum de skills e, das linhas da tabela do jogo (colunas id e maxLevel),
+## o nível máximo de cada uma. O maxLevel vazio é sem limite.
+static func setupSkills(skillEnum: Dictionary, rows: Array[Dictionary] = []) -> void:
 	skills = skillEnum
-	skillMaxLevels = maxLevels
+	skillMaxLevels = {}
+	for row in rows:
+		var text := str(row.get('maxLevel', '')).strip_edges()
+		if not text: continue
+		if not text.is_valid_int() or int(text) < 1:
+			push_error("Registry.setupSkills, skill %s: maxLevel '%s' não é um número maior que 0" % [row.get('key', row.get('id')), text])
+			continue
+		skillMaxLevels[int(row.get('id'))] = int(text)
 
 static func setupEffects(effectEnum: Dictionary) -> void:
 	effects = effectEnum

@@ -119,7 +119,8 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `map.randomFreeCell()` / `map.landingCell(cell)` | Um tile livre sorteado (o `pc_randomwarp`) / onde quem chega ao tile fica de fato (o `pc_setpos`: parede, fora do mapa ou (0, 0) = sorteado). |
 | `map.npcList()` / `map.npcChanged(id, ligado)` | Os NPCs com aparência, como o cliente os desenha (`id`, `name`, `sprite`, `cell`, `enabled`) / sinal de NPC ligado ou desligado (chega ao cliente pelo `player.world`). |
 | `map.mobs`, `getMob(id)`, `mobList()`, `checkRange(...)`; sinais `mobSpawned`, `mobWalked`, `mobDied`, `playerHitMob`, `mobHitPlayer` | Os monstros do mapa e os avisos, que chegam ao cliente pelo `player.world` (`docs/combate.md`). |
-| `Registry.setupMobs(tabela)` | A tabela de monstros do jogo (`MobRes`; `docs/combate.md`). |
+| `Registry.setupMobs(MobRes.readRows(linhas))` | A tabela de monstros do jogo (`MobRes`; `docs/combate.md`). |
+| `Registry.setupSkills(enum, linhas)` / `Spell.setup(Spell.readRows(linhas))` | O enum de skills e o `maxLevel` de cada uma / as magias do jogo (`docs/gdmana.md`, "Personagem" e "Magias"). |
 | `Mob.setupReward(func(player, mob, share))` / `mob.expFor(share)` | O que cada jogador ganha pela morte de um monstro (padrão: só a exp do nível) / a exp do monstro para a parte `share` do jogador (`docs/combate.md`, "Recompensa"). |
 | `map.addFloorItem(...)`, `clearFloorItem`, `floorItemList`, `floorItemAdded`/`Removed`; `player.pickedUp`/`pickupFailed` | Itens no chão com donos (os drops) e os avisos (`docs/gdmana.md`, "Itens no chão"). |
 | `map.isNpcNear(id, cell)` | Do tile `cell` dá para conversar com o NPC? (a até `Map.AREA_SIZE + 1` = 15 tiles; o sem aparência, de qualquer lugar). O `talkNpc` confere e recusa quem está longe (o `npc_checknear` do eAthena). |

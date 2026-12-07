@@ -4,7 +4,7 @@ Os monstros e o combate do gdMana, em `addons/gdMana/`. O status do jogador (`ca
 
 ## Arquivos
 
-- `shared/mobRes.gd`: `MobRes`, uma classe de monstro (uma linha do `mob_db`), com o enum `MobRes.Mode` (`CAN_MOVE`, `AGGRESSIVE`, `PLANT`, `CAN_ATTACK`). O jogo monta a tabela e a entrega com `Registry.setupMobs(tabela)` (`Registry.getMob(classe)`). No TMW-BR, o autoload `db` lê o `mobs.tsv` (`docs/dados.md`), e o `MobRes.afterRead()` faz o que o `mob_readdb` faz ao ler: a exp 0 vira a calculada (`generateExp`, o `mob_gen_exp`), e a chance de drop fica entre 1 e 10000.
+- `shared/mobRes.gd`: `MobRes`, uma classe de monstro (uma linha do `mob_db`), com o enum `MobRes.Mode` (`CAN_MOVE`, `AGGRESSIVE`, `PLANT`, `CAN_ATTACK`). O jogo lê as linhas da tabela (coluna → texto, com as colunas do `mob_db`) com `MobRes.readRows(linhas)` e a entrega com `Registry.setupMobs(tabela)` (`Registry.getMob(classe)`). No TMW-BR, o autoload `db` lê assim o `mobs.tsv` (`docs/dados.md`), e o `MobRes.afterRead()`, chamado pelo `read(linha)`, faz o que o `mob_readdb` faz ao ler: a exp 0 vira a calculada (`generateExp`, o `mob_gen_exp`), e a chance de drop fica entre 1 e 10000.
 - `server/mobSpawnNode.gd`: `MobSpawnNode`, o `monster` dos `_mobs.txt`, filho do `Map` como o `WarpNode` (o canto do tile; `mobClass`, `amount`, `size` = o `xs,ys`, `delay1`, `delay2`, e o evento de morte, `npc` + `event`; abaixo). O 007 tem os 29 do `_mobs.txt` dele (138 monstros), convertidos à mão.
 - `server/mob.gd`: `Mob`, um monstro (filho do `Map`, criado no `_ready` dele, um por unidade do spawn): o passo, a IA, o dano, a morte e o renascimento.
 - `server/mobStatus.gd`: `MobStatus`, o status de um monstro vivo (abaixo).

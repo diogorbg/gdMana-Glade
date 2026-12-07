@@ -22,3 +22,24 @@ func columnIndex(column: String) -> int:
 func value(row: int, column: String) -> String:
 	var c := columnIndex(column)
 	return rows[row][c] if c >= 0 else ''
+
+
+## as linhas como {coluna: texto} (a célula que falta vira '')
+func toRows() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for cells in rows:
+		var row := {}
+		for c in header.size():
+			row[header[c]] = cells[c] if c < cells.size() else ''
+		out.append(row)
+	return out
+
+
+## o toRows() da tabela importada em [param path] ([] e o erro no Output se
+## ela não foi importada como Tabela TSV)
+static func rowsOf(path: String) -> Array[Dictionary]:
+	var table := load(path) as TsvTable
+	if table == null:
+		push_error('TsvTable: %s não foi importado como Tabela TSV' % path)
+		return []
+	return table.toRows()

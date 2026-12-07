@@ -2,7 +2,7 @@
 ## magias do jogo. O gdMana não conhece classes: a magia cita uma skill, e o
 ## nível dela é o `lv` das fórmulas (mana, recarga, alcance, requisito), que a
 ## Expression da Godot lê. O efeito são comandos, como o useScript dos itens.
-## O jogo lê a tabela (read) e entrega as magias (setup). Ver docs/gdmana.md, "Magias".
+## O jogo lê a tabela (readRows) e entrega as magias (setup). Ver docs/gdmana.md, "Magias".
 class_name Spell extends RefCounted
 
 ## Em quem a magia é lançada.
@@ -102,6 +102,20 @@ static var _commandNames: PackedStringArray = []
 static var _callPattern := RegEx.create_from_string('^([A-Za-z_]\\w*)\\s*\\(')
 
 # --- Leitura -----------------------------------------------------------------
+
+## As magias das linhas da tabela, para o setup. A linha com erro fica de
+## fora, com o erro no Output.
+static func readRows(rows: Array[Dictionary]) -> Array[Spell]:
+	var spells: Array[Spell] = []
+	for i in rows.size():
+		var spell := Spell.new()
+		var err := spell.read(rows[i])
+		if not err:
+			spells.append(spell)
+			continue
+		var spellKey := _cell(rows[i], 'key')
+		push_error('Spell, magia %s: %s' % [spellKey if spellKey else '#%d' % (i + 1), err])
+	return spells
 
 ## Lê uma linha da tabela (coluna → texto). Devolve '' ou o erro. Precisa do
 ## Registry.setup e do setupSkills antes, para conferir os itens e as skills.

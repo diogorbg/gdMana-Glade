@@ -45,7 +45,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 
 | Nosso código | Original | Portado | Falta ou difere |
 |---|---|---|---|
-| `MobRes` (`addons/gdMana/shared/mobRes.gd`), `afterRead`; `mobs.tsv` lido pelo `db._loadMobs` | `db/mob_db.txt`, lido em `map/mob.c:4538` `mob_readdb` | as colunas que o `mob_readdb` lê; chance de drop nos limites | 5 colunas sem uso tiradas |
+| `MobRes` (`addons/gdMana/shared/mobRes.gd`), `read`, `readRows`, `afterRead` | `db/mob_db.txt`, lido em `map/mob.c:4538` `mob_readdb` | as colunas que o `mob_readdb` lê; chance de drop nos limites | 5 colunas sem uso tiradas |
 | `MobRes.generateExp` | `map/mob.c:263` `mob_gen_exp` | exp 0 no mob_db | — |
 | `MobSpawnNode`, `Map._spawnMobs` | `map/npc.c:1933` `npc_parse_mob` | classe, quantidade, área, `delay1`/`delay2`, o evento (`npc` + `event`) | — |
 | `Mob._spawn`, `_randomSpawnCell` (`addons/gdMana/server/mob.gd`) | `map/mob.c:1211` `mob_spawn` | tile sorteado na área; 1º passeio 5 s depois (`:1285`) | o 1º passeio é sorteado de 0 a 6 s |
