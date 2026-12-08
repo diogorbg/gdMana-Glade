@@ -18,6 +18,12 @@ var loadedMap := ''
 ## chegar pelo warp (e pelo respawn). Acaba antes se ele anda (moveTo), usa um
 ## item ou ataca (quem ataca chama o endInvincible()). Ver isInvincible().
 var invincibleUntil := 0
+## A forma de monstro (monTransform): a classe (0 = nenhuma), até quando dura
+## (Time.get_ticks_msec()) e o dano que ainda aguenta (0 = sem limite). Não
+## se salva.
+var transformMob := 0
+var transformEnds := 0
+var transformHpLeft := 0
 ## O NPC (npcId) em cuja área de toque o jogador está e que já rodou o
 ## _onTouch: o areanpc_id do eAthena ('' = nenhum).
 var _touchedNpc := ''
@@ -68,6 +74,9 @@ func takeDamage(amount: int) -> void:
 	if isDead() or amount <= 0: return
 	# para no 0: o cliente não vê a vida negativa (statusChanged)
 	hp = maxi(hp - amount, 0)
+	if transformHpLeft > 0:
+		transformHpLeft -= amount
+		if transformHpLeft <= 0: monTransformEnd()
 	if hp <= 0: _die()
 
 ## A parte da morte do pc_damage.
@@ -79,6 +88,7 @@ func _die() -> void:
 		baseExp = maxi(int(baseExp - nextBaseExp() * DEATH_PENALTY_BASE / 10000.0), 0)
 		debugVar('%s: exp %d -> %d (penalidade da morte)' % [playerName, before, baseExp])
 	endAllEffects()
+	monTransformEnd()
 	debugVar('%s morreu.' % playerName)
 	died.emit()
 
@@ -141,6 +151,45 @@ func endInvincible() -> void:
 
 func _setInvincible() -> void:
 	invincibleUntil = Time.get_ticks_msec() + INVINCIBLE_TIME
+
+# --- Forma de monstro ---------------------------------------------------------
+
+## montransform do Hercules: o jogador toma a forma do monstro `mobClass` por
+## `ms` milissegundos. Com `hpLimit` > 0 (só do gdMana), ela acaba também
+## quando os golpes (takeDamage) tiram essa vida. Outra forma troca a atual, e
+## a morte acaba com ela. Os monstros da mesma classe não o procuram
+## (Mob._search). Devolve se começou.
+##   player.monTransform(1002, 60000, player.maxHp / 4)
+func monTransform(mobClass: int, ms: int, hpLimit := 0) -> bool:
+	if not Registry.getMob(mobClass):
+		_error('monTransform: a classe %d não está no Registry.setupMobs.' % mobClass)
+		return false
+	if ms <= 0 or hpLimit < 0:
+		_error('monTransform: duração de %d ms, limite de %d de vida.' % [ms, hpLimit])
+		return false
+	if isDead():
+		debugVar('%s está morto: monTransform ignorado.' % playerName)
+		return false
+	transformMob = mobClass
+	transformEnds = Time.get_ticks_msec() + ms
+	transformHpLeft = hpLimit
+	debugVar('%s: forma do monstro %d por %d ms (limite de vida %d)' % [playerName, mobClass, ms, hpLimit])
+	transformChanged.emit(mobClass)
+	return true
+
+## Volta o jogador à forma dele. Devolve se ele estava noutra.
+func monTransformEnd() -> bool:
+	if not transformMob: return false
+	transformMob = 0
+	transformEnds = 0
+	transformHpLeft = 0
+	debugVar('%s voltou à forma dele.' % playerName)
+	transformChanged.emit(0)
+	return true
+
+## Acaba a forma cujo tempo passou (no _process do PlayerServer).
+func _transformTick(now: int) -> void:
+	if transformMob and now >= transformEnds: monTransformEnd()
 
 ## A vida e a mana que voltam com o tempo (o natural_heal do eAthena), em ms:
 ## a conta roda a cada NATURAL_HEAL_INTERVAL (o do map.h), e, do

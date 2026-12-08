@@ -22,7 +22,7 @@ Os monstros e o combate do gdMana, em `addons/gdMana/`. O status do jogador (`ca
 O `mob_ai_sub_hard`, sem habilidades, lacaios, saque nem a ligação (o bit 8). Cada monstro pensa a cada 100 ms; o estado é do `Mob` (`target`, `attackedBy`, `chase`, `attacking`...) e zera ao renascer.
 
 - **Revide:** o golpe do jogador marca o `attackedBy`; no próximo pensamento, ele vira o alvo (se não há outro; o agressivo troca com 25% de chance), e a perseguição vai até a distância dele + 13 (no máximo 26). A 32 tiles ou mais, é esquecido.
-- **Agressivo:** sem alvo, escolhe, com chances iguais, um jogador do mapa a menos de 9 tiles que ele alcança (o `activesearch`).
+- **Agressivo:** sem alvo, escolhe, com chances iguais, um jogador do mapa a menos de 9 tiles que ele alcança (o `activesearch`). Pula quem está na forma da mesma classe dele (`monTransform`, `docs/gdmana.md`, "Personagem"), que só vira alvo pelo revide; quem já o perseguia continua.
 - **Quem ataca:** só quem tem o `CAN_ATTACK`. O alvo precisa estar no mapa, vivo e sem a invencibilidade.
 - **Perseguição:** fora do alcance (`Map.checkRange`, abaixo), quem anda vai até o tile vizinho do alvo pelo caminho de verdade (`Map.findPath`), refazendo o caminho como lá (500 ms); quem não anda esquece o alvo. Longe demais ou sem caminho, esquece e volta a passear em 3 a 6 s. O `dmotion` do golpe recebido o segura.
 - **Ataque:** no alcance, para e golpeia: o primeiro golpe do revide espera o `amotion`; o do agressivo é na hora; depois, um a cada `adelay`. Cada golpe (o `mob_attack`, com o `mob_check_attack`: alcance + 1 para quem anda; alvo morto, invencível ou a 13 tiles é esquecido) sai no `Map.mobHitPlayer` e vai para o `PlayerServer.takeDamage`.

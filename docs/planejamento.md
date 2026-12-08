@@ -52,6 +52,9 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 - [ ] Mandar as skills ao cliente pela `PlayerSession` (como o `0x010f` do tmwa: id, nível e, por magia, custo, alcance e alvo já calculados) e o uso pelo jogador (botão, alvo, custo, recarga), com o efeito num script do jogo. Depende dos efeitos.
 - [ ] Os outros comandos do `effect` (`scStart`, `injure`, `spawn`, `warp`), os monstros como alvo, o `matk` e salvar a recarga.
 - [ ] Os grimórios (3207 a 3212): portar o `openGrimorium`. As classes vêm dos mestres (NPCs a portar).
+- [ ] **Versipellis** (`#larva`, do druida): copiar a forma de um monstro, que acaba com o tempo, com a morte ou depois de perder uma certa quantia de vida. O gdMana já tem o `monTransform` (`docs/gdmana.md`, "Personagem"). Depende dos monstros como alvo, do `effect` com mais comandos e, para os outros a verem, de "Ver os outros jogadores".
+	- Jogo: a skill `versipellis` no `skills.tsv` e a linha no `skillCasts.tsv`, com alvo `mob`. Ex.: `monTransform(caster, target.mobClass, 30000 * lv, caster.maxHp * (20 + 10 * lv) / 100)`, e no `require` nada de chefes (ou nível do monstro limitado pelo `lv`).
+	- Cliente: o `TmwPlayer` com o visual do `TmwMob` enquanto dura. No protocolo do TMW, conferir como vai o disfarce (a classe do ser trocada pelo id do monstro?).
 - [ ] Do ML: lançar num nível abaixo do aprendido, e contar os usos de cada magia, se o jogo quiser aprender pelo uso. Do Source of Mana (`docs/sourceofmana.md`, "Habilidades"): tempo de conjuração, projétil, modificadores.
 
 ## Mapas e scripts no ar

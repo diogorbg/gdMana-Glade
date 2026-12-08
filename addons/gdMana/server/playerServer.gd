@@ -28,6 +28,7 @@ func _process(_delta: float) -> void:
 		_naturalHeal(now - _healTick)
 		_healTick = now
 	_effectTick(now)
+	_transformTick(now)
 	_attackTick(now)
 
 # --- Conversa -------------------------------------------------------------

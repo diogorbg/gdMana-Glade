@@ -243,6 +243,8 @@ func _retaliate() -> void:
 func _search() -> void:
 	var seen := 0
 	for p in map().players():
+		# na forma da mesma espécie, só o revide o acha
+		if p.transformMob == spawn.mobClass: continue
 		if not _canTarget(p) or Map.distance(cell, p.cell) >= VIEW_RANGE or not _canReach(p, SEARCH_REACH): continue
 		seen += 1
 		# o n-ésimo fica com chance 1/n

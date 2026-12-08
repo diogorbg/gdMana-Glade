@@ -4,7 +4,8 @@ extends Node
 ## Mob007, o monster/areaMonster/killMonster/mobCount, o message, a recompensa
 ## do db (os Pontos de Monstro, o mobsQuest.tsv e o Elixir da Sabedoria), a
 ## Verônica (que
-## troca os pontos dos monstros) e as cartolas do Miraj (o npcTalk). Termina com "N verificação(ões) ok" ou as falhas, e
+## troca os pontos dos monstros), as cartolas do Miraj (o npcTalk) e a forma
+## de monstro (monTransform). Termina com "N verificação(ões) ok" ou as falhas, e
 ## sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeMobs.tscn
 
@@ -35,6 +36,7 @@ func _ready() -> void:
 	await _elixir()
 	await _veronica()
 	await _cartolas()
+	await _formaDeMonstro()
 	print()
 	if falhas.is_empty():
 		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
@@ -349,3 +351,53 @@ func _cartolas() -> void:
 	checa(sim.ok and p1.countItem(NPC_Miraj.PREMIO) == 1, 'o Miraj entrega o prêmio')
 	checa("'p1' achou o coelho da cartola!" in falasMiraj, 'o Miraj anuncia o vencedor')
 	map.killMonster()
+
+# --- A forma de monstro (monTransform) ----------------------------------------
+
+const LIMO := 1008
+const ESCORPIAO := 1009
+
+func _formaDeMonstro() -> void:
+	print('\n== Forma de monstro (monTransform) ==')
+	var formas: Array[int] = []
+	var anotar := func(mobClass: int) -> void: formas.append(mobClass)
+	p1.transformChanged.connect(anotar)
+	for p: PlayerServer in [p1, p2]:
+		if p.isDead(): p.respawn()
+		p.endInvincible()
+		p.percentHeal(100)
+
+	checa(p1.monTransform(LIMO, 60000, 30) and p1.transformMob == LIMO and formas == [LIMO], 'p1 na forma do limo (%s)' % [formas])
+	p2.monTransform(LIMO, 60000)
+	var limo: Mob = map.monster(p1.cell.x, p1.cell.y, LIMO)[0]
+	limo._search()
+	checa(limo.target == null, 'o limo não procura quem tem a forma dele')
+	var escorpiao: Mob = map.monster(p1.cell.x, p1.cell.y, ESCORPIAO)[0]
+	escorpiao._search()
+	checa(escorpiao.target != null, 'o escorpião procura')
+	_matar(limo)
+	_matar(escorpiao)
+	checa(p2.monTransformEnd() and p2.transformMob == 0 and not p2.monTransformEnd(), 'monTransformEnd volta à forma (e sem forma devolve false)')
+
+	p1.takeDamage(20)
+	checa(p1.transformMob == LIMO and p1.transformHpLeft == 10, 'perdeu 20 de 30: continua (%d)' % p1.transformHpLeft)
+	p1.takeDamage(15)
+	checa(p1.transformMob == 0 and formas == [LIMO, 0], 'perdeu mais 15: a forma acaba (%s)' % [formas])
+
+	p1.monTransform(LIMO, 60000)
+	p1.monTransform(ESCORPIAO, 60000)
+	checa(p1.transformMob == ESCORPIAO, 'outra forma troca a atual')
+	p1.takeDamage(p1.hp - 1)
+	checa(p1.transformMob == ESCORPIAO, 'sem limite de vida: o dano não acaba com ela')
+
+	p1.monTransform(LIMO, 50)
+	await get_tree().create_timer(0.2).timeout
+	checa(p1.transformMob == 0, 'o tempo acaba com ela')
+
+	p1.monTransform(LIMO, 60000)
+	p1.takeDamage(p1.hp)
+	checa(p1.isDead() and p1.transformMob == 0, 'a morte acaba com ela')
+	checa(not p1.monTransform(LIMO, 60000), 'o morto não toma forma')
+	p1.respawn()
+	p1.percentHeal(100)
+	p1.transformChanged.disconnect(anotar)

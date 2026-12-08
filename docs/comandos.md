@@ -53,6 +53,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `player.isDead()` | Sem vida. | `ispcdead` (Evol) |
 | `player.setLook(Look.HAIR, n)` / `player.getLook(Look.HAIR_COLOR)` | Estilo e cor do cabelo (as variáveis `hairStyle` e `hairColor`, com atalhos no `player`), salvos e mandados ao cliente. | `setlook` / `getlook` |
 | `player.scStart(Effect.x, ms, valor)` / `player.scEnd(Effect.x)` | Começa (devolve se começou: o valor menor que o ativo não muda; o morto não recebe) / acaba com um efeito com duração. Salvo com o tempo que falta; a morte acaba com todos. O efeito ainda não faz nada (`docs/gdmana.md`, "Personagem"). | `sc_start` / `sc_end` |
+| `player.monTransform(classe, ms, limiteDeVida)` / `player.monTransformEnd()` | O jogador na forma do monstro até o tempo acabar, a morte ou (só do gdMana) os golpes tirarem `limiteDeVida` (0 = sem limite) / volta à forma dele. Os monstros da mesma classe não o procuram; não se salva (`docs/gdmana.md`, "Personagem"). | `montransform` (Hercules) |
 | `player.scCheck(Effect.x)` / `player.effectValue(Effect.x)` / `player.effectTimeLeft(Effect.x)` | Se o efeito está ativo / o valor dele / os ms que faltam (0 = não está). | `sc_check` / `getstatus(x, 1)` / `getstatus(x, 5)` (Hercules) |
 | `player.baseLevel` | Nível do personagem. Mudar recalcula o status. | `BaseLevel` |
 | `player.baseExp` | A exp do nível. A profissão (`JobExp`, `JobLevel`) é do jogo: `docs/gdmana.md`, "Profissão". | `BaseExp` |

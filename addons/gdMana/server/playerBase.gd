@@ -55,6 +55,9 @@ signal varChanged(varName: String, value: Variant)
 signal effectStarted(effect: int, value: int, msLeft: int)
 ## O efeito acabou: pelo tempo, pelo scEnd ou pela morte.
 signal effectEnded(effect: int)
+## O jogador tomou a forma do monstro [param mobClass] (monTransform), ou
+## voltou à dele (0).
+signal transformChanged(mobClass: int)
 
 ## Os valores são os do Sex do Hercules (0 = feminino). Ver ScriptRes.g().
 enum Sex { FEMALE, MALE }
