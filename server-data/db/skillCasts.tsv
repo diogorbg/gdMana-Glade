@@ -3,8 +3,8 @@
 # novas (#versi). O autoload db lê esta tabela (Tabela TSV) e entrega ao gdMana como Spell
 # (docs/gdmana.md, "Magias"). As fórmulas e o effect são texto no formato da
 # GDScript, lido pela Expression da Godot: veem lv (o nível da skill da magia),
-# caster (o jogador que lança), skill(Skill.x) (o nível de outra skill dele) e
-# os enums Item e Skill. Os efeitos visuais (sfx) do original ficam de fora.
+# caster (o jogador que lança), skill(Skill.x) (o nível de outra skill dele),
+# SEC e MIN (os tempos são em ms: 5 * MIN) e os enums Item e Skill. Os efeitos visuais (sfx) do original ficam de fora.
 #
 # @key(string): O nome da magia (o SPELL x do magic.conf).
 # @word(string): O que o jogador diz no chat para lançá-la, sem espaço.

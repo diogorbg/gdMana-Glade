@@ -194,6 +194,9 @@ func _larva(map: Map) -> void:
 	d.setSkill(S.druida, 1)
 	d.setSkill(S.versipellis, 1)
 	d.addItem(I.grimoriumVerde)
+	# o versipellis 2 pede INT 15 e VIT 25
+	d.intelligence = 15
+	d.vitality = 25
 	d.sp = d.maxSp
 	d.cell = Vector2i(10, 10)
 	outro.cell = Vector2i(10, 11)
@@ -205,8 +208,8 @@ func _larva(map: Map) -> void:
 	var antes := Time.get_ticks_msec()
 	checa(d.castSpell('#versi', 'limo vermelho') and d.transformMob == 1008,
 		'pelo nome, sem diferenciar maiúsculas, o mais perto (o outro está fora do alcance 2)')
-	checa(d.transformHpLeft == d.maxHp * 30 / 100 and d.transformEnds - antes >= 30000,
-		'versipellis 1: 30 s, e acaba depois de perder 30%% da vida (%d de %d)' % [d.transformHpLeft, d.maxHp])
+	checa(d.transformHpLeft == d.maxHp * 30 / 100 and d.transformEnds - antes >= 5 * Spell.Context.MIN,
+		'versipellis 1: 5 min (o MIN do effect), e acaba depois de perder 30%% da vida (%d de %d)' % [d.transformHpLeft, d.maxHp])
 	checa(d.sp == d.maxSp - d.maxSp / 2 and d.countItem(I.grimoriumVerde) == 1, 'gasta metade da mana, e o grimório fica')
 	d.monTransformEnd()
 	d.castUntil = 0

@@ -599,6 +599,8 @@ func _magia() -> void:
 	p1.castUntil = 0
 	p1.setSkill(Enums.Skill.versipellis, 1)
 	await levar(CAMPO)
+	# o item no chão (a flecha largada antes) pegaria o Shift + clique
+	for solto: int in servidor().floorItems.keys(): servidor().clearFloorItem(solto)
 	var mob := await criarMob(VERME, CAMPO + Vector2i(1, 0))
 	await tecla(KEY_K)
 	checa(p1.transformMob == 0, 'o K sem monstro selecionado: nada')

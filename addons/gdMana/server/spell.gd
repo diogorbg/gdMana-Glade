@@ -32,7 +32,12 @@ enum Fail {
 ## O que as fórmulas enxergam, além dos enums Item e Skill do jogo:
 ##   caster.maxSp / lv
 ##   skill(Skill.trades) >= 1
+##   5 * MIN * lv
 class Context extends RefCounted:
+	## Os tempos (castTime, as durações do effect) são em ms.
+	const SEC := 1000
+	const MIN := 60 * SEC
+
 	## Quem lança.
 	var caster: PlayerServer
 	## O nível da skill da magia no lançador.
