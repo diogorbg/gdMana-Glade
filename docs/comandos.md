@@ -73,7 +73,8 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | Nó `MobSpawnNode` no mapa (`mobClass`, `amount`, `size`, `delay1`, `delay2`) | Spawn de monstros (`docs/combate.md`). | `monster` dos `_mobs.txt` |
 | `npc` + `event` no `MobSpawnNode`: `func _onColmeia(mob: Mob)` | Evento de morte: a função do NPC roda na cópia de quem matou e recebe o `Mob` (`docs/combate.md`, "Monstros nos scripts"). | `Mob007::On1337_1` |
 | `map.monster(x, y, classe, n, _onKill)` / `map.areaMonster(x0, y0, x1, y1, classe, n, _onKill)` | Monstros que não renascem; o evento (opcional) é uma função do script, com ou sem `.bind`. | `monster` / `areamonster` |
-| `map.killMonster(_onKill)` / `map.killMonster()` | Somem os monstros com o evento, sem exp nem drops / todos os que não renascem. | `killmonster` / `killmonster ..., "All"` |
+| `map.killMonster(_onKill)` / `map.killMonster()` | Somem os monstros com o evento, sem exp nem drops / todos os que não renascem, menos os servos. | `killmonster` / `killmonster ..., "All"` |
+| `map.summon(player, classe, ms, n)` | Monstros que lutam pelo jogador por `ms` ms (`docs/combate.md`, "Servos"). | `summon` (Hercules) |
 | `map.mobCount(_onKill)` | Os vivos com o evento. Sem o -1 do eAthena: o morto não conta, nem no evento dele. | `mobcount` |
 | `player.message('texto')` | Aviso só para o jogador (sinal `messaged`). | `message strcharinfo(0), ...` |
 | Nó `WarpNode` no mapa (`destMap`, `destCell`, `size`) | Warp de tile: quem entra na área andando vai para o destino. `size` é o `xs,ys` + 2 (`-1,-1` = 1x1). | `warp` dos `_warps.txt` |

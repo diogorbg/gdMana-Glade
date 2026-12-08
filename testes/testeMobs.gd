@@ -5,7 +5,7 @@ extends Node
 ## do db (os Pontos de Monstro, o mobsQuest.tsv e o Elixir da Sabedoria), a
 ## Verônica (que
 ## troca os pontos dos monstros), as cartolas do Miraj (o npcTalk) e a forma
-## de monstro (monTransform). Termina com "N verificação(ões) ok" ou as falhas, e
+## de monstro (monTransform) e os servos (summon). Termina com "N verificação(ões) ok" ou as falhas, e
 ## sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeMobs.tscn
 
@@ -37,6 +37,7 @@ func _ready() -> void:
 	await _veronica()
 	await _cartolas()
 	await _formaDeMonstro()
+	await _servos()
 	print()
 	if falhas.is_empty():
 		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
@@ -401,3 +402,98 @@ func _formaDeMonstro() -> void:
 	p1.respawn()
 	p1.percentHeal(100)
 	p1.transformChanged.disconnect(anotar)
+
+# --- Os servos (summon) -------------------------------------------------------
+
+const ESQUELETO := 1302
+const VERME := 1002
+
+func _servos() -> void:
+	print('\n== Servos (summon) ==')
+	for p: PlayerServer in [p1, p2]:
+		if p.isDead(): p.respawn()
+		p.endInvincible()
+		p.percentHeal(100)
+		p.stopAttack()
+	var c := p1.cell
+	var servos := map.summon(p1, ESQUELETO, 60000, 2)
+	var perto := servos.size() == 2
+	for s in servos: perto = perto and s.master == p1 and Map.distance(s.cell, c) <= Map.SUMMON_RADIUS
+	checa(perto, 'summon: 2 esqueletos do p1, a até %d tiles dele' % Map.SUMMON_RADIUS)
+	var s := servos[0]
+	checa(s.info().master == 'p1' and _infoDe(s.id).master == 'p1', 'o cliente sabe do dono (info e mobList)')
+	checa(not p2.attack(s.id) and not p1.attack(s.id), 'jogador não ataca servo')
+	print('-- um erro esperado:')
+	checa(map.summon(null, ESQUELETO).is_empty(), 'summon sem dono no mapa é recusado')
+	map.killMonster()
+	await get_tree().process_frame
+	checa(is_instance_valid(s) and not s.isDead(), 'killMonster() não leva os servos')
+
+	# o alvo: o do dono; senão, quem ataca o dono
+	var verme: Mob = map.monster(c.x, c.y, VERME)[0]
+	var outro: Mob = map.monster(c.x, c.y, VERME)[0]
+	outro.target = p1
+	p1.attack(verme.id)
+	s._assist()
+	checa(s.target == verme, 'o servo ataca o alvo do dono')
+	p1.stopAttack()
+	servos[1]._assist()
+	checa(servos[1].target == outro, 'sem o do dono, o que ataca o dono')
+	s._assist()
+	checa(s.target == verme, 'e não larga o que já tinha')
+	servos[1].target = s
+	checa(not servos[1]._canTarget(s), 'servo não ataca servo')
+
+	# o golpe conta para o dono, e o monstro revida no dono
+	var bichado: Mob = map.monster(c.x, c.y, VERME)[0]
+	bichado.attackedBy = null
+	s._hitMob(bichado)
+	checa(bichado.attackedBy == p1 and bichado.status.damageLog.has(p1), 'o golpe do servo é do dono: revide e exp')
+	verme.remove()
+	bichado.remove()
+
+	# de verdade: os servos matam quem ataca o p1, e a exp é dele
+	var golpes := [0]
+	var contar := func(_m: int, _t: int, _d: int, _h: Battle.Hit, _ms: int) -> void: golpes[0] += 1
+	map.mobHitMob.connect(contar)
+	var exp := p1.baseExp
+	for i in 100:
+		await get_tree().create_timer(0.1).timeout
+		if not is_instance_valid(outro): break
+	map.mobHitMob.disconnect(contar)
+	checa(not is_instance_valid(outro) and golpes[0] > 0, 'os servos mataram o verme (%d golpes)' % golpes[0])
+	checa(p1.baseExp > exp, 'a exp foi do p1 (%d)' % (p1.baseExp - exp))
+
+	# longe do dono, reaparece ao lado dele
+	s.target = null
+	s.cell = c + Vector2i(Mob.TELEPORT_RANGE, 0)
+	s._followMaster(Time.get_ticks_msec())
+	checa(Map.distance(s.cell, p1.cell) <= Mob.FOLLOW_RANGE, 'longe do dono, reaparece ao lado dele')
+
+	# o tempo e a morte do dono acabam com eles
+	var curto: Mob = map.summon(p1, ESQUELETO, 50)[0]
+	var doP2: Mob = map.summon(p2, ESQUELETO)[0]
+	p2.takeDamage(p2.hp)
+	await get_tree().create_timer(0.3).timeout
+	checa(not is_instance_valid(curto), 'o tempo acaba com o servo')
+	checa(not is_instance_valid(doP2), 'a morte do dono acaba com o servo')
+	p2.respawn()
+
+	# o spawn do effect das magias
+	var antes := _servosDe(p1)
+	Spell.Effect.new(p1, 2, null).spawn(ESQUELETO, 2, 30000)
+	checa(_servosDe(p1) == antes + 2, 'o spawn do effect: 2 servos do lançador')
+	for mob: Mob in map.mobs.values():
+		if mob.master: mob.remove()
+	await get_tree().process_frame
+
+func _servosDe(p: PlayerServer) -> int:
+	var n := 0
+	for mob: Mob in map.mobs.values():
+		if mob.master == p and not mob.isDead(): n += 1
+	return n
+
+func _infoDe(mobId: int) -> Dictionary:
+	for info in map.mobList():
+		if info.id == mobId: return info
+	return {}

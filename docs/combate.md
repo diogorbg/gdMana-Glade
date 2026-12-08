@@ -19,7 +19,7 @@ Os monstros e o combate do gdMana, em `addons/gdMana/`. O status do jogador (`ca
 
 ## IA e ataque do monstro
 
-O `mob_ai_sub_hard`, sem habilidades, lacaios, saque nem a ligação (o bit 8). Cada monstro pensa a cada 100 ms; o estado é do `Mob` (`target`, `attackedBy`, `chase`, `attacking`...) e zera ao renascer.
+O `mob_ai_sub_hard`, sem habilidades, lacaios, saque nem a ligação (o bit 8). O servo pensa de outro jeito ("Servos"). Cada monstro pensa a cada 100 ms; o estado é do `Mob` (`target`, `attackedBy`, `chase`, `attacking`...) e zera ao renascer.
 
 - **Revide:** o golpe do jogador marca o `attackedBy`; no próximo pensamento, ele vira o alvo (se não há outro; o agressivo troca com 25% de chance), e a perseguição vai até a distância dele + 13 (no máximo 26). A 32 tiles ou mais, é esquecido.
 - **Agressivo:** sem alvo, escolhe, com chances iguais, um jogador do mapa a menos de 9 tiles que ele alcança (o `activesearch`). Pula quem está na forma da mesma classe dele (`monTransform`, `docs/gdmana.md`, "Personagem"), que só vira alvo pelo revide; quem já o perseguia continua.
@@ -74,9 +74,21 @@ p.setVar(PlayerSession.JOB_EXP_VAR, p.getVar(PlayerSession.JOB_EXP_VAR) + mob.ex
 - **Evento de morte** (o `Mob007::On1002` do `_mobs.txt`): no `MobSpawnNode`, o `npc` (um `ScriptNode` do mapa; no TMW-BR, o `Mob007`, sem aparência) e o `event` (o nome da função). Quando um monstro morre, depois da exp, dos drops e do `mobDied`, a função roda na **cópia de quem matou** (`player.runEvent`, o `npc_event`), como uma conversa sem caixa: as quests, os itens e o `player.temp` são dele. Ela recebe o `Mob` morto (`func _onColmeia(mob: Mob)`), que no eAthena não existe: assim um evento serve vários spawns (o `mob.spawn` diz qual). Sem conversa, o `channel` é `null`: as falas só vão ao console, e menus e pausas são erro. Para avisar o jogador, `player.message(texto)` (o `message`; o sinal `messaged`, que o cliente mostra). O `_onStart` roda na primeira vez da cópia, como numa conversa. O `Map` confere no `_ready` se o NPC tem a função.
 - **`map.monster(x, y, classe, n, evento)`** e **`map.areaMonster(x0, y0, x1, y1, classe, n, evento)`** (o `monster` e o `areamonster`): monstros **temporários**, que não renascem (o `MobSpawnNode` deles é criado na hora, com `temporary`, e é filho do `Mob`). No `monster`, todos no tile (o (0, 0) sorteia no mapa todo); no `areaMonster`, cada um num tile livre sorteado do retângulo, com as pontas (até 3 × a área, no máximo 1000 sorteios; sem achar, o tile do anterior, e sem anterior, para). Devolvem os `Mob` criados. Para outro mapa, `map.getMap(id)`.
 - **O evento nos comandos** é uma função do script, com ou sem `.bind` (`_onKill`, `_onAbelha.bind('Colmeia 1')`). O `Mob` guarda o NPC **original**, o nome e os argumentos (`Mob.eventOf`), e não a cópia de quem chamou: o evento roda na cópia de quem matar. Lambda é erro. Os eventos se comparam pelos três, e não pelo `==` do `Callable`, que só conta o número de argumentos do `.bind`.
-- **`map.killMonster(evento)`** (o `killmonster`): os monstros do mapa com o evento somem (`Mob.remove`, o `mob_delete`), sem exp, drops nem evento; os de spawn renascem depois, como mortos. **`map.killMonster()`**, o `"All"`: todos os temporários.
+- **`map.killMonster(evento)`** (o `killmonster`): os monstros do mapa com o evento somem (`Mob.remove`, o `mob_delete`), sem exp, drops nem evento; os de spawn renascem depois, como mortos. **`map.killMonster()`**, o `"All"`: todos os temporários, menos os servos ("Servos").
 - **`map.mobCount(evento)`** (o `mobcount`): os vivos do mapa com o evento, de spawn ou não. O do eAthena devolve **um a menos** (`c - 1`), porque o monstro que morre ainda está no mapa no evento dele; aqui o morto já não conta, então a conta é a certa. Ao portar: no evento de um dos contados, dá o mesmo; fora dele (numa conversa, ou no evento de outro monstro), o original conta um a menos, então some 1 à conta dele. Ex.: as colmeias contam as abelhas no evento da colmeia, e o `4 - mobcount` vira `5 - mobCount`.
 - **O 007:** `server-data/npcsTmwBr/007_PraiaPorto/mobs007.gd` (`NPC_Mobs007`, o `Mob007`), sobre a base `MobsTmwBr` (`server-data/npcsTmwBr/mobsTmwBr.gd`: `bilheteVermeGuloso` e `sumonaAbelhas`, funções globais do TMW-BR). Só o Verme guloso e as colmeias têm evento: os pontos e as contagens estão na recompensa. As 7 colmeias usam o mesmo `_onColmeia`, e as abelhas de cada uma levam o nome do spawn no `.bind` (o `_onAbelha`, vazio, só as separa para o `mobCount`).
+
+## Servos
+
+O monstro que luta por um jogador: o `summon` do Hercules e o `spawn` das magias do tmwAthena com o `MONSTER_ATTITUDE_SERVANT` (`magic-stmt.c:625`). Nos dois, `Mob.master` é o dono (`null` = selvagem) e `Mob.endsAt`, quando ele some.
+
+- **`map.summon(dono, classe, ms := 0, n := 1)`**: `n` monstros temporários, cada um num tile livre sorteado a até `Map.SUMMON_RADIUS` (2) tiles do dono (o `rbox` do `summon_spell` do `magic.conf`; os tiles como no `areaMonster`), por `ms` ms (0 = `SUMMON_TIME`, 60 s, o padrão do Hercules). Devolve os `Mob`. Dono fora do mapa é erro, com a linha do NPC. Nas magias, é o comando `spawn(classe, n, ms)` do `effect` (`docs/gdmana.md`, "Magias").
+- **Fim:** some (`remove`, sem exp, drops nem evento) quando o tempo acaba ou o dono morre, sai do mapa ou do jogo. O `killMonster()` sem evento não o leva.
+- **Alvo** (`_assist`, a cada pensamento): o monstro que o dono ataca (`attackTarget()`); sem ele, o atual; sem ele, o mais perto dos que atacam o dono (`target` = o dono) a menos de 9 tiles. Só monstros selvagens e vivos: os servos não se atacam, nem a jogadores. Com alvo, persegue e golpeia como os outros ("IA e ataque do monstro").
+- **Seguir o dono** (`_followMaster`): sem alvo, a mais de `Mob.FOLLOW_RANGE` (2) tiles do dono, anda até o lado dele, refazendo o caminho a cada 500 ms. A `Mob.TELEPORT_RANGE` (14, o `AREA_SIZE`) ou mais, ou sem caminho, reaparece num tile livre ao lado dele (um `mobSpawned` de novo). Quem não ataca (sem `CAN_ATTACK`) só segue; quem não anda fica parado.
+- **Golpe** (`Battle.mobAttackMob`): o do monstro, sem a esquiva perfeita (o `enemy_perfect_flee` do TMW-BR é "no"), com o elemento do alvo (`attrFix`) e a planta levando 1. Sai no `Map.mobHitMob`. O dano entra no `takeDamage` em nome do dono, como no `mob_damage` (`mob.c:2690`): a exp, os drops, o evento de morte e o revide do monstro são do dono. A penalidade de muitos atacantes conta os jogadores e os servos (`Map.attackersOf`).
+- **Intocável, por enquanto:** o `player.attack` recusa o servo (e o cliente não mira nele), e os monstros só procuram jogadores e revidam no dono, então o servo não leva dano. Se morrer, não dá exp nem drops (o `alchemist_summon_reward` do TMW-BR é "no").
+- **Difere do eAthena:** lá, o servo é agressivo com qualquer monstro a menos de 9 tiles (`mob.c:2039`) e passeia sem seguir o dono (o `mob_ai_sub_hard_slavemob` é só dos lacaios de monstro); aqui ele ajuda e defende o dono e o segue. Lá, o dono que bate no servo o vira contra si (`MOB_MODE_TURNS_AGAINST_BAD_MASTER`, `mob.c:2606`). Falta o servo apanhar (`docs/planejamento.md`, a base comum do `PlayerServer` e do `Mob`).
 
 ## Status do monstro (`MobStatus`)
 
@@ -84,11 +96,11 @@ O `mob_init`: os atributos da classe com as mutações sorteadas ao nascer (`mut
 
 ## O que o cliente sabe
 
-O cliente não lê os `Mob`. O `map.mobList()` dá os vivos, cada um como `{'id', 'mobClass', 'cell', 'speed', 'path', 'aggressive'}` (`path`: os tiles que faltam do caminho atual; `aggressive`: ataca quem chega perto, um extra do gdMana que o servidor do TMW não manda). Depois, os sinais do `Map`, que chegam ao cliente pelo `player.world` (`docs/gdmana.md`, "O que o cliente vê"; lá o jogador vai pelo nome):
+O cliente não lê os `Mob`. O `map.mobList()` dá os vivos, cada um como `{'id', 'mobClass', 'cell', 'speed', 'path', 'aggressive', 'master'}` (`path`: os tiles que faltam do caminho atual; `aggressive`: ataca quem chega perto; `master`: o nome do dono do servo, `''` no selvagem; os dois são extras do gdMana, que o servidor do TMW não manda). Depois, os sinais do `Map`, que chegam ao cliente pelo `player.world` (`docs/gdmana.md`, "O que o cliente vê"; lá o jogador vai pelo nome):
 
 - `mobSpawned(info)`: nasceu ou renasceu (o mesmo dicionário).
 - `mobWalked(mobId, path)`: o caminho novo, a partir do próximo tile (com um tile só, ele para nele).
 - `mobDied(mobId)`.
-- `playerHitMob(player, mobId, damage, hit, delay)` e `mobHitPlayer(mobId, player, damage, hit, delay)`: os golpes (até os que erraram, com dano 0). O `delay` é o `adelay` de quem golpeou.
+- `playerHitMob(player, mobId, damage, hit, delay)`, `mobHitPlayer(mobId, player, damage, hit, delay)` e `mobHitMob(mobId, targetId, damage, hit, delay)` (o do servo): os golpes (até os que erraram, com dano 0). O `delay` é o `adelay` de quem golpeou.
 
 O corpo é do cliente (o `TmwWorld`; `docs/cliente-tmwBr.md`). A mira (o `TmwControl`, no mesmo doc) deduz pelos golpes quem está atacando o jogador: o servidor não conta o alvo do monstro.

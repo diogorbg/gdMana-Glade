@@ -42,3 +42,5 @@ func showMobDeath(_mobId: int) -> void: pass
 func showPlayerHit(_playerName: String, _mobId: int, _damage: int, _hit: Hit, _delay: int) -> void: pass
 ## O monstro golpeou o jogador [param playerName].
 func showMobHit(_mobId: int, _playerName: String, _damage: int, _hit: Hit, _delay: int) -> void: pass
+## O servo [param mobId] (o do mobList com master) golpeou o monstro [param targetId].
+func showMobHitMob(_mobId: int, _targetId: int, _damage: int, _hit: Hit, _delay: int) -> void: pass

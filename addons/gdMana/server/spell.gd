@@ -75,6 +75,13 @@ class Effect extends Context:
 	func monTransform(being: PlayerServer, mobClass: int, ms: int, hpLimit: int) -> void:
 		being.monTransform(mobClass, ms, hpLimit)
 
+	## O spawn do magic.conf, com o servo (MONSTER_ATTITUDE_SERVANT): [param
+	## amount] monstros que lutam pelo lançador por [param ms] (ver Map.summon).
+	##   spawn(1302, lv, 30000)
+	func spawn(mobClass: int, amount: int, ms: int) -> void:
+		var map := caster.get_parent() as Map
+		if map: map.summon(caster, mobClass, ms, amount)
+
 ## As colunas com fórmula, na ordem em que o read as confere.
 const FORMULAS: Array[String] = ['mana', 'castTime', 'range', 'require']
 ## Os nomes com que as fórmulas veem os enums do jogo.

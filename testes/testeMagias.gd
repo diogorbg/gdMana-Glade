@@ -179,7 +179,7 @@ func _lum(map: Map) -> void:
 	checa(flame.cast(d, ferido) == Fail.EFFECT and d.sp == d.maxSp and d.castUntil == 0,
 		'o injure ainda não existe: EFFECT, sem gastar (erro esperado)')
 	checa('instaHeal' in Spell.commandNames() and 'monTransform' in Spell.commandNames()
-		and 'skill' not in Spell.commandNames(),
+		and 'spawn' in Spell.commandNames() and 'skill' not in Spell.commandNames(),
 		'os comandos: %s' % [Spell.commandNames()])
 	d.free()
 	ferido.free()

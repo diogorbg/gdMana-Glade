@@ -38,6 +38,10 @@ const ATTACK_WAIT_MAX := 2000
 const DAMAGE_BONUS_FACTOR: Array[float] = [1.0, 1.0, 2.0, 2.5, 2.75, 2.9, 3.0]
 ## Os drops caem DROP_DELAY ms depois da morte, mais 1 ms por drop.
 const DROP_DELAY := 500
+## O servo sem alvo fica a até FOLLOW_RANGE tiles do dono; a TELEPORT_RANGE ou
+## mais (ou sem caminho), reaparece ao lado dele.
+const FOLLOW_RANGE := 2
+const TELEPORT_RANGE := MapGrid.AREA_SIZE
 
 static var _nextId := 1
 ## O que cada jogador ganha pela morte (regra do jogo, ver setupReward).
@@ -54,11 +58,15 @@ var status: MobStatus
 
 ## O evento de morte (o npc_event), como o eventOf devolve; vazio = nenhum.
 var event: Array = []
+## O dono do servo (o master_id; null = selvagem) e quando ele some
+## (Time.get_ticks_msec). Ver Map.summon.
+var master: PlayerServer
+var endsAt := 0
 
 # A IA (os campos do mob_data que o mob_ai_sub_hard usa); as horas são do
 # Time.get_ticks_msec.
-## O jogador que ele persegue e ataca (o target_id).
-var target: PlayerServer
+## Quem ele persegue e ataca (o target_id): um PlayerServer ou, no servo, um Mob.
+var target: Node
 ## Quem bateu nele e a IA ainda não viu (o attacked_id).
 var attackedBy: PlayerServer
 ## O alvo veio do revide: o primeiro golpe espera o amotion.
@@ -116,7 +124,7 @@ static func eventOf(e: Callable) -> Array:
 ## O que o cliente recebe (ver Map.mobList).
 func info() -> Dictionary:
 	return {'id': id, 'mobClass': spawn.mobClass, 'cell': cell, 'speed': status.speed, 'path': _path.duplicate(),
-		'aggressive': status.mode & MobRes.Mode.AGGRESSIVE != 0}
+		'aggressive': status.mode & MobRes.Mode.AGGRESSIVE != 0, 'master': master.playerName if master else ''}
 
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_msec()
@@ -221,6 +229,9 @@ func _randomWalk() -> int:
 
 ## O mob_ai_sub_hard, sem habilidades, lacaios, saque nem ligação (o bit 8).
 func _think(now: int) -> void:
+	if master:
+		_thinkServant(now)
+		return
 	if not status.mode & MobRes.Mode.CAN_ATTACK: target = null
 	_retaliate()
 	if not target and status.mode & MobRes.Mode.AGGRESSIVE: _search()
@@ -248,7 +259,7 @@ func _search() -> void:
 	for p in map().players():
 		# na forma da mesma espécie, só o revide o acha
 		if p.transformMob == spawn.mobClass: continue
-		if not _canTarget(p) or Map.distance(cell, p.cell) >= VIEW_RANGE or not _canReach(p, SEARCH_REACH): continue
+		if not _canTarget(p) or Map.distance(cell, p.cell) >= VIEW_RANGE or not _canReach(p.cell, SEARCH_REACH): continue
 		seen += 1
 		# o n-ésimo fica com chance 1/n
 		@warning_ignore("integer_division")
@@ -257,14 +268,67 @@ func _search() -> void:
 			retaliating = false
 			chase = CHASE
 
+## O servo (docs/combate.md, "Servos"): some com o tempo, a morte ou a saída
+## do dono; ataca o monstro que o dono ataca ou, sem ele, o que ataca o dono;
+## sem alvo, vai atrás do dono.
+func _thinkServant(now: int) -> void:
+	if now >= endsAt or not _onMap(master) or master.isDead():
+		remove()
+		return
+	if status.mode & MobRes.Mode.CAN_ATTACK: _assist()
+	else: target = null
+	if target:
+		_followTarget(now)
+	elif status.mode & MobRes.Mode.CAN_MOVE and now >= canMoveAt:
+		_followMaster(now)
+
+## O alvo do servo: o do dono, senão o atual, senão o mais perto dos que
+## atacam o dono, a menos de VIEW_RANGE tiles.
+func _assist() -> void:
+	var foe := master.attackTarget()
+	if not _isFoe(foe):
+		if _isFoe(target): return
+		foe = null
+		var best := VIEW_RANGE
+		for mob: Mob in map().mobs.values():
+			if mob.target == master and _isFoe(mob) and Map.distance(cell, mob.cell) < best:
+				foe = mob
+				best = Map.distance(cell, mob.cell)
+	if foe == target: return
+	target = foe
+	retaliating = false
+	chase = CHASE
+
+## O monstro que o servo pode atacar: vivo, no mapa e selvagem (os servos não
+## se atacam).
+func _isFoe(t: Object) -> bool:
+	if not is_instance_valid(t) or t is not Mob or t == self: return false
+	var mob := t as Mob
+	return _onMap(mob) and not mob.isDead() and not mob.master
+
+## Sem alvo: perto do dono, fica; longe, anda até o lado dele; longe demais ou
+## sem caminho, reaparece ao lado dele.
+func _followMaster(now: int) -> void:
+	var d := Map.distance(cell, master.cell)
+	if d <= FOLLOW_RANGE: return
+	if d < TELEPORT_RANGE:
+		if isWalking() and (now < _nextWalkAt or Map.distance(destination(), master.cell) <= FOLLOW_RANGE): return
+		_nextWalkAt = now + REPATH
+		if _walkBeside(master.cell) == Vector2i.ZERO: return
+	var cells := map().freeCells(master.cell, FOLLOW_RANGE, 1)
+	if cells.is_empty(): return
+	cell = cells[0]
+	_path.clear()
+	map().mobSpawned.emit(info())
+
 ## Com alvo: longe demais, esquece; fora do alcance, persegue (ou esquece, se
 ## não anda); no alcance, para e ataca.
 func _followTarget(now: int) -> void:
-	var p := target
-	if not _onMap(p) or Map.distance(cell, p.cell) >= chase:
+	if not _onMap(target) or Map.distance(cell, _cellOf(target)) >= chase:
 		_unlockTarget()
 		return
-	if map().checkRange(cell, p.cell, status.attackRange):
+	var to := _cellOf(target)
+	if map().checkRange(cell, to, status.attackRange):
 		stopAtNextTile()
 		if not attacking: _startAttack(now)
 		return
@@ -273,12 +337,12 @@ func _followTarget(now: int) -> void:
 		return
 	if now < canMoveAt: return
 	# assim no original: não refaz enquanto o destino está perto do alvo, nem depois do REPATH
-	if isWalking() and not attacking and (now > _nextWalkAt or Map.distance(destination(), p.cell) < 2): return
-	if not _canReach(p, maxi(chase, CHASE)):
+	if isWalking() and not attacking and (now > _nextWalkAt or Map.distance(destination(), to) < 2): return
+	if not _canReach(to, maxi(chase, CHASE)):
 		_unlockTarget()
 		return
 	_nextWalkAt = now + REPATH
-	_chase(p)
+	_chase(to)
 
 ## O mob_unlocktarget: volta a passear daqui a 3 a 6 s.
 func _unlockTarget() -> void:
@@ -289,16 +353,22 @@ func _unlockTarget() -> void:
 
 ## O tile vizinho do alvo do lado de cá; senão, um sorteado em volta dele (5
 ## tentativas ao todo); sem caminho nenhum, recua 2 tiles.
-func _chase(p: PlayerServer) -> void:
+func _chase(to: Vector2i) -> void:
+	var d := _walkBeside(to)
+	if d != Vector2i.ZERO: _walkTo(cell - d.sign() * 2)
+
+## As tentativas do _chase: devolve ZERO se andou; senão, o último
+## deslocamento tentado.
+func _walkBeside(to: Vector2i) -> Vector2i:
 	var d := Vector2i.ZERO
 	for i in 5:
 		if i == 0:
-			d = p.cell - cell
+			d = to - cell
 			d -= d.sign()
 		else:
-			d = p.cell - cell + Vector2i(randi() % 3 - 1, randi() % 3 - 1)
-		if _walkTo(cell + d): return
-	_walkTo(cell - d.sign() * 2)
+			d = to - cell + Vector2i(randi() % 3 - 1, randi() % 3 - 1)
+		if _walkTo(cell + d): return Vector2i.ZERO
+	return d
 
 ## O mob_changestate(MS_ATTACK): o primeiro golpe espera o anterior, se falta
 ## menos de ATTACK_WAIT_MAX; senão, o do revide espera o amotion.
@@ -313,36 +383,55 @@ func _startAttack(now: int) -> void:
 ## quem anda), o ataque para e a IA volta a perseguir.
 func _attack() -> void:
 	attacking = false
-	var p := target
-	if not p or not status.mode & MobRes.Mode.CAN_ATTACK or not _canTarget(p) or Map.distance(cell, p.cell) >= ATTACK_MAX:
+	var t := target
+	if not t or not status.mode & MobRes.Mode.CAN_ATTACK or not _canTarget(t) or Map.distance(cell, _cellOf(t)) >= ATTACK_MAX:
 		target = null
 		return
-	var d := Map.distance(cell, p.cell)
+	var to := _cellOf(t)
+	var d := Map.distance(cell, to)
 	if d > status.attackRange + (1 if status.mode & MobRes.Mode.CAN_MOVE else 0): return
 	canAttackAt = Time.get_ticks_msec() + status.adelay
 	nextAttackAt = canAttackAt
 	attacking = true
 	# parede no meio: não golpeia, mas continua tentando
-	if d >= 2 and not map().isPathClear(cell, p.cell): return
+	if d >= 2 and not map().isPathClear(cell, to): return
+	if t is Mob:
+		_hitMob(t as Mob)
+		return
+	var p := t as PlayerServer
 	var r := Battle.mobAttack(status, p, _othersOnPlayer(p))
 	lastHit = r['hit']
 	map().mobHitPlayer.emit(id, p, r['damage'], r['hit'], status.adelay)
 	p.takeDamage(r['damage'])
 
-## O mob_target e o mob_check_attack: no mapa, vivo e sem a invencibilidade.
-func _canTarget(p: PlayerServer) -> bool:
+## O golpe do servo: o dano conta para o dono (a exp, os drops, o evento), e o
+## monstro revida no dono, e não no servo (o mob_damage do eAthena).
+func _hitMob(foe: Mob) -> void:
+	var r := Battle.mobAttackMob(status, foe.status, map().attackersOf(foe, self))
+	lastHit = r['hit']
+	map().mobHitMob.emit(id, foe.id, r['damage'], r['hit'], status.adelay)
+	foe.takeDamage(master, r['damage'])
+
+## O mob_target e o mob_check_attack: o jogador no mapa, vivo e sem a
+## invencibilidade; o monstro, se o servo pode atacá-lo (_isFoe).
+func _canTarget(t: Node) -> bool:
+	if t is Mob: return _isFoe(t)
+	var p := t as PlayerServer
 	return _onMap(p) and not p.isDead() and not p.isInvincible()
 
-func _onMap(p: PlayerServer) -> bool:
-	return is_instance_valid(p) and p.get_parent() == map()
+func _onMap(t: Node) -> bool:
+	return is_instance_valid(t) and t.get_parent() == map()
 
-## O mob_can_reach: a até [param reach] tiles e com caminho até ele (ou um vizinho).
-func _canReach(p: PlayerServer, reach: int) -> bool:
-	if reach > 0 and Map.distance(cell, p.cell) > reach: return false
-	if cell == p.cell or _hasPath(p.cell): return true
+func _cellOf(t: Node) -> Vector2i:
+	return (t as Mob).cell if t is Mob else (t as PlayerServer).cell
+
+## O mob_can_reach: a até [param reach] tiles e com caminho até [param to] (ou um vizinho).
+func _canReach(to: Vector2i, reach: int) -> bool:
+	if reach > 0 and Map.distance(cell, to) > reach: return false
+	if cell == to or _hasPath(to): return true
 	for y in range(-1, 2):
 		for x in range(-1, 2):
-			var c := p.cell + Vector2i(x, y)
+			var c := to + Vector2i(x, y)
 			if c == cell or (not map().isWall(c) and _hasPath(c)): return true
 	return false
 
@@ -377,8 +466,9 @@ func takeDamage(p: PlayerServer, damage: int) -> void:
 
 ## O evento roda depois do mobDied (no eAthena, antes), para o morto já não
 ## contar no Map.mobCount, como lá faz o -1 do mobcount.
+## O servo morto não dá exp nem drops (o alchemist_summon_reward do TMW-BR é "no").
 func _die(killer: PlayerServer) -> void:
-	_dropItems(_giveExp(killer))
+	if not master: _dropItems(_giveExp(killer))
 	_vanish()
 	if event: killer.runEvent(event[0], event[1], [self] + event[2])
 
@@ -391,6 +481,8 @@ func remove() -> void:
 func _vanish() -> void:
 	for p in map().players():
 		if p.attackTarget() == self: p.stopAttack()
+	for other: Mob in map().mobs.values():
+		if other.target == self: other._unlockTarget()
 	target = null
 	attacking = false
 	_path.clear()

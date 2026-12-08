@@ -50,11 +50,14 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 
 - [ ] Pontos de habilidade: regra do jogo, por variável e NPC (no TMW-BR, os mestres e o `QUEST_Classe`; no tmw.org, um ponto a cada job, `pc_checkjoblevelup`). A profissão, se houver, sobe na recompensa da morte do monstro (`docs/combate.md`, "Recompensa").
 - [ ] Mandar as skills ao cliente pela `PlayerSession` (como o `0x010f` do tmwa: id, nível e, por magia, custo, alcance e alvo já calculados) e o uso pelo jogador (botão, alvo, custo, recarga), com o efeito num script do jogo. Depende dos efeitos.
-- [ ] Os outros comandos do `effect` (`scStart`, `injure`, `spawn`, `warp`), o monstro como alvo pelo id (hoje, só pelo nome), o `require` que vê o alvo, o `matk` e salvar a recarga.
+- [ ] Os outros comandos do `effect` (`scStart`, `injure`, `warp`), o monstro como alvo pelo id (hoje, só pelo nome), o `require` que vê o alvo, o `matk` e salvar a recarga.
 - [ ] Os grimórios (3207 a 3212): portar o `openGrimorium`. As classes vêm dos mestres (NPCs a portar).
 - [ ] **Versipellis** (`#versi`, do druida): copiar a forma de um monstro, que acaba com o tempo, com a morte ou depois de perder uma certa quantia de vida. O servidor já faz (`docs/dados.md`, `skillCasts.tsv`), e o jogador se vê como o monstro (`docs/cliente-tmwBr.md`, "Jogador"); para os outros o verem, depende de "Ver os outros jogadores".
 	- Jogo: limitar pelo nível do monstro (o `lv`), quando o `require` vir o alvo; e os atributos da skill (o `stats`, hoje vazio).
 	- Cliente: o `TmwPlayer` com o visual do `TmwMob` enquanto dura. No protocolo do TMW, conferir como vai o disfarce (a classe do ser trocada pelo id do monstro?).
+- [ ] **Sodalis** (`#sodal`, do druida): chamar um monstro que o druida já tem para lutar por ele. O servo genérico já existe (`docs/combate.md`, "Servos"). Faltam:
+	- Ter o monstro: prendê-lo antes (`#vincu`, no monstro enfraquecido) ou um item de captura; a lista de companheiros do jogador, salva; e se ele se perde quando o servo morre.
+	- O servo apanhar (a base comum do `PlayerServer` e do `Mob`), a cor de aliado no cliente e, se o jogo quiser, o dono que bate no servo o virar contra si.
 - [ ] Do ML: lançar num nível abaixo do aprendido, e contar os usos de cada magia, se o jogo quiser aprender pelo uso. Do Source of Mana (`docs/sourceofmana.md`, "Habilidades"): tempo de conjuração, projétil, modificadores.
 
 ## Mapas e scripts no ar

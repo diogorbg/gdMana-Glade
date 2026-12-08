@@ -264,8 +264,13 @@ func _descrever(mob: TmwMob) -> String:
 	if not m:
 		return texto
 	var st := m.status
-	return texto + ' · nível %d · HP %d/%d · ataque %d-%d · defesa %d · %s%s%s' % [
+	return texto + ' · nível %d · HP %d/%d · ataque %d-%d · defesa %d · %s%s%s%s' % [
 		st.level, st.hp, st.maxHp, st.atk1, st.atk2, st.def,
 		'agressivo' if st.mode & MobRes.Mode.AGGRESSIVE else 'passivo' if st.mode & MobRes.Mode.CAN_ATTACK else 'não ataca',
 		'' if st.mode & MobRes.Mode.CAN_MOVE else ', parado',
-		' · atacando %s' % m.target.playerName if m.target else '']
+		' · atacando %s' % _nomeDoAlvo(m.target) if m.target else '',
+		' · servo de %s' % m.master.playerName if m.master else '']
+
+
+func _nomeDoAlvo(alvo: Node) -> String:
+	return (alvo as PlayerServer).playerName if alvo is PlayerServer else (alvo as Mob).status.res.name

@@ -64,6 +64,7 @@ func setup(session: PlayerSession, view: WorldView) -> void:
 	view.mobDied.connect(_onMobDied)
 	view.playerHitMob.connect(_onPlayerHitMob)
 	view.mobHitPlayer.connect(_onMobHitPlayer)
+	view.mobHitMob.connect(_onMobHitMob)
 	session.entered.connect(_onEntered)
 	session.equipChanged.connect(player.equip)
 	session.lookChanged.connect(player.setLook)
@@ -147,6 +148,11 @@ func hasHitPlayer(mob: TmwMob, ms: int) -> bool:
 ## Se o [param mob] ataca quem chega perto (só o servidor do gdMana diz).
 func isAggressive(mob: TmwMob) -> bool:
 	return _view.mobs.get(mob.mobId, {}).get('aggressive', false)
+
+
+## Se o [param mob] é o servo de um jogador (só o servidor do gdMana diz).
+func isServant(mob: TmwMob) -> bool:
+	return _view.mobs.get(mob.mobId, {}).get('master', '') != ''
 
 
 # --- NPCs e itens no chão ---------------------------------------------------
@@ -312,6 +318,16 @@ func _onMobHitPlayer(mobId: int, playerName: String, damage: int, hit: WorldChan
 	_hitPlayerAt[mobId] = Time.get_ticks_msec()
 	mob.attack(player.position, delay / 1000.0)
 	_splash(TmwSplashText.ofHit(damage, hit, true), player.position)
+
+
+## O servo golpeou outro monstro.
+func _onMobHitMob(mobId: int, targetId: int, damage: int, hit: WorldChannel.Hit, delay: int) -> void:
+	var mob := _mobOf(mobId)
+	var foe := _mobOf(targetId)
+	if not mob or not foe:
+		return
+	mob.attack(foe.position, delay / 1000.0)
+	_splash(TmwSplashText.ofHit(damage, hit), foe.position)
 
 
 ## O texto pula do ser na [param origin]. Fica no mapa, e sai com ele.

@@ -13,11 +13,11 @@ var lastHit := -1
 ## O pedido de ataque do cliente: golpeia o monstro `mobId` do mapa a cada
 ## adelay, enquanto ele estiver no alcance (fora dele, o ataque para, e o
 ## cliente pede de novo ao chegar). Atacar acaba a invencibilidade. Devolve
-## false se não atacou (morto, conversando, monstro inexistente ou morto).
+## false se não atacou (morto, conversando, monstro inexistente, morto ou servo).
 func attack(mobId: int) -> bool:
 	var map := get_parent() as Map
 	var mob := map.getMob(mobId) if map else null
-	if not mob or mob.isDead() or not _canAct('attack'): return false
+	if not mob or mob.isDead() or mob.master or not _canAct('attack'): return false
 	endInvincible()
 	var now := Time.get_ticks_msec()
 	var wait := _canAttackAt - now
@@ -78,12 +78,6 @@ func _useArrow() -> bool:
 	delItem(arrow, 1)
 	return true
 
-## Os outros jogadores que atacam [param mob] (o mob_counttargeted): [para a
-## esquiva, para a defesa] (Battle.COUNTS_FOR_*).
+## Os outros que atacam [param mob] (o mob_counttargeted; Map.attackersOf).
 func _othersOnMob(mob: Mob) -> Array[int]:
-	var count: Array[int] = [0, 0]
-	for p in (get_parent() as Map).players():
-		if p != self and p.attackTarget() == mob:
-			if p.lastHit in Battle.COUNTS_FOR_FLEE: count[0] += 1
-			if p.lastHit in Battle.COUNTS_FOR_DEF: count[1] += 1
-	return count
+	return (get_parent() as Map).attackersOf(mob, self)

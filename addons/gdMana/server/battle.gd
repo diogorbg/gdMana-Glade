@@ -68,24 +68,36 @@ static func playerAttack(p: PlayerServer, target: MobStatus, distance: int, othe
 ## conta, há crítico, e o jogador tem a esquiva perfeita (até do crítico).
 ## [param others] como no playerAttack. Devolve {damage, hit (Hit)}.
 static func mobAttack(mob: MobStatus, target: PlayerServer, others: Array[int] = [0, 0]) -> Dictionary:
-	var hitRate := mob.hit - penalty(target.flee, others[0], PENALTY_FLEE, 1) + 80
+	var r := _mobHit(mob, target.flee, target.luck, target.def, target.def2, target.vitality, others)
+	if randi() % 1000 < target.flee2:
+		r = {'damage': 0, 'hit': Hit.DODGE}
+	return r
+
+## O mesmo golpe no monstro (o do servo, ver Mob.master): sem a esquiva
+## perfeita (o enemy_perfect_flee do TMW-BR é "no"), com o elemento do alvo, e
+## a planta só leva 1.
+static func mobAttackMob(mob: MobStatus, target: MobStatus, others: Array[int] = [0, 0]) -> Dictionary:
+	var r := _mobHit(mob, target.flee, target.luck, target.def, target.def2, target.vitality, others)
+	r['damage'] = attrFix(r['damage'], 0, target.element)
+	if target.mode & MobRes.Mode.PLANT and r['damage'] > 0: r['damage'] = 1
+	return r
+
+static func _mobHit(mob: MobStatus, flee: int, luck: int, def: int, def2: int, vit: int, others: Array[int]) -> Dictionary:
+	var hitRate := mob.hit - penalty(flee, others[0], PENALTY_FLEE, 1) + 80
 	var damage := mob.baseAtk
 	var atkMin := mini(mob.atk1, mob.atk2)
 	var atkMax := mob.atk2
 	var hit := Hit.NORMAL
-	if randi() % 1000 < mob.critical - target.luck * 3:
+	if randi() % 1000 < mob.critical - luck * 3:
 		damage += atkMax
 		hit = Hit.CRITICAL
 	else:
 		damage += atkMin + randi() % (atkMax - atkMin + 1) if atkMax > atkMin else atkMin
-		damage = _defense(damage, target.def, target.def2, target.vitality, others[1])
+		damage = _defense(damage, def, def2, vit, others[1])
 	damage = maxi(damage, 1)
 	if hit == Hit.NORMAL and randi() % 100 >= clampi(hitRate, 5, 95):
 		damage = 0
 		hit = Hit.MISS
-	if randi() % 1000 < target.flee2:
-		damage = 0
-		hit = Hit.DODGE
 	return {'damage': damage, 'hit': hit}
 
 ## A defesa (o tipo 0 dos dois lados): o def em %, e a vitalidade, 80% do def2

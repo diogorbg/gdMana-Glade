@@ -23,6 +23,10 @@ const FLOOR_ITEM_PROTECTION: Array[int] = [15000, 25000, 30000]
 ## O dono a mais disso, em tiles, não segura o item (o drop_pickup_safety_zone,
 ## o padrão do battle.c; o TMW-BR não muda).
 const PICKUP_SAFETY_ZONE := 20
+## O summon: os servos nascem a até SUMMON_RADIUS tiles do dono (o rbox do
+## summon_spell do magic.conf) e duram SUMMON_TIME ms sem tempo dito (o do Hercules).
+const SUMMON_RADIUS := 2
+const SUMMON_TIME := 60000
 
 # Os sinais são para o servidor. Cada um também vai aos jogadores do mapa pelo
 # WorldChannel deles (ver _init), que é por onde o cliente fica sabendo.
@@ -46,6 +50,8 @@ signal mobDied(mobId: int)
 ## Os golpes (o clif_damage). [param delay] é o adelay de quem golpeou, em ms.
 signal playerHitMob(player: PlayerServer, mobId: int, damage: int, hit: Battle.Hit, delay: int)
 signal mobHitPlayer(mobId: int, player: PlayerServer, damage: int, hit: Battle.Hit, delay: int)
+## O golpe do servo (Mob.master) em outro monstro.
+signal mobHitMob(mobId: int, targetId: int, damage: int, hit: Battle.Hit, delay: int)
 
 ## As paredes do mapa (o .gat do eAthena; no TMW-BR, salvas pelo
 ## addons/manaGlade/bakeTmx.gd). Sem ela, nada é parede: o warp vai aonde o
@@ -115,6 +121,7 @@ func _init() -> void:
 	mobDied.connect(_sendMobDeath)
 	playerHitMob.connect(_sendPlayerHit)
 	mobHitPlayer.connect(_sendMobHit)
+	mobHitMob.connect(_sendMobHitMob)
 
 func _ready() -> void:
 	var spawns: Array[MobSpawnNode] = []
@@ -168,6 +175,28 @@ func monster(x: int, y: int, mobClass: int, amount := 1, event := Callable()) ->
 ## (x0, y0) a (x1, y1), com as pontas. Sem achar, nasce no tile do anterior
 ## (e, se é o primeiro, nenhum nasce).
 func areaMonster(x0: int, y0: int, x1: int, y1: int, mobClass: int, amount := 1, event := Callable()) -> Array[Mob]:
+	return _spawnTemporary(_freeCellsIn(x0, y0, x1, y1, amount), mobClass, event, 'areaMonster')
+
+## O summon do Hercules (e o spawn das magias do tmwAthena, com o servo):
+## [param amount] monstros da classe [param mobClass], a até SUMMON_RADIUS
+## tiles de [param master], que lutam por ele por [param ms] ms (0 =
+## SUMMON_TIME). Não renascem, não dão exp nem drops, e somem com a morte ou a
+## saída do dono (docs/combate.md, "Servos"). Devolve os monstros.
+##   map.summon(player, 1302, 30000)
+func summon(master: PlayerServer, mobClass: int, ms := 0, amount := 1) -> Array[Mob]:
+	if not master or master.get_parent() != self:
+		_scriptError('summon: o dono precisa estar neste mapa')
+		return []
+	return _spawnTemporary(freeCells(master.cell, SUMMON_RADIUS, amount), mobClass, Callable(), 'summon',
+		master, ms if ms > 0 else SUMMON_TIME)
+
+## [param amount] tiles livres sorteados a até [param radius] tiles de [param center].
+func freeCells(center: Vector2i, radius: int, amount: int) -> Array[Vector2i]:
+	return _freeCellsIn(center.x - radius, center.y - radius, center.x + radius, center.y + radius, amount)
+
+## Os tiles do areaMonster: até 3 × a área de sorteios (no máximo 1000) para
+## cada um; sem achar, o tile do anterior (e, se é o primeiro, nenhum).
+func _freeCellsIn(x0: int, y0: int, x1: int, y1: int, amount: int) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
 	var tries := mini((x1 - x0 + 1) * (y1 - y0 + 1) * 3, 1000)
 	for i in amount:
@@ -181,10 +210,12 @@ func areaMonster(x0: int, y0: int, x1: int, y1: int, mobClass: int, amount := 1,
 		if not found:
 			if cells.is_empty(): break
 			cells.append(cells[-1])
-	return _spawnTemporary(cells, mobClass, event, 'areaMonster')
+	return cells
 
-## O mob_once_spawn: um monstro temporário em cada tile de [param cells].
-func _spawnTemporary(cells: Array[Vector2i], mobClass: int, event: Callable, caller: String) -> Array[Mob]:
+## O mob_once_spawn: um monstro temporário em cada tile de [param cells] (com
+## [param master], servos por [param ms] ms).
+func _spawnTemporary(cells: Array[Vector2i], mobClass: int, event: Callable, caller: String,
+		master: PlayerServer = null, ms := 0) -> Array[Mob]:
 	var out: Array[Mob] = []
 	if not Registry.getMob(mobClass):
 		_scriptError("%s: a classe %d não está no Registry.setupMobs" % [caller, mobClass])
@@ -200,6 +231,8 @@ func _spawnTemporary(cells: Array[Vector2i], mobClass: int, event: Callable, cal
 		var mob := Mob.new()
 		mob.spawn = spawn
 		mob.event = e
+		mob.master = master
+		mob.endsAt = Time.get_ticks_msec() + ms
 		mob.add_child(spawn)
 		mob.name = '%s_%d' % [caller, mobClass]
 		add_child(mob, true)
@@ -208,14 +241,14 @@ func _spawnTemporary(cells: Array[Vector2i], mobClass: int, event: Callable, cal
 
 ## O killmonster: os monstros deste mapa com o evento [param event] somem, sem
 ## exp, drops nem evento (os de spawn renascem depois). Sem [param event] (o
-## "All" do eAthena), todos os temporários.
+## "All" do eAthena), todos os temporários, menos os servos.
 func killMonster(event := Callable()) -> void:
 	var e := []
 	if not event.is_null():
 		e = _eventArg(event, 'killMonster')
 		if not e: return
 	for mob: Mob in mobs.values():
-		if (mob.event == e) if e else mob.spawn.temporary: mob.remove()
+		if (mob.event == e) if e else mob.spawn.temporary and not mob.master: mob.remove()
 
 ## O mobcount: quantos monstros vivos deste mapa têm o evento [param event]
 ## (os de spawn também). Diferente do eAthena, sem o -1: o morto não conta,
@@ -234,13 +267,27 @@ func _eventArg(event: Callable, caller: String) -> Array:
 		_scriptError('%s: o evento deve ser uma função de um script (com ou sem .bind), e não um lambda' % caller)
 	return e
 
+## Os que atacam [param mob], além de [param except] (os jogadores e os
+## servos): [para a esquiva, para a defesa] (Battle.COUNTS_FOR_*).
+func attackersOf(mob: Mob, except: Node) -> Array[int]:
+	var count: Array[int] = [0, 0]
+	var hits: Array[int] = []
+	for p in players():
+		if p != except and p.attackTarget() == mob: hits.append(p.lastHit)
+	for other: Mob in mobs.values():
+		if other != except and other.master and other.target == mob and other.attacking: hits.append(other.lastHit)
+	for hit in hits:
+		if hit in Battle.COUNTS_FOR_FLEE: count[0] += 1
+		if hit in Battle.COUNTS_FOR_DEF: count[1] += 1
+	return count
+
 ## O monstro `mobId` do mapa, ou null.
 func getMob(mobId: int) -> Mob:
 	return mobs.get(mobId)
 
 ## Os monstros vivos, como o cliente os recebe ao entrar no mapa:
 ## {id, mobClass, cell, speed (ms por tile), path (os tiles que faltam),
-## aggressive}.
+## aggressive, master (o nome do dono do servo; '' = selvagem)}.
 ## Depois, os sinais mob*.
 func mobList() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -489,6 +536,9 @@ func _sendPlayerHit(player: PlayerServer, mobId: int, damage: int, hit: Battle.H
 
 func _sendMobHit(mobId: int, player: PlayerServer, damage: int, hit: Battle.Hit, delay: int) -> void:
 	for p in players(): p.world.showMobHit(mobId, player.playerName, damage, hit, delay)
+
+func _sendMobHitMob(mobId: int, targetId: int, damage: int, hit: Battle.Hit, delay: int) -> void:
+	for p in players(): p.world.showMobHitMob(mobId, targetId, damage, hit, delay)
 
 func _debug(s: String) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
 

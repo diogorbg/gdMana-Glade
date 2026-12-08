@@ -157,7 +157,7 @@ func goTo(being: TmwBeing, newAction: Action) -> void:
 		_walkPath(_targetCell)
 
 
-## Ataca um monstro com o corpo até [param radius] tiles do [param center]
+## Ataca um monstro (menos os servos) com o corpo até [param radius] tiles do [param center]
 ## (coordenadas globais): o de menor _priority e, entre eles, o mais perto do
 ## [param from] (sem ele, do centro). Devolve se achou (sem nenhum, nada muda).
 func aimAt(center: Vector2, radius: float, from := Vector2.INF) -> bool:
@@ -167,7 +167,8 @@ func aimAt(center: Vector2, radius: float, from := Vector2.INF) -> bool:
 	var bestDist := INF
 	var bestPriority := 99
 	for mob: TmwMob in world.mobs.values():
-		if mob.bodyCenter().distance_to(center) > radius * map.tileSize.x or mob in _skipped or not world.isPresent(mob):
+		if mob.bodyCenter().distance_to(center) > radius * map.tileSize.x or mob in _skipped or not world.isPresent(mob) \
+				or world.isServant(mob):
 			continue
 		var dist := mob.bodyCenter().distance_to(from)
 		var priority := _priority(mob)
