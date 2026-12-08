@@ -15,11 +15,8 @@ var useScripts: Dictionary[Enums.Item, Script] = {
 const EXP_POR_PONTO := 7
 const PONTOS_MAX := 100
 
-## A chave do player.temp com o aviso da contagem de cada counter.
-const AVISO_CACA := 'mobsQuest%d'
-
 ## As linhas do mobsQuest.tsv pela classe do monstro: {quest, states, counter,
-## count, map}.
+## count, aviso, map}.
 var _mobsQuest: Dictionary[int, Array] = {}
 
 # Entrega ao gdMana os enums e a tabela de itens do jogo, os monstros, as
@@ -66,26 +63,18 @@ static func pontosDeMonstro(ganho: int) -> int:
 	@warning_ignore("integer_division")
 	return clampi(ganho / EXP_POR_PONTO, 1, PONTOS_MAX)
 
-## O mobContagem do TMW-BR: soma a morte ao counter, até o count, e avisa o
-## jogador no primeiro, a cada 10 e no último.
+## Soma a morte ao counter, até o count, e avisa (Verme: 3/15) na primeira e a
+## cada aviso, como o Tycoon e o Kreist do ML. Passado o count, não conta nem avisa.
 func _contar(p: PlayerServer, mob: Mob, linha: Dictionary) -> void:
 	if p.getQuest(linha.quest) not in linha.states: return
 	if linha.map and String(mob.map().name) != linha.map: return
-	var mortos := p.getQuest(linha.counter)
-	# 1 = já disse quantos faltam, 2 = já disse que acabou
-	var flag := AVISO_CACA % linha.counter
-	var avisou: int = p.temp.get(flag, 0)
-	if mortos < linha.count: mortos += 1
-	if mortos == linha.count and avisou != 2:
-		p.message(['Aeee... Já matei todos!', 'Ufa... Ainda bem que acabou!'].pick_random())
-		avisou = 2
-	elif mortos % 10 == 0 and avisou != 2:
-		p.message('Já matei %d destes monstros.' % mortos)
-	elif avisou == 0:
-		p.message('Preciso matar mais %d destes monstros.' % (linha.count - mortos))
-		avisou = 1
+	var mortos := p.getQuest(linha.counter) + 1
+	if mortos > linha.count: return
 	p.setQuest(linha.counter, mortos)
-	p.temp[flag] = avisou
+	if mortos == linha.count:
+		p.message(['Aeee... Já matei todos!', 'Ufa... Ainda bem que acabou!'].pick_random())
+	elif mortos == 1 or mortos % linha.aviso == 0:
+		p.message('%s: %d/%d' % [Registry.getMob(mob.spawn.mobClass).name, mortos, linha.count])
 
 func _lerMobsQuest(rows: Array[Dictionary]) -> Dictionary[int, Array]:
 	var out: Dictionary[int, Array] = {}
@@ -95,6 +84,7 @@ func _lerMobsQuest(rows: Array[Dictionary]) -> Dictionary[int, Array]:
 			'states': Array(row.state.split(',', false)).map(func(s: String) -> int: return s.strip_edges().to_int()),
 			'counter': Enums.Quest.get(row.counter, -1),
 			'count': row.count.to_int(),
+			'aviso': maxi(1, row.aviso.to_int()),
 			'map': row.map,
 		}
 		if linha.quest < 0 or linha.counter < 0 or linha.states.is_empty() or not row.mob.is_valid_int():

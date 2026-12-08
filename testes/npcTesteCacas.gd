@@ -46,8 +46,6 @@ func _ajustar(linha: Dictionary):
 			setQuest(counter, 0 if mortos == 0 else linha.count.to_int() - 1)
 		2: setQuest(quest, 0)
 		_: return
-	# o aviso de "faltam N" volta a sair na próxima morte
-	player.temp.erase(GameDb.AVISO_CACA % counter)
 
 func _registrar():
 	setQuest(Quest.mpQuest, 1)

@@ -108,7 +108,7 @@ func _eventosDeMorte() -> void:
 	await get_tree().process_frame
 	checa(pontos == 1 and p1.getQuest(Q.mobPt) == 1, 'verme: 1 ponto de monstro, o mínimo (%d)' % p1.getQuest(Q.mobPt))
 	checa(p1.getQuest(Q.contaMobs) == 1, 'verme: contaMobs 1 (%d)' % p1.getQuest(Q.contaMobs))
-	checa(mensagens.p1 == PackedStringArray(['Preciso matar mais 14 destes monstros.']), 'verme: aviso %s' % mensagens.p1)
+	checa(mensagens.p1 == PackedStringArray(['Verme: 1/15']), 'verme: aviso %s' % mensagens.p1)
 	checa(verme.isDead() and is_instance_valid(verme) and verme.get_parent() == map, 'verme de spawn continua no mapa, morto')
 	# o escorpião não conta no estado 7 da praia, só no 12
 	_matar(_spawnDe('Escorpião (5)'))
@@ -163,6 +163,17 @@ func _eventosDeMorte() -> void:
 	checa(not is_instance_valid(abelha), 'abelha morta saiu do mapa')
 	p1.runEvent(npc, &'_onColmeia', [colmeia])
 	checa(map.mobCount(abelhas1) == 5, 'colmeia de novo repõe até 5 (%d)' % map.mobCount(abelhas1))
+	# o aviso do ursinho é a cada 25: a 2ª abelha não avisa, a 25ª sim
+	mensagens.p1.clear()
+	for avisos: Array in [[1, []], [24, ['Abelha: 25/1125']]]:
+		p1.setQuest(Q.ursinhoAbelhas, avisos[0])
+		for mob: Mob in map.mobs.values():
+			if mob.event == Mob.eventOf(abelhas1) and not mob.isDead():
+				_matar(mob)
+				break
+		checa(mensagens.p1 == PackedStringArray(avisos[1]), 'abelha %d: avisos %s' % [avisos[0] + 1, mensagens.p1])
+		mensagens.p1.clear()
+	p1.runEvent(npc, &'_onColmeia', [colmeia])
 
 	# killMonster com evento: as abelhas da colmeia 1 somem, as da 2 ficam
 	var exp := p1.baseExp

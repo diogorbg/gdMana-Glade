@@ -51,7 +51,7 @@ Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa
 
 ## `server-data/db/mobsQuest.tsv`
 
-- As contagens das quests de caça, uma linha por monstro e quest: `quest` e `state` (a quest, pelo nome no enum `Quest`, e os estados em que a morte conta, separados por vírgula), `mob` (a classe), `counter` (a quest que guarda a contagem), `count` (o máximo) e `map` (só neste mapa; vazio, em todos). O autoload `db` lê as linhas (Tabela TSV) e conta na recompensa (`docs/combate.md`, "Recompensa"). A linha com erro fica de fora, com o erro no Output.
+- As contagens das quests de caça, uma linha por monstro e quest: `quest` e `state` (a quest, pelo nome no enum `Quest`, e os estados em que a morte conta, separados por vírgula), `mob` (a classe), `counter` (a quest que guarda a contagem), `count` (o máximo), `aviso` (avisa na primeira morte e a cada tantas; vazio, a cada uma) e `map` (só neste mapa; vazio, em todos). O autoload `db` lê as linhas (Tabela TSV) e conta na recompensa (`docs/combate.md`, "Recompensa"). A linha com erro fica de fora, com o erro no Output.
 - Quest nova de caça: uma linha, sem script de mapa. Hoje, as do `_mobs.txt` do 007 do TMW-BR, todas com `map` 007, como lá (os spawns de outros mapas não contavam).
 
 ## `server-data/db/exp.txt` e `statpoint.txt`

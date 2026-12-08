@@ -8,11 +8,12 @@
 # @mob(int): A classe do monstro (o id do mobs.tsv).
 # @counter(string): A quest que guarda a contagem (nome no enum Quest).
 # @count(int): Quantos matar: a contagem para aí.
+# @aviso(int): Avisa na primeira morte e a cada tantas (Abelha: 25/1125). Vazio = a cada uma.
 # @map(string): Só conta neste mapa (o id, como 007). Vazio = em todos.
-quest	state	mob	counter	count	map
-praia	7	1002	contaMobs	15	007
-praia	12	1003	contaMobs	30	007
-pocaoQueimadura	2	1003	mobsQueimaduraEscorpiao	20	007
-cogumelo	2	1013	mobsCogumelo	40	007
-trasgo	8	1018	mobsTrasgo	35	007
-ursinho	1, 2	1049	ursinhoAbelhas	1125	007
+quest	state	mob	counter	count	aviso	map
+praia	7	1002	contaMobs	15		007
+praia	12	1003	contaMobs	30		007
+pocaoQueimadura	2	1003	mobsQueimaduraEscorpiao	20		007
+cogumelo	2	1013	mobsCogumelo	40		007
+trasgo	8	1018	mobsTrasgo	35		007
+ursinho	1, 2	1049	ursinhoAbelhas	1125	25	007
