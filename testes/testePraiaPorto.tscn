@@ -5,6 +5,12 @@
 [ext_resource type="PackedScene" uid="uid://53q7f706fpc8" path="res://server-data/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn" id="4_servidor"]
 [ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://addons/gdMana/server/playerServer.gd" id="5_player"]
 [ext_resource type="PackedScene" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/vilaPescadores.tscn" id="7_vila"]
+[ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://addons/gdMana/server/scriptNode.gd" id="8_node"]
+[ext_resource type="Script" uid="uid://cnyuycynwi1sx" path="res://testes/npcTesteCacas.gd" id="9_cacas"]
+
+[sub_resource type="Resource" id="Resource_cacas"]
+script = ExtResource("9_cacas")
+name = "Caçador de Testes"
 
 [node name="TestePraiaPorto" type="Node2D" unique_id=1135840799]
 script = ExtResource("1_teste")
@@ -19,6 +25,12 @@ cell = Vector2i(63, 32)
 saveMap = "007-4"
 saveCell = Vector2i(101, 20)
 sex = 1
+
+[node name="testeCacas" type="Node2D" parent="Servidor/007" unique_id=1873520461]
+position = Vector2(2368, 768)
+script = ExtResource("8_node")
+npc = SubResource("Resource_cacas")
+sprite = 142
 
 [node name="007-4" parent="Servidor" unique_id=708436211 instance=ExtResource("7_vila")]
 

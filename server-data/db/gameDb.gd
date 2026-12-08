@@ -15,6 +15,9 @@ var useScripts: Dictionary[Enums.Item, Script] = {
 const EXP_POR_PONTO := 7
 const PONTOS_MAX := 100
 
+## A chave do player.temp com o aviso da contagem de cada counter.
+const AVISO_CACA := 'mobsQuest%d'
+
 ## As linhas do mobsQuest.tsv pela classe do monstro: {quest, states, counter,
 ## count, map}.
 var _mobsQuest: Dictionary[int, Array] = {}
@@ -70,7 +73,7 @@ func _contar(p: PlayerServer, mob: Mob, linha: Dictionary) -> void:
 	if linha.map and String(mob.map().name) != linha.map: return
 	var mortos := p.getQuest(linha.counter)
 	# 1 = já disse quantos faltam, 2 = já disse que acabou
-	var flag := 'mobsQuest%d' % linha.counter
+	var flag := AVISO_CACA % linha.counter
 	var avisou: int = p.temp.get(flag, 0)
 	if mortos < linha.count: mortos += 1
 	if mortos == linha.count and avisou != 2:
