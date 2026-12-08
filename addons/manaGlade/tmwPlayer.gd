@@ -80,8 +80,13 @@ var direction := 'down'
 var _layers: Dictionary[int, TmwSprite] = {}
 ## O item mostrado em cada camada, pela posição dela.
 var _items: Dictionary[int, int] = {}
-## Todos os sprites, de trás para a frente (o corpo primeiro).
+## Os sprites na tela, de trás para a frente: os do jogador (o corpo primeiro)
+## ou, na forma de monstro, os do monstro.
 var _sprites: Array[TmwSprite] = []
+## Os sprites do jogador, que a forma de monstro esconde.
+var _ownSprites: Array[TmwSprite] = []
+## A classe do monstro cuja forma o jogador tem (0 = a dele). Ver [method setForm].
+var form := 0
 ## Os pontos que faltam do caminho do walk.
 var _path := PackedVector2Array()
 ## Segundos andando pelo caminho sem sair do lugar (ver STUCK_TIME).
@@ -161,6 +166,7 @@ func _ready() -> void:
 			_layers[layer[0]] = sprite
 		move_child(sprite, body.get_index() + _sprites.size())
 		_sprites.append(sprite)
+	_ownSprites = _sprites.duplicate()
 	_dress()
 
 
@@ -289,11 +295,12 @@ func _interruptSwing() -> void:
 func _newSwing(target: Node2D) -> Swing:
 	var swing := Swing.new()
 	swing.target = target
-	var weapon: int = _items.get(Loc.WEAPON, 0)
+	# na forma de monstro, a arma não aparece: o golpe é o attack dele, sem flecha
+	var weapon: int = _items.get(Loc.WEAPON, 0) if not form else 0
 	var info := TmwItems.infoOf(weapon) if weapon else null
 	swing.action = info.attackAction if info else 'attack'
 	swing.weapon = info if info and info.missile else null
-	var frames := body.frameCountOf(swing.action, direction)
+	var frames := _lead().frameCountOf(swing.action, direction)
 	swing.impactFrame = clampi(IMPACT_FRAME.get(swing.action, frames - 1), 0, maxi(0, frames - 1))
 	return swing
 
@@ -328,7 +335,7 @@ func _animateSwing(now: float) -> void:
 			_swing = null
 			return
 		# o impacto e a volta (os quadros depois dele), no tempo do hold
-		var rest := body.frameCountOf(swing.action, direction) - swing.impactFrame
+		var rest := _lead().frameCountOf(swing.action, direction) - swing.impactFrame
 		var i := swing.impactFrame
 		if swing.hold > 0.0:
 			i += floori((now - swing.impact) / swing.hold * rest)
@@ -358,7 +365,7 @@ func _fireMissile(swing: Swing) -> void:
 ## O quadro da preparação na hora [param now]: os quadros do primeiro até o
 ## do impacto, no tempo do XML esticado ou apertado entre o início e o impacto.
 func _windupFrame(swing: Swing, now: float) -> int:
-	var delays := body.delaysOf(swing.action, direction)
+	var delays := _lead().delaysOf(swing.action, direction)
 	var end := mini(swing.impactFrame, delays.size())
 	var total := 0.0
 	for i in range(swing.firstFrame, end):
@@ -376,7 +383,7 @@ func _windupFrame(swing: Swing, now: float) -> int:
 
 ## A preparação inteira do golpe no tempo do XML (do quadro 0 ao do impacto).
 func _windupOf(swing: Swing) -> float:
-	var delays := body.delaysOf(swing.action, direction)
+	var delays := _lead().delaysOf(swing.action, direction)
 	var total := 0.0
 	for i in mini(swing.impactFrame, delays.size()):
 		total += delays[i]
@@ -551,6 +558,46 @@ func setLook(type: Look, value: int) -> void:
 	match type:
 		Look.HAIR: hairStyle = value
 		Look.HAIR_COLOR: hairColor = value
+
+
+## Toma a forma do monstro [param mobClass] (os sprites do monsters.xml, como o
+## [TmwMob]), ou volta à do jogador com 0. A forma esconde o corpo, o cabelo e o
+## equipamento, que continuam mudando por baixo e voltam com ela. Tem a
+## assinatura do PlayerSession.transformChanged, para ligar direto:
+##   session.transformChanged.connect(player.setForm)
+func setForm(mobClass: int) -> void:
+	if mobClass == form:
+		return
+	_swing = null
+	_nextAt = 0.0
+	for sprite in _sprites:
+		if sprite not in _ownSprites:
+			sprite.queue_free()
+	form = mobClass
+	_sprites = []
+	for entry: Array in TmwMob.infoOf(mobClass).get('sprites', []) if mobClass else []:
+		var sprite := TmwSprite.new()
+		sprite.variant = entry[2]
+		sprite.dye = entry[1]
+		sprite.xmlPath = entry[0]
+		add_child(sprite)
+		move_child(sprite, body.get_index())
+		_sprites.append(sprite)
+	if mobClass and _sprites.is_empty():
+		push_warning('TmwPlayer: o monstro %d não tem sprite no monsters.xml; o jogador fica com a forma dele.' % mobClass)
+	var own := _sprites.is_empty()
+	for sprite in _ownSprites:
+		sprite.visible = own
+	if own:
+		_sprites = _ownSprites.duplicate()
+	for sprite in _sprites:
+		sprite.play('dead' if dead else 'stand', direction, true)
+
+
+## O sprite que dá os quadros e os tempos do golpe: o corpo, ou o primeiro do
+## monstro na forma dele.
+func _lead() -> TmwSprite:
+	return _sprites[0] if _sprites else body
 
 
 ## Vira para um ponto do mapa (ex.: o NPC com quem vai conversar).

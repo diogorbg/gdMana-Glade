@@ -27,12 +27,14 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	effects = player.effects.duplicate()
 	for effect in effects:
 		effectEnds[effect] = Time.get_ticks_msec() + player.effectTimeLeft(effect)
+	transformMob = player.transformMob
 	player.statusChanged.connect(setStat)
 	player.varChanged.connect(_onVarChanged)
 	player.effectStarted.connect(setEffect)
 	player.effectEnded.connect(_onEffectEnded)
 	player.itemChanged.connect(_onItemChanged)
 	player.equipChanged.connect(setEquip)
+	player.transformChanged.connect(setTransform)
 	player.died.connect(died.emit)
 	player.respawned.connect(respawned.emit)
 	player.leveledUp.connect(leveledUp.emit)

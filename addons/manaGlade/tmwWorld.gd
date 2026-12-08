@@ -67,6 +67,7 @@ func setup(session: PlayerSession, view: WorldView) -> void:
 	session.entered.connect(_onEntered)
 	session.equipChanged.connect(player.equip)
 	session.lookChanged.connect(player.setLook)
+	session.transformChanged.connect(player.setForm)
 	session.died.connect(player.die)
 	session.respawned.connect(player.revive)
 	session.leveledUp.connect(_onLeveledUp)
@@ -334,6 +335,7 @@ func _onEntered() -> void:
 		positions[item] = positions.get(item, 0) | loc
 	for item in positions:
 		player.equip(item, positions[item])
+	player.setForm(_session.transformMob)
 
 
 ## Um aviso que sobe de cima da cabeça do jogador, na vez dele na fila.

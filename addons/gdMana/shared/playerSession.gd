@@ -38,6 +38,8 @@ signal lookChanged(type: Look, value: int)
 ## O efeito começou (ou recomeçou) e dura [param msLeft] ms.
 signal effectStarted(effect: int, value: int, msLeft: int)
 signal effectEnded(effect: int)
+## O jogador tomou a forma do monstro [param mobClass] (0 = voltou à dele).
+signal transformChanged(mobClass: int)
 
 ## Os valores do status que o servidor manda (os SP_* do eAthena). Os atributos
 ## são os valores base, e os *_COST, os pontos que o próximo +1 em cada um custa
@@ -80,6 +82,8 @@ var vars: Dictionary[String, Variant] = {}
 ## até quando duram (Time.get_ticks_msec() deste cliente).
 var effects: Dictionary[int, int] = {}
 var effectEnds: Dictionary[int, int] = {}
+## A classe do monstro cuja forma o jogador tem (0 = a dele).
+var transformMob := 0
 
 ## O valor do status (0 = o servidor ainda não mandou).
 func getStat(type: Stat) -> int: return stats.get(type, 0)
@@ -166,3 +170,7 @@ func setEffect(effect: int, value: int, msLeft: int) -> void:
 	elif effects.erase(effect):
 		effectEnds.erase(effect)
 		effectEnded.emit(effect)
+
+func setTransform(mobClass: int) -> void:
+	transformMob = mobClass
+	transformChanged.emit(mobClass)

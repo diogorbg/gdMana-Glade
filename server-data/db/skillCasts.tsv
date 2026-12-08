@@ -23,7 +23,7 @@ cavaleiroForca	#hulk	cavaleiro			{Item.grimoriumAzul: 1}		caster.maxSp / (lv + 1
 magoFogo	#flame	mago		otherPlayer	{Item.grimoriumPurpura: 1}		caster.maxSp / lv	60000 / lv	lv * 2	skill(Skill.trades) >= 1	injure(target, caster.strength * lv)
 necromanteEsqueleto	#summon-sukeruton	necromante			{Item.grimoriumNegro: 1}	{Item.osso: 1}	caster.maxSp / 3	60000 / lv		skill(Skill.trades) >= 1	spawn(1302, lv, 30000)
 druidaCurar	#lum	lum		player	{Item.grimoriumVerde: 1}		caster.maxSp / lv	60000 / lv	lv * 2	skill(Skill.trades) >= 1	instaHeal(target, target.maxHp, 0)
-druidaForma	#larva	versipellis		mob	{Item.grimoriumVerde: 1}		caster.maxSp / 2	60000	lv * 2	skill(Skill.trades) >= 1	monTransform(caster, target.mobClass, 30000 * lv, caster.maxHp * (20 + 10 * lv) / 100)
+druidaForma	#larva	versipellis		mob	{Item.grimoriumVerde: 1}		caster.maxSp / 2	60000	lv * 2	skill(Skill.trades) >= 1	monTransform(caster, target.mobClass, 3600000 * lv, caster.maxHp * (20 + 10 * lv) / 100)
 ninjaPoison	#tsukuru-doku	ninja			{Item.grimoriumRubro: 1}	{Item.frascoVazio: 1, Item.ervaMauva: 15, Item.ferraoEscorpiao: 3}				skill(Skill.trades) >= 1	addItem(Item.venenoDeNinfas, 1)
 paladinoAnjo	#summon-tenshi	paladino			{Item.grimoriumBranco: 1}	{Item.penaDeAnjo: 1}	caster.maxSp / 3	60000 / lv		skill(Skill.trades) >= 1	spawn(1373, lv, 30000)
 ninjaTeleporte	#traslar	ninja	4	otherPlayer	{Item.grimoriumRubro: 1}	{Item.cartaNinja: 1}	caster.maxSp / lv	60000 / lv		skill(Skill.trades) >= 1	warp(caster, location(target))

@@ -579,7 +579,8 @@ func _atributos() -> void:
 	checa(not painel.visible, 'e o F2 esconde')
 
 
-## O L da cena lança o #lum do Veterano (lum 3) nele mesmo.
+## O L da cena lança o #lum do Veterano (lum 3) nele mesmo, e o K, o #larva no
+## monstro selecionado (o jogador se vê como ele).
 func _magia() -> void:
 	print('== Magia ==')
 	p1.hp = p1.maxHp / 2
@@ -591,6 +592,31 @@ func _magia() -> void:
 	p1.hp = 1
 	await tecla(KEY_L)
 	checa(p1.hp == 1, 'de novo, antes da recarga: nada')
+
+	# o K lança o #larva no monstro selecionado, e o jogador se vê como ele
+	p1.hp = p1.maxHp
+	p1.sp = p1.maxSp
+	p1.castUntil = 0
+	p1.setSkill(Enums.Skill.versipellis, 1)
+	await levar(CAMPO)
+	var mob := await criarMob(VERME, CAMPO + Vector2i(1, 0))
+	await tecla(KEY_K)
+	checa(p1.transformMob == 0, 'o K sem monstro selecionado: nada')
+	await cliqueNo(mobDe(mob.id), MOUSE_BUTTON_LEFT, true)
+	await tecla(KEY_K)
+	var jogador := cliente.player
+	var sprite: String = TmwMob.infoOf(VERME).sprites[0][0]
+	checa(p1.transformMob == VERME and jogador.form == VERME, 'o K no Verme selecionado: a forma dele')
+	checa(not jogador.body.visible and not jogador.hair.visible
+		and jogador.get_children().any(func(n: Node) -> bool: return n is TmwSprite and n.visible and n.xmlPath == sprite),
+		'o jogador aparece com o sprite do Verme, sem o corpo e o cabelo')
+	p1.monTransformEnd()
+	await quadros(2)
+	checa(jogador.form == 0 and jogador.body.visible
+		and not jogador.get_children().any(func(n: Node) -> bool: return n is TmwSprite and n.xmlPath == sprite and not n.is_queued_for_deletion()),
+		'no fim da forma, volta o corpo e o Verme sai')
+	await tecla(KEY_ESCAPE)
+	await limparMobs()
 
 
 func _morte() -> void:
