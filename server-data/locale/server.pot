@@ -435,6 +435,10 @@ msgstr ""
 msgid "Cooldown (s)"
 msgstr ""
 
+#: server-data/npcs/items/ovoMonstro.gd:19
+msgid "Only those who know Vinculum can call what is inside the egg."
+msgstr ""
+
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:27
 msgid "Fred the Guide: What would you like to know more about?"
 msgstr ""

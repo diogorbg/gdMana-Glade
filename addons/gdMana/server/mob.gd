@@ -59,7 +59,7 @@ var status: MobStatus
 ## O evento de morte (o npc_event), como o eventOf devolve; vazio = nenhum.
 var event: Array = []
 ## O dono do servo (o master_id; null = selvagem) e quando ele some
-## (Time.get_ticks_msec). Ver Map.summon.
+## (Time.get_ticks_msec; 0 = nunca). Ver Map.summon.
 var master: PlayerServer
 var endsAt := 0
 
@@ -272,7 +272,7 @@ func _search() -> void:
 ## do dono; ataca o monstro que o dono ataca ou, sem ele, o que ataca o dono;
 ## sem alvo, vai atrás do dono.
 func _thinkServant(now: int) -> void:
-	if now >= endsAt or not _onMap(master) or master.isDead():
+	if (endsAt and now >= endsAt) or not _onMap(master) or master.isDead():
 		remove()
 		return
 	if status.mode & MobRes.Mode.CAN_ATTACK: _assist()

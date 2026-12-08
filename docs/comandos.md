@@ -32,7 +32,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `player.useItem(Item.x)` | Usa o item: roda o `_onUse()` do script dele (`ItemUse.setup`) ou os comandos do `ItemRes.useScript`, e aí gasta um. | `pc_useitem` (o `UseScript` do `item_db`) |
 | `itemHeal(hp, sp)` (no `useScript`) | Comando do `useScript` da tabela de itens: soma vida e mana. Por enquanto cura de uma vez (no eAthena, a cura vem aos poucos). | `itemheal` |
 | `addItem(Item.x, n)` (no `useScript`) | Comando do `useScript`: dá itens (ex.: o frasco vazio de volta). | `getitem` |
-| `summon(classe, ms)` (no `useScript`) | Comando do `useScript`: um servo do jogador, pelo `map.summon` (ex.: o Ovo de Abelha, `summon(1049)`). | `summon` (Hercules) |
+| `summon(classe, ms)` (no `useScript`) | Comando do `useScript`: um servo do jogador, pelo `map.summon`. | `summon` (Hercules) |
 | `ItemUse.setup({Item.x: ITEM_X})` | Os itens que se usam por um script (`ITEM_*`, um NPC sem mapa, com o `_onUse`): os que conversam ou esperam. Gastar o item é papel do script. O `usedItem` do script diz qual item foi usado. | `doevent "X::OnUse"` / `callfunc` no `item_db` |
 | `player.equip(Item.x)` | Equipa o item (o jogador precisa ter) nas posições do `loc` dele, tirando o que estava lá (a arma de duas mãos tira o escudo, e vice-versa). Confere o gênero e o nível mínimo (`lvl`); ignora o pedido durante a conversa e com o jogador morto. O item equipado continua no inventário. | `pc_equipitem` (o pedido do cliente) |
 | `player.unequip(Item.x)` | Tira o item do corpo (ele fica no inventário). Também ignorado durante a conversa e com o jogador morto. | `pc_unequipitem` |
@@ -75,7 +75,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `npc` + `event` no `MobSpawnNode`: `func _onColmeia(mob: Mob)` | Evento de morte: a função do NPC roda na cópia de quem matou e recebe o `Mob` (`docs/combate.md`, "Monstros nos scripts"). | `Mob007::On1337_1` |
 | `map.monster(x, y, classe, n, _onKill)` / `map.areaMonster(x0, y0, x1, y1, classe, n, _onKill)` | Monstros que não renascem; o evento (opcional) é uma função do script, com ou sem `.bind`. | `monster` / `areamonster` |
 | `map.killMonster(_onKill)` / `map.killMonster()` | Somem os monstros com o evento, sem exp nem drops / todos os que não renascem, menos os servos. | `killmonster` / `killmonster ..., "All"` |
-| `map.summon(player, classe, ms, n)` | Monstros que lutam pelo jogador por `ms` ms (`docs/combate.md`, "Servos"). | `summon` (Hercules) |
+| `map.summon(player, classe, ms, n)` | Monstros que lutam pelo jogador por `ms` ms (`Map.FOREVER`, sem tempo; `docs/combate.md`, "Servos"). | `summon` (Hercules) |
 | `map.mobCount(_onKill)` | Os vivos com o evento. Sem o -1 do eAthena: o morto não conta, nem no evento dele. | `mobcount` |
 | `player.message('texto')` | Aviso só para o jogador (sinal `messaged`). | `message strcharinfo(0), ...` |
 | Nó `WarpNode` no mapa (`destMap`, `destCell`, `size`) | Warp de tile: quem entra na área andando vai para o destino. `size` é o `xs,ys` + 2 (`-1,-1` = 1x1). | `warp` dos `_warps.txt` |
@@ -125,7 +125,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `map.grid` (`MapGrid`) / `map.isWall(cell)` / `map.findPath(de, para)` | As paredes do mapa (o `.gat` do eAthena; no TMW-BR, salvas pelo `bakeTmx.gd` em `server-data/maps/`) / se o tile é parede ou fora do mapa / o caminho tile a tile desviando delas (o mesmo do cliente). |
 | `map.randomFreeCell()` / `map.landingCell(cell)` | Um tile livre sorteado (o `pc_randomwarp`) / onde quem chega ao tile fica de fato (o `pc_setpos`: parede, fora do mapa ou (0, 0) = sorteado). |
 | `map.npcList()` / `map.npcChanged(id, ligado)` | Os NPCs com aparência, como o cliente os desenha (`id`, `name`, `sprite`, `cell`, `enabled`) / sinal de NPC ligado ou desligado (chega ao cliente pelo `player.world`). |
-| `map.mobs`, `getMob(id)`, `mobList()`, `checkRange(...)`; sinais `mobSpawned`, `mobWalked`, `mobDied`, `playerHitMob`, `mobHitPlayer` | Os monstros do mapa e os avisos, que chegam ao cliente pelo `player.world` (`docs/combate.md`). |
+| `map.mobs`, `getMob(id)`, `mobList()`, `servantsOf(player)`, `checkRange(...)`; sinais `mobSpawned`, `mobWalked`, `mobDied`, `playerHitMob`, `mobHitPlayer` | Os monstros do mapa e os avisos, que chegam ao cliente pelo `player.world` (`docs/combate.md`). |
 | `Registry.setupMobs(MobRes.readRows(linhas))` | A tabela de monstros do jogo (`MobRes`; `docs/combate.md`). |
 | `Registry.setupSkills(enum, linhas)` / `Spell.setup(Spell.readRows(linhas))` | O enum de skills e o `maxLevel`, o `requires` e o `stats` de cada uma / as magias do jogo (`docs/gdmana.md`, "Personagem" e "Magias"). |
 | `Mob.setupReward(func(player, mob, share))` / `mob.expFor(share)` | O que cada jogador ganha pela morte de um monstro (padrão: só a exp do nível) / a exp do monstro para a parte `share` do jogador (`docs/combate.md`, "Recompensa"). |

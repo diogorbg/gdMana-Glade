@@ -13,4 +13,5 @@ enum Skill {
 	necromante = 405,
 	lum = 420,
 	versipellis = 421,
+	vinculum = 422,
 }

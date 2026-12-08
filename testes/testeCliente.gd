@@ -489,6 +489,8 @@ func _itens() -> void:
 	await acao('pickup')
 	await quadros(10)
 	Input.action_release('pickup')
+	# os avisos saem um a um (TmwWorld.NOTICE_INTERVAL): os da coleta anterior vêm antes
+	await ate(func() -> bool: return 'O item é de outra pessoa.' in textos, 8.0)
 	var recusas := Array(textos).count('O item é de outra pessoa.')
 	checa(p1.items[Item.flecha] == antes + 7 and recusas > 0, 'o item de outro não vem, e avisa')
 	checa(recusas <= 2, 'segurada, a tecla não repete o pedido recusado (%d avisos)' % recusas)
@@ -544,7 +546,7 @@ func _avisos() -> void:
 	checa('Olá!' in textos, 'o message sobe do jogador')
 	p1.getExp(p1.nextBaseExp() - p1.baseExp)
 	await quadros(2)
-	checa('nível 51!' in textos and mostra('StatusBars', 'Nível 51'), 'o nível novo aparece')
+	checa(await ate(func() -> bool: return 'nível 51!' in textos, 8.0) and mostra('StatusBars', 'Nível 51'), 'o nível novo aparece')
 	var fred := npcDe('fred')
 	servidor().disableNpc('fred')
 	checa(not fred.visible, 'o NPC desligado some')

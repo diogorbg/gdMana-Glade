@@ -5,7 +5,7 @@ extends Node
 ## do db (os Pontos de Monstro, o mobsQuest.tsv e o Elixir da Sabedoria), a
 ## Verônica (que
 ## troca os pontos dos monstros), as cartolas do Miraj (o npcTalk) e a forma
-## de monstro (monTransform) e os servos (summon). Termina com "N verificação(ões) ok" ou as falhas, e
+## de monstro (monTransform), os servos (summon) e os ovos de monstro. Termina com "N verificação(ões) ok" ou as falhas, e
 ## sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeMobs.tscn
 
@@ -484,17 +484,76 @@ func _servos() -> void:
 	Spell.Effect.new(p1, 2, null).spawn(ESQUELETO, 2, 30000)
 	checa(_servosDe(p1) == antes + 2, 'o spawn do effect: 2 servos do lançador')
 
-	# o ovo: o useScript summon(1049) chama o servo e gasta o ovo
-	const OVO := Enums.Item.ovoAbelha
+	# o summon do useScript
 	antes = _servosDe(p1)
-	p1.addItem(OVO, 1)
-	await p1.useItem(OVO)
-	checa(_servosDe(p1) == antes + 1 and p1.countItem(OVO) == 0, 'o ovo de abelha chama o servo e é gasto')
-	var abelhas := map.mobs.values().filter(func(m: Mob) -> bool: return m.master == p1 and m.mobClass == 1049)
-	checa(abelhas.size() == 1 and abelhas[0].endsAt > 0, 'o servo do ovo é uma abelha, com tempo')
-	for mob: Mob in map.mobs.values():
-		if mob.master: mob.remove()
+	ItemUse.Commands.new(p1, 0).summon(ESQUELETO, 30000)
+	checa(_servosDe(p1) == antes + 1, 'o summon do useScript: 1 servo do jogador')
+	for mob in map.servantsOf(p1): mob.remove()
 	await get_tree().process_frame
+	await _ovos()
+
+# --- Os ovos de monstro (ITEM_OvoMonstro) ------------------------------------
+
+const ABELHA := 1049
+
+func _ovos() -> void:
+	print('\n== Ovos de monstro ==')
+	const OVO := Enums.Item.ovoAbelha
+	const VINCULUM := Enums.Skill.vinculum
+	p1.addItem(OVO, 1)
+	p1.setSkill(VINCULUM, 0)
+	mensagens['p1'].clear()
+	await p1.useItem(OVO)
+	checa(map.servantsOf(p1).is_empty() and mensagens['p1'].size() == 1, 'sem o Vinculum, o ovo não chama e avisa')
+
+	p1.setSkill(VINCULUM, 1)
+	await p1.useItem(OVO)
+	var abelha := _companheiro(ABELHA)
+	checa(abelha and abelha.endsAt == 0 and p1.countItem(OVO) == 1, 'o ovo chama a abelha, sem tempo, e não se gasta')
+	if abelha:
+		abelha._thinkServant(Time.get_ticks_msec() + 1000 * 60 * 60 * 24)
+		checa(is_instance_valid(abelha) and not abelha.isDead(), 'a abelha não some com o tempo')
+	await p1.useItem(OVO)
+	checa(not _companheiro(ABELHA), 'o mesmo ovo de novo guarda a abelha')
+
+	# Vinculum 1: um companheiro; o ovo de outro troca
+	var verme: Mob = map.summon(p1, VERME, Map.FOREVER)[0]
+	var temporario: Mob = map.summon(p1, ESQUELETO, 60000)[0]
+	await p1.useItem(OVO)
+	checa(verme.isDead() and _companheiro(ABELHA) and not temporario.isDead(), 'no Vinculum 1, o ovo troca o companheiro (o servo com tempo não conta)')
+
+	# Vinculum 2: dois
+	p1.setSkill(VINCULUM, 2)
+	await p1.useItem(OVO)
+	map.summon(p1, VERME, Map.FOREVER)
+	await p1.useItem(OVO)
+	checa(_companheiro(ABELHA) and _companheiro(VERME), 'no Vinculum 2, a abelha e o verme juntos')
+
+	# o warp leva os servos, com o tempo que faltava
+	var outro := Map.new()
+	outro.name = 'outro'
+	add_child(outro)
+	var antes := map.servantsOf(p1).size()
+	p1.warp('outro', 10, 10)
+	await get_tree().process_frame
+	var la := outro.servantsOf(p1)
+	var tempos := la.map(func(m: Mob) -> int: return m.endsAt)
+	checa(la.size() == antes and map.servantsOf(p1).is_empty() and tempos.count(0) == 2,
+		'o warp leva os %d servos (os companheiros, sem tempo)' % antes)
+	p1.warp('007', 58, 77)
+	await get_tree().process_frame
+	checa(map.servantsOf(p1).size() == antes, 'e os traz de volta')
+	outro.queue_free()
+	for mob in map.servantsOf(p1): mob.remove()
+	p1.delItem(OVO, 1)
+	p1.setSkill(VINCULUM, 0)
+	await get_tree().process_frame
+
+## O companheiro (servo sem tempo) do p1 da classe [param classe], ou null.
+func _companheiro(classe: int) -> Mob:
+	for m in map.servantsOf(p1):
+		if m.mobClass == classe and not m.endsAt: return m
+	return null
 
 func _servosDe(p: PlayerServer) -> int:
 	var n := 0

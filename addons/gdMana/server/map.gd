@@ -27,6 +27,8 @@ const PICKUP_SAFETY_ZONE := 20
 ## summon_spell do magic.conf) e duram SUMMON_TIME ms sem tempo dito (o do Hercules).
 const SUMMON_RADIUS := 2
 const SUMMON_TIME := 60000
+## O ms do summon para o servo que não some com o tempo (o companheiro).
+const FOREVER := -1
 
 # Os sinais são para o servidor. Cada um também vai aos jogadores do mapa pelo
 # WorldChannel deles (ver _init), que é por onde o cliente fica sabendo.
@@ -180,15 +182,23 @@ func areaMonster(x0: int, y0: int, x1: int, y1: int, mobClass: int, amount := 1,
 ## O summon do Hercules (e o spawn das magias do tmwAthena, com o servo):
 ## [param amount] monstros da classe [param mobClass], a até SUMMON_RADIUS
 ## tiles de [param master], que lutam por ele por [param ms] ms (0 =
-## SUMMON_TIME). Não renascem, não dão exp nem drops, e somem com a morte ou a
-## saída do dono (docs/combate.md, "Servos"). Devolve os monstros.
+## SUMMON_TIME; FOREVER, sem tempo). Não renascem, não dão exp nem drops,
+## acompanham o warp do dono e somem com a morte ou a saída dele do jogo
+## (docs/combate.md, "Servos"). Devolve os monstros.
 ##   map.summon(player, 1302, 30000)
 func summon(master: PlayerServer, mobClass: int, ms := 0, amount := 1) -> Array[Mob]:
 	if not master or master.get_parent() != self:
 		_scriptError('summon: o dono precisa estar neste mapa')
 		return []
 	return _spawnTemporary(freeCells(master.cell, SUMMON_RADIUS, amount), mobClass, Callable(), 'summon',
-		master, ms if ms > 0 else SUMMON_TIME)
+		master, SUMMON_TIME if ms == 0 else ms)
+
+## Os servos vivos de [param master] neste mapa, do mais antigo ao mais novo.
+func servantsOf(master: PlayerServer) -> Array[Mob]:
+	var out: Array[Mob] = []
+	for mob: Mob in mobs.values():
+		if mob.master == master and not mob.isDead(): out.append(mob)
+	return out
 
 ## [param amount] tiles livres sorteados a até [param radius] tiles de [param center].
 func freeCells(center: Vector2i, radius: int, amount: int) -> Array[Vector2i]:
@@ -232,7 +242,7 @@ func _spawnTemporary(cells: Array[Vector2i], mobClass: int, event: Callable, cal
 		mob.spawn = spawn
 		mob.event = e
 		mob.master = master
-		mob.endsAt = Time.get_ticks_msec() + ms
+		mob.endsAt = Time.get_ticks_msec() + ms if ms > 0 else 0
 		mob.add_child(spawn)
 		mob.name = '%s_%d' % [caller, mobClass]
 		add_child(mob, true)

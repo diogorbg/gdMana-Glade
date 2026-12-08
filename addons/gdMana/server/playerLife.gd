@@ -257,7 +257,8 @@ func _isWalking() -> bool:
 ## atual (o pc_randomwarp; sem o Map.grid, não sai do lugar e devolve false).
 ## Como o pc_setpos, o destino em parede, fora do mapa ou o (0, 0) vira um tile
 ## livre sorteado do mapa de destino (Map.landingCell).
-## Quem chega fica invencível por INVINCIBLE_TIME (ver invincibleUntil).
+## Quem chega fica invencível por INVINCIBLE_TIME (ver invincibleUntil), e os
+## servos vão junto.
 func warp(mapId: String, x: int, y: int) -> bool:
 	if mapId in ['SavePoint', 'Save']:
 		if not saveMap:
@@ -275,6 +276,8 @@ func warp(mapId: String, x: int, y: int) -> bool:
 	if not to:
 		_error("warp: o mapa '%s' não está carregado." % mapId)
 		return false
+	var servants: Array[Mob] = []
+	if from and to != from: servants = from.servantsOf(self)
 	if to != from:
 		_forgetOtherCopies()
 		_touchedNpc = ''
@@ -287,8 +290,17 @@ func warp(mapId: String, x: int, y: int) -> bool:
 	# a próxima pausa do script não é repetida: o jogador viu o warp
 	if currentNpc and currentNpc in copies: copies[currentNpc]._markShown()
 	to.sendMap(self)
+	_bringServants(servants, to)
 	warped.emit(to, cell)
 	return true
+
+## Os servos vão com o dono para o mapa novo, com o tempo que faltava.
+func _bringServants(servants: Array[Mob], to: Map) -> void:
+	var now := Time.get_ticks_msec()
+	for s in servants:
+		var ms := s.endsAt - now if s.endsAt else Map.FOREVER
+		s.remove()
+		if ms > 0 or ms == Map.FOREVER: to.summon(self, s.mobClass, ms)
 
 ## Esquece as cópias dos NPCs, menos a da conversa atual (ver warp).
 func _forgetOtherCopies() -> void:

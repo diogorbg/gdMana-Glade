@@ -114,8 +114,8 @@ func _lancar(p: PlayerServer) -> void:
 ## A coluna requires do skills.tsv e a árvore de uma classe, com uma tabela de
 ## mentira (a do jogo volta no fim).
 func _requires() -> void:
-	checa(Registry.skillNames.get(S.druida) == 'Druid' and Registry.skillRequires == {S.lum: S.druida, S.versipellis: S.druida}
-		and Registry.skillTree(S.druida) == [S.druida, S.lum, S.versipellis], 'o name do skills.tsv, e o lum e o versipellis dependem do druida')
+	checa(Registry.skillNames.get(S.druida) == 'Druid' and Registry.skillRequires == {S.lum: S.druida, S.versipellis: S.druida, S.vinculum: S.druida}
+		and Registry.skillTree(S.druida) == [S.druida, S.lum, S.versipellis, S.vinculum], 'o name do skills.tsv, e o lum, o versipellis e o vinculum dependem do druida')
 	Registry.setupSkills(S, [
 		{'id': S.druida, 'key': 'druida', 'name': 'Druid', 'requires': ''},
 		{'id': S.mago, 'key': 'mago', 'name': 'Mage', 'requires': 'ninja'},

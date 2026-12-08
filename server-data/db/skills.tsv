@@ -27,3 +27,4 @@ id	key	name	kind	maxLevel	requires	stats	start
 405	necromante	Necromancer	class	5			
 420	lum	Lum	active	3	druida	{INT: 5 + 5 * lv, VIT: 15 + 5 * lv}	
 421	versipellis	Versipellis	active	3	druida	{INT: 5 + 5 * lv, VIT: 15 + 5 * lv}	
+422	vinculum	Vinculum	active	3	druida	{INT: 5 + 5 * lv, VIT: 15 + 5 * lv}	
