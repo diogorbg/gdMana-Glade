@@ -80,7 +80,7 @@ p.setVar(PlayerSession.JOB_EXP_VAR, p.getVar(PlayerSession.JOB_EXP_VAR) + mob.ex
 
 ## Servos
 
-O monstro que luta por um jogador: o `summon` do Hercules e o `spawn` das magias do tmwAthena com o `MONSTER_ATTITUDE_SERVANT` (`magic-stmt.c:625`). Nos dois, `Mob.master` é o dono (`null` = selvagem) e `Mob.endsAt`, quando ele some.
+O monstro que luta por um jogador: o `summon` do Hercules (também no `useScript` dos itens, como nos ovos de monstro) e o `spawn` das magias do tmwAthena com o `MONSTER_ATTITUDE_SERVANT` (`magic-stmt.c:625`). Nos dois, `Mob.master` é o dono (`null` = selvagem) e `Mob.endsAt`, quando ele some.
 
 - **`map.summon(dono, classe, ms := 0, n := 1)`**: `n` monstros temporários, cada um num tile livre sorteado a até `Map.SUMMON_RADIUS` (2) tiles do dono (o `rbox` do `summon_spell` do `magic.conf`; os tiles como no `areaMonster`), por `ms` ms (0 = `SUMMON_TIME`, 60 s, o padrão do Hercules). Devolve os `Mob`. Dono fora do mapa é erro, com a linha do NPC. Nas magias, é o comando `spawn(classe, n, ms)` do `effect` (`docs/gdmana.md`, "Magias").
 - **Fim:** some (`remove`, sem exp, drops nem evento) quando o tempo acaba ou o dono morre, sai do mapa ou do jogo. O `killMonster()` sem evento não o leva.

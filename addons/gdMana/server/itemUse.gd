@@ -41,6 +41,13 @@ class Commands extends RefCounted:
 	func addItem(item: int, amount := 1) -> bool:
 		return player.addItem(item, amount)
 
+	## summon do Hercules: um servo da classe `mobClass`, que luta pelo jogador
+	## por `ms` ms (0 = Map.SUMMON_TIME). Ex.: o ovo de um monstro.
+	func summon(mobClass: int, ms := 0) -> void:
+		var map := player.get_parent() as Map
+		if map: map.summon(player, mobClass, ms)
+		else: ItemUse._error('summon: %s não está num mapa' % player.playerName)
+
 ## Nome com que o texto do useScript vê o enum de itens do jogo (Item.x).
 const ITEM_INPUT := 'Item'
 

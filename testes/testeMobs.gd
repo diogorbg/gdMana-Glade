@@ -483,6 +483,15 @@ func _servos() -> void:
 	var antes := _servosDe(p1)
 	Spell.Effect.new(p1, 2, null).spawn(ESQUELETO, 2, 30000)
 	checa(_servosDe(p1) == antes + 2, 'o spawn do effect: 2 servos do lançador')
+
+	# o ovo: o useScript summon(1049) chama o servo e gasta o ovo
+	const OVO := Enums.Item.ovoAbelha
+	antes = _servosDe(p1)
+	p1.addItem(OVO, 1)
+	await p1.useItem(OVO)
+	checa(_servosDe(p1) == antes + 1 and p1.countItem(OVO) == 0, 'o ovo de abelha chama o servo e é gasto')
+	var abelhas := map.mobs.values().filter(func(m: Mob) -> bool: return m.master == p1 and m.mobClass == 1049)
+	checa(abelhas.size() == 1 and abelhas[0].endsAt > 0, 'o servo do ovo é uma abelha, com tempo')
 	for mob: Mob in map.mobs.values():
 		if mob.master: mob.remove()
 	await get_tree().process_frame
