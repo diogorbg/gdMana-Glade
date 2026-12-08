@@ -171,15 +171,26 @@ func runEvent(npc: ScriptRes, method: StringName, args: Array) -> void:
 
 ## A magia dita no chat (o magic_message do eAthena): `word` é a palavra
 ## ('#lum') e `targetName`, o nome do alvo. Como lá, o nome vazio ou de quem não
-## está (aqui, no mapa) faz do próprio jogador o alvo. Devolve se a magia saiu;
+## está (aqui, no mapa) faz do próprio jogador o alvo. Na magia que aceita
+## monstro, o nome que não é de jogador acha o monstro vivo mais perto com esse
+## nome (o da tabela, sem diferenciar maiúsculas). Devolve se a magia saiu;
 ## o motivo de não sair vai para o console. Ver Spell.cast.
 func castSpell(word: String, targetName := '') -> bool:
 	var spell := Spell.byWord(word)
 	if not spell or not _canAct('castSpell'): return false
-	var subject: PlayerServer = self
+	var subject: Node = self
 	if targetName:
-		for p in (get_parent() as Map).players():
+		var map := get_parent() as Map
+		for p in map.players():
 			if p.playerName == targetName: subject = p
+		if subject == self and spell.target in [Spell.Target.MOB, Spell.Target.BEING]:
+			var best := -1
+			for mob: Mob in map.mobs.values():
+				var d := Map.distance(cell, mob.cell)
+				if not mob.isDead() and (best < 0 or d < best) \
+						and Registry.getMob(mob.mobClass).name.nocasecmp_to(targetName) == 0:
+					subject = mob
+					best = d
 	var fail := spell.cast(self, subject)
 	if fail: debugVar('%s: %s não saiu (%s).' % [playerName, word, Spell.Fail.find_key(fail)])
 	return fail == Spell.Fail.OK

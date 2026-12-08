@@ -397,7 +397,7 @@ msgid "Activate"
 msgstr "Ativar"
 
 #: server-data/npcs/items/grimoriumVerde.gd:45
-#: server-data/npcs/items/grimoriumVerde.gd:74
+#: server-data/npcs/items/grimoriumVerde.gd:76
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:109
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
 msgid "Skill"
@@ -422,26 +422,30 @@ msgstr "Atributos"
 msgid "Heals all of the target's life. Say the word with a player's name; alone, it heals you."
 msgstr "Cura toda a vida do alvo. Diga a palavra com o nome de um jogador; sozinha, cura você."
 
-#: server-data/npcs/items/grimoriumVerde.gd:74
+#: server-data/npcs/items/grimoriumVerde.gd:62
+msgid "You take the monster's shape for a while, and those of its kind won't come after you. Taking too much damage breaks the shape. Say the word with the monster's name."
+msgstr"Você toma a forma do monstro por um tempo, e os da espécie dele não vêm atrás de você. Apanhar demais desfaz a forma. Diga a palavra com o nome do monstro."
+
+#: server-data/npcs/items/grimoriumVerde.gd:76
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
 msgid "Word"
 msgstr "Palavra"
 
-#: server-data/npcs/items/grimoriumVerde.gd:74
+#: server-data/npcs/items/grimoriumVerde.gd:76
 msgid "Effect"
 msgstr "Efeito"
 
-#: server-data/npcs/items/grimoriumVerde.gd:74
+#: server-data/npcs/items/grimoriumVerde.gd:76
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
 msgid "Mana"
 msgstr "Mana"
 
-#: server-data/npcs/items/grimoriumVerde.gd:74
+#: server-data/npcs/items/grimoriumVerde.gd:76
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
 msgid "Range (tiles)"
 msgstr "Alcance (tiles)"
 
-#: server-data/npcs/items/grimoriumVerde.gd:74
+#: server-data/npcs/items/grimoriumVerde.gd:76
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
 msgid "Cooldown (s)"
 msgstr "Recarga (s)"

@@ -58,6 +58,8 @@ func _magias(skills: Array[int]) -> MarkdownText:
 	var efeitos := {
 		# Cura toda a vida do alvo. Diga a palavra com o nome de um jogador; sozinha, cura você.
 		'druidaCurar': l("Heals all of the target's life. Say the word with a player's name; alone, it heals you."),
+		# Você toma a forma do monstro por um tempo, e os da espécie dele não vêm atrás de você. Apanhar demais desfaz a forma. Diga a palavra com o nome do monstro.
+		'druidaForma': l("You take the monster's shape for a while, and those of its kind won't come after you. Taking too much damage breaks the shape. Say the word with the monster's name."),
 	}
 	var linhas := []
 	for magia in Spell.all():

@@ -39,8 +39,9 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `map.makeItem(Item.x, n, x, y)` | Solta itens no chão do mapa, sem dono (`docs/gdmana.md`, "Itens no chão"). | `makeitem` |
 | `player.takeItem(id)` / `player.dropItem(Item.x, n)` | O "pegar" e o "largar" do cliente. | `pc_takeitem` / `pc_dropitem` |
 | `player.attack(mobId)` / `player.stopAttack()` | O ataque contínuo do cliente (`docs/combate.md`). | `pc_attack` / `pc_stopattack` |
-| `player.castSpell('#lum', alvo)` | Lança a magia pela palavra, no jogador `alvo` (vazio = ele mesmo), conferindo e gastando o que a tabela pede (`docs/gdmana.md`, "Magias"). | `magic_message` (a palavra no chat) |
+| `player.castSpell('#lum', alvo)` | Lança a magia pela palavra, no jogador `alvo` (vazio = ele mesmo) ou, se ela aceita monstro, no monstro mais perto com esse nome, conferindo e gastando o que a tabela pede (`docs/gdmana.md`, "Magias"). | `magic_message` (a palavra no chat) |
 | `instaHeal(alvo, hp, sp)` (no `effect` das magias) | Comando do `effect`: soma vida e mana ao alvo, de uma vez. | `instaheal` (`magic.conf`) |
+| `monTransform(jogador, classe, ms, limiteDeVida)` (no `effect` das magias) | Comando do `effect`: o `player.monTransform`. Ex.: `monTransform(caster, target.mobClass, 30000 * lv, caster.maxHp / 4)`. | `montransform` (Hercules) |
 | `player.getEquipId(Loc.WEAPON)` | O item equipado na posição (`ItemRes.Loc`), ou **0** se ela está vazia (no eAthena, -1). `equip_hand1` = `Loc.WEAPON`, `equip_hand2` = `Loc.SHIELD`. | `getequipid` |
 | `player.isEquipped(Item.x)` | Se o item está equipado. | `isequipped` (Hercules, com um item) |
 | `await page('livroLilit')` | Mostra uma página em Markdown (livro, tabela, tutorial) e espera o jogador fechar (`docs/gdmana.md`, "Páginas"). | `readbook` (Hercules, parecido) |

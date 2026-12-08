@@ -45,6 +45,9 @@ static var _reward := Callable()
 
 var id := 0
 var spawn: MobSpawnNode
+## A classe (o id do Registry.getMob), que o effect das magias lê.
+var mobClass: int:
+	get: return spawn.mobClass
 var cell := Vector2i.ZERO
 ## Novo a cada nascimento.
 var status: MobStatus

@@ -12,4 +12,5 @@ enum Skill {
 	paladino = 404,
 	necromante = 405,
 	lum = 420,
+	versipellis = 421,
 }

@@ -2,7 +2,7 @@ extends Node
 
 ## As magias do skillCasts.tsv (Spell) e o maxLevel, o requires e o stats do skills.tsv: a leitura da tabela, as fórmulas pelo
 ## nível da skill, o que impede o lançamento (checkCast), o lançamento do #lum
-## (cast) e os erros de linha.
+## (cast), o do #larva (num monstro, com o monTransform) e os erros de linha.
 ## Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver
 ## docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeMagias.tscn
@@ -27,6 +27,7 @@ func _ready() -> void:
 	_formulas(p)
 	_lancar(p)
 	_lum(map)
+	_larva(map)
 	_erros()
 	_requires()
 	_atributos()
@@ -43,8 +44,8 @@ func _ready() -> void:
 
 func _tabela() -> void:
 	var keys := Spell.all().map(func(s: Spell) -> String: return s.key)
-	checa(keys == ['cavaleiroForca', 'magoFogo', 'necromanteEsqueleto', 'druidaCurar', 'ninjaPoison',
-		'paladinoAnjo', 'ninjaTeleporte'], 'as 7 magias de classe, na ordem: %s' % [keys])
+	checa(keys == ['cavaleiroForca', 'magoFogo', 'necromanteEsqueleto', 'druidaCurar', 'druidaForma',
+		'ninjaPoison', 'paladinoAnjo', 'ninjaTeleporte'], 'as 7 magias de classe e o #larva, na ordem: %s' % [keys])
 	var flame := Spell.byWord('#flame')
 	checa(flame and flame.key == 'magoFogo' and flame.skill == S.mago and flame.level == 1
 		and flame.target == Spell.Target.OTHER_PLAYER, 'byWord(#flame)')
@@ -113,8 +114,8 @@ func _lancar(p: PlayerServer) -> void:
 ## A coluna requires do skills.tsv e a árvore de uma classe, com uma tabela de
 ## mentira (a do jogo volta no fim).
 func _requires() -> void:
-	checa(Registry.skillNames.get(S.druida) == 'Druid' and Registry.skillRequires == {S.lum: S.druida}
-		and Registry.skillTree(S.druida) == [S.druida, S.lum], 'o name do skills.tsv, e o lum depende do druida')
+	checa(Registry.skillNames.get(S.druida) == 'Druid' and Registry.skillRequires == {S.lum: S.druida, S.versipellis: S.druida}
+		and Registry.skillTree(S.druida) == [S.druida, S.lum, S.versipellis], 'o name do skills.tsv, e o lum e o versipellis dependem do druida')
 	Registry.setupSkills(S, [
 		{'id': S.druida, 'key': 'druida', 'name': 'Druid', 'requires': ''},
 		{'id': S.mago, 'key': 'mago', 'name': 'Mage', 'requires': 'ninja'},
@@ -177,10 +178,48 @@ func _lum(map: Map) -> void:
 	ferido.cell = d.cell + Vector2i(1, 0)
 	checa(flame.cast(d, ferido) == Fail.EFFECT and d.sp == d.maxSp and d.castUntil == 0,
 		'o injure ainda não existe: EFFECT, sem gastar (erro esperado)')
-	checa('instaHeal' in Spell.commandNames() and 'skill' not in Spell.commandNames(),
+	checa('instaHeal' in Spell.commandNames() and 'monTransform' in Spell.commandNames()
+		and 'skill' not in Spell.commandNames(),
 		'os comandos: %s' % [Spell.commandNames()])
 	d.free()
 	ferido.free()
+
+## O #larva: o monstro como alvo, pelo nome, e o monTransform do effect.
+func _larva(map: Map) -> void:
+	var d := _jogador(map, 'Druida')
+	var outro := _jogador(map, 'Outro')
+	var larva := Spell.byWord('#larva')
+	checa(larva.target == Spell.Target.MOB and larva.skill == S.versipellis, '#larva: skill versipellis, alvo mob')
+	d.setSkill(S.trades, 1)
+	d.setSkill(S.druida, 1)
+	d.setSkill(S.versipellis, 1)
+	d.addItem(I.grimoriumVerde)
+	d.sp = d.maxSp
+	d.cell = Vector2i(10, 10)
+	outro.cell = Vector2i(10, 11)
+	var perto: Mob = map.monster(11, 10, 1008)[0]
+	var longe: Mob = map.monster(14, 10, 1008)[0]
+	checa(not d.castSpell('#larva') and d.sp == d.maxSp, 'sem nome: o próprio druida não serve (TARGET), sem gastar')
+	checa(not d.castSpell('#larva', 'Outro') and d.transformMob == 0, 'o nome de um jogador: TARGET')
+	checa(not d.castSpell('#larva', 'Escorpião') and d.transformMob == 0, 'nenhum monstro com o nome no mapa: TARGET')
+	var antes := Time.get_ticks_msec()
+	checa(d.castSpell('#larva', 'limo vermelho') and d.transformMob == 1008,
+		'pelo nome, sem diferenciar maiúsculas, o mais perto (o outro está fora do alcance 2)')
+	checa(d.transformHpLeft == d.maxHp * 30 / 100 and d.transformEnds - antes >= 30000,
+		'versipellis 1: 30 s, e acaba depois de perder 30%% da vida (%d de %d)' % [d.transformHpLeft, d.maxHp])
+	checa(d.sp == d.maxSp - d.maxSp / 2 and d.countItem(I.grimoriumVerde) == 1, 'gasta metade da mana, e o grimório fica')
+	d.monTransformEnd()
+	d.castUntil = 0
+	d.sp = d.maxSp
+	perto.remove()
+	checa(larva.cast(d, perto) == Fail.TARGET, 'o monstro morto: TARGET')
+	checa(not d.castSpell('#larva', 'Limo Vermelho') and d.transformMob == 0, 'só o de longe, a 4 tiles: RANGE')
+	d.setSkill(S.versipellis, 2)
+	checa(d.castSpell('#larva', 'Limo Vermelho') and d.transformHpLeft == d.maxHp * 40 / 100,
+		'versipellis 2 (alcance 4): alcança, e aguenta 40%% da vida')
+	longe.remove()
+	d.free()
+	outro.free()
 
 func _jogador(map: Map, nome: String) -> PlayerServer:
 	var p := PlayerServer.new()
@@ -221,7 +260,7 @@ func _erros() -> void:
 	var comRepetida := todas.duplicate()
 	comRepetida.append(repetida)
 	Spell.setup(comRepetida)
-	checa(Spell.all().size() == 7 and Spell.byWord('#flame').key == 'magoFogo',
+	checa(Spell.all().size() == 8 and Spell.byWord('#flame').key == 'magoFogo',
 		'word repetida fica de fora (erro esperado)')
 	Spell.setup(todas)
 

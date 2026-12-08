@@ -51,11 +51,11 @@ class Context extends RefCounted:
 ## daqui que não são do Context).
 ##   instaHeal(target, target.maxHp, 0)
 class Effect extends Context:
-	## O alvo (null na magia sem alvo).
-	var target: PlayerServer
+	## O alvo: um PlayerServer ou um Mob (null na magia sem alvo).
+	var target: Node
 
 	@warning_ignore("shadowed_variable")
-	func _init(caster: PlayerServer, lv: int, target: PlayerServer) -> void:
+	func _init(caster: PlayerServer, lv: int, target: Node) -> void:
 		super(caster, lv)
 		self.target = target
 
@@ -63,6 +63,12 @@ class Effect extends Context:
 	## uma vez. O morto não é curado.
 	func instaHeal(being: PlayerServer, hp: int, sp: int) -> void:
 		being.heal(hp, sp)
+
+	## O montransform do Hercules: `being` toma a forma do monstro `mobClass`
+	## (ver PlayerServer.monTransform).
+	##   monTransform(caster, target.mobClass, 30000 * lv, caster.maxHp / 4)
+	func monTransform(being: PlayerServer, mobClass: int, ms: int, hpLimit: int) -> void:
+		being.monTransform(mobClass, ms, hpLimit)
 
 ## As colunas com fórmula, na ordem em que o read as confere.
 const FORMULAS: Array[String] = ['mana', 'castTime', 'range', 'require']
@@ -242,23 +248,27 @@ func checkCast(caster: PlayerServer) -> Fail:
 ## O lançamento (o spellguard_can_satisfy e o spell_execute do eAthena): o
 ## checkCast, o alvo, o alcance e a recarga; depois gasta os componentes e a
 ## mana, arma a recarga do lançador (castUntil) e roda o effect. `subject` é o
-## alvo já achado (quem chama põe o lançador quando ninguém foi dito; é
-## ignorado na magia sem alvo). Devolve por que não saiu (Fail.OK = saiu).
-func cast(caster: PlayerServer, subject: PlayerServer) -> Fail:
+## alvo já achado, um PlayerServer ou um Mob (quem chama põe o lançador quando
+## ninguém foi dito; é ignorado na magia sem alvo). Devolve por que não saiu
+## (Fail.OK = saiu).
+func cast(caster: PlayerServer, subject: Node) -> Fail:
 	var fail := checkCast(caster)
 	if fail: return fail
+	var isMob := subject is Mob and not (subject as Mob).isDead()
 	match target:
 		Target.NONE:
 			subject = null
 		Target.PLAYER:
-			if not subject: return Fail.TARGET
+			if subject is not PlayerServer: return Fail.TARGET
 		Target.OTHER_PLAYER:
-			if not subject or subject == caster: return Fail.TARGET
-		_: # os monstros ainda não são alvo
-			return Fail.TARGET
+			if subject is not PlayerServer or subject == caster: return Fail.TARGET
+		Target.MOB:
+			if not isMob: return Fail.TARGET
+		Target.BEING:
+			if subject is not PlayerServer and not isMob: return Fail.TARGET
 	var maxRange := rangeOf(caster)
 	if subject and maxRange >= 0 and (subject.get_parent() != caster.get_parent()
-			or Map.distance(caster.cell, subject.cell) > maxRange):
+			or Map.distance(caster.cell, subject.get('cell')) > maxRange):
 		return Fail.RANGE
 	var now := Time.get_ticks_msec()
 	if now < caster.castUntil: return Fail.DELAY
