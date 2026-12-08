@@ -59,7 +59,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `player.getExp(base)` | Dá exp do nível ao jogador e sobe quantos níveis ela alcançar (pelo `exp.txt`; a exp que chegaria à do nível seguinte perde 10% até não chegar). O jogador morto não ganha. | `getexp` |
 | `player.nextBaseExp()` | A exp que o nível pede para o próximo (0 no último). | `readparam(NextBaseExp)` |
 | `player.statusPoint` / `player.statusUp(Param.VIT)` | Os pontos de atributo (cada nível dá (nível + 14) / 4) / sobe 1 no atributo, pagando (valor + 9) / 10 + 1 pontos (`statusUpCost`). | `StatusPoint` / `statusup` |
-| `player.resetStatus()` | Os atributos voltam a 1, com os pontos do nível no `statpoint.txt`, e as skills que pediam atributos se desativam (`dropUnmetSkills`; devolve as desativadas). | `resetstatus` |
+| `player.resetStatus()` | Os atributos voltam a 1, com os pontos do nível no `statpoint.txt`, e as skills que pediam atributos baixam de nível ou se desativam (`dropUnmetSkills`; devolve as que mudaram). | `resetstatus` |
 | `player.savePoint('007-4', x, y)` | Guarda o ponto de retorno (`player.saveMap`, `saveCell`), para onde o jogador volta ao reviver. | `savepoint` |
 | `player.readParam(Param.STR)` | Atributo base, sem bônus (`STR`, `AGI`, `VIT`, `INT`, `DEX`, `LUK`). Os mesmos valores estão em `player.strength`, `agility`... | `readparam(bStr)` |
 | `player.calcStatus()` | Recalcula a vida e a mana máximas, o ataque, a defesa, o acerto, a esquiva e a velocidade de ataque pelo nível, pelos atributos e pelo equipamento. Roda sozinho ao mudar qualquer um deles. | `pc_calcstatus` |
@@ -106,8 +106,8 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `await page('ranking', {'tabela': mdTable(...)})` / `await pageText(markdown, vars)` | Página com partes montadas pelo script / inteira no script. Devolvem a resposta do link `[texto](op:x)` (`docs/gdmana.md`, "Páginas dinâmicas"). |
 | `mdTable`, `mdList`, `mdItem`, `mdItems`, `mdSkill`, `mdLink`, `md` | Tabela, lista, item com ícone, tabela de itens, skill com ícone, link e Markdown à mão, para as páginas. |
 | `getSkillName(Skill.x)` | Nome traduzido da skill (o `name` do `skills.tsv`). |
-| `player.dropUnmetSkills()` | Desativa as skills cujos atributos mínimos o jogador não tem mais e, em cadeia, as que dependem delas; devolve as desativadas. |
-| `player.hasSkillStats(Skill.x)` / `player.canLearnSkill(Skill.x)` | Os atributos chegam aos mínimos da skill (`stats` do `skills.tsv`) / dá para ativar a skill ou subir um nível dela: a skill do `requires` com nível 1 ou mais, os atributos e o nível abaixo do máximo (`docs/gdmana.md`, "Personagem"). |
+| `player.dropUnmetSkills()` | Baixa as skills ao maior nível cujos atributos mínimos o jogador tem (0 = desativa) e desativa, em cadeia, as que dependem de uma desativada; devolve as que mudaram. |
+| `player.hasSkillStats(Skill.x, lv)` / `player.canLearnSkill(Skill.x)` | Os atributos chegam aos mínimos da skill no nível `lv` (`stats` do `skills.tsv`; sem `lv`, o que o jogador tem) / dá para ativar a skill ou subir um nível dela: a skill do `requires` com nível 1 ou mais, os atributos do próximo nível e o nível abaixo do máximo (`docs/gdmana.md`, "Personagem"). |
 | `[page]` no texto | Corta a fala em páginas do mesmo falante (também na tradução). |
 | `player.simulate(npcId, escolhas)` / `simulateItem(Item.x, escolhas)` / `simulateTouch(npcId, escolhas)` | Jogador simulado: responde sozinho e devolve `ok`, `error` e o `transcript` da conversa. |
 | `player.cancelTalk()` | Encerra a conversa sem rodar o resto do script. |

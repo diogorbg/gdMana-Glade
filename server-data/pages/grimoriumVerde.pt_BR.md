@@ -17,6 +17,8 @@ invoca para ajudá-lo numa batalha.
 
 ## Habilidades
 
+Os atributos são os que o próximo nível pede.
+
 {skills}
 
 ## Magias

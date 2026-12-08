@@ -7,7 +7,8 @@ class_name NPC_Fred extends NpcBase
 #    viu as regras e chegou ao nível 10 ganha um Chapéu de Graduação.
 #
 # Diferente do original, as explicações são páginas (server-data/pages/guia*.md),
-# reescritas pelo que o servidor faz de verdade. Ficou de fora o que ainda não
+# reescritas pelo que o servidor faz de verdade, e a Magia (a Esfera de Mana
+# sumida) virou Habilidades. Ficou de fora o que ainda não
 # existe aqui; ao fazer, ponha na página:
 #   - Comandos (/who, /whisper...): o chat;
 #   - Estilos (cortar o cabelo): a função global "Barber";
@@ -31,10 +32,7 @@ func _onTalk():
 		op(l("Items"), _pagina.bind('guiaItens')),
 		op(l("Controls"), _pagina.bind('guiaTeclas')),
 		op(l("People and quests"), _pagina.bind('guiaPessoas')),
-		op(l("Magic"), [
-			l("Fred the Guide: Many years ago there was the so-called 'Mana Sphere'. It was on the mainland, but it disappeared a long time ago!"),
-			l("Fred the Guide: Until the Mana Sphere is found, no one can gain magic powers in this world. Unless you were already born with them."),
-		]),
+		op(l("Skills"), _pagina.bind('guiaHabilidades')),
 		op(l("Laws"), [l("Fred the Guide: Jaime can help you with them.")]),
 		op(l("I already know everything!"), [l("Fred the Guide: Have fun!")]).exit(),
 	])
@@ -47,6 +45,8 @@ func _pagina(id: String):
 		'atributos': _atributos(),
 		'numeros': _numeros(),
 		'monstros': _monstros(),
+		'habilidades': _habilidades(),
+		'magias': _magias(),
 	})
 
 func _atributos() -> MarkdownText:
@@ -95,6 +95,30 @@ func _jeito(m: MobRes) -> String:
 	if m.mode & MobRes.Mode.PLANT: return l("Plant")
 	if m.mode & MobRes.Mode.AGGRESSIVE: return l("Aggressive")
 	return l("Calm") if m.mode & MobRes.Mode.CAN_MOVE else l("Still")
+
+## As skills do jogador, com o nível e o máximo.
+func _habilidades() -> MarkdownText:
+	var ids := player.skills.keys()
+	ids.sort()
+	var linhas := []
+	for skill: Skill in ids:
+		var maximo := Registry.skillMaxLevel(skill)
+		linhas.append([mdSkill(skill), '%d / %s' % [getSkillLv(skill), maximo if maximo else '∞']])
+	# Você ainda não tem nenhuma.
+	if not linhas: return md(l("You don't have any yet."))
+	return mdTable([l("Skill"), l("Level")], linhas)
+
+## As magias que o jogador já lança, com os números dele (como no grimório).
+func _magias() -> MarkdownText:
+	var linhas := []
+	for magia in Spell.all():
+		if magia.levelOf(player) < magia.level: continue
+		var alcance := magia.rangeOf(player)
+		linhas.append([magia.word, mdSkill(magia.skill as Skill), magia.manaCost(player),
+			alcance if alcance >= 0 else '∞', roundi(magia.castDelay(player) / 1000.0)])
+	# Nenhuma ainda.
+	if not linhas: return md(l("None yet."))
+	return mdTable([l("Word"), l("Skill"), l("Mana"), l("Range (tiles)"), l("Cooldown (s)")], linhas)
 
 ## O separador decimal também é do idioma: a tradução do "." é ",".
 func _decimal(valor: float) -> String: return String.num(valor, 1).replace('.', l("."))

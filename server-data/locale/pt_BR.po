@@ -388,102 +388,105 @@ msgstr "Você se sente mais sábio: a experiência dos monstros dobra por mais %
 msgid "The Elixir of Wisdom has worn off."
 msgstr "O Elixir da Sabedoria acabou."
 
-#: server-data/npcs/items/grimoriumVerde.gd:39
+#: server-data/npcs/items/grimoriumVerde.gd:41
+msgid "Raise"
+msgstr "Subir"
+
+#: server-data/npcs/items/grimoriumVerde.gd:41
 msgid "Activate"
 msgstr "Ativar"
 
-#: server-data/npcs/items/grimoriumVerde.gd:43
-#: server-data/npcs/items/grimoriumVerde.gd:72
+#: server-data/npcs/items/grimoriumVerde.gd:45
+#: server-data/npcs/items/grimoriumVerde.gd:74
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:109
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
 msgid "Skill"
 msgstr "Habilidade"
 
-#: server-data/npcs/items/grimoriumVerde.gd:43
+#: server-data/npcs/items/grimoriumVerde.gd:45
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:109
 msgid "Level"
 msgstr "Nível"
 
-#: server-data/npcs/items/grimoriumVerde.gd:43
+#: server-data/npcs/items/grimoriumVerde.gd:45
 msgid "Requires"
 msgstr "Depende de"
 
-#: server-data/npcs/items/grimoriumVerde.gd:43
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:29
+#: server-data/npcs/items/grimoriumVerde.gd:45
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:30
 msgid "Attributes"
 msgstr "Atributos"
 
-#: server-data/npcs/items/grimoriumVerde.gd:58
+#: server-data/npcs/items/grimoriumVerde.gd:60
 msgid "Heals all of the target's life. Say the word with a player's name; alone, it heals you."
 msgstr "Cura toda a vida do alvo. Diga a palavra com o nome de um jogador; sozinha, cura você."
 
-#: server-data/npcs/items/grimoriumVerde.gd:72
+#: server-data/npcs/items/grimoriumVerde.gd:74
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
 msgid "Word"
 msgstr "Palavra"
 
-#: server-data/npcs/items/grimoriumVerde.gd:72
+#: server-data/npcs/items/grimoriumVerde.gd:74
 msgid "Effect"
 msgstr "Efeito"
 
-#: server-data/npcs/items/grimoriumVerde.gd:72
+#: server-data/npcs/items/grimoriumVerde.gd:74
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
 msgid "Mana"
 msgstr "Mana"
 
-#: server-data/npcs/items/grimoriumVerde.gd:72
+#: server-data/npcs/items/grimoriumVerde.gd:74
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
 msgid "Range (tiles)"
 msgstr "Alcance (tiles)"
 
-#: server-data/npcs/items/grimoriumVerde.gd:72
+#: server-data/npcs/items/grimoriumVerde.gd:74
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
 msgid "Cooldown (s)"
 msgstr "Recarga (s)"
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:26
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:27
 msgid "Fred the Guide: What would you like to know more about?"
 msgstr "Fred o Guia: Sobre o quê você gostaria de obter mais informações?"
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:28
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:29
 msgid "Combat"
 msgstr "Combate"
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:30
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:31
 msgid "Monsters"
 msgstr "Monstros"
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:31
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:32
 msgid "Items"
 msgstr "Itens"
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:32
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:33
 msgid "Controls"
 msgstr "Teclas"
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:33
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:34
 msgid "People and quests"
 msgstr "Pessoas e quests"
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:34
-msgid "Magic"
-msgstr "Mágica"
-
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:35
-msgid "Fred the Guide: Many years ago there was the so-called 'Mana Sphere'. It was on the mainland, but it disappeared a long time ago!"
-msgstr "Fred o Guia: Há muitos anos existia a chamada 'Esfera de Mana'. Ela ficava no continente, mas faz muito tempo que ela desapareceu!"
+msgid "Skills"
+msgstr "Habilidades"
 
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:36
-msgid "Fred the Guide: Until the Mana Sphere is found, no one can gain magic powers in this world. Unless you were already born with them."
-msgstr "Fred o Guia: Enquanto a Esfera de Mana não for encontrada não será possível conseguir poderes mágicos neste mundo. A não ser que você já tenha nascido com tais poderes."
-
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:38
 msgid "Laws"
 msgstr "Leis"
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:38
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:36
 msgid "Fred the Guide: Jaime can help you with them."
 msgstr "Fred o Guia: O Jaime pode ajudá-lo com elas."
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:39
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:37
 msgid "I already know everything!"
 msgstr "Eu já sei tudo!"
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:39
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:37
 msgid "Fred the Guide: Have fun!"
 msgstr "Fred o Guia: Tenha um bom jogo!"
 
@@ -627,15 +630,23 @@ msgstr "Calmo"
 msgid "Still"
 msgstr "Parado"
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:100
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:108
+msgid "You don't have any yet."
+msgstr "Você ainda não tem nenhuma."
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:120
+msgid "None yet."
+msgstr "Nenhuma ainda."
+
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:124
 msgid "."
 msgstr ","
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:106
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:130
 msgid "Fred the Guide: I wanted to give you something, but you don't have room for it."
 msgstr "Fred o Guia: Eu queria lhe dar uma coisa, mas você não tem espaço para ela."
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:109
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:133
 msgid "Fred the Guide: Hey, you've been doing good, let me give you this."
 msgstr "Fred o Guia: Hey, você está indo muito bem, deixe-me lhe dar isto."
 

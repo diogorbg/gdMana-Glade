@@ -104,7 +104,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `_checkBaseLevelUp`, `nextBaseExp` | `map/pc.c:5104` `pc_checkbaselevelup`, `:5343` `pc_nextbaseexp` | pontos (nível + 14) / 4, vida e mana cheias | — |
 | `setupLevels` (`expTable`, `statPointTable`) | `db/exp.txt` lido em `map/pc.c:8678` `pc_readdb`, `db/statpoint.txt` em `:9008` `pc_statpointdb` | só a coluna do Novice | — |
 | `statusUp`, `statusUpCost` | `map/script.c:3776` `buildin_statusup`, `map/pc.c:5473` `pc_statusup`, `:5451` `pc_need_status_point` | até o `max_parameter` (99) | — |
-| `resetStatus` | `map/script.c:5121` `buildin_resetstatus`, `map/pc.c:5791` `pc_resetstate` | os pontos do `statpoint.txt` | — (a mais que o original: desativa as skills que perderam os atributos, `dropUnmetSkills`) |
+| `resetStatus` | `map/script.c:5121` `buildin_resetstatus`, `map/pc.c:5791` `pc_resetstate` | os pontos do `statpoint.txt` | — (a mais que o original: baixa ou desativa as skills que perderam os atributos, `dropUnmetSkills`) |
 | `statusChanged`, `PlayerServer.Stat` | `map/clif.c:2359` `clif_updatestatus` (os `SP_*` em `map/map.h:648`) | vida, mana, nível, exp, pontos e atributos base, pelos setters, só quando mudam; o custo de cada atributo (`SP_USTR`..., `:2477`; os `STR_COST`...) junto com o atributo, e 0 no máximo | os `SP_*` do status calculado (`ATK1`, `HIT`, `FLEE1`, `ASPD`...), a exp da profissão para subir (`NEXTJOBEXP`), o peso e o dinheiro |
 | `takeDamage`, `_die` | `map/pc.c:5869` `pc_damage` | penalidade da morte (`death_penalty_type 1`, `:5983`) | parar o jogador, os eventos `OnDieEvent`/`OnPCKilledEvent`, PvP |
 | `heal` (a morte) | `map/pc.c:6411` `pc_heal` | a vida até 0 mata | — |

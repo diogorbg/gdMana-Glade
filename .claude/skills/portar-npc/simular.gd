@@ -10,6 +10,8 @@ extends Node
 ##   quests=x:1     estado das quests (nomes do Enums.Quest)
 ##   horas=x:3600   segundos desde a hora guardada na quest (setQuestTime)
 ##   itens=x:1      inventário (nomes do Enums.Item)
+##   skills=x:1     nível das skills (nomes do Enums.Skill)
+##   atributos=INT:20,VIT:30  atributos base (STR, AGI, VIT, INT, DEX, LUK)
 ##   nivel=20       nível do personagem
 ##   sexo=m         f (padrão) ou m
 ##   lang=en        idioma do jogador (padrão: pt_BR)
@@ -81,7 +83,7 @@ func _novoJogador() -> void:
 
 ## Devolve o erro ('' = ok).
 func _preparar(pedido: Dictionary) -> String:
-	const CHAVES := ['npc', 'escolhas', 'quests', 'horas', 'itens', 'nivel', 'sexo', 'lang', 'toque', 'repete']
+	const CHAVES := ['npc', 'escolhas', 'quests', 'horas', 'itens', 'skills', 'atributos', 'nivel', 'sexo', 'lang', 'toque', 'repete']
 	for chave: String in pedido:
 		if chave not in CHAVES: return 'chave desconhecida: %s' % chave
 	player.lang = pedido.get('lang', player.lang if 'repete' in pedido else 'pt_BR')
@@ -99,6 +101,14 @@ func _preparar(pedido: Dictionary) -> String:
 		var item := par.get_slice(':', 0)
 		if item not in Enums.Item: return 'item desconhecido: %s' % item
 		player.items[Enums.Item[item]] = par.get_slice(':', 1).to_int()
+	for par in String(pedido.get('skills', '')).split(',', false):
+		var skill := par.get_slice(':', 0)
+		if skill not in Enums.Skill: return 'skill desconhecida: %s' % skill
+		player.setSkill(Enums.Skill[skill], par.get_slice(':', 1).to_int())
+	for par in String(pedido.get('atributos', '')).split(',', false):
+		var param := par.get_slice(':', 0)
+		if param not in PlayerServer.Param: return 'atributo desconhecido: %s' % param
+		player._setParam(PlayerServer.Param[param], par.get_slice(':', 1).to_int())
 	return ''
 
 func _par(chave: String, pedido: Dictionary) -> String:

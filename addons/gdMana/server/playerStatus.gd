@@ -148,23 +148,26 @@ func readParam(param: Param) -> int:
 	_error('readParam: %s não é um PlayerServer.Param.' % param)
 	return 0
 
-## Se os atributos base chegam aos mínimos da skill (Registry.skillStats).
+## Se os atributos base chegam aos mínimos da skill no nível [param lv]
+## (Registry.skillStatsAt; 0 = o nível que o jogador tem, ou 1 se não tem).
 ## A magia da skill os confere a cada lançamento.
-func hasSkillStats(skill: int) -> bool:
-	var stats: Dictionary = Registry.skillStats.get(skill, {})
+func hasSkillStats(skill: int, lv := 0) -> bool:
+	if lv < 1: lv = maxi(skills.get(skill, 0), 1)
+	var stats := Registry.skillStatsAt(skill, lv)
 	for stat: Stat in stats:
 		if readParam((stat - Stat.STR) as Param) < stats[stat]: return false
 	return true
 
 ## Se o jogador pode ativar a skill ou subir um nível dela: a skill de que ela
 ## depende (Registry.skillRequires) com nível 1 ou mais, os atributos mínimos
-## e o nível abaixo do máximo. Quem ativa é o script, com o setSkill.
+## do próximo nível e o nível abaixo do máximo. Quem ativa é o script, com o setSkill.
 func canLearnSkill(skill: int) -> bool:
 	var required: int = Registry.skillRequires.get(skill, 0)
 	if required and skills.get(required, 0) < 1: return false
+	var lv: int = skills.get(skill, 0)
 	var maxLevel := Registry.skillMaxLevel(skill)
-	if maxLevel and skills.get(skill, 0) >= maxLevel: return false
-	return hasSkillStats(skill)
+	if maxLevel and lv >= maxLevel: return false
+	return hasSkillStats(skill, lv + 1)
 
 ## O maior valor de um atributo base (o max_parameter do battle_athena.conf).
 const MAX_PARAMETER := 99
@@ -266,8 +269,8 @@ func statusUp(param: Param) -> bool:
 
 ## resetstatus do eAthena (o pc_resetstate): os atributos voltam a 1, e os
 ## pontos passam a ser os do nível no statpoint.txt (statPointTable; sem ele,
-## ficam como estão). Depois, desativa as skills que perderam os atributos
-## (dropUnmetSkills) e as devolve.
+## ficam como estão). Depois, baixa ou desativa as skills que perderam os
+## atributos (dropUnmetSkills) e as devolve.
 func resetStatus() -> Array[int]:
 	if baseLevel <= statPointTable.size():
 		statusPoint = statPointTable[baseLevel - 1]
@@ -276,8 +279,9 @@ func resetStatus() -> Array[int]:
 	debugVar('%s: atributos zerados (%d pontos)' % [playerName, statusPoint])
 	return dropUnmetSkills()
 
-## Desativa (nível 0) as skills cujos atributos mínimos o jogador não tem mais
-## e, em cadeia, as que dependem de uma desativada. Devolve as desativadas.
+## Baixa as skills ao maior nível cujos atributos mínimos o jogador tem
+## (0 = desativa) e desativa, em cadeia, as que dependem de uma desativada.
+## Devolve as que mudaram.
 func dropUnmetSkills() -> Array[int]:
 	var dropped: Array[int] = []
 	var changed := true
@@ -285,9 +289,11 @@ func dropUnmetSkills() -> Array[int]:
 		changed = false
 		for skill: int in skills.keys():
 			var required: int = Registry.skillRequires.get(skill, 0)
-			if hasSkillStats(skill) and not (required and skills.get(required, 0) < 1): continue
-			setSkill(skill, 0)
-			dropped.append(skill)
+			var lv: int = 0 if required and skills.get(required, 0) < 1 else skills[skill]
+			while lv > 0 and not hasSkillStats(skill, lv): lv -= 1
+			if lv == skills[skill]: continue
+			setSkill(skill, lv)
+			if skill not in dropped: dropped.append(skill)
 			changed = true
 	return dropped
 

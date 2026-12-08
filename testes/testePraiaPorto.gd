@@ -67,7 +67,7 @@ const PERSONAGENS := {
 		atributos = {Param.STR: 20, Param.AGI: 20, Param.VIT: 15, Param.DEX: 15},
 		skills = {Skill.trades: 1}},
 	Personagem.NIVEL_50: {nome = 'Veterano', nivel = 50, itens = ITENS_50,
-		atributos = {Param.STR: 25, Param.AGI: 40, Param.VIT: 30, Param.INT: 10, Param.DEX: 50, Param.LUK: 10},
+		atributos = {Param.STR: 25, Param.AGI: 40, Param.VIT: 30, Param.INT: 20, Param.DEX: 45, Param.LUK: 10},
 		skills = {Skill.trades: 1, Skill.druida: 1, Skill.lum: 3}},
 }
 ## O atributo de cada Param, para gastar os pontos sem o statusUp (que avisa

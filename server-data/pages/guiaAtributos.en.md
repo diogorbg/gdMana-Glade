@@ -31,7 +31,8 @@ every 1.1.
 - Each point gives **+1% maximum MP**.
 - For every 6 points, you recover 1 more MP at a time.
 
-Nothing uses MP for now, so save your points for the others.
+MP is what [spells](page:guiaHabilidades) use, and some skills ask for intelligence. If
+you don't use magic, you can save your points for the others.
 
 ## Dexterity
 

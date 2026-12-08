@@ -148,6 +148,11 @@ func _lum(map: Map) -> void:
 	checa(lum.cast(d, d) == Fail.DELAY and d.sp == d.maxSp, 'antes disso: DELAY, sem gastar')
 	d.castUntil = 0
 	d.setSkill(S.lum, 3)
+	checa(lum.checkCast(d) == Fail.STATS, 'lum 3 pede INT 20 e VIT 30: STATS')
+	d.intelligence = 20
+	d.vitality = 30
+	d.calcStatus()
+	d.sp = d.maxSp
 	ferido.hp = 1
 	ferido.cell = d.cell + Vector2i(7, 0)
 	checa(lum.cast(d, ferido) == Fail.RANGE and ferido.hp == 1, 'lum 3 (alcance 6), a 7 tiles: RANGE')
@@ -218,14 +223,20 @@ func _erros() -> void:
 		'word repetida fica de fora (erro esperado)')
 	Spell.setup(todas)
 
-## Os atributos mínimos do skills.tsv (o lum pede INT 10 e VIT 20) e quem
-## pode ativar a skill (canLearnSkill: a skill pedida, os atributos e o máximo).
+## Os atributos mínimos do skills.tsv (o lum pede INT 5 + 5 * lv e VIT 15 +
+## 5 * lv) e quem pode ativar ou subir a skill (canLearnSkill: a skill pedida,
+## os atributos do próximo nível e o máximo).
 func _atributos() -> void:
-	checa(Registry.skillStats.get(S.lum) == {PlayerSession.Stat.INT: 10, PlayerSession.Stat.VIT: 20},
-		'o stats do lum: %s' % [Registry.skillStats.get(S.lum)])
-	checa(Registry.readStats('{INT: 10, VIT: 20}') is Dictionary, '{INT: 10, VIT: 20} se lê')
-	for ruim in ['{SORTE: 1}', '{INT: 0}', 'INT 10', '{INT: "dez"}', '{HP: 10}']:
+	var inte := PlayerSession.Stat.INT
+	var vit := PlayerSession.Stat.VIT
+	checa(Registry.skillStatsAt(S.lum, 1) == {inte: 10, vit: 20} and Registry.skillStatsAt(S.lum, 3) == {inte: 20, vit: 30},
+		'o stats do lum: %s e %s' % [Registry.skillStatsAt(S.lum, 1), Registry.skillStatsAt(S.lum, 3)])
+	checa(Registry.skillStatsAt(S.druida, 1) == {}, 'o druida não pede atributos')
+	checa(Registry.readStats('{INT: 10, VIT: 20}') is Expression, '{INT: 10, VIT: 20} se lê')
+	checa(Registry.readStats('{INT: 5 * lv}', 3) is Expression, '{INT: 5 * lv} se lê')
+	for ruim in ['{SORTE: 1}', '{INT: 0}', 'INT 10', '{INT: "dez"}', '{HP: 10}', '{INT: lv - 1}']:
 		checa(Registry.readStats(ruim) is String, '%s: %s' % [ruim, Registry.readStats(ruim)])
+	checa(Registry.readStats('{INT: 3 - lv}', 3) is String, 'o erro num nível depois do 1: %s' % Registry.readStats('{INT: 3 - lv}', 3))
 	var p := PlayerServer.new()
 	checa(not p.canLearnSkill(S.lum), 'sem a classe druida, não ativa o lum')
 	p.setSkill(S.druida, 1)
@@ -235,35 +246,47 @@ func _atributos() -> void:
 	p.vitality = 20
 	checa(p.canLearnSkill(S.lum), 'com a INT e a VIT: ativa')
 	checa(p.canLearnSkill(S.mago) and not p.canLearnSkill(S.druida), 'sem pedidos, abaixo do máximo: ativa (o druida já está no 1 de 1)')
+	p.setSkill(S.lum, 1)
+	checa(not p.canLearnSkill(S.lum), 'lum 1 com INT 10 e VIT 20: não sobe para o 2 (INT 15, VIT 25)')
+	p.intelligence = 15
+	p.vitality = 25
+	checa(p.canLearnSkill(S.lum) and p.hasSkillStats(S.lum) and not p.hasSkillStats(S.lum, 3), 'com eles, sobe')
+	p.intelligence = 20
+	p.vitality = 30
 	p.setSkill(S.lum, 3)
 	checa(not p.canLearnSkill(S.lum), 'no nível máximo (3): não sobe mais')
-	p.intelligence = 15
-	checa(p.dropUnmetSkills().is_empty() and p.getSkillLv(S.lum) == 3, 'com os atributos, nada se desativa')
+	checa(p.dropUnmetSkills().is_empty() and p.getSkillLv(S.lum) == 3, 'com os atributos, nada muda')
+	p.intelligence = 17
+	checa(p.dropUnmetSkills() == [S.lum] and p.getSkillLv(S.lum) == 2, 'com INT 17, o lum baixa para o 2')
 	checa(p.resetStatus() == [S.lum] and p.getSkillLv(S.lum) == 0 and p.getSkillLv(S.druida) == 1
 		and p.intelligence == 1, 'o resetStatus desativa o lum (pede atributos) e deixa o druida')
 	p.intelligence = 10
 	p.vitality = 20
-	p.setSkill(S.lum, 2)
+	p.setSkill(S.lum, 1)
 	p.setSkill(S.druida, 0)
 	checa(p.dropUnmetSkills() == [S.lum], 'sem o druida, o lum que depende dele também sai')
 	p.free()
 
-## O link Ativar do Grimorium Verde: só aparece com o druida e os atributos
-## do lum, e ativa o lum no nível 1.
+## O link do Grimorium Verde: só aparece com o druida e os atributos do
+## próximo nível do lum, e ativa o lum no nível 1 ou o sobe.
 func _grimorio(map: Map) -> void:
 	var p := _jogador(map, 'Leitor')
 	p.addItem(I.grimoriumVerde)
 	p.setSkill(S.druida, 1)
-	var sim := await p.simulateItem(I.grimoriumVerde, ['op:ativar_lum'])
+	var sim := await p.simulateItem(I.grimoriumVerde, ['op:subir_lum'])
 	checa(sim.error.begins_with('a página não tem o link') and p.getSkillLv(S.lum) == 0,
 		'sem INT 10 e VIT 20, o grimório não tem o Ativar: %s' % sim.error)
 	p.intelligence = 10
 	p.vitality = 20
-	sim = await p.simulateItem(I.grimoriumVerde, ['op:ativar_lum'])
+	sim = await p.simulateItem(I.grimoriumVerde, ['op:subir_lum'])
 	checa(sim.ok and p.getSkillLv(S.lum) == 1, 'com eles, o Ativar dá o lum 1: %s' % sim.error)
 	var paginas := Array(sim.transcript).filter(func(t: String) -> bool: return t.begins_with('[page]'))
-	checa(paginas.size() == 2 and 'op:ativar_lum' in paginas[0] and 'op:ativar_lum' not in paginas[1],
-		'e a página volta, já sem o link')
+	checa(paginas.size() == 2 and 'op:subir_lum' in paginas[0] and 'op:subir_lum' not in paginas[1],
+		'e a página volta, já sem o link (o lum 2 pede INT 15 e VIT 25)')
+	p.intelligence = 15
+	p.vitality = 25
+	sim = await p.simulateItem(I.grimoriumVerde, ['op:subir_lum'])
+	checa(sim.ok and p.getSkillLv(S.lum) == 2, 'com INT 15 e VIT 25, o Subir dá o lum 2: %s' % sim.error)
 	p.queue_free()
 
 func checa(ok: bool, oQue: String) -> void:

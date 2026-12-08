@@ -110,7 +110,7 @@ godot --headless --path . res://.claude/skills/portar-npc/simular.tscn -- \
   npc=camelia escolhas=2 quests=bauCamelia:1 sexo=m
 ```
 
-- Cada `npc=` é uma conversa com um jogador novo. Com `repete`, o jogador é o da anterior, com as quests e os itens dele. As outras chaves (`itens`, `nivel`, `toque`, `lang`) estão no topo do `simular.gd`.
+- Cada `npc=` é uma conversa com um jogador novo. Com `repete`, o jogador é o da anterior, com as quests e os itens dele. As outras chaves (`itens`, `skills`, `atributos`, `nivel`, `toque`, `lang`) estão no topo do `simular.gd`.
 - Sem `escolhas`, a simulação falha no primeiro menu, mas mostra as opções: serve para descobrir os índices.
 - Os índices são os das opções **mostradas**.
 

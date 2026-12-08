@@ -16,6 +16,8 @@ to help him in battle.
 
 ## Skills
 
+The attributes are the ones the next level asks for.
+
 {skills}
 
 ## Spells

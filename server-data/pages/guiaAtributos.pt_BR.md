@@ -31,7 +31,8 @@ cada 1,1.
 - Cada ponto dá **+1% de mana máxima**.
 - A cada 6 pontos, você recupera 1 a mais de mana por vez.
 
-Por enquanto nada gasta mana, então guarde os seus pontos para os outros.
+A mana é o que as [magias](page:guiaHabilidades) gastam, e algumas habilidades pedem
+inteligência. Quem não usa magia pode guardar os pontos para os outros.
 
 ## Destreza
 

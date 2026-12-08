@@ -20,8 +20,9 @@ static var skillMaxLevels: Dictionary = {}
 static var skillNames: Dictionary = {}
 ## A skill de que cada uma depende (id → id). A que não está aqui não depende.
 static var skillRequires: Dictionary = {}
-## Os atributos mínimos de cada skill (id → {PlayerSession.Stat: valor}, só
-## os PARAMS). A que não está aqui não pede nenhum.
+## Os atributos mínimos de cada skill (id → Expression que dá
+## {PlayerSession.Stat: valor} pelo nível lv). Leia com skillStatsAt. A que
+## não está aqui não pede nenhum.
 static var skillStats: Dictionary = {}
 ## Enum de efeitos com duração do jogo (nome → id; os SC_* do eAthena). O
 ## gdMana só guarda o valor e o tempo de cada um.
@@ -79,8 +80,8 @@ static func setupMobs(mobTable: Dictionary) -> void:
 
 ## O enum de skills e, das linhas da tabela do jogo (colunas id, name,
 ## maxLevel, requires e stats), o nome, o nível máximo, a skill de que cada uma
-## depende (o key dela) e os atributos mínimos ({INT: 10, VIT: 20}). O
-## maxLevel vazio é sem limite.
+## depende (o key dela) e os atributos mínimos ({INT: 10, VIT: 20}, que podem
+## usar o nível: {INT: 5 + 5 * lv}). O maxLevel vazio é sem limite.
 static func setupSkills(skillEnum: Dictionary, rows: Array[Dictionary] = []) -> void:
 	skills = skillEnum
 	skillMaxLevels = {}
@@ -96,35 +97,53 @@ static func setupSkills(skillEnum: Dictionary, rows: Array[Dictionary] = []) -> 
 			push_error("Registry.setupSkills, skill %s: requires '%s' não é uma skill" % [key, requires])
 		elif requires:
 			skillRequires[id] = skills[requires]
+		var text := str(row.get('maxLevel', '')).strip_edges()
+		if text and (not text.is_valid_int() or int(text) < 1):
+			push_error("Registry.setupSkills, skill %s: maxLevel '%s' não é um número maior que 0" % [key, text])
+		elif text:
+			skillMaxLevels[id] = int(text)
 		var stats := str(row.get('stats', '')).strip_edges()
 		if stats:
-			var parsed: Variant = readStats(stats)
+			var parsed: Variant = readStats(stats, skillMaxLevels.get(id, 1))
 			if parsed is String: push_error('Registry.setupSkills, skill %s: stats %s' % [key, parsed])
 			else: skillStats[id] = parsed
-		var text := str(row.get('maxLevel', '')).strip_edges()
-		if not text: continue
-		if not text.is_valid_int() or int(text) < 1:
-			push_error("Registry.setupSkills, skill %s: maxLevel '%s' não é um número maior que 0" % [key, text])
-			continue
-		skillMaxLevels[id] = int(text)
 
 ## Lê os atributos mínimos no formato {INT: 10, VIT: 20} (os nomes do
-## PlayerSession.PARAMS). Devolve o Dictionary (Stat → valor) ou o erro (String).
-static func readStats(text: String) -> Variant:
-	var names := PackedStringArray()
-	var values := []
-	for stat in PlayerSession.PARAMS:
-		names.append(PlayerSession.Stat.find_key(stat))
-		values.append(stat)
+## PlayerSession.PARAMS), que pode usar o nível (lv): {INT: 5 + 5 * lv}.
+## Confere os níveis 1 a [param levels]. Devolve a Expression (a do
+## skillStats) ou o erro (String).
+static func readStats(text: String, levels := 1) -> Variant:
 	var e := Expression.new()
-	if e.parse(text, names): return "'%s': %s" % [text, e.get_error_text()]
-	var value: Variant = e.execute(values, null, false)
+	if e.parse(text, _statNames()): return "'%s': %s" % [text, e.get_error_text()]
+	for lv in range(1, levels + 1):
+		var value: Variant = _runStats(e, lv)
+		if value is String: return "'%s': %s" % [text, value]
+	return e
+
+## Os atributos mínimos da skill no nível [param lv] (Stat → valor; {} = nenhum).
+static func skillStatsAt(skill: int, lv: int) -> Dictionary:
+	if skill not in skillStats: return {}
+	var value: Variant = _runStats(skillStats[skill], lv)
+	return value if value is Dictionary else {}
+
+static func _statNames() -> PackedStringArray:
+	var names := PackedStringArray()
+	for stat in PlayerSession.PARAMS: names.append(PlayerSession.Stat.find_key(stat))
+	names.append('lv')
+	return names
+
+## Dictionary[int, int] (Stat → valor) ou o erro (String).
+static func _runStats(e: Expression, lv: int) -> Variant:
+	var inputs := []
+	inputs.assign(PlayerSession.PARAMS)
+	inputs.append(lv)
+	var value: Variant = e.execute(inputs, null, false)
 	if e.has_execute_failed() or value is not Dictionary:
-		return "'%s' não é um {INT: 10, VIT: 20} com %s" % [text, ', '.join(names)]
+		return "não é um {INT: 10, VIT: 20} com %s (lv %d)" % [', '.join(_statNames()), lv]
 	var out: Dictionary[int, int] = {}
 	for stat: Variant in value:
 		if stat not in PlayerSession.PARAMS or value[stat] is not int or value[stat] < 1:
-			return "'%s': %s: %s não é um atributo com valor maior que 0" % [text, stat, value[stat]]
+			return '%s: %s não é um atributo com valor maior que 0 (lv %d)' % [stat, value[stat], lv]
 		out[stat] = value[stat]
 	return out
 

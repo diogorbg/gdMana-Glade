@@ -12,7 +12,7 @@
 # @kind(enum basic=básica, school=escola de magia, class=classe, active=ativa (usada pela magia), passive=passiva): O papel da skill no jogo. O gdMana não usa: serve para ler a tabela.
 # @maxLevel(int): O nível máximo (vazio = sem limite). O max do skill_db.txt. O setSkill acima dele dá erro e não muda.
 # @requires(string): O key da skill de que esta depende (vazio = nenhuma). As skills de uma classe são a da classe e as que dependem dela, direta ou indiretamente.
-# @stats(string): Os atributos mínimos (vazio = nenhum), no formato {INT: 10, VIT: 20} (STR, AGI, VIT, INT, DEX, LUK). Valem para ativar a skill (canLearnSkill) e para lançar as magias dela.
+# @stats(string): Os atributos mínimos (vazio = nenhum), no formato {INT: 10, VIT: 20} (STR, AGI, VIT, INT, DEX, LUK), que pode usar o nível (lv): {INT: 5 + 5 * lv}. Valem para ativar ou subir a skill (canLearnSkill, os do próximo nível) e para lançar as magias dela (os do nível que se tem).
 id	key	name	kind	maxLevel	requires	stats
 1	emoticons	Emote	basic	1		
 2	trades	Trade	basic	1		
@@ -24,4 +24,4 @@ id	key	name	kind	maxLevel	requires	stats
 403	ninja	Ninja	class	5		
 404	paladino	Paladin	class	5		
 405	necromante	Necromancer	class	5		
-420	lum	Lum	active	3	druida	{INT: 10, VIT: 20}
+420	lum	Lum	active	3	druida	{INT: 5 + 5 * lv, VIT: 15 + 5 * lv}
