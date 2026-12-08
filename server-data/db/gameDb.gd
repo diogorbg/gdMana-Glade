@@ -32,7 +32,7 @@ func _init() -> void:
 	if not Engine.is_editor_hint():
 		Registry.setupSkills(Enums.Skill, TsvTable.rowsOf('res://server-data/db/skills.tsv'))
 		Registry.setupMobs(MobRes.readRows(TsvTable.rowsOf('res://server-data/db/mobs.tsv')))
-		Spell.setup(Spell.readRows(TsvTable.rowsOf('res://server-data/db/spells.tsv')))
+		Spell.setup(Spell.readRows(TsvTable.rowsOf('res://server-data/db/skillCasts.tsv')))
 		_mobsQuest = _lerMobsQuest(TsvTable.rowsOf('res://server-data/db/mobsQuest.tsv'))
 	ItemUse.setup(useScripts)
 	Registry.declareVar(ITEM_ElixirSabedoria.EXP_VAR, Registry.VarScope.OWNER, 0, 0)

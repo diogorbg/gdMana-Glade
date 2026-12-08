@@ -2,7 +2,7 @@
 # do skill_db.txt, themanaworld-br/eathena-data/db/skill_db.txt). O importador
 # (Tabela TSV, opção enum_script) gera o enum Skill em skillIds.gd, e o autoload
 # db lê o maxLevel (docs/dados.md). O gdMana só guarda o nível de cada skill: as
-# magias (spells.tsv) citam a skill pelo key, e o sentido (classe, escola) é do
+# magias (skillCasts.tsv) citam a skill pelo key, e o sentido (classe, escola) é do
 # jogo. Uma classe só por jogador é regra dos mestres (QUEST_Classe).
 #
 # @id(int): O número da skill: o valor no enum Skill e o que o arquivo do jogador salva.

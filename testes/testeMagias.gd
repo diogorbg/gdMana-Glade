@@ -1,6 +1,6 @@
 extends Node
 
-## As magias do spells.tsv (Spell) e o maxLevel, o requires e o stats do skills.tsv: a leitura da tabela, as fórmulas pelo
+## As magias do skillCasts.tsv (Spell) e o maxLevel, o requires e o stats do skills.tsv: a leitura da tabela, as fórmulas pelo
 ## nível da skill, o que impede o lançamento (checkCast), o lançamento do #lum
 ## (cast) e os erros de linha.
 ## Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver

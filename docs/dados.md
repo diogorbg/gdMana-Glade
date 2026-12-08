@@ -1,4 +1,4 @@
-# Tabelas de dados (`items.tsv`, `skills.tsv`, `spells.tsv` e `mobs.tsv`)
+# Tabelas de dados (`items.tsv`, `skills.tsv`, `skillCasts.tsv` e `mobs.tsv`)
 
 São TSV editados na aba **TSV** do editor (`docs/ferramentas.md`). As fontes da verdade são o `item_db.txt` o `skill_db.txt` e o `mob_db.txt` do TMW-BR (`~/.local/src/themanaworld-br/eathena-data/db/`) e, para as magias, o `conf/magic.conf`.
 
@@ -32,9 +32,9 @@ Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa
 - As skills, uma linha por skill: hoje as do TMW-BR (as básicas e as classes; as escolas de magia do TMW, 340 a 345, ficaram de fora: o TMW-BR não as usa), com os ids do `skill_db.txt` e do `magic.conf`. Importada como "Tabela TSV" com a opção `enum_script` (`docs/ferramentas.md`), que gera o enum `Skill` em `server-data/db/skillIds.gd` (não edite; o `Enums.Skill` aponta para ele, como o `Item`).
 - Colunas (descritas no topo da tabela): `id`, `key` (o nome no enum), `name` (em inglês, como o dos itens: o `getSkillName` o traduz pelo `locale/`, porque o `skills.tsv` está em `translations_pot_files`), `kind` (`basic`, `school`, `class`, `active`, a usada por uma magia, e `passive`; só para quem lê a tabela), `maxLevel` (o `max` do `skill_db.txt`; vazio = sem limite) `requires` (o key da skill de que esta depende; vazio = nenhuma) e `stats` (os atributos mínimos, `{INT: 10, VIT: 20}`; vazio = nenhum). As skills de uma classe são a dela e as que dependem dela, direta ou indiretamente (`Registry.skillTree(Skill.druida)`): é o que o Grimorium Verde lista. O `setSkill` não confere o `requires` nem o `stats`: quem ativa a skill confere antes com o `player.canLearnSkill` (o Grimorium Verde).
 - O autoload `db` entrega as linhas (`TsvTable.rowsOf`, fora do editor) ao `Registry.setupSkills`, que lê o `name`, o `maxLevel`, o `requires` e o `stats` (`docs/gdmana.md`, "Personagem").
-- **Nova skill:** uma linha na tabela, e a reimportação regera o `skillIds.gd` (fora do editor, `godot --headless --path . --import`). A magia que a usa vai no `spells.tsv`. O nome entra no `locale/pot.pot` ao gerar o POT no editor, e o ícone, no `client-data/skills.xml`.
+- **Nova skill:** uma linha na tabela, e a reimportação regera o `skillIds.gd` (fora do editor, `godot --headless --path . --import`). A magia que a usa vai no `skillCasts.tsv`. O nome entra no `locale/pot.pot` ao gerar o POT no editor, e o ícone, no `client-data/skills.xml`.
 
-## `server-data/db/spells.tsv`
+## `server-data/db/skillCasts.tsv`
 
 - As magias, uma linha por magia: hoje as 7 de classe do TMW-BR (`magic.conf:600`): `#hulk`, `#flame`, `#summon-sukeruton`, `#lum`, `#tsukuru-doku`, `#summon-tenshi` e `#traslar`. Importada como "Tabela TSV" (`TsvTable`): o autoload `db` entrega as linhas (`TsvTable.rowsOf`, fora do editor) ao `Spell.readRows` (`docs/gdmana.md`, "Magias"). A linha com erro fica de fora, com o erro no Output (`Spell, magia <key>: ...`).
 - Colunas (descritas no topo da tabela): `key`, `word` (o que se diz no chat), `skill` (o nome no enum `Skill`), `level`, `target` (`none`, `player`, `otherPlayer`, `mob`, `being`), `catalysts`, `components`, as fórmulas `mana`, `castTime`, `range` e `require`, e o `effect`.
