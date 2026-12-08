@@ -85,6 +85,46 @@ msgstr ""
 msgid "Click on the NPCs (Non-Player Characters) around you to continue the introduction."
 msgstr ""
 
+#: server-data/npcs/larneSimples.gd:15
+msgid "Larne: Take good care of your Green Grimorium. The forest speaks through it."
+msgstr ""
+
+#: server-data/npcs/larneSimples.gd:19
+msgid "You see a man in armor made of plants."
+msgstr ""
+
+#: server-data/npcs/larneSimples.gd:22
+msgid "Larne: Hello, {player}. I am Larne, the Master of the Druids of the World of Mana."
+msgstr ""
+
+#: server-data/npcs/larneSimples.gd:24
+msgid "Larne: Please don't hurt these fairies."
+msgstr ""
+
+#: server-data/npcs/larneSimples.gd:28
+msgid "Can you teach me the secrets of the forest?"
+msgstr ""
+
+#: server-data/npcs/larneSimples.gd:30
+msgid "I'm just passing by."
+msgstr ""
+
+#: server-data/npcs/larneSimples.gd:34
+msgid "Larne: Then go in peace, and tread carefully."
+msgstr ""
+
+#: server-data/npcs/larneSimples.gd:39
+msgid "Larne: Druids heal the wounded and know the potions. We are terrible on the front line, but no one stays standing for long without us."
+msgstr ""
+
+#: server-data/npcs/larneSimples.gd:41
+msgid "Larne: Take this Green Grimorium. In it you will write down the secrets of the druids."
+msgstr ""
+
+#: server-data/npcs/larneSimples.gd:45
+msgid "Larne: Open it whenever you want to remember what you have learned."
+msgstr ""
+
 #: server-data/npcs/narrator.gd:39
 msgid "Look, we finally meet."
 msgstr ""
@@ -343,6 +383,34 @@ msgstr ""
 msgid "The Elixir of Wisdom has worn off."
 msgstr ""
 
+#: server-data/npcs/items/grimoriumVerde.gd:20
+msgid "Heals all of the target's life. Say the word with a player's name; alone, it heals you."
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:29
+msgid "The next pages are blank. Only a druid can read the spells."
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:31
+msgid "Word"
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:31
+msgid "Effect"
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:31
+msgid "Mana"
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:31
+msgid "Range (tiles)"
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:31
+msgid "Cooldown (s)"
+msgstr ""
+
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:26
 msgid "Fred the Guide: What would you like to know more about?"
 msgstr ""
@@ -551,30 +619,30 @@ msgstr ""
 msgid "Fred the Guide: Hey, you've been doing good, let me give you this."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:492
+#: addons/gdMana/server/scriptRes.gd:493
 msgid "Yes."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:492
+#: addons/gdMana/server/scriptRes.gd:493
 msgid "No."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:634
+#: addons/gdMana/server/scriptRes.gd:635
 msgid "ERROR - %s.'%s': %s state %s in %s"
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:635
+#: addons/gdMana/server/scriptRes.gd:636
 msgid "Please contact the staff for technical support."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:743
+#: addons/gdMana/server/scriptRes.gd:744
 msgid "Item"
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:743
+#: addons/gdMana/server/scriptRes.gd:744
 msgid "Amount"
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:744
+#: addons/gdMana/server/scriptRes.gd:745
 msgid "You have"
 msgstr ""

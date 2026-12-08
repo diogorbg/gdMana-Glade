@@ -8,6 +8,7 @@ class_name GameDb extends Node
 var useScripts: Dictionary[Enums.Item, Script] = {
 	Enums.Item.croconut: ITEM_Croconut,
 	Enums.Item.elixirSabedoria: ITEM_ElixirSabedoria,
+	Enums.Item.grimoriumVerde: ITEM_GrimoriumVerde,
 }
 
 ## Os Pontos de Monstro (os do Igor) são a exp ganha dividida por isto, de 1 a
