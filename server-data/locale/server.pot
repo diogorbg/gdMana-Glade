@@ -383,31 +383,79 @@ msgstr ""
 msgid "The Elixir of Wisdom has worn off."
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:20
-msgid "Heals all of the target's life. Say the word with a player's name; alone, it heals you."
+#: server-data/npcs/items/grimoriumVerde.gd:22
+msgid "Knight"
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:22
+msgid "Druid"
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:22
+msgid "Mage"
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:23
+msgid "Ninja"
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:23
+msgid "Paladin"
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:23
+msgid "Necromancer"
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:27
+msgid "Raises your attack strength."
 msgstr ""
 
 #: server-data/npcs/items/grimoriumVerde.gd:29
-msgid "The next pages are blank. Only a druid can read the spells."
+msgid "Hurts another player with fire."
 msgstr ""
 
 #: server-data/npcs/items/grimoriumVerde.gd:31
+msgid "Summons skeletons. Uses up a bone."
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:33
+msgid "Heals all of the target's life. Say the word with a player's name; alone, it heals you."
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:35
+msgid "Makes a bottle of Nymph Poison."
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:37
+msgid "Summons an angel. Uses up an angel feather."
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:39
+msgid "Takes you to another player."
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:53
 msgid "Word"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:31
+#: server-data/npcs/items/grimoriumVerde.gd:53
+msgid "Class"
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:53
 msgid "Effect"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:31
+#: server-data/npcs/items/grimoriumVerde.gd:53
 msgid "Mana"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:31
+#: server-data/npcs/items/grimoriumVerde.gd:53
 msgid "Range (tiles)"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:31
+#: server-data/npcs/items/grimoriumVerde.gd:53
 msgid "Cooldown (s)"
 msgstr ""
 

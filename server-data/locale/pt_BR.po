@@ -388,31 +388,79 @@ msgstr "Você se sente mais sábio: a experiência dos monstros dobra por mais %
 msgid "The Elixir of Wisdom has worn off."
 msgstr "O Elixir da Sabedoria acabou."
 
-#: server-data/npcs/items/grimoriumVerde.gd:20
+#: server-data/npcs/items/grimoriumVerde.gd:22
+msgid "Knight"
+msgstr "Cavaleiro"
+
+#: server-data/npcs/items/grimoriumVerde.gd:22
+msgid "Druid"
+msgstr "Druida"
+
+#: server-data/npcs/items/grimoriumVerde.gd:22
+msgid "Mage"
+msgstr "Mago"
+
+#: server-data/npcs/items/grimoriumVerde.gd:23
+msgid "Ninja"
+msgstr "Ninja"
+
+#: server-data/npcs/items/grimoriumVerde.gd:23
+msgid "Paladin"
+msgstr "Paladino"
+
+#: server-data/npcs/items/grimoriumVerde.gd:23
+msgid "Necromancer"
+msgstr "Necromante"
+
+#: server-data/npcs/items/grimoriumVerde.gd:27
+msgid "Raises your attack strength."
+msgstr "Aumenta a sua força de ataque."
+
+#: server-data/npcs/items/grimoriumVerde.gd:29
+msgid "Hurts another player with fire."
+msgstr "Fere outro jogador com fogo."
+
+#: server-data/npcs/items/grimoriumVerde.gd:31
+msgid "Summons skeletons. Uses up a bone."
+msgstr "Invoca esqueletos. Gasta um osso."
+
+#: server-data/npcs/items/grimoriumVerde.gd:33
 msgid "Heals all of the target's life. Say the word with a player's name; alone, it heals you."
 msgstr "Cura toda a vida do alvo. Diga a palavra com o nome de um jogador; sozinha, cura você."
 
-#: server-data/npcs/items/grimoriumVerde.gd:29
-msgid "The next pages are blank. Only a druid can read the spells."
-msgstr "As páginas seguintes estão em branco. Só um druida consegue ler as magias."
+#: server-data/npcs/items/grimoriumVerde.gd:35
+msgid "Makes a bottle of Nymph Poison."
+msgstr "Faz um frasco de Veneno de Ninfas."
 
-#: server-data/npcs/items/grimoriumVerde.gd:31
+#: server-data/npcs/items/grimoriumVerde.gd:37
+msgid "Summons an angel. Uses up an angel feather."
+msgstr "Invoca um anjo. Gasta uma pena de anjo."
+
+#: server-data/npcs/items/grimoriumVerde.gd:39
+msgid "Takes you to another player."
+msgstr "Leva você até outro jogador."
+
+#: server-data/npcs/items/grimoriumVerde.gd:53
 msgid "Word"
 msgstr "Palavra"
 
-#: server-data/npcs/items/grimoriumVerde.gd:31
+#: server-data/npcs/items/grimoriumVerde.gd:53
+msgid "Class"
+msgstr "Classe"
+
+#: server-data/npcs/items/grimoriumVerde.gd:53
 msgid "Effect"
 msgstr "Efeito"
 
-#: server-data/npcs/items/grimoriumVerde.gd:31
+#: server-data/npcs/items/grimoriumVerde.gd:53
 msgid "Mana"
 msgstr "Mana"
 
-#: server-data/npcs/items/grimoriumVerde.gd:31
+#: server-data/npcs/items/grimoriumVerde.gd:53
 msgid "Range (tiles)"
 msgstr "Alcance (tiles)"
 
-#: server-data/npcs/items/grimoriumVerde.gd:31
+#: server-data/npcs/items/grimoriumVerde.gd:53
 msgid "Cooldown (s)"
 msgstr "Recarga (s)"
 
