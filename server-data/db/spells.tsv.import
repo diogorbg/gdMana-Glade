@@ -13,3 +13,7 @@ dest_files=["res://.godot/imported/spells.tsv-1734912269603288a35c3c6417f96219.r
 
 [params]
 
+enum_script=""
+enum_name=""
+enum_key="key"
+enum_value="id"

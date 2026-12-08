@@ -24,4 +24,4 @@ id	key	name	kind	maxLevel	requires	stats
 403	ninja	Ninja	class	5		
 404	paladino	Paladin	class	5		
 405	necromante	Necromancer	class	5		
-420	lum	A Luz	passive	3	druida	{INT: 10, VIT: 20}
+420	lum	Lum	passive	3	druida	{INT: 10, VIT: 20}
