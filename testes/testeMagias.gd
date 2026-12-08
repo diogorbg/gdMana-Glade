@@ -112,14 +112,14 @@ func _requires() -> void:
 		and Registry.skillTree(S.druida) == [S.druida], 'o name do skills.tsv, e nenhuma depende de outra')
 	Registry.setupSkills(S, [
 		{'id': S.druida, 'key': 'druida', 'name': 'Druid', 'requires': ''},
-		{'id': S.life, 'key': 'life', 'name': 'Life Magic', 'requires': 'nature'},
-		{'id': S.nature, 'key': 'nature', 'name': 'Nature Magic', 'requires': 'druida'},
-		{'id': S.war, 'key': 'war', 'name': 'War Magic', 'requires': 'nada'},
+		{'id': S.mago, 'key': 'mago', 'name': 'Mage', 'requires': 'ninja'},
+		{'id': S.ninja, 'key': 'ninja', 'name': 'Ninja', 'requires': 'druida'},
+		{'id': S.cavaleiro, 'key': 'cavaleiro', 'name': 'Knight', 'requires': 'nada'},
 	])
-	checa(Registry.skillRequires == {S.life: S.nature, S.nature: S.druida},
+	checa(Registry.skillRequires == {S.mago: S.ninja, S.ninja: S.druida},
 		'requires: o key vira o id; o que não existe fica de fora (erro esperado): %s' % Registry.skillRequires)
-	checa(Registry.skillTree(S.druida) == [S.druida, S.nature, S.life], 'a árvore do druida, pelos dois níveis')
-	checa(Registry.skillTree(S.life) == [S.life], 'a árvore de uma folha é só ela')
+	checa(Registry.skillTree(S.druida) == [S.druida, S.ninja, S.mago], 'a árvore do druida, pelos dois níveis')
+	checa(Registry.skillTree(S.mago) == [S.mago], 'a árvore de uma folha é só ela')
 	Registry.setupSkills(S, TsvTable.rowsOf('res://server-data/db/skills.tsv'))
 
 ## O cast: o alvo pelo nome, o alcance, a recarga, o gasto e o effect.

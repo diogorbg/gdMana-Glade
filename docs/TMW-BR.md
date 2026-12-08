@@ -58,7 +58,7 @@ Cada pasta de mapa tem:
 ### 1.2 O mundo e as regras do TMW-BR
 
 - **Reinos:** Bhramir (o início), Halicarnazo e Froz. O `getNomeReino` põe o jogador sem reino no **reino mais fraco** (as variáveis globais `$PoderHalicarnazo`/`$PoderFroz` somam o nível de quem entra) e muda o ponto de retorno (`savepoint`). A variável do jogador é `Reino` (0 = nenhum, 1 = Bhramir, 2 = Halicarnazo, 3 = Froz).
-- **Classes** (`magic.conf`): Bruxaria, Cavaleiro, Druida, Mago, Ninja, Paladino e Necromante, além das escolas de magia do TMW (vida, guerra, transmutação, natureza, astral).
+- **Classes** (`magic.conf`): Bruxaria, Cavaleiro, Druida, Mago, Ninja, Paladino e Necromante. O `skill_db.txt` ainda traz as escolas de magia do TMW (340 a 345), herdadas e nunca usadas; o 404 aparece ali como `Clerigo`, mas os scripts e o `skills.xml` o chamam de Paladino/Sacerdotisa.
 - **História:** a Crônica dos Seis Mestres (Ninja Karu, Necromante Hadet, Druida Larne, Feiticeira Mari, Cavaleiro Victor, Sacerdotisa Sanctinia, o reino inimigo Hades).
 - **Quests:** variáveis permanentes do jogador, quase todas com prefixo, uma por quest: `QUEST_*` (`QUEST_MASK1`, `QUEST_praia`, `QUEST_trasgo`, `QUEST_Classe`, `QUEST_juliana`...), `PASCOA2_*`, `NATAL2_*`, `HLW2011_*`, e os capítulos `NinfaIvanize_capitulo` e `Gismo_capitulo` (uma história que passa por vários NPCs: `gismo`, `oraculo`, `ninfa_ivanize`, `mob_fada_traidora`). Há também `ZONA_SEGURA`, `Katze` e tempos guardados à parte (`TICK_fragmentoMenir`, `QUEST_praiaTime`).
 

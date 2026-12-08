@@ -16,12 +16,6 @@ id	key	name	kind	maxLevel	requires
 1	emoticons	Emote	basic	1	
 2	trades	Trade	basic	1	
 3	partyes	Party	basic	2	
-340	magic	General Magic	school	5	
-341	life	Life Magic	school	5	
-342	war	War Magic	school	5	
-343	transmute	Transmutation Magic	school	5	
-344	nature	Nature Magic	school	5	
-345	astral	Astral Magic	school	5	
 397	bruxaria	Witchcraft	school	5	
 400	cavaleiro	Knight	class	5	
 401	druida	Druid	class	5	

@@ -287,67 +287,37 @@ msgstr "Negociação"
 msgid "Party"
 msgstr "Grupo"
 
-#. TRANSLATORS: nome (magic)
-#: server-data/db/skills.tsv:19
-msgid "General Magic"
-msgstr "Magia Geral"
-
-#. TRANSLATORS: nome (life)
-#: server-data/db/skills.tsv:20
-msgid "Life Magic"
-msgstr "Magia da Vida"
-
-#. TRANSLATORS: nome (war)
-#: server-data/db/skills.tsv:21
-msgid "War Magic"
-msgstr "Magia de Guerra"
-
-#. TRANSLATORS: nome (transmute)
-#: server-data/db/skills.tsv:22
-msgid "Transmutation Magic"
-msgstr "Magia de Transmutação"
-
-#. TRANSLATORS: nome (nature)
-#: server-data/db/skills.tsv:23
-msgid "Nature Magic"
-msgstr "Magia da Natureza"
-
-#. TRANSLATORS: nome (astral)
-#: server-data/db/skills.tsv:24
-msgid "Astral Magic"
-msgstr "Magia Astral"
-
 #. TRANSLATORS: nome (bruxaria)
-#: server-data/db/skills.tsv:25
+#: server-data/db/skills.tsv:19
 msgid "Witchcraft"
 msgstr "Bruxaria"
 
 #. TRANSLATORS: nome (cavaleiro)
-#: server-data/db/skills.tsv:26
+#: server-data/db/skills.tsv:20
 msgid "Knight"
 msgstr "Cavaleiro"
 
 #. TRANSLATORS: nome (druida)
-#: server-data/db/skills.tsv:27
+#: server-data/db/skills.tsv:21
 msgid "Druid"
 msgstr "Druida"
 
 #. TRANSLATORS: nome (mago)
-#: server-data/db/skills.tsv:28
+#: server-data/db/skills.tsv:22
 msgid "Mage"
 msgstr "Mago"
 
 #. TRANSLATORS: nome (ninja)
-#: server-data/db/skills.tsv:29
+#: server-data/db/skills.tsv:23
 msgid "Ninja"
 msgstr "Ninja"
 
 #. TRANSLATORS: nome (paladino)
-#: server-data/db/skills.tsv:30
+#: server-data/db/skills.tsv:24
 msgid "Paladin"
 msgstr "Paladino"
 
 #. TRANSLATORS: nome (necromante)
-#: server-data/db/skills.tsv:31
+#: server-data/db/skills.tsv:25
 msgid "Necromancer"
 msgstr "Necromante"
