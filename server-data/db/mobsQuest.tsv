@@ -12,8 +12,8 @@
 # @map(string): Só conta neste mapa (o id, como 007). Vazio = em todos.
 quest	state	mob	counter	count	aviso	map
 praia	7	1002	contaMobs	15		007
-praia	12	1003	contaMobs	30		007
+praia	12	1003	contaMobs	30	5	007
 pocaoQueimadura	2	1003	mobsQueimaduraEscorpiao	20		007
-cogumelo	2	1013	mobsCogumelo	40		007
-trasgo	8	1018	mobsTrasgo	35		007
+cogumelo	2	1013	mobsCogumelo	40	5	007
+trasgo	8	1018	mobsTrasgo	35	5	007
 ursinho	1, 2	1049	ursinhoAbelhas	1125	25	007
