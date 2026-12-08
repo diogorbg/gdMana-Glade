@@ -81,6 +81,8 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | "errou" / "desviou" | `being/being.cpp:801` (`_("dodge")` no `FLEE`, senão `_("miss")`) | o texto do dano 0 |
 | `OFFSET`, 16 pixels acima do pé | `being/being.cpp:805` (`mPixelY - 16`) | — |
 | sobe, cai, quica e some em 2 s | `particle/particleengine.cpp:279` `ParticleEngine::addTextSplashEffect`; a física em `particle/particle.cpp:130` `Particle::updateSelf` | a velocidade sorteada, a gravidade 0,1 e o passo de 10 ms |
+| `TmwSplashText.rising` | `particle/particleengine.cpp:310` `ParticleEngine::addTextRiseFadeOutEffect` | a velocidade 0,5 para cima, a gravidade 0,0015, 3 s de vida e 1 s de fade. O `still` é o mesmo, parado (nosso) |
+| a fila do `TmwWorld._notice` | `being/localplayer.cpp:300` (o `LocalPlayer::logic`) e `:1127` `addMessageToQueue` | um aviso a cada 30 passos (0,3 s), até 20 na fila, saindo de `mPixelY - 48` (o `OVER_HEAD`) |
 
 ## Atributos (`addons/manaGlade/ui/tmwStats.gd`)
 

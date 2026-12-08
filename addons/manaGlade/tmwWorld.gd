@@ -18,6 +18,10 @@ signal beingGone(being: TmwBeing)
 const DEATH_WAIT := 2.0
 ## Da origem do jogador a mais, para os avisos saírem de cima da cabeça.
 const OVER_HEAD := Vector2(0, -32)
+## Os avisos saem um de cada vez, com este intervalo (ms), para não se
+## encavalarem; passando de NOTICE_MAX na fila, o novo é descartado.
+const NOTICE_INTERVAL := 300
+const NOTICE_MAX := 20
 
 @export var map: TmxMap
 ## O jogador (tmwPlayer.tscn).
@@ -42,6 +46,10 @@ var _pendingHits: Dictionary[TmwMob, int] = {}
 var _hitPlayerAt: Dictionary[int, int] = {}
 ## As classes sem sprite no monsters.xml (avisadas uma vez).
 var _noSprite: Dictionary[int, bool] = {}
+## Quando (Time.get_ticks_msec) sai o próximo aviso da fila.
+var _nextNoticeAt := 0
+## O message que está na tela: o novo o substitui.
+var _message: TmwSplashText
 
 
 func setup(session: PlayerSession, view: WorldView) -> void:
@@ -64,7 +72,7 @@ func setup(session: PlayerSession, view: WorldView) -> void:
 	session.leveledUp.connect(_onLeveledUp)
 	session.pickedUp.connect(_onPickedUp)
 	session.pickupFailed.connect(_onPickupFailed)
-	session.messaged.connect(_notice.bind(TmwSplashText.COLOR_MESSAGE))
+	session.messaged.connect(_onMessaged)
 
 
 # --- O mapa -----------------------------------------------------------------
@@ -328,9 +336,29 @@ func _onEntered() -> void:
 		player.equip(item, positions[item])
 
 
-## Um aviso que sobe de cima da cabeça do jogador.
+## Um aviso que sobe de cima da cabeça do jogador, na vez dele na fila.
 func _notice(text: String, color: Color) -> void:
-	_splash(TmwSplashText.new(text, color), player.position + OVER_HEAD)
+	var now := Time.get_ticks_msec()
+	var wait := maxi(_nextNoticeAt - now, 0)
+	if wait > NOTICE_INTERVAL * NOTICE_MAX:
+		return
+	_nextNoticeAt = now + wait + NOTICE_INTERVAL
+	if wait:
+		get_tree().create_timer(wait / 1000.0).timeout.connect(_showNotice.bind(text, color))
+	else:
+		_showNotice(text, color)
+
+
+func _showNotice(text: String, color: Color) -> void:
+	_splash(TmwSplashText.rising(text, color), player.position + OVER_HEAD)
+
+
+## O message do servidor: parado em cima da cabeça do jogador.
+func _onMessaged(text: String) -> void:
+	if is_instance_valid(_message):
+		_message.queue_free()
+	_message = TmwSplashText.still(text, TmwSplashText.COLOR_MESSAGE)
+	_splash(_message, player.position + OVER_HEAD)
 
 
 func _onLeveledUp(level: int) -> void:

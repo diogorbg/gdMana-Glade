@@ -65,7 +65,7 @@ Um nó da cena do cliente que mostra o que o servidor mandou: liga o `WorldView`
 - **Golpes:** o do jogador mostra a animação (`TmwPlayer.attack`), e o número pula do monstro quando o golpe acerta (com o arco, quando a flecha chega). O dos outros jogadores, só o número. O golpe no jogador mostra a animação do monstro e o número em cima do jogador.
 - **Morte do monstro:** ele sai do jogo na hora (o sinal `beingGone`; o `isPresent` já é falso), mas só cai quando o dano que o matou aparece: com a flecha do jogador voando, quando ela chega (no máximo `DEATH_WAIT`, 2 s). Cair é tirar o nó e pôr o `TmwMob.corpse()` no chão pelo `corpseTime`, como o ManaVerse. O `mobSpawned` do mesmo id cria outro nó.
 - **`beingGone(ser)`** sai também quando um item deixa o chão: quem o tinha como alvo o esquece.
-- **O jogador:** o gênero e o equipamento, a morte e a volta, e os avisos que sobem de cima da cabeça dele: o nível novo, o item pego, o item que é de outro e o `message` do servidor (em branco; no ManaVerse, iria para o chat).
+- **O jogador:** o gênero e o equipamento, a morte e a volta, e os avisos de cima da cabeça dele: o nível novo, o item pego e o item que é de outro sobem, um de cada vez (uma fila com 0,3 s entre eles e até 20 esperando, como a do ManaVerse); o `message` do servidor fica parado, em branco (o novo substitui o anterior; no ManaVerse, iria para o chat).
 
 ## O controle (`TmwControl`, `tmwControl.gd`)
 
@@ -143,7 +143,13 @@ Cenas para pôr num `CanvasLayer` do cliente. Cada uma só conhece a `PlayerSess
 
 ## Textos no mapa (`TmwSplashText`, `tmwSplashText.gd`)
 
-O texto que pula de cima de um ser (o `addTextSplashEffect` do ManaVerse): sobe, cai, quica e some em 2 s. `TmwSplashText.new(texto, cor)`, ou `TmwSplashText.ofHit(dano, tipo, onPlayer)` para um golpe, que escolhe a cor e o "errou"/"desviou" do dano 0. Quem cria (o `TmwWorld`) o põe no mapa, na posição do ser + `OFFSET`. As cores (`COLOR_*`) são as do ManaVerse.
+O texto em cima de um ser, com a física da partícula do ManaVerse (passos de 10 ms), desbotando no último segundo. Três jeitos:
+
+- `TmwSplashText.new(texto, cor)` pula (o `addTextSplashEffect`): sobe, cai, quica e some em 2 s. `TmwSplashText.ofHit(dano, tipo, onPlayer)` é o de um golpe, que escolhe a cor e o "errou"/"desviou" do dano 0.
+- `TmwSplashText.rising(texto, cor)` sobe reto e vai parando (o `addTextRiseFadeOutEffect`): velocidade 0,5, gravidade 0,0015, some em 3 s, uns 58 pixels acima de onde saiu. Os avisos do jogador.
+- `TmwSplashText.still(texto, cor)` fica parado e some em 3 s. O `message` do servidor.
+
+ Quem cria (o `TmwWorld`) o põe no mapa, na posição do ser + `OFFSET`. As cores (`COLOR_*`) são as do ManaVerse.
 
 ## Fade (`TmwFade`, `tmwFade.gd`)
 
