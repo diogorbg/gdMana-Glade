@@ -30,9 +30,9 @@ Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa
 ## `server-data/db/skills.tsv`
 
 - As skills, uma linha por skill: hoje as do TMW-BR (as básicas, as escolas de magia do TMW e as classes), com os ids do `skill_db.txt` e do `magic.conf`. Importada como "Tabela TSV" com a opção `enum_script` (`docs/ferramentas.md`), que gera o enum `Skill` em `server-data/db/skillIds.gd` (não edite; o `Enums.Skill` aponta para ele, como o `Item`).
-- Colunas (descritas no topo da tabela): `id`, `key` (o nome no enum), `name` (em inglês, como o dos itens; ainda sem uso), `kind` (`basic`, `school`, `class`, `passive`; só para quem lê a tabela) e `maxLevel` (o `max` do `skill_db.txt`; vazio = sem limite).
-- O autoload `db` entrega as linhas (`TsvTable.rowsOf`, fora do editor) ao `Registry.setupSkills`, que lê o `maxLevel` (`docs/gdmana.md`, "Personagem").
-- **Nova skill:** uma linha na tabela, e a reimportação regera o `skillIds.gd` (fora do editor, `godot --headless --path . --import`). A magia que a usa vai no `spells.tsv`.
+- Colunas (descritas no topo da tabela): `id`, `key` (o nome no enum), `name` (em inglês, como o dos itens: o `getSkillName` o traduz pelo `locale/`, porque o `skills.tsv` está em `translations_pot_files`), `kind` (`basic`, `school`, `class`, `passive`; só para quem lê a tabela), `maxLevel` (o `max` do `skill_db.txt`; vazio = sem limite) e `requires` (o key da skill de que esta depende; vazio = nenhuma). As skills de uma classe são a dela e as que dependem dela, direta ou indiretamente (`Registry.skillTree(Skill.druida)`): é o que o Grimorium Verde lista. Por enquanto, o `setSkill` não confere o `requires`.
+- O autoload `db` entrega as linhas (`TsvTable.rowsOf`, fora do editor) ao `Registry.setupSkills`, que lê o `name`, o `maxLevel` e o `requires` (`docs/gdmana.md`, "Personagem").
+- **Nova skill:** uma linha na tabela, e a reimportação regera o `skillIds.gd` (fora do editor, `godot --headless --path . --import`). A magia que a usa vai no `spells.tsv`. O nome entra no `locale/pot.pot` ao gerar o POT no editor, e o ícone, no `client-data/skills.xml`.
 
 ## `server-data/db/spells.tsv`
 

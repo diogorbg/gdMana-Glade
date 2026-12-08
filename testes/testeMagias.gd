@@ -1,6 +1,6 @@
 extends Node
 
-## As magias do spells.tsv (Spell) e o maxLevel do skills.tsv: a leitura da tabela, as fórmulas pelo
+## As magias do spells.tsv (Spell) e o maxLevel e o requires do skills.tsv: a leitura da tabela, as fórmulas pelo
 ## nível da skill, o que impede o lançamento (checkCast), o lançamento do #lum
 ## (cast) e os erros de linha.
 ## Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver
@@ -28,6 +28,7 @@ func _ready() -> void:
 	_lancar(p)
 	_lum(map)
 	_erros()
+	_requires()
 
 	print()
 	if falhas.is_empty():
@@ -103,6 +104,23 @@ func _lancar(p: PlayerServer) -> void:
 	checa(Registry.skillMaxLevel(S.ninja) == 5 and Registry.skillMaxLevel(S.partyes) == 2,
 		'o maxLevel do skills.tsv')
 	checa(p.setSkill(S.ninja, 6) == 4 and p.getSkillLv(S.ninja) == 4, 'ninja 6 passa do máximo: fica 4 (erro esperado)')
+
+## A coluna requires do skills.tsv e a árvore de uma classe, com uma tabela de
+## mentira (a do jogo volta no fim).
+func _requires() -> void:
+	checa(Registry.skillNames.get(S.druida) == 'Druid' and Registry.skillRequires.is_empty()
+		and Registry.skillTree(S.druida) == [S.druida], 'o name do skills.tsv, e nenhuma depende de outra')
+	Registry.setupSkills(S, [
+		{'id': S.druida, 'key': 'druida', 'name': 'Druid', 'requires': ''},
+		{'id': S.life, 'key': 'life', 'name': 'Life Magic', 'requires': 'nature'},
+		{'id': S.nature, 'key': 'nature', 'name': 'Nature Magic', 'requires': 'druida'},
+		{'id': S.war, 'key': 'war', 'name': 'War Magic', 'requires': 'nada'},
+	])
+	checa(Registry.skillRequires == {S.life: S.nature, S.nature: S.druida},
+		'requires: o key vira o id; o que não existe fica de fora (erro esperado): %s' % Registry.skillRequires)
+	checa(Registry.skillTree(S.druida) == [S.druida, S.nature, S.life], 'a árvore do druida, pelos dois níveis')
+	checa(Registry.skillTree(S.life) == [S.life], 'a árvore de uma folha é só ela')
+	Registry.setupSkills(S, TsvTable.rowsOf('res://server-data/db/skills.tsv'))
 
 ## O cast: o alvo pelo nome, o alcance, a recarga, o gasto e o effect.
 func _lum(map: Map) -> void:

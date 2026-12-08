@@ -14,6 +14,10 @@ Master **Larne** was born and raised in the forests, and no one knows who his
 parents were. He learned to turn into some monsters and, sometimes, summons them
 to help him in battle.
 
+## Skills
+
+{skills}
+
 ## Spells
 
 {magias}

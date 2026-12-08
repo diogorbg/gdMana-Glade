@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- As skills no cliente (nome e ícone), no formato do ManaVerse. Do ea-skills.xml do tmwdata do TMW-BR, só as que têm ícone aqui. -->
+<skills>
+	<set name="Classes">
+		<skill id="400" name="Cavaleiro / Amazona" icon="graphics/items/generic-grimorium-cavaleiro.png"/>
+		<skill id="401" name="Druida / Druidesa" icon="graphics/items/generic-grimorium-druida.png"/>
+		<skill id="402" name="Mago / Feiticeira" icon="graphics/items/generic-grimorium-mago.png"/>
+		<skill id="403" name="Ninja / Kunoichi" icon="graphics/items/generic-grimorium-ninja.png"/>
+		<skill id="404" name="Paladino / Sacerdotisa" icon="graphics/items/generic-grimorium-clerigo.png"/>
+		<skill id="405" name="Necromante" icon="graphics/items/generic-grimorium-necromante.png"/>
+	</set>
+</skills>

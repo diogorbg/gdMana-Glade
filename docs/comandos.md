@@ -104,7 +104,8 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `hasUnread()` | Há fala nova desde a última pausa? Ex.: `if hasUnread(): await close()`. |
 | `setTextVarsBBCode({chave: valor})` | Variáveis cujo valor tem BBCode de propósito (não é escapado). |
 | `await page('ranking', {'tabela': mdTable(...)})` / `await pageText(markdown, vars)` | Página com partes montadas pelo script / inteira no script. Devolvem a resposta do link `[texto](op:x)` (`docs/gdmana.md`, "Páginas dinâmicas"). |
-| `mdTable`, `mdList`, `mdItem`, `mdItems`, `mdLink`, `md` | Tabela, lista, item com ícone, tabela de itens, link e Markdown à mão, para as páginas. |
+| `mdTable`, `mdList`, `mdItem`, `mdItems`, `mdSkill`, `mdLink`, `md` | Tabela, lista, item com ícone, tabela de itens, skill com ícone, link e Markdown à mão, para as páginas. |
+| `getSkillName(Skill.x)` | Nome traduzido da skill (o `name` do `skills.tsv`). |
 | `[page]` no texto | Corta a fala em páginas do mesmo falante (também na tradução). |
 | `player.simulate(npcId, escolhas)` / `simulateItem(Item.x, escolhas)` / `simulateTouch(npcId, escolhas)` | Jogador simulado: responde sozinho e devolve `ok`, `error` e o `transcript` da conversa. |
 | `player.cancelTalk()` | Encerra a conversa sem rodar o resto do script. |

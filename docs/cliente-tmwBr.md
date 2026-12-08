@@ -126,6 +126,10 @@ A cena que junta tudo: `Map`, `Player`, `World`, `Control`, `Interface` (as barr
 
 Só `static`. Lê o `items.xml` (cópia do tmwdata, mais as entradas dos ids ≤ 25, com os números do `items.tsv`; `docs/dados.md`) na primeira consulta e dá a parte do item que não vem do servidor: `infoOf(id)` (`TmwItems.Info`: `name`, `description`, `effect`, `type`, `weight`, `weaponType`, `attackAction` (o `attack-action`, ou `attack`), `image`, `imageDye`, `sprites` `[[xml, tinta, gênero], ...]` e o projétil: `missile`, o caminho do `missile-particle` ou `''`, e `missileZ`/`missileSpeed`/`missileDieDistance`/`missileLifetime`, com os padrões do ManaVerse 32/7/8/500), `nameOf`, `descriptionOf`, `displayNameOf(id)` (o nome já pelo `tr()`; sem ele no XML, o do servidor, pelo `Registry`), `isEquipment(id)` (o `type` `equip-*`) e `iconOf(id)` (o ícone de `graphics/items/`, já com a tinta do `image`, guardado; null sem ícone). O `pageImage('item:<id>')` é o mesmo ícone para as páginas (`docs/gdmana.md`, "Páginas"). Os textos vêm crus (quem mostra passa pelo `tr()`). Só estão no projeto os ícones dos itens do `items.tsv`.
 
+## Skills (`TmwSkills`, `tmwSkills.gd`)
+
+Só `static`. Lê o `skills.xml` dos dados (o formato do ManaVerse: `<set name>` com `<skill id name icon>`; hoje, as classes do `ea-skills.xml` do TMW-BR, com os ícones dos grimórios) na primeira consulta: `infoOf(id)` (`TmwSkills.Info`: `name`, `group`, o `name` do `set`, e `icon`, o caminho) e `iconOf(id)` (guardado; null sem ícone). O `pageImage('skill:<id>')` é o ícone para as páginas. O `TmwClient.pageImage` junta este e o do `TmwItems`: é o `imageOf` da página do cliente.
+
 ## Cores do cabelo (`TmwHairColors`, `tmwHairColors.gd`)
 
 Só `static`, como o `ColorDB` do ManaVerse. Lê o `hair.xml` (cópia do `tmwdata` do TMW-BR) na primeira consulta: `dyeOf(id)` (a tinta, no formato do `TmwSprite.dye`) e `nameOf(id)` (o nome da cor, como está no XML), `''` com o id que não existe (o cabelo fica sem tinta).

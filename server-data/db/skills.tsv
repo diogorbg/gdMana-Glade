@@ -11,20 +11,21 @@
 # @name(string): O nome da skill, em inglês como o dos itens. Do skill_db.txt; nas classes, do tmwdata/skills.xml.
 # @kind(enum basic=básica, school=escola de magia, class=classe, passive=passiva): O papel da skill no jogo. O gdMana não usa: serve para ler a tabela.
 # @maxLevel(int): O nível máximo (vazio = sem limite). O max do skill_db.txt. O setSkill acima dele dá erro e não muda.
-id	key	name	kind	maxLevel
-1	emoticons	Emote	basic	1
-2	trades	Trade	basic	1
-3	partyes	Party	basic	2
-340	magic	General Magic	school	5
-341	life	Life Magic	school	5
-342	war	War Magic	school	5
-343	transmute	Transmutation Magic	school	5
-344	nature	Nature Magic	school	5
-345	astral	Astral Magic	school	5
-397	bruxaria	Witchcraft	school	5
-400	cavaleiro	Knight	class	5
-401	druida	Druid	class	5
-402	mago	Mage	class	5
-403	ninja	Ninja	class	5
-404	paladino	Paladin	class	5
-405	necromante	Necromancer	class	5
+# @requires(string): O key da skill de que esta depende (vazio = nenhuma). As skills de uma classe são a da classe e as que dependem dela, direta ou indiretamente.
+id	key	name	kind	maxLevel	requires
+1	emoticons	Emote	basic	1	
+2	trades	Trade	basic	1	
+3	partyes	Party	basic	2	
+340	magic	General Magic	school	5	
+341	life	Life Magic	school	5	
+342	war	War Magic	school	5	
+343	transmute	Transmutation Magic	school	5	
+344	nature	Nature Magic	school	5	
+345	astral	Astral Magic	school	5	
+397	bruxaria	Witchcraft	school	5	
+400	cavaleiro	Knight	class	5	
+401	druida	Druid	class	5	
+402	mago	Mage	class	5	
+403	ninja	Ninja	class	5	
+404	paladino	Paladin	class	5	
+405	necromante	Necromancer	class	5	

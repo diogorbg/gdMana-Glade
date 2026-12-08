@@ -37,6 +37,8 @@ const PAGE_LINK := 'page:'
 const OPTION_LINK := 'op:'
 ## Começo do alvo da imagem de um item, seguido do id: "![](item:501)".
 const ITEM_IMAGE := 'item:'
+## Começo do alvo do ícone de uma skill, seguido do id: "![](skill:401)".
+const SKILL_IMAGE := 'skill:'
 
 var isCancelled := false
 var _waiting := Wait.NONE

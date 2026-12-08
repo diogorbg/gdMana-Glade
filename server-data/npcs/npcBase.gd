@@ -38,6 +38,8 @@ func questStateError(quest: Quest, context := '') -> void: super(quest, context)
 
 func getSkillLv(skill: Skill) -> int: return super(skill)
 func setSkill(skill: Skill, level: int) -> int: return super(skill, level)
+func getSkillName(skill: Skill) -> String: return super(skill)
+func mdSkill(skill: Skill) -> MarkdownText: return super(skill)
 
 func countItem(item: Item) -> int: return super(item)
 func hasItem(item: Item, amount := 1) -> bool: return super(item, amount)

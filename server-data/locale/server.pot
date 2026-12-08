@@ -383,79 +383,39 @@ msgstr ""
 msgid "The Elixir of Wisdom has worn off."
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:22
-msgid "Knight"
+#: server-data/npcs/items/grimoriumVerde.gd:30 server-data/npcs/items/grimoriumVerde.gd:51
+msgid "Skill"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:22
-msgid "Druid"
+#: server-data/npcs/items/grimoriumVerde.gd:30 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+msgid "Level"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:22
-msgid "Mage"
-msgstr ""
-
-#: server-data/npcs/items/grimoriumVerde.gd:23
-msgid "Ninja"
-msgstr ""
-
-#: server-data/npcs/items/grimoriumVerde.gd:23
-msgid "Paladin"
-msgstr ""
-
-#: server-data/npcs/items/grimoriumVerde.gd:23
-msgid "Necromancer"
-msgstr ""
-
-#: server-data/npcs/items/grimoriumVerde.gd:27
-msgid "Raises your attack strength."
-msgstr ""
-
-#: server-data/npcs/items/grimoriumVerde.gd:29
-msgid "Hurts another player with fire."
-msgstr ""
-
-#: server-data/npcs/items/grimoriumVerde.gd:31
-msgid "Summons skeletons. Uses up a bone."
-msgstr ""
-
-#: server-data/npcs/items/grimoriumVerde.gd:33
-msgid "Heals all of the target's life. Say the word with a player's name; alone, it heals you."
-msgstr ""
-
-#: server-data/npcs/items/grimoriumVerde.gd:35
-msgid "Makes a bottle of Nymph Poison."
+#: server-data/npcs/items/grimoriumVerde.gd:30
+msgid "Requires"
 msgstr ""
 
 #: server-data/npcs/items/grimoriumVerde.gd:37
-msgid "Summons an angel. Uses up an angel feather."
+msgid "Heals all of the target's life. Say the word with a player's name; alone, it heals you."
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:39
-msgid "Takes you to another player."
-msgstr ""
-
-#: server-data/npcs/items/grimoriumVerde.gd:53
+#: server-data/npcs/items/grimoriumVerde.gd:51
 msgid "Word"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:53
-msgid "Class"
-msgstr ""
-
-#: server-data/npcs/items/grimoriumVerde.gd:53
+#: server-data/npcs/items/grimoriumVerde.gd:51
 msgid "Effect"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:53
+#: server-data/npcs/items/grimoriumVerde.gd:51
 msgid "Mana"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:53
+#: server-data/npcs/items/grimoriumVerde.gd:51
 msgid "Range (tiles)"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:53
+#: server-data/npcs/items/grimoriumVerde.gd:51
 msgid "Cooldown (s)"
 msgstr ""
 
@@ -632,10 +592,6 @@ msgid "Monster"
 msgstr ""
 
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
-msgid "Level"
-msgstr ""
-
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
 msgid "Behavior"
 msgstr ""
 
@@ -675,22 +631,22 @@ msgstr ""
 msgid "No."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:635
+#: addons/gdMana/server/scriptRes.gd:643
 msgid "ERROR - %s.'%s': %s state %s in %s"
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:636
+#: addons/gdMana/server/scriptRes.gd:644
 msgid "Please contact the staff for technical support."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:744
+#: addons/gdMana/server/scriptRes.gd:756
 msgid "Item"
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:744
+#: addons/gdMana/server/scriptRes.gd:756
 msgid "Amount"
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:745
+#: addons/gdMana/server/scriptRes.gd:757
 msgid "You have"
 msgstr ""

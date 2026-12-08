@@ -610,6 +610,14 @@ func getItemName(item: int) -> String:
 		return '?'
 	return ScriptLang.translate(_item.name, player.lang if player else '')
 
+## Nome traduzido da skill (o key, se a tabela não tem o nome).
+func getSkillName(skill: int) -> String:
+	var _name: String = Registry.skillNames.get(skill, Registry.skillName(skill))
+	if not _name:
+		error('getSkillName: skill %s não está em Registry.skills.%s' % [skill, Registry.setupHint()])
+		return '?'
+	return ScriptLang.translate(_name, player.lang if player else '')
+
 ## Listagens de depuração do jogador desta conversa.
 func listQuests() -> void:
 	if _inTalk('listQuests'): player.listQuests()
@@ -736,6 +744,10 @@ func mdLink(text: String, target: String) -> MarkdownText:
 ## O ícone e o nome do item, para uma página.
 func mdItem(item: int) -> MarkdownText:
 	return md('![](%s%d) %s' % [DialogChannel.ITEM_IMAGE, item, MarkdownText.from(getItemName(item))])
+
+## O ícone e o nome da skill, para uma página.
+func mdSkill(skill: int) -> MarkdownText:
+	return md('![](%s%d) %s' % [DialogChannel.SKILL_IMAGE, skill, MarkdownText.from(getSkillName(skill))])
 
 ## Tabela de itens ({item: quantidade}) para uma página: os prêmios, ou, com
 ## `showOwned`, os que o NPC pede e quantos o jogador já tem.

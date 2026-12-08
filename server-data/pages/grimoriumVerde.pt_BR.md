@@ -15,6 +15,10 @@ O Mestre **Larne** nasceu e cresceu nas florestas, e ninguém sabe quem foram os
 seus pais. Ele aprendeu a se transformar em alguns monstros e, às vezes, os
 invoca para ajudá-lo numa batalha.
 
+## Habilidades
+
+{skills}
+
 ## Magias
 
 {magias}

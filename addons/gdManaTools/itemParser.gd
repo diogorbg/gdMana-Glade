@@ -2,8 +2,9 @@
 extends EditorTranslationParserPlugin
 
 # Extrai o name dos itens da tabela de itens (.tsv importado como ItemTableRes)
-# listada em translations_pot_files. Outros .tsv não geram chaves. A descrição
-# não está na tabela: fica no items.xml do cliente.
+# listada em translations_pot_files. A descrição não está na tabela: fica no
+# items.xml do cliente. De uma Tabela TSV listada lá (ex.: o skills.tsv), extrai
+# a coluna name, com o key no comentário.
 
 const IMPORTER_NAME := preload("importer.gd").IMPORTER_NAME
 
@@ -12,14 +13,27 @@ func _get_recognized_extensions() -> PackedStringArray:
 
 func _parse_file(path: String) -> Array[PackedStringArray]:
 	var ret: Array[PackedStringArray] = []
-	var table := ResourceLoader.load(path) as ItemTableRes
+	var recurso := ResourceLoader.load(path)
+	var linhas := FileAccess.get_file_as_string(path).split('\n')
+	if recurso is TsvTable:
+		return nomesDaTabela(recurso, linhas)
+	var table := recurso as ItemTableRes
 	if table == null:
 		return ret
-	var linhas := FileAccess.get_file_as_string(path).split('\n')
 	for id in table.items:
 		var item := table.items[id]
 		var linha := linhaDe(linhas, id)
 		ret.append(PackedStringArray([item.name, '', '', 'nome do item (%s)' % item.key, linha]))
+	return ret
+
+# a coluna name de uma Tabela TSV (vazio sem as colunas id, key e name)
+func nomesDaTabela(tabela: TsvTable, linhas: PackedStringArray) -> Array[PackedStringArray]:
+	var ret: Array[PackedStringArray] = []
+	if tabela.columnIndex('id') < 0 or tabela.columnIndex('key') < 0 or tabela.columnIndex('name') < 0:
+		return ret
+	for row in tabela.toRows():
+		if row.name:
+			ret.append(PackedStringArray([row.name, '', '', 'nome (%s)' % row.key, linhaDe(linhas, int(row.id))]))
 	return ret
 
 # confere se alguma tabela de itens (.tsv importado por este plugin) ficou

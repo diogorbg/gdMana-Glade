@@ -16,6 +16,10 @@ static var mobData: Dictionary = {}
 static var skills: Dictionary = {}
 ## Nível máximo de cada skill (id → nível). A que não está aqui não tem limite.
 static var skillMaxLevels: Dictionary = {}
+## Nome de cada skill (id → nome, sem tradução).
+static var skillNames: Dictionary = {}
+## A skill de que cada uma depende (id → id). A que não está aqui não depende.
+static var skillRequires: Dictionary = {}
 ## Enum de efeitos com duração do jogo (nome → id; os SC_* do eAthena). O
 ## gdMana só guarda o valor e o tempo de cada um.
 static var effects: Dictionary = {}
@@ -70,18 +74,29 @@ static func setup(questEnum: Dictionary, itemEnum: Dictionary, itemTable: Dictio
 static func setupMobs(mobTable: Dictionary) -> void:
 	mobData = mobTable
 
-## O enum de skills e, das linhas da tabela do jogo (colunas id e maxLevel),
-## o nível máximo de cada uma. O maxLevel vazio é sem limite.
+## O enum de skills e, das linhas da tabela do jogo (colunas id, name,
+## maxLevel e requires), o nome, o nível máximo e a skill de que cada uma
+## depende (o key dela). O maxLevel vazio é sem limite.
 static func setupSkills(skillEnum: Dictionary, rows: Array[Dictionary] = []) -> void:
 	skills = skillEnum
 	skillMaxLevels = {}
+	skillNames = {}
+	skillRequires = {}
 	for row in rows:
+		var id := int(row.get('id'))
+		var key: Variant = row.get('key', id)
+		if row.get('name', ''): skillNames[id] = str(row.name)
+		var requires := str(row.get('requires', '')).strip_edges()
+		if requires and requires not in skills:
+			push_error("Registry.setupSkills, skill %s: requires '%s' não é uma skill" % [key, requires])
+		elif requires:
+			skillRequires[id] = skills[requires]
 		var text := str(row.get('maxLevel', '')).strip_edges()
 		if not text: continue
 		if not text.is_valid_int() or int(text) < 1:
-			push_error("Registry.setupSkills, skill %s: maxLevel '%s' não é um número maior que 0" % [row.get('key', row.get('id')), text])
+			push_error("Registry.setupSkills, skill %s: maxLevel '%s' não é um número maior que 0" % [key, text])
 			continue
-		skillMaxLevels[int(row.get('id'))] = int(text)
+		skillMaxLevels[id] = int(text)
 
 static func setupEffects(effectEnum: Dictionary) -> void:
 	effects = effectEnum
@@ -89,6 +104,17 @@ static func setupEffects(effectEnum: Dictionary) -> void:
 ## Nível máximo da skill (0 = sem limite).
 static func skillMaxLevel(skill: int) -> int:
 	return skillMaxLevels.get(skill, 0)
+
+## A skill [param root] e as que dependem dela, direta ou indiretamente, na
+## ordem da árvore (ex.: as skills de uma classe).
+static func skillTree(root: int) -> Array[int]:
+	var out: Array[int] = [root]
+	var i := 0
+	while i < out.size():
+		for skill: int in skillRequires:
+			if skillRequires[skill] == out[i] and skill not in out: out.append(skill)
+		i += 1
+	return out
 
 ## Dados da classe de monstro (null se não está na tabela).
 static func getMob(mobClass: int) -> MobRes:

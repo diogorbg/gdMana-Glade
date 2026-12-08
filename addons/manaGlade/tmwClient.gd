@@ -60,8 +60,15 @@ func _ready() -> void:
 	camera.zoom = Vector2.ONE * ZOOM_DEFAULT
 	view.mapEntered.connect(_onMapEntered)
 	inventory.canUse = control.isFree
-	pageBox.markdown.imageOf = TmwItems.pageImage
+	pageBox.markdown.imageOf = pageImage
 	fullscreenButton.toggled.connect(setFullscreen)
+
+
+## As imagens das páginas: o ícone do item ("item:<id>") ou da skill
+## ("skill:<id>"). É o imageOf do [Markdown].
+static func pageImage(target: String) -> Texture2D:
+	if target.begins_with(DialogChannel.SKILL_IMAGE): return TmwSkills.pageImage(target)
+	return TmwItems.pageImage(target)
 
 
 ## Entra no jogo. Uma vez, com o cliente já na árvore.
