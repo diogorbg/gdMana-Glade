@@ -266,13 +266,30 @@ func statusUp(param: Param) -> bool:
 
 ## resetstatus do eAthena (o pc_resetstate): os atributos voltam a 1, e os
 ## pontos passam a ser os do nível no statpoint.txt (statPointTable; sem ele,
-## ficam como estão).
-func resetStatus() -> void:
+## ficam como estão). Depois, desativa as skills que perderam os atributos
+## (dropUnmetSkills) e as devolve.
+func resetStatus() -> Array[int]:
 	if baseLevel <= statPointTable.size():
 		statusPoint = statPointTable[baseLevel - 1]
 	for param: Param in Param.values():
 		_setParam(param, 1)
 	debugVar('%s: atributos zerados (%d pontos)' % [playerName, statusPoint])
+	return dropUnmetSkills()
+
+## Desativa (nível 0) as skills cujos atributos mínimos o jogador não tem mais
+## e, em cadeia, as que dependem de uma desativada. Devolve as desativadas.
+func dropUnmetSkills() -> Array[int]:
+	var dropped: Array[int] = []
+	var changed := true
+	while changed:
+		changed = false
+		for skill: int in skills.keys():
+			var required: int = Registry.skillRequires.get(skill, 0)
+			if hasSkillStats(skill) and not (required and skills.get(required, 0) < 1): continue
+			setSkill(skill, 0)
+			dropped.append(skill)
+			changed = true
+	return dropped
 
 func _setParam(param: Param, value: int) -> void:
 	match param:

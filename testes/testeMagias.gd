@@ -237,6 +237,15 @@ func _atributos() -> void:
 	checa(p.canLearnSkill(S.mago) and not p.canLearnSkill(S.druida), 'sem pedidos, abaixo do máximo: ativa (o druida já está no 1 de 1)')
 	p.setSkill(S.lum, 3)
 	checa(not p.canLearnSkill(S.lum), 'no nível máximo (3): não sobe mais')
+	p.intelligence = 15
+	checa(p.dropUnmetSkills().is_empty() and p.getSkillLv(S.lum) == 3, 'com os atributos, nada se desativa')
+	checa(p.resetStatus() == [S.lum] and p.getSkillLv(S.lum) == 0 and p.getSkillLv(S.druida) == 1
+		and p.intelligence == 1, 'o resetStatus desativa o lum (pede atributos) e deixa o druida')
+	p.intelligence = 10
+	p.vitality = 20
+	p.setSkill(S.lum, 2)
+	p.setSkill(S.druida, 0)
+	checa(p.dropUnmetSkills() == [S.lum], 'sem o druida, o lum que depende dele também sai')
 	p.free()
 
 ## O link Ativar do Grimorium Verde: só aparece com o druida e os atributos
