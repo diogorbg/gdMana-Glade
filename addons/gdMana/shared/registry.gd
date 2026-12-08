@@ -24,6 +24,9 @@ static var skillRequires: Dictionary = {}
 ## {PlayerSession.Stat: valor} pelo nível lv). Leia com skillStatsAt. A que
 ## não está aqui não pede nenhum.
 static var skillStats: Dictionary = {}
+## O nível com que o personagem novo começa em cada skill (id → nível): o
+## padrão do PlayerServer.skills. O save carregado vem por cima.
+static var skillStart: Dictionary[int, int] = {}
 ## Enum de efeitos com duração do jogo (nome → id; os SC_* do eAthena). O
 ## gdMana só guarda o valor e o tempo de cada um.
 static var effects: Dictionary = {}
@@ -79,15 +82,17 @@ static func setupMobs(mobTable: Dictionary) -> void:
 	mobData = mobTable
 
 ## O enum de skills e, das linhas da tabela do jogo (colunas id, name,
-## maxLevel, requires e stats), o nome, o nível máximo, a skill de que cada uma
-## depende (o key dela) e os atributos mínimos ({INT: 10, VIT: 20}, que podem
-## usar o nível: {INT: 5 + 5 * lv}). O maxLevel vazio é sem limite.
+## maxLevel, requires, stats e start), o nome, o nível máximo, a skill de que
+## cada uma depende (o key dela), os atributos mínimos ({INT: 10, VIT: 20}, que
+## podem usar o nível: {INT: 5 + 5 * lv}) e o nível do personagem novo. O
+## maxLevel vazio é sem limite.
 static func setupSkills(skillEnum: Dictionary, rows: Array[Dictionary] = []) -> void:
 	skills = skillEnum
 	skillMaxLevels = {}
 	skillNames = {}
 	skillRequires = {}
 	skillStats = {}
+	skillStart = {}
 	for row in rows:
 		var id := int(row.get('id'))
 		var key: Variant = row.get('key', id)
@@ -107,6 +112,11 @@ static func setupSkills(skillEnum: Dictionary, rows: Array[Dictionary] = []) -> 
 			var parsed: Variant = readStats(stats, skillMaxLevels.get(id, 1))
 			if parsed is String: push_error('Registry.setupSkills, skill %s: stats %s' % [key, parsed])
 			else: skillStats[id] = parsed
+		var start := str(row.get('start', '')).strip_edges()
+		if start and (not start.is_valid_int() or int(start) < 0 or skillMaxLevels.get(id, int(start)) < int(start)):
+			push_error("Registry.setupSkills, skill %s: start '%s' não é um nível de 0 ao máximo" % [key, start])
+		elif int(start):
+			skillStart[id] = int(start)
 
 ## Lê os atributos mínimos no formato {INT: 10, VIT: 20} (os nomes do
 ## PlayerSession.PARAMS), que pode usar o nível (lv): {INT: 5 + 5 * lv}.

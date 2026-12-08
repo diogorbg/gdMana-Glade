@@ -39,7 +39,7 @@ func _skills(skills: Array[int]) -> MarkdownText:
 		if player.canLearnSkill(skill):
 			# Ativar, Subir
 			subir = mdLink(l("Raise") if lv else l("Activate"), 'op:' + SUBIR + Registry.skillName(skill))
-		linhas.append([mdSkill(skill), '%d / %s' % [lv, maximo if maximo else '∞'],
+		linhas.append([mdSkill(skill), '%d / %s' % [lv, str(maximo) if maximo else '∞'],
 			getSkillName(requer) if requer else '—', _atributos(skill, mini(lv + 1, maximo) if maximo else lv + 1), subir])
 	# Skill, Nível, Depende de, Atributos
 	return mdTable([l("Skill"), l("Level"), l("Requires"), l("Attributes"), ''], linhas)
@@ -65,7 +65,7 @@ func _magias(skills: Array[int]) -> MarkdownText:
 		var linha := [magia.word, '%s %d' % [getSkillName(magia.skill), magia.level], efeitos.get(magia.key, '')]
 		if magia.levelOf(player) >= magia.level:
 			var alcance := magia.rangeOf(player)
-			linha.append_array([magia.manaCost(player), alcance if alcance >= 0 else '∞',
+			linha.append_array([magia.manaCost(player), str(alcance) if alcance >= 0 else '∞',
 				roundi(magia.castDelay(player) / 1000.0)])
 		else:
 			linha.append_array(['—', '—', '—'])

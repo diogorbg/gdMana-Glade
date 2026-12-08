@@ -110,8 +110,9 @@ var questTexts: Dictionary[String, String] = {}
 var vars: Dictionary[String, Variant] = {}
 
 ## Nível de cada skill, pelo id do enum de skills do jogo (Registry.skills; só
-## nível > 0). Mude pelo setSkill, que avisa (skillChanged).
-var skills: Dictionary[int, int] = {}
+## nível > 0). Mude pelo setSkill, que avisa (skillChanged). O personagem novo
+## começa com as do Registry.skillStart.
+var skills: Dictionary[int, int] = Registry.skillStart.duplicate()
 
 ## Os efeitos ativos (o sc_data do eAthena), pelo id do enum de efeitos do jogo
 ## (Registry.effects): o valor (o val1, que o jogo interpreta) e até quando

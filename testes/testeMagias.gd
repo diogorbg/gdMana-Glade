@@ -80,6 +80,8 @@ func _lancar(p: PlayerServer) -> void:
 	checa(flame.checkCast(p) == Fail.CATALYST, 'sem o grimório: CATALYST')
 	p.addItem(I.grimoriumPurpura)
 	p.sp = p.maxSp
+	checa(p.getSkillLv(S.trades) == 1, 'o personagem novo tem o trades (o start do skills.tsv)')
+	p.setSkill(S.trades, 0)
 	checa(flame.checkCast(p) == Fail.REQUIRE, 'sem trades (preso): REQUIRE')
 	p.setSkill(S.trades, 1)
 	checa(flame.checkCast(p) == Fail.OK, 'com tudo: OK')

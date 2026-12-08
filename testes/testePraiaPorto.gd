@@ -58,17 +58,16 @@ const ARG_PERSONAGEM := '--personagem='
 ## pontos do nível no statpoint.txt (o resetStatus): os de [code]atributos[/code]
 ## são gastos como no statusUp, e o resto fica para gastar. O Noob fica com os
 ## 48 do nível 1, que levam todos os atributos a 5: a soma 30 do personagem
-## novo do TMW-BR. Sem a skill trades, o jogador está preso (as magias
-## conferem); o Veterano é druida, com a skill lum e os atributos que ela pede, para o #lum.
+## novo do TMW-BR. As skills somam às do personagem novo (o start do
+## skills.tsv, com o trades, sem o qual as magias não saem); o Veterano é
+## druida, com a skill lum e os atributos que ela pede, para o #lum.
 const PERSONAGENS := {
-	Personagem.NOOB: {nome = 'Noob', nivel = 1, atributos = {}, itens = ITENS_NOOB,
-		skills = {Skill.trades: 1}},
+	Personagem.NOOB: {nome = 'Noob', nivel = 1, atributos = {}, itens = ITENS_NOOB, skills = {}},
 	Personagem.NIVEL_25: {nome = 'Aventureiro', nivel = 25, itens = ITENS_25,
-		atributos = {Param.STR: 20, Param.AGI: 20, Param.VIT: 15, Param.DEX: 15},
-		skills = {Skill.trades: 1}},
+		atributos = {Param.STR: 20, Param.AGI: 20, Param.VIT: 15, Param.DEX: 15}, skills = {}},
 	Personagem.NIVEL_50: {nome = 'Veterano', nivel = 50, itens = ITENS_50,
 		atributos = {Param.STR: 25, Param.AGI: 40, Param.VIT: 30, Param.INT: 20, Param.DEX: 45, Param.LUK: 10},
-		skills = {Skill.trades: 1, Skill.druida: 1, Skill.lum: 3}},
+		skills = {Skill.druida: 1, Skill.lum: 3}},
 }
 ## O atributo de cada Param, para gastar os pontos sem o statusUp (que avisa
 ## cada +1 no console).

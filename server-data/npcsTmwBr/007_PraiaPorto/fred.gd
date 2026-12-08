@@ -103,7 +103,7 @@ func _habilidades() -> MarkdownText:
 	var linhas := []
 	for skill: Skill in ids:
 		var maximo := Registry.skillMaxLevel(skill)
-		linhas.append([mdSkill(skill), '%d / %s' % [getSkillLv(skill), maximo if maximo else '∞']])
+		linhas.append([mdSkill(skill), '%d / %s' % [getSkillLv(skill), str(maximo) if maximo else '∞']])
 	# Você ainda não tem nenhuma.
 	if not linhas: return md(l("You don't have any yet."))
 	return mdTable([l("Skill"), l("Level")], linhas)
@@ -115,7 +115,7 @@ func _magias() -> MarkdownText:
 		if magia.levelOf(player) < magia.level: continue
 		var alcance := magia.rangeOf(player)
 		linhas.append([magia.word, mdSkill(magia.skill as Skill), magia.manaCost(player),
-			alcance if alcance >= 0 else '∞', roundi(magia.castDelay(player) / 1000.0)])
+			str(alcance) if alcance >= 0 else '∞', roundi(magia.castDelay(player) / 1000.0)])
 	# Nenhuma ainda.
 	if not linhas: return md(l("None yet."))
 	return mdTable([l("Word"), l("Skill"), l("Mana"), l("Range (tiles)"), l("Cooldown (s)")], linhas)

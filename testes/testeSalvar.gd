@@ -134,6 +134,10 @@ func _skills(a: PlayerServer) -> void:
 	var mudancas := []
 	var anota := func(skill: int, antes: int, depois: int) -> void: mudancas.append([skill, antes, depois])
 	a.skillChanged.connect(anota)
+	checa(a.skills == {S.emoticons: 1, S.trades: 1}, 'o personagem novo começa com o start do skills.tsv: %s' % a.skills)
+	a.setSkill(S.emoticons, 0)
+	a.setSkill(S.trades, 0)
+	mudancas.clear()
 	checa(a.getSkillLv(S.mago) == 0, 'sem a skill, nível 0')
 	checa(a.setSkill(S.mago, 1) == 1 and a.getSkillLv(S.mago) == 1, 'setSkill dá a skill')
 	a.setSkill(S.mago, 1)

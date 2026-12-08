@@ -74,6 +74,10 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 
 O jogador conecta no gdMana com o ManaVerse sem perceber a diferença (`docs/tmw-mcp.md`; referência: `tools/protocol.py` do tmwa): login, personagem e mapa → andar e ver os outros → chat → NPC pelo `TmwaChannel` → inventário, itens e warp → monstros e combate. Depende dos itens 1 a 3 de "Para o gdMana ser funcional".
 
+## Testes
+
+- [ ] `testeCliente`: duas falhas que vão e vêm (passou inteira uma vez em 8/dez/2026, e falhou também no commit de antes das mudanças nas skills): "o item de outro não vem, e avisa" (`testes/testeCliente.gd:493`) e "o nível novo aparece" (`:547`). Descobrir se é tempo de espera ou bug.
+
 ## Depois
 
 - [ ] Desempenho: medir primeiro. Monstros em arrays, IA em 10 Hz; GDExtension só em último caso.
