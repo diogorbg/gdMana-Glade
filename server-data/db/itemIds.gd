@@ -282,4 +282,5 @@ enum Item {
 	flechaEnvenenada = 3418,
 	flechaFerroEnvenenada = 3419,
 	penaDeAnjo = 3436,
+	ovoAbelha = 9049,
 }

@@ -2690,4 +2690,11 @@
 		type="generic"
 		weight="1"
 	/>
+	<item id="9049"
+		image="use-food-snake-egg.png|W:#f8e8a0;R:#3a2810;G:#e0b020"
+		name="Ovo de Abelha"
+		description="Um ovo pequeno e morno. Lá dentro, algo zumbe."
+		type="generic"
+		weight="1"
+	/>
 </items>

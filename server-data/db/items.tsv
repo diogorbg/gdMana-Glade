@@ -28,6 +28,9 @@
 #   inglês, traduzidos no locale/pt_BR.po). As armas seguem o padrão da Adaga.
 # - O 771 (Elixir da Sabedoria) também não existe lá: é do jogo, com o ícone
 #   use-potion-e do tmwdata (docs/combate.md, "Recompensa").
+# - Os ovos de monstro também são do jogo: id = 8000 + a classe do monstro
+#   (9049, o Ovo de Abelha, é da abelha, 1049). O tipo é 7 (ovo de pet): cada
+#   um ocupa um espaço. O ícone é o use-food-snake-egg do tmwdata, tingido.
 # - def: a Túnica de Seda (720) e o Suéter Vermelho com Decote em V (2060) têm 2,
 #   como os das outras cores. No item_db têm 5 e 8, que parecem erro.
 # - stack: não existe no item_db (é do gdMana, como o Stack do Hercules). Vem
@@ -365,3 +368,4 @@ id	key	name	type	price	sell	weight	stack	atk	def	range	mbonus	gender	loc	wlv	lvl
 3418	flechaEnvenenada	Flecha (Envenenada)	10	10	3	1		75	0	0		2	32768					
 3419	flechaFerroEnvenenada	Flecha de Ferro (Envenenada)	10	15	5	1		100	0	0		2	32768					
 3436	penaDeAnjo	Pena de Anjo	3	20	10	1												
+9049	ovoAbelha	Ovo de Abelha	7			1						2			0			
