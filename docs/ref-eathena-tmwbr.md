@@ -80,6 +80,9 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `Map.killMonster`, `Mob.remove` | `map/script.c:4457` `buildin_killmonster` (`:4436` o `_sub`), `map/mob.c:2500` `mob_delete` | pelo evento (o de spawn renasce) ou `"All"` (só os temporários) | — |
 | `Map.mobCount` | `map/script.c:6381` `buildin_mobcount` | os vivos com o evento | sem o `c - 1` (`:6397`): o morto não conta |
 | `PlayerServer.message` | `map/script.c:7122` `buildin_message` | o aviso a um jogador | o jogador pelo nome (aqui, o `player`) |
+| `MobStatus.servantLog`, `Mob.setupServantReward` | Hercules: `hercules/src/map/mob.cpp:2423` (o `MDLF_HOMUN` no `mob_log_damage`), `:2794` (o `homun->gainexp` da parte dele, no `mob_dead`) | a parte do dano do servo, e o dono ganha por ela também | lá, a entrada do homúnculo conta no bônus de grupo e não dá exp de profissão |
+| `ITEM_OvoMonstro` (10% da exp do dono para o companheiro) | Hercules: `hercules/src/map/pc.cpp:7220` (o `hom_bonus_exp_from_master`, no `pc_gainexp`) | os 10% | lá, de toda exp do dono; aqui, só a dos monstros |
+| `ITEM_OvoMonstro.preparar` (a velocidade do companheiro), no `Mob.setupServant` | Hercules: `hercules/src/map/status.cpp:2762` (o `hom_setting` 0x8: o homúnculo com o `speed` do dono; também em `:3448` e `clif.cpp:11643`) | o passo do dono ao nascer e no warp | lá, também a cada mudança de velocidade do dono; aqui o passo do jogador é fixo (`WALK_STEP`) |
 | `ScriptRes.npcTalk`, `Map.npcTalk` | `map/script.c:7143` `buildin_npctalk`, `map/clif.c:7245` `clif_message` | a fala sobre a cabeça do NPC, a todos | lá só fala o próprio NPC (o segundo argumento é do Hercules) e o texto leva `"Nome : "` na frente; lá vai à área (`AREA`), aqui ao mapa todo |
 
 ## Itens no chão (`addons/gdMana/server/map.gd`, `playerLife.gd`)

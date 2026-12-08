@@ -59,7 +59,8 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 	- **A captura é uma morte** em tudo, menos na animação: o dano simulado entra no `takeDamage` do druida (só a vida que faltava), e a exp de todos que bateram, os drops do maior dano, as contagens de caça, o evento de morte (de quem matou: o druida) e o renascimento do spawn ficam como estão (`docs/combate.md`, "Recompensa"). Assim, quem lutou não perde nada para o druida que chegou no fim.
 	- Falta: o golpe simulado (o `Battle` do druida, sem aplicar), os ovos dos outros monstros (id = 8000 + a classe), o ovo com o inventário cheio, a animação de captura no cliente (um sinal ao lado do `mobDied`) e o que não se captura (servos; talvez chefes e monstros de evento).
 - [ ] **Companheiros dos ovos** (`docs/combate.md`, "Servos"):
-	- O que acontece com o ovo quando o companheiro morre, quando ele puder apanhar. O ovo é do tipo 7 e não empilha: no futuro, cada um pode guardar o nível do monstro.
+	- O que acontece com o ovo quando o companheiro morre, quando ele puder apanhar.
+	- O nível do companheiro na tela (hoje só o aviso de quando sobe).
 	- Hoje o companheiro some com a morte do dono e ao sair do jogo: chamá-lo de novo é usar o ovo.
 	- O servo apanhar (a base comum do `PlayerServer` e do `Mob`), a cor de aliado no cliente e, se o jogo quiser, o dono que bate no servo o virar contra si.
 - [ ] Do ML: lançar num nível abaixo do aprendido, e contar os usos de cada magia, se o jogo quiser aprender pelo uso. Do Source of Mana (`docs/sourceofmana.md`, "Habilidades"): tempo de conjuração, projétil, modificadores.

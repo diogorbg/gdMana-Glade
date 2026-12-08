@@ -22,8 +22,9 @@ const PONTOS_MAX := 100
 var _mobsQuest: Dictionary[int, Array] = {}
 
 # Entrega ao gdMana os enums e a tabela de itens do jogo, os monstros, as
-# magias, os scripts de uso, as tabelas de nível e as traduções dos scripts, e
-# lê as contagens de caça. É um autoload, então roda antes de qualquer mapa ou
+# magias, os scripts de uso, as variáveis, as regras da recompensa e dos
+# servos, as tabelas de nível e as traduções dos scripts, e lê as contagens de
+# caça. É um autoload, então roda antes de qualquer mapa ou
 # NPC.
 func _init() -> void:
 	Registry.setup(Enums.Quest, Enums.Item, ItemTable.ITEMS)
@@ -37,7 +38,12 @@ func _init() -> void:
 		_mobsQuest = _lerMobsQuest(TsvTable.rowsOf('res://server-data/db/mobsQuest.tsv'))
 	ItemUse.setup(useScripts)
 	Registry.declareVar(ITEM_ElixirSabedoria.EXP_VAR, Registry.VarScope.OWNER, 0, 0)
+	for item in useScripts:
+		if useScripts[item] == ITEM_OvoMonstro:
+			Registry.declareVar(ITEM_OvoMonstro.varExp(item - ITEM_OvoMonstro.OVO_BASE), Registry.VarScope.OWNER, 0, 0)
 	Mob.setupReward(_recompensa)
+	Mob.setupServant(ITEM_OvoMonstro.preparar)
+	Mob.setupServantReward(_recompensaServo)
 	# a exp de cada nível e os pontos de atributo, os do TMW-BR (db/ do eAthena)
 	PlayerServer.setupLevels('res://server-data/db/exp.txt', 'res://server-data/db/statpoint.txt')
 	# As falas dos NPCs (server-data/locale) e, para o getItemName(), os nomes dos
@@ -48,7 +54,8 @@ func _init() -> void:
 
 ## O que cada jogador ganha pela morte de um monstro (docs/combate.md,
 ## "Recompensa"): a exp do nível, dobrada enquanto dura o Elixir da Sabedoria,
-## os Pontos de Monstro e as contagens do mobsQuest.tsv.
+## os Pontos de Monstro, as contagens do mobsQuest.tsv e a parte dos
+## companheiros dos ovos (docs/combate.md, "Servos").
 func _recompensa(p: PlayerServer, mob: Mob, share: float) -> void:
 	var ganho := mob.expFor(share)
 	if p.getVar(ITEM_ElixirSabedoria.EXP_VAR) > 0:
@@ -59,6 +66,21 @@ func _recompensa(p: PlayerServer, mob: Mob, share: float) -> void:
 		p.setQuest(Enums.Quest.mobPt, p.getQuest(Enums.Quest.mobPt) + pontosDeMonstro(ganho))
 	for linha: Dictionary in _mobsQuest.get(mob.spawn.mobClass, []):
 		_contar(p, mob, linha)
+	# uma parte para cada espécie de companheiro que está fora
+	var especies := {}
+	for c in ITEM_OvoMonstro.companheiros(p): especies[c.mobClass] = true
+	@warning_ignore("integer_division")
+	for classe: int in especies: _expDoOvo(p, classe, ganho * ITEM_OvoMonstro.EXP_DO_DONO / 100)
+
+## O companheiro dos ovos ganha a exp da parte dele no dano (o dono ganha a
+## dele também, no _recompensa).
+func _recompensaServo(servo: Mob, mob: Mob, share: float) -> void:
+	if ITEM_OvoMonstro.ehCompanheiro(servo): _expDoOvo(servo.master, servo.mobClass, mob.expFor(share))
+
+## Sem um ovo da classe (o servo sem tempo de um script), nada.
+func _expDoOvo(p: PlayerServer, classe: int, xp: int) -> void:
+	var ovo := ItemUse.scriptOf(ITEM_OvoMonstro.OVO_BASE + classe)
+	if xp > 0 and ovo is ITEM_OvoMonstro: p.runEvent(ovo, &'_onExp', [classe, xp])
 
 ## Os Pontos de Monstro de uma exp [param ganho] (sem o Elixir da Sabedoria).
 static func pontosDeMonstro(ganho: int) -> int:

@@ -450,7 +450,11 @@ msgstr "Alcance (tiles)"
 msgid "Cooldown (s)"
 msgstr "Recarga (s)"
 
-#: server-data/npcs/items/ovoMonstro.gd:19
+#: server-data/npcs/items/ovoMonstro.gd:101
+msgid "%s reached level %d!"
+msgstr "%s chegou ao nível %d!"
+
+#: server-data/npcs/items/ovoMonstro.gd:107
 msgid "Only those who know Vinculum can call what is inside the egg."
 msgstr "Só quem conhece o Vinculum consegue chamar o que há no ovo."
 

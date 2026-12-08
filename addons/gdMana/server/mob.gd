@@ -46,6 +46,10 @@ const TELEPORT_RANGE := MapGrid.AREA_SIZE
 static var _nextId := 1
 ## O que cada jogador ganha pela morte (regra do jogo, ver setupReward).
 static var _reward := Callable()
+## Ajusta o status do servo ao nascer (regra do jogo, ver setupServant).
+static var _servant := Callable()
+## O que cada servo ganha pela morte (regra do jogo, ver setupServantReward).
+static var _servantReward := Callable()
 
 var id := 0
 var spawn: MobSpawnNode
@@ -158,6 +162,7 @@ func _spawn(firstWalk: int) -> void:
 	# espalhados, para não pensarem todos no mesmo quadro
 	_thinkAt = now + randi() % THINK_INTERVAL
 	_nextWalkAt = now + firstWalk if status.mode & MobRes.Mode.CAN_MOVE else -1
+	if master and _servant.is_valid(): _servant.call(self)
 	map().mobSpawned.emit(info())
 
 ## Como o mob_spawn do tmwa: x - xs / 2 mais um sorteio de 0 a xs (até 50
@@ -410,7 +415,7 @@ func _hitMob(foe: Mob) -> void:
 	var r := Battle.mobAttackMob(status, foe.status, map().attackersOf(foe, self))
 	lastHit = r['hit']
 	map().mobHitMob.emit(id, foe.id, r['damage'], r['hit'], status.adelay)
-	foe.takeDamage(master, r['damage'])
+	foe.takeDamage(master, r['damage'], self)
 
 ## O mob_target e o mob_check_attack: o jogador no mapa, vivo e sem a
 ## invencibilidade; o monstro, se o servo pode atacá-lo (_isFoe).
@@ -451,15 +456,17 @@ func _othersOnPlayer(p: PlayerServer) -> Array[int]:
 
 # --- Dano, morte e renascimento ------------------------------------------------
 
-## O mob_damage: o golpe de [param p] (quem chama é o PlayerCombat). O dano
-## que passa da vida não conta para a exp.
-func takeDamage(p: PlayerServer, damage: int) -> void:
+## O mob_damage: o golpe de [param p] (quem chama é o PlayerCombat), ou do
+## servo [param servant] dele, que também conta no servantLog. O dano que passa
+## da vida não conta para a exp.
+func takeDamage(p: PlayerServer, damage: int, servant: Mob = null) -> void:
 	if isDead(): return
 	stopAtNextTile()
 	var now := Time.get_ticks_msec()
 	if canMoveAt < now: canMoveAt = now + status.dmotion
 	damage = mini(damage, status.hp)
 	status.damageLog[p] = status.damageLog.get(p, 0) + damage
+	if servant: status.servantLog[servant] = status.servantLog.get(servant, 0) + damage
 	if not attackedBy: attackedBy = p
 	status.hp -= damage
 	if status.hp <= 0: _die(p)
@@ -504,6 +511,21 @@ func _vanish() -> void:
 static func setupReward(reward: Callable) -> void:
 	_reward = reward
 
+## Troca o ajuste do status de cada servo, ao nascer e a cada warp do dono,
+## antes do cliente o ver (docs/combate.md, "Servos"): [param prepare] recebe
+## o Mob. Ex.: a velocidade do dono, como o hom_setting 0x8 do Hercules.
+##   Mob.setupServant(func(mob): mob.status.stats[MobStatus.Stat.SPEED] = 150)
+static func setupServant(prepare: Callable) -> void:
+	_servant = prepare
+
+## Troca o que cada servo ganha pela morte de um monstro, além do que o dono
+## ganha pelo dano dele (docs/combate.md, "Servos"): [param reward] recebe
+## (servant, mob, share), a parte do dano do servo, como no setupReward. Como o
+## homúnculo do Hercules (o MDLF_HOMUN). Sem ele, nada.
+##   Mob.setupServantReward(func(servant, mob, share): print(mob.expFor(share)))
+static func setupServantReward(reward: Callable) -> void:
+	_servantReward = reward
+
 ## A exp da fórmula do Fate para a parte [param share] (ver setupReward), com
 ## o xpBonus das mutações. Pelo menos 1.
 func expFor(share: float) -> int:
@@ -523,14 +545,21 @@ func _giveExp(killer: PlayerServer) -> Array[PlayerServer]:
 		if _onMap(p) and not p.isDead() and status.damageLog[p] > mvpDamage:
 			owners = [p, owners[0], owners[1]]
 			mvpDamage = status.damageLog[p]
+	var bonus := DAMAGE_BONUS_FACTOR[mini(valid.size(), DAMAGE_BONUS_FACTOR.size() - 1)]
 	for p in valid:
 		if not _onMap(p) or p.isDead(): continue
-		var per := float(status.damageLog[p]) * 256 / status.maxHp
-		per *= DAMAGE_BONUS_FACTOR[mini(valid.size(), DAMAGE_BONUS_FACTOR.size() - 1)]
-		var share := clampf(per, 1, 512) / 256
+		var share := _share(status.damageLog[p], bonus)
 		if _reward.is_valid(): _reward.call(p, self, share)
 		else: p.getExp(expFor(share))
+	if _servantReward.is_valid():
+		for s in status.servantLog:
+			if is_instance_valid(s) and not s.isDead() and s.map() == map() and not s.master.isDead():
+				_servantReward.call(s, self, _share(status.servantLog[s], bonus))
 	return owners
+
+## A parte do dano [param damage] na vida, com o bônus de grupo: de 1/256 a 2.
+func _share(damage: int, bonus: float) -> float:
+	return clampf(float(damage) * 256 / status.maxHp * bonus, 1, 512) / 256
 
 ## Cada drop sai com a chance dele e cai no chão DROP_DELAY depois (o
 ## item_auto_get do TMW-BR é "no"), com a vez dos [param owners].

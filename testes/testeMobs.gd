@@ -510,6 +510,8 @@ func _ovos() -> void:
 	await p1.useItem(OVO)
 	var abelha := _companheiro(ABELHA)
 	checa(abelha and abelha.endsAt == 0 and p1.countItem(OVO) == 1, 'o ovo chama a abelha, sem tempo, e não se gasta')
+	checa(abelha and abelha.status.speed == PlayerServer.WALK_STEP and _infoDe(abelha.id).speed == PlayerServer.WALK_STEP,
+		'a abelha anda no passo do dono')
 	if abelha:
 		abelha._thinkServant(Time.get_ticks_msec() + 1000 * 60 * 60 * 24)
 		checa(is_instance_valid(abelha) and not abelha.isDead(), 'a abelha não some com o tempo')
@@ -521,6 +523,7 @@ func _ovos() -> void:
 	var temporario: Mob = map.summon(p1, ESQUELETO, 60000)[0]
 	await p1.useItem(OVO)
 	checa(verme.isDead() and _companheiro(ABELHA) and not temporario.isDead(), 'no Vinculum 1, o ovo troca o companheiro (o servo com tempo não conta)')
+	checa(temporario.status.speed == Registry.getMob(ESQUELETO).speed, 'o servo com tempo mantém o passo dele')
 
 	# Vinculum 2: dois
 	p1.setSkill(VINCULUM, 2)
@@ -543,8 +546,71 @@ func _ovos() -> void:
 	p1.warp('007', 58, 77)
 	await get_tree().process_frame
 	checa(map.servantsOf(p1).size() == antes, 'e os traz de volta')
+	checa(_companheiro(ABELHA) and _companheiro(ABELHA).status.speed == PlayerServer.WALK_STEP, 'no passo do dono, depois do warp')
 	outro.queue_free()
 	for mob in map.servantsOf(p1): mob.remove()
+	p1.delItem(OVO, 1)
+	p1.setSkill(VINCULUM, 0)
+	await get_tree().process_frame
+
+	# a exp do companheiro, por espécie
+	var tabela := PlayerServer.expTable
+	var varExp := ITEM_OvoMonstro.varExp(ABELHA)
+	checa(Registry.varDef(varExp) != null and p1.getVar(varExp) == 0, 'cada ovo tem a variável da exp (%s)' % varExp)
+	checa(ITEM_OvoMonstro.nivel(ABELHA, 0) == 5 and ITEM_OvoMonstro.nivel(ABELHA, tabela[4] - 1) == 5
+		and ITEM_OvoMonstro.nivel(ABELHA, tabela[4]) == 6 and ITEM_OvoMonstro.nivel(ABELHA, tabela[4] + tabela[5]) == 7,
+		'o nível começa no da abelha (5) e sobe pela tabela do jogador')
+	checa(ITEM_OvoMonstro.nivel(ABELHA, 1 << 40) == 35 and ITEM_OvoMonstro.nivel(ABELHA, ITEM_OvoMonstro.expMax(ABELHA)) == 35
+		and ITEM_OvoMonstro.nivel(ABELHA, ITEM_OvoMonstro.expMax(ABELHA) - 1) == 34, 'até 30 níveis acima (35), no expMax')
+
+	# o status pelo nível: +10% por nível sobre o da classe
+	p1.addItem(OVO, 1)
+	p1.setSkill(VINCULUM, 1)
+	await p1.useItem(OVO)
+	var abelha5 := _companheiro(ABELHA)
+	checa(abelha5 and abelha5.status.level == 5 and abelha5.status.maxHp == 50 and abelha5.status.hp == 50
+		and abelha5.status.atk2 == 10, 'no nível 5, o status da abelha')
+	abelha5.remove()
+	p1.setVar(varExp, tabela[4] + tabela[5])
+	await p1.useItem(OVO)
+	abelha = _companheiro(ABELHA)
+	checa(abelha and abelha.status.level == 7 and abelha.status.maxHp == 60 and abelha.status.hp == 60
+		and abelha.status.atk1 == 6 and abelha.status.atk2 == 12, 'no nível 7, +20%: vida 60, ataque 6-12')
+
+	# a exp: a parte do dano dela (o dono ganha a dele também); e sobe com ela fora
+	var expAntes := tabela[4] + tabela[5] + tabela[6] - 1
+	p1.setVar(varExp, expAntes)
+	var presa: Mob = map.monster(p1.cell.x, p1.cell.y, VERME)[0]
+	var e := presa.expFor(1.0)
+	mensagens['p1'].clear()
+	presa.takeDamage(p1, 999999, abelha)
+	await get_tree().process_frame
+	# a do dono, 10%, é 0 no verme
+	@warning_ignore("integer_division")
+	checa(e < 10 and p1.getVar(varExp) == expAntes + e, 'a abelha ganha a parte dela no dano (%d)' % e)
+	checa(abelha.status.level == 8 and abelha.status.maxHp == 65 and abelha.status.hp == 65,
+		'ela sobe para o nível 8 e cresce ali mesmo')
+	checa(Array(mensagens['p1']).any(func(m: String) -> bool: return 'Abelha' in m and '8' in m), 'e o dono é avisado')
+
+	# o golpe do dono dá 10% da exp dele
+	expAntes = p1.getVar(varExp)
+	presa = map.monster(p1.cell.x, p1.cell.y, ESQUELETO)[0]
+	e = presa.expFor(1.0)
+	_matar(presa)
+	await get_tree().process_frame
+	@warning_ignore("integer_division")
+	checa(e >= 10 and p1.getVar(varExp) == expAntes + e * ITEM_OvoMonstro.EXP_DO_DONO / 100,
+		'o golpe do dono dá 10%% da exp dele (%d) à abelha' % e)
+
+	# no máximo, a exp para
+	p1.setVar(varExp, ITEM_OvoMonstro.expMax(ABELHA) - 1)
+	presa = map.monster(p1.cell.x, p1.cell.y, VERME)[0]
+	presa.takeDamage(p1, 999999, abelha)
+	await get_tree().process_frame
+	checa(p1.getVar(varExp) == ITEM_OvoMonstro.expMax(ABELHA) and abelha.status.level == 35
+		and abelha.status.maxHp == 200, 'no nível 35 (+300%), a exp para')
+	abelha.remove()
+	p1.setVar(varExp, 0)
 	p1.delItem(OVO, 1)
 	p1.setSkill(VINCULUM, 0)
 	await get_tree().process_frame

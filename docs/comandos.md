@@ -129,6 +129,8 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `Registry.setupMobs(MobRes.readRows(linhas))` | A tabela de monstros do jogo (`MobRes`; `docs/combate.md`). |
 | `Registry.setupSkills(enum, linhas)` / `Spell.setup(Spell.readRows(linhas))` | O enum de skills e o `maxLevel`, o `requires` e o `stats` de cada uma / as magias do jogo (`docs/gdmana.md`, "Personagem" e "Magias"). |
 | `Mob.setupReward(func(player, mob, share))` / `mob.expFor(share)` | O que cada jogador ganha pela morte de um monstro (padrão: só a exp do nível) / a exp do monstro para a parte `share` do jogador (`docs/combate.md`, "Recompensa"). |
+| `Mob.setupServant(func(mob))` / `mob.status.recalc()`, `baseStat(s)` | O ajuste do jogo no status de cada servo que nasce, também no warp / refazer as contas depois de mudar os `stats`, e o atributo da classe (`docs/combate.md`, "Servos"). |
+| `Mob.setupServantReward(func(servant, mob, share))` | O que cada servo ganha pela parte dele no dano (padrão: nada; o dono ganha a dele também). |
 | `map.addFloorItem(...)`, `clearFloorItem`, `floorItemList`, `floorItemAdded`/`Removed`; `player.pickedUp`/`pickupFailed` | Itens no chão com donos (os drops) e os avisos (`docs/gdmana.md`, "Itens no chão"). |
 | `map.isNpcNear(id, cell)` | Do tile `cell` dá para conversar com o NPC? (a até `Map.AREA_SIZE + 1` = 15 tiles; o sem aparência, de qualquer lugar). O `talkNpc` confere e recusa quem está longe (o `npc_checknear` do eAthena). |
 | `Map.distance(a, b)` | A distância em tiles como o eAthena conta: o maior dos dois eixos (a diagonal vale 1). |

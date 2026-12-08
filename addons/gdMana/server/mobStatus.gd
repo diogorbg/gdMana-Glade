@@ -23,6 +23,9 @@ var xpBonus := XP_BONUS_BASE
 var hp := 0
 ## Quanto dano cada jogador causou (o dmglog): divide a exp.
 var damageLog: Dictionary[PlayerServer, int] = {}
+## Quanto dano cada servo causou (o MDLF_HOMUN do Hercules), que também está no
+## damageLog do dono (ver Mob.setupServantReward).
+var servantLog: Dictionary[Mob, int] = {}
 
 var level: int: get = _lv
 var maxHp: int: get = _maxHp
@@ -60,11 +63,9 @@ var adelay := 0
 func _init(mobRes: MobRes) -> void:
 	res = mobRes
 	stats.resize(Stat.size())
-	var base := [res.level, res.hp, res.strength, res.agility, res.vitality, res.intelligence,
-		res.dexterity, res.luck, res.atk1, res.atk2, res.adelay, res.def, res.mdef, res.speed]
 	for s in Stat.size():
 		# unsigned short no original: passa de 65535 e dá a volta, como lá
-		stats[s] = base[s] & 0xFFFF
+		stats[s] = baseStat(s) & 0xFFFF
 	attackRange = res.attackRange
 	amotion = maxi(res.amotion, MIN_ASPD)
 	dmotion = res.dmotion
@@ -78,8 +79,27 @@ func _init(mobRes: MobRes) -> void:
 		if randi() % 2 == 0: power = -power
 		_mutate(s, maxi(power, -240))
 	if not stats[Stat.SPEED]: stats[Stat.SPEED] = res.speed
-	_calc()
+	recalc()
 	hp = maxHp
+
+## O atributo [param s] (um Stat) da classe, sem as mutações.
+func baseStat(s: int) -> int:
+	match s:
+		Stat.LV: return res.level
+		Stat.MAX_HP: return res.hp
+		Stat.STR: return res.strength
+		Stat.AGI: return res.agility
+		Stat.VIT: return res.vitality
+		Stat.INT: return res.intelligence
+		Stat.DEX: return res.dexterity
+		Stat.LUK: return res.luck
+		Stat.ATK1: return res.atk1
+		Stat.ATK2: return res.atk2
+		Stat.ADELAY: return res.adelay
+		Stat.DEF: return res.def
+		Stat.MDEF: return res.mdef
+		Stat.SPEED: return res.speed
+	return 0
 
 ## O mob_mutate do eAthena.
 func _mutate(s: int, power: int) -> void:
@@ -109,8 +129,9 @@ func _mutate(s: int, power: int) -> void:
 		stats[Stat.ATK2] = stats[Stat.ATK1]
 		stats[Stat.ATK1] = swap
 
-## Os battle_get_* de monstro, sem os estados.
-func _calc() -> void:
+## Os battle_get_* de monstro, sem os estados. Chame depois de mudar os stats
+## (a vida não muda).
+func recalc() -> void:
 	hit = maxi(dexterity + level, 1)
 	flee = maxi(agility + level, 1)
 	flee2 = maxi(luck + 1, 1)
