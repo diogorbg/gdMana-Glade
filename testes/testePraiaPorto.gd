@@ -14,7 +14,7 @@ extends Node2D
 ## Aqui fica só o que é do teste: a pasta dos dados e o personagem pela linha de
 ## comando, os personagens, o salvamento, os números do monstro selecionado
 ## (lidos do servidor), as medições da troca de mapa e as teclas L e K, que
-## lançam o #lum e o #larva do Veterano.
+## lançam o #lum e o #versi do Veterano.
 
 const Item = Enums.Item
 const Skill = Enums.Skill
@@ -45,7 +45,7 @@ const ITENS_50: Dictionary[Item, int] = {
 	Item.gold: 5000,
 }
 #const DICAS := 'setas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · segurando: repete · Shift + direito/item: automático · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário · F2: atributos'
-const DICAS := 'direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · F11: tela cheia · I: inventário · F2: atributos · L: #lum · K: #larva no selecionado · roda, + e -: zoom · 0: zoom 2x'
+const DICAS := 'direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · F11: tela cheia · I: inventário · F2: atributos · L: #lum · K: #versi no selecionado · roda, + e -: zoom · 0: zoom 2x'
 ## O argumento (depois de --) que troca a pasta dos dados do cliente.
 const ARG_DADOS := '--dados='
 ## O argumento que ignora o p1 salvo: ele começa da cena (e o save novo
@@ -196,7 +196,7 @@ func _salvar() -> void:
 
 
 ## O L lança o #lum no próprio jogador, como o "#lum" dito no chat, e o K, o
-## #larva no monstro selecionado.
+## #versi no monstro selecionado.
 func _unhandled_input(event: InputEvent) -> void:
 	if event is not InputEventKey or not event.pressed or event.echo: return
 	match event.physical_keycode:
@@ -204,15 +204,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_K: _larva()
 
 
-## O #larva diz o nome do monstro, e o servidor acha o mais perto com esse nome.
+## O #versi diz o nome do monstro, e o servidor acha o mais perto com esse nome.
 ## O nome é o do mobs.tsv, lido do servidor (o do cliente pode ser outro).
 func _larva() -> void:
 	var ser := cliente.control.selected
 	var m: Mob = (p1.get_parent() as Map).getMob((ser as TmwMob).mobId) if ser is TmwMob else null
 	if not m:
-		print('#larva: selecione um monstro (Shift + clique)')
+		print('#versi: selecione um monstro (Shift + clique)')
 		return
-	cliente.session.castSpell('#larva', Registry.getMob(m.mobClass).name)
+	cliente.session.castSpell('#versi', Registry.getMob(m.mobClass).name)
 
 
 func _exit_tree() -> void:

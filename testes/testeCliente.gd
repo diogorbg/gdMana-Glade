@@ -579,7 +579,7 @@ func _atributos() -> void:
 	checa(not painel.visible, 'e o F2 esconde')
 
 
-## O L da cena lança o #lum do Veterano (lum 3) nele mesmo, e o K, o #larva no
+## O L da cena lança o #lum do Veterano (lum 3) nele mesmo, e o K, o #versi no
 ## monstro selecionado (o jogador se vê como ele).
 func _magia() -> void:
 	print('== Magia ==')
@@ -593,7 +593,7 @@ func _magia() -> void:
 	await tecla(KEY_L)
 	checa(p1.hp == 1, 'de novo, antes da recarga: nada')
 
-	# o K lança o #larva no monstro selecionado, e o jogador se vê como ele
+	# o K lança o #versi no monstro selecionado, e o jogador se vê como ele
 	p1.hp = p1.maxHp
 	p1.sp = p1.maxSp
 	p1.castUntil = 0

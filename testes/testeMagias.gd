@@ -2,7 +2,7 @@ extends Node
 
 ## As magias do skillCasts.tsv (Spell) e o maxLevel, o requires e o stats do skills.tsv: a leitura da tabela, as fórmulas pelo
 ## nível da skill, o que impede o lançamento (checkCast), o lançamento do #lum
-## (cast), o do #larva (num monstro, com o monTransform) e os erros de linha.
+## (cast), o do #versi (num monstro, com o monTransform) e os erros de linha.
 ## Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver
 ## docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeMagias.tscn
@@ -45,7 +45,7 @@ func _ready() -> void:
 func _tabela() -> void:
 	var keys := Spell.all().map(func(s: Spell) -> String: return s.key)
 	checa(keys == ['cavaleiroForca', 'magoFogo', 'necromanteEsqueleto', 'druidaCurar', 'druidaForma',
-		'ninjaPoison', 'paladinoAnjo', 'ninjaTeleporte'], 'as 7 magias de classe e o #larva, na ordem: %s' % [keys])
+		'ninjaPoison', 'paladinoAnjo', 'ninjaTeleporte'], 'as 7 magias de classe e o #versi, na ordem: %s' % [keys])
 	var flame := Spell.byWord('#flame')
 	checa(flame and flame.key == 'magoFogo' and flame.skill == S.mago and flame.level == 1
 		and flame.target == Spell.Target.OTHER_PLAYER, 'byWord(#flame)')
@@ -184,12 +184,12 @@ func _lum(map: Map) -> void:
 	d.free()
 	ferido.free()
 
-## O #larva: o monstro como alvo, pelo nome, e o monTransform do effect.
+## O #versi: o monstro como alvo, pelo nome, e o monTransform do effect.
 func _larva(map: Map) -> void:
 	var d := _jogador(map, 'Druida')
 	var outro := _jogador(map, 'Outro')
-	var larva := Spell.byWord('#larva')
-	checa(larva.target == Spell.Target.MOB and larva.skill == S.versipellis, '#larva: skill versipellis, alvo mob')
+	var larva := Spell.byWord('#versi')
+	checa(larva.target == Spell.Target.MOB and larva.skill == S.versipellis, '#versi: skill versipellis, alvo mob')
 	d.setSkill(S.trades, 1)
 	d.setSkill(S.druida, 1)
 	d.setSkill(S.versipellis, 1)
@@ -199,11 +199,11 @@ func _larva(map: Map) -> void:
 	outro.cell = Vector2i(10, 11)
 	var perto: Mob = map.monster(11, 10, 1008)[0]
 	var longe: Mob = map.monster(14, 10, 1008)[0]
-	checa(not d.castSpell('#larva') and d.sp == d.maxSp, 'sem nome: o próprio druida não serve (TARGET), sem gastar')
-	checa(not d.castSpell('#larva', 'Outro') and d.transformMob == 0, 'o nome de um jogador: TARGET')
-	checa(not d.castSpell('#larva', 'Escorpião') and d.transformMob == 0, 'nenhum monstro com o nome no mapa: TARGET')
+	checa(not d.castSpell('#versi') and d.sp == d.maxSp, 'sem nome: o próprio druida não serve (TARGET), sem gastar')
+	checa(not d.castSpell('#versi', 'Outro') and d.transformMob == 0, 'o nome de um jogador: TARGET')
+	checa(not d.castSpell('#versi', 'Escorpião') and d.transformMob == 0, 'nenhum monstro com o nome no mapa: TARGET')
 	var antes := Time.get_ticks_msec()
-	checa(d.castSpell('#larva', 'limo vermelho') and d.transformMob == 1008,
+	checa(d.castSpell('#versi', 'limo vermelho') and d.transformMob == 1008,
 		'pelo nome, sem diferenciar maiúsculas, o mais perto (o outro está fora do alcance 2)')
 	checa(d.transformHpLeft == d.maxHp * 30 / 100 and d.transformEnds - antes >= 30000,
 		'versipellis 1: 30 s, e acaba depois de perder 30%% da vida (%d de %d)' % [d.transformHpLeft, d.maxHp])
@@ -213,9 +213,9 @@ func _larva(map: Map) -> void:
 	d.sp = d.maxSp
 	perto.remove()
 	checa(larva.cast(d, perto) == Fail.TARGET, 'o monstro morto: TARGET')
-	checa(not d.castSpell('#larva', 'Limo Vermelho') and d.transformMob == 0, 'só o de longe, a 4 tiles: RANGE')
+	checa(not d.castSpell('#versi', 'Limo Vermelho') and d.transformMob == 0, 'só o de longe, a 4 tiles: RANGE')
 	d.setSkill(S.versipellis, 2)
-	checa(d.castSpell('#larva', 'Limo Vermelho') and d.transformHpLeft == d.maxHp * 40 / 100,
+	checa(d.castSpell('#versi', 'Limo Vermelho') and d.transformHpLeft == d.maxHp * 40 / 100,
 		'versipellis 2 (alcance 4): alcança, e aguenta 40%% da vida')
 	longe.remove()
 	d.free()
