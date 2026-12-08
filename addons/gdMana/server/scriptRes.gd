@@ -280,10 +280,11 @@ func converse(withPlayer: PlayerServer, item := 0, touched := false) -> void:
 ## o evento de morte do monstro (o npc_event do eAthena; quem chama é o
 ## PlayerServer.runEvent). Sem conversa, o channel é null: as falas só vão ao
 ## console, e menus e pausas são erro. Para avisar o jogador, player.message().
-func runEvent(withPlayer: PlayerServer, method: StringName, args: Array) -> void:
+## Devolve o que a função devolveu.
+func runEvent(withPlayer: PlayerServer, method: StringName, args: Array) -> Variant:
 	await _attach(withPlayer)
 	@warning_ignore("redundant_await")
-	await callv(method, args)
+	return await callv(method, args)
 
 ## A primeira vez desta cópia com o jogador roda o _onStart.
 func _attach(withPlayer: PlayerServer) -> void:

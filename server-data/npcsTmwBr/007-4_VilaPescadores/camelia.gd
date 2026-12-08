@@ -25,6 +25,14 @@ func _onTalk():
 	})
 	await flow(_entrada)
 
+## A previsão do Oráculo. No fim, o baú volta a bauCamelia para 0: quem diz
+## que acabou é o bit.
+func _dica() -> String:
+	if getQuestBit(Quest.questMask1, Mask1.CAMELIA_BAU): return ''
+	if getQuest(Quest.bauCamelia) == 0:
+		return 'A enfermeira da vila dos pescadores vai lhe dar uma chave estranha de baú que contem algumas de suas coisas perdidas.'
+	return 'Você encontrou a enfermeira da vila dos pescadores. Ela está procurando suas coisas perdidas.'
+
 ## Os `goto` do começo do original, pelo estado da quest.
 func _entrada():
 	if getQuestBit(Quest.questMask1, Mask1.CAMELIA_BAU): return _menuFim

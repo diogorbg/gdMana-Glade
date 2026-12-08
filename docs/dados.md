@@ -61,3 +61,5 @@ Do `db/` do eAthena do TMW-BR (`themanaworld-br/eathena-data/db/`), um número p
 ## NPCs do TMW-BR (`server-data/npcsTmwBr/`)
 
 Mapas 007 e 007-4, versão de 16/06/2012, com o `.conf` original ao lado. Uma cena `Map` por pasta (a raiz se chama como o mapa, `007` e `007-4`, e tem os `WarpNode` do `_warps.txt`). Falas em pt-BR sem `l()`; os itens deles estão no `items.tsv` (ids originais) e as quests no `Enums` (com o enum `Mask1`, os bits do `questMask1`).
+
+**Dicas do Oráculo** (`NPC_Oraculo`, na 007-4): o NPC que dá uma quest escreve a própria previsão em `func _dica() -> String`, pelo estado do jogador (`''` = nada a prever: não há quest ou ela acabou). O Oráculo a pede a cada NPC dos mapas carregados que a tem, na cópia do jogador, e fala na ordem dos mapas e dos nós. Hoje: Camélia, Cornélia, Pablo e Gismo. As previsões do original para NPCs ainda não portados estão no cabeçalho do `oraculo.gd`.

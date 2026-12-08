@@ -51,6 +51,13 @@ func _onTalk():
 	else:
 		await _inicio()
 
+## A previsão do Oráculo (a parte do Pablo, a partir de 8, é dele).
+func _dica() -> String:
+	var praia := getQuest(Quest.praia)
+	if praia == 0: return 'Você encontrará numa das casas da vila dos pescadores uma mulher que está muito preocupada com a prima dela.'
+	if praia <= 7: return 'Você está ajudando numa das casas da vila dos pescadores uma mulher casada com um pescador apaixonado.'
+	return ''
+
 func _inicio():
 	dialog('Cornélia: Olá {meu} jovem. Você poderia me ajudar?')
 	if await select('Mas é claro que sim.', 'Outra hora.') != 0: return

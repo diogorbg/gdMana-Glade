@@ -21,6 +21,19 @@ func _onTalk():
 		elif capitulo == 0: await _conversaComGarotas()
 		elif capitulo == 1: await _retornoGarotas()
 
+## A previsão do Oráculo.
+func _dica() -> String:
+	match getQuest(Quest.gismoCapitulo):
+		0: return g(
+			'Você será galanteada exageradamente por um homem na vila dos pescadores que tem informações importantes sobre como encontrar um necromantes.',
+			'Você será estorquido por um homem na vila dos pescadores que tem informações importantes sobre como encontrar um necromantes.',
+		)
+		1: return g(
+			'Você está sendo estorquida e galanteada exageradamente por um homem que precisa muita madeira.',
+			'Você está sendo estorquido por um homem que precisa muita madeira.',
+		)
+	return ''
+
 # --- Parte da fala feminina -----------------------------------------------
 
 func _cantaGarotas():

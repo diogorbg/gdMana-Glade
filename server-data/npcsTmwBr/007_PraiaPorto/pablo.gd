@@ -41,6 +41,13 @@ func _onTalk():
 		'Pablo o pescador: Você pode tentar ajudá-la nesta cabana ao lado? Ela costuma retrubuir bem as pessoas que a ajudam.',
 	)
 
+## A previsão do Oráculo (antes de 8, a quest está com a Cornélia).
+func _dica() -> String:
+	var praia := getQuest(Quest.praia)
+	if praia < 8 or praia >= 14: return ''
+	if praia <= 9: return 'Você encontrará um pescador em pé sobre o dique da vila dos pescadores que tem a memória fraca.'
+	return 'Você está ajudando o pescador de memória fraca.'
+
 func _intro():
 	dialog('Pablo o pescador: Você me parece ser o guerreiro que minha esposa Cornélia ajudou... rss... ela te deu mesmo um Rolo de Macarrão como arma?')
 	await select('Sim. O mais curioso é que me ajudou muito!')
