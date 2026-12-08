@@ -18,6 +18,7 @@ enum Target {
 enum Fail {
 	OK,
 	SKILL, ## o nível da skill não chega ao `level`
+	STATS, ## os atributos não chegam aos mínimos da skill (Registry.skillStats)
 	CATALYST, ## falta um item dos `catalysts`
 	COMPONENT, ## falta um item dos `components`
 	MANA, ## a mana não paga o custo
@@ -225,10 +226,11 @@ func castDelay(caster: PlayerServer) -> int:
 func rangeOf(caster: PlayerServer) -> int:
 	return int(_run('range', caster, -1)) if 'range' in _parsed else -1
 
-## Se o lançador pode lançar a magia agora: o nível, os itens, a mana e o
-## requisito. O alvo, o alcance e a recarga são conferidos no lançamento.
+## Se o lançador pode lançar a magia agora: o nível, os atributos, os itens,
+## a mana e o requisito. O alvo, o alcance e a recarga são conferidos no lançamento.
 func checkCast(caster: PlayerServer) -> Fail:
 	if levelOf(caster) < level: return Fail.SKILL
+	if not caster.hasSkillStats(skill): return Fail.STATS
 	for item in catalysts:
 		if caster.items.get(item, 0) < catalysts[item]: return Fail.CATALYST
 	for item in components:

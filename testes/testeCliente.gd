@@ -579,7 +579,7 @@ func _atributos() -> void:
 	checa(not painel.visible, 'e o F2 esconde')
 
 
-## O L da cena lança o #lum do Veterano (druida 3) nele mesmo.
+## O L da cena lança o #lum do Veterano (lum 3) nele mesmo.
 func _magia() -> void:
 	print('== Magia ==')
 	p1.hp = p1.maxHp / 2

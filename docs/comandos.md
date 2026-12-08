@@ -106,6 +106,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `await page('ranking', {'tabela': mdTable(...)})` / `await pageText(markdown, vars)` | Página com partes montadas pelo script / inteira no script. Devolvem a resposta do link `[texto](op:x)` (`docs/gdmana.md`, "Páginas dinâmicas"). |
 | `mdTable`, `mdList`, `mdItem`, `mdItems`, `mdSkill`, `mdLink`, `md` | Tabela, lista, item com ícone, tabela de itens, skill com ícone, link e Markdown à mão, para as páginas. |
 | `getSkillName(Skill.x)` | Nome traduzido da skill (o `name` do `skills.tsv`). |
+| `player.hasSkillStats(Skill.x)` / `player.canLearnSkill(Skill.x)` | Os atributos chegam aos mínimos da skill (`stats` do `skills.tsv`) / dá para ativar a skill ou subir um nível dela: a skill do `requires` com nível 1 ou mais, os atributos e o nível abaixo do máximo (`docs/gdmana.md`, "Personagem"). |
 | `[page]` no texto | Corta a fala em páginas do mesmo falante (também na tradução). |
 | `player.simulate(npcId, escolhas)` / `simulateItem(Item.x, escolhas)` / `simulateTouch(npcId, escolhas)` | Jogador simulado: responde sozinho e devolve `ok`, `error` e o `transcript` da conversa. |
 | `player.cancelTalk()` | Encerra a conversa sem rodar o resto do script. |
@@ -121,7 +122,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `map.npcList()` / `map.npcChanged(id, ligado)` | Os NPCs com aparência, como o cliente os desenha (`id`, `name`, `sprite`, `cell`, `enabled`) / sinal de NPC ligado ou desligado (chega ao cliente pelo `player.world`). |
 | `map.mobs`, `getMob(id)`, `mobList()`, `checkRange(...)`; sinais `mobSpawned`, `mobWalked`, `mobDied`, `playerHitMob`, `mobHitPlayer` | Os monstros do mapa e os avisos, que chegam ao cliente pelo `player.world` (`docs/combate.md`). |
 | `Registry.setupMobs(MobRes.readRows(linhas))` | A tabela de monstros do jogo (`MobRes`; `docs/combate.md`). |
-| `Registry.setupSkills(enum, linhas)` / `Spell.setup(Spell.readRows(linhas))` | O enum de skills e o `maxLevel` de cada uma / as magias do jogo (`docs/gdmana.md`, "Personagem" e "Magias"). |
+| `Registry.setupSkills(enum, linhas)` / `Spell.setup(Spell.readRows(linhas))` | O enum de skills e o `maxLevel`, o `requires` e o `stats` de cada uma / as magias do jogo (`docs/gdmana.md`, "Personagem" e "Magias"). |
 | `Mob.setupReward(func(player, mob, share))` / `mob.expFor(share)` | O que cada jogador ganha pela morte de um monstro (padrão: só a exp do nível) / a exp do monstro para a parte `share` do jogador (`docs/combate.md`, "Recompensa"). |
 | `map.addFloorItem(...)`, `clearFloorItem`, `floorItemList`, `floorItemAdded`/`Removed`; `player.pickedUp`/`pickupFailed` | Itens no chão com donos (os drops) e os avisos (`docs/gdmana.md`, "Itens no chão"). |
 | `map.isNpcNear(id, cell)` | Do tile `cell` dá para conversar com o NPC? (a até `Map.AREA_SIZE + 1` = 15 tiles; o sem aparência, de qualquer lugar). O `talkNpc` confere e recusa quem está longe (o `npc_checknear` do eAthena). |

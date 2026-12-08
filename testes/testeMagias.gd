@@ -1,6 +1,6 @@
 extends Node
 
-## As magias do spells.tsv (Spell) e o maxLevel e o requires do skills.tsv: a leitura da tabela, as fórmulas pelo
+## As magias do spells.tsv (Spell) e o maxLevel, o requires e o stats do skills.tsv: a leitura da tabela, as fórmulas pelo
 ## nível da skill, o que impede o lançamento (checkCast), o lançamento do #lum
 ## (cast) e os erros de linha.
 ## Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver
@@ -29,6 +29,8 @@ func _ready() -> void:
 	_lum(map)
 	_erros()
 	_requires()
+	_atributos()
+	await _grimorio(map)
 
 	print()
 	if falhas.is_empty():
@@ -51,6 +53,7 @@ func _tabela() -> void:
 	checa(doku.components == {I.frascoVazio: 1, I.ervaMauva: 15, I.ferraoEscorpiao: 3}, 'os componentes: %s' % doku.components)
 	checa(Spell.find('ninjaTeleporte').level == 4, '#traslar pede ninja 4')
 	checa(Spell.find('druidaCurar').target == Spell.Target.PLAYER, '#lum pode curar o próprio lançador')
+	checa(Spell.find('druidaCurar').skill == S.lum, '#lum usa a skill lum, e não a classe')
 	checa(Spell.byWord('#nada') == null and Spell.find('nada') == null, 'magia que não existe: null')
 
 func _formulas(p: PlayerServer) -> void:
@@ -108,8 +111,8 @@ func _lancar(p: PlayerServer) -> void:
 ## A coluna requires do skills.tsv e a árvore de uma classe, com uma tabela de
 ## mentira (a do jogo volta no fim).
 func _requires() -> void:
-	checa(Registry.skillNames.get(S.druida) == 'Druid' and Registry.skillRequires.is_empty()
-		and Registry.skillTree(S.druida) == [S.druida], 'o name do skills.tsv, e nenhuma depende de outra')
+	checa(Registry.skillNames.get(S.druida) == 'Druid' and Registry.skillRequires == {S.lum: S.druida}
+		and Registry.skillTree(S.druida) == [S.druida, S.lum], 'o name do skills.tsv, e o lum depende do druida')
 	Registry.setupSkills(S, [
 		{'id': S.druida, 'key': 'druida', 'name': 'Druid', 'requires': ''},
 		{'id': S.mago, 'key': 'mago', 'name': 'Mage', 'requires': 'ninja'},
@@ -129,22 +132,28 @@ func _lum(map: Map) -> void:
 	var lum := Spell.byWord('#lum')
 	d.setSkill(S.trades, 1)
 	d.setSkill(S.druida, 1)
+	d.setSkill(S.lum, 1)
 	d.addItem(I.grimoriumVerde)
 	d.sp = d.maxSp
 	d.hp = 1
+	checa(lum.checkCast(d) == Fail.STATS, 'sem INT 10 e VIT 20: STATS')
+	d.intelligence = 10
+	d.vitality = 20
+	d.calcStatus()
+	d.sp = d.maxSp
 	checa(d.castSpell('#lum') and d.hp == d.maxHp, '#lum sem alvo cura o próprio druida (%d/%d)' % [d.hp, d.maxHp])
-	checa(d.sp == 0 and d.countItem(I.grimoriumVerde) == 1, 'druida 1 gasta a mana toda, e o grimório fica')
+	checa(d.sp == 0 and d.countItem(I.grimoriumVerde) == 1, 'lum 1 gasta a mana toda, e o grimório fica')
 	checa(d.castUntil - Time.get_ticks_msec() > 59000, 'e espera 60 s')
 	d.sp = d.maxSp
 	checa(lum.cast(d, d) == Fail.DELAY and d.sp == d.maxSp, 'antes disso: DELAY, sem gastar')
 	d.castUntil = 0
-	d.setSkill(S.druida, 3)
+	d.setSkill(S.lum, 3)
 	ferido.hp = 1
 	ferido.cell = d.cell + Vector2i(7, 0)
-	checa(lum.cast(d, ferido) == Fail.RANGE and ferido.hp == 1, 'druida 3 (alcance 6), a 7 tiles: RANGE')
+	checa(lum.cast(d, ferido) == Fail.RANGE and ferido.hp == 1, 'lum 3 (alcance 6), a 7 tiles: RANGE')
 	ferido.cell = d.cell + Vector2i(6, 6)
 	checa(d.castSpell('#lum', 'Ferido') and ferido.hp == ferido.maxHp, 'a 6 tiles, pelo nome: cura o outro')
-	checa(d.sp == d.maxSp - d.maxSp / 3, 'druida 3 gasta um terço da mana (%d/%d)' % [d.sp, d.maxSp])
+	checa(d.sp == d.maxSp - d.maxSp / 3, 'lum 3 gasta um terço da mana (%d/%d)' % [d.sp, d.maxSp])
 	d.castUntil = 0
 	d.hp = 1
 	checa(d.castSpell('#lum', 'Ninguém') and d.hp == d.maxHp, 'nome que não está no mapa: o próprio druida')
@@ -208,6 +217,45 @@ func _erros() -> void:
 	checa(Spell.all().size() == 7 and Spell.byWord('#flame').key == 'magoFogo',
 		'word repetida fica de fora (erro esperado)')
 	Spell.setup(todas)
+
+## Os atributos mínimos do skills.tsv (o lum pede INT 10 e VIT 20) e quem
+## pode ativar a skill (canLearnSkill: a skill pedida, os atributos e o máximo).
+func _atributos() -> void:
+	checa(Registry.skillStats.get(S.lum) == {PlayerSession.Stat.INT: 10, PlayerSession.Stat.VIT: 20},
+		'o stats do lum: %s' % [Registry.skillStats.get(S.lum)])
+	checa(Registry.readStats('{INT: 10, VIT: 20}') is Dictionary, '{INT: 10, VIT: 20} se lê')
+	for ruim in ['{SORTE: 1}', '{INT: 0}', 'INT 10', '{INT: "dez"}', '{HP: 10}']:
+		checa(Registry.readStats(ruim) is String, '%s: %s' % [ruim, Registry.readStats(ruim)])
+	var p := PlayerServer.new()
+	checa(not p.canLearnSkill(S.lum), 'sem a classe druida, não ativa o lum')
+	p.setSkill(S.druida, 1)
+	checa(not p.canLearnSkill(S.lum), 'druida com INT 5 e VIT 5: não ativa')
+	p.intelligence = 10
+	checa(not p.canLearnSkill(S.lum), 'só com a INT: não ativa')
+	p.vitality = 20
+	checa(p.canLearnSkill(S.lum), 'com a INT e a VIT: ativa')
+	checa(p.canLearnSkill(S.mago) and not p.canLearnSkill(S.druida), 'sem pedidos, abaixo do máximo: ativa (o druida já está no 1 de 1)')
+	p.setSkill(S.lum, 3)
+	checa(not p.canLearnSkill(S.lum), 'no nível máximo (3): não sobe mais')
+	p.free()
+
+## O link Ativar do Grimorium Verde: só aparece com o druida e os atributos
+## do lum, e ativa o lum no nível 1.
+func _grimorio(map: Map) -> void:
+	var p := _jogador(map, 'Leitor')
+	p.addItem(I.grimoriumVerde)
+	p.setSkill(S.druida, 1)
+	var sim := await p.simulateItem(I.grimoriumVerde, ['op:ativar_lum'])
+	checa(sim.error.begins_with('a página não tem o link') and p.getSkillLv(S.lum) == 0,
+		'sem INT 10 e VIT 20, o grimório não tem o Ativar: %s' % sim.error)
+	p.intelligence = 10
+	p.vitality = 20
+	sim = await p.simulateItem(I.grimoriumVerde, ['op:ativar_lum'])
+	checa(sim.ok and p.getSkillLv(S.lum) == 1, 'com eles, o Ativar dá o lum 1: %s' % sim.error)
+	var paginas := Array(sim.transcript).filter(func(t: String) -> bool: return t.begins_with('[page]'))
+	checa(paginas.size() == 2 and 'op:ativar_lum' in paginas[0] and 'op:ativar_lum' not in paginas[1],
+		'e a página volta, já sem o link')
+	p.queue_free()
 
 func checa(ok: bool, oQue: String) -> void:
 	verificacoes += 1

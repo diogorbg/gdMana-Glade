@@ -85,43 +85,43 @@ msgstr ""
 msgid "Click on the NPCs (Non-Player Characters) around you to continue the introduction."
 msgstr ""
 
-#: server-data/npcs/larneSimples.gd:15
+#: server-data/npcs/larneSimples.gd:19
 msgid "Larne: Take good care of your Green Grimorium. The forest speaks through it."
 msgstr ""
 
-#: server-data/npcs/larneSimples.gd:19
+#: server-data/npcs/larneSimples.gd:23
 msgid "You see a man in armor made of plants."
 msgstr ""
 
-#: server-data/npcs/larneSimples.gd:22
+#: server-data/npcs/larneSimples.gd:26
 msgid "Larne: Hello, {player}. I am Larne, the Master of the Druids of the World of Mana."
 msgstr ""
 
-#: server-data/npcs/larneSimples.gd:24
+#: server-data/npcs/larneSimples.gd:28
 msgid "Larne: Please don't hurt these fairies."
 msgstr ""
 
-#: server-data/npcs/larneSimples.gd:28
+#: server-data/npcs/larneSimples.gd:32
 msgid "Can you teach me the secrets of the forest?"
 msgstr ""
 
-#: server-data/npcs/larneSimples.gd:30
+#: server-data/npcs/larneSimples.gd:34
 msgid "I'm just passing by."
 msgstr ""
 
-#: server-data/npcs/larneSimples.gd:34
+#: server-data/npcs/larneSimples.gd:38
 msgid "Larne: Then go in peace, and tread carefully."
 msgstr ""
 
-#: server-data/npcs/larneSimples.gd:39
+#: server-data/npcs/larneSimples.gd:43
 msgid "Larne: Druids heal the wounded and know the potions. We are terrible on the front line, but no one stays standing for long without us."
 msgstr ""
 
-#: server-data/npcs/larneSimples.gd:41
+#: server-data/npcs/larneSimples.gd:45
 msgid "Larne: Take this Green Grimorium. In it you will write down the secrets of the druids."
 msgstr ""
 
-#: server-data/npcs/larneSimples.gd:45
+#: server-data/npcs/larneSimples.gd:50
 msgid "Larne: Open it whenever you want to remember what you have learned."
 msgstr ""
 
@@ -383,39 +383,47 @@ msgstr ""
 msgid "The Elixir of Wisdom has worn off."
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:30 server-data/npcs/items/grimoriumVerde.gd:51
+#: server-data/npcs/items/grimoriumVerde.gd:39
+msgid "Activate"
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:43 server-data/npcs/items/grimoriumVerde.gd:72
 msgid "Skill"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:30 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+#: server-data/npcs/items/grimoriumVerde.gd:43 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
 msgid "Level"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:30
+#: server-data/npcs/items/grimoriumVerde.gd:43
 msgid "Requires"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:37
+#: server-data/npcs/items/grimoriumVerde.gd:43 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:29
+msgid "Attributes"
+msgstr ""
+
+#: server-data/npcs/items/grimoriumVerde.gd:58
 msgid "Heals all of the target's life. Say the word with a player's name; alone, it heals you."
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:51
+#: server-data/npcs/items/grimoriumVerde.gd:72
 msgid "Word"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:51
+#: server-data/npcs/items/grimoriumVerde.gd:72
 msgid "Effect"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:51
+#: server-data/npcs/items/grimoriumVerde.gd:72
 msgid "Mana"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:51
+#: server-data/npcs/items/grimoriumVerde.gd:72
 msgid "Range (tiles)"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:51
+#: server-data/npcs/items/grimoriumVerde.gd:72
 msgid "Cooldown (s)"
 msgstr ""
 
@@ -425,10 +433,6 @@ msgstr ""
 
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:28
 msgid "Combat"
-msgstr ""
-
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:29
-msgid "Attributes"
 msgstr ""
 
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:30

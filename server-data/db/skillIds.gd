@@ -11,4 +11,5 @@ enum Skill {
 	ninja = 403,
 	paladino = 404,
 	necromante = 405,
+	lum = 420,
 }

@@ -4,13 +4,17 @@ class_name NPC_LarneSimples extends NpcBase
 # "eathena-data/npc/009-3_ReinoLilit/MestreDosDruidas.conf" (quest de Sky).
 # Description:
 #    Larne, the Master of the Druids, in a simple version: he gives the Green
-#    Grimorium, with no level, quest or class.
+#    Grimorium, with no level, quest or class. For the tests, the book comes
+#    with the druid class.
 # Descrição:
 #    Larne, o Mestre dos Druidas, numa versão simples: dá o Grimorium Verde sem
 #    pedir nível, quest nem classe. O livro: ITEM_GrimoriumVerde.
+#    Para os testes, o livro já vem com a classe druida.
 
 func _onTalk():
 	if countItem(Item.grimoriumVerde) > 0:
+		# o save de antes da classe vir com o livro
+		if not getSkillLv(Skill.druida): setSkill(Skill.druida, 1)
 		# Larne: Cuide bem do seu Grimorium Verde. A floresta fala por ele.
 		dialog(l("Larne: Take good care of your Green Grimorium. The forest speaks through it."))
 		return
@@ -41,5 +45,6 @@ func _onTalk():
 		l("Larne: Take this Green Grimorium. In it you will write down the secrets of the druids."),
 	)
 	addItem(Item.grimoriumVerde)
+	setSkill(Skill.druida, 1)
 	# Larne: Abra-o sempre que quiser lembrar o que já aprendeu.
 	dialog(l("Larne: Open it whenever you want to remember what you have learned."))
