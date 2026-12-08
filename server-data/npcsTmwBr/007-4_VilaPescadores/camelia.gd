@@ -30,7 +30,7 @@ func _onTalk():
 func _dica() -> String:
 	if getQuestBit(Quest.questMask1, Mask1.CAMELIA_BAU): return ''
 	if getQuest(Quest.bauCamelia) == 0:
-		return 'A enfermeira da vila dos pescadores vai lhe dar uma chave estranha de baú que contem algumas de suas coisas perdidas.'
+		return 'A enfermeira da vila dos pescadores vai lhe dar uma chave estranha de baú que contém algumas de suas coisas perdidas.'
 	return 'Você encontrou a enfermeira da vila dos pescadores. Ela está procurando suas coisas perdidas.'
 
 ## Os `goto` do começo do original, pelo estado da quest.

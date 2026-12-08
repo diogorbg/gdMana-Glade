@@ -10,8 +10,9 @@ const Effect = Enums.Effect
 const Mask1 = Enums.Mask1
 
 # func _dica() -> String: a previsão do Oráculo (NPC_Oraculo) sobre a quest deste
-# NPC, para o jogador da cópia; '' = nada a prever. Não tem versão padrão: o
-# Oráculo só copia os NPCs que a têm.
+# NPC, para o jogador da cópia; '' = nada a prever (a quest acabou ou o jogador
+# ainda não tem os pré-requisitos dela). Não tem versão padrão: o Oráculo só
+# copia os NPCs que a têm.
 
 # Os erros devem apontar a linha do NPC, não a destes repasses.
 static func _static_init() -> void:

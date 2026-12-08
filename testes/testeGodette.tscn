@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://by8jeemvswlvf" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/camelia.gd" id="10_cml"]
 [ext_resource type="Script" path="res://server-data/npcs/npcBibliotecario.gd" id="11_bib"]
 [ext_resource type="Script" uid="uid://bjrgttyga0ts3" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/oraculo.gd" id="12_orc"]
+[ext_resource type="Script" uid="uid://daf2a7x63jy70" path="res://server-data/npcsTmwBr/007_PraiaPorto/gismo.gd" id="13_gsm"]
 
 [sub_resource type="GDScript" id="GDScript_kx6iv"]
 resource_name = "Debug"
@@ -33,6 +34,8 @@ script/source = "extends Map
 ##             fim, só o começo)
 ##   falha     começo do erro esperado na simulação (opcional)
 ##   comeca    false = espera que a conversa nem comece (padrão: true)
+##   desliga   true = desliga o npc durante o cenário
+##   desligaOutro  npcId de outro NPC desligado durante o cenário
 ##   lang      idioma do jogador no começo (padrão: IDIOMA)
 ##   langFim   idioma esperado no fim (opcional)
 ## Cenários com o player ou o NPC invisível são pulados.
@@ -191,7 +194,7 @@ func cenarios() -> Array[Dictionary]:
 		{nome = 'Camélia, menu do fim e cura', player = p2, npc = 'npcCamelia',
 			quests = {Q.questMask1: 1 << Enums.Mask1.CAMELIA_BAU}, escolhas = [0],
 			contem = ['Enfermeira Camélia: Olá, meu jovem. O que posso fazer por você?', 'Enfermeira Camélia: Mas esta agulhada vai resolver!']},
-		# a dica vem da _dica() da Camélia (o único NPC daqui que tem uma)
+		# as dicas vêm da _dica() da Camélia e do Gismo (este, só para caçador)
 		{nome = 'Oráculo, dica da Camélia e repete', player = p1, npc = 'npcOraculo',
 			items = {I.gold: 300}, escolhas = [0, 0, 1], itemsFim = {},
 			contem = [
@@ -200,7 +203,14 @@ func cenarios() -> Array[Dictionary]:
 			]},
 		{nome = 'Oráculo, baú terminado, devolve', player = p2, npc = 'npcOraculo',
 			quests = {Q.questMask1: 1 << Enums.Mask1.CAMELIA_BAU}, items = {I.gold: 300}, escolhas = [0],
-			itemsFim = {I.gold: 300}, contem = ['Oráculo: =( Aqui está sua grava devolta!']},
+			itemsFim = {I.gold: 300}, contem = ['Oráculo: =( Aqui está sua grana de volta!']},
+		{nome = 'Oráculo, dica do Gismo só para caçador', player = p2, npc = 'npcOraculo',
+			quests = {Q.questMask1: 1 << Enums.Mask1.CAMELIA_BAU, Q.cacadorNecromantes: 1}, items = {I.gold: 300},
+			escolhas = [0, 1], itemsFim = {},
+			contem = ['Oráculo: Você será extorquido por um homem na vila dos pescadores*', '→ 1) Não! Obrigado!']},
+		{nome = 'Oráculo, Camélia desligada não prevê', player = p1, npc = 'npcOraculo', desligaOutro = 'npcCamelia',
+			items = {I.gold: 300}, escolhas = [0], itemsFim = {I.gold: 300},
+			contem = ['Oráculo: =( Aqui está sua grana de volta!']},
 	]
 
 func _ready() -> void:
@@ -232,10 +242,12 @@ func _ready() -> void:
 		var escolhas: Array = c.get('escolhas', [])
 		var sim: SimulatedChannel
 		if c.get('desliga', false): disableNpc(npcId)
+		if 'desligaOutro' in c: disableNpc(c.desligaOutro)
 		if 'item' in c: sim = await player.simulateItem(c.item, escolhas, ATRASO)
 		elif c.get('toque', false): sim = await player.simulateTouch(npcId, escolhas, ATRASO)
 		else: sim = await player.simulate(npcId, escolhas, ATRASO)
 		if c.get('desliga', false): enableNpc(npcId)
+		if 'desligaOutro' in c: enableNpc(c.desligaOutro)
 		total += 1
 		var naoComecou := sim.error == 'a conversa não começou'
 		if c.get('comeca', true) == false:
@@ -338,6 +350,11 @@ script = ExtResource("12_orc")
 name = "Oráculo"
 desc = "NPC do TMW-BR que junta a _dica() dos outros NPCs."
 
+[sub_resource type="Resource" id="Resource_gsm01"]
+script = ExtResource("13_gsm")
+name = "Gismo"
+desc = "NPC do TMW-BR, para a _dica() que depende do caçador de necromantes."
+
 [node name="testeGodette" type="Node" unique_id=1078234003]
 script = SubResource("GDScript_kx6iv")
 metadata/_custom_type_script = "uid://b1vvhfty5ojhy"
@@ -397,3 +414,7 @@ npc = SubResource("Resource_bib01")
 [node name="npcOraculo" type="Node2D" parent="."]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_orc01")
+
+[node name="npcGismo" type="Node2D" parent="."]
+script = ExtResource("2_5dcop")
+npc = SubResource("Resource_gsm01")

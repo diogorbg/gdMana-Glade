@@ -21,16 +21,17 @@ func _onTalk():
 		elif capitulo == 0: await _conversaComGarotas()
 		elif capitulo == 1: await _retornoGarotas()
 
-## A previsão do Oráculo.
+## A previsão do Oráculo: só para quem é caçador, senão o Gismo só paquera.
 func _dica() -> String:
+	if getQuest(Quest.cacadorNecromantes) != 1: return ''
 	match getQuest(Quest.gismoCapitulo):
 		0: return g(
-			'Você será galanteada exageradamente por um homem na vila dos pescadores que tem informações importantes sobre como encontrar um necromantes.',
-			'Você será estorquido por um homem na vila dos pescadores que tem informações importantes sobre como encontrar um necromantes.',
+			'Você será galanteada exageradamente por um homem na vila dos pescadores que tem informações importantes sobre como encontrar um necromante.',
+			'Você será extorquido por um homem na vila dos pescadores que tem informações importantes sobre como encontrar um necromante.',
 		)
 		1: return g(
-			'Você está sendo estorquida e galanteada exageradamente por um homem que precisa muita madeira.',
-			'Você está sendo estorquido por um homem que precisa muita madeira.',
+			'Você está sendo extorquida e galanteada exageradamente por um homem que precisa de muita madeira.',
+			'Você está sendo extorquido por um homem que precisa de muita madeira.',
 		)
 	return ''
 
