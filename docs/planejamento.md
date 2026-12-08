@@ -67,6 +67,7 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 - [ ] `ln(singular, plural, n)` e o `msgid_plural` no `exportPot`; nome e descrição do `items.xml` no POT.
 - [ ] Tag `[item=...]` como link clicável; `Tween.tween_await()` em cutscenes.
 - [ ] Contador de missão na tela, **com ressalvas**: só quando o script pede, com motivo na história (a caderneta do NPC), só contando o que o jogador já fez (sem seta nem caminho automático), e antes ver se uma fala resolve.
+- [ ] Marca de **"sem novidades"** sobre o NPC, ao contrário da `!` de quest do ML (`quests.xml`, efeitos 12 a 14 do `effects.xml`): avisa que voltar a falar com ele não adianta agora, para o jogador não precisar procurar falando com todos, mas sem apontar aonde ir. Quem decide é o script, por jogador, porque o cliente não recebe as quests: uma função opcional na cópia do NPC, reavaliada quando a quest muda e ao entrar no mapa, mandada num campo do `map.npcList()`.
 - [ ] Ferramentas: testes comparando o `sim.transcript`, botão "Testar conversa" no inspetor do `ScriptNode`, contagem de objetos antes e depois dos cenários.
 
 ## Cliente oficial do TMW (protocolo tmwAthena)
