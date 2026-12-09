@@ -10,6 +10,9 @@ class_name NPC_LarneSimples extends NpcBase
 #    Larne, o Mestre dos Druidas, numa versão simples: dá o Grimorium Verde sem
 #    pedir nível, quest nem classe. O livro: ITEM_GrimoriumVerde.
 #    Para os testes, o livro já vem com a classe druida.
+#    Para quem já tem o livro, ele mostra os ovos de monstro do jogador
+#    (ITEM_OvoMonstro): o nível, a vida, o dano, a defesa e a exp de cada
+#    companheiro. O texto: server-data/pages/companheiros.*.md.
 
 func _onTalk():
 	if countItem(Item.grimoriumVerde) > 0:
@@ -17,6 +20,12 @@ func _onTalk():
 		if not getSkillLv(Skill.druida): setSkill(Skill.druida, 1)
 		# Larne: Cuide bem do seu Grimorium Verde. A floresta fala por ele.
 		dialog(l("Larne: Take good care of your Green Grimorium. The forest speaks through it."))
+		await menu([
+			# Como estão os meus companheiros?
+			op(l("How are my companions doing?"), _companheiros),
+			# Até mais.
+			op(l("See you.")),
+		])
 		return
 
 	# Você vê um homem de armadura feita com plantas.
@@ -48,3 +57,38 @@ func _onTalk():
 	setSkill(Skill.druida, 1)
 	# Larne: Abra-o sempre que quiser lembrar o que já aprendeu.
 	dialog(l("Larne: Open it whenever you want to remember what you have learned."))
+
+## A página dos ovos do jogador, um por linha.
+func _companheiros() -> void:
+	var fora := ITEM_OvoMonstro.companheiros(player)
+	var linhas := []
+	var ovos := player.items.keys()
+	ovos.sort()
+	for ovo: int in ovos:
+		if not ITEM_OvoMonstro.ehOvo(ovo): continue
+		var classe := ovo - ITEM_OvoMonstro.OVO_BASE
+		var xp := ITEM_OvoMonstro.expDe(player, classe)
+		var lv := ITEM_OvoMonstro.nivel(classe, xp)
+		var lvMax := Registry.getMob(classe).level + ITEM_OvoMonstro.NIVEIS_MAX
+		var atributo := func(s: MobStatus.Stat) -> int: return ITEM_OvoMonstro.atributo(classe, lv, s)
+		linhas.append([mdItem(ovo), '%d / %d' % [lv, lvMax], atributo.call(MobStatus.Stat.MAX_HP),
+			'%d–%d' % [atributo.call(MobStatus.Stat.ATK1), atributo.call(MobStatus.Stat.ATK2)],
+			atributo.call(MobStatus.Stat.DEF),
+			# máx.
+			l("max") if lv >= lvMax else '%d%%' % ITEM_OvoMonstro.progresso(classe, xp),
+			'%d / %d' % [fora.filter(func(m: Mob) -> bool: return m.mobClass == classe).size(), player.items[ovo]]])
+	if linhas.is_empty():
+		# Larne: Você não tem nenhum ovo de monstro. Quando achar um, traga para eu ver.
+		dialog(l("Larne: You have no monster eggs. When you find one, bring it to me."))
+		return
+	# Larne: Deixe-me ver os seus ovos.
+	dialog(l("Larne: Let me see your eggs."))
+	var vinculum := getSkillLv(Skill.vinculum)
+	await page('companheiros', {
+		# Companheiros fora ao mesmo tempo (Vinculum): %d.
+		'vinculum': l("Companions out at once (Vinculum): %d.") % vinculum if vinculum
+			# Sem o Vinculum, nenhum ovo se abre para você.
+			else l("Without Vinculum, no egg opens for you."),
+		# Ovo, Nível, Vida, Dano, Defesa, Exp, Fora
+		'ovos': mdTable([l("Egg"), l("Level"), l("Life"), l("Damage"), l("Defense"), l("Exp"), l("Out")], linhas),
+	})

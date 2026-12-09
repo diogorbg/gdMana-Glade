@@ -27,6 +27,12 @@ func _ready() -> void:
 	map.name = '007'
 	p1 = _jogador('p1', Vector2i(58, 77))
 	p2 = _jogador('p2', Vector2i(58, 77))
+	# o Larne, que mostra os ovos (só está na testePraiaPorto)
+	var larne := ScriptNode.new()
+	larne.name = 'larne'
+	larne.npc = NPC_LarneSimples.new()
+	larne.position = Vector2(Vector2i(59, 77) * Map.TILE_SIZE)
+	map.add_child(larne)
 	add_child(map)
 	var mundo := WorldView.new()
 	mundo.npcTalked.connect(_npcFalou)
@@ -620,11 +626,43 @@ func _ovos() -> void:
 	await get_tree().process_frame
 	checa(p1.getVar(varExp) == ITEM_OvoMonstro.expMax(ABELHA) and abelha.status.level == 35
 		and abelha.status.maxHp == 200, 'no nível 35 (+300%), a exp para')
+	await _larne()
 	abelha.remove()
 	p1.setVar(varExp, 0)
 	p1.delItem(OVO, 1)
 	p1.setSkill(VINCULUM, 0)
 	await get_tree().process_frame
+
+## O Larne mostra os ovos numa página: a abelha 35, que está fora, e dois ovos
+## de morcego guardados, no meio de um nível.
+func _larne() -> void:
+	const MORCEGO := Enums.Item.ovoMorcego
+	var classe: int = MORCEGO - ITEM_OvoMonstro.OVO_BASE
+	var lv0 := Registry.getMob(classe).level
+	var varExp := ITEM_OvoMonstro.varExp(classe)
+	@warning_ignore("integer_division")
+	var xp: int = PlayerServer.expTable[lv0 - 1] / 4
+	p1.addItem(Enums.Item.grimoriumVerde)
+	p1.addItem(MORCEGO, 2)
+	p1.setVar(varExp, xp)
+	var sim := await p1.simulate('larne', [0])
+	var pagina := _pagina(sim)
+	checa(sim.ok and pagina.contains('35 \\/ 35') and pagina.contains('| 200 |') and pagina.contains('20–40')
+		and pagina.contains('| max |') and pagina.contains('| 1 \\/ 1 |'), 'o Larne mostra a abelha 35, que está fora')
+	var pct := ITEM_OvoMonstro.progresso(classe, xp)
+	checa(pct > 0 and pct < 100 and pagina.contains('%d \\/ %d' % [lv0, lv0 + ITEM_OvoMonstro.NIVEIS_MAX])
+		and pagina.contains('| %d\\%% |' % pct) and pagina.contains('| 0 \\/ 2 |'), 'e o morcego, em %d%% do nível e guardado' % pct)
+	checa(ITEM_OvoMonstro.progresso(classe, 0) == 0 and ITEM_OvoMonstro.progresso(classe, 1 << 40) == 100, 'o progresso: 0% no começo, 100% no máximo')
+	p1.delItem(MORCEGO, 2)
+	p1.setVar(varExp, 0)
+	var ovo := Enums.Item.ovoAbelha
+	var tinha := p1.countItem(ovo)
+	p1.delItem(ovo, tinha)
+	sim = await p1.simulate('larne', [0])
+	checa(sim.ok and not _pagina(sim), 'sem ovos, o Larne não abre a página')
+	p1.addItem(ovo, tinha)
+	p1.delItem(Enums.Item.grimoriumVerde)
+	p1.setSkill(Enums.Skill.druida, 0)
 
 ## O companheiro (servo sem tempo) do p1 da classe [param classe], ou null.
 func _companheiro(classe: int) -> Mob:

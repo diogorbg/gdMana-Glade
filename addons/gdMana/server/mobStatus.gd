@@ -84,21 +84,25 @@ func _init(mobRes: MobRes) -> void:
 
 ## O atributo [param s] (um Stat) da classe, sem as mutações.
 func baseStat(s: int) -> int:
+	return baseOf(res, s)
+
+## O atributo [param s] (um Stat) da classe [param mobRes], sem um monstro.
+static func baseOf(mobRes: MobRes, s: int) -> int:
 	match s:
-		Stat.LV: return res.level
-		Stat.MAX_HP: return res.hp
-		Stat.STR: return res.strength
-		Stat.AGI: return res.agility
-		Stat.VIT: return res.vitality
-		Stat.INT: return res.intelligence
-		Stat.DEX: return res.dexterity
-		Stat.LUK: return res.luck
-		Stat.ATK1: return res.atk1
-		Stat.ATK2: return res.atk2
-		Stat.ADELAY: return res.adelay
-		Stat.DEF: return res.def
-		Stat.MDEF: return res.mdef
-		Stat.SPEED: return res.speed
+		Stat.LV: return mobRes.level
+		Stat.MAX_HP: return mobRes.hp
+		Stat.STR: return mobRes.strength
+		Stat.AGI: return mobRes.agility
+		Stat.VIT: return mobRes.vitality
+		Stat.INT: return mobRes.intelligence
+		Stat.DEX: return mobRes.dexterity
+		Stat.LUK: return mobRes.luck
+		Stat.ATK1: return mobRes.atk1
+		Stat.ATK2: return mobRes.atk2
+		Stat.ADELAY: return mobRes.adelay
+		Stat.DEF: return mobRes.def
+		Stat.MDEF: return mobRes.mdef
+		Stat.SPEED: return mobRes.speed
 	return 0
 
 ## O mob_mutate do eAthena.

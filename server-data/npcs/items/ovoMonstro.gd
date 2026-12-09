@@ -31,6 +31,10 @@ static func varExp(classe: int) -> String:
 static func expDe(dono: PlayerServer, classe: int) -> int:
 	return dono.getVar(varExp(classe)) if Registry.varDef(varExp(classe)) else 0
 
+## O item [param item] é um ovo de monstro?
+static func ehOvo(item: int) -> bool:
+	return ItemUse.scriptOf(item) is ITEM_OvoMonstro
+
 static func ehCompanheiro(mob: Mob) -> bool:
 	return mob.master != null and not mob.endsAt
 
@@ -46,13 +50,33 @@ static func companheiros(dono: PlayerServer) -> Array[Mob]:
 ## O nível do companheiro da classe [param classe] com a exp [param xp]: o da
 ## classe, mais os da tabela do jogador que a exp paga, até NIVEIS_MAX.
 static func nivel(classe: int, xp: int) -> int:
+	return _subir(classe, xp).x
+
+## Quanto da exp do próximo nível a exp [param xp] já tem, em % (100 no máximo).
+static func progresso(classe: int, xp: int) -> int:
+	var lvSobra := _subir(classe, xp)
+	var tabela := PlayerServer.expTable
+	var lv := lvSobra.x
+	if lv >= Registry.getMob(classe).level + NIVEIS_MAX or lv > tabela.size() or tabela[lv - 1] <= 0: return 100
+	@warning_ignore("integer_division")
+	return lvSobra.y * 100 / tabela[lv - 1]
+
+## O nível e a exp que sobra nele.
+static func _subir(classe: int, xp: int) -> Vector2i:
 	var base := Registry.getMob(classe).level
 	var lv := base
 	var tabela := PlayerServer.expTable
 	while lv < base + NIVEIS_MAX and lv <= tabela.size() and tabela[lv - 1] > 0 and xp >= tabela[lv - 1]:
 		xp -= tabela[lv - 1]
 		lv += 1
-	return lv
+	return Vector2i(lv, xp)
+
+## O atributo [param s] (um dos CRESCEM) do companheiro da classe [param classe]
+## no nível [param lv], sem as mutações.
+static func atributo(classe: int, lv: int, s: MobStatus.Stat) -> int:
+	var res := Registry.getMob(classe)
+	@warning_ignore("integer_division")
+	return MobStatus.baseOf(res, s) * (100 + CRESCIMENTO * (lv - res.level)) / 100
 
 ## A exp do nível máximo do companheiro da classe [param classe].
 static func expMax(classe: int) -> int:
@@ -76,11 +100,9 @@ static func preparar(mob: Mob) -> void:
 static func _crescer(mob: Mob) -> void:
 	var st := mob.status
 	var lv := nivel(mob.mobClass, expDe(mob.master, mob.mobClass))
-	var vezes := 100 + CRESCIMENTO * (lv - st.res.level)
 	var antes := st.maxHp
 	for s in CRESCEM:
-		@warning_ignore("integer_division")
-		st.stats[s] = st.baseStat(s) * vezes / 100
+		st.stats[s] = atributo(mob.mobClass, lv, s)
 	st.stats[MobStatus.Stat.LV] = lv
 	st.recalc()
 	st.hp = clampi(st.hp + st.maxHp - antes, 1, st.maxHp)
