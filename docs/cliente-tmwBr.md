@@ -129,7 +129,7 @@ Só `static`. Lê o `items.xml` (cópia do tmwdata, mais as entradas dos ids ≤
 
 ## Skills (`TmwSkills`, `tmwSkills.gd`)
 
-Só `static`. Lê o `skills.xml` dos dados (o formato do ManaVerse: `<set name>` com `<skill id name icon>`; hoje, as classes do `ea-skills.xml` do TMW-BR, com os ícones dos grimórios) na primeira consulta: `infoOf(id)` (`TmwSkills.Info`: `name`, `group`, o `name` do `set`, e `icon`, o caminho) e `iconOf(id)` (guardado; null sem ícone). O `pageImage('skill:<id>')` é o ícone para as páginas. O `TmwClient.pageImage` junta este e o do `TmwItems`: é o `imageOf` da página do cliente.
+Só `static`. Lê o `skills.xml` dos dados (o formato do ManaVerse: `<set name>` com `<skill id name icon>`; hoje, todas as do `skills.tsv`: as do `ea-skills.xml` do TMW-BR, com os ícones de `graphics/skills/` e, nas classes, os dos grimórios, e as do druida, com ícones de magia) na primeira consulta: `infoOf(id)` (`TmwSkills.Info`: `name`, `group`, o `name` do `set`, e `icon`, o caminho) e `iconOf(id)` (guardado; null sem ícone). O `pageImage('skill:<id>')` é o ícone para as páginas. O `TmwClient.pageImage` junta este e o do `TmwItems`: é o `imageOf` da página do cliente.
 
 ## Cores do cabelo (`TmwHairColors`, `tmwHairColors.gd`)
 

@@ -10,6 +10,6 @@
 # @defesaMax(int): A defesa (def) no nível máximo. Vazio = não evolui.
 # @dexMax(int): A destreza no nível máximo (o acerto é a destreza mais o nível). Vazio = não evolui.
 mob	ovo	niveis	vidaMax	ataqueMax	defesaMax	dexMax
-1003	ovoEscorpiao	30	250	60	5	40
-1017	ovoMorcego	30	375	100	5	50
+1003	ovoEscorpiao	30	200	60	5	40
+1017	ovoMorcego	30	300	100	5	50
 1049	ovoAbelha	30	100	40	5	35
