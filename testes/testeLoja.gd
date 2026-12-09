@@ -3,7 +3,8 @@ extends Node
 ## A loja de NPC: o Nestor do 007 aberto pela LocalSession, comprar (sem
 ## dinheiro, com, o que ele não vende, sem espaço), vender (o que tem, o que não
 ## tem, o equipado, a moeda) e o fechar (pedido, longe, warp, morte, NPC
-## desligado). Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha.
+## desligado). E as três lojas do 007-4: cada uma abre e vende, e cada item à
+## venda tem o que o cliente mostra (o items.xml, o ícone e o sprite). Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha.
 ## Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeLoja.tscn
 
@@ -38,6 +39,7 @@ func _ready() -> void:
 	_comprar()
 	_vender()
 	await _fechar()
+	await _vilaPescadores()
 	print()
 	if falhas.is_empty():
 		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
@@ -150,3 +152,54 @@ func _fechar() -> void:
 	await _conversar()
 	p1.takeDamage(p1.hp)
 	checa(not sessao.isShopOpen(), 'a morte fecha')
+
+## As lojas do 007-4: [npcId, quantos itens, um item e o preço dele].
+const LOJAS_0074 := [
+	['ladyGaba', 16, I.vestidoBranco, 200000],
+	['mina', 7, I.cerveja, 175],
+	['ravino', 8, I.rockKnife, 3000000],
+]
+
+func _vilaPescadores() -> void:
+	print('--- as lojas do 007-4')
+	var vila: Map = load('res://server-data/npcsTmwBr/007-4_VilaPescadores/vilaPescadores.tscn').instantiate()
+	vila.name = '007-4'
+	add_child(vila)
+	var p2 := PlayerServer.new()
+	p2.name = 'p2'
+	p2.playerName = 'p2'
+	vila.add_child(p2)
+	await get_tree().process_frame
+	p2.addItem(I.gold, 10000000)
+	for loja: Array in LOJAS_0074:
+		var npcId: String = loja[0]
+		p2.cell = (vila.get_node(npcId) as ScriptNode).cell() + Vector2i(0, 2)
+		await p2.talkNpc(npcId)
+		checa(p2.shop != null and p2.shop.prices.size() == loja[1], "'%s' abre a loja, com %d itens" % [npcId, loja[1]])
+		if not p2.shop: continue
+		checa(p2.shop.prices.get(loja[2]) == loja[3], '%s por %d' % [Registry.itemName(loja[2]), loja[3]])
+		var antes: int = p2.items[I.gold]
+		checa(p2.buyItems({loja[2]: 1}) == Fail.OKAY and p2.items[I.gold] == antes - loja[3], 'e o vende')
+		for item: int in p2.shop.prices:
+			_confereCliente(item)
+	vila.queue_free()
+
+## O que o cliente precisa para mostrar o item: a entrada no items.xml, o ícone e,
+## no equipamento, os sprites (o .xml e as imagens dele).
+func _confereCliente(item: int) -> void:
+	var nome := Registry.itemName(item)
+	var info := TmwItems.infoOf(item)
+	if not info or not TmwItems.iconOf(item):
+		checa(false, '%s está no items.xml, com ícone' % nome)
+		return
+	if not TmwItems.isEquipment(item): return
+	var ok := not info.sprites.is_empty()
+	for sprite: Array in info.sprites:
+		var xml: String = sprite[0]
+		if not FileAccess.file_exists(xml):
+			ok = false
+			continue
+		var re := RegEx.create_from_string('src="([^"|]+)')
+		for m in re.search_all(FileAccess.get_file_as_string(xml)):
+			if not FileAccess.file_exists(TmwData.path(m.get_string(1))): ok = false
+	if not ok: checa(false, 'os sprites de %s estão no client-data' % nome)

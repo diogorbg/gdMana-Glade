@@ -23,9 +23,11 @@
 	<npc id="119"><sprite variant="19">npcs/npc.xml</sprite></npc><!-- Nurse with hat -->
 	<npc id="128"><sprite variant="28">npcs/npc.xml</sprite></npc><!-- Nomad, standing -->
 	<npc id="130"><sprite variant="30">npcs/npc.xml</sprite></npc><!-- Paperboy (wtf? how does this one fit in a fantasy game?) -->
+	<npc id="139"><sprite variant="39">npcs/npc.xml</sprite></npc><!-- Girl in playboy bunny costume -->
 	<npc id="140"><sprite variant="40">npcs/npc.xml</sprite></npc><!-- Woman with green dress and apron -->
 	<npc id="142"><sprite variant="42">npcs/npc.xml</sprite></npc><!-- Farmer -->
 	<npc id="144"><sprite variant="44">npcs/npc.xml</sprite><particlefx>graphics/particles/soulmenhir.particle.xml</particlefx></npc><!-- Boulder -->
+	<npc id="147"><sprite variant="47">npcs/npc.xml</sprite></npc><!-- Mechanic with tool -->
 	<npc id="150"><sprite variant="50">npcs/npc.xml</sprite></npc><!-- Investigator -->
 	<npc id="152"><sprite variant="52">npcs/npc.xml</sprite></npc><!-- Desert Bard -->
 	<npc id="155"><sprite variant="55">npcs/npc.xml</sprite></npc><!-- Construction Worker -->
@@ -33,6 +35,7 @@
 	<npc id="165"><sprite variant="65">npcs/npc.xml</sprite></npc><!-- Dimond/Magician -->
 
 	<npc id="300"><sprite variant="0">npcs/npcs-br.xml</sprite></npc> <!-- Invisivel -->
+	<npc id="301"><sprite variant="1">npcs/npcs-br.xml</sprite></npc> <!-- Aviadora: Loira de verstido Rosa -->
 	<npc id="302"><sprite variant="2">npcs/npcs-br.xml</sprite></npc> <!-- Guarda Real: Loiro de Farda Vermelha -->
 	<npc id="310"><sprite variant="10">npcs/npcs-br.xml</sprite></npc> <!-- Pescador: Careca -->
 	<npc id="311"><sprite variant="11">npcs/npcs-br.xml</sprite></npc> <!-- Pescador: Chapéu de Palha -->

@@ -411,6 +411,14 @@
 		description="Um chave velha e enferrujada."
 		type="generic"
 		weight="2"/>
+	<item id="539"
+		image="use-food-beer.png"
+		name="Cerveja"
+		description="Um copo de cerveja."
+		effect=""
+		type="usable"
+		hp="200"
+		weight="10"/>
 	<item id="540"
 		image="generic-emptybottle.png"
 		name="Garrafa Vazia"
@@ -429,6 +437,14 @@
 		missile-particle="graphics/particles/arrow.particle.xml">
 		<sprite>equipment/weapon/weapon-bow.xml</sprite>
 	</item>
+	<item id="562"
+		image="use-food-chickenleg.png"
+		name="Coxa de Frango"
+		description="Uma coxa de frango bem cozida."
+		effect=""
+		type="usable"
+		hp="500"
+		weight="10"/>
 	<item id="564"
 		image="armor-chest-tnecksweater.png|W:#A4B2B2,FFFFFF"
 		name="Suéter de Gola Alta"
@@ -488,6 +504,16 @@
 		attack-action="attack_bow"
 		missile-particle="graphics/particles/arrow.particle.xml">
 		<sprite>equipment/weapon/weapon-bow.xml</sprite>
+	</item>
+	<item id="579"
+		image="weapon-dagger-rockknive.png"
+		name="Rock Knife"
+		description="Uma faca forjada com uma resistente pedra."
+		effect="lvl 90, +300 Dano, 1 Alcance, Bidestra"
+		type="equip-2hand"
+		weapon-type="knife"
+		weight="3000">
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="586"
 		image="armor-legs-shorts.png|W:#A4B2B2,FFFFFF"
@@ -608,6 +634,14 @@
 		defense="2">
 		<sprite>equipment/head/head-gradcap.xml</sprite>
 	</item>
+	<item id="676"
+		image="use-food-steak.png"
+		name="Filé"
+		description="Uma fatia de filé cru."
+		effect=""
+		type="usable"
+		hp="250"
+		weight="10"/>
 	<item id="680"
 		image="generic-herb.png|W:#e0b0ff"
 		name="Erva Mauva"
@@ -2540,6 +2574,26 @@
 		weight="350">
 		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
+	<item id="3032"
+		image="weapon-dagger-cutelo.png"
+		name="Cutelo Afiado"
+		description="Cutelo de cortar osso. Após afiado se tornou uma arma perigosa."
+		effect="lvl:25, Dano:+46, 1 Alcance"
+		type="equip-1hand"
+		weapon-type="knife"
+		weight="500">
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
+	</item>
+	<item id="3035"
+		image="armor-head-cartola-cetim.png"
+		name="Cartola de Cetim"
+		description="Cartola de cetim para ocasiões especiais."
+		effect=""
+		type="equip-head"
+		weight="10"
+		defense="1">
+		<sprite>equipment/head/cartola-cetim.xml</sprite>
+	</item>
 	<item id="3048"
 		image="armor-legs-skirt-mini.png|W:#A4B2B2,FFFFFF"
 		name="Mini Saia de Algodão ♀"
@@ -2550,12 +2604,76 @@
 		defense="2">
 		<sprite>equipment/leg/leg-skirt-mini.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
+	<item id="3051"
+		image="espada-aprendiz.png"
+		name="Espada de Aprendizes"
+		description="Espada de madeira usada para treinos."
+		effect="lvl:5, Dano:+20, Alcance:1"
+		type="equip-1hand"
+		weapon-type="sword"
+		weight="150">
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
+	</item>
+	<item id="3052"
+		image="espada-lider.png"
+		name="Espada Cavaleiro Lider"
+		description="Espada para Cavaleiros Lideres de Recrutas."
+		effect="lvl:30, Dano:+55 , Alcance:1"
+		type="equip-1hand"
+		weapon-type="sword"
+		weight="350">
+		<sprite>weapon-lidersword.xml</sprite>
+	</item>
+	<item id="3075"
+		image="use-food-castanha-para.png"
+		name="Castanha do Pará"
+		description="Uma porção de Castanhas do Pará."
+		effect=""
+		type="usable"
+		hp="15"
+		weight="1"/>
+	<item id="3076"
+		image="use-food-amendoim.png"
+		name="Amendoim"
+		description="Uma porção de amendoim."
+		effect=""
+		type="usable"
+		hp="15"
+		weight="1"/>
+	<item id="3077"
+		image="use-food-castanha-caju.png"
+		name="Castanha de Caju"
+		description="Uma porção de Castanhas de Caju."
+		effect=""
+		type="usable"
+		hp="15"
+		weight="1"/>
 	<item id="3090"
 		image="generic-pedra.png"
 		name="Lasca de rocha"
 		description="Um pequeno pedaço de rocha que emana uma estranha energia."
 		type="generic"
 		weight="100"/>
+	<item id="3091"
+		image="weapon-staff-woodstaff.png"
+		name="Bastão de Madeira"
+		description="Bastão usado por ninjas."
+		effect="lvl:20(Bidestra), Dano:+37, Alcance:1"
+		type="equip-2hand"
+		weapon-type="staff"
+		weight="100">
+		<sprite>weapon-staff.xml</sprite>
+	</item>
+	<item id="3101"
+		image="armor-chest-valentine-dress.png|R:#888888,aaaaaa,dddddd"
+		name="Vestido Branco ♀"
+		description="Vestido Branco muito usado em Casamentos."
+		effect=""
+		type="equip-torso"
+		weight="10"
+		defense="2">
+		<sprite>chest-dress-valentine.xml|#888888,aaaaaa,dddddd</sprite>
+	</item>
 	<item id="3143"
 		image="generic-bilhete.png"
 		name="Bilhete Mágico"
@@ -2662,6 +2780,16 @@
 		type="generic"
 		weight="20"
 	/>
+	<item id="3222"
+		image="armor-head-veu-noiva.png"
+		name="Véu de Noiva ♀"
+		description="Véu composto de um tecido muito leve e delicado, e uma coroa de belas rosas. Muito usado por noivas no dia do casamento."
+		effect=""
+		type="equip-head"
+		weight="200"
+		defense="5">
+		<sprite>equipment/head/head-veu-noiva.xml</sprite>
+	</item>
 	<item id="3267"
 		image="armor-legs-long-pants.png|W:#A4B2B2,FFFFFF"
 		name="Calça de Algodão"

@@ -13,6 +13,9 @@
 [ext_resource type="Script" uid="uid://cc48x0a2218ov" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/cornelia.gd" id="10_cornelia"]
 [ext_resource type="Script" uid="uid://b00paj7wayyj0" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/arautoPremiador.gd" id="11_arauto"]
 [ext_resource type="Script" uid="uid://d4c8skujb3sfi" path="res://addons/gdMana/server/warpNode.gd" id="12_warp"]
+[ext_resource type="Script" uid="uid://eqg2j0pr5t2q" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/ladyGaba.gd" id="13_gaba"]
+[ext_resource type="Script" uid="uid://c7dql4fvp7r6p" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/mina.gd" id="14_mina"]
+[ext_resource type="Script" uid="uid://dc47gpcc7iywd" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/ravino.gd" id="15_ravino"]
 
 [sub_resource type="Resource" id="Resource_jonas"]
 script = ExtResource("3_jonas")
@@ -45,6 +48,18 @@ name = "Camélia"
 [sub_resource type="Resource" id="Resource_cornelia"]
 script = ExtResource("10_cornelia")
 name = "Cornélia"
+
+[sub_resource type="Resource" id="Resource_ladyGaba"]
+script = ExtResource("13_gaba")
+name = "Lady Gaba"
+
+[sub_resource type="Resource" id="Resource_mina"]
+script = ExtResource("14_mina")
+name = "Mina"
+
+[sub_resource type="Resource" id="Resource_ravino"]
+script = ExtResource("15_ravino")
+name = "Ravino"
 
 [sub_resource type="Resource" id="Resource_arauto"]
 script = ExtResource("11_arauto")
@@ -107,6 +122,24 @@ position = Vector2(2016, 1824)
 script = ExtResource("2_node")
 npc = SubResource("Resource_arauto")
 sprite = 315
+
+[node name="ladyGaba" type="Node2D" parent="."]
+position = Vector2(928, 1984)
+script = ExtResource("2_node")
+npc = SubResource("Resource_ladyGaba")
+sprite = 301
+
+[node name="mina" type="Node2D" parent="."]
+position = Vector2(2144, 2016)
+script = ExtResource("2_node")
+npc = SubResource("Resource_mina")
+sprite = 139
+
+[node name="ravino" type="Node2D" parent="."]
+position = Vector2(1824, 1984)
+script = ExtResource("2_node")
+npc = SubResource("Resource_ravino")
+sprite = 147
 
 [node name="sairHospital" type="Node2D" parent="."]
 position = Vector2(3200, 1024)

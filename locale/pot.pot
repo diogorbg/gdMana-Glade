@@ -243,6 +243,11 @@ msgstr ""
 msgid "Chave do Tesouro"
 msgstr ""
 
+#. TRANSLATORS: nome do item (cerveja)
+#: server-data/db/items.tsv:138
+msgid "Cerveja"
+msgstr ""
+
 #. TRANSLATORS: nome do item (garrafaVazia)
 #: server-data/db/items.tsv:136
 msgid "Garrafa Vazia"
@@ -251,6 +256,11 @@ msgstr ""
 #. TRANSLATORS: nome do item (arcoFloresta)
 #: server-data/db/items.tsv:137
 msgid "Arco da Floresta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (coxaFrango)
+#: server-data/db/items.tsv:141
+msgid "Coxa de Frango"
 msgstr ""
 
 #. TRANSLATORS: nome do item (sueterGolaAlta)
@@ -286,6 +296,11 @@ msgstr ""
 #. TRANSLATORS: nome do item (arcoDeserto)
 #: server-data/db/items.tsv:144
 msgid "Arco do Deserto"
+msgstr ""
+
+#. TRANSLATORS: nome do item (rockKnife)
+#: server-data/db/items.tsv:149
+msgid "Rock Knife"
 msgstr ""
 
 #. TRANSLATORS: nome do item (shortAlgodao)
@@ -366,6 +381,11 @@ msgstr ""
 #. TRANSLATORS: nome do item (chapeuGraduacao)
 #: server-data/db/items.tsv:160
 msgid "Chapéu de Graduação"
+msgstr ""
+
+#. TRANSLATORS: nome do item (file)
+#: server-data/db/items.tsv:166
+msgid "Filé"
 msgstr ""
 
 #. TRANSLATORS: nome do item (ervaMauva)
@@ -1328,14 +1348,59 @@ msgstr ""
 msgid "Facão"
 msgstr ""
 
+#. TRANSLATORS: nome do item (cuteloAfiado)
+#: server-data/db/items.tsv:359
+msgid "Cutelo Afiado"
+msgstr ""
+
+#. TRANSLATORS: nome do item (cartolaCetim)
+#: server-data/db/items.tsv:360
+msgid "cartolaCetim"
+msgstr ""
+
 #. TRANSLATORS: nome do item (miniSaiaAlgodao)
 #: server-data/db/items.tsv:353
 msgid "Minisaia"
 msgstr ""
 
+#. TRANSLATORS: nome do item (espadaAprendiz)
+#: server-data/db/items.tsv:362
+msgid "Espada Aprendiz"
+msgstr ""
+
+#. TRANSLATORS: nome do item (espadaCavaleiroLider)
+#: server-data/db/items.tsv:363
+msgid "Espada Cavaleiro Lider"
+msgstr ""
+
+#. TRANSLATORS: nome do item (castanhaPara)
+#: server-data/db/items.tsv:364
+msgid "castanhaPara"
+msgstr ""
+
+#. TRANSLATORS: nome do item (amendoim)
+#: server-data/db/items.tsv:365
+msgid "amendoim"
+msgstr ""
+
+#. TRANSLATORS: nome do item (castanhaCaju)
+#: server-data/db/items.tsv:366
+msgid "castanhaCaju"
+msgstr ""
+
 #. TRANSLATORS: nome do item (lascaRocha)
 #: server-data/db/items.tsv:354
 msgid "Lasca de Rocha"
+msgstr ""
+
+#. TRANSLATORS: nome do item (bastaoMadeira)
+#: server-data/db/items.tsv:368
+msgid "Bastão de Madeira"
+msgstr ""
+
+#. TRANSLATORS: nome do item (vestidoBranco)
+#: server-data/db/items.tsv:369
+msgid "Vestido Branco"
 msgstr ""
 
 #. TRANSLATORS: nome do item (bilheteMagico)
@@ -1411,6 +1476,11 @@ msgstr ""
 #. TRANSLATORS: nome do item (corda)
 #: server-data/db/items.tsv:369
 msgid "Corda"
+msgstr ""
+
+#. TRANSLATORS: nome do item (veuNoiva)
+#: server-data/db/items.tsv:385
+msgid "Veu de Noiva"
 msgstr ""
 
 #. TRANSLATORS: nome do item (calcaAlgodao)
