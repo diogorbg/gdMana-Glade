@@ -7,13 +7,13 @@ class_name NPC_Mina extends NpcBase
 #    compra os do jogador.
 
 const ITENS := {
+	Item.queijo: -1,
 	Item.castanhaPara: -1,
 	Item.amendoim: -1,
 	Item.castanhaCaju: -1,
-	Item.file: -1,
-	Item.coxaFrango: -1,
 	Item.cerveja: -1,
-	Item.queijo: -1,
+	Item.coxaFrango: -1,
+	Item.file: -1,
 }
 
 func _onTalk():

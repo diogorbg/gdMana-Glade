@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://addons/manaGlade/tmwClient.tscn" id="2_cliente"]
 [ext_resource type="PackedScene" uid="uid://53q7f706fpc8" path="res://server-data/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn" id="4_servidor"]
 [ext_resource type="Script" uid="uid://b4x8f3n1d254v" path="res://addons/gdMana/server/playerServer.gd" id="5_player"]
-[ext_resource type="PackedScene" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/vilaPescadores.tscn" id="7_vila"]
+[ext_resource type="PackedScene" uid="uid://dldll8w1v038h" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/vilaPescadores.tscn" id="7_vila"]
 [ext_resource type="Script" uid="uid://bs1tse6yspicf" path="res://addons/gdMana/server/scriptNode.gd" id="8_node"]
 [ext_resource type="Script" uid="uid://cnyuycynwi1sx" path="res://testes/npcTesteCacas.gd" id="9_cacas"]
 [ext_resource type="Script" uid="uid://cv0swjdtdy47e" path="res://server-data/npcs/larneSimples.gd" id="10_larne"]
