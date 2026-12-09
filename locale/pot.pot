@@ -1448,6 +1448,71 @@ msgstr ""
 msgid "Ovo de Abelha"
 msgstr ""
 
+#. TRANSLATORS: nome (emoticons)
+#: server-data/db/skills.tsv:18
+msgid "Emote"
+msgstr ""
+
+#. TRANSLATORS: nome (trades)
+#: server-data/db/skills.tsv:19
+msgid "Trade"
+msgstr ""
+
+#. TRANSLATORS: nome (partyes)
+#: server-data/db/skills.tsv:20
+msgid "Party"
+msgstr ""
+
+#. TRANSLATORS: nome (bruxaria)
+#: server-data/db/skills.tsv:21
+msgid "Witchcraft"
+msgstr ""
+
+#. TRANSLATORS: nome (cavaleiro)
+#: server-data/db/skills.tsv:22
+msgid "Knight"
+msgstr ""
+
+#. TRANSLATORS: nome (druida)
+#: server-data/db/skills.tsv:23
+msgid "Druid"
+msgstr ""
+
+#. TRANSLATORS: nome (mago)
+#: server-data/db/skills.tsv:24
+msgid "Mage"
+msgstr ""
+
+#. TRANSLATORS: nome (ninja)
+#: server-data/db/skills.tsv:25
+msgid "Ninja"
+msgstr ""
+
+#. TRANSLATORS: nome (paladino)
+#: server-data/db/skills.tsv:26
+msgid "Paladin"
+msgstr ""
+
+#. TRANSLATORS: nome (necromante)
+#: server-data/db/skills.tsv:27
+msgid "Necromancer"
+msgstr ""
+
+#. TRANSLATORS: nome (lum)
+#: server-data/db/skills.tsv:28
+msgid "Lum"
+msgstr ""
+
+#. TRANSLATORS: nome (versipellis)
+#: server-data/db/skills.tsv:29
+msgid "Versipellis"
+msgstr ""
+
+#. TRANSLATORS: nome (vinculum)
+#: server-data/db/skills.tsv:30
+msgid "Vinculum"
+msgstr ""
+
 #: addons/gdMana/client/dialogBox.tscn
 msgid "Next"
 msgstr ""
