@@ -83,9 +83,10 @@ Defeito do original (rótulo que não existe, condição trocada): conserte se a
 ## 4. Pôr no mapa
 
 1. Rode `godot --headless --path . --import`, que registra a classe e cria o `.gd.uid`.
-2. Na cena do mapa (`.tscn`, com o Edit), acrescente três partes, copiando um NPC vizinho: o `ext_resource` do script (com o uid do `.gd.uid`), o `sub_resource` com o `name` mostrado, e o nó `ScriptNode`, filho da raiz.
+2. Na cena do mapa (`.tscn`, com o Edit), acrescente três partes, copiando um NPC vizinho: o `ext_resource` do script (com o uid do `.gd.uid`), o `sub_resource` com o script, e o nó `ScriptNode`, filho da raiz.
 3. Do cabeçalho `007-4.gat,97,26,0 script Camélia 119,{` saem:
    - `position` = `Vector2(97 * 32, 26 * 32)`, já calculado;
+   - `displayName` = `"Camélia"`, o nome mostrado;
    - `sprite` = 119. Confira se o id existe em `client-data/npcs.xml`. A classe `0` é invisível e vai assim mesmo (`sprite = 0`); com `-1`, omita o `sprite`;
    - `touchSize`, se houver `xs,ys` (`311,4,4`): cada um vezes 2, mais 1 (`Vector2i(9, 9)`).
 4. O nome do nó é o `npcId`, em camelCase e sem acento (`banqueiroJonas`).

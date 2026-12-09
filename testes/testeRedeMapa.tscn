@@ -12,38 +12,24 @@
 
 [sub_resource type="Resource" id="Resource_godette"]
 script = ExtResource("3_godette")
-name = "Godette"
-desc = "Um npc de testes. Só para saber se as coisas funcionam."
 
 [sub_resource type="Resource" id="Resource_sailors"]
 script = ExtResource("4_sailors")
-name = "Sailors"
-desc = "..."
 
 [sub_resource type="Resource" id="Resource_narrator"]
 script = ExtResource("5_narrator")
-name = "Npc Narrator"
-desc = "Narrator explain to the player that he is dreaming."
 
 [sub_resource type="Resource" id="Resource_elmo"]
 script = ExtResource("6_elmo")
-name = "Elmo 5"
-desc = "..."
 
 [sub_resource type="Resource" id="Resource_topicos"]
 script = ExtResource("8_topicos")
-name = "Guia"
-desc = "Um npc de testes do menu rotativo (opOnce)."
 
 [sub_resource type="Resource" id="Resource_idioma"]
 script = ExtResource("9_idioma")
-name = "Tradutor"
-desc = "Um npc de testes da tradução por jogador (l, lg e requestLang)."
 
 [sub_resource type="Resource" id="Resource_bib01"]
 script = ExtResource("10_bib")
-name = "Bibliotecário"
-desc = "Um npc de testes das páginas (page)."
 
 [node name="mapa" type="Node" unique_id=72143778]
 script = ExtResource("1_map")
@@ -51,27 +37,34 @@ script = ExtResource("1_map")
 [node name="npcGodette" type="Node2D" parent="." unique_id=835687337]
 script = ExtResource("2_node")
 npc = SubResource("Resource_godette")
+displayName = "Godette"
 
 [node name="npcSailors" type="Node2D" parent="." unique_id=982712466]
 script = ExtResource("2_node")
 npc = SubResource("Resource_sailors")
+displayName = "Sailors"
 
 [node name="npcNarrator" type="Node2D" parent="." unique_id=731837859]
 script = ExtResource("2_node")
 npc = SubResource("Resource_narrator")
+displayName = "Npc Narrator"
 
 [node name="npcElmo" type="Node2D" parent="." unique_id=733198648]
 script = ExtResource("2_node")
 npc = SubResource("Resource_elmo")
+displayName = "Elmo 5"
 
 [node name="npcTopicos" type="Node2D" parent="." unique_id=71289902]
 script = ExtResource("2_node")
 npc = SubResource("Resource_topicos")
+displayName = "Guia"
 
 [node name="npcIdioma" type="Node2D" parent="." unique_id=701791574]
 script = ExtResource("2_node")
 npc = SubResource("Resource_idioma")
+displayName = "Tradutor"
 
 [node name="npcBibliotecario" type="Node2D" parent="."]
 script = ExtResource("2_node")
 npc = SubResource("Resource_bib01")
+displayName = "Bibliotecário"

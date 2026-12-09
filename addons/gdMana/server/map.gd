@@ -131,6 +131,7 @@ func _ready() -> void:
 		if node is ScriptNode:
 			var _npc: ScriptRes = (node as ScriptNode).npc
 			_npc.map = self
+			_npc.name = node.displayName if node.displayName else String(node.name)
 			npcs.get_or_add(node.name, _npc)
 			node.visibility_changed.connect(_npcVisibilityChanged.bind(node))
 			if (node.visible): _initNpc(node.name)

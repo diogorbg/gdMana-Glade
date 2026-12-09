@@ -36,135 +36,103 @@
 
 [sub_resource type="Resource" id="Resource_gaspar"]
 script = ExtResource("3_gaspar")
-name = "Gaspar"
 
 [sub_resource type="Resource" id="Resource_guarda"]
 script = ExtResource("4_guarda")
-name = "Guarda do Navio"
 
 [sub_resource type="Resource" id="Resource_jornaleiro"]
 script = ExtResource("5_jornaleiro")
-name = "Jornaleiro"
 
 [sub_resource type="Resource" id="Resource_luiz"]
 script = ExtResource("6_luiz")
-name = "Luiz"
 
 [sub_resource type="Resource" id="Resource_jaime"]
 script = ExtResource("7_jaime")
-name = "Jaime (Regras do jogo)"
 
 [sub_resource type="Resource" id="Resource_menir"]
 script = ExtResource("9_menir")
-name = "Menir da Alma"
 
 [sub_resource type="Resource" id="Resource_menir007"]
 script = ExtResource("10_limpar")
-name = "#menir007"
 
 [sub_resource type="Resource" id="Resource_placaHospital"]
 script = ExtResource("11_placas")
-name = "[?]"
 
 [sub_resource type="Resource" id="Resource_placaHotelCabana"]
 script = ExtResource("11_placas")
 placa = 1
-name = "[?]"
 
 [sub_resource type="Resource" id="Resource_placaHotelCasaGrande"]
 script = ExtResource("11_placas")
 placa = 2
-name = "[?]"
 
 [sub_resource type="Resource" id="Resource_paraNavio1"]
 script = ExtResource("12_warp")
-name = "#paraNavio1"
 
 [sub_resource type="Resource" id="Resource_eliana"]
 script = ExtResource("13_eliana")
-name = "Eliana"
 
 [sub_resource type="Resource" id="Resource_operario"]
 script = ExtResource("14_operario")
-name = "Operário"
 
 [sub_resource type="Resource" id="Resource_igor"]
 script = ExtResource("15_igor")
-name = "Igor"
 
 [sub_resource type="Resource" id="Resource_animadora"]
 script = ExtResource("16_animadora")
-name = "Animadora"
 
 [sub_resource type="Resource" id="Resource_bardo"]
 script = ExtResource("17_bardo")
-name = "Bardo do Deserto"
 
 [sub_resource type="Resource" id="Resource_veronica"]
 script = ExtResource("18_veronica")
-name = "Verônica"
 
 [sub_resource type="Resource" id="Resource_negociante"]
 script = ExtResource("19_negociante")
-name = "Negociante"
 
 [sub_resource type="Resource" id="Resource_nestor"]
 script = ExtResource("32_nestor")
-name = "Nestor"
 
 [sub_resource type="Resource" id="Resource_rei"]
 script = ExtResource("20_rei")
-name = "Rei dos Comerciantes"
 
 [sub_resource type="Resource" id="Resource_pescador"]
 script = ExtResource("21_pescador")
-name = "Pescador"
 
 [sub_resource type="Resource" id="Resource_fred"]
 script = ExtResource("22_fred")
-name = "Fred (Guia)"
 
 [sub_resource type="Resource" id="Resource_pablo"]
 script = ExtResource("23_pablo")
-name = "Pablo"
 
 [sub_resource type="Resource" id="Resource_selim"]
 script = ExtResource("24_selim")
-name = "Selim"
 
 [sub_resource type="Resource" id="Resource_gismo"]
 script = ExtResource("25_gismo")
-name = "Gismo"
 
 [sub_resource type="Resource" id="Resource_regras"]
 script = ExtResource("8_regras")
-name = "#regras"
 
 [sub_resource type="Resource" id="Resource_espada"]
 script = ExtResource("26_espada")
-name = "Espada"
 
 [sub_resource type="Resource" id="Resource_miraj"]
 script = ExtResource("27_miraj")
-name = "Miraj"
 
 [sub_resource type="Resource" id="Resource_cartola1"]
 script = ExtResource("28_cartola")
-name = "Nº 1"
 
 [sub_resource type="Resource" id="Resource_cartola2"]
 script = ExtResource("28_cartola")
 numero = 2
-name = "Nº 2"
 
 [sub_resource type="Resource" id="Resource_cartola3"]
 script = ExtResource("28_cartola")
 numero = 3
-name = "Nº 3"
 
 [sub_resource type="Resource" id="Resource_mobs"]
 script = ExtResource("31_mobs")
-name = "Mob007"
 
 [node name="007" type="Node" unique_id=1273265903]
 script = ExtResource("1_map")
@@ -174,42 +142,49 @@ grid = ExtResource("1_grid")
 position = Vector2(5600, 2976)
 script = ExtResource("2_node")
 npc = SubResource("Resource_gaspar")
+displayName = "Gaspar"
 sprite = 160
 
 [node name="guardaDoNavio" type="Node2D" parent="." unique_id=252112410]
 position = Vector2(640, 3168)
 script = ExtResource("2_node")
 npc = SubResource("Resource_guarda")
+displayName = "Guarda do Navio"
 sprite = 302
 
 [node name="jornaleiro" type="Node2D" parent="." unique_id=245130452]
 position = Vector2(3040, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_jornaleiro")
+displayName = "Jornaleiro"
 sprite = 130
 
 [node name="luiz" type="Node2D" parent="." unique_id=388164722]
 position = Vector2(2400, 1184)
 script = ExtResource("2_node")
 npc = SubResource("Resource_luiz")
+displayName = "Luiz"
 sprite = 100
 
 [node name="jaime" type="Node2D" parent="." unique_id=1244627905]
 position = Vector2(1952, 1184)
 script = ExtResource("2_node")
 npc = SubResource("Resource_jaime")
+displayName = "Jaime (Regras do jogo)"
 sprite = 150
 
 [node name="menirAlma" type="Node2D" parent="." unique_id=1185615529]
 position = Vector2(2400, 2464)
 script = ExtResource("2_node")
 npc = SubResource("Resource_menir")
+displayName = "Menir da Alma"
 sprite = 144
 
 [node name="menir007" type="Node2D" parent="." unique_id=1883806081]
 position = Vector2(2400, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_menir007")
+displayName = "#menir007"
 sprite = 0
 touchSize = Vector2i(3, 3)
 
@@ -217,18 +192,21 @@ touchSize = Vector2i(3, 3)
 position = Vector2(1984, 960)
 script = ExtResource("2_node")
 npc = SubResource("Resource_placaHospital")
+displayName = "[?]"
 sprite = 300
 
 [node name="placaHotelCabana" type="Node2D" parent="." unique_id=152065929]
 position = Vector2(3296, 1984)
 script = ExtResource("2_node")
 npc = SubResource("Resource_placaHotelCabana")
+displayName = "[?]"
 sprite = 300
 
 [node name="placaHotelCasaGrande" type="Node2D" parent="." unique_id=1681743203]
 position = Vector2(4352, 2528)
 script = ExtResource("2_node")
 npc = SubResource("Resource_placaHotelCasaGrande")
+displayName = "[?]"
 sprite = 300
 
 [node name="paraNavio1" type="Node2D" parent="." unique_id=651692379]
@@ -236,6 +214,7 @@ visible = false
 position = Vector2(736, 2976)
 script = ExtResource("2_node")
 npc = SubResource("Resource_paraNavio1")
+displayName = "#paraNavio1"
 sprite = 45
 touchSize = Vector2i(1, 5)
 
@@ -243,83 +222,97 @@ touchSize = Vector2i(1, 5)
 position = Vector2(4864, 2848)
 script = ExtResource("2_node")
 npc = SubResource("Resource_eliana")
+displayName = "Eliana"
 sprite = 108
 
 [node name="operario" type="Node2D" parent="." unique_id=455714753]
 position = Vector2(5184, 2080)
 script = ExtResource("2_node")
 npc = SubResource("Resource_operario")
+displayName = "Operário"
 sprite = 155
 
 [node name="igor" type="Node2D" parent="." unique_id=602522199]
 position = Vector2(2624, 1664)
 script = ExtResource("2_node")
 npc = SubResource("Resource_igor")
+displayName = "Igor"
 sprite = 102
 
 [node name="animadora" type="Node2D" parent="." unique_id=948667298]
 position = Vector2(1984, 1536)
 script = ExtResource("2_node")
 npc = SubResource("Resource_animadora")
+displayName = "Animadora"
 sprite = 165
 
 [node name="bardoDoDeserto" type="Node2D" parent="." unique_id=2130154853]
 position = Vector2(4448, 2592)
 script = ExtResource("2_node")
 npc = SubResource("Resource_bardo")
+displayName = "Bardo do Deserto"
 sprite = 152
 
 [node name="veronica" type="Node2D" parent="." unique_id=611511094]
 position = Vector2(2688, 1696)
 script = ExtResource("2_node")
 npc = SubResource("Resource_veronica")
+displayName = "Verônica"
 sprite = 106
 
 [node name="negociante" type="Node2D" parent="." unique_id=641311172]
 position = Vector2(2304, 1824)
 script = ExtResource("2_node")
 npc = SubResource("Resource_negociante")
+displayName = "Negociante"
 sprite = 115
 
 [node name="nestor" type="Node2D" parent="." unique_id=1403926617]
 position = Vector2(2240, 1152)
 script = ExtResource("2_node")
 npc = SubResource("Resource_nestor")
+displayName = "Nestor"
 sprite = 101
 
 [node name="reiComerciantes" type="Node2D" parent="." unique_id=2013731224]
 visible = false
 script = ExtResource("2_node")
 npc = SubResource("Resource_rei")
+displayName = "Rei dos Comerciantes"
 
 [node name="pescador" type="Node2D" parent="." unique_id=839604193]
 position = Vector2(4192, 3616)
 script = ExtResource("2_node")
 npc = SubResource("Resource_pescador")
+displayName = "Pescador"
 sprite = 311
 
 [node name="fred" type="Node2D" parent="." unique_id=1462236728]
 position = Vector2(1888, 1152)
 script = ExtResource("2_node")
 npc = SubResource("Resource_fred")
+displayName = "Fred (Guia)"
 sprite = 102
 
 [node name="pablo" type="Node2D" parent="." unique_id=1697328017]
 position = Vector2(640, 1408)
 script = ExtResource("2_node")
 npc = SubResource("Resource_pablo")
+displayName = "Pablo"
 sprite = 310
 
 [node name="selim" type="Node2D" parent="." unique_id=353380859]
 position = Vector2(3296, 2784)
 script = ExtResource("2_node")
 npc = SubResource("Resource_selim")
+displayName = "Selim"
 sprite = 128
 
 [node name="gismo" type="Node2D" parent="." unique_id=767391774]
 position = Vector2(2112, 1120)
 script = ExtResource("2_node")
 npc = SubResource("Resource_gismo")
+displayName = "Gismo"
 sprite = 311
 touchSize = Vector2i(9, 9)
 
@@ -327,6 +320,7 @@ touchSize = Vector2i(9, 9)
 position = Vector2(2016, 992)
 script = ExtResource("2_node")
 npc = SubResource("Resource_regras")
+displayName = "#regras"
 sprite = 0
 touchSize = Vector2i(3, 3)
 
@@ -334,30 +328,35 @@ touchSize = Vector2i(3, 3)
 position = Vector2(5760, 1408)
 script = ExtResource("2_node")
 npc = SubResource("Resource_espada")
+displayName = "Espada"
 sprite = 402
 
 [node name="miraj" type="Node2D" parent="." unique_id=1718117043]
 position = Vector2(1856, 2400)
 script = ExtResource("2_node")
 npc = SubResource("Resource_miraj")
+displayName = "Miraj"
 sprite = 323
 
 [node name="cartola1" type="Node2D" parent="." unique_id=304084882]
 position = Vector2(1792, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola1")
+displayName = "Nº 1"
 sprite = 333
 
 [node name="cartola2" type="Node2D" parent="." unique_id=490766205]
 position = Vector2(1856, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola2")
+displayName = "Nº 2"
 sprite = 333
 
 [node name="cartola3" type="Node2D" parent="." unique_id=1594896354]
 position = Vector2(1920, 2496)
 script = ExtResource("2_node")
 npc = SubResource("Resource_cartola3")
+displayName = "Nº 3"
 sprite = 333
 
 [node name="paraDir" type="Node2D" parent="." unique_id=292947106]
@@ -468,6 +467,7 @@ destCell = Vector2i(112, 171)
 [node name="Mob007" type="Node2D" parent="." unique_id=1395027761]
 script = ExtResource("2_node")
 npc = SubResource("Resource_mobs")
+displayName = "Mob007"
 
 [node name="Colmeia 1" type="Node2D" parent="." unique_id=1812481448 node_paths=PackedStringArray("npc")]
 position = Vector2(5216, 1376)

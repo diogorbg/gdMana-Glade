@@ -38,8 +38,9 @@ var _original: ScriptRes
 var channel: DialogChannel:
 	get: return player.channel if player and player.currentNpc == original else null
 
-@export var name: String
-@export_multiline var desc: String
+## O nome mostrado: o ScriptNode.displayName, que o Map copia no _ready. No
+## script de item, o class_name.
+var name: String
 
 ## Pausas da conversa, para achar as repetidas (ver next() e close()).
 enum _Pause { START, NEXT, CLOSE, CHOICE, PAGE }
@@ -211,6 +212,7 @@ func warning(msg: String) -> void:
 ## elas e ele formariam um ciclo de referências e nenhum seria liberado.
 func createCopy() -> ScriptRes:
 	var _npc := duplicate() as ScriptRes
+	_npc.name = name # o duplicate() só copia os @export
 	_npc.map = map
 	_npc._original = self
 	return _npc

@@ -300,60 +300,40 @@ func _nomesItens(items: Dictionary) -> Dictionary:
 
 [sub_resource type="Resource" id="Resource_niolm"]
 script = ExtResource("3_niolm")
-name = "Godette"
-desc = "Um npc de testes. Só para saber se as coisas funcionam."
 metadata/_custom_type_script = "uid://bgin40j5sdq7g"
 
 [sub_resource type="Resource" id="Resource_25dbc"]
 script = ExtResource("4_niolm")
-name = "Sailors"
-desc = "..."
 metadata/_custom_type_script = "uid://dllcr5d5cgerv"
 
 [sub_resource type="Resource" id="Resource_5dcop"]
 script = ExtResource("5_5dcop")
-name = "Npc Narrator"
-desc = "Narrator explain to the player that he is dreaming."
 metadata/_custom_type_script = "uid://md3fgw6nu7oo"
 
 [sub_resource type="Resource" id="Resource_y8v1q"]
 script = ExtResource("6_y8v1q")
-name = "Elmo 5"
-desc = "..."
 metadata/_custom_type_script = "uid://chopgeomfr6b"
 
 [sub_resource type="Resource" id="Resource_tpc01"]
 script = ExtResource("8_tpc")
-name = "Guia"
-desc = "Um npc de testes do menu rotativo (opOnce)."
 metadata/_custom_type_script = "uid://btcjbp58kogbc"
 
 [sub_resource type="Resource" id="Resource_idm01"]
 script = ExtResource("9_idm")
-name = "Tradutor"
-desc = "Um npc de testes da tradução por jogador (l, lg e requestLang)."
 metadata/_custom_type_script = "uid://csdnvxiwkrh0n"
 
 [sub_resource type="Resource" id="Resource_cml01"]
 script = ExtResource("10_cml")
-name = "Camélia"
-desc = "NPC do TMW-BR em grafo (flow), para testar os nós compartilhados."
 metadata/_custom_type_script = "uid://by8jeemvswlvf"
 
 [sub_resource type="Resource" id="Resource_bib01"]
 script = ExtResource("11_bib")
-name = "Bibliotecário"
-desc = "Um npc de testes das páginas (page)."
 
 [sub_resource type="Resource" id="Resource_orc01"]
 script = ExtResource("12_orc")
-name = "Oráculo"
-desc = "NPC do TMW-BR que junta a _dica() dos outros NPCs."
 
 [sub_resource type="Resource" id="Resource_gsm01"]
 script = ExtResource("13_gsm")
-name = "Gismo"
-desc = "NPC do TMW-BR, para a _dica() que depende do caçador de necromantes."
 
 [node name="testeGodette" type="Node" unique_id=1078234003]
 script = SubResource("GDScript_kx6iv")
@@ -374,47 +354,57 @@ metadata/_custom_type_script = "uid://b4x8f3n1d254v"
 [node name="npcGodette" type="Node2D" parent="." unique_id=960913009]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_niolm")
+displayName = "Godette"
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
 [node name="npcSailors" type="Node2D" parent="." unique_id=318314719]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_25dbc")
+displayName = "Sailors"
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
 [node name="npcNarrator" type="Node2D" parent="." unique_id=540919253]
 visible = false
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_5dcop")
+displayName = "Npc Narrator"
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
 [node name="npcElmo" type="Node2D" parent="." unique_id=1651612062]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_y8v1q")
+displayName = "Elmo 5"
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
 [node name="npcTopicos" type="Node2D" parent="." unique_id=1437702291]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_tpc01")
+displayName = "Guia"
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
 [node name="npcIdioma" type="Node2D" parent="." unique_id=1293847561]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_idm01")
+displayName = "Tradutor"
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
 [node name="npcCamelia" type="Node2D" parent="." unique_id=1735092846]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_cml01")
+displayName = "Camélia"
 metadata/_custom_type_script = "uid://bs1tse6yspicf"
 
 [node name="npcBibliotecario" type="Node2D" parent="."]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_bib01")
+displayName = "Bibliotecário"
 
 [node name="npcOraculo" type="Node2D" parent="."]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_orc01")
+displayName = "Oráculo"
 
 [node name="npcGismo" type="Node2D" parent="."]
 script = ExtResource("2_5dcop")
 npc = SubResource("Resource_gsm01")
+displayName = "Gismo"

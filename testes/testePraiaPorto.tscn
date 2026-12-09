@@ -11,11 +11,9 @@
 
 [sub_resource type="Resource" id="Resource_cacas"]
 script = ExtResource("9_cacas")
-name = "Caçador de Testes"
 
 [sub_resource type="Resource" id="Resource_larne"]
 script = ExtResource("10_larne")
-name = "Larne"
 
 [node name="TestePraiaPorto" type="Node2D" unique_id=1135840799]
 script = ExtResource("1_teste")
@@ -35,12 +33,14 @@ sex = 1
 position = Vector2(2368, 768)
 script = ExtResource("8_node")
 npc = SubResource("Resource_cacas")
+displayName = "Caçador de Testes"
 sprite = 142
 
 [node name="larne" type="Node2D" parent="Servidor/007" unique_id=1928374651]
 position = Vector2(2240, 768)
 script = ExtResource("8_node")
 npc = SubResource("Resource_larne")
+displayName = "Larne"
 sprite = 322
 
 [node name="007-4" parent="Servidor" unique_id=708436211 instance=ExtResource("7_vila")]

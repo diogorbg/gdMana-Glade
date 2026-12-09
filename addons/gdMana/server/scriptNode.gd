@@ -2,6 +2,8 @@
 class_name ScriptNode extends Node2D
 
 @export var npc: ScriptRes
+## O nome mostrado (o `Gaspar` de `script Gaspar 160,{`). Vazio = o nome do nó.
+@export var displayName: String
 ## Aparência do NPC para o cliente: a classe do eAthena (o número depois do
 ## nome no cabeçalho do NPC, como o `160` de `script Gaspar 160,{`). Quem sabe
 ## que sprite é esse é o cliente. -1 = sem aparência (script de item, função).
