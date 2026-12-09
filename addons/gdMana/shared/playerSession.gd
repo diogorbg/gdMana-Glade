@@ -40,6 +40,13 @@ signal effectStarted(effect: int, value: int, msLeft: int)
 signal effectEnded(effect: int)
 ## O jogador tomou a forma do monstro [param mobClass] (0 = voltou à dele).
 signal transformChanged(mobClass: int)
+## Uma loja de NPC abriu (o clif_npcbuysell do eAthena, já com as duas listas):
+## o que ela tem está nos shop*.
+signal shopOpened
+## A loja fechou: o jogador pediu (closeShop), se afastou, trocou de mapa ou morreu.
+signal shopClosed
+## A resposta do buyItems ([param selling] false) ou do sellItems (true).
+signal shopDone(selling: bool, fail: ShopFail)
 
 ## Os valores do status que o servidor manda (os SP_* do eAthena). Os atributos
 ## são os valores base, e os *_COST, os pontos que o próximo +1 em cada um custa
@@ -54,6 +61,12 @@ const PARAMS: Array[Stat] = [Stat.STR, Stat.AGI, Stat.VIT, Stat.INT, Stat.DEX, S
 ## Por que o item não entrou no inventário (o PickupFail do tmwa, com os mesmos
 ## números).
 enum PickupFail { OKAY = 0, TOO_HEAVY = 2, INV_FULL = 4, STACK_FULL = 5, DROP_STEAL = 6 }
+
+## Por que a compra ou a venda não saiu (os números do 0x00ca do eAthena). O
+## REFUSED é nosso (lá, o 4 é "em troca com outro jogador"): o pedido que não
+## vale, como a loja longe ou fechada, o item que ela não vende ou que o jogador
+## não tem.
+enum ShopFail { OKAY = 0, NO_MONEY = 1, TOO_HEAVY = 2, INV_FULL = 3, REFUSED = 4 }
 
 ## As partes da aparência, com os números dos LOOK_* do eAthena. No TMW, o
 ## estilo N do cabelo é o item -N do items.xml, e a cor, a do id N no hair.xml.
@@ -84,6 +97,14 @@ var effects: Dictionary[int, int] = {}
 var effectEnds: Dictionary[int, int] = {}
 ## A classe do monstro cuja forma o jogador tem (0 = a dele).
 var transformMob := 0
+## A loja aberta: o npcId ('' = nenhuma), o nome do NPC, o item que é o dinheiro,
+## o preço de cada item que ela vende e quanto ela paga por cada item do jogador
+## (os que ele tinha ao abrir e os que ela vende).
+var shopNpc := ''
+var shopName := ''
+var shopMoney := 0
+var shopBuy: Dictionary[int, int] = {}
+var shopSell: Dictionary[int, int] = {}
 
 ## O valor do status (0 = o servidor ainda não mandou).
 func getStat(type: Stat) -> int: return stats.get(type, 0)
@@ -111,6 +132,9 @@ static func costOf(stat: Stat) -> Stat: return (Stat.STR_COST + stat - Stat.STR)
 func isInvincible() -> bool: return false
 ## Se há uma conversa em andamento (mesmo com a caixa fechada).
 @abstract func isTalking() -> bool
+func isShopOpen() -> bool: return shopNpc != ''
+## O dinheiro do jogador, na moeda da loja aberta.
+func shopMoneyAmount() -> int: return items.get(shopMoney, 0) if shopMoney else 0
 
 # --- Os pedidos ao servidor -------------------------------------------------
 
@@ -136,6 +160,13 @@ func isInvincible() -> bool: return false
 @abstract func statusUp(stat: Stat) -> void
 ## O morto volta no ponto de retorno (respawned).
 @abstract func respawn() -> void
+## Compra da loja aberta [param amounts] (item → quantidade), tudo ou nada: a
+## resposta é o shopDone (e os itemChanged).
+@abstract func buyItems(amounts: Dictionary[int, int]) -> void
+## Vende à loja aberta [param amounts] (item → quantidade), tudo ou nada.
+@abstract func sellItems(amounts: Dictionary[int, int]) -> void
+## Fecha a loja (shopClosed).
+@abstract func closeShop() -> void
 
 # --- Para a implementação: o que o servidor mandou --------------------------
 
@@ -174,3 +205,19 @@ func setEffect(effect: int, value: int, msLeft: int) -> void:
 func setTransform(mobClass: int) -> void:
 	transformMob = mobClass
 	transformChanged.emit(mobClass)
+
+func setShop(npcId: String, npcName: String, money: int, buy: Dictionary[int, int], sell: Dictionary[int, int]) -> void:
+	shopNpc = npcId
+	shopName = npcName
+	shopMoney = money
+	shopBuy = buy
+	shopSell = sell
+	shopOpened.emit()
+
+func clearShop() -> void:
+	if not isShopOpen(): return
+	shopNpc = ''
+	shopName = ''
+	shopBuy = {}
+	shopSell = {}
+	shopClosed.emit()

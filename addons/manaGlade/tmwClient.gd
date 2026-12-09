@@ -8,7 +8,8 @@ extends Node2D
 ##
 ## Teclas: a roda dá zoom, + e - também (em pixels exatos), 0 volta ao zoom
 ## padrão, I mostra o inventário, F2 os atributos, F11 liga a tela cheia e o Esc
-## sai dela, ou tira a seleção e desliga o automático. O resto é do TmwControl.
+## fecha a loja, sai da tela cheia, ou tira a seleção e desliga o automático. O
+## resto é do TmwControl.
 
 ## O mapa em que o jogador está foi carregado, com os seres.
 signal mapLoaded
@@ -38,6 +39,7 @@ const ZOOM_PIXEL: Array[float] = [0.125, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0
 @onready var pageBox: PageBox = $Interface/PageBox
 @onready var inventory: TmwInventory = $Interface/Inventory
 @onready var stats: TmwStats = $Interface/Stats
+@onready var shop: TmwShop = $Interface/Shop
 @onready var fullscreenButton: CheckButton = $Interface/Fullscreen
 
 ## O jogador como o cliente o vê (null = ainda não entrou).
@@ -78,6 +80,7 @@ func enter(newSession: PlayerSession) -> void:
 	control.setup(session)
 	inventory.setup(session)
 	stats.setup(session)
+	shop.setup(session)
 	($Interface/StatusBars as TmwStatusBars).setup(session)
 	($Interface/DeathNotice as TmwDeathNotice).setup(session)
 	session.enter(view, UiChannel.new(dialogBox, pageBox), TranslationServer.get_locale())
@@ -166,6 +169,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				stats.visible = not stats.visible
 			KEY_F11:
 				setFullscreen(not isFullscreen())
+			KEY_ESCAPE when shop.visible:
+				shop.close()
 			KEY_ESCAPE when isFullscreen():
 				setFullscreen(false)
 			KEY_ESCAPE:

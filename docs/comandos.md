@@ -39,6 +39,8 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `player.nude()` | Tira todo o equipamento (para o NPC: não confere nada). | `nude` |
 | `map.makeItem(Item.x, n, x, y)` | Solta itens no chão do mapa, sem dono (`docs/gdmana.md`, "Itens no chão"). | `makeitem` |
 | `player.takeItem(id)` / `player.dropItem(Item.x, n)` | O "pegar" e o "largar" do cliente. | `pc_takeitem` / `pc_dropitem` |
+| `shop({Item.x: preço, ...})` | Abre ao jogador a loja deste NPC: vende os itens (o preço `-N` é N vezes o `price` do `items.tsv`) e compra os do jogador pelo `sellPrice` (`docs/gdmana.md`, "Lojas"). Lá, recebe o nome de um NPC `shop` e encerra o script; aqui, a conversa continua. | `shop "Nome"` (TMW-BR), o NPC `shop` |
+| `player.buyItems({Item.x: n})` / `player.sellItems({Item.x: n})` / `player.closeShop()` | O comprar, o vender e o fechar da loja aberta, do cliente: tudo ou nada. | `npc_buylist` / `npc_selllist` |
 | `player.attack(mobId)` / `player.stopAttack()` | O ataque contínuo do cliente (`docs/combate.md`). | `pc_attack` / `pc_stopattack` |
 | `player.castSpell('#lum', alvo)` | Lança a magia pela palavra, no jogador `alvo` (vazio = ele mesmo) ou, se ela aceita monstro, no monstro mais perto com esse nome, conferindo e gastando o que a tabela pede (`docs/gdmana.md`, "Magias"). | `magic_message` (a palavra no chat) |
 | `instaHeal(alvo, hp, sp)` (no `effect` das magias) | Comando do `effect`: soma vida e mana ao alvo, de uma vez. | `instaheal` (`magic.conf`) |

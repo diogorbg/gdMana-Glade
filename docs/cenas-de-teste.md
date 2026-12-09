@@ -4,7 +4,7 @@ Cada cena roda sozinha (F6 no editor; não há `run/main_scene`). Os comandos ge
 
 ## `testes/rodarTodos.sh`: as automáticas em paralelo
 
-`bash testes/rodarTodos.sh` roda no headless, ao mesmo tempo, as cenas que saem sozinhas (`testeGodette`, `testePagina`, `testeSalvar`, `testeInventario`, `testeMagias`, `testeMobs`, `testeSemServidor` e `testeCliente`) e mostra, por cena, o tempo e o resumo dela, os avisos de vazamento na saída e se o `git status` mudou (reimportação). Leva o tempo da mais lenta, a `testeCliente` (uns 30 s). Com nomes, roda só as que os contêm (`bash testes/rodarTodos.sh godette mobs`, sem diferenciar maiúsculas). `GODOT=<binário>` troca o executável. Os logs ficam numa pasta temporária, cujo caminho aparece no fim. Sai com 1 se alguma cena falhar ou terminar sem o resumo. Cena nova que sai sozinha entra na lista `TODAS` do script.
+`bash testes/rodarTodos.sh` roda no headless, ao mesmo tempo, as cenas que saem sozinhas (`testeGodette`, `testePagina`, `testeSalvar`, `testeInventario`, `testeLoja`, `testeMagias`, `testeMobs`, `testeSemServidor` e `testeCliente`) e mostra, por cena, o tempo e o resumo dela, os avisos de vazamento na saída e se o `git status` mudou (reimportação). Leva o tempo da mais lenta, a `testeCliente` (uns 30 s). Com nomes, roda só as que os contêm (`bash testes/rodarTodos.sh godette mobs`, sem diferenciar maiúsculas). `GODOT=<binário>` troca o executável. Os logs ficam numa pasta temporária, cujo caminho aparece no fim. Sai com 1 se alguma cena falhar ou terminar sem o resumo. Cena nova que sai sozinha entra na lista `TODAS` do script.
 
 ## Erros esperados
 
@@ -43,6 +43,10 @@ Salva um jogador pelo `TextPlayerStore` em `user://teste-salvar/`, mostra o arqu
 
 Carrega o 007 (`praiaPorto.tscn`) com dois jogadores sem cliente e confere o limite do inventário (`docs/gdmana.md`, "Limite do inventário"): o máximo da pilha (o padrão e o do gold), os espaços (poucos, mudando a configuração na hora), o gold (moeda) que não ocupa espaço, o `checkItems`/`changeItems`, o inventário além do limite, o item dado que não cabe e cai no chão e o pegar do chão (`INV_FULL` e `DROP_STEAL`). Rode com `godot --headless --path . res://testes/testeInventario.tscn`: sai sozinha em menos de 1 s, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1).
 
+## `testes/testeLoja.tscn`: loja de NPC
+
+Carrega o 007 (`praiaPorto.tscn`) com um jogador sem tela, ligado a uma `LocalSession`, e confere a loja do Nestor pela sessão (`docs/gdmana.md`, "Lojas"): abrir (a lista, o preço `-1`, a ordem, o que ela paga), comprar (sem dinheiro, com, o que ela não vende, quantidade 0, tudo ou nada, sem espaço), vender (o que tem, mais do que tem, a moeda, o equipado, vários) e fechar (o `closeShop`, andar para longe, o warp, o NPC desligado, a morte). Rode com `godot --headless --path . res://testes/testeLoja.tscn`: sai sozinha em menos de 1 s, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1).
+
 ## `testes/testeMagias.tscn`: magias
 
 Confere as magias do `skillCasts.tsv` (`docs/gdmana.md`, "Magias") e o `maxLevel` do `skills.tsv` (o `setSkill` acima dele e a magia que pede mais) o `requires` (o `skillTree`, numa tabela de mentira) e o `stats` (o `readStats` e o `skillStatsAt`, com o nível, o `canLearnSkill` pelo próximo nível, o `dropUnmetSkills` que baixa o nível, o `resetStatus` que desativa as skills e os links Ativar e Subir do Grimorium Verde, pelo `simulateItem`), sem mapa de verdade: as 7 de classe e o `#versi` lidas, o `byWord`/`find`, as fórmulas pelo nível da skill (mana, recarga e alcance), cada motivo do `checkCast` (sem skill, sem os atributos, sem grimório, sem componente, sem mana, preso), o lançamento do `#lum` (pela skill `lum`, os atributos do nível 3, no próprio druida e em outro pelo nome, o alcance, a recarga, o gasto, o morto) e do `#versi` (o monstro pelo nome, o mais perto, o morto, o nome de jogador, o alcance pelo nível e o `monTransform` com o tempo e o limite de vida do nível), do `#flame` (no lançador, e o `injure` que ainda não existe) e os erros de cada coluna no `read`. Rode com `godot --headless --path . res://testes/testeMagias.tscn`: sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1).
@@ -53,15 +57,15 @@ Carrega o 007 (`praiaPorto.tscn`) com dois jogadores sem cliente e confere, sem 
 
 ## `testes/testeCliente.tscn`: o cliente jogado por um roteiro
 
-Abre a `testePraiaPorto` num `SubViewport` e joga com eventos de mouse e de teclado (`push_input`): andar, conversar, mira, ataque, automático, itens no chão, inventário, avisos, atributos, as magias (o L e o K da cena, com a forma de monstro na tela), morte, reviver e warp. Rode com `godot --headless --path . res://testes/testeCliente.tscn`: leva uns 50 s e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Rode depois de mexer no cliente ou no que ele recebe do servidor.
+Abre a `testePraiaPorto` num `SubViewport` e joga com eventos de mouse e de teclado (`push_input`): andar, conversar, mira, ataque, automático, itens no chão, inventário, a loja do Nestor, avisos, atributos, as magias (o L e o K da cena, com a forma de monstro na tela), morte, reviver e warp. Rode com `godot --headless --path . res://testes/testeCliente.tscn`: leva uns 50 s e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Rode depois de mexer no cliente ou no que ele recebe do servidor.
 
-- **Não chama as funções da cena:** confere o `p1` e o que está na tela. Os textos são conferidos em português (ela troca o idioma para `pt_BR`). Do cliente, só usa o `map`, o `player` e os nós pelo nome (`StatusBars`, `Inventory`, `Stats`, `DeathNotice`, e o `Selecionado` da cena). Assim, ela continua valendo quando o código muda de lugar.
+- **Não chama as funções da cena:** confere o `p1` e o que está na tela. Os textos são conferidos em português (ela troca o idioma para `pt_BR`). Do cliente, só usa o `map`, o `player` e os nós pelo nome (`StatusBars`, `Inventory`, `Shop`, `Stats`, `DeathNotice`, e o `Selecionado` da cena). Assim, ela continua valendo quando o código muda de lugar.
 - **Por que o `SubViewport`:** nele, a posição do mouse é a do último evento empurrado, então o clique e o picking funcionam no headless (com `notify_mouse_entered()`). Para o botão segurado, o evento vai também para o `Input` (`parse_input_event` e `flush_buffered_events`).
 - Os monstros do mapa ficam parados, e os do `CAMPO` saem, para um não se meter na vez do outro.
 
 ## `testes/testeSemServidor.tscn`: o cliente sem o servidor
 
-O `TmwClient` com uma `SessaoFalsa`, que faz de servidor: anda, conversa (com uma página), ataca, pega um item, sobe um atributo, morre, revive e troca de mapa. Sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1), em uns 15 s. É também o exemplo de uma `PlayerSession`.
+O `TmwClient` com uma `SessaoFalsa`, que faz de servidor: anda, conversa (com uma página), ataca, pega um item, compra e vende numa loja, sobe um atributo, morre, revive e troca de mapa. Sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1), em uns 15 s. É também o exemplo de uma `PlayerSession`.
 
 - **Num projeto só com o cliente** (a prova de que ele não depende do servidor): copie para uma pasta vazia o `addons/manaGlade/`, o `addons/gdMana/shared/` e o `client/`, o `testes/testeSemServidor.*`, o `locale/pt_BR.po` e o `client-data/`; num `project.godot` novo, só as seções `[input]`, `[internationalization]` (com o `.po`) e `[managlade]` (o `data/root`) daqui. Rode `--import` e a cena. O `client-data/` também pode ficar fora do projeto, com o caminho absoluto no `data/root`.
 

@@ -97,6 +97,16 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `Map.FloorItem._ownerAllows` | `map/pc.c:3583` `can_pick_item_up_from` | ninguém, ele mesmo, fora do jogo ou do mapa, a mais de 20 tiles (`drop_pickup_safety_zone`, o padrão em `map/battle.c:5478`) | grupo e casamento |
 | `PlayerServer.dropItem` | `map/clif.c:7643` `clif_parse_DropItem`, `map/pc.c:3545` `pc_dropitem` | vivo, sem NPC; o equipamento não se larga (o `FIXME TMW-BR`, `type > 3` menos a flecha); o `pc_unequipinvyitem`; no tile do jogador, sem dono | o mapflag `no_player_drops`; troca e armazém; sem tile livre, lá o item some do inventário |
 
+## Lojas (`addons/gdMana/server/shop.gd`, `playerServer.gd`)
+
+| Nosso código | Original | Portado | Falta ou difere |
+|---|---|---|---|
+| `ScriptRes.shop`, `Shop._init` | `map/script.c:7334` `buildin_shop`, `map/npc.c:1386` `npc_parse_shop`, `map/npc.c:913` `npc_click` (o `SHOP`) | os itens e os preços, o `-N` (N vezes o `value_buy`) | a loja é um comando, e não um tipo de NPC; a conversa não acaba; a "mercadoria de troca" (`idItemTrade`, os `nameid=valor`) |
+| `PlayerSession.shopOpened`, `Shop.sellList` | `map/clif.c:1605` `clif_npcbuysell`, `:1623` `clif_buylist`, `:1665` `clif_selllist` | as duas listas de uma vez, sem a escolha comprar/vender; o que o jogador tem com `value_sell > 0` | o desconto e a sobretaxa das skills (`pc_modifybuyvalue`, `pc_modifysellvalue`, `map/pc.c:3252`) |
+| `Shop.buy`, `PlayerServer.buyItems` | `map/npc.c:1029` `npc_buylist` | tudo ou nada; os números da resposta (`ShopFail`, o `0x00ca`); sem dinheiro, sem espaço (`fitItems` no lugar do `pc_checkadditem` e do `pc_inventoryblank`) | o peso (`TOO_HEAVY`); a troca entre jogadores; a exp do `shop_exp` |
+| `Shop.sell`, `PlayerServer.sellItems` | `map/npc.c:1158` `npc_selllist` | tudo ou nada, pelo `value_sell` (o `ItemRes.sellPrice`); o equipado também se vende | o dinheiro acima do máximo recusa (lá, é cortado no `MAX_ZENY`); a moeda não se vende |
+| `PlayerServer._checkShop` | `map/npc.c:881` `npc_checknear` | a cada pedido: perto e o NPC ligado | a loja também fecha ao se afastar, no warp, na morte e ao falar com outro NPC |
+
 ## Jogador: status, itens e equipamento
 
 | Nosso código | Original | Portado | Falta ou difere |

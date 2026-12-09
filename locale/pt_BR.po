@@ -272,6 +272,42 @@ msgstr "%d pts"
 msgid "max."
 msgstr "máx."
 
+#: addons/manaGlade/ui/tmwShop.tscn
+msgid "Buy"
+msgstr "Comprar"
+
+#: addons/manaGlade/ui/tmwShop.tscn
+msgid "Sell"
+msgstr "Vender"
+
+#: addons/manaGlade/ui/tmwShop.tscn
+msgid "Max"
+msgstr "Máx."
+
+#: addons/manaGlade/ui/tmwShop.gd
+msgid "Total: %d"
+msgstr "Total: %d"
+
+#: addons/manaGlade/ui/tmwShop.gd
+msgid "Sold."
+msgstr "Vendido."
+
+#: addons/manaGlade/ui/tmwShop.gd
+msgid "Bought."
+msgstr "Comprado."
+
+#: addons/manaGlade/ui/tmwShop.gd
+msgid "Not enough money."
+msgstr "Dinheiro insuficiente."
+
+#: addons/manaGlade/ui/tmwShop.gd
+msgid "Too heavy."
+msgstr "Pesado demais."
+
+#: addons/manaGlade/ui/tmwShop.gd
+msgid "The shop refused."
+msgstr "A loja recusou."
+
 #. TRANSLATORS: nome (emoticons)
 #: server-data/db/skills.tsv:16
 msgid "Emote"

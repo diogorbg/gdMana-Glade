@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwShop.gd" id="1_shop"]
+
+[node name="shop" type="PanelContainer"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 48.0
+offset_right = 200.0
+offset_bottom = 48.0
+grow_horizontal = 2
+script = ExtResource("1_shop")
+
+[node name="box" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="header" type="HBoxContainer" parent="box"]
+layout_mode = 2
+
+[node name="title" type="Label" parent="box/header"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="close" type="Button" parent="box/header"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Close"
+
+[node name="tabs" type="TabBar" parent="box"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+current_tab = 0
+tab_count = 2
+tab_0/title = "Buy"
+tab_1/title = "Sell"
+
+[node name="list" type="ItemList" parent="box"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(0, 280)
+layout_mode = 2
+focus_mode = 0
+fixed_icon_size = Vector2i(32, 32)
+
+[node name="amountRow" type="HBoxContainer" parent="box"]
+layout_mode = 2
+
+[node name="less" type="Button" parent="box/amountRow"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+focus_mode = 0
+text = "-"
+
+[node name="amount" type="Label" parent="box/amountRow"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="more" type="Button" parent="box/amountRow"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+focus_mode = 0
+text = "+"
+
+[node name="max" type="Button" parent="box/amountRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Max"
+
+[node name="total" type="Label" parent="box/amountRow"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="actionRow" type="HBoxContainer" parent="box"]
+layout_mode = 2
+
+[node name="money" type="Label" parent="box/actionRow"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="action" type="Button" parent="box/actionRow"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+focus_mode = 0
+text = "Buy"
+
+[node name="result" type="Label" parent="box"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2

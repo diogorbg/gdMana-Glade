@@ -58,6 +58,7 @@ func _ready() -> void:
 	await _preferencia()
 	await _itens()
 	await _inventario()
+	await _loja()
 	await _avisos()
 	await _atributos()
 	await _magia()
@@ -527,6 +528,31 @@ func _inventario() -> void:
 	_clicarItem(lista, Item.croconut)
 	checa(await ate(func() -> bool: return box.visible, 1.0), 'o clique usa o croconut, que conversa')
 	await _terminarConversa()
+
+
+func _loja() -> void:
+	print('== Loja ==')
+	await levar(Vector2i(70, 40))
+	var loja := da('Shop') as Control
+	var lista := loja.find_children('*', 'ItemList', true, false)[0] as ItemList
+	var botao := func(nome: String) -> Button: return loja.find_child(nome, true, false)
+	await cliqueNo(npcDe('nestor'))
+	checa(await ate(func() -> bool: return loja.visible and p1.shop != null), 'o clique no Nestor abre a loja dele')
+	checa(await ate(livre), 'e o jogador fica livre')
+	p1.addItem(Item.gold, 100)
+	var ouro: int = p1.items[Item.gold]
+	var bebidas: int = p1.items.get(Item.bebidaCactus, 0)
+	lista.item_selected.emit(_linha(lista, Item.bebidaCactus))
+	(botao.call('more') as Button).pressed.emit()
+	(botao.call('action') as Button).pressed.emit()
+	checa(p1.items.get(Item.bebidaCactus, 0) == bebidas + 2 and p1.items[Item.gold] == ouro - 100, 'compra 2 Bebidas de Cactus por 100')
+	(loja.find_children('*', 'TabBar', true, false)[0] as TabBar).current_tab = 1
+	lista.item_selected.emit(_linha(lista, Item.bebidaCactus))
+	(botao.call('more') as Button).pressed.emit()
+	(botao.call('action') as Button).pressed.emit()
+	checa(p1.items.get(Item.bebidaCactus, 0) == bebidas and p1.items[Item.gold] == ouro - 50, 'e as vende por 50')
+	await tecla(KEY_ESCAPE)
+	checa(not loja.visible and p1.shop == null, 'o Esc fecha a loja')
 
 
 func _linha(lista: ItemList, item: int) -> int:

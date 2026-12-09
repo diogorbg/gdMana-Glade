@@ -13,6 +13,7 @@
 	<npc id="48"><sprite variant="61">npcs/npc.xml</sprite></npc><!-- Storage Master -->
 
 	<npc id="100"><sprite variant="0">npcs/npc.xml</sprite></npc><!-- Desert Barber -->
+	<npc id="101"><sprite variant="1">npcs/npc.xml</sprite></npc><!-- Oriental trader -->
 	<npc id="102"><sprite variant="2">npcs/npc.xml</sprite></npc><!-- The Trainer -->
 	<npc id="106"><sprite variant="6">npcs/npc.xml</sprite></npc><!-- Girl with pink hair and blue top -->
 	<npc id="107"><sprite variant="7">npcs/npc.xml</sprite></npc><!-- Scholar guy with glasses -->

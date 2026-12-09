@@ -7,6 +7,7 @@ extends Node
 
 const VERME := 1002
 const FLECHA := 1199
+const OURO := 1
 const INICIO := Vector2i(117, 84)
 
 @onready var cliente: TmwClient = $Cliente
@@ -93,6 +94,32 @@ class SessaoFalsa extends PlayerSession:
 		setItem(FLECHA, 2)
 		pickedUp.emit(FLECHA, 2)
 
+	func abrirLoja() -> void:
+		setItem(OURO, 10)
+		var vende: Dictionary[int, int] = {FLECHA: 3}
+		var paga: Dictionary[int, int] = {FLECHA: 1}
+		setShop('npc', 'Loja falsa', OURO, vende, paga)
+
+	func buyItems(amounts: Dictionary[int, int]) -> void:
+		var custo := 0
+		for item in amounts: custo += shopBuy[item] * amounts[item]
+		if custo > shopMoneyAmount():
+			shopDone.emit(false, ShopFail.NO_MONEY)
+			return
+		setItem(OURO, shopMoneyAmount() - custo)
+		for item in amounts: setItem(item, items.get(item, 0) + amounts[item])
+		shopDone.emit(false, ShopFail.OKAY)
+
+	func sellItems(amounts: Dictionary[int, int]) -> void:
+		var ganho := 0
+		for item in amounts:
+			ganho += shopSell[item] * amounts[item]
+			setItem(item, items.get(item, 0) - amounts[item])
+		setItem(OURO, shopMoneyAmount() + ganho)
+		shopDone.emit(true, ShopFail.OKAY)
+
+	func closeShop() -> void: clearShop()
+
 	func dropItem(item: int, amount: int) -> void: setItem(item, items.get(item, 0) - amount)
 	func equip(_item: int) -> void: pass
 	func unequip(_item: int) -> void: pass
@@ -178,6 +205,21 @@ func _ready() -> void:
 	c.goTo(cliente.world.floorItems[1], TmwControl.Action.TAKE)
 	checa(await ate(func() -> bool: return sessao.items.get(FLECHA, 0) == 2), 'pega o item do chão')
 	checa(cliente.world.floorItems.is_empty(), 'e ele sai da tela')
+
+	var loja := cliente.shop
+	sessao.abrirLoja()
+	checa(loja.visible and loja._title.text == 'Loja falsa' and loja._list.item_count == 1, 'a loja abre, com o que ela vende')
+	loja.choose(FLECHA, 5)
+	checa(loja._amount == 3 and loja._total.text == tr('Total: %d') % 9, 'a quantidade para no que o dinheiro paga')
+	loja.confirm()
+	checa(sessao.items.get(FLECHA) == 5 and sessao.shopMoneyAmount() == 1 and loja._result.text == tr('Bought.'), 'e compra')
+	loja.showSelling(true)
+	checa(loja._list.item_count == 1, 'a aba de vender mostra só o que a loja compra')
+	loja.choose(FLECHA, 99)
+	loja.confirm()
+	checa(not sessao.items.has(FLECHA) and sessao.shopMoneyAmount() == 6, 'e vende tudo o que tem')
+	apertar(KEY_ESCAPE)
+	checa(not loja.visible and not sessao.isShopOpen(), 'o Esc fecha a loja')
 
 	var atributos := cliente.stats
 	var mais := atributos.find_child('AGI', true, false) as Button

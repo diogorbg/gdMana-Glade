@@ -600,6 +600,27 @@ func delItemAll(item: int) -> int: return player.delItemAll(item)
 func checkItems(take: Dictionary, give := {}) -> bool: return player.checkItems(take, give)
 func changeItems(take: Dictionary, give := {}) -> bool: return player.changeItems(take, give)
 
+## O shop do eAthena: abre ao jogador a loja deste NPC, que vende os
+## [param items] ({Item.x: preço}; o preço -N é N vezes o price do items.tsv,
+## como o -1 dos _shops.txt) e compra os itens dele pelo sellPrice. Lá, ele
+## recebe o nome de um NPC shop e encerra o script; aqui, a conversa continua,
+## então chame no fim. Ver docs/gdmana.md, "Lojas".
+##   func _onTalk(): shop({Item.bebidaCactus: 50, Item.adaga: -1})
+func shop(items: Dictionary) -> void:
+	if not _inTalk('shop'): return
+	if not Shop.money():
+		error('shop(): falta o item do dinheiro (a configuração %s).' % Shop.SETTING_MONEY)
+		return
+	var id: Variant = map.npcs.find_key(original) if map else null
+	if id == null:
+		error('shop(): o NPC não está num mapa.')
+		return
+	for item: Variant in items:
+		if item is not int or not Registry.getItem(item) or items[item] is not int:
+			error('shop(): o item %s (preço %s) não existe ou o preço não é inteiro.' % [item, items[item]])
+			return
+	player.openShop(Shop.new(id, name, items))
+
 ## Nome do item no idioma do jogador (getitemname do eAthena). O nome vem da
 ## tabela de itens, então a tradução está no .po dela (que o ScriptLang
 ## também precisa carregar), e não no .pot dos scripts.

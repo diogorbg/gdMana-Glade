@@ -1622,6 +1622,42 @@ msgstr ""
 msgid "max."
 msgstr ""
 
+#: addons/manaGlade/ui/tmwShop.tscn
+msgid "Buy"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwShop.tscn
+msgid "Sell"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwShop.tscn
+msgid "Max"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwShop.gd
+msgid "Total: %d"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwShop.gd
+msgid "Sold."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwShop.gd
+msgid "Bought."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwShop.gd
+msgid "Not enough money."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwShop.gd
+msgid "Too heavy."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwShop.gd
+msgid "The shop refused."
+msgstr ""
+
 #: addons/manaGlade/ui/tmwStats.tscn
 msgid "Attributes (F2)"
 msgstr ""

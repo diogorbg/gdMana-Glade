@@ -1,0 +1,152 @@
+extends Node
+
+## A loja de NPC: o Nestor do 007 aberto pela LocalSession, comprar (sem
+## dinheiro, com, o que ele não vende, sem espaço), vender (o que tem, o que não
+## tem, o equipado, a moeda) e o fechar (pedido, longe, warp, morte, NPC
+## desligado). Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha.
+## Ver docs/cenas-de-teste.md.
+##   godot --headless --path . res://testes/testeLoja.tscn
+
+const I := Enums.Item
+const Fail := PlayerSession.ShopFail
+## Perto do Nestor (70, 36).
+const BALCAO := Vector2i(70, 38)
+
+var map: Map
+var p1: PlayerServer
+var sessao: LocalSession
+var falhas := PackedStringArray()
+var verificacoes := 0
+var respostas: Array[Fail] = []
+var fechou := 0
+
+func _ready() -> void:
+	map = load('res://server-data/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn').instantiate()
+	map.name = '007'
+	p1 = PlayerServer.new()
+	p1.name = 'p1'
+	p1.playerName = 'p1'
+	p1.cell = BALCAO
+	map.add_child(p1)
+	add_child(map)
+	await get_tree().process_frame
+	sessao = LocalSession.new(p1)
+	sessao.shopDone.connect(func(_vendendo: bool, fail: Fail) -> void: respostas.append(fail))
+	sessao.shopClosed.connect(func() -> void: fechou += 1)
+	sessao.enter(WorldChannel.new(), ConsoleChannel.new(), '')
+	await _abrir()
+	_comprar()
+	_vender()
+	await _fechar()
+	print()
+	if falhas.is_empty():
+		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
+	else:
+		print_rich('[color=red]%d falha(s):[/color]\n  %s' % [falhas.size(), '\n  '.join(falhas)])
+	map.queue_free()
+	await get_tree().process_frame
+	get_tree().quit(1 if falhas else 0)
+
+func checa(ok: bool, oQue: String) -> void:
+	verificacoes += 1
+	print_rich(('  [color=green]ok[/color]  ' if ok else '  [color=red]FALHOU[/color]  ') + oQue)
+	if not ok: falhas.append(oQue)
+
+## A última resposta do shopDone.
+func ultima() -> Fail:
+	return respostas.back() if respostas else -1 as Fail
+
+func _conversar() -> void:
+	sessao.talk('nestor')
+	await get_tree().process_frame
+
+func _abrir() -> void:
+	print('--- abrir')
+	checa(p1.cell == BALCAO, 'o p1 está no balcão %s' % p1.cell)
+	checa(not sessao.isShopOpen(), 'a loja começa fechada')
+	sessao.buyItems({I.bebidaCactus: 1})
+	checa(ultima() == Fail.REFUSED, 'comprar sem loja é recusado')
+	p1.addItem(I.maca, 2)
+	await _conversar()
+	checa(sessao.isShopOpen() and sessao.shopNpc == 'nestor' and sessao.shopName == 'Nestor', 'falar com o Nestor abre a loja dele')
+	checa(not sessao.isTalking(), 'e a conversa acaba')
+	checa(sessao.shopMoney == I.gold, 'a moeda é o gold (gdmana/items/money)')
+	checa(sessao.shopBuy.size() == 9 and sessao.shopBuy[I.bebidaCactus] == 50, 'vende 9 itens, a Bebida de Cactus por 50')
+	checa(sessao.shopBuy[I.elixirSabedoria] == 3000 and sessao.shopBuy[I.botasAlgodao] == 2000,
+		'o preço -1 é o do items.tsv (Elixir 3000, Botas 2000)')
+	checa(sessao.shopBuy.keys()[0] == I.bebidaCactus and sessao.shopBuy.keys()[-1] == I.elixirSabedoria, 'na ordem do script')
+	checa(sessao.shopSell.get(I.maca) == 5, 'paga 5 pela maçã do jogador (metade do price)')
+	checa(sessao.shopSell.get(I.adaga) == 500, 'e 500 pela adaga que ele vende (o sell)')
+	checa(I.gold not in sessao.shopSell, 'a moeda não se vende')
+
+func _comprar() -> void:
+	print('--- comprar')
+	sessao.buyItems({I.bebidaCactus: 3})
+	checa(ultima() == Fail.NO_MONEY and not p1.items.has(I.bebidaCactus), 'sem dinheiro: NO_MONEY, e nada muda')
+	p1.addItem(I.gold, 10000)
+	sessao.buyItems({I.bebidaCactus: 3, I.elixirSabedoria: 1})
+	checa(ultima() == Fail.OKAY, 'com dinheiro: OKAY')
+	checa(sessao.items.get(I.bebidaCactus) == 3 and sessao.items.get(I.elixirSabedoria) == 1, 'os itens chegam à sessão')
+	checa(sessao.shopMoneyAmount() == 10000 - 150 - 3000, 'e o dinheiro sai: %d' % sessao.shopMoneyAmount())
+	sessao.buyItems({I.maca: 1})
+	checa(ultima() == Fail.REFUSED, 'o que ele não vende é recusado')
+	sessao.buyItems({I.bebidaCactus: 0})
+	checa(ultima() == Fail.REFUSED, 'quantidade 0 é recusada')
+	sessao.buyItems({})
+	checa(ultima() == Fail.REFUSED, 'pedido vazio é recusado')
+	sessao.buyItems({I.bebidaCactus: 1, I.camisaCouro: 1})
+	checa(ultima() == Fail.NO_MONEY and sessao.items.get(I.bebidaCactus) == 3, 'tudo ou nada: sem dinheiro para a camisa, a bebida também não vem')
+	var antes := sessao.shopMoneyAmount()
+	ProjectSettings.set_setting(PlayerItems.SETTING_SLOTS, p1.usedSlots())
+	sessao.buyItems({I.adaga: 1})
+	checa(ultima() == Fail.INV_FULL and sessao.shopMoneyAmount() == antes, 'sem espaço: INV_FULL, e o dinheiro fica')
+	sessao.buyItems({I.bebidaCactus: 1})
+	checa(ultima() == Fail.OKAY, 'mas o que empilha entra')
+	ProjectSettings.set_setting(PlayerItems.SETTING_SLOTS, PlayerItems.DEFAULT_SLOTS)
+
+func _vender() -> void:
+	print('--- vender')
+	var antes := sessao.shopMoneyAmount()
+	sessao.sellItems({I.bebidaCactus: 2})
+	checa(ultima() == Fail.OKAY and sessao.items.get(I.bebidaCactus) == 2, 'vende 2 bebidas')
+	checa(sessao.shopMoneyAmount() == antes + 50, 'por 25 cada')
+	sessao.sellItems({I.bebidaCactus: 5})
+	checa(ultima() == Fail.REFUSED and sessao.items.get(I.bebidaCactus) == 2, 'mais do que tem é recusado')
+	sessao.sellItems({I.gold: 10})
+	checa(ultima() == Fail.REFUSED, 'a moeda não se vende')
+	sessao.sellItems({I.croconut: 1})
+	checa(ultima() == Fail.REFUSED, 'o que não tem não se vende')
+	p1.addItem(I.adaga)
+	p1.equip(I.adaga)
+	antes = sessao.shopMoneyAmount()
+	sessao.sellItems({I.adaga: 1})
+	checa(ultima() == Fail.OKAY and not sessao.isEquipped(I.adaga) and not sessao.items.has(I.adaga),
+		'a adaga equipada se vende e sai do corpo')
+	checa(sessao.shopMoneyAmount() == antes + 500, 'por 500')
+	sessao.sellItems({I.maca: 2, I.elixirSabedoria: 1})
+	checa(ultima() == Fail.OKAY and sessao.shopMoneyAmount() == antes + 500 + 10 + 1500, 'vende vários de uma vez')
+
+func _fechar() -> void:
+	print('--- fechar')
+	sessao.closeShop()
+	checa(not sessao.isShopOpen() and fechou == 1, 'o closeShop fecha')
+	await _conversar()
+	p1.moveTo(BALCAO + Vector2i(0, 1))
+	checa(sessao.isShopOpen(), 'andar perto não fecha')
+	p1.moveTo(BALCAO + Vector2i(0, Map.AREA_SIZE + 3))
+	checa(not sessao.isShopOpen(), 'longe do NPC, fecha')
+	sessao.sellItems({I.bebidaCactus: 1})
+	checa(ultima() == Fail.REFUSED, 'e vender é recusado')
+	p1.warp('007', BALCAO.x, BALCAO.y)
+	await _conversar()
+	checa(sessao.isShopOpen(), 'reabre')
+	p1.warp('007', BALCAO.x, BALCAO.y)
+	checa(not sessao.isShopOpen(), 'o warp fecha')
+	await _conversar()
+	map.disableNpc('nestor')
+	sessao.buyItems({I.bebidaCactus: 1})
+	checa(ultima() == Fail.REFUSED and not sessao.isShopOpen(), 'com o NPC desligado, recusa e fecha')
+	map.enableNpc('nestor')
+	await _conversar()
+	p1.takeDamage(p1.hp)
+	checa(not sessao.isShopOpen(), 'a morte fecha')

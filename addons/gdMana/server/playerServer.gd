@@ -8,9 +8,13 @@ var _refusedCell := Vector2i(-1, -1)
 ## Até quando (Time.get_ticks_msec()) o jogador não lança magia: o cast_tick do
 ## eAthena, uma recarga só para todas (Spell.castTime). Não é salva.
 var castUntil := 0
+## A loja aberta (null = nenhuma). Ver openShop.
+var shop: Shop
 
 func _ready() -> void:
 	if not playerName: playerName = name
+	died.connect(closeShop)
+	warped.connect(closeShop.unbind(2))
 	# como o pc_setpos da entrada no jogo: em parede, vai para um tile livre
 	var map := get_parent() as Map
 	if map: cell = map.landingCell(cell)
@@ -45,6 +49,7 @@ func talkNpc(npcId: String) -> bool:
 	if not (get_parent() as Map).isNpcNear(npcId, cell):
 		debugVar("'%s' está longe de %s %s: conversa ignorada." % [npcId, playerName, cell])
 		return false
+	if not currentNpc: closeShop()
 	return await _talk(npc, 0)
 
 ## Usa um item do inventário e espera terminar (o pc_useitem do eAthena).
@@ -199,6 +204,52 @@ func castSpell(word: String, targetName := '') -> bool:
 func message(text: String) -> void:
 	messaged.emit(text)
 
+# --- Loja -------------------------------------------------------------------
+# A loja fica aberta até o jogador fechar, se afastar do NPC (moveTo), trocar
+# de mapa, morrer ou falar com outro NPC. Ver docs/gdmana.md, "Lojas".
+
+## Abre a loja [param s] (quem chama é o ScriptRes.shop), no lugar da aberta.
+func openShop(s: Shop) -> void:
+	shop = s
+	shopOpened.emit(s)
+
+## O npc_buylist do eAthena: compra da loja aberta [param amounts] (item →
+## quantidade), tudo ou nada. A resposta também vai no shopDone.
+func buyItems(amounts: Dictionary[int, int]) -> PlayerSession.ShopFail:
+	var fail := _checkShop('buyItems')
+	if fail == PlayerSession.ShopFail.OKAY: fail = shop.buy(self, amounts)
+	_shopDone(false, fail)
+	return fail
+
+## O npc_selllist do eAthena: vende à loja aberta, tudo ou nada.
+func sellItems(amounts: Dictionary[int, int]) -> PlayerSession.ShopFail:
+	var fail := _checkShop('sellItems')
+	if fail == PlayerSession.ShopFail.OKAY: fail = shop.sell(self, amounts)
+	_shopDone(true, fail)
+	return fail
+
+func closeShop() -> void:
+	if not shop: return
+	shop = null
+	shopClosed.emit()
+
+func _shopDone(selling: bool, fail: PlayerSession.ShopFail) -> void:
+	if fail: debugVar('%s: %s recusado (%s).' % [playerName, 'sellItems' if selling else 'buyItems',
+		PlayerSession.ShopFail.find_key(fail)])
+	shopDone.emit(selling, fail)
+
+## O npc_checknear de cada pedido: a loja aberta, o jogador vivo e o NPC dela
+## ligado e perto (Map.isNpcNear). Sem o NPC, a loja fecha.
+func _checkShop(caller: String) -> PlayerSession.ShopFail:
+	if not shop or isDead():
+		debugVar('%s: %s sem loja aberta, ou morto.' % [playerName, caller])
+		return PlayerSession.ShopFail.REFUSED
+	var map := get_parent() as Map
+	if not map or not map.isNpcEnabled(shop.npcId) or not map.isNpcNear(shop.npcId, cell):
+		closeShop()
+		return PlayerSession.ShopFail.REFUSED
+	return PlayerSession.ShopFail.OKAY
+
 ## A cópia deste jogador para o NPC original `npc` (criada na primeira vez).
 func copyOf(npc: ScriptRes) -> ScriptRes:
 	if npc not in copies: copies[npc] = npc.createCopy()
@@ -249,6 +300,7 @@ func moveTo(to: Vector2i) -> void:
 	cell = to
 	_movedAt = Time.get_ticks_msec()
 	endInvincible()
+	if shop and map and not map.isNpcNear(shop.npcId, cell): closeShop()
 	var node := map.touchAt(to) if map else null
 	if not node:
 		_touchedNpc = ''

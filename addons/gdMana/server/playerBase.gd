@@ -58,6 +58,12 @@ signal effectEnded(effect: int)
 ## O jogador tomou a forma do monstro [param mobClass] (monTransform), ou
 ## voltou à dele (0).
 signal transformChanged(mobClass: int)
+## Uma loja abriu para o jogador (o ScriptRes.shop; o clif_npcbuysell do eAthena).
+signal shopOpened(shop: Shop)
+## A loja fechou (PlayerServer.closeShop).
+signal shopClosed
+## A resposta do buyItems ([param selling] false) ou do sellItems (true).
+signal shopDone(selling: bool, fail: PlayerSession.ShopFail)
 
 ## Os valores são os do Sex do Hercules (0 = feminino). Ver ScriptRes.g().
 enum Sex { FEMALE, MALE }

@@ -41,11 +41,17 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	player.pickedUp.connect(pickedUp.emit)
 	player.pickupFailed.connect(pickupFailed.emit)
 	player.messaged.connect(messaged.emit)
+	player.shopOpened.connect(_onShopOpened)
+	player.shopClosed.connect(clearShop)
+	player.shopDone.connect(shopDone.emit)
 	entered.emit()
 	player.world = world # manda o mapa atual
 
 func _onItemChanged(item: int, _before: int, after: int) -> void: setItem(item, after)
 func _onEffectEnded(effect: int) -> void: setEffect(effect, 0, 0)
+
+func _onShopOpened(shop: Shop) -> void:
+	setShop(shop.npcId, shop.npcName, Shop.money(), shop.prices.duplicate(), shop.sellList(player))
 
 func _onVarChanged(varName: String, value: Variant) -> void:
 	var def := Registry.varDef(varName)
@@ -59,6 +65,9 @@ func dropItem(item: int, amount: int) -> void: player.dropItem(item, amount)
 func unequip(item: int) -> void: player.unequip(item)
 func respawn() -> void: player.respawn()
 func castSpell(word: String, targetName: String) -> void: player.castSpell(word, targetName)
+func buyItems(amounts: Dictionary[int, int]) -> void: player.buyItems(amounts)
+func sellItems(amounts: Dictionary[int, int]) -> void: player.sellItems(amounts)
+func closeShop() -> void: player.closeShop()
 
 func statusUp(stat: Stat) -> void:
 	if stat in PARAMS: player.statusUp((stat - Stat.STR) as PlayerServer.Param)
