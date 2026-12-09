@@ -34,7 +34,7 @@ func _ready() -> void:
 		_grid.add_child(_values[stat])
 		var button := Button.new()
 		button.name = Stat.find_key(stat)
-		button.text = '+'
+		button.text = '+' # NO_TRANSLATE
 		button.focus_mode = Control.FOCUS_NONE
 		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		button.pressed.connect(_onPressed.bind(stat))

@@ -118,7 +118,7 @@ id	key	name	type	price	sell	weight	stack	atk	def	range	mbonus	gender	loc	wlv	lvl
 517	ferraoEscorpiaoVermelho	Ferrão de Escorpião Vermelho	3	170	85	1												
 518	pataInseto	Pata de Inseto	3	60	20	1												
 519	boloCereja	Bolo de Cereja	0	100	50	1						2			0		itemHeal(35, 0)	
-520	ovoPascoa	Ovo de Pascoa	0	200	100	1						2			0		itemHeal(100, 0)	
+520	ovoPascoa	Ovo de Páscoa	0	200	100	1						2			0		itemHeal(100, 0)	
 521	adaga	Adaga	4	1000	500	100		15		1		2	2	1	1	1		
 522	facaAfiada	Faca Afiada	4	100	50	150		10		1		2	2	1	1	1		
 523	camisaCouro	Camisa de Couro	5	2000	1000	20			4			2	512		20	0		
@@ -127,7 +127,7 @@ id	key	name	type	price	sell	weight	stack	atk	def	range	mbonus	gender	loc	wlv	lvl
 527	leite	Leite	0	300	150	5						2			0		itemHeal(150, 0)	
 528	botas	Botas	5	8000	500	80			2			2	64		0	0		
 529	flechaFerro	Flecha de Ferro	10	5	2	1		50				2	32768					
-530	arcoCurtoAlcance	Arco de Curto Alcançe	4	3000	1500	600		50		4		2	34	1	20	11		
+530	arcoCurtoAlcance	Arco de Curto Alcance	4	3000	1500	600		50		4		2	34	1	20	11		
 531	luvasMineiro	Luvas de Mineiro	5	3000	1000	30			2			2	4		0	0		
 533	vermeTorrado	Verme Torrado	0	110	55	5						2			0		itemHeal(150, 0)	
 534	boloLaranja	Bolo de Laranja	0	90	45	5						2			0		itemHeal(100, 10)	
@@ -184,7 +184,7 @@ id	key	name	type	price	sell	weight	stack	atk	def	range	mbonus	gender	loc	wlv	lvl
 740	raiz	Raiz	3	500	250	5												
 741	luvasAlgodao	Luvas de Algodão	5	2000	500	10			1			2	4		0	0		
 751	hasteRosa	Haste Rosa	5	5000	1000	5			1		1	2	256		0	0		
-752	chapeuFofinho	Chapeu Fofinho	5	7000	2000	10			2			2	256		0	0		
+752	chapeuFofinho	Chapéu Fofinho	5	7000	2000	10			2			2	256		0	0		
 762	flechaTerranite	Flecha de Terranite	10	3	1	1		25	0	0		2	32768					
 771	elixirSabedoria	Elixir da Sabedoria	0	3000		10						2			0			
 775	osso	Osso	3	140	70	10												
@@ -215,13 +215,13 @@ id	key	name	type	price	sell	weight	stack	atk	def	range	mbonus	gender	loc	wlv	lvl
 2069	sueterVerdeEscuroDecoteV	Suéter Verde Escuro com Decote em V	5	6000	3000	35			2			2	512		1	0		
 2070	sueterVermelhoGolaAlta	Suéter Vermelho de Gola Alta	5	2000	1000	35			2			2	512		1	0		
 2071	sueterVerdeGolaAlta	Suéter Verde de Gola Alta	5	2000	1000	35			2			2	512		1	0		
-2072	sueterAzulEscuroGolaAlta	Suéter Azul Escura de Gola Alta	5	2000	1000	35			2			2	512		1	0		
+2072	sueterAzulEscuroGolaAlta	Suéter Azul Escuro de Gola Alta	5	2000	1000	35			2			2	512		1	0		
 2073	sueterAmareloGolaAlta	Suéter Amarelo de Gola Alta	5	2000	1000	35			2			2	512		1	0		
 2074	sueterAzulClaroGolaAlta	Suéter Azul Claro de Gola Alta	5	2000	1000	35			2			2	512		1	0		
 2075	sueterRosaGolaAlta	Suéter Rosa de Gola Alta	5	2000	1000	35			2			2	512		1	0		
 2076	sueterPretoGolaAlta	Suéter Preto de Gola Alta	5	2000	1000	35			2			2	512		1	0		
 2077	sueterLaranjaGolaAlta	Suéter Laranja de Gola Alta	5	2000	1000	35			2			2	512		1	0		
-2078	sueterRoxoGolaAlta	Suéter Púrpura de Gola Alta	5	2000	1000	35			2			2	512		1	0		
+2078	sueterRoxoGolaAlta	Suéter Roxo de Gola Alta	5	2000	1000	35			2			2	512		1	0		
 2079	sueterVerdeEscuroGolaAlta	Suéter Verde Escuro de Gola Alta	5	2000	1000	35			2			2	512		1	0		
 2080	tunicaVermelhaSeda	Túnica Vermelha de Seda	5	8000	4000	30			2		0	2	512		30	0		
 2081	tunicaVerdeSeda	Túnica Verde de Seda	5	8000	4000	30			2		0	2	512		30	0		
@@ -285,7 +285,7 @@ id	key	name	type	price	sell	weight	stack	atk	def	range	mbonus	gender	loc	wlv	lvl
 2139	chapeuDesertoVerdeEscuro	Chapéu do Deserto Verde Escuro	5	5000	1000	20			3			2	256		0	0		
 2140	faixaTradicionalVermelha	Faixa Tradicional Vermelha	5	3000	500	5			2		0	2	256		0	0		
 2141	faixaTradicionalVerde	Faixa Tradicional Verde	5	3000	500	5			2		0	2	256		0	0		
-2142	faixaTradicionalAzulEscura	Faixa Tradicional Azul escura	5	3000	500	5			2		0	2	256		0	0		
+2142	faixaTradicionalAzulEscura	Faixa Tradicional Azul Escura	5	3000	500	5			2		0	2	256		0	0		
 2143	faixaTradicionalAmarela	Faixa Tradicional Amarela	5	3000	500	5			2		0	2	256		0	0		
 2144	faixaTradicionalAzulClara	Faixa Tradicional Azul Clara	5	3000	500	5			2		0	2	256		0	0		
 2145	faixaTradicionalRosa	Faixa Tradicional Rosa	5	3000	500	5			2		0	2	256		0	0		
@@ -333,33 +333,33 @@ id	key	name	type	price	sell	weight	stack	atk	def	range	mbonus	gender	loc	wlv	lvl
 2197	orelhasLaranjasLebre	Orelhas Laranjas de Lebre	5	7000	5000	15			1		4	2	256		1	0		
 2198	orelhasRoxasLebre	Orelhas Roxas de Lebre	5	7000	5000	15			1		4	2	256		1	0		
 2199	orelhasVerdeEscurasLebre	Orelhas Verde Escuras de Lebre	5	7000	5000	15			1		4	2	256		1	0		
-2500	calcaVermelhaAlgodao	calcaAlgodaoVermelho	5	1000	500	20			2			2	1		1	0		
-2501	calcaVerdeAlgodao	calcaAlgodaoVerde	5	1000	500	20			2			2	1		1	0		
-2502	calcaAzulEscuraAlgodao	calcaAlgodaoAzulescuro	5	1000	500	20			2			2	1		1	0		
-2503	calcaAmarelaAlgodao	calcaAlgodaoAmarelo	5	1000	500	20			2			2	1		1	0		
-2504	calcaAzulClaraAlgodao	calcaAlgodaoAzulClaro	5	1000	500	20			2			2	1		1	0		
-2505	calcaRosaAlgodao	calcaAlgodaoRosa	5	1000	500	20			2			2	1		1	0		
-2506	calcaPretaAlgodao	calcaAlgodaoPreto	5	1000	500	20			2			2	1		1	0		
-2507	calcaLaranjaAlgodao	calcaAlgodaoLaranja	5	1000	500	20			2			2	1		1	0		
-2508	calcaRoxaAlgodao	calcaAlgodaoRoxo	5	1000	500	20			2			2	1		1	0		
-2509	calcaVerdeEscuraAlgodao	calcaAlgodaoVerdeEscuro	5	1000	500	20			2			2	1		1	0		
-3022	chaveBau	chaveBau	3	100	50	5												
+2500	calcaVermelhaAlgodao	Calça Vermelha de Algodão	5	1000	500	20			2			2	1		1	0		
+2501	calcaVerdeAlgodao	Calça Verde de Algodão	5	1000	500	20			2			2	1		1	0		
+2502	calcaAzulEscuraAlgodao	Calça Azul Escura de Algodão	5	1000	500	20			2			2	1		1	0		
+2503	calcaAmarelaAlgodao	Calça Amarela de Algodão	5	1000	500	20			2			2	1		1	0		
+2504	calcaAzulClaraAlgodao	Calça Azul Clara de Algodão	5	1000	500	20			2			2	1		1	0		
+2505	calcaRosaAlgodao	Calça Rosa de Algodão	5	1000	500	20			2			2	1		1	0		
+2506	calcaPretaAlgodao	Calça Preta de Algodão	5	1000	500	20			2			2	1		1	0		
+2507	calcaLaranjaAlgodao	Calça Laranja de Algodão	5	1000	500	20			2			2	1		1	0		
+2508	calcaRoxaAlgodao	Calça Roxa de Algodão	5	1000	500	20			2			2	1		1	0		
+2509	calcaVerdeEscuraAlgodao	Calça Verde Escura de Algodão	5	1000	500	20			2			2	1		1	0		
+3022	chaveBau	Chave do Baú de Achados e Perdidos	3	100	50	5												
 3023	frascoVazio	Frasco Vazio	3	20	10	10												
 3024	venenoDeNinfas	Veneno de Ninfas	0	1000	500	20						2			0		addItem(Item.frascoVazio, 1); itemHeal(-9999, -9999)	
 3027	cestaMacas	Cesta de Maçãs	3	20	10	100												
 3028	tortaMaca	Torta de Maçã	0	50	10	10						2			0		itemHeal(75, 0)	
 3029	roloMacarrao	Rolo de Macarrão	4	50	25	300		30		1		2	2	1	1	1		
 3030	facao	Facão	4	100	50	350		28		1		2	2	1	15	1		
-3048	miniSaiaAlgodao	Mini Saia	5	1200	600	20			2			0	1		1	0		
+3048	miniSaiaAlgodao	Minisaia	5	1200	600	20			2			0	1		1	0		
 3090	lascaRocha	Lasca de Rocha	3	1	1	100						2			0			
-3143	bilheteMagico	bilheteMagico	3	500	10	1												
+3143	bilheteMagico	Bilhete Mágico	3	500	10	1												
 3149	favoMel	Favo de Mel	0	100	50	1						2			0		itemHeal(75, 0)	
 3150	ferraoAbelha	Ferrão de Abelha	3	75	50	1												
 3158	queijo	Queijo	0	50	10	10						2			0		itemHeal(40, 0)	
-3162	cartaNecromante	cartaNecromante	3	500	10	1												
-3164	cartaNinja	cartaNinja	3	500	10	1												
+3162	cartaNecromante	Carta do Necromante	3	500	10	1												
+3164	cartaNinja	Carta do Ninja	3	500	10	1												
 3168	dentesRato	Dentes de Rato	3	600	150	2												
-3169	caldaRato	Calda de Rato	3	600	150	2												
+3169	caldaRato	Cauda de Rato	3	600	150	2												
 3207	grimoriumAzul	Grimorium Azul	0	50000	10	1						2			0			
 3208	grimoriumPurpura	Grimorium Púrpura	0	50000	10	1						2			0			
 3209	grimoriumNegro	Grimorium Negro	0	50000	10	1						2			0			
@@ -367,7 +367,7 @@ id	key	name	type	price	sell	weight	stack	atk	def	range	mbonus	gender	loc	wlv	lvl
 3211	grimoriumRubro	Grimorium Rubro	0	50000	10	1						2			0			
 3212	grimoriumBranco	Grimorium Branco	0	50000	10	1						2			0			
 3217	corda	Corda	3	500	250	20												
-3267	calcaAlgodao	calcaAlgodao	5	1000	500	15			2			2	1		1	0		
+3267	calcaAlgodao	Calça de Algodão	5	1000	500	15			2			2	1		1	0		
 3418	flechaEnvenenada	Flecha (Envenenada)	10	10	3	1		75	0	0		2	32768					
 3419	flechaFerroEnvenenada	Flecha de Ferro (Envenenada)	10	15	5	1		100	0	0		2	32768					
 3436	penaDeAnjo	Pena de Anjo	3	20	10	1												
