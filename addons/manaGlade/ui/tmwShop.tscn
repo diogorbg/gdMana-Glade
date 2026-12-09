@@ -1,8 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dkicfvaesfx74"]
 
-[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwShop.gd" id="1_shop"]
+[ext_resource type="Script" uid="uid://08sbtv1ax64x" path="res://addons/manaGlade/ui/tmwShop.gd" id="1_shop"]
 
-[node name="shop" type="PanelContainer"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f0agg"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.09803922, 0.09803922, 0.09803922, 0.9019608)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[node name="shop" type="PanelContainer" unique_id=1864636369]
 visible = false
 anchors_preset = 5
 anchor_left = 0.5
@@ -12,27 +24,28 @@ offset_top = 48.0
 offset_right = 200.0
 offset_bottom = 48.0
 grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_f0agg")
 script = ExtResource("1_shop")
 
-[node name="box" type="VBoxContainer" parent="."]
+[node name="box" type="VBoxContainer" parent="." unique_id=1866401327]
 layout_mode = 2
 
-[node name="header" type="HBoxContainer" parent="box"]
+[node name="header" type="HBoxContainer" parent="box" unique_id=1494521402]
 layout_mode = 2
 
-[node name="title" type="Label" parent="box/header"]
+[node name="title" type="Label" parent="box/header" unique_id=298942783]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="close" type="Button" parent="box/header"]
+[node name="close" type="Button" parent="box/header" unique_id=168848118]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Close"
 
-[node name="tabs" type="TabBar" parent="box"]
+[node name="tabs" type="TabBar" parent="box" unique_id=1747462532]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
@@ -41,7 +54,7 @@ tab_count = 2
 tab_0/title = "Buy"
 tab_1/title = "Sell"
 
-[node name="list" type="ItemList" parent="box"]
+[node name="list" type="ItemList" parent="box" unique_id=1883848096]
 unique_name_in_owner = true
 auto_translate_mode = 2
 custom_minimum_size = Vector2(0, 280)
@@ -49,10 +62,10 @@ layout_mode = 2
 focus_mode = 0
 fixed_icon_size = Vector2i(32, 32)
 
-[node name="amountRow" type="HBoxContainer" parent="box"]
+[node name="amountRow" type="HBoxContainer" parent="box" unique_id=1060242881]
 layout_mode = 2
 
-[node name="less" type="Button" parent="box/amountRow"]
+[node name="less" type="Button" parent="box/amountRow" unique_id=265188909]
 unique_name_in_owner = true
 auto_translate_mode = 2
 custom_minimum_size = Vector2(32, 0)
@@ -60,14 +73,14 @@ layout_mode = 2
 focus_mode = 0
 text = "-"
 
-[node name="amount" type="Label" parent="box/amountRow"]
+[node name="amount" type="Label" parent="box/amountRow" unique_id=1491240129]
 unique_name_in_owner = true
 auto_translate_mode = 2
 custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="more" type="Button" parent="box/amountRow"]
+[node name="more" type="Button" parent="box/amountRow" unique_id=1703154728]
 unique_name_in_owner = true
 auto_translate_mode = 2
 custom_minimum_size = Vector2(32, 0)
@@ -75,29 +88,29 @@ layout_mode = 2
 focus_mode = 0
 text = "+"
 
-[node name="max" type="Button" parent="box/amountRow"]
+[node name="max" type="Button" parent="box/amountRow" unique_id=1338243602]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Max"
 
-[node name="total" type="Label" parent="box/amountRow"]
+[node name="total" type="Label" parent="box/amountRow" unique_id=790584104]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 horizontal_alignment = 2
 
-[node name="actionRow" type="HBoxContainer" parent="box"]
+[node name="actionRow" type="HBoxContainer" parent="box" unique_id=834608170]
 layout_mode = 2
 
-[node name="money" type="Label" parent="box/actionRow"]
+[node name="money" type="Label" parent="box/actionRow" unique_id=424940644]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="action" type="Button" parent="box/actionRow"]
+[node name="action" type="Button" parent="box/actionRow" unique_id=1069499035]
 unique_name_in_owner = true
 auto_translate_mode = 2
 custom_minimum_size = Vector2(96, 0)
@@ -105,7 +118,7 @@ layout_mode = 2
 focus_mode = 0
 text = "Buy"
 
-[node name="result" type="Label" parent="box"]
+[node name="result" type="Label" parent="box" unique_id=73030511]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
