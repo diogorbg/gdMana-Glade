@@ -1,3 +1,4 @@
+@tool
 class_name TsvTable
 extends Resource
 ## Uma tabela .tsv importada pelo importador "Tabela TSV" do tsvEditor

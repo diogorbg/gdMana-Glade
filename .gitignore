@@ -23,3 +23,6 @@ addons/godot-sqlite/
 
 # Anotações locais (não publicar)
 *.local.md
+
+# Backups do msgmerge -U e de editores
+*~

@@ -1,11 +1,16 @@
-# LANGUAGE translation for TMW Godot for the following files:
+# LANGUAGE translation for gdMana - Mana GlaDe for the following files:
 # res://server-data/db/items.tsv
 # res://server-data/db/skills.tsv
 # res://addons/gdMana/client/dialogBox.tscn
+# res://addons/gdMana/client/pageBox.tscn
+# res://addons/manaGlade/tmwClient.tscn
 # res://addons/manaGlade/tmwSplashText.gd
+# res://addons/manaGlade/tmwWorld.gd
 # res://addons/manaGlade/ui/tmwDeathNotice.gd
 # res://addons/manaGlade/ui/tmwDeathNotice.tscn
 # res://addons/manaGlade/ui/tmwInventory.tscn
+# res://addons/manaGlade/ui/tmwStats.gd
+# res://addons/manaGlade/ui/tmwStats.tscn
 # res://addons/manaGlade/ui/tmwStatusBars.gd
 #
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
@@ -13,169 +18,1434 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: TMW Godot\n"
+"Project-Id-Version: gdMana - Mana GlaDe\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
 
 #. TRANSLATORS: nome do item (gold)
-#: server-data/db/items.tsv:2
+#: server-data/db/items.tsv:92
 msgid "Gold"
 msgstr ""
 
-#. TRANSLATORS: descrição do item (gold)
-#: server-data/db/items.tsv:2
-msgid "Accepted in all stores... or almost all! Don't spend it all on sweets!"
-msgstr ""
-
 #. TRANSLATORS: nome do item (crystallizedNectar)
-#: server-data/db/items.tsv:3
+#: server-data/db/items.tsv:93
 msgid "Crystallized Nectar"
 msgstr ""
 
-#. TRANSLATORS: descrição do item (crystallizedNectar)
-#: server-data/db/items.tsv:3
-msgid "So solid and crystalline that it looks more like a drop of glass."
-msgstr ""
-
 #. TRANSLATORS: nome do item (slimeSoap)
-#: server-data/db/items.tsv:4
+#: server-data/db/items.tsv:94
 msgid "Slime Soap"
 msgstr ""
 
-#. TRANSLATORS: descrição do item (slimeSoap)
-#: server-data/db/items.tsv:4
-msgid "It's kind of... slimy. But what if I told you it's great for your skin?"
-msgstr ""
-
 #. TRANSLATORS: nome do item (johanneKey)
-#: server-data/db/items.tsv:5
+#: server-data/db/items.tsv:95
 msgid "La Johanne's Key"
 msgstr ""
 
-#. TRANSLATORS: descrição do item (johanneKey)
-#: server-data/db/items.tsv:5
-msgid "An iron key to open La Johanne's entrance door."
-msgstr ""
-
 #. TRANSLATORS: nome do item (croconut)
-#: server-data/db/items.tsv:6
+#: server-data/db/items.tsv:96
 msgid "Croconut"
 msgstr ""
 
-#. TRANSLATORS: descrição do item (croconut)
-#: server-data/db/items.tsv:6
-msgid "The shell is very hard, but it can be opened."
-msgstr ""
-
 #. TRANSLATORS: nome do item (halfCroconut)
-#: server-data/db/items.tsv:7
+#: server-data/db/items.tsv:97
 msgid "Half Croconut"
 msgstr ""
 
-#. TRANSLATORS: descrição do item (halfCroconut)
-#: server-data/db/items.tsv:7
-msgid "Half of a croconut. The pulp is edible and refreshing."
-msgstr ""
-
 #. TRANSLATORS: nome do item (knife)
-#: server-data/db/items.tsv:8
+#: server-data/db/items.tsv:98
 msgid "Knife"
 msgstr ""
 
-#. TRANSLATORS: descrição do item (knife)
-#: server-data/db/items.tsv:8
-msgid "A small blade. Better for cutting fruits than monsters."
-msgstr ""
-
 #. TRANSLATORS: nome do item (trainingGladius)
-#: server-data/db/items.tsv:9
+#: server-data/db/items.tsv:99
 msgid "Training Gladius"
 msgstr ""
 
-#. TRANSLATORS: descrição do item (trainingGladius)
-#: server-data/db/items.tsv:9
-msgid "A short sword made for training. Sharp enough for a clean cut."
-msgstr ""
-
 #. TRANSLATORS: nome do item (piouSlayer)
-#: server-data/db/items.tsv:10
+#: server-data/db/items.tsv:100
 msgid "Piou Slayer"
 msgstr ""
 
-#. TRANSLATORS: descrição do item (piouSlayer)
-#: server-data/db/items.tsv:10
-msgid "A light blade, perfect for chasing pious away."
-msgstr ""
-
 #. TRANSLATORS: nome do item (woodenSword)
-#: server-data/db/items.tsv:11
+#: server-data/db/items.tsv:101
 msgid "Wooden Sword"
 msgstr ""
 
-#. TRANSLATORS: descrição do item (woodenSword)
-#: server-data/db/items.tsv:11
-msgid "Carved from solid wood. It bruises more than it cuts."
-msgstr ""
-
 #. TRANSLATORS: nome do item (artisBacksword)
-#: server-data/db/items.tsv:12
+#: server-data/db/items.tsv:102
 msgid "Artis Backsword"
 msgstr ""
 
-#. TRANSLATORS: descrição do item (artisBacksword)
-#: server-data/db/items.tsv:12
-msgid "A single-edged sword forged in Artis. Heavy and reliable."
+#. TRANSLATORS: nome do item (bebidaCactus)
+#: server-data/db/items.tsv:103
+msgid "Bebida de Cactus"
 msgstr ""
 
-#. TRANSLATORS: nome (emoticons)
-#: server-data/db/skills.tsv:16
-msgid "Emote"
+#. TRANSLATORS: nome do item (pocaoCactus)
+#: server-data/db/items.tsv:104
+msgid "Poção de Cactus"
 msgstr ""
 
-#. TRANSLATORS: nome (trades)
-#: server-data/db/skills.tsv:17
-msgid "Trade"
+#. TRANSLATORS: nome do item (moedasCassino)
+#: server-data/db/items.tsv:105
+msgid "Moedas de Cassino"
 msgstr ""
 
-#. TRANSLATORS: nome (partyes)
-#: server-data/db/skills.tsv:18
-msgid "Party"
+#. TRANSLATORS: nome do item (balaDecorativa)
+#: server-data/db/items.tsv:106
+msgid "Bala Decorativa"
 msgstr ""
 
-#. TRANSLATORS: nome (bruxaria)
-#: server-data/db/skills.tsv:19
-msgid "Witchcraft"
+#. TRANSLATORS: nome do item (gosmaVerme)
+#: server-data/db/items.tsv:107
+msgid "Gosma de Verme"
 msgstr ""
 
-#. TRANSLATORS: nome (cavaleiro)
-#: server-data/db/skills.tsv:20
-msgid "Knight"
+#. TRANSLATORS: nome do item (doceBengala)
+#: server-data/db/items.tsv:108
+msgid "Doce Bengala"
 msgstr ""
 
-#. TRANSLATORS: nome (druida)
-#: server-data/db/skills.tsv:21
-msgid "Druid"
+#. TRANSLATORS: nome do item (ferraoEscorpiao)
+#: server-data/db/items.tsv:109
+msgid "Ferrão de Escorpião"
 msgstr ""
 
-#. TRANSLATORS: nome (mago)
-#: server-data/db/skills.tsv:22
-msgid "Mage"
+#. TRANSLATORS: nome do item (boloNatal)
+#: server-data/db/items.tsv:110
+msgid "Bolo de Natal"
 msgstr ""
 
-#. TRANSLATORS: nome (ninja)
-#: server-data/db/skills.tsv:23
-msgid "Ninja"
+#. TRANSLATORS: nome do item (barraChocolate)
+#: server-data/db/items.tsv:111
+msgid "Barra de Chocolate"
 msgstr ""
 
-#. TRANSLATORS: nome (paladino)
-#: server-data/db/skills.tsv:24
-msgid "Paladin"
+#. TRANSLATORS: nome do item (balinha)
+#: server-data/db/items.tsv:112
+msgid "Balinha"
 msgstr ""
 
-#. TRANSLATORS: nome (necromante)
-#: server-data/db/skills.tsv:25
-msgid "Necromancer"
+#. TRANSLATORS: nome do item (biscoitoGengibre)
+#: server-data/db/items.tsv:113
+msgid "Biscoito de Gengibre"
+msgstr ""
+
+#. TRANSLATORS: nome do item (bolo)
+#: server-data/db/items.tsv:114
+msgid "Bolo"
+msgstr ""
+
+#. TRANSLATORS: nome do item (doceBengalaNatalino)
+#: server-data/db/items.tsv:115
+msgid "Doce Bengala Natalino"
+msgstr ""
+
+#. TRANSLATORS: nome do item (presenteRosa)
+#: server-data/db/items.tsv:116
+msgid "Presente Rosa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (presenteAzul)
+#: server-data/db/items.tsv:117
+msgid "Presente Azul"
+msgstr ""
+
+#. TRANSLATORS: nome do item (ferraoEscorpiaoVermelho)
+#: server-data/db/items.tsv:118
+msgid "Ferrão de Escorpião Vermelho"
+msgstr ""
+
+#. TRANSLATORS: nome do item (pataInseto)
+#: server-data/db/items.tsv:119
+msgid "Pata de Inseto"
+msgstr ""
+
+#. TRANSLATORS: nome do item (boloCereja)
+#: server-data/db/items.tsv:120
+msgid "Bolo de Cereja"
+msgstr ""
+
+#. TRANSLATORS: nome do item (ovoPascoa)
+#: server-data/db/items.tsv:121
+msgid "Ovo de Pascoa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (adaga)
+#: server-data/db/items.tsv:122
+msgid "Adaga"
+msgstr ""
+
+#. TRANSLATORS: nome do item (facaAfiada)
+#: server-data/db/items.tsv:123
+msgid "Faca Afiada"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisaCouro)
+#: server-data/db/items.tsv:124
+msgid "Camisa de Couro"
+msgstr ""
+
+#. TRANSLATORS: nome do item (capaceteMineiro)
+#: server-data/db/items.tsv:125
+msgid "Capacete de Mineiro"
+msgstr ""
+
+#. TRANSLATORS: nome do item (bolsaMoedas)
+#: server-data/db/items.tsv:126
+msgid "Bolsa de Moedas"
+msgstr ""
+
+#. TRANSLATORS: nome do item (leite)
+#: server-data/db/items.tsv:127
+msgid "Leite"
+msgstr ""
+
+#. TRANSLATORS: nome do item (botas)
+#: server-data/db/items.tsv:128
+msgid "Botas"
+msgstr ""
+
+#. TRANSLATORS: nome do item (flechaFerro)
+#: server-data/db/items.tsv:129
+msgid "Flecha de Ferro"
+msgstr ""
+
+#. TRANSLATORS: nome do item (arcoCurtoAlcance)
+#: server-data/db/items.tsv:130
+msgid "Arco de Curto Alcançe"
+msgstr ""
+
+#. TRANSLATORS: nome do item (luvasMineiro)
+#: server-data/db/items.tsv:131
+msgid "Luvas de Mineiro"
+msgstr ""
+
+#. TRANSLATORS: nome do item (vermeTorrado)
+#: server-data/db/items.tsv:132
+msgid "Verme Torrado"
+msgstr ""
+
+#. TRANSLATORS: nome do item (boloLaranja)
+#: server-data/db/items.tsv:133
+msgid "Bolo de Laranja"
+msgstr ""
+
+#. TRANSLATORS: nome do item (maca)
+#: server-data/db/items.tsv:134
+msgid "Maçã"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chaveTesouro)
+#: server-data/db/items.tsv:135
+msgid "Chave do Tesouro"
+msgstr ""
+
+#. TRANSLATORS: nome do item (garrafaVazia)
+#: server-data/db/items.tsv:136
+msgid "Garrafa Vazia"
+msgstr ""
+
+#. TRANSLATORS: nome do item (arcoFloresta)
+#: server-data/db/items.tsv:137
+msgid "Arco da Floresta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterGolaAlta)
+#: server-data/db/items.tsv:138
+msgid "Suéter de Gola Alta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (petala)
+#: server-data/db/items.tsv:139
+msgid "Pétala"
+msgstr ""
+
+#. TRANSLATORS: nome do item (cogumeloPequeno)
+#: server-data/db/items.tsv:140
+msgid "Cogumelo Pequeno"
+msgstr ""
+
+#. TRANSLATORS: nome do item (pocaoEnergetica)
+#: server-data/db/items.tsv:141
+msgid "Poção Energética"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tocoMadeira)
+#: server-data/db/items.tsv:142
+msgid "Toco de Madeira"
+msgstr ""
+
+#. TRANSLATORS: nome do item (setzer)
+#: server-data/db/items.tsv:143
+msgid "Setzer"
+msgstr ""
+
+#. TRANSLATORS: nome do item (arcoDeserto)
+#: server-data/db/items.tsv:144
+msgid "Arco do Deserto"
+msgstr ""
+
+#. TRANSLATORS: nome do item (shortAlgodao)
+#: server-data/db/items.tsv:145
+msgid "Short de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (escudoAco)
+#: server-data/db/items.tsv:146
+msgid "Escudo de Aço"
+msgstr ""
+
+#. TRANSLATORS: nome do item (peloBranco)
+#: server-data/db/items.tsv:147
+msgid "Pelo Branco"
+msgstr ""
+
+#. TRANSLATORS: nome do item (espinho)
+#: server-data/db/items.tsv:148
+msgid "Espinho"
+msgstr ""
+
+#. TRANSLATORS: nome do item (antenaRosa)
+#: server-data/db/items.tsv:149
+msgid "Antena Rosa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterDecoteV)
+#: server-data/db/items.tsv:150
+msgid "Suéter com Decote em V"
+msgstr ""
+
+#. TRANSLATORS: nome do item (saiaAlgodao)
+#: server-data/db/items.tsv:151
+msgid "Saia de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (rosaVermelha)
+#: server-data/db/items.tsv:152
+msgid "Rosa Vermelha"
+msgstr ""
+
+#. TRANSLATORS: nome do item (rosaBranca)
+#: server-data/db/items.tsv:153
+msgid "Rosa Branca"
+msgstr ""
+
+#. TRANSLATORS: nome do item (rosaVermelhaEscura)
+#: server-data/db/items.tsv:154
+msgid "Rosa Vermelha Escura"
+msgstr ""
+
+#. TRANSLATORS: nome do item (rosaRosa)
+#: server-data/db/items.tsv:155
+msgid "Rosa Rosa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (rosaAmarela)
+#: server-data/db/items.tsv:156
+msgid "Rosa Amarela"
+msgstr ""
+
+#. TRANSLATORS: nome do item (rosaPreta)
+#: server-data/db/items.tsv:157
+msgid "Rosa Preta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (rosaLaranja)
+#: server-data/db/items.tsv:158
+msgid "Rosa Laranja"
+msgstr ""
+
+#. TRANSLATORS: nome do item (rosaAzul)
+#: server-data/db/items.tsv:159
+msgid "Rosa Azul"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chapeuGraduacao)
+#: server-data/db/items.tsv:160
+msgid "Chapéu de Graduação"
+msgstr ""
+
+#. TRANSLATORS: nome do item (ervaMauva)
+#: server-data/db/items.tsv:161
+msgid "Erva Mauva"
+msgstr ""
+
+#. TRANSLATORS: nome do item (ervaCobalto)
+#: server-data/db/items.tsv:162
+msgid "Erva Cobalto"
+msgstr ""
+
+#. TRANSLATORS: nome do item (ervaGamboge)
+#: server-data/db/items.tsv:163
+msgid "Erva Gamboge"
+msgstr ""
+
+#. TRANSLATORS: nome do item (ervaAlizarina)
+#: server-data/db/items.tsv:164
+msgid "Erva Alizarina"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camiseta)
+#: server-data/db/items.tsv:165
+msgid "Camiseta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaCurta)
+#: server-data/db/items.tsv:166
+msgid "Camiseta Curta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tintaVermelha)
+#: server-data/db/items.tsv:167
+msgid "Tinta Vermelha"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tintaVerde)
+#: server-data/db/items.tsv:168
+msgid "Tinta Verde"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tintaAzulEscura)
+#: server-data/db/items.tsv:169
+msgid "Tinta Azul Escura"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tintaAmarela)
+#: server-data/db/items.tsv:170
+msgid "Tinta Amarela"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tintaAzulClara)
+#: server-data/db/items.tsv:171
+msgid "Tinta Azul Clara"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tintaRosa)
+#: server-data/db/items.tsv:172
+msgid "Tinta Rosa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tintaPreta)
+#: server-data/db/items.tsv:173
+msgid "Tinta Preta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tintaLaranja)
+#: server-data/db/items.tsv:174
+msgid "Tinta Laranja"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tintaRoxa)
+#: server-data/db/items.tsv:175
+msgid "Tinta Roxa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tintaVerdeEscura)
+#: server-data/db/items.tsv:176
+msgid "Tinta Verde Escura"
+msgstr ""
+
+#. TRANSLATORS: nome do item (perola)
+#: server-data/db/items.tsv:177
+msgid "Pérola"
+msgstr ""
+
+#. TRANSLATORS: nome do item (pilhaCinzas)
+#: server-data/db/items.tsv:178
+msgid "Pilha de Cinzas"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tunicaSeda)
+#: server-data/db/items.tsv:179
+msgid "Túnica de Seda"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chapeuDeserto)
+#: server-data/db/items.tsv:180
+msgid "Chapéu do Deserto"
+msgstr ""
+
+#. TRANSLATORS: nome do item (faixaAlgodao)
+#: server-data/db/items.tsv:181
+msgid "Faixa de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (boneGm)
+#: server-data/db/items.tsv:182
+msgid "Boné GM"
+msgstr ""
+
+#. TRANSLATORS: nome do item (botasAlgodao)
+#: server-data/db/items.tsv:183
+msgid "Botas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (raiz)
+#: server-data/db/items.tsv:184
+msgid "Raiz"
+msgstr ""
+
+#. TRANSLATORS: nome do item (luvasAlgodao)
+#: server-data/db/items.tsv:185
+msgid "Luvas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (hasteRosa)
+#: server-data/db/items.tsv:186
+msgid "Haste Rosa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chapeuFofinho)
+#: server-data/db/items.tsv:187
+msgid "Chapeu Fofinho"
+msgstr ""
+
+#. TRANSLATORS: nome do item (flechaTerranite)
+#: server-data/db/items.tsv:188
+msgid "Flecha de Terranite"
+msgstr ""
+
+#. TRANSLATORS: nome do item (elixirSabedoria)
+#: server-data/db/items.tsv:189
+msgid "Elixir da Sabedoria"
+msgstr ""
+
+#. TRANSLATORS: nome do item (osso)
+#: server-data/db/items.tsv:190
+msgid "Osso"
+msgstr ""
+
+#. TRANSLATORS: nome do item (almaDeJackO)
+#: server-data/db/items.tsv:191
+msgid "Alma de JackO"
+msgstr ""
+
+#. TRANSLATORS: nome do item (flecha)
+#: server-data/db/items.tsv:192
+msgid "Flecha"
+msgstr ""
+
+#. TRANSLATORS: nome do item (arco)
+#: server-data/db/items.tsv:193
+msgid "Arco"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisaAlgodao)
+#: server-data/db/items.tsv:194
+msgid "Camisa de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (orelhasLebre)
+#: server-data/db/items.tsv:195
+msgid "Orelhas de Lebre"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisaVermelhaAlgodao)
+#: server-data/db/items.tsv:196
+msgid "Camisa Vermelha de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisaVerdeAlgodao)
+#: server-data/db/items.tsv:197
+msgid "Camisa Verde de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisaAzulEscuraAlgodao)
+#: server-data/db/items.tsv:198
+msgid "Camisa Azul Escura de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisaAmarelaAlgodao)
+#: server-data/db/items.tsv:199
+msgid "Camisa Amarela de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisaAzulClaraAlgodao)
+#: server-data/db/items.tsv:200
+msgid "Camisa Azul Clara de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisaRosaAlgodao)
+#: server-data/db/items.tsv:201
+msgid "Camisa Rosa de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisaPretaAlgodao)
+#: server-data/db/items.tsv:202
+msgid "Camisa Preta de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisaLaranjaAlgodao)
+#: server-data/db/items.tsv:203
+msgid "Camisa Laranja de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisaRoxaAlgodao)
+#: server-data/db/items.tsv:204
+msgid "Camisa Roxa de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisaVerdeEscuraAlgodao)
+#: server-data/db/items.tsv:205
+msgid "Camisa Verde Escura de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterVermelhoDecoteV)
+#: server-data/db/items.tsv:206
+msgid "Suéter Vermelho com Decote em V"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterVerdeDecoteV)
+#: server-data/db/items.tsv:207
+msgid "Suéter Verde com Decote em V"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterAzulEscuroDecoteV)
+#: server-data/db/items.tsv:208
+msgid "Suéter Azul Escuro com Decote em V"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterAmareloDecoteV)
+#: server-data/db/items.tsv:209
+msgid "Suéter Amarelo com Decote em V"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterAzulClaroDecoteV)
+#: server-data/db/items.tsv:210
+msgid "Suéter Azul Claro com Decote em V"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterRosaDecoteV)
+#: server-data/db/items.tsv:211
+msgid "Suéter Rosa com Decote em V"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterPretoDecoteV)
+#: server-data/db/items.tsv:212
+msgid "Suéter Preto com Decote em V"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterLaranjaDecoteV)
+#: server-data/db/items.tsv:213
+msgid "Suéter Laranja com Decote em V"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterRoxoDecoteV)
+#: server-data/db/items.tsv:214
+msgid "Suéter Roxo com Decote em V"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterVerdeEscuroDecoteV)
+#: server-data/db/items.tsv:215
+msgid "Suéter Verde Escuro com Decote em V"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterVermelhoGolaAlta)
+#: server-data/db/items.tsv:216
+msgid "Suéter Vermelho de Gola Alta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterVerdeGolaAlta)
+#: server-data/db/items.tsv:217
+msgid "Suéter Verde de Gola Alta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterAzulEscuroGolaAlta)
+#: server-data/db/items.tsv:218
+msgid "Suéter Azul Escura de Gola Alta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterAmareloGolaAlta)
+#: server-data/db/items.tsv:219
+msgid "Suéter Amarelo de Gola Alta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterAzulClaroGolaAlta)
+#: server-data/db/items.tsv:220
+msgid "Suéter Azul Claro de Gola Alta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterRosaGolaAlta)
+#: server-data/db/items.tsv:221
+msgid "Suéter Rosa de Gola Alta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterPretoGolaAlta)
+#: server-data/db/items.tsv:222
+msgid "Suéter Preto de Gola Alta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterLaranjaGolaAlta)
+#: server-data/db/items.tsv:223
+msgid "Suéter Laranja de Gola Alta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterRoxoGolaAlta)
+#: server-data/db/items.tsv:224
+msgid "Suéter Púrpura de Gola Alta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (sueterVerdeEscuroGolaAlta)
+#: server-data/db/items.tsv:225
+msgid "Suéter Verde Escuro de Gola Alta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tunicaVermelhaSeda)
+#: server-data/db/items.tsv:226
+msgid "Túnica Vermelha de Seda"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tunicaVerdeSeda)
+#: server-data/db/items.tsv:227
+msgid "Túnica Verde de Seda"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tunicaAzulEscuraSeda)
+#: server-data/db/items.tsv:228
+msgid "Túnica Azul Escura de Seda"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tunicaAmarelaSeda)
+#: server-data/db/items.tsv:229
+msgid "Túnica Amarela de Seda"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tunicaAzulClaraSeda)
+#: server-data/db/items.tsv:230
+msgid "Túnica Azul Clara de Seda"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tunicaRosaSeda)
+#: server-data/db/items.tsv:231
+msgid "Túnica Rosa de Seda"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tunicaPretaSeda)
+#: server-data/db/items.tsv:232
+msgid "Túnica Preta de Seda"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tunicaLaranjaSeda)
+#: server-data/db/items.tsv:233
+msgid "Túnica Laranja de Seda"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tunicaRoxaSeda)
+#: server-data/db/items.tsv:234
+msgid "Túnica Roxa de Seda"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tunicaVerdeEscuraSeda)
+#: server-data/db/items.tsv:235
+msgid "Túnica Verde Escura de Seda"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaVermelha)
+#: server-data/db/items.tsv:236
+msgid "Camiseta Vermelha"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaVerde)
+#: server-data/db/items.tsv:237
+msgid "Camiseta Verde"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaAzulEscura)
+#: server-data/db/items.tsv:238
+msgid "Camiseta Azul Escura"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaAmarela)
+#: server-data/db/items.tsv:239
+msgid "Camiseta Amarela"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaAzulClara)
+#: server-data/db/items.tsv:240
+msgid "Camiseta Azul Clara"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaRosa)
+#: server-data/db/items.tsv:241
+msgid "Camiseta Rosa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaPreta)
+#: server-data/db/items.tsv:242
+msgid "Camiseta Preta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaLaranja)
+#: server-data/db/items.tsv:243
+msgid "Camiseta Laranja"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaRoxa)
+#: server-data/db/items.tsv:244
+msgid "Camiseta Roxa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaVerdeEscura)
+#: server-data/db/items.tsv:245
+msgid "Camiseta Verde Escura"
+msgstr ""
+
+#. TRANSLATORS: nome do item (saiaVermelhaAlgodao)
+#: server-data/db/items.tsv:246
+msgid "Saia Vermelha de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (saiaVerdeAlgodao)
+#: server-data/db/items.tsv:247
+msgid "Saia Verde de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (saiaAzulEscuraAlgodao)
+#: server-data/db/items.tsv:248
+msgid "Saia Azul Escura de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (saiaAmarelaAlgodao)
+#: server-data/db/items.tsv:249
+msgid "Saia Amarela de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (saiaAzulClaraAlgodao)
+#: server-data/db/items.tsv:250
+msgid "Saia Azul Clara de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (saiaRosaAlgodao)
+#: server-data/db/items.tsv:251
+msgid "Saia Rosa de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (saiaPretaAlgodao)
+#: server-data/db/items.tsv:252
+msgid "Saia Preta de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (saiaLaranjaAlgodao)
+#: server-data/db/items.tsv:253
+msgid "Saia Laranja de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (saiaRoxaAlgodao)
+#: server-data/db/items.tsv:254
+msgid "Saia Roxa de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (saiaVerdeEscuraAlgodao)
+#: server-data/db/items.tsv:255
+msgid "Saia Verde Escura de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (shortVermelhoAlgodao)
+#: server-data/db/items.tsv:256
+msgid "Short Vermelho de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (shortVerdeAlgodao)
+#: server-data/db/items.tsv:257
+msgid "Short Verde de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (shortAzulEscuroAlgodao)
+#: server-data/db/items.tsv:258
+msgid "Short Azul Escuro de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (shortAmareloAlgodao)
+#: server-data/db/items.tsv:259
+msgid "Short Amarelo de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (shortAzulClaroAlgodao)
+#: server-data/db/items.tsv:260
+msgid "Short Azul Claro de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (shortRosaAlgodao)
+#: server-data/db/items.tsv:261
+msgid "Short Rosa de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (shortPretoAlgodao)
+#: server-data/db/items.tsv:262
+msgid "Short Preto de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (shortLaranjaAlgodao)
+#: server-data/db/items.tsv:263
+msgid "Short Laranja de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (shortRoxoAlgodao)
+#: server-data/db/items.tsv:264
+msgid "Short Roxo de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (shortVerdeEscuroAlgodao)
+#: server-data/db/items.tsv:265
+msgid "Short Verde Escuro de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaCurtaVermelha)
+#: server-data/db/items.tsv:266
+msgid "Camiseta Curta Vermelha"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaCurtaVerde)
+#: server-data/db/items.tsv:267
+msgid "Camiseta Curta Verde"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaCurtaAzulEscura)
+#: server-data/db/items.tsv:268
+msgid "Camiseta Curta Azul Escura"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaCurtaAmarela)
+#: server-data/db/items.tsv:269
+msgid "Camiseta Curta Amarela"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaCurtaAzulClara)
+#: server-data/db/items.tsv:270
+msgid "Camiseta Curta Azul Clara"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaCurtaRosa)
+#: server-data/db/items.tsv:271
+msgid "Camiseta Curta Rosa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaCurtaPreta)
+#: server-data/db/items.tsv:272
+msgid "Camiseta Curta Preta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaCurtaLaranja)
+#: server-data/db/items.tsv:273
+msgid "Camiseta Curta Laranja"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaCurtaRoxa)
+#: server-data/db/items.tsv:274
+msgid "Camiseta Curta Roxa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (camisetaCurtaVerdeEscura)
+#: server-data/db/items.tsv:275
+msgid "Camiseta Curta Verde Escura"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chapeuDesertoVermelho)
+#: server-data/db/items.tsv:276
+msgid "Chapéu do Deserto Vermelho"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chapeuDesertoVerde)
+#: server-data/db/items.tsv:277
+msgid "Chapéu do Deserto Verde"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chapeuDesertoAzulEscuro)
+#: server-data/db/items.tsv:278
+msgid "Chapéu do Deserto Azul Escuro"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chapeuDesertoAmarelo)
+#: server-data/db/items.tsv:279
+msgid "Chapéu do Deserto Amarelo"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chapeuDesertoAzulClaro)
+#: server-data/db/items.tsv:280
+msgid "Chapéu do Deserto Azul Claro"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chapeuDesertoRosa)
+#: server-data/db/items.tsv:281
+msgid "Chapéu do Deserto Rosa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chapeuDesertoPreto)
+#: server-data/db/items.tsv:282
+msgid "Chapéu do Deserto Preto"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chapeuDesertoLaranja)
+#: server-data/db/items.tsv:283
+msgid "Chapéu do Deserto Laranja"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chapeuDesertoRoxo)
+#: server-data/db/items.tsv:284
+msgid "Chapéu do Deserto Roxo"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chapeuDesertoVerdeEscuro)
+#: server-data/db/items.tsv:285
+msgid "Chapéu do Deserto Verde Escuro"
+msgstr ""
+
+#. TRANSLATORS: nome do item (faixaTradicionalVermelha)
+#: server-data/db/items.tsv:286
+msgid "Faixa Tradicional Vermelha"
+msgstr ""
+
+#. TRANSLATORS: nome do item (faixaTradicionalVerde)
+#: server-data/db/items.tsv:287
+msgid "Faixa Tradicional Verde"
+msgstr ""
+
+#. TRANSLATORS: nome do item (faixaTradicionalAzulEscura)
+#: server-data/db/items.tsv:288
+msgid "Faixa Tradicional Azul escura"
+msgstr ""
+
+#. TRANSLATORS: nome do item (faixaTradicionalAmarela)
+#: server-data/db/items.tsv:289
+msgid "Faixa Tradicional Amarela"
+msgstr ""
+
+#. TRANSLATORS: nome do item (faixaTradicionalAzulClara)
+#: server-data/db/items.tsv:290
+msgid "Faixa Tradicional Azul Clara"
+msgstr ""
+
+#. TRANSLATORS: nome do item (faixaTradicionalRosa)
+#: server-data/db/items.tsv:291
+msgid "Faixa Tradicional Rosa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (faixaTradicionalPreta)
+#: server-data/db/items.tsv:292
+msgid "Faixa Tradicional Preta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (faixaTradicionalLaranja)
+#: server-data/db/items.tsv:293
+msgid "Faixa Tradicional Laranja"
+msgstr ""
+
+#. TRANSLATORS: nome do item (faixaTradicionalRoxa)
+#: server-data/db/items.tsv:294
+msgid "Faixa Tradicional Roxa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (faixaTradicionalVerdeEscura)
+#: server-data/db/items.tsv:295
+msgid "Faixa Tradicional Verde Escura"
+msgstr ""
+
+#. TRANSLATORS: nome do item (botasVermelhasAlgodao)
+#: server-data/db/items.tsv:296
+msgid "Botas Vermelhas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (botasVerdesAlgodao)
+#: server-data/db/items.tsv:297
+msgid "Botas Verdes de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (botasAzulEscurasAlgodao)
+#: server-data/db/items.tsv:298
+msgid "Botas Azul Escuras de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (botasAmarelasAlgodao)
+#: server-data/db/items.tsv:299
+msgid "Botas Amarelas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (botasAzulClarasAlgodao)
+#: server-data/db/items.tsv:300
+msgid "Botas Azul Claras de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (botasRosasAlgodao)
+#: server-data/db/items.tsv:301
+msgid "Botas Rosas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (botasPretasAlgodao)
+#: server-data/db/items.tsv:302
+msgid "Botas Pretas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (botasLaranjasAlgodao)
+#: server-data/db/items.tsv:303
+msgid "Botas Laranjas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (botasRoxasAlgodao)
+#: server-data/db/items.tsv:304
+msgid "Botas Roxas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (botasVerdeEscurasAlgodao)
+#: server-data/db/items.tsv:305
+msgid "Botas Verde Escuras de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (luvasVermelhasAlgodao)
+#: server-data/db/items.tsv:306
+msgid "Luvas Vermelhas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (luvasVerdesAlgodao)
+#: server-data/db/items.tsv:307
+msgid "Luvas Verdes de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (luvasAzulEscurasAlgodao)
+#: server-data/db/items.tsv:308
+msgid "Luvas Azul Escuras de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (luvasAmarelasAlgodao)
+#: server-data/db/items.tsv:309
+msgid "Luvas Amarelas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (luvasAzulClarasAlgodao)
+#: server-data/db/items.tsv:310
+msgid "Luvas Azul Claras de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (luvasRosasAlgodao)
+#: server-data/db/items.tsv:311
+msgid "Luvas Rosas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (luvasPretasAlgodao)
+#: server-data/db/items.tsv:312
+msgid "Luvas Pretas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (luvasLaranjasAlgodao)
+#: server-data/db/items.tsv:313
+msgid "Luvas Laranjas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (luvasRoxasAlgodao)
+#: server-data/db/items.tsv:314
+msgid "Luvas Roxas de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (luvasVerdeEscurasAlgodao)
+#: server-data/db/items.tsv:315
+msgid "Luvas Verde Escuras de Algodão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (miniSaiaVermelhaAlgodao)
+#: server-data/db/items.tsv:316
+msgid "Minisaia Vermelha"
+msgstr ""
+
+#. TRANSLATORS: nome do item (miniSaiaVerdeAlgodao)
+#: server-data/db/items.tsv:317
+msgid "Minisaia Verde"
+msgstr ""
+
+#. TRANSLATORS: nome do item (miniSaiaAzulEscuraAlgodao)
+#: server-data/db/items.tsv:318
+msgid "Minisaia Azul Escura"
+msgstr ""
+
+#. TRANSLATORS: nome do item (miniSaiaAmarelaAlgodao)
+#: server-data/db/items.tsv:319
+msgid "Minisaia Amarela"
+msgstr ""
+
+#. TRANSLATORS: nome do item (miniSaiaAzulClaraAlgodao)
+#: server-data/db/items.tsv:320
+msgid "Minisaia Azul Clara"
+msgstr ""
+
+#. TRANSLATORS: nome do item (miniSaiaRosaAlgodao)
+#: server-data/db/items.tsv:321
+msgid "Minisaia Rosa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (miniSaiaPretaAlgodao)
+#: server-data/db/items.tsv:322
+msgid "Minisaia Preta"
+msgstr ""
+
+#. TRANSLATORS: nome do item (miniSaiaLaranjaAlgodao)
+#: server-data/db/items.tsv:323
+msgid "Minisaia Laranja"
+msgstr ""
+
+#. TRANSLATORS: nome do item (miniSaiaRoxaAlgodao)
+#: server-data/db/items.tsv:324
+msgid "Minisaia Roxa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (miniSaiaVerdeEscuraAlgodao)
+#: server-data/db/items.tsv:325
+msgid "Minisaia Verde Escura"
+msgstr ""
+
+#. TRANSLATORS: nome do item (orelhasVermelhasLebre)
+#: server-data/db/items.tsv:326
+msgid "Orelhas Vermelhas de Lebre"
+msgstr ""
+
+#. TRANSLATORS: nome do item (orelhasVerdesLebre)
+#: server-data/db/items.tsv:327
+msgid "Orelhas Verdes de Lebre"
+msgstr ""
+
+#. TRANSLATORS: nome do item (orelhasAzulEscurasLebre)
+#: server-data/db/items.tsv:328
+msgid "Orelhas Azul Escuras de Lebre"
+msgstr ""
+
+#. TRANSLATORS: nome do item (orelhasAmarelasLebre)
+#: server-data/db/items.tsv:329
+msgid "Orelhas Amarelas de Lebre"
+msgstr ""
+
+#. TRANSLATORS: nome do item (orelhasAzulClarasLebre)
+#: server-data/db/items.tsv:330
+msgid "Orelhas Azul Claras de Lebre"
+msgstr ""
+
+#. TRANSLATORS: nome do item (orelhasRosasLebre)
+#: server-data/db/items.tsv:331
+msgid "Orelhas Rosas de Lebre"
+msgstr ""
+
+#. TRANSLATORS: nome do item (orelhasPretasLebre)
+#: server-data/db/items.tsv:332
+msgid "Orelhas Pretas de Lebre"
+msgstr ""
+
+#. TRANSLATORS: nome do item (orelhasLaranjasLebre)
+#: server-data/db/items.tsv:333
+msgid "Orelhas Laranjas de Lebre"
+msgstr ""
+
+#. TRANSLATORS: nome do item (orelhasRoxasLebre)
+#: server-data/db/items.tsv:334
+msgid "Orelhas Roxas de Lebre"
+msgstr ""
+
+#. TRANSLATORS: nome do item (orelhasVerdeEscurasLebre)
+#: server-data/db/items.tsv:335
+msgid "Orelhas Verde Escuras de Lebre"
+msgstr ""
+
+#. TRANSLATORS: nome do item (calcaVermelhaAlgodao)
+#: server-data/db/items.tsv:336
+msgid "calcaAlgodaoVermelho"
+msgstr ""
+
+#. TRANSLATORS: nome do item (calcaVerdeAlgodao)
+#: server-data/db/items.tsv:337
+msgid "calcaAlgodaoVerde"
+msgstr ""
+
+#. TRANSLATORS: nome do item (calcaAzulEscuraAlgodao)
+#: server-data/db/items.tsv:338
+msgid "calcaAlgodaoAzulescuro"
+msgstr ""
+
+#. TRANSLATORS: nome do item (calcaAmarelaAlgodao)
+#: server-data/db/items.tsv:339
+msgid "calcaAlgodaoAmarelo"
+msgstr ""
+
+#. TRANSLATORS: nome do item (calcaAzulClaraAlgodao)
+#: server-data/db/items.tsv:340
+msgid "calcaAlgodaoAzulClaro"
+msgstr ""
+
+#. TRANSLATORS: nome do item (calcaRosaAlgodao)
+#: server-data/db/items.tsv:341
+msgid "calcaAlgodaoRosa"
+msgstr ""
+
+#. TRANSLATORS: nome do item (calcaPretaAlgodao)
+#: server-data/db/items.tsv:342
+msgid "calcaAlgodaoPreto"
+msgstr ""
+
+#. TRANSLATORS: nome do item (calcaLaranjaAlgodao)
+#: server-data/db/items.tsv:343
+msgid "calcaAlgodaoLaranja"
+msgstr ""
+
+#. TRANSLATORS: nome do item (calcaRoxaAlgodao)
+#: server-data/db/items.tsv:344
+msgid "calcaAlgodaoRoxo"
+msgstr ""
+
+#. TRANSLATORS: nome do item (calcaVerdeEscuraAlgodao)
+#: server-data/db/items.tsv:345
+msgid "calcaAlgodaoVerdeEscuro"
+msgstr ""
+
+#. TRANSLATORS: nome do item (chaveBau)
+#: server-data/db/items.tsv:346
+msgid "chaveBau"
+msgstr ""
+
+#. TRANSLATORS: nome do item (frascoVazio)
+#: server-data/db/items.tsv:347
+msgid "Frasco Vazio"
+msgstr ""
+
+#. TRANSLATORS: nome do item (venenoDeNinfas)
+#: server-data/db/items.tsv:348
+msgid "Veneno de Ninfas"
+msgstr ""
+
+#. TRANSLATORS: nome do item (cestaMacas)
+#: server-data/db/items.tsv:349
+msgid "Cesta de Maçãs"
+msgstr ""
+
+#. TRANSLATORS: nome do item (tortaMaca)
+#: server-data/db/items.tsv:350
+msgid "Torta de Maçã"
+msgstr ""
+
+#. TRANSLATORS: nome do item (roloMacarrao)
+#: server-data/db/items.tsv:351
+msgid "Rolo de Macarrão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (facao)
+#: server-data/db/items.tsv:352
+msgid "Facão"
+msgstr ""
+
+#. TRANSLATORS: nome do item (miniSaiaAlgodao)
+#: server-data/db/items.tsv:353
+msgid "Mini Saia"
+msgstr ""
+
+#. TRANSLATORS: nome do item (lascaRocha)
+#: server-data/db/items.tsv:354
+msgid "Lasca de Rocha"
+msgstr ""
+
+#. TRANSLATORS: nome do item (bilheteMagico)
+#: server-data/db/items.tsv:355
+msgid "bilheteMagico"
+msgstr ""
+
+#. TRANSLATORS: nome do item (favoMel)
+#: server-data/db/items.tsv:356
+msgid "Favo de Mel"
+msgstr ""
+
+#. TRANSLATORS: nome do item (ferraoAbelha)
+#: server-data/db/items.tsv:357
+msgid "Ferrão de Abelha"
+msgstr ""
+
+#. TRANSLATORS: nome do item (queijo)
+#: server-data/db/items.tsv:358
+msgid "Queijo"
+msgstr ""
+
+#. TRANSLATORS: nome do item (cartaNecromante)
+#: server-data/db/items.tsv:359
+msgid "cartaNecromante"
+msgstr ""
+
+#. TRANSLATORS: nome do item (cartaNinja)
+#: server-data/db/items.tsv:360
+msgid "cartaNinja"
+msgstr ""
+
+#. TRANSLATORS: nome do item (dentesRato)
+#: server-data/db/items.tsv:361
+msgid "Dentes de Rato"
+msgstr ""
+
+#. TRANSLATORS: nome do item (caldaRato)
+#: server-data/db/items.tsv:362
+msgid "Calda de Rato"
+msgstr ""
+
+#. TRANSLATORS: nome do item (grimoriumAzul)
+#: server-data/db/items.tsv:363
+msgid "Grimorium Azul"
+msgstr ""
+
+#. TRANSLATORS: nome do item (grimoriumPurpura)
+#: server-data/db/items.tsv:364
+msgid "Grimorium Púrpura"
+msgstr ""
+
+#. TRANSLATORS: nome do item (grimoriumNegro)
+#: server-data/db/items.tsv:365
+msgid "Grimorium Negro"
+msgstr ""
+
+#. TRANSLATORS: nome do item (grimoriumVerde)
+#: server-data/db/items.tsv:366
+msgid "Grimorium Verde"
+msgstr ""
+
+#. TRANSLATORS: nome do item (grimoriumRubro)
+#: server-data/db/items.tsv:367
+msgid "Grimorium Rubro"
+msgstr ""
+
+#. TRANSLATORS: nome do item (grimoriumBranco)
+#: server-data/db/items.tsv:368
+msgid "Grimorium Branco"
+msgstr ""
+
+#. TRANSLATORS: nome do item (corda)
+#: server-data/db/items.tsv:369
+msgid "Corda"
+msgstr ""
+
+#. TRANSLATORS: nome do item (calcaAlgodao)
+#: server-data/db/items.tsv:370
+msgid "calcaAlgodao"
+msgstr ""
+
+#. TRANSLATORS: nome do item (flechaEnvenenada)
+#: server-data/db/items.tsv:371
+msgid "Flecha (Envenenada)"
+msgstr ""
+
+#. TRANSLATORS: nome do item (flechaFerroEnvenenada)
+#: server-data/db/items.tsv:372
+msgid "Flecha de Ferro (Envenenada)"
+msgstr ""
+
+#. TRANSLATORS: nome do item (penaDeAnjo)
+#: server-data/db/items.tsv:373
+msgid "Pena de Anjo"
+msgstr ""
+
+#. TRANSLATORS: nome do item (ovoEscorpiao)
+#: server-data/db/items.tsv:374
+msgid "Ovo de Escorpião"
+msgstr ""
+
+#. TRANSLATORS: nome do item (ovoMorcego)
+#: server-data/db/items.tsv:375
+msgid "Ovo de Morcego"
+msgstr ""
+
+#. TRANSLATORS: nome do item (ovoAbelha)
+#: server-data/db/items.tsv:376
+msgid "Ovo de Abelha"
 msgstr ""
 
 #: addons/gdMana/client/dialogBox.tscn
@@ -183,62 +1453,63 @@ msgid "Next"
 msgstr ""
 
 #: addons/gdMana/client/dialogBox.tscn
+#: addons/gdMana/client/pageBox.tscn
 msgid "Close"
-msgstr ""
-
-#: addons/manaGlade/tmwSplashText.gd
-msgid "dodge"
-msgstr ""
-
-#: addons/manaGlade/tmwSplashText.gd
-msgid "miss"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
 msgid "Full screen 3x (F11)"
 msgstr ""
 
-#: addons/manaGlade/tmwWorld.gd
+#: addons/manaGlade/tmwSplashText.gd:91
+msgid "dodge"
+msgstr ""
+
+#: addons/manaGlade/tmwSplashText.gd:91
+msgid "miss"
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd:383
 msgid "level %d!"
 msgstr ""
 
-#: addons/manaGlade/tmwWorld.gd
-msgid "Item belongs to someone else."
-msgstr ""
-
-#: addons/manaGlade/tmwWorld.gd
+#: addons/manaGlade/tmwWorld.gd:393
 msgid "Item is too heavy."
 msgstr ""
 
-#: addons/manaGlade/tmwWorld.gd
+#: addons/manaGlade/tmwWorld.gd:394
 msgid "Inventory is full."
 msgstr ""
 
-#: addons/manaGlade/tmwWorld.gd
+#: addons/manaGlade/tmwWorld.gd:395
 msgid "Stack is too big."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwDeathNotice.gd
+#: addons/manaGlade/tmwWorld.gd:396
+msgid "Item belongs to someone else."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwDeathNotice.gd:21
 msgid "You are dead."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwDeathNotice.gd
+#: addons/manaGlade/ui/tmwDeathNotice.gd:22
 msgid "We regret to inform you that your character was killed in battle."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwDeathNotice.gd
+#: addons/manaGlade/ui/tmwDeathNotice.gd:23
 msgid "You are not that alive anymore."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwDeathNotice.gd
+#: addons/manaGlade/ui/tmwDeathNotice.gd:24
 msgid "Game Over!"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwDeathNotice.gd
+#: addons/manaGlade/ui/tmwDeathNotice.gd:25
 msgid "Insert coin to continue."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwDeathNotice.gd
+#: addons/manaGlade/ui/tmwDeathNotice.gd:26
 msgid "You're not dead yet. You're just resting."
 msgstr ""
 
@@ -250,69 +1521,73 @@ msgstr ""
 msgid "Inventory (right-click: drop 1, Shift: all)"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStatusBars.gd
-msgid "Level %d · %d status points (F2)"
+#: addons/manaGlade/ui/tmwStats.gd:37
+msgid "+"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStatusBars.gd
-msgid "invincible"
+#: addons/manaGlade/ui/tmwStats.gd:55
+msgid "%d points to spend"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStatusBars.gd
-msgid "HP %d/%d"
+#: addons/manaGlade/ui/tmwStats.gd:57
+msgid "Strength"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStatusBars.gd
-msgid "MP %d/%d"
+#: addons/manaGlade/ui/tmwStats.gd:57
+msgid "Agility"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStatusBars.gd
-msgid "Exp %d/%d (%.1f%%)"
+#: addons/manaGlade/ui/tmwStats.gd:57
+msgid "Vitality"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStatusBars.gd
-msgid "Exp %d (maximum level)"
+#: addons/manaGlade/ui/tmwStats.gd:57
+msgid "Intelligence"
 msgstr ""
 
-msgid "TMW Godot"
+#: addons/manaGlade/ui/tmwStats.gd:57
+msgid "Dexterity"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStats.gd:57
+msgid "Luck"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStats.gd:63
+msgid "%d pts"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwStats.gd:63
+msgid "max."
 msgstr ""
 
 #: addons/manaGlade/ui/tmwStats.tscn
 msgid "Attributes (F2)"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd
-msgid "%d points to spend"
+#: addons/manaGlade/ui/tmwStatusBars.gd:34
+msgid "Level %d · %d status points (F2)"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd
-msgid "Strength"
+#: addons/manaGlade/ui/tmwStatusBars.gd:36
+msgid "invincible"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd
-msgid "Agility"
+#: addons/manaGlade/ui/tmwStatusBars.gd:38
+msgid "HP %d/%d"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd
-msgid "Vitality"
+#: addons/manaGlade/ui/tmwStatusBars.gd:40
+msgid "MP %d/%d"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd
-msgid "Intelligence"
+#: addons/manaGlade/ui/tmwStatusBars.gd:44
+msgid "Exp %d/%d (%.1f%%)"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd
-msgid "Dexterity"
+#: addons/manaGlade/ui/tmwStatusBars.gd:46
+msgid "Exp %d (maximum level)"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd
-msgid "Luck"
-msgstr ""
-
-#: addons/manaGlade/ui/tmwStats.gd
-msgid "%d pts"
-msgstr ""
-
-#: addons/manaGlade/ui/tmwStats.gd
-msgid "max."
+msgid "gdMana - Mana GlaDe"
 msgstr ""
