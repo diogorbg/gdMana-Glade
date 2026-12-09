@@ -461,7 +461,7 @@
 		<sprite>chest-warlordplate-male.xml</sprite>
 	</npc>
 	<npc id="602"> <!-- Guarda de Froz -->
-		<sprite>player_male_base.xml</sprite>>
+		<sprite>player_male_base.xml</sprite>
 		<sprite>leg-assassin-male.xml</sprite>
 		<sprite>feet-furboots-male.xml</sprite>
 		<sprite>equipment/hands/hands-gloves-generic-male.xml</sprite>
