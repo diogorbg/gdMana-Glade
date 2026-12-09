@@ -557,6 +557,12 @@ func _ovos() -> void:
 	var tabela := PlayerServer.expTable
 	var varExp := ITEM_OvoMonstro.varExp(ABELHA)
 	checa(Registry.varDef(varExp) != null and p1.getVar(varExp) == 0, 'cada ovo tem a variável da exp (%s)' % varExp)
+	var ovosOk := true
+	for o in [Enums.Item.ovoAbelha, Enums.Item.ovoEscorpiao, Enums.Item.ovoMorcego]:
+		var classe: int = o - ITEM_OvoMonstro.OVO_BASE
+		ovosOk = ovosOk and ItemUse.scriptOf(o) is ITEM_OvoMonstro and Registry.getMob(classe) != null \
+			and Registry.varDef(ITEM_OvoMonstro.varExp(classe)) != null
+	checa(ovosOk, 'os ovos de abelha, escorpião e morcego chamam o monstro deles e têm a exp')
 	checa(ITEM_OvoMonstro.nivel(ABELHA, 0) == 5 and ITEM_OvoMonstro.nivel(ABELHA, tabela[4] - 1) == 5
 		and ITEM_OvoMonstro.nivel(ABELHA, tabela[4]) == 6 and ITEM_OvoMonstro.nivel(ABELHA, tabela[4] + tabela[5]) == 7,
 		'o nível começa no da abelha (5) e sobe pela tabela do jogador')

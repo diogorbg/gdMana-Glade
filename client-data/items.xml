@@ -2690,6 +2690,20 @@
 		type="generic"
 		weight="1"
 	/>
+	<item id="9003"
+		image="use-food-snake-egg.png|W:#f0d8c0;R:#4a1808;G:#c04020"
+		name="Ovo de Escorpião"
+		description="Um ovo de casca dura e áspera. Algo arranha por dentro."
+		type="generic"
+		weight="1"
+	/>
+	<item id="9017"
+		image="use-food-snake-egg.png|W:#d8d0e0;R:#201828;G:#6a4a8a"
+		name="Ovo de Morcego"
+		description="Um ovo escuro e frio, que parece fugir da luz."
+		type="generic"
+		weight="1"
+	/>
 	<item id="9049"
 		image="use-food-snake-egg.png|W:#f8e8a0;R:#3a2810;G:#e0b020"
 		name="Ovo de Abelha"

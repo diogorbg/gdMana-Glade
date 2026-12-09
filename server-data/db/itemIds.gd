@@ -282,5 +282,7 @@ enum Item {
 	flechaEnvenenada = 3418,
 	flechaFerroEnvenenada = 3419,
 	penaDeAnjo = 3436,
+	ovoEscorpiao = 9003,
+	ovoMorcego = 9017,
 	ovoAbelha = 9049,
 }

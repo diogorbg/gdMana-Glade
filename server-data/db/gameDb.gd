@@ -10,6 +10,8 @@ var useScripts: Dictionary[Enums.Item, Script] = {
 	Enums.Item.elixirSabedoria: ITEM_ElixirSabedoria,
 	Enums.Item.grimoriumVerde: ITEM_GrimoriumVerde,
 	Enums.Item.ovoAbelha: ITEM_OvoMonstro,
+	Enums.Item.ovoEscorpiao: ITEM_OvoMonstro,
+	Enums.Item.ovoMorcego: ITEM_OvoMonstro,
 }
 
 ## Os Pontos de Monstro (os do Igor) são a exp ganha dividida por isto, de 1 a
