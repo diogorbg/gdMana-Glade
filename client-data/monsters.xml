@@ -94,7 +94,7 @@ Ou um comentário de alguem.
 <sprite>acessorios/slime-seajelly.xml|#9092B9,9DB4D4,F8F9FA</sprite>
 </monster>
 <monster id="15" name="Morcego" summon="morcego">
-<sprite>monster-bat.xml</sprite>
+<sprite>monsters/monster-bat.xml</sprite>
 <sound event="die">bat-dying1.ogg</sound>
 <sound event="hit">bat-hit1.ogg</sound>
 </monster>
