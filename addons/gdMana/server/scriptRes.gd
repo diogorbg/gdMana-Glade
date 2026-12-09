@@ -38,8 +38,9 @@ var _original: ScriptRes
 var channel: DialogChannel:
 	get: return player.channel if player and player.currentNpc == original else null
 
-## O nome mostrado: o ScriptNode.displayName, que o Map copia no _ready. No
-## script de item, o class_name.
+## O nome mostrado. O script pode dá-lo no _init() (`name = 'Fulano'`); o
+## ScriptNode.displayName, se houver, vale mais. Sem nenhum dos dois, o nome do
+## nó ou, no script de item, o class_name.
 var name: String
 
 ## Pausas da conversa, para achar as repetidas (ver next() e close()).
