@@ -7,4 +7,4 @@
 {ovos}
 
 O companheiro cresce com a exp: a dos monstros que ele derrota e uma parte da
-sua. Dois ovos da mesma espécie dividem o mesmo nível.
+sua. Cada companheiro é único: um ovo da mesma espécie chama o mesmo.

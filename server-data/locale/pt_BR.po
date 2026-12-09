@@ -90,104 +90,108 @@ msgstr "(Clique em nós para continuar a introdução.)"
 msgid "Click on the NPCs (Non-Player Characters) around you to continue the introduction."
 msgstr "Clique nos NPCs (Personagens Não Jogáveis) ao seu redor para continuar a introdução."
 
-#: server-data/npcs/larneSimples.gd:22
+#: server-data/npcs/larneSimples.gd:27
 msgid "Larne: Take good care of your Green Grimorium. The forest speaks through it."
 msgstr "Larne: Cuide bem do seu Grimorium Verde. A floresta fala por ele."
 
-#: server-data/npcs/larneSimples.gd:25
+#: server-data/npcs/larneSimples.gd:30
 msgid "How are my companions doing?"
 msgstr "Como estão os meus companheiros?"
 
-#: server-data/npcs/larneSimples.gd:27
+#: server-data/npcs/larneSimples.gd:32
 msgid "See you."
 msgstr "Até mais."
 
-#: server-data/npcs/larneSimples.gd:32
+#: server-data/npcs/larneSimples.gd:37
 msgid "You see a man in armor made of plants."
 msgstr "Você vê um homem de armadura feita com plantas."
 
-#: server-data/npcs/larneSimples.gd:35
+#: server-data/npcs/larneSimples.gd:40
 msgid "Larne: Hello, {player}. I am Larne, the Master of the Druids of the World of Mana."
 msgstr "Larne: Olá, {player}. Eu sou Larne, o Mestre dos Druidas e das Druidesas do Mundo de Mana."
 
-#: server-data/npcs/larneSimples.gd:37
+#: server-data/npcs/larneSimples.gd:42
 msgid "Larne: Please don't hurt these fairies."
 msgstr "Larne: Por favor, não machuque estas fadas."
 
-#: server-data/npcs/larneSimples.gd:41
+#: server-data/npcs/larneSimples.gd:46
 msgid "Can you teach me the secrets of the forest?"
 msgstr "Pode me ensinar os segredos da floresta?"
 
-#: server-data/npcs/larneSimples.gd:43
+#: server-data/npcs/larneSimples.gd:48
 msgid "I'm just passing by."
 msgstr "Só estou de passagem."
 
-#: server-data/npcs/larneSimples.gd:47
+#: server-data/npcs/larneSimples.gd:52
 msgid "Larne: Then go in peace, and tread carefully."
 msgstr "Larne: Então vá em paz, e pise com cuidado."
 
-#: server-data/npcs/larneSimples.gd:52
+#: server-data/npcs/larneSimples.gd:57
 msgid "Larne: Druids heal the wounded and know the potions. We are terrible on the front line, but no one stays standing for long without us."
 msgstr "Larne: Os druidas curam os feridos e conhecem as poções. Somos péssimos na linha de frente, mas ninguém fica de pé por muito tempo sem nós."
 
-#: server-data/npcs/larneSimples.gd:54
+#: server-data/npcs/larneSimples.gd:59
 msgid "Larne: Take this Green Grimorium. In it you will write down the secrets of the druids."
 msgstr "Larne: Tome este Grimorium Verde. Nele você vai anotar os segredos dos druidas."
 
-#: server-data/npcs/larneSimples.gd:59
+#: server-data/npcs/larneSimples.gd:64
 msgid "Larne: Open it whenever you want to remember what you have learned."
 msgstr "Larne: Abra-o sempre que quiser lembrar o que já aprendeu."
 
-#: server-data/npcs/larneSimples.gd:78
-msgid "max"
-msgstr "máx."
-
-#: server-data/npcs/larneSimples.gd:82
+#: server-data/npcs/larneSimples.gd:71
 msgid "Larne: You have no monster eggs. When you find one, bring it to me."
 msgstr "Larne: Você não tem nenhum ovo de monstro. Quando achar um, traga para eu ver."
 
-#: server-data/npcs/larneSimples.gd:85
+#: server-data/npcs/larneSimples.gd:74
 msgid "Larne: Let me see your eggs."
 msgstr "Larne: Deixe-me ver os seus ovos."
 
-#: server-data/npcs/larneSimples.gd:89
+#: server-data/npcs/larneSimples.gd:79
 msgid "Companions out at once (Vinculum): %d."
 msgstr "Companheiros fora ao mesmo tempo (Vinculum): %d."
 
-#: server-data/npcs/larneSimples.gd:91
+#: server-data/npcs/larneSimples.gd:81
 msgid "Without Vinculum, no egg opens for you."
 msgstr "Sem o Vinculum, nenhum ovo se abre para você."
 
-#: server-data/npcs/larneSimples.gd:93
+#: server-data/npcs/larneSimples.gd:83
 msgid "Egg"
 msgstr "Ovo"
 
-#: server-data/npcs/larneSimples.gd:93
+#: server-data/npcs/larneSimples.gd:83
 #: server-data/npcs/items/grimoriumVerde.gd:45
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:109
 msgid "Level"
 msgstr "Nível"
 
-#: server-data/npcs/larneSimples.gd:93
+#: server-data/npcs/larneSimples.gd:83
 msgid "Life"
 msgstr "Vida"
 
-#: server-data/npcs/larneSimples.gd:93
+#: server-data/npcs/larneSimples.gd:83
 msgid "Damage"
 msgstr "Dano"
 
-#: server-data/npcs/larneSimples.gd:93
+#: server-data/npcs/larneSimples.gd:83
 msgid "Defense"
 msgstr "Defesa"
 
-#: server-data/npcs/larneSimples.gd:93
+#: server-data/npcs/larneSimples.gd:83
 msgid "Exp"
 msgstr "Exp"
 
-#: server-data/npcs/larneSimples.gd:93
-msgid "Out"
-msgstr "Fora"
+#: server-data/npcs/larneSimples.gd:113
+msgid "Put away"
+msgstr "Guardar"
+
+#: server-data/npcs/larneSimples.gd:114
+msgid "Call"
+msgstr "Chamar"
+
+#: server-data/npcs/larneSimples.gd:119
+msgid "max"
+msgstr "máx."
 
 #: server-data/npcs/narrator.gd:39
 msgid "Look, we finally meet."
@@ -503,11 +507,11 @@ msgstr "Alcance (tiles)"
 msgid "Cooldown (s)"
 msgstr "Recarga (s)"
 
-#: server-data/npcs/items/ovoMonstro.gd:123
+#: server-data/npcs/items/ovoMonstro.gd:127
 msgid "%s reached level %d!"
 msgstr "%s chegou ao nível %d!"
 
-#: server-data/npcs/items/ovoMonstro.gd:129
+#: server-data/npcs/items/ovoMonstro.gd:133
 msgid "Only those who know Vinculum can call what is inside the egg."
 msgstr "Só quem conhece o Vinculum consegue chamar o que há no ovo."
 
@@ -742,3 +746,6 @@ msgstr "Quantidade"
 #: addons/gdMana/server/scriptRes.gd:757
 msgid "You have"
 msgstr "Você tem"
+
+#~ msgid "Out"
+#~ msgstr "Fora"

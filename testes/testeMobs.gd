@@ -580,7 +580,7 @@ func _ovos() -> void:
 	checa(ITEM_OvoMonstro.nivel(ABELHA, 1 << 40) == 35 and ITEM_OvoMonstro.nivel(ABELHA, ITEM_OvoMonstro.expMax(ABELHA)) == 35
 		and ITEM_OvoMonstro.nivel(ABELHA, ITEM_OvoMonstro.expMax(ABELHA) - 1) == 34, 'até 30 níveis acima (35), no expMax')
 
-	# o status pelo nível: +10% por nível sobre o da classe
+	# o status pelo nível: +10% no ataque e +5% na vida por nível, sobre o da classe
 	p1.addItem(OVO, 1)
 	p1.setSkill(VINCULUM, 1)
 	await p1.useItem(OVO)
@@ -591,8 +591,9 @@ func _ovos() -> void:
 	p1.setVar(varExp, tabela[4] + tabela[5])
 	await p1.useItem(OVO)
 	abelha = _companheiro(ABELHA)
-	checa(abelha and abelha.status.level == 7 and abelha.status.maxHp == 60 and abelha.status.hp == 60
-		and abelha.status.atk1 == 6 and abelha.status.atk2 == 12, 'no nível 7, +20%: vida 60, ataque 6-12')
+	checa(abelha and abelha.status.level == 7 and abelha.status.maxHp == 55 and abelha.status.hp == 55
+		and abelha.status.atk1 == 6 and abelha.status.atk2 == 12,
+		'no nível 7: vida 55 (+10%), ataque 6-12 (+20%)')
 
 	# a exp: a parte do dano dela (o dono ganha a dele também); e sobe com ela fora
 	var expAntes := tabela[4] + tabela[5] + tabela[6] - 1
@@ -605,7 +606,7 @@ func _ovos() -> void:
 	# a do dono, 10%, é 0 no verme
 	@warning_ignore("integer_division")
 	checa(e < 10 and p1.getVar(varExp) == expAntes + e, 'a abelha ganha a parte dela no dano (%d)' % e)
-	checa(abelha.status.level == 8 and abelha.status.maxHp == 65 and abelha.status.hp == 65,
+	checa(abelha.status.level == 8 and abelha.status.maxHp == 57 and abelha.status.hp == 57,
 		'ela sobe para o nível 8 e cresce ali mesmo')
 	checa(Array(mensagens['p1']).any(func(m: String) -> bool: return 'Abelha' in m and '8' in m), 'e o dono é avisado')
 
@@ -625,18 +626,19 @@ func _ovos() -> void:
 	presa.takeDamage(p1, 999999, abelha)
 	await get_tree().process_frame
 	checa(p1.getVar(varExp) == ITEM_OvoMonstro.expMax(ABELHA) and abelha.status.level == 35
-		and abelha.status.maxHp == 200, 'no nível 35 (+300%), a exp para')
+		and abelha.status.maxHp == 125 and abelha.status.atk2 == 40, 'no nível 35 (vida 2,5x, ataque 4x), a exp para')
 	await _larne()
-	abelha.remove()
+	for m in map.servantsOf(p1): m.remove()
 	p1.setVar(varExp, 0)
 	p1.delItem(OVO, 1)
 	p1.setSkill(VINCULUM, 0)
 	await get_tree().process_frame
 
-## O Larne mostra os ovos numa página: a abelha 35, que está fora, e dois ovos
-## de morcego guardados, no meio de um nível.
+## O Larne mostra os ovos numa página (a abelha 35, que está fora, e o
+## morcego guardado, no meio de um nível) e os chama e guarda por ela.
 func _larne() -> void:
 	const MORCEGO := Enums.Item.ovoMorcego
+	const ABELHA_OVO := Enums.Item.ovoAbelha
 	var classe: int = MORCEGO - ITEM_OvoMonstro.OVO_BASE
 	var lv0 := Registry.getMob(classe).level
 	var varExp := ITEM_OvoMonstro.varExp(classe)
@@ -645,22 +647,44 @@ func _larne() -> void:
 	p1.addItem(Enums.Item.grimoriumVerde)
 	p1.addItem(MORCEGO, 2)
 	p1.setVar(varExp, xp)
+
+	# cada espécie tem um só, mesmo com dois ovos
+	await p1.useItem(MORCEGO)
+	await p1.useItem(MORCEGO)
+	checa(not _companheiro(classe) and not _companheiro(ABELHA), 'com dois ovos, o segundo uso guarda o mesmo morcego')
+	await p1.useItem(ABELHA_OVO)
+
 	var sim := await p1.simulate('larne', [0])
 	var pagina := _pagina(sim)
-	checa(sim.ok and pagina.contains('35 \\/ 35') and pagina.contains('| 200 |') and pagina.contains('20–40')
-		and pagina.contains('| max |') and pagina.contains('| 1 \\/ 1 |'), 'o Larne mostra a abelha 35, que está fora')
+	checa(sim.ok and pagina.contains('35 \\/ 35') and pagina.contains('| 125 |') and pagina.contains('20–40')
+		and pagina.contains('| max |') and pagina.contains('](op:guardar_%d)' % ABELHA_OVO), 'o Larne mostra a abelha 35, que está fora')
 	var pct := ITEM_OvoMonstro.progresso(classe, xp)
 	checa(pct > 0 and pct < 100 and pagina.contains('%d \\/ %d' % [lv0, lv0 + ITEM_OvoMonstro.NIVEIS_MAX])
-		and pagina.contains('| %d\\%% |' % pct) and pagina.contains('| 0 \\/ 2 |'), 'e o morcego, em %d%% do nível e guardado' % pct)
+		and pagina.contains('| %d\\%% |' % pct) and pagina.contains('](op:chamar_%d)' % MORCEGO), 'e o morcego, em %d%% do nível e guardado' % pct)
 	checa(ITEM_OvoMonstro.progresso(classe, 0) == 0 and ITEM_OvoMonstro.progresso(classe, 1 << 40) == 100, 'o progresso: 0% no começo, 100% no máximo')
+
+	# Chamar o morcego troca a abelha (Vinculum 1), e a página volta com o Guardar
+	sim = await p1.simulate('larne', [0, 'op:chamar_%d' % MORCEGO, 'op:guardar_%d' % MORCEGO, 'op:chamar_%d' % ABELHA_OVO])
+	var paginas := Array(sim.transcript).filter(func(t: String) -> bool: return t.begins_with('[page]'))
+	checa(sim.ok and paginas.size() == 4 and paginas[1].contains('](op:guardar_%d)' % MORCEGO)
+		and paginas[1].contains('](op:chamar_%d)' % ABELHA_OVO), 'Chamar o morcego troca a abelha')
+	checa(paginas.size() == 4 and paginas[2].contains('](op:chamar_%d)' % MORCEGO) and not paginas[2].contains('op:guardar_'),
+		'Guardar o morcego')
+	checa(_companheiro(ABELHA) and not _companheiro(classe), 'e Chamar a abelha de novo')
+
+	# sem o Vinculum, sem links
+	p1.setSkill(Enums.Skill.vinculum, 0)
+	sim = await p1.simulate('larne', [0])
+	checa(sim.ok and not _pagina(sim).contains('](op:') and _pagina(sim).contains('Without Vinculum'), 'sem o Vinculum, a página não chama')
+	p1.setSkill(Enums.Skill.vinculum, 1)
+
 	p1.delItem(MORCEGO, 2)
 	p1.setVar(varExp, 0)
-	var ovo := Enums.Item.ovoAbelha
-	var tinha := p1.countItem(ovo)
-	p1.delItem(ovo, tinha)
+	var tinha := p1.countItem(ABELHA_OVO)
+	p1.delItem(ABELHA_OVO, tinha)
 	sim = await p1.simulate('larne', [0])
 	checa(sim.ok and not _pagina(sim), 'sem ovos, o Larne não abre a página')
-	p1.addItem(ovo, tinha)
+	p1.addItem(ABELHA_OVO, tinha)
 	p1.delItem(Enums.Item.grimoriumVerde)
 	p1.setSkill(Enums.Skill.druida, 0)
 

@@ -7,4 +7,4 @@
 {ovos}
 
 A companion grows with exp: from the monsters it defeats and a share of yours.
-Two eggs of the same species share the same level.
+Each companion is unique: an egg of the same species calls the same one.

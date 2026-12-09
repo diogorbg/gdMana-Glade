@@ -13,11 +13,11 @@ class_name ITEM_OvoMonstro extends NpcBase
 ## O id do ovo é OVO_BASE + a classe do monstro (server-data/db/items.tsv).
 const OVO_BASE := 8000
 ## O companheiro sobe até NIVEIS_MAX níveis acima do da classe, e cada um dá
-## CRESCIMENTO % a mais, sobre os da classe, nos atributos de CRESCEM.
+## CRESCIMENTO[atributo] % a mais nele, sobre o da classe: no máximo, o ataque
+## 4x e a vida 2,5x. Os outros não mudam.
 const NIVEIS_MAX := 30
-const CRESCIMENTO := 10
-const CRESCEM: Array[MobStatus.Stat] = [MobStatus.Stat.MAX_HP, MobStatus.Stat.ATK1,
-	MobStatus.Stat.ATK2, MobStatus.Stat.DEF, MobStatus.Stat.MDEF]
+const CRESCIMENTO: Dictionary[MobStatus.Stat, int] = {
+	MobStatus.Stat.MAX_HP: 5, MobStatus.Stat.ATK1: 10, MobStatus.Stat.ATK2: 10}
 ## A parte da exp do dono que vai para cada espécie de companheiro, em % (o
 ## hom_bonus_exp_from_master do Hercules).
 const EXP_DO_DONO := 10
@@ -37,6 +37,10 @@ static func ehOvo(item: int) -> bool:
 
 static func ehCompanheiro(mob: Mob) -> bool:
 	return mob.master != null and not mob.endsAt
+
+## O companheiro da classe [param classe] de [param dono] está fora?
+static func estaFora(dono: PlayerServer, classe: int) -> bool:
+	return companheiros(dono).any(func(m: Mob) -> bool: return m.mobClass == classe)
 
 ## Os companheiros de [param dono] no mapa dele.
 static func companheiros(dono: PlayerServer) -> Array[Mob]:
@@ -71,12 +75,12 @@ static func _subir(classe: int, xp: int) -> Vector2i:
 		lv += 1
 	return Vector2i(lv, xp)
 
-## O atributo [param s] (um dos CRESCEM) do companheiro da classe [param classe]
-## no nível [param lv], sem as mutações.
+## O atributo [param s] do companheiro da classe [param classe] no nível
+## [param lv], sem as mutações.
 static func atributo(classe: int, lv: int, s: MobStatus.Stat) -> int:
 	var res := Registry.getMob(classe)
 	@warning_ignore("integer_division")
-	return MobStatus.baseOf(res, s) * (100 + CRESCIMENTO * (lv - res.level)) / 100
+	return MobStatus.baseOf(res, s) * (100 + CRESCIMENTO.get(s, 0) * (lv - res.level)) / 100
 
 ## A exp do nível máximo do companheiro da classe [param classe].
 static func expMax(classe: int) -> int:
@@ -101,7 +105,7 @@ static func _crescer(mob: Mob) -> void:
 	var st := mob.status
 	var lv := nivel(mob.mobClass, expDe(mob.master, mob.mobClass))
 	var antes := st.maxHp
-	for s in CRESCEM:
+	for s in CRESCIMENTO:
 		st.stats[s] = atributo(mob.mobClass, lv, s)
 	st.stats[MobStatus.Stat.LV] = lv
 	st.recalc()
@@ -128,16 +132,19 @@ func _onUse():
 		# Só quem conhece o Vinculum consegue chamar o que há no ovo.
 		player.message(l("Only those who know Vinculum can call what is inside the egg."))
 		return
-	var mapa := player.get_parent() as Map
+	alternar(player, usedItem - OVO_BASE)
+
+## Chama o companheiro da classe [param classe] de [param dono] (sem vaga no
+## Vinculum, troca pelo mais antigo) ou, se ele já está fora, o guarda: cada
+## espécie tem um só. Quem chama confere o Vinculum.
+static func alternar(dono: PlayerServer, classe: int) -> void:
+	var fora := companheiros(dono)
+	for m in fora:
+		if m.mobClass == classe:
+			m.remove()
+			return
+	var mapa := dono.get_parent() as Map
 	if not mapa: return
-	var classe := usedItem - OVO_BASE
-	var fora := companheiros(player)
-	var desteOvo := fora.filter(func(m: Mob) -> bool: return m.mobClass == classe)
-	# todos os ovos desta classe já estão fora: guarda um
-	if desteOvo.size() >= player.countItem(usedItem):
-		desteOvo[0].remove()
-		return
-	# sem vaga, troca pelo mais antigo
-	while fora.size() >= lv:
+	while fora.size() >= dono.getSkillLv(Skill.vinculum):
 		fora.pop_front().remove()
-	mapa.summon(player, classe, Map.FOREVER)
+	mapa.summon(dono, classe, Map.FOREVER)

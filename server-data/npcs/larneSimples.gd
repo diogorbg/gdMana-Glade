@@ -12,7 +12,12 @@ class_name NPC_LarneSimples extends NpcBase
 #    Para os testes, o livro já vem com a classe druida.
 #    Para quem já tem o livro, ele mostra os ovos de monstro do jogador
 #    (ITEM_OvoMonstro): o nível, a vida, o dano, a defesa e a exp de cada
-#    companheiro. O texto: server-data/pages/companheiros.*.md.
+#    companheiro, e o link que o chama ou guarda (como usar o ovo). O texto:
+#    server-data/pages/companheiros.*.md.
+
+## As respostas dos links da página: o prefixo e o id do ovo.
+const CHAMAR := 'chamar_'
+const GUARDAR := 'guardar_'
 
 func _onTalk():
 	if countItem(Item.grimoriumVerde) > 0:
@@ -58,37 +63,58 @@ func _onTalk():
 	# Larne: Abra-o sempre que quiser lembrar o que já aprendeu.
 	dialog(l("Larne: Open it whenever you want to remember what you have learned."))
 
-## A página dos ovos do jogador, um por linha.
+## A página dos ovos do jogador, um por linha, com o link para chamar ou
+## guardar o companheiro, que a mostra de novo.
 func _companheiros() -> void:
-	var fora := ITEM_OvoMonstro.companheiros(player)
-	var linhas := []
-	var ovos := player.items.keys()
-	ovos.sort()
-	for ovo: int in ovos:
-		if not ITEM_OvoMonstro.ehOvo(ovo): continue
-		var classe := ovo - ITEM_OvoMonstro.OVO_BASE
-		var xp := ITEM_OvoMonstro.expDe(player, classe)
-		var lv := ITEM_OvoMonstro.nivel(classe, xp)
-		var lvMax := Registry.getMob(classe).level + ITEM_OvoMonstro.NIVEIS_MAX
-		var atributo := func(s: MobStatus.Stat) -> int: return ITEM_OvoMonstro.atributo(classe, lv, s)
-		linhas.append([mdItem(ovo), '%d / %d' % [lv, lvMax], atributo.call(MobStatus.Stat.MAX_HP),
-			'%d–%d' % [atributo.call(MobStatus.Stat.ATK1), atributo.call(MobStatus.Stat.ATK2)],
-			atributo.call(MobStatus.Stat.DEF),
-			# máx.
-			l("max") if lv >= lvMax else '%d%%' % ITEM_OvoMonstro.progresso(classe, xp),
-			'%d / %d' % [fora.filter(func(m: Mob) -> bool: return m.mobClass == classe).size(), player.items[ovo]]])
-	if linhas.is_empty():
+	if _ovos().is_empty():
 		# Larne: Você não tem nenhum ovo de monstro. Quando achar um, traga para eu ver.
 		dialog(l("Larne: You have no monster eggs. When you find one, bring it to me."))
 		return
 	# Larne: Deixe-me ver os seus ovos.
 	dialog(l("Larne: Let me see your eggs."))
-	var vinculum := getSkillLv(Skill.vinculum)
-	await page('companheiros', {
-		# Companheiros fora ao mesmo tempo (Vinculum): %d.
-		'vinculum': l("Companions out at once (Vinculum): %d.") % vinculum if vinculum
-			# Sem o Vinculum, nenhum ovo se abre para você.
-			else l("Without Vinculum, no egg opens for you."),
-		# Ovo, Nível, Vida, Dano, Defesa, Exp, Fora
-		'ovos': mdTable([l("Egg"), l("Level"), l("Life"), l("Damage"), l("Defense"), l("Exp"), l("Out")], linhas),
-	})
+	while true:
+		var vinculum := getSkillLv(Skill.vinculum)
+		var resposta := await page('companheiros', {
+			# Companheiros fora ao mesmo tempo (Vinculum): %d.
+			'vinculum': l("Companions out at once (Vinculum): %d.") % vinculum if vinculum
+				# Sem o Vinculum, nenhum ovo se abre para você.
+				else l("Without Vinculum, no egg opens for you."),
+			# Ovo, Nível, Vida, Dano, Defesa, Exp
+			'ovos': mdTable([l("Egg"), l("Level"), l("Life"), l("Damage"), l("Defense"), l("Exp"), ''], _linhas(vinculum > 0)),
+		})
+		var chamar := resposta.begins_with(CHAMAR)
+		if not chamar and not resposta.begins_with(GUARDAR): return
+		# confere de novo: o tempo passou
+		var ovo := int(resposta.trim_prefix(CHAMAR).trim_prefix(GUARDAR))
+		var classe := ovo - ITEM_OvoMonstro.OVO_BASE
+		if ovo in _ovos() and getSkillLv(Skill.vinculum) and chamar != ITEM_OvoMonstro.estaFora(player, classe):
+			ITEM_OvoMonstro.alternar(player, classe)
+
+## Os ovos de monstro do jogador.
+func _ovos() -> Array[int]:
+	var ovos: Array[int] = []
+	for item: int in player.items:
+		if ITEM_OvoMonstro.ehOvo(item): ovos.append(item)
+	ovos.sort()
+	return ovos
+
+## Uma linha por ovo; com o Vinculum ([param podeChamar]), o link.
+func _linhas(podeChamar: bool) -> Array:
+	var linhas := []
+	for ovo in _ovos():
+		var classe := ovo - ITEM_OvoMonstro.OVO_BASE
+		var xp := ITEM_OvoMonstro.expDe(player, classe)
+		var lv := ITEM_OvoMonstro.nivel(classe, xp)
+		var lvMax := Registry.getMob(classe).level + ITEM_OvoMonstro.NIVEIS_MAX
+		var atributo := func(s: MobStatus.Stat) -> int: return ITEM_OvoMonstro.atributo(classe, lv, s)
+		var link: Variant = '—'
+		if podeChamar:
+			# Guardar, Chamar
+			link = mdLink(l("Put away"), 'op:%s%d' % [GUARDAR, ovo]) if ITEM_OvoMonstro.estaFora(player, classe) \
+				else mdLink(l("Call"), 'op:%s%d' % [CHAMAR, ovo])
+		linhas.append([mdItem(ovo), '%d / %d' % [lv, lvMax], atributo.call(MobStatus.Stat.MAX_HP),
+			'%d–%d' % [atributo.call(MobStatus.Stat.ATK1), atributo.call(MobStatus.Stat.ATK2)],
+			atributo.call(MobStatus.Stat.DEF),
+			# máx.
+			l("max") if lv >= lvMax else '%d%%' % ITEM_OvoMonstro.progresso(classe, xp), link])
+	return linhas
