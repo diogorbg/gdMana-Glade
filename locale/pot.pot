@@ -170,7 +170,7 @@ msgstr ""
 
 #. TRANSLATORS: nome do item (ovoPascoa)
 #: server-data/db/items.tsv:121
-msgid "Ovo de Pascoa"
+msgid "Ovo de Páscoa"
 msgstr ""
 
 #. TRANSLATORS: nome do item (adaga)
@@ -215,7 +215,7 @@ msgstr ""
 
 #. TRANSLATORS: nome do item (arcoCurtoAlcance)
 #: server-data/db/items.tsv:130
-msgid "Arco de Curto Alcançe"
+msgid "Arco de Curto Alcance"
 msgstr ""
 
 #. TRANSLATORS: nome do item (luvasMineiro)
@@ -500,7 +500,7 @@ msgstr ""
 
 #. TRANSLATORS: nome do item (chapeuFofinho)
 #: server-data/db/items.tsv:187
-msgid "Chapeu Fofinho"
+msgid "Chapéu Fofinho"
 msgstr ""
 
 #. TRANSLATORS: nome do item (flechaTerranite)
@@ -655,7 +655,7 @@ msgstr ""
 
 #. TRANSLATORS: nome do item (sueterAzulEscuroGolaAlta)
 #: server-data/db/items.tsv:218
-msgid "Suéter Azul Escura de Gola Alta"
+msgid "Suéter Azul Escuro de Gola Alta"
 msgstr ""
 
 #. TRANSLATORS: nome do item (sueterAmareloGolaAlta)
@@ -685,7 +685,7 @@ msgstr ""
 
 #. TRANSLATORS: nome do item (sueterRoxoGolaAlta)
 #: server-data/db/items.tsv:224
-msgid "Suéter Púrpura de Gola Alta"
+msgid "Suéter Roxo de Gola Alta"
 msgstr ""
 
 #. TRANSLATORS: nome do item (sueterVerdeEscuroGolaAlta)
@@ -1005,7 +1005,7 @@ msgstr ""
 
 #. TRANSLATORS: nome do item (faixaTradicionalAzulEscura)
 #: server-data/db/items.tsv:288
-msgid "Faixa Tradicional Azul escura"
+msgid "Faixa Tradicional Azul Escura"
 msgstr ""
 
 #. TRANSLATORS: nome do item (faixaTradicionalAmarela)
@@ -1245,57 +1245,57 @@ msgstr ""
 
 #. TRANSLATORS: nome do item (calcaVermelhaAlgodao)
 #: server-data/db/items.tsv:336
-msgid "calcaAlgodaoVermelho"
+msgid "Calça Vermelha de Algodão"
 msgstr ""
 
 #. TRANSLATORS: nome do item (calcaVerdeAlgodao)
 #: server-data/db/items.tsv:337
-msgid "calcaAlgodaoVerde"
+msgid "Calça Verde de Algodão"
 msgstr ""
 
 #. TRANSLATORS: nome do item (calcaAzulEscuraAlgodao)
 #: server-data/db/items.tsv:338
-msgid "calcaAlgodaoAzulescuro"
+msgid "Calça Azul Escura de Algodão"
 msgstr ""
 
 #. TRANSLATORS: nome do item (calcaAmarelaAlgodao)
 #: server-data/db/items.tsv:339
-msgid "calcaAlgodaoAmarelo"
+msgid "Calça Amarela de Algodão"
 msgstr ""
 
 #. TRANSLATORS: nome do item (calcaAzulClaraAlgodao)
 #: server-data/db/items.tsv:340
-msgid "calcaAlgodaoAzulClaro"
+msgid "Calça Azul Clara de Algodão"
 msgstr ""
 
 #. TRANSLATORS: nome do item (calcaRosaAlgodao)
 #: server-data/db/items.tsv:341
-msgid "calcaAlgodaoRosa"
+msgid "Calça Rosa de Algodão"
 msgstr ""
 
 #. TRANSLATORS: nome do item (calcaPretaAlgodao)
 #: server-data/db/items.tsv:342
-msgid "calcaAlgodaoPreto"
+msgid "Calça Preta de Algodão"
 msgstr ""
 
 #. TRANSLATORS: nome do item (calcaLaranjaAlgodao)
 #: server-data/db/items.tsv:343
-msgid "calcaAlgodaoLaranja"
+msgid "Calça Laranja de Algodão"
 msgstr ""
 
 #. TRANSLATORS: nome do item (calcaRoxaAlgodao)
 #: server-data/db/items.tsv:344
-msgid "calcaAlgodaoRoxo"
+msgid "Calça Roxa de Algodão"
 msgstr ""
 
 #. TRANSLATORS: nome do item (calcaVerdeEscuraAlgodao)
 #: server-data/db/items.tsv:345
-msgid "calcaAlgodaoVerdeEscuro"
+msgid "Calça Verde Escura de Algodão"
 msgstr ""
 
 #. TRANSLATORS: nome do item (chaveBau)
 #: server-data/db/items.tsv:346
-msgid "chaveBau"
+msgid "Chave do Baú de Achados e Perdidos"
 msgstr ""
 
 #. TRANSLATORS: nome do item (frascoVazio)
@@ -1330,7 +1330,7 @@ msgstr ""
 
 #. TRANSLATORS: nome do item (miniSaiaAlgodao)
 #: server-data/db/items.tsv:353
-msgid "Mini Saia"
+msgid "Minisaia"
 msgstr ""
 
 #. TRANSLATORS: nome do item (lascaRocha)
@@ -1340,7 +1340,7 @@ msgstr ""
 
 #. TRANSLATORS: nome do item (bilheteMagico)
 #: server-data/db/items.tsv:355
-msgid "bilheteMagico"
+msgid "Bilhete Mágico"
 msgstr ""
 
 #. TRANSLATORS: nome do item (favoMel)
@@ -1360,12 +1360,12 @@ msgstr ""
 
 #. TRANSLATORS: nome do item (cartaNecromante)
 #: server-data/db/items.tsv:359
-msgid "cartaNecromante"
+msgid "Carta do Necromante"
 msgstr ""
 
 #. TRANSLATORS: nome do item (cartaNinja)
 #: server-data/db/items.tsv:360
-msgid "cartaNinja"
+msgid "Carta do Ninja"
 msgstr ""
 
 #. TRANSLATORS: nome do item (dentesRato)
@@ -1375,7 +1375,7 @@ msgstr ""
 
 #. TRANSLATORS: nome do item (caldaRato)
 #: server-data/db/items.tsv:362
-msgid "Calda de Rato"
+msgid "Cauda de Rato"
 msgstr ""
 
 #. TRANSLATORS: nome do item (grimoriumAzul)
@@ -1415,7 +1415,7 @@ msgstr ""
 
 #. TRANSLATORS: nome do item (calcaAlgodao)
 #: server-data/db/items.tsv:370
-msgid "calcaAlgodao"
+msgid "Calça de Algodão"
 msgstr ""
 
 #. TRANSLATORS: nome do item (flechaEnvenenada)
@@ -1584,10 +1584,6 @@ msgstr ""
 
 #: addons/manaGlade/ui/tmwInventory.tscn
 msgid "Inventory (right-click: drop 1, Shift: all)"
-msgstr ""
-
-#: addons/manaGlade/ui/tmwStats.gd:37
-msgid "+"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwStats.gd:55
