@@ -569,18 +569,21 @@ func _ovos() -> void:
 	var varExp := ITEM_OvoMonstro.varExp(ABELHA)
 	checa(Registry.varDef(varExp) != null and p1.getVar(varExp) == 0, 'cada ovo tem a variável da exp (%s)' % varExp)
 	var ovosOk := true
-	for o in [Enums.Item.ovoAbelha, Enums.Item.ovoEscorpiao, Enums.Item.ovoMorcego]:
-		var classe: int = o - ITEM_OvoMonstro.OVO_BASE
-		ovosOk = ovosOk and ItemUse.scriptOf(o) is ITEM_OvoMonstro and Registry.getMob(classe) != null \
-			and Registry.varDef(ITEM_OvoMonstro.varExp(classe)) != null
-	checa(ovosOk, 'os ovos de abelha, escorpião e morcego chamam o monstro deles e têm a exp')
+	var ovos := {Enums.Item.ovoAbelha: ABELHA, Enums.Item.ovoEscorpiao: 1003, Enums.Item.ovoMorcego: 1017}
+	for o: int in ovos:
+		var classe: int = ovos[o]
+		ovosOk = ovosOk and ItemUse.scriptOf(o) is ITEM_OvoMonstro and ITEM_OvoMonstro.classeDo(o) == classe \
+			and ITEM_OvoMonstro.ovoDa(classe) == o and Registry.varDef(ITEM_OvoMonstro.varExp(classe)) != null
+	checa(ovosOk and ITEM_OvoMonstro.classeDo(Enums.Item.croconut) == -1 and ITEM_OvoMonstro.ovoDa(VERME) == -1,
+		'os ovos do mobsDruida.tsv chamam o monstro deles e têm a exp')
+	_tabelaDruida()
 	checa(ITEM_OvoMonstro.nivel(ABELHA, 0) == 5 and ITEM_OvoMonstro.nivel(ABELHA, tabela[4] - 1) == 5
 		and ITEM_OvoMonstro.nivel(ABELHA, tabela[4]) == 6 and ITEM_OvoMonstro.nivel(ABELHA, tabela[4] + tabela[5]) == 7,
 		'o nível começa no da abelha (5) e sobe pela tabela do jogador')
 	checa(ITEM_OvoMonstro.nivel(ABELHA, 1 << 40) == 35 and ITEM_OvoMonstro.nivel(ABELHA, ITEM_OvoMonstro.expMax(ABELHA)) == 35
 		and ITEM_OvoMonstro.nivel(ABELHA, ITEM_OvoMonstro.expMax(ABELHA) - 1) == 34, 'até 30 níveis acima (35), no expMax')
 
-	# o status pelo nível: +10% no ataque e +5% na vida por nível, sobre o da classe
+	# o status pelo nível: em linha reta do da classe até o do mobsDruida.tsv
 	p1.addItem(OVO, 1)
 	p1.setSkill(VINCULUM, 1)
 	await p1.useItem(OVO)
@@ -592,8 +595,8 @@ func _ovos() -> void:
 	await p1.useItem(OVO)
 	abelha = _companheiro(ABELHA)
 	checa(abelha and abelha.status.level == 7 and abelha.status.maxHp == 55 and abelha.status.hp == 55
-		and abelha.status.atk1 == 6 and abelha.status.atk2 == 12,
-		'no nível 7: vida 55 (+10%), ataque 6-12 (+20%)')
+		and abelha.status.atk1 == 6 and abelha.status.atk2 == 12 and abelha.status.dexterity == 7 and abelha.status.hit == 14,
+		'no nível 7: vida 55, ataque 6-12, destreza 7 (acerto 14)')
 
 	# a exp: a parte do dano dela (o dono ganha a dele também); e sobe com ela fora
 	var expAntes := tabela[4] + tabela[5] + tabela[6] - 1
@@ -626,7 +629,8 @@ func _ovos() -> void:
 	presa.takeDamage(p1, 999999, abelha)
 	await get_tree().process_frame
 	checa(p1.getVar(varExp) == ITEM_OvoMonstro.expMax(ABELHA) and abelha.status.level == 35
-		and abelha.status.maxHp == 125 and abelha.status.atk2 == 40, 'no nível 35 (vida 2,5x, ataque 4x), a exp para')
+		and abelha.status.maxHp == 125 and abelha.status.atk1 == 20 and abelha.status.atk2 == 40 and abelha.status.dexterity == 35
+		and abelha.status.hit == 70 and abelha.status.def == 0, 'no nível 35 (os do mobsDruida.tsv, e a defesa vazia não muda), a exp para')
 	await _larne()
 	for m in map.servantsOf(p1): m.remove()
 	p1.setVar(varExp, 0)
@@ -634,12 +638,42 @@ func _ovos() -> void:
 	p1.setSkill(VINCULUM, 0)
 	await get_tree().process_frame
 
+## A leitura do mobsDruida.tsv, numa tabela de mentira (a verdadeira volta no
+## fim): a vazia não evolui, e as linhas com erro ficam de fora.
+func _tabelaDruida() -> void:
+	var erros: Array[String] = []
+	ManaLog.handler = func(msg: String, _isWarning: bool) -> void: erros.append(msg)
+	var linha := func(mob: String, ovo: String, niveis := '', vida := '', ataque := '') -> Dictionary:
+		return {'mob': mob, 'ovo': ovo, 'niveis': niveis, 'vidaMax': vida, 'ataqueMax': ataque, 'defesaMax': '', 'dexMax': ''}
+	ITEM_OvoMonstro.setup([
+		linha.call('1049', 'ovoAbelha', '10', '', '30'),
+		linha.call('1003', 'ovoEscorpiao'),
+		linha.call('1049', 'ovoMorcego'),
+		linha.call('1017', 'ovoAbelha'),
+		linha.call('9999', 'ovoMorcego'),
+		linha.call('1017', 'naoExiste'),
+		linha.call('1017', 'ovoMorcego', '', 'x'),
+	])
+	ManaLog.handler = Callable()
+	var ovos := ITEM_OvoMonstro.ovos()
+	checa(ovos.size() == 2 and Enums.Item.ovoEscorpiao in ovos and Enums.Item.ovoAbelha in ovos and erros.size() == 5
+		and ['monstro repetido', 'ovo repetido', 'monstro desconhecido', 'ovo desconhecido', 'vidaMax não é um número'].all(
+			func(e: String) -> bool: return erros.any(func(m: String) -> bool: return e in m)),
+		'mobsDruida.tsv: as linhas com erro ficam de fora (%d erros)' % erros.size())
+	checa(ITEM_OvoMonstro.nivelMax(ABELHA) == 15 and ITEM_OvoMonstro.atributo(ABELHA, 15, MobStatus.Stat.MAX_HP) == 50
+		and ITEM_OvoMonstro.atributo(ABELHA, 10, MobStatus.Stat.ATK2) == 20 and ITEM_OvoMonstro.atributo(ABELHA, 99, MobStatus.Stat.ATK2) == 30
+		and ITEM_OvoMonstro.atributo(ABELHA, 15, MobStatus.Stat.ATK1) == 15,
+		'a coluna vazia não evolui; a outra vai em linha reta até o nivelMax, e o atk1 na proporção')
+	checa(ITEM_OvoMonstro.nivelMax(1003) == 10 and ITEM_OvoMonstro.nivel(1003, 1 << 40) == 10
+		and ITEM_OvoMonstro.atributo(1003, 10, MobStatus.Stat.ATK2) == 15, 'sem niveis, o companheiro não sobe')
+	ITEM_OvoMonstro.setup(TsvTable.rowsOf('res://server-data/db/mobsDruida.tsv'))
+
 ## O Larne mostra os ovos numa página (a abelha 35, que está fora, e o
 ## morcego guardado, no meio de um nível) e os chama e guarda por ela.
 func _larne() -> void:
 	const MORCEGO := Enums.Item.ovoMorcego
 	const ABELHA_OVO := Enums.Item.ovoAbelha
-	var classe: int = MORCEGO - ITEM_OvoMonstro.OVO_BASE
+	var classe := ITEM_OvoMonstro.classeDo(MORCEGO)
 	var lv0 := Registry.getMob(classe).level
 	var varExp := ITEM_OvoMonstro.varExp(classe)
 	@warning_ignore("integer_division")
@@ -659,7 +693,7 @@ func _larne() -> void:
 	checa(sim.ok and pagina.contains('35 \\/ 35') and pagina.contains('| 125 |') and pagina.contains('20–40')
 		and pagina.contains('| max |') and pagina.contains('](op:guardar_%d)' % ABELHA_OVO), 'o Larne mostra a abelha 35, que está fora')
 	var pct := ITEM_OvoMonstro.progresso(classe, xp)
-	checa(pct > 0 and pct < 100 and pagina.contains('%d \\/ %d' % [lv0, lv0 + ITEM_OvoMonstro.NIVEIS_MAX])
+	checa(pct > 0 and pct < 100 and pagina.contains('%d \\/ %d' % [lv0, ITEM_OvoMonstro.nivelMax(classe)])
 		and pagina.contains('| %d\\%% |' % pct) and pagina.contains('](op:chamar_%d)' % MORCEGO), 'e o morcego, em %d%% do nível e guardado' % pct)
 	checa(ITEM_OvoMonstro.progresso(classe, 0) == 0 and ITEM_OvoMonstro.progresso(classe, 1 << 40) == 100, 'o progresso: 0% no começo, 100% no máximo')
 

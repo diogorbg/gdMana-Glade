@@ -1,4 +1,4 @@
-# Tabelas de dados (`items.tsv`, `skills.tsv`, `skillCasts.tsv` e `mobs.tsv`)
+# Tabelas de dados (`items.tsv`, `skills.tsv`, `skillCasts.tsv`, `mobs.tsv`, `mobsQuest.tsv` e `mobsDruida.tsv`)
 
 São TSV editados na aba **TSV** do editor (`docs/ferramentas.md`). As fontes da verdade são o `item_db.txt` o `skill_db.txt` e o `mob_db.txt` do TMW-BR (`~/.local/src/themanaworld-br/eathena-data/db/`) e, para as magias, o `conf/magic.conf`.
 
@@ -53,6 +53,12 @@ Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa
 
 - As contagens das quests de caça, uma linha por monstro e quest: `quest` e `state` (a quest, pelo nome no enum `Quest`, e os estados em que a morte conta, separados por vírgula), `mob` (a classe), `counter` (a quest que guarda a contagem), `count` (o máximo), `aviso` (avisa na primeira morte e a cada tantas; vazio, a cada uma) e `map` (só neste mapa; vazio, em todos). O autoload `db` lê as linhas (Tabela TSV) e conta na recompensa (`docs/combate.md`, "Recompensa"). A linha com erro fica de fora, com o erro no Output.
 - Quest nova de caça: uma linha, sem script de mapa. Hoje, as do `_mobs.txt` do 007 do TMW-BR, todas com `map` 007, como lá (os spawns de outros mapas não contavam).
+
+## `server-data/db/mobsDruida.tsv`
+
+- Os companheiros do druida, uma linha por monstro: `mob` (a classe; a primeira coluna, para a aba TSV marcar a repetida), `ovo` (o item que o chama, pelo nome no enum `Item`), `niveis` (quantos níveis ele sobe acima do da classe) e o atributo no nível máximo: `vidaMax`, `ataqueMax` (o `atk2`; o `atk1` vai na proporção), `defesaMax` (o `def`) e `dexMax`. Vazio = não sobe ou não evolui. As regras: `docs/combate.md`, "Servos".
+- O autoload `db` entrega as linhas (`TsvTable.rowsOf`, fora do editor) ao `ITEM_OvoMonstro.setup` e registra o uso e a variável de exp de cada ovo. A linha com erro (monstro ou ovo desconhecido ou repetido, número inválido) fica de fora, com o erro no Output.
+- **Novo companheiro:** o ovo no `items.tsv` (tipo 7, ovo de pet) e no `client-data/items.xml`, e uma linha aqui. Nenhum script muda.
 
 ## `server-data/db/exp.txt` e `statpoint.txt`
 

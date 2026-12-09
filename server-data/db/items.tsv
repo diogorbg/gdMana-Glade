@@ -28,9 +28,9 @@
 #   inglês, traduzidos no locale/pt_BR.po). As armas seguem o padrão da Adaga.
 # - O 771 (Elixir da Sabedoria) também não existe lá: é do jogo, com o ícone
 #   use-potion-e do tmwdata (docs/combate.md, "Recompensa").
-# - Os ovos de monstro também são do jogo: id = 8000 + a classe do monstro
-#   (9049, o Ovo de Abelha, é da abelha, 1049; 9003, o de Escorpião; 9017, o
-#   de Morcego). O tipo é 7 (ovo de pet): cada um ocupa um espaço. O uso é o ITEM_OvoMonstro (docs/combate.md,
+# - Os ovos de monstro também são do jogo: o mobsDruida.tsv diz o monstro de
+#   cada um, e o id, por costume, é 8000 + a classe dele (9049, o Ovo de
+#   Abelha, é da abelha, 1049). O tipo é 7 (ovo de pet): cada um ocupa um espaço. O uso é o ITEM_OvoMonstro (docs/combate.md,
 #   "Servos"). O ícone é o use-food-snake-egg do tmwdata, tingido
 #   com as cores de cada monstro.
 # - def: a Túnica de Seda (720) e o Suéter Vermelho com Decote em V (2060) têm 2,

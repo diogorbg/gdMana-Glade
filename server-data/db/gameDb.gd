@@ -3,15 +3,13 @@ class_name GameDb extends Node
 
 ## Os itens que se usam por um script (ITEM_*, um NPC sem mapa, em
 ## server-data/npcs/items/): os que conversam, esperam ou decidem. Os outros se
-## usam pelos comandos do useScript, no items.tsv (ex.: itemHeal(15, 0)).
+## usam pelos comandos do useScript, no items.tsv (ex.: itemHeal(15, 0)). Os
+## ovos de monstro (ITEM_OvoMonstro) entram pelo mobsDruida.tsv.
 ## É var, e não const: o nome de uma classe global não conta como constante.
 var useScripts: Dictionary[Enums.Item, Script] = {
 	Enums.Item.croconut: ITEM_Croconut,
 	Enums.Item.elixirSabedoria: ITEM_ElixirSabedoria,
 	Enums.Item.grimoriumVerde: ITEM_GrimoriumVerde,
-	Enums.Item.ovoAbelha: ITEM_OvoMonstro,
-	Enums.Item.ovoEscorpiao: ITEM_OvoMonstro,
-	Enums.Item.ovoMorcego: ITEM_OvoMonstro,
 }
 
 ## Os Pontos de Monstro (os do Igor) são a exp ganha dividida por isto, de 1 a
@@ -26,7 +24,7 @@ var _mobsQuest: Dictionary[int, Array] = {}
 # Entrega ao gdMana os enums e a tabela de itens do jogo, os monstros, as
 # magias, os scripts de uso, as variáveis, as regras da recompensa e dos
 # servos, as tabelas de nível e as traduções dos scripts, e lê as contagens de
-# caça. É um autoload, então roda antes de qualquer mapa ou
+# caça e os companheiros do druida. É um autoload, então roda antes de qualquer mapa ou
 # NPC.
 func _init() -> void:
 	Registry.setup(Enums.Quest, Enums.Item, ItemTable.ITEMS)
@@ -38,11 +36,12 @@ func _init() -> void:
 		Registry.setupMobs(MobRes.readRows(TsvTable.rowsOf('res://server-data/db/mobs.tsv')))
 		Spell.setup(Spell.readRows(TsvTable.rowsOf('res://server-data/db/skillCasts.tsv')))
 		_mobsQuest = _lerMobsQuest(TsvTable.rowsOf('res://server-data/db/mobsQuest.tsv'))
+		ITEM_OvoMonstro.setup(TsvTable.rowsOf('res://server-data/db/mobsDruida.tsv'))
+	for ovo in ITEM_OvoMonstro.ovos():
+		useScripts[ovo] = ITEM_OvoMonstro
+		Registry.declareVar(ITEM_OvoMonstro.varExp(ITEM_OvoMonstro.classeDo(ovo)), Registry.VarScope.OWNER, 0, 0)
 	ItemUse.setup(useScripts)
 	Registry.declareVar(ITEM_ElixirSabedoria.EXP_VAR, Registry.VarScope.OWNER, 0, 0)
-	for item in useScripts:
-		if useScripts[item] == ITEM_OvoMonstro:
-			Registry.declareVar(ITEM_OvoMonstro.varExp(item - ITEM_OvoMonstro.OVO_BASE), Registry.VarScope.OWNER, 0, 0)
 	Mob.setupReward(_recompensa)
 	Mob.setupServant(ITEM_OvoMonstro.preparar)
 	Mob.setupServantReward(_recompensaServo)
@@ -81,7 +80,7 @@ func _recompensaServo(servo: Mob, mob: Mob, share: float) -> void:
 
 ## Sem um ovo da classe (o servo sem tempo de um script), nada.
 func _expDoOvo(p: PlayerServer, classe: int, xp: int) -> void:
-	var ovo := ItemUse.scriptOf(ITEM_OvoMonstro.OVO_BASE + classe)
+	var ovo := ItemUse.scriptOf(ITEM_OvoMonstro.ovoDa(classe))
 	if xp > 0 and ovo is ITEM_OvoMonstro: p.runEvent(ovo, &'_onExp', [classe, xp])
 
 ## Os Pontos de Monstro de uma exp [param ganho] (sem o Elixir da Sabedoria).

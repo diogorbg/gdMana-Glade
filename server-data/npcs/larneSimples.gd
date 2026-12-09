@@ -86,7 +86,7 @@ func _companheiros() -> void:
 		if not chamar and not resposta.begins_with(GUARDAR): return
 		# confere de novo: o tempo passou
 		var ovo := int(resposta.trim_prefix(CHAMAR).trim_prefix(GUARDAR))
-		var classe := ovo - ITEM_OvoMonstro.OVO_BASE
+		var classe := ITEM_OvoMonstro.classeDo(ovo)
 		if ovo in _ovos() and getSkillLv(Skill.vinculum) and chamar != ITEM_OvoMonstro.estaFora(player, classe):
 			ITEM_OvoMonstro.alternar(player, classe)
 
@@ -102,10 +102,10 @@ func _ovos() -> Array[int]:
 func _linhas(podeChamar: bool) -> Array:
 	var linhas := []
 	for ovo in _ovos():
-		var classe := ovo - ITEM_OvoMonstro.OVO_BASE
+		var classe := ITEM_OvoMonstro.classeDo(ovo)
 		var xp := ITEM_OvoMonstro.expDe(player, classe)
 		var lv := ITEM_OvoMonstro.nivel(classe, xp)
-		var lvMax := Registry.getMob(classe).level + ITEM_OvoMonstro.NIVEIS_MAX
+		var lvMax := ITEM_OvoMonstro.nivelMax(classe)
 		var atributo := func(s: MobStatus.Stat) -> int: return ITEM_OvoMonstro.atributo(classe, lv, s)
 		var link: Variant = '—'
 		if podeChamar:

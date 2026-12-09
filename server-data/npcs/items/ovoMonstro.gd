@@ -10,17 +10,63 @@ class_name ITEM_OvoMonstro extends NpcBase
 #    (o limite pelo Vinculum, a troca, a velocidade, a exp): docs/combate.md,
 #    "Servos".
 
-## O id do ovo é OVO_BASE + a classe do monstro (server-data/db/items.tsv).
-const OVO_BASE := 8000
-## O companheiro sobe até NIVEIS_MAX níveis acima do da classe, e cada um dá
-## CRESCIMENTO[atributo] % a mais nele, sobre o da classe: no máximo, o ataque
-## 4x e a vida 2,5x. Os outros não mudam.
-const NIVEIS_MAX := 30
-const CRESCIMENTO: Dictionary[MobStatus.Stat, int] = {
-	MobStatus.Stat.MAX_HP: 5, MobStatus.Stat.ATK1: 10, MobStatus.Stat.ATK2: 10}
 ## A parte da exp do dono que vai para cada espécie de companheiro, em % (o
 ## hom_bonus_exp_from_master do Hercules).
 const EXP_DO_DONO := 10
+## As colunas do mobsDruida.tsv com o atributo no nível máximo.
+const COLUNAS: Dictionary[String, MobStatus.Stat] = {
+	'vidaMax': MobStatus.Stat.MAX_HP, 'ataqueMax': MobStatus.Stat.ATK2,
+	'defesaMax': MobStatus.Stat.DEF, 'dexMax': MobStatus.Stat.DEX}
+
+## As espécies do mobsDruida.tsv pela classe: {ovo, niveis, finais: {Stat: valor}}.
+static var _especies: Dictionary[int, Dictionary] = {}
+## A classe de cada ovo.
+static var _classes: Dictionary[int, int] = {}
+
+## Lê as linhas do mobsDruida.tsv (pelo GameDb, depois dos monstros). A linha
+## com erro fica de fora, com o erro no Output.
+static func setup(rows: Array[Dictionary]) -> void:
+	_especies.clear()
+	_classes.clear()
+	for row in rows:
+		var mob: String = row.get('mob', '')
+		var niveis: String = row.get('niveis', '')
+		var classe := mob.to_int() if mob.is_valid_int() else -1
+		var ovo: int = Item.get(row.get('ovo', ''), -1)
+		var erro := ''
+		if not Registry.getMob(classe): erro = 'monstro desconhecido'
+		elif ovo < 0: erro = 'ovo desconhecido'
+		elif _especies.has(classe): erro = 'monstro repetido'
+		elif _classes.has(ovo): erro = 'ovo repetido'
+		var finais: Dictionary[MobStatus.Stat, int] = {}
+		for coluna in COLUNAS:
+			var v: String = row.get(coluna, '')
+			if v.is_valid_int(): finais[COLUNAS[coluna]] = v.to_int()
+			elif v: erro = '%s não é um número' % coluna
+		if niveis and not niveis.is_valid_int(): erro = 'niveis não é um número'
+		if erro:
+			ManaLog.error('mobsDruida.tsv: %s: %s' % [erro, row])
+			continue
+		_especies[classe] = {'ovo': ovo, 'niveis': maxi(niveis.to_int(), 0), 'finais': finais}
+		_classes[ovo] = classe
+
+## Os ovos da tabela.
+static func ovos() -> Array[int]:
+	var out: Array[int] = []
+	out.assign(_classes.keys())
+	return out
+
+## A classe do monstro do ovo [param ovo] (-1 se não é um ovo).
+static func classeDo(ovo: int) -> int:
+	return _classes.get(ovo, -1)
+
+## O ovo da classe [param classe] (-1 se ela não tem).
+static func ovoDa(classe: int) -> int:
+	return _especies[classe].ovo if _especies.has(classe) else -1
+
+## O nível máximo do companheiro da classe [param classe].
+static func nivelMax(classe: int) -> int:
+	return Registry.getMob(classe).level + _especies.get(classe, {}).get('niveis', 0)
 
 ## A variável do jogador com a exp do companheiro da classe [param classe].
 static func varExp(classe: int) -> String:
@@ -33,7 +79,7 @@ static func expDe(dono: PlayerServer, classe: int) -> int:
 
 ## O item [param item] é um ovo de monstro?
 static func ehOvo(item: int) -> bool:
-	return ItemUse.scriptOf(item) is ITEM_OvoMonstro
+	return _classes.has(item)
 
 static func ehCompanheiro(mob: Mob) -> bool:
 	return mob.master != null and not mob.endsAt
@@ -52,7 +98,7 @@ static func companheiros(dono: PlayerServer) -> Array[Mob]:
 	return out
 
 ## O nível do companheiro da classe [param classe] com a exp [param xp]: o da
-## classe, mais os da tabela do jogador que a exp paga, até NIVEIS_MAX.
+## classe, mais os da tabela do jogador que a exp paga, até o nivelMax.
 static func nivel(classe: int, xp: int) -> int:
 	return _subir(classe, xp).x
 
@@ -61,33 +107,49 @@ static func progresso(classe: int, xp: int) -> int:
 	var lvSobra := _subir(classe, xp)
 	var tabela := PlayerServer.expTable
 	var lv := lvSobra.x
-	if lv >= Registry.getMob(classe).level + NIVEIS_MAX or lv > tabela.size() or tabela[lv - 1] <= 0: return 100
+	if lv >= nivelMax(classe) or lv > tabela.size() or tabela[lv - 1] <= 0: return 100
 	@warning_ignore("integer_division")
 	return lvSobra.y * 100 / tabela[lv - 1]
 
 ## O nível e a exp que sobra nele.
 static func _subir(classe: int, xp: int) -> Vector2i:
-	var base := Registry.getMob(classe).level
-	var lv := base
+	var lv := Registry.getMob(classe).level
+	var lvMax := nivelMax(classe)
 	var tabela := PlayerServer.expTable
-	while lv < base + NIVEIS_MAX and lv <= tabela.size() and tabela[lv - 1] > 0 and xp >= tabela[lv - 1]:
+	while lv < lvMax and lv <= tabela.size() and tabela[lv - 1] > 0 and xp >= tabela[lv - 1]:
 		xp -= tabela[lv - 1]
 		lv += 1
 	return Vector2i(lv, xp)
 
 ## O atributo [param s] do companheiro da classe [param classe] no nível
-## [param lv], sem as mutações.
+## [param lv], sem as mutações: em linha reta do da classe até o do
+## mobsDruida.tsv no nivelMax. O atk1 segue a proporção do atk2.
 static func atributo(classe: int, lv: int, s: MobStatus.Stat) -> int:
 	var res := Registry.getMob(classe)
+	var base := MobStatus.baseOf(res, s)
+	var alvo := MobStatus.Stat.ATK2 if s == MobStatus.Stat.ATK1 else s
+	if not evolui(classe, alvo): return base
+	var esp: Dictionary = _especies[classe]
+	var de := MobStatus.baseOf(res, alvo)
 	@warning_ignore("integer_division")
-	return MobStatus.baseOf(res, s) * (100 + CRESCIMENTO.get(s, 0) * (lv - res.level)) / 100
+	var valor: int = de + (esp.finais[alvo] - de) * clampi(lv - res.level, 0, esp.niveis) / esp.niveis
+	if s == MobStatus.Stat.ATK1:
+		@warning_ignore("integer_division")
+		return base * valor / de if de > 0 else 0
+	return valor
+
+## O atributo [param s] da classe [param classe] muda com o nível?
+static func evolui(classe: int, s: MobStatus.Stat) -> bool:
+	if s == MobStatus.Stat.ATK1: s = MobStatus.Stat.ATK2
+	var esp: Dictionary = _especies.get(classe, {})
+	return esp.get('niveis', 0) > 0 and esp.finais.has(s)
 
 ## A exp do nível máximo do companheiro da classe [param classe].
 static func expMax(classe: int) -> int:
 	var base := Registry.getMob(classe).level
 	var tabela := PlayerServer.expTable
 	var total := 0
-	for lv in range(base, mini(base + NIVEIS_MAX, tabela.size() + 1)):
+	for lv in range(base, mini(nivelMax(classe), tabela.size() + 1)):
 		if tabela[lv - 1] <= 0: break
 		total += tabela[lv - 1]
 	return total
@@ -105,8 +167,8 @@ static func _crescer(mob: Mob) -> void:
 	var st := mob.status
 	var lv := nivel(mob.mobClass, expDe(mob.master, mob.mobClass))
 	var antes := st.maxHp
-	for s in CRESCIMENTO:
-		st.stats[s] = atributo(mob.mobClass, lv, s)
+	for s: MobStatus.Stat in MobStatus.Stat.values():
+		if evolui(mob.mobClass, s): st.stats[s] = atributo(mob.mobClass, lv, s)
 	st.stats[MobStatus.Stat.LV] = lv
 	st.recalc()
 	st.hp = clampi(st.hp + st.maxHp - antes, 1, st.maxHp)
@@ -132,7 +194,7 @@ func _onUse():
 		# Só quem conhece o Vinculum consegue chamar o que há no ovo.
 		player.message(l("Only those who know Vinculum can call what is inside the egg."))
 		return
-	alternar(player, usedItem - OVO_BASE)
+	alternar(player, classeDo(usedItem))
 
 ## Chama o companheiro da classe [param classe] de [param dono] (sem vaga no
 ## Vinculum, troca pelo mais antigo) ou, se ele já está fora, o guarda: cada

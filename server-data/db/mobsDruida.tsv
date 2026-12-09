@@ -1,0 +1,15 @@
+# Os companheiros do druida: o ovo que chama cada monstro e como ele evolui
+# (ITEM_OvoMonstro; docs/combate.md, "Servos"). O autoload db lê esta tabela
+# (Tabela TSV). Cada monstro tem um só ovo e um só companheiro por jogador.
+#
+# @mob(int): A classe do monstro (o id do mobs.tsv). Única: a aba TSV marca a repetida.
+# @ovo(string): O item que o chama (nome no enum Item). Único.
+# @niveis(int): Quantos níveis ele sobe acima do da classe. Vazio = não sobe.
+# @vidaMax(int): A vida no nível máximo; nos do meio, cresce em linha reta desde a da classe. Vazio = não evolui.
+# @ataqueMax(int): O ataque máximo (atk2) no nível máximo; o mínimo (atk1) cresce na mesma proporção. Vazio = não evolui.
+# @defesaMax(int): A defesa (def) no nível máximo. Vazio = não evolui.
+# @dexMax(int): A destreza no nível máximo (o acerto é a destreza mais o nível). Vazio = não evolui.
+mob	ovo	niveis	vidaMax	ataqueMax	defesaMax	dexMax
+1003	ovoEscorpiao	30	250	60	5	40
+1017	ovoMorcego	30	375	100	5	50
+1049	ovoAbelha	30	100	40	5	35
