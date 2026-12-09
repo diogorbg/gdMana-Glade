@@ -188,6 +188,7 @@ id	key	name	type	price	sell	weight	stack	atk	def	range	mbonus	gender	loc	wlv	lvl
 762	flechaTerranite	Flecha de Terranite	10	3	1	1		25	0	0		2	32768					
 771	elixirSabedoria	Elixir da Sabedoria	0	3000		10						2			0			
 775	osso	Osso	3	140	70	10												
+1198	almaDeJackO	Alma de JackO	3	100000	1	1											
 1199	flecha	Flecha	10	3	1	1		25	0	0		2	32768					
 1200	arco	Arco	4	1000	500	20		20		5		2	34	1	1	11		
 1202	camisaAlgodao	Camisa de Algodão	5	10	5	13			2			2	512		0	0		

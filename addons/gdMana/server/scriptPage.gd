@@ -13,7 +13,7 @@ static func setup(folders: PackedStringArray) -> void:
 	_files.clear()
 	for folder in folders:
 		if not DirAccess.dir_exists_absolute(folder):
-			push_error("ScriptPage: a pasta '%s' não existe." % folder)
+			ManaLog.error("ScriptPage: a pasta '%s' não existe." % folder)
 			continue
 		for file in DirAccess.get_files_at(folder):
 			if file.get_extension() != 'md': continue

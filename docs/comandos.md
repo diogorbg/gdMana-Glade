@@ -79,13 +79,14 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `map.mobCount(_onKill)` | Os vivos com o evento. Sem o -1 do eAthena: o morto não conta, nem no evento dele. | `mobcount` |
 | `player.message('texto')` | Aviso só para o jogador (sinal `messaged`). | `message strcharinfo(0), ...` |
 | Nó `WarpNode` no mapa (`destMap`, `destCell`, `size`) | Warp de tile: quem entra na área andando vai para o destino. `size` é o `xs,ys` + 2 (`-1,-1` = 1x1). | `warp` dos `_warps.txt` |
-| `error(msg)` | Erro com arquivo e linha do script do NPC. | `consolemes`, `debugmes` |
+| `error(msg)` | Erro com arquivo e linha do script do NPC (pelo `ManaLog`, `docs/gdmana.md`, "Erros"). | `consolemes`, `debugmes` |
 
 ## Exclusivos do gdMana
 
 | Comando | O que faz |
 |---|---|
 | `_onStart()` | Primeira interação do jogador com o NPC (cada jogador tem sua cópia do NPC). |
+| `ManaLog.error(msg)` / `warning(msg)` / `ManaLog.handler` | Os erros e avisos do gdMana, que o `handler` pode receber no lugar do `push_*` (`docs/gdmana.md`, "Erros"). |
 | `hasQuest(Quest.x)` / `delQuest(Quest.x)` | Confere se a quest existe / apaga a quest. |
 | `getQuestBit(Quest.x, bit)` / `setQuestBit(Quest.x, bit, on)` | Flags como bits (0 a 63) da quest, sem mexer nos outros (no lugar de `bitwise_get`/`bitwise_set`). |
 | `hasElapsed(desde, s)` / `timeLeft(desde, s)` | Já passaram `s` segundos desde `desde`? / Quantos faltam. Ex.: `if not hasElapsed(getQuestTime(Quest.x), DAY): ...` |

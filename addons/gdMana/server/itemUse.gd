@@ -70,13 +70,13 @@ static func setup(scripts: Dictionary) -> void:
 	for item: Variant in scripts:
 		var script: Variant = scripts[item]
 		if not Registry.itemName(item):
-			push_error('ItemUse.setup: item %s não existe em Registry.items.%s' % [item, Registry.setupHint()])
+			ManaLog.error('ItemUse.setup: item %s não existe em Registry.items.%s' % [item, Registry.setupHint()])
 		elif script is not Script or not _extendsScriptRes(script):
-			push_error('ItemUse.setup: o script de [%d.%s] não estende ScriptRes (veio %s).' % [item, Registry.itemName(item), script])
+			ManaLog.error('ItemUse.setup: o script de [%d.%s] não estende ScriptRes (veio %s).' % [item, Registry.itemName(item), script])
 		else:
 			var res := Registry.getItem(item)
 			if res and res.useScript:
-				push_warning('ItemUse.setup: [%d.%s] tem script e useScript (%s): vale o script.' % [item, Registry.itemName(item), res.useScript])
+				ManaLog.warning('ItemUse.setup: [%d.%s] tem script e useScript (%s): vale o script.' % [item, Registry.itemName(item), res.useScript])
 			_scripts[item] = script
 
 static func _extendsScriptRes(script: Script) -> bool:
@@ -190,4 +190,4 @@ static func splitCommands(text: String) -> PackedStringArray:
 
 static func _error(msg: String) -> void:
 	var where := ScriptRes.scriptLocation()
-	push_error('%s%s' % [msg, '\n    em ' + where if where else ''])
+	ManaLog.error('%s%s' % [msg, '\n    em ' + where if where else ''])

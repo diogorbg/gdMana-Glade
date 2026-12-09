@@ -124,7 +124,10 @@ func _eventosDeMorte() -> void:
 	var jack: Mob = map.monster(p1.cell.x, p1.cell.y, 1022)[0]
 	var antes := p1.getQuest(Q.mobPt)
 	pontos = db.pontosDeMonstro(jack.expFor(1.0))
+	# os drops sorteados dele ainda não estão no items.tsv (docs/planejamento.md)
+	ErrosEsperados.inicio()
 	_matar(jack)
+	checa(ErrosEsperados.fimSo('não está na tabela de itens'), 'os drops que faltam no items.tsv avisam')
 	checa(pontos == GameDb.PONTOS_MAX and p1.getQuest(Q.mobPt) - antes == pontos, 'Jack-O: %d pontos, o máximo' % (p1.getQuest(Q.mobPt) - antes))
 	p1.setQuest(Q.mpQuest, 0)
 	antes = p1.getQuest(Q.mobPt)
@@ -200,9 +203,10 @@ func _eventosDeMorte() -> void:
 	# monster com evento de outro NPC, e os erros
 	var criados := map.monster(56, 70, 1322, 2, Callable(map.getNpc('miraj'), &'_deGraca'))
 	checa(criados.size() == 2 and criados[0].cell == Vector2i(56, 70), 'monster(56, 70): 2 no tile')
-	print('-- dois erros esperados:')
+	ErrosEsperados.inicio()
 	checa(map.monster(56, 70, 1322, 1, _lambdaRecusado()).is_empty(), 'lambda é recusado')
 	checa(map.monster(56, 70, 999, 1).is_empty(), 'classe inexistente é recusada')
+	checa(ErrosEsperados.fim(['não um lambda', 'classe 999']), 'e os dois avisam')
 	map.killMonster()
 	await get_tree().process_frame
 
@@ -423,8 +427,9 @@ func _servos() -> void:
 	var s := servos[0]
 	checa(s.info().master == 'p1' and _infoDe(s.id).master == 'p1', 'o cliente sabe do dono (info e mobList)')
 	checa(not p2.attack(s.id) and not p1.attack(s.id), 'jogador não ataca servo')
-	print('-- um erro esperado:')
+	ErrosEsperados.inicio()
 	checa(map.summon(null, ESQUELETO).is_empty(), 'summon sem dono no mapa é recusado')
+	checa(ErrosEsperados.fim(['o dono precisa estar neste mapa']), 'e avisa')
 	map.killMonster()
 	await get_tree().process_frame
 	checa(is_instance_valid(s) and not s.isDead(), 'killMonster() não leva os servos')

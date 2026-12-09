@@ -141,7 +141,7 @@ func _ready() -> void:
 ## O npc_parse_mob do eAthena: os monstros do spawn, cada um um Mob filho.
 func _spawnMobs(spawn: MobSpawnNode) -> void:
 	if not Registry.getMob(spawn.mobClass):
-		push_warning("%s: o spawn '%s' é da classe %d, que não está no Registry.setupMobs." % [name, spawn.name, spawn.mobClass])
+		ManaLog.warning("%s: o spawn '%s' é da classe %d, que não está no Registry.setupMobs." % [name, spawn.name, spawn.mobClass])
 		return
 	var event := _spawnEvent(spawn)
 	for i in spawn.amount:
@@ -156,7 +156,7 @@ func _spawnEvent(spawn: MobSpawnNode) -> Array:
 	if not spawn.npc: return []
 	var npc := spawn.npc.npc
 	if not npc or not npc.has_method(spawn.event):
-		push_error("%s: o spawn '%s' chama '%s', que o NPC '%s' não tem." % [name, spawn.name, spawn.event, spawn.npc.name])
+		ManaLog.error("%s: o spawn '%s' chama '%s', que o NPC '%s' não tem." % [name, spawn.name, spawn.event, spawn.npc.name])
 		return []
 	return [npc, spawn.event, []]
 
@@ -388,7 +388,7 @@ func _npcNode(npcId: String, caller: String) -> ScriptNode:
 	var node := get_node_or_null(npcId) as ScriptNode
 	if not node:
 		var where := ScriptRes.scriptLocation()
-		push_error("%s: NPC '%s' não existe no mapa.%s" % [caller, npcId, '\n    em ' + where if where else ''])
+		ManaLog.error("%s: NPC '%s' não existe no mapa.%s" % [caller, npcId, '\n    em ' + where if where else ''])
 	return node
 
 ## O tile da posição `pos` de um nó do mapa (o canto do tile, ver TILE_SIZE).
@@ -554,7 +554,7 @@ func _debug(s: String) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
 
 func _scriptError(msg: String) -> void:
 	var where := ScriptRes.scriptLocation()
-	push_error('%s: %s.%s' % [name, msg, '\n    em ' + where if where else ''])
+	ManaLog.error('%s: %s.%s' % [name, msg, '\n    em ' + where if where else ''])
 
 func createTimer(timeSec: float) -> SceneTreeTimer:
 	return get_tree().create_timer(timeSec)

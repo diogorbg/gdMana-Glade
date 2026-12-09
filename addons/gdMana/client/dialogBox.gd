@@ -50,7 +50,7 @@ enum _Pending { NONE, NEXT, CLOSE, OPTIONS, PAGE, END }
 @export var waitingText := '...'
 ## Segundos por letra da animação de espera.
 @export var waitingStep := 0.3
-## Avisa (push_warning) quando uma fala não coube e foi paginada: o ideal é
+## Avisa (ManaLog.warning) quando uma fala não coube e foi paginada: o ideal é
 ## cortá-la no script (duas falas) ou com [page] (DialogChannel.PAGE_BREAK),
 ## que também serve na tradução.
 @export var warnOverflow := true
@@ -298,7 +298,7 @@ func _warnOverflow() -> void:
 	var text := textLabel.get_parsed_text().strip_edges().replace('\n', ' ')
 	if text.length() > 60: text = text.left(60) + '...'
 	var who := '%s: ' % nameLabel.text if nameLabel.text else ''
-	push_warning('A fala não coube na caixa e foi paginada (%d linhas, cabem %d): "%s%s". Corte em duas falas no script ou use %s no texto ou na tradução.'
+	ManaLog.warning('A fala não coube na caixa e foi paginada (%d linhas, cabem %d): "%s%s". Corte em duas falas no script ou use %s no texto ou na tradução.'
 		% [_lineCount, _pageEnd, who, text, DialogChannel.PAGE_BREAK])
 
 ## Põe `_lineText` no textLabel e mede a fala.

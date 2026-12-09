@@ -15,6 +15,6 @@ func _init() -> void:
 	if args.is_empty(): err = ScriptLang.exportPotFromSettings()
 	elif args.size() >= 2: err = ScriptLang.exportPot(args[0], args.slice(1))
 	else:
-		push_error('uso: --script res://addons/gdMana/server/exportPot.gd [-- <arquivo.pot> <pasta ou .gd>...]')
+		ManaLog.error('uso: --script res://addons/gdMana/server/exportPot.gd [-- <arquivo.pot> <pasta ou .gd>...]')
 		err = ERR_INVALID_PARAMETER
 	quit(0 if err == OK else 1)

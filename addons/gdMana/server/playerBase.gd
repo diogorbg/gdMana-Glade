@@ -159,10 +159,10 @@ var copies: Dictionary[ScriptRes, ScriptRes] = {}
 
 func debugVar(s: Variant) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
 
-## push_error com o arquivo e a linha do script do NPC que chamou.
+## O erro (ManaLog) com o arquivo e a linha do script do NPC que chamou.
 func _error(msg: String) -> void:
 	var where := ScriptRes.scriptLocation()
-	push_error('%s: %s%s' % [name, msg, '\n    em ' + where if where else ''])
+	ManaLog.error('%s: %s%s' % [name, msg, '\n    em ' + where if where else ''])
 
 ## Sem vida (o ispcdead do Evol).
 func isDead() -> bool: return hp <= 0
@@ -378,9 +378,11 @@ func setVar(varName: String, value: Variant) -> Variant:
 		_error('setVar: %s é %s, e não %s (%s).' % [varName, type_string(typeof(def.defaultValue)),
 			type_string(typeof(value)), value])
 		return before
-	if value is int and ((def.minValue != null and value < def.minValue) or (def.maxValue != null and value > def.maxValue)):
-		_error('setVar: %s = %d fora de %s a %s.' % [varName, value,
-			'-' if def.minValue == null else def.minValue, '-' if def.maxValue == null else def.maxValue])
+	if value is int and def.minValue != null and value < def.minValue:
+		_error('setVar: %s = %d abaixo do mínimo (%d).' % [varName, value, def.minValue])
+		return before
+	if value is int and def.maxValue != null and value > def.maxValue:
+		_error('setVar: %s = %d acima do máximo (%d).' % [varName, value, def.maxValue])
 		return before
 	if varName in vars and value == before: return before
 	vars[varName] = value
@@ -529,9 +531,9 @@ func fromData(data: Dictionary) -> bool:
 		var value: Variant = data.vars[varName]
 		var def := Registry.varDef(varName)
 		# como a quest, a variável que saiu do jogo fica guardada, sem uso
-		if not def: push_warning('fromData: %s tem a variável %s, que não foi declarada.' % [playerName, varName])
+		if not def: ManaLog.warning('fromData: %s tem a variável %s, que não foi declarada.' % [playerName, varName])
 		elif typeof(value) != typeof(def.defaultValue):
-			push_warning('fromData: %s tinha %s = %s, que não é %s: ficou de fora.' % [
+			ManaLog.warning('fromData: %s tinha %s = %s, que não é %s: ficou de fora.' % [
 				playerName, varName, value, type_string(typeof(def.defaultValue))])
 			continue
 		vars[varName] = value
@@ -551,7 +553,7 @@ func fromData(data: Dictionary) -> bool:
 		var saved: Array = data.effects[effect]
 		# o efeito que saiu do jogo acaba (diferente do item, ele não dura)
 		if not Registry.effectName(effect):
-			push_warning('fromData: %s tinha o efeito %d, que não existe: ficou de fora.' % [playerName, effect])
+			ManaLog.warning('fromData: %s tinha o efeito %d, que não existe: ficou de fora.' % [playerName, effect])
 		elif int(saved[0]) > 0:
 			effects[effect] = int(saved[1])
 			effectEnds[effect] = now + int(saved[0])
@@ -560,21 +562,21 @@ func fromData(data: Dictionary) -> bool:
 		var level := int(data.skills[skill])
 		if level <= 0: continue
 		# como o item, a skill que saiu do jogo fica guardada, sem uso
-		if not Registry.skillName(skill): push_warning('fromData: %s tem a skill %d, que não existe.' % [playerName, skill])
+		if not Registry.skillName(skill): ManaLog.warning('fromData: %s tem a skill %d, que não existe.' % [playerName, skill])
 		# o máximo que baixou na tabela não tira o nível de quem já tinha
 		elif Registry.skillMaxLevel(skill) and level > Registry.skillMaxLevel(skill):
-			push_warning('fromData: %s tem %s %d, acima do máximo (%d).' % [playerName, Registry.skillName(skill), level, Registry.skillMaxLevel(skill)])
+			ManaLog.warning('fromData: %s tem %s %d, acima do máximo (%d).' % [playerName, Registry.skillName(skill), level, Registry.skillMaxLevel(skill)])
 		skills[skill] = level
 	items.clear()
 	for item: int in data.get('items', {}):
 		# o item que saiu do jogo fica guardado, sem uso
-		if not Registry.itemName(item): push_warning('fromData: %s tem o item %d, que não existe.' % [playerName, item])
+		if not Registry.itemName(item): ManaLog.warning('fromData: %s tem o item %d, que não existe.' % [playerName, item])
 		items[item] = int(data.items[item])
 	equipment.clear()
 	for bit: int in data.get('equipment', {}):
 		var item := int(data.equipment[bit])
 		if item in items: equipment[bit] = item
-		else: push_warning('fromData: %s tinha o item %d equipado sem tê-lo: ficou de fora.' % [playerName, item])
+		else: ManaLog.warning('fromData: %s tinha o item %d equipado sem tê-lo: ficou de fora.' % [playerName, item])
 	return true
 
 ## Listagem de depuração (como db.listItems e map.listNpcs).

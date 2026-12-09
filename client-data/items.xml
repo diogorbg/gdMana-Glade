@@ -836,6 +836,12 @@
 		description="Um osso."
 		type="generic"
 		weight="10"/>
+	<item id="1198"
+		image="generic-spectral-orb.png|R:#FF6600,FF9933,FFFF33"
+		name="Alma de Jack O"
+		description="A alma de um Jack O."
+		type="generic"
+		weight="1"/>
 	<item id="1199"
 		image="weapon-arrow-arrow.png"
 		name="Flecha"

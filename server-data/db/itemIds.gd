@@ -100,6 +100,7 @@ enum Item {
 	flechaTerranite = 762,
 	elixirSabedoria = 771,
 	osso = 775,
+	almaDeJackO = 1198,
 	flecha = 1199,
 	arco = 1200,
 	camisaAlgodao = 1202,

@@ -120,7 +120,7 @@ func cancelTalk() -> void:
 	if is_instance_id_valid(copyId):
 		# algo (ex.: um lambda guardado) segura a cópia: o script dela acorda,
 		# mas fica preso em _stopIfCancelled() sem rodar mais nada
-		push_warning("%s: a cópia de '%s' ainda está referenciada e não foi liberada." % [name, _npc.name])
+		ManaLog.warning("%s: a cópia de '%s' ainda está referenciada e não foi liberada." % [name, _npc.name])
 	endTalk(_npc, true)
 
 ## O NPC `npcId` do mapa do jogador (null se não existe ou está desligado).

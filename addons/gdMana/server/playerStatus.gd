@@ -197,7 +197,7 @@ static func setupLevels(expTxt: String, statPointTxt: String) -> void:
 static func _readLines(path: String) -> PackedStringArray:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		push_error('PlayerServer.setupLevels: arquivo não encontrado: %s' % path)
+		ManaLog.error('PlayerServer.setupLevels: arquivo não encontrado: %s' % path)
 		return PackedStringArray()
 	return file.get_as_text().replace('\r', '').split('\n', false)
 

@@ -71,7 +71,9 @@ func _ready() -> void:
 	checa(b.hairStyle == 5 and b.hairColor == 11 and b.getVar('apelido') == 'Aninha', 'as variáveis voltam: %s' % b.vars)
 	checa(b.effectValue(E.atkPot) == 60 and absi(b.effectTimeLeft(E.atkPot) - a.effectTimeLeft(E.atkPot)) < 1000,
 		'o efeito volta com o tempo que faltava: %d ms' % b.effectTimeLeft(E.atkPot))
-	checa(not b.fromData(da), 'fromData recusa quem já está no mapa (o erro acima é esperado)')
+	ErrosEsperados.inicio()
+	checa(not b.fromData(da), 'fromData recusa quem já está no mapa')
+	checa(ErrosEsperados.fim(['b já está no mapa']), 'e avisa')
 	var fim := []
 	b.effectEnded.connect(func(effect: int) -> void: fim.append(effect))
 	b.takeDamage(9999)
@@ -81,11 +83,15 @@ func _ready() -> void:
 	checa(morto.hp == b.maxHp >> 1 and morto.map == '007-4' and morto.cell == Vector2i(101, 20),
 		'o morto é salvo revivido no ponto de retorno (hp %d, %s %s)' % [morto.hp, morto.map, morto.cell])
 	var velho := _jogador('g', 'Velho')
+	ErrosEsperados.inicio()
 	checa(velho.fromData({name = 'Velho', effects = {9999: [5000, 1], E.poison: [0, 1]}}) and velho.effects.is_empty(),
-		'o efeito que saiu do jogo e o que acabou ficam de fora (aviso esperado)')
+		'o efeito que saiu do jogo e o que acabou ficam de fora')
+	checa(ErrosEsperados.fim(['efeito 9999']), 'e o que saiu do jogo avisa')
 	var outra := _jogador('i', 'Outra')
+	ErrosEsperados.inicio()
 	checa(outra.fromData({name = 'Outra', vars = {'sumiu': 1, 'casado': 'sim'}}) and outra.vars == {'sumiu': 1},
-		'a variável que saiu do jogo fica, e a de outro tipo sai (dois avisos esperados)')
+		'a variável que saiu do jogo fica, e a de outro tipo sai')
+	checa(ErrosEsperados.fim(['variável sumiu', 'casado = sim']), 'e as duas avisam')
 
 	# o fim do arquivo e o .bak: o segundo save copia o primeiro, e o .cfg que
 	# parou no meio (mesmo legível) carrega dele
@@ -100,8 +106,10 @@ func _ready() -> void:
 	texto = FileAccess.get_file_as_string(cfg)
 	FileAccess.open(cfg, FileAccess.WRITE).store_string(texto.left(texto.find('[items]')))
 	var bak := _jogador('f', 'Ana Maria')
+	ErrosEsperados.inicio()
 	checa(store.loadPlayer(bak) == OK and bak.baseLevel == 10 and bak.countItem(I.croconut) == 5,
-		'o .cfg que parou antes de [items] carrega o .bak (erro esperado): nível %d' % bak.baseLevel)
+		'o .cfg que parou antes de [items] carrega o .bak: nível %d' % bak.baseLevel)
+	checa(ErrosEsperados.fim(['parou no meio', 'usei a cópia']), 'e avisa')
 	var copia := ConfigFile.new()
 	checa(store.savePlayer(a) == OK and copia.load(cfg + '.bak') == OK
 		and copia.get_value('player', 'baseLevel') == 10, 'salvar sobre ele mantém o .bak')
@@ -110,11 +118,15 @@ func _ready() -> void:
 	checa(store.loadPlayer(_jogador('c', 'Novo')) == ERR_DOES_NOT_EXIST, 'personagem novo')
 	# 'A/B' e 'A_B' dão o mesmo arquivo: o segundo não apaga o primeiro
 	checa(store.saveData('A/B', {name = 'A/B'}) == OK, 'salva A/B')
-	checa(store.saveData('A_B', {name = 'A_B'}) == ERR_ALREADY_EXISTS, 'A_B não sobrescreve A/B (erro esperado)')
-	checa(store.loadPlayer(_jogador('d', 'A_B')) == ERR_FILE_CORRUPT, 'A_B não carrega A/B (erro esperado)')
+	ErrosEsperados.inicio()
+	checa(store.saveData('A_B', {name = 'A_B'}) == ERR_ALREADY_EXISTS, 'A_B não sobrescreve A/B')
+	checa(store.loadPlayer(_jogador('d', 'A_B')) == ERR_FILE_CORRUPT, 'A_B não carrega A/B')
+	checa(ErrosEsperados.fim(["já é de 'A/B'", "é de 'A/B', não de 'A_B'"]), 'e os dois avisam')
 	checa(store.erasePlayer('A/B') == OK and not store.hasPlayer('A/B'), 'apaga A/B')
 	checa(store.saveData('Futuro', {version = 99, name = 'Futuro'}) == OK, 'salva a versão 99')
-	checa(store.loadPlayer(_jogador('e', 'Futuro')) == ERR_INVALID_DATA, 'a versão 99 não carrega (erro esperado)')
+	ErrosEsperados.inicio()
+	checa(store.loadPlayer(_jogador('e', 'Futuro')) == ERR_INVALID_DATA, 'a versão 99 não carrega')
+	checa(ErrosEsperados.fim(['versão 99']), 'e avisa')
 	store.erasePlayer('Futuro')
 
 	a.baseLevel = 10
@@ -142,9 +154,10 @@ func _skills(a: PlayerServer) -> void:
 	checa(a.setSkill(S.mago, 1) == 1 and a.getSkillLv(S.mago) == 1, 'setSkill dá a skill')
 	a.setSkill(S.mago, 1)
 	checa(a.setSkill(S.mago, 2) == 2 and a.skills == {S.mago: 2}, 'setSkill muda o nível: %s' % a.skills)
-	checa(a.setSkill(S.mago, -1) == 2 and a.getSkillLv(S.mago) == 2, 'nível negativo não muda (erro esperado)')
-	checa(a.setSkill(9999, 1) == 0 and a.getSkillLv(9999) == 0 and 9999 not in a.skills,
-		'skill fora do enum (dois erros esperados)')
+	ErrosEsperados.inicio()
+	checa(a.setSkill(S.mago, -1) == 2 and a.getSkillLv(S.mago) == 2, 'nível negativo não muda')
+	checa(a.setSkill(9999, 1) == 0 and a.getSkillLv(9999) == 0 and 9999 not in a.skills, 'skill fora do enum')
+	checa(ErrosEsperados.fim(['nível negativo', 'setSkill: skill 9999', 'getSkillLv: skill 9999']), 'e os três avisam')
 	a.setSkill(S.trades, 1)
 	checa(a.setSkill(S.trades, 0) == 0 and S.trades not in a.skills, 'nível 0 tira a skill')
 	a.setSkill(S.trades, 1)
@@ -166,13 +179,16 @@ func _aparencia(a: PlayerServer) -> void:
 	a.setLook(Look.HAIR, 5)
 	a.setLook(Look.HAIR, 5)
 	a.setLook(Look.HAIR_COLOR, 11)
+	ErrosEsperados.inicio()
 	a.setLook(Look.HAIR, -1)
-	checa(a.hairStyle == 5 and a.getVar('hairColor') == 11, 'setLook muda (negativo não, erro esperado)')
+	checa(a.hairStyle == 5 and a.getVar('hairColor') == 11, 'setLook muda (negativo não)')
 	a.hairStyle = 5 # pela fachada, igual: sem sinal
-	checa(a.setVar('casado', 1) == 1 and a.setVar('casado', 2) == 1, 'o int acima do máximo não muda (erro esperado)')
-	checa(a.setVar('apelido', 3) == '' and a.setVar('apelido', 'Aninha') == 'Aninha', 'o tipo errado não muda (erro esperado)')
+	checa(a.setVar('casado', 1) == 1 and a.setVar('casado', 2) == 1, 'o int acima do máximo não muda')
+	checa(a.setVar('apelido', 3) == '' and a.setVar('apelido', 'Aninha') == 'Aninha', 'o tipo errado não muda')
 	checa(a.getVar('naoExiste') == null and a.setVar('naoExiste', 1) == null and 'naoExiste' not in a.vars,
-		'a variável sem declaração (dois erros esperados)')
+		'a variável sem declaração')
+	checa(ErrosEsperados.fim(['hairStyle = -1 abaixo do mínimo (0)', 'casado = 2 acima do máximo (1)', 'apelido é String',
+		'getVar: a variável naoExiste', 'setVar: a variável naoExiste']), 'e cada um avisa')
 	a.setVar('segredo', 7)
 	checa(mudancas == [['hairStyle', 5], ['hairColor', 11], ['casado', 1], ['apelido', 'Aninha'], ['segredo', 7]],
 		'varChanged só quando muda: %s' % [mudancas])
@@ -208,7 +224,9 @@ func _efeitos(a: PlayerServer) -> void:
 	checa(not a.scStart(E.atkPot, 1000, 30) and a.effectValue(E.atkPot) == 60 and a.effectTimeLeft(E.atkPot) > 89000,
 		'o valor menor não muda o efeito')
 	checa(a.scStart(E.atkPot, 90000, 60), 'o valor igual recomeça')
-	checa(not a.scStart(9999, 1000) and not a.scStart(E.blessing, 0), 'efeito fora do enum e duração 0 (dois erros esperados)')
+	ErrosEsperados.inicio()
+	checa(not a.scStart(9999, 1000) and not a.scStart(E.blessing, 0), 'efeito fora do enum e duração 0')
+	checa(ErrosEsperados.fim(['efeito 9999', 'duração de 0 ms']), 'e os dois avisam')
 	checa(not a.scEnd(E.blessing), 'scEnd do que não está ativo')
 	a.scStart(E.blessing, 5000, 10)
 	checa(a.scEnd(E.blessing) and not a.scCheck(E.blessing), 'scEnd')
@@ -256,8 +274,11 @@ func _sqlite(a: PlayerServer) -> void:
 		+ "BEGIN SELECT RAISE(ABORT, 'teste'); END")
 	var mudado := a.toData()
 	mudado.baseLevel = 99
+	# o erro do godot-sqlite não passa pelo ManaLog: some só do console
+	ErrosEsperados.inicio(true)
 	checa(store.saveMany({'Ana Maria': mudado, 'Falha': {name = 'Falha'}}) == FAILED,
-		'o saveMany com uma falha devolve erro (erro esperado)')
+		'o saveMany com uma falha devolve erro')
+	checa(ErrosEsperados.fim(['falhou']), 'e avisa')
 	checa(store.loadData('Ana Maria').baseLevel == 10, 'e não salva o outro: nível %d' % store.loadData('Ana Maria').baseLevel)
 	checa(store.saveMany({'Ana Maria': mudado, 'Bia': {name = 'Bia'}}) == OK
 		and store.loadData('Ana Maria').baseLevel == 99, 'sem a falha, salva os dois')
@@ -269,9 +290,11 @@ func _sqlite(a: PlayerServer) -> void:
 	checa(store.erasePlayer('A/B') == ERR_DOES_NOT_EXIST, 'apagar de novo')
 	checa(store.loadPlayer(_jogador('s2', 'Novo')) == ERR_DOES_NOT_EXIST, 'personagem novo')
 	store.saveData('Futuro', {version = 99, name = 'Futuro'})
-	checa(store.loadPlayer(_jogador('s3', 'Futuro')) == ERR_INVALID_DATA, 'a versão 99 não carrega (erro esperado)')
+	ErrosEsperados.inicio()
+	checa(store.loadPlayer(_jogador('s3', 'Futuro')) == ERR_INVALID_DATA, 'a versão 99 não carrega')
 	store._query("UPDATE players SET data = 'lixo' WHERE name = 'Bia'")
-	checa(store.loadPlayer(_jogador('s4', 'Bia')) == ERR_FILE_CORRUPT, 'dados que não se leem (erro esperado)')
+	checa(store.loadPlayer(_jogador('s4', 'Bia')) == ERR_FILE_CORRUPT, 'dados que não se leem')
+	checa(ErrosEsperados.fim(['versão 99', 'não se leem']), 'e os dois avisam')
 	print('  o banco: %s' % ProjectSettings.globalize_path(banco))
 
 var _soltos: Array[PlayerServer] = []

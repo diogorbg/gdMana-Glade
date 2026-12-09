@@ -44,7 +44,7 @@ static func loadPath(path: String) -> int:
 	if path.get_extension() in ['po', 'mo']:
 		return 1 if loadFile(path) else 0
 	if not DirAccess.dir_exists_absolute(path):
-		push_error("ScriptLang: a pasta '%s' não existe." % path)
+		ManaLog.error("ScriptLang: a pasta '%s' não existe." % path)
 		return 0
 	var count := 0
 	for file in DirAccess.get_files_at(path):
@@ -56,10 +56,10 @@ static func loadPath(path: String) -> int:
 static func loadFile(path: String) -> bool:
 	var t := ResourceLoader.load(path, '', ResourceLoader.CACHE_MODE_IGNORE) as Translation
 	if not t:
-		push_error("ScriptLang: não consegui ler '%s'." % path)
+		ManaLog.error("ScriptLang: não consegui ler '%s'." % path)
 		return false
 	if not t.locale:
-		push_error("ScriptLang: '%s' não tem o idioma no cabeçalho (Language)." % path)
+		ManaLog.error("ScriptLang: '%s' não tem o idioma no cabeçalho (Language)." % path)
 		return false
 	addTranslation(t)
 	return true
@@ -127,7 +127,7 @@ static func exportPotFromSettings() -> Error:
 	var pot := str(ProjectSettings.get_setting(SETTING_POT, ''))
 	var sources := PackedStringArray(ProjectSettings.get_setting(SETTING_SOURCES, PackedStringArray()))
 	if not pot or sources.is_empty():
-		push_error('ScriptLang: configure %s e %s no project.godot (Configurações do Projeto, com "Avançado" ligado).' % [SETTING_POT, SETTING_SOURCES])
+		ManaLog.error('ScriptLang: configure %s e %s no project.godot (Configurações do Projeto, com "Avançado" ligado).' % [SETTING_POT, SETTING_SOURCES])
 		return ERR_UNCONFIGURED
 	return exportPot(pot, sources)
 
@@ -164,7 +164,7 @@ static func exportPot(potPath: String, sources: PackedStringArray) -> Error:
 
 	var f := FileAccess.open(potPath, FileAccess.WRITE)
 	if not f:
-		push_error("ScriptLang: não consegui gravar '%s' (%s)." % [potPath, error_string(FileAccess.get_open_error())])
+		ManaLog.error("ScriptLang: não consegui gravar '%s' (%s)." % [potPath, error_string(FileAccess.get_open_error())])
 		return FileAccess.get_open_error()
 	f.store_string('\n'.join(out) + '\n')
 	print("ScriptLang: %d texto(s) de %d script(s) em '%s'." % [entries.size(), files.size(), potPath])
@@ -173,10 +173,10 @@ static func exportPot(potPath: String, sources: PackedStringArray) -> Error:
 static func _findScripts(path: String, files: PackedStringArray) -> void:
 	if path.get_extension() == 'gd':
 		if FileAccess.file_exists(path): files.append(path)
-		else: push_error("ScriptLang: '%s' não existe." % path)
+		else: ManaLog.error("ScriptLang: '%s' não existe." % path)
 		return
 	if not DirAccess.dir_exists_absolute(path):
-		push_error("ScriptLang: a pasta '%s' não existe." % path)
+		ManaLog.error("ScriptLang: a pasta '%s' não existe." % path)
 		return
 	for file in DirAccess.get_files_at(path):
 		if file.get_extension() == 'gd': files.append(path.path_join(file))
@@ -222,7 +222,7 @@ static func _extractCall(funcName: String, s: _Scanner, where: String, location:
 		var next := s.peek()
 		if text == null or next not in [',', ')']:
 			if texts.is_empty():
-				push_warning('ScriptLang: %s() sem texto literal não entra no .pot\n    em %s' % [funcName, location])
+				ManaLog.warning('ScriptLang: %s() sem texto literal não entra no .pot\n    em %s' % [funcName, location])
 			break
 		texts.append(text)
 		if next == ')': break

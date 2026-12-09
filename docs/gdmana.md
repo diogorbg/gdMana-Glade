@@ -119,7 +119,9 @@ Em `addons/gdMana/server/scriptRes.gd`.
 
 ## Erros
 
-Em `addons/gdMana/`, use `error(msg)` (no `ScriptRes`) ou `ScriptRes.scriptLocation()` em vez de `push_error` puro, para a mensagem apontar a linha do script do NPC (primeiro quadro de `get_stack()` fora da pasta do gdMana, que o `scriptFrame` descobre sozinho: é a pasta acima da do `scriptRes.gd`, então ele precisa ficar em `<gdMana>/server/`). `questStateError(quest)` faz o mesmo para estado de quest inválido (no Evol, dois `mesc` vermelhos escritos à mão). Listagens: `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()`.
+Todo erro e aviso do gdMana sai pelo `ManaLog.error(msg)`/`ManaLog.warning(msg)` (`shared/`), e não pelo `push_error`/`push_warning`: com `ManaLog.handler = func(msg, isWarning)`, eles vão só para o handler (ex.: os testes, que conferem os que provocam, `docs/cenas-de-teste.md`, "Erros esperados"; um servidor que os grave num arquivo); sem ele, saem pelo `push_*`. Os erros que o motor e as extensões imprimem (ex.: o `--> SQL error` do godot-sqlite) não passam por ele.
+
+Para o erro do script de um NPC, use `error(msg)` (no `ScriptRes`) ou `ScriptRes.scriptLocation()`, para a mensagem apontar a linha do script do NPC (primeiro quadro de `get_stack()` fora da pasta do gdMana, que o `scriptFrame` descobre sozinho: é a pasta acima da do `scriptRes.gd`, então ele precisa ficar em `<gdMana>/server/`). `questStateError(quest)` faz o mesmo para estado de quest inválido (no Evol, dois `mesc` vermelhos escritos à mão). Listagens: `map.listNpcs()`, `db.listItems()`, `player.listQuests()`, `player.listItems()`.
 
 ## Jogador simulado
 

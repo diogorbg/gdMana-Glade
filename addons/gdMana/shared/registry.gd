@@ -65,7 +65,7 @@ static var playerVars: Dictionary[String, VarDef] = {
 static func declareVar(varName: String, scope: VarScope, defaultValue: Variant = 0,
 		minValue: Variant = null, maxValue: Variant = null) -> void:
 	if not (defaultValue is int or defaultValue is String):
-		push_error('Registry.declareVar: %s precisa de um padrão int ou String, e não %s.' % [varName, type_string(typeof(defaultValue))])
+		ManaLog.error('Registry.declareVar: %s precisa de um padrão int ou String, e não %s.' % [varName, type_string(typeof(defaultValue))])
 		return
 	playerVars[varName] = VarDef.new(scope, defaultValue, minValue, maxValue)
 
@@ -99,22 +99,22 @@ static func setupSkills(skillEnum: Dictionary, rows: Array[Dictionary] = []) -> 
 		if row.get('name', ''): skillNames[id] = str(row.name)
 		var requires := str(row.get('requires', '')).strip_edges()
 		if requires and requires not in skills:
-			push_error("Registry.setupSkills, skill %s: requires '%s' não é uma skill" % [key, requires])
+			ManaLog.error("Registry.setupSkills, skill %s: requires '%s' não é uma skill" % [key, requires])
 		elif requires:
 			skillRequires[id] = skills[requires]
 		var text := str(row.get('maxLevel', '')).strip_edges()
 		if text and (not text.is_valid_int() or int(text) < 1):
-			push_error("Registry.setupSkills, skill %s: maxLevel '%s' não é um número maior que 0" % [key, text])
+			ManaLog.error("Registry.setupSkills, skill %s: maxLevel '%s' não é um número maior que 0" % [key, text])
 		elif text:
 			skillMaxLevels[id] = int(text)
 		var stats := str(row.get('stats', '')).strip_edges()
 		if stats:
 			var parsed: Variant = readStats(stats, skillMaxLevels.get(id, 1))
-			if parsed is String: push_error('Registry.setupSkills, skill %s: stats %s' % [key, parsed])
+			if parsed is String: ManaLog.error('Registry.setupSkills, skill %s: stats %s' % [key, parsed])
 			else: skillStats[id] = parsed
 		var start := str(row.get('start', '')).strip_edges()
 		if start and (not start.is_valid_int() or int(start) < 0 or skillMaxLevels.get(id, int(start)) < int(start)):
-			push_error("Registry.setupSkills, skill %s: start '%s' não é um nível de 0 ao máximo" % [key, start])
+			ManaLog.error("Registry.setupSkills, skill %s: start '%s' não é um nível de 0 ao máximo" % [key, start])
 		elif int(start):
 			skillStart[id] = int(start)
 

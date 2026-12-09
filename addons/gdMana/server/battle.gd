@@ -123,7 +123,7 @@ static func attrFix(damage: int, attack: int, defense: int) -> int:
 	var level := defense / 10 / 2
 	if attack < 0 or attack > 9 or type < 0 or level < 1 or level > 4: return damage
 	if attack != 0:
-		push_warning('Battle.attrFix: só o ataque neutro está na tabela (veio %d)' % attack)
+		ManaLog.warning('Battle.attrFix: só o ataque neutro está na tabela (veio %d)' % attack)
 		return damage
 	return damage * NEUTRAL_VS_GHOST[level - 1] / 100 if type == 8 else damage
 

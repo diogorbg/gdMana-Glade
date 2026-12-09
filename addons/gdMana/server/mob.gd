@@ -568,6 +568,6 @@ func _dropItems(owners: Array[PlayerServer]) -> void:
 	for i in drops.size():
 		if drops[i][1] <= randi() % 10000: continue
 		if not Registry.getItem(drops[i][0]):
-			push_warning('Mob: o drop %d do monstro %d não está na tabela de itens.' % [drops[i][0], spawn.mobClass])
+			ManaLog.warning('Mob: o drop %d do monstro %d não está na tabela de itens.' % [drops[i][0], spawn.mobClass])
 			continue
 		map().createTimer((DROP_DELAY + i) / 1000.0).timeout.connect(map().addFloorItem.bind(drops[i][0], 1, cell, owners))

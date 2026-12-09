@@ -109,13 +109,16 @@ func _lancar(p: PlayerServer) -> void:
 	checa(traslar.checkCast(p) == Fail.OK, 'ninja 4: OK')
 	checa(Registry.skillMaxLevel(S.ninja) == 5 and Registry.skillMaxLevel(S.partyes) == 2,
 		'o maxLevel do skills.tsv')
-	checa(p.setSkill(S.ninja, 6) == 4 and p.getSkillLv(S.ninja) == 4, 'ninja 6 passa do máximo: fica 4 (erro esperado)')
+	ErrosEsperados.inicio()
+	checa(p.setSkill(S.ninja, 6) == 4 and p.getSkillLv(S.ninja) == 4, 'ninja 6 passa do máximo: fica 4')
+	checa(ErrosEsperados.fim(['acima do máximo de ninja (5)']), 'e avisa')
 
 ## A coluna requires do skills.tsv e a árvore de uma classe, com uma tabela de
 ## mentira (a do jogo volta no fim).
 func _requires() -> void:
 	checa(Registry.skillNames.get(S.druida) == 'Druid' and Registry.skillRequires == {S.lum: S.druida, S.versipellis: S.druida, S.vinculum: S.druida}
 		and Registry.skillTree(S.druida) == [S.druida, S.lum, S.versipellis, S.vinculum], 'o name do skills.tsv, e o lum, o versipellis e o vinculum dependem do druida')
+	ErrosEsperados.inicio()
 	Registry.setupSkills(S, [
 		{'id': S.druida, 'key': 'druida', 'name': 'Druid', 'requires': ''},
 		{'id': S.mago, 'key': 'mago', 'name': 'Mage', 'requires': 'ninja'},
@@ -123,7 +126,8 @@ func _requires() -> void:
 		{'id': S.cavaleiro, 'key': 'cavaleiro', 'name': 'Knight', 'requires': 'nada'},
 	])
 	checa(Registry.skillRequires == {S.mago: S.ninja, S.ninja: S.druida},
-		'requires: o key vira o id; o que não existe fica de fora (erro esperado): %s' % Registry.skillRequires)
+		'requires: o key vira o id; o que não existe fica de fora: %s' % Registry.skillRequires)
+	checa(ErrosEsperados.fim(["requires 'nada' não é uma skill"]), 'e avisa')
 	checa(Registry.skillTree(S.druida) == [S.druida, S.ninja, S.mago], 'a árvore do druida, pelos dois níveis')
 	checa(Registry.skillTree(S.mago) == [S.mago], 'a árvore de uma folha é só ela')
 	Registry.setupSkills(S, TsvTable.rowsOf('res://server-data/db/skills.tsv'))
@@ -176,8 +180,10 @@ func _lum(map: Map) -> void:
 	d.sp = d.maxSp
 	checa(flame.cast(d, d) == Fail.TARGET, '#flame no próprio lançador: TARGET')
 	ferido.cell = d.cell + Vector2i(1, 0)
+	ErrosEsperados.inicio()
 	checa(flame.cast(d, ferido) == Fail.EFFECT and d.sp == d.maxSp and d.castUntil == 0,
-		'o injure ainda não existe: EFFECT, sem gastar (erro esperado)')
+		'o injure ainda não existe: EFFECT, sem gastar')
+	checa(ErrosEsperados.fim(["usa 'injure', que ainda não existe"]), 'e avisa')
 	checa('instaHeal' in Spell.commandNames() and 'monTransform' in Spell.commandNames()
 		and 'spawn' in Spell.commandNames() and 'skill' not in Spell.commandNames(),
 		'os comandos: %s' % [Spell.commandNames()])
@@ -262,9 +268,11 @@ func _erros() -> void:
 	repetida.read(boa.merged({word = '#flame'}, true))
 	var comRepetida := todas.duplicate()
 	comRepetida.append(repetida)
+	ErrosEsperados.inicio()
 	Spell.setup(comRepetida)
 	checa(Spell.all().size() == 8 and Spell.byWord('#flame').key == 'magoFogo',
-		'word repetida fica de fora (erro esperado)')
+		'word repetida fica de fora')
+	checa(ErrosEsperados.fim(["a magia 'teste' (#flame) repete"]), 'e avisa')
 	Spell.setup(todas)
 
 ## Os atributos mínimos do skills.tsv (o lum pede INT 5 + 5 * lv e VIT 15 +

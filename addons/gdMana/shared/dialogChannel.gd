@@ -111,7 +111,7 @@ func advance() -> void:
 func choose(index: int) -> void:
 	if _waiting != Wait.CHOICE: return
 	if index < 0 or index >= _optionCount:
-		push_warning('DialogChannel: escolha %d fora das %d opções.' % [index, _optionCount])
+		ManaLog.warning('DialogChannel: escolha %d fora das %d opções.' % [index, _optionCount])
 		return
 	_waiting = Wait.NONE
 	_choice = index
@@ -130,7 +130,7 @@ func answerLang(locale: String) -> void:
 func answerPage(target := '') -> void:
 	if _waiting != Wait.PAGE: return
 	if target and not hasPageLink(target):
-		push_warning("DialogChannel: o link '%s' não está na página." % target)
+		ManaLog.warning("DialogChannel: o link '%s' não está na página." % target)
 		return
 	_waiting = Wait.NONE
 	_pageLink = target

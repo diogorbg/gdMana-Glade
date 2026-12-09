@@ -24,7 +24,7 @@ static func available() -> bool:
 func open() -> Error:
 	if _db: return OK
 	if not available():
-		push_error('SqlitePlayerStore: falta a extensão godot-sqlite (addons/gdManaTools/installSqlite.gd).')
+		ManaLog.error('SqlitePlayerStore: falta a extensão godot-sqlite (addons/gdManaTools/installSqlite.gd).')
 		return ERR_UNAVAILABLE
 	var err := DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	if err: return err
@@ -33,7 +33,7 @@ func open() -> Error:
 	db.set('default_extension', '')
 	db.set('verbosity_level', 0)
 	if not db.call('open_db'):
-		push_error("SqlitePlayerStore: não consegui abrir '%s' (%s)." % [path, db.get('error_message')])
+		ManaLog.error("SqlitePlayerStore: não consegui abrir '%s' (%s)." % [path, db.get('error_message')])
 		return ERR_CANT_OPEN
 	_db = db
 	# WAL com FULL: o COMMIT que voltou OK já está no disco
@@ -45,7 +45,7 @@ func open() -> Error:
 			return ERR_CANT_OPEN
 	var version: int = _select('PRAGMA user_version')[0].user_version
 	if version > SCHEMA:
-		push_error("SqlitePlayerStore: '%s' tem as tabelas da versão %d, e eu só conheço até a %d." % [path, version, SCHEMA])
+		ManaLog.error("SqlitePlayerStore: '%s' tem as tabelas da versão %d, e eu só conheço até a %d." % [path, version, SCHEMA])
 		close()
 		return ERR_INVALID_DATA
 	if version < SCHEMA: _query('PRAGMA user_version = %d' % SCHEMA)
@@ -69,7 +69,7 @@ func loadData(playerName: String) -> Dictionary:
 	if rows.is_empty(): return {}
 	var data: Variant = str_to_var(rows[0].data)
 	if data is not Dictionary:
-		push_error("SqlitePlayerStore: os dados de '%s' em '%s' não se leem." % [playerName, path])
+		ManaLog.error("SqlitePlayerStore: os dados de '%s' em '%s' não se leem." % [playerName, path])
 		return {}
 	return data
 
@@ -82,7 +82,7 @@ func saveMany(datas: Dictionary[String, Dictionary]) -> Error:
 	if err: return err
 	for playerName in datas:
 		if not playerName:
-			push_error('SqlitePlayerStore: jogador sem nome.')
+			ManaLog.error('SqlitePlayerStore: jogador sem nome.')
 			return ERR_INVALID_PARAMETER
 	if not _query('BEGIN IMMEDIATE'): return ERR_BUSY
 	var now := int(Time.get_unix_time_from_system())
@@ -114,7 +114,7 @@ func playerNames() -> PackedStringArray:
 ## Roda o SQL, avisando o erro.
 func _query(sql: String, bindings := []) -> bool:
 	if _db.call('query_with_bindings', sql, bindings): return true
-	push_error("SqlitePlayerStore: '%s' falhou em '%s' (%s)." % [sql, path, _db.get('error_message')])
+	ManaLog.error("SqlitePlayerStore: '%s' falhou em '%s' (%s)." % [sql, path, _db.get('error_message')])
 	return false
 
 ## As linhas do SELECT ([] se falhou).

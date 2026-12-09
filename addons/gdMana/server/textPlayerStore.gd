@@ -29,7 +29,7 @@ func loadData(playerName: String) -> Dictionary:
 	if not FileAccess.file_exists(path): return {}
 	var data := _readFile(path, playerName)
 	if data.is_empty() and FileAccess.file_exists(path + '.bak'):
-		push_warning("TextPlayerStore: usei a cópia '%s.bak'." % path)
+		ManaLog.warning("TextPlayerStore: usei a cópia '%s.bak'." % path)
 		data = _readFile(path + '.bak', playerName)
 	return data
 
@@ -45,18 +45,18 @@ func _readFile(path: String, playerName: String) -> Dictionary:
 		else: data[section] = dict
 	# dois nomes podem dar o mesmo arquivo ('a/b' e 'a_b')
 	if data.get('name') != playerName:
-		push_error("TextPlayerStore: '%s' é de '%s', não de '%s'." % [path, data.get('name'), playerName])
+		ManaLog.error("TextPlayerStore: '%s' é de '%s', não de '%s'." % [path, data.get('name'), playerName])
 		return {}
 	return data
 
 func saveData(playerName: String, data: Dictionary) -> Error:
 	if not playerName:
-		push_error('TextPlayerStore: jogador sem nome.')
+		ManaLog.error('TextPlayerStore: jogador sem nome.')
 		return ERR_INVALID_PARAMETER
 	var path := pathOf(playerName)
 	var other := _nameIn(path)
 	if other and other != playerName:
-		push_error("TextPlayerStore: '%s' já é de '%s', não salvei '%s'." % [path, other, playerName])
+		ManaLog.error("TextPlayerStore: '%s' já é de '%s', não salvei '%s'." % [path, other, playerName])
 		return ERR_ALREADY_EXISTS
 	var err := DirAccess.make_dir_recursive_absolute(folder)
 	if err: return err
@@ -64,7 +64,7 @@ func saveData(playerName: String, data: Dictionary) -> Error:
 	if other and _loadWhole(path): DirAccess.copy_absolute(path, path + '.bak')
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if not f:
-		push_error("TextPlayerStore: não consegui gravar '%s' (%s)." % [path, error_string(FileAccess.get_open_error())])
+		ManaLog.error("TextPlayerStore: não consegui gravar '%s' (%s)." % [path, error_string(FileAccess.get_open_error())])
 		return FileAccess.get_open_error()
 	f.store_string(_toText(playerName, data))
 	return OK
@@ -91,12 +91,12 @@ func _loadWhole(path: String, report := false) -> ConfigFile:
 	# rstrip: editado à mão, pode vir com CRLF ou sem a quebra final
 	if not text.rstrip(' \t\r\n').ends_with('\n' + END):
 		if report:
-			push_error("TextPlayerStore: '%s' parou no meio (falta a última linha, '%s')." % [path, END])
+			ManaLog.error("TextPlayerStore: '%s' parou no meio (falta a última linha, '%s')." % [path, END])
 		return null
 	var cfg := ConfigFile.new()
 	var err := cfg.parse(text)
 	if err:
-		if report: push_error("TextPlayerStore: não consegui ler '%s' (%s)." % [path, error_string(err)])
+		if report: ManaLog.error("TextPlayerStore: não consegui ler '%s' (%s)." % [path, error_string(err)])
 		return null
 	return cfg
 

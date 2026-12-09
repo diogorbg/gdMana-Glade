@@ -195,16 +195,16 @@ static func scriptLocation() -> String:
 	var q := scriptFrame()
 	return '%s:%d em %s()' % [q.source, q.line, q.function] if q else ''
 
-## push_error com o arquivo e a linha do script do NPC (o push_error sozinho
-## aponta para a linha do motor, no gdMana).
+## O erro (ManaLog) com o arquivo e a linha do script do NPC (o push_error
+## sozinho aponta para a linha do motor, no gdMana).
 func error(msg: String) -> void:
 	var where := scriptLocation()
-	push_error('%s: %s%s' % [name, msg, '\n    em ' + where if where else ''])
+	ManaLog.error('%s: %s%s' % [name, msg, '\n    em ' + where if where else ''])
 
-## push_warning com o arquivo e a linha do script do NPC, como error().
+## O aviso (ManaLog) com o arquivo e a linha do script do NPC, como error().
 func warning(msg: String) -> void:
 	var where := scriptLocation()
-	push_warning('%s: %s%s' % [name, msg, '\n    em ' + where if where else ''])
+	ManaLog.warning('%s: %s%s' % [name, msg, '\n    em ' + where if where else ''])
 
 ## Nova cópia deste NPC para um jogador. Quem guarda a cópia é o PlayerServer
 ## (PlayerServer.copyOf), nunca o original: se o original guardasse as cópias,
@@ -643,7 +643,7 @@ func questStateError(quest: int, context := '') -> void:
 		{'name': '', 'text': RED % (l("ERROR - %s.'%s': %s state %s in %s") % [map.name, name, qName, qValue, context])},
 		{'name': '', 'text': RED % l('Please contact the staff for technical support.')},
 	])
-	push_error("%s.'%s': %s state %s in %s%s" % [map.name, name, qName, qValue, context,
+	ManaLog.error("%s.'%s': %s state %s in %s%s" % [map.name, name, qName, qValue, context,
 		'\n    em %s:%d' % [q.source, q.line] if q else ''])
 
 ## Pausa o script até o jogador clicar em "próximo" (next; do eAthena).

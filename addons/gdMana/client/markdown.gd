@@ -259,5 +259,5 @@ func _addImage(target: String, alt: String) -> void:
 		_label.add_image(image, 0, 0, Color.WHITE, INLINE_ALIGNMENT_CENTER, Rect2(), null, false, alt,
 			RichTextLabel.IMAGE_UNIT_PIXEL, RichTextLabel.IMAGE_UNIT_PIXEL, alt)
 		return
-	if imageOf.is_valid(): push_warning('Markdown: imagem não encontrada: %s' % target)
+	if imageOf.is_valid(): ManaLog.warning('Markdown: imagem não encontrada: %s' % target)
 	_label.add_text(alt)

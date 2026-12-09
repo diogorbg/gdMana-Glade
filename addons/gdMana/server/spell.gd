@@ -133,7 +133,7 @@ static func readRows(rows: Array[Dictionary]) -> Array[Spell]:
 			spells.append(spell)
 			continue
 		var spellKey := _cell(rows[i], 'key')
-		push_error('Spell, magia %s: %s' % [spellKey if spellKey else '#%d' % (i + 1), err])
+		ManaLog.error('Spell, magia %s: %s' % [spellKey if spellKey else '#%d' % (i + 1), err])
 	return spells
 
 ## Lê uma linha da tabela (coluna → texto). Devolve '' ou o erro. Precisa do
@@ -285,7 +285,7 @@ func cast(caster: PlayerServer, subject: Node) -> Fail:
 	var now := Time.get_ticks_msec()
 	if now < caster.castUntil: return Fail.DELAY
 	if _missingCommand:
-		push_error("Spell: o effect de '%s' usa '%s', que ainda não existe (existem: %s)." % [
+		ManaLog.error("Spell: o effect de '%s' usa '%s', que ainda não existe (existem: %s)." % [
 			key, _missingCommand, ', '.join(commandNames())])
 		return Fail.EFFECT
 	var mana := manaCost(caster)
@@ -296,7 +296,7 @@ func cast(caster: PlayerServer, subject: Node) -> Fail:
 	for e in _effect:
 		e.execute([Registry.items, Registry.skills], base, false)
 		if e.has_execute_failed():
-			push_error("Spell: o effect de '%s' ('%s') falhou: %s" % [key, effect, e.get_error_text()])
+			ManaLog.error("Spell: o effect de '%s' ('%s') falhou: %s" % [key, effect, e.get_error_text()])
 			break
 	return Fail.OK
 
@@ -315,7 +315,7 @@ func _run(column: String, caster: PlayerServer, default: Variant) -> Variant:
 	if not e: return default
 	var value: Variant = e.execute([Registry.items, Registry.skills], Context.new(caster, levelOf(caster)), false)
 	if e.has_execute_failed():
-		push_error("Spell: %s de '%s' ('%s') falhou: %s" % [column, key, get(column), e.get_error_text()])
+		ManaLog.error("Spell: %s de '%s' ('%s') falhou: %s" % [column, key, get(column), e.get_error_text()])
 		return default
 	return value
 
@@ -331,7 +331,7 @@ static func setup(spells: Array[Spell]) -> void:
 	_byWord.clear()
 	for spell in spells:
 		if spell.key in _byKey or spell.word in _byWord:
-			push_error("Spell.setup: a magia '%s' (%s) repete a key ou a word de outra." % [spell.key, spell.word])
+			ManaLog.error("Spell.setup: a magia '%s' (%s) repete a key ou a word de outra." % [spell.key, spell.word])
 			continue
 		_byKey[spell.key] = spell
 		_byWord[spell.word] = spell
