@@ -465,8 +465,11 @@ func takeDamage(p: PlayerServer, damage: int, servant: Mob = null) -> void:
 	var now := Time.get_ticks_msec()
 	if canMoveAt < now: canMoveAt = now + status.dmotion
 	damage = mini(damage, status.hp)
-	status.damageLog[p] = status.damageLog.get(p, 0) + damage
-	if servant: status.servantLog[servant] = status.servantLog.get(servant, 0) + damage
+	var pid := p.get_instance_id()
+	status.damageLog[pid] = status.damageLog.get(pid, 0) + damage
+	if servant:
+		var sid := servant.get_instance_id()
+		status.servantLog[sid] = status.servantLog.get(sid, 0) + damage
 	if not attackedBy: attackedBy = p
 	status.hp -= damage
 	if status.hp <= 0: _die(p)
@@ -537,24 +540,31 @@ func expFor(share: float) -> int:
 ## que eram o mvp antes de outro passar, e não os do 2º e 3º maior dano.
 func _giveExp(killer: PlayerServer) -> Array[PlayerServer]:
 	var valid: Array[PlayerServer] = []
-	for p in status.damageLog:
-		if is_instance_valid(p): valid.append(p)
+	var damages: Array[int] = []
+	for pid in status.damageLog:
+		var p := instance_from_id(pid) as PlayerServer
+		if p:
+			valid.append(p)
+			damages.append(status.damageLog[pid])
 	var owners: Array[PlayerServer] = [killer, null, null]
 	var mvpDamage := 0
-	for p in valid:
-		if _onMap(p) and not p.isDead() and status.damageLog[p] > mvpDamage:
+	for i in valid.size():
+		var p := valid[i]
+		if _onMap(p) and not p.isDead() and damages[i] > mvpDamage:
 			owners = [p, owners[0], owners[1]]
-			mvpDamage = status.damageLog[p]
+			mvpDamage = damages[i]
 	var bonus := DAMAGE_BONUS_FACTOR[mini(valid.size(), DAMAGE_BONUS_FACTOR.size() - 1)]
-	for p in valid:
+	for i in valid.size():
+		var p := valid[i]
 		if not _onMap(p) or p.isDead(): continue
-		var share := _share(status.damageLog[p], bonus)
+		var share := _share(damages[i], bonus)
 		if _reward.is_valid(): _reward.call(p, self, share)
 		else: p.getExp(expFor(share))
 	if _servantReward.is_valid():
-		for s in status.servantLog:
-			if is_instance_valid(s) and not s.isDead() and s.map() == map() and not s.master.isDead():
-				_servantReward.call(s, self, _share(status.servantLog[s], bonus))
+		for sid in status.servantLog:
+			var s := instance_from_id(sid) as Mob
+			if s and not s.isDead() and s.map() == map() and is_instance_valid(s.master) and not s.master.isDead():
+				_servantReward.call(s, self, _share(status.servantLog[sid], bonus))
 	return owners
 
 ## A parte do dano [param damage] na vida, com o bônus de grupo: de 1/256 a 2.

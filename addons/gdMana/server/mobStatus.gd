@@ -21,11 +21,13 @@ var res: MobRes
 var stats := PackedInt32Array()
 var xpBonus := XP_BONUS_BASE
 var hp := 0
-## Quanto dano cada jogador causou (o dmglog): divide a exp.
-var damageLog: Dictionary[PlayerServer, int] = {}
-## Quanto dano cada servo causou (o MDLF_HOMUN do Hercules), que também está no
-## damageLog do dono (ver Mob.setupServantReward).
-var servantLog: Dictionary[Mob, int] = {}
+## Quanto dano cada jogador causou (o dmglog), pelo get_instance_id(): divide a
+## exp. Pelo id porque iterar um Dictionary tipado com uma chave já liberada
+## (quem saiu do jogo) falha no meio.
+var damageLog: Dictionary[int, int] = {}
+## Quanto dano cada servo causou (o MDLF_HOMUN do Hercules), pelo id como no
+## damageLog, onde ele também está pelo dono (ver Mob.setupServantReward).
+var servantLog: Dictionary[int, int] = {}
 
 var level: int: get = _lv
 var maxHp: int: get = _maxHp

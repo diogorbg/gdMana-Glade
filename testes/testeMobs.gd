@@ -459,7 +459,7 @@ func _servos() -> void:
 	var bichado: Mob = map.monster(c.x, c.y, VERME)[0]
 	bichado.attackedBy = null
 	s._hitMob(bichado)
-	checa(bichado.attackedBy == p1 and bichado.status.damageLog.has(p1), 'o golpe do servo é do dono: revide e exp')
+	checa(bichado.attackedBy == p1 and bichado.status.damageLog.has(p1.get_instance_id()), 'o golpe do servo é do dono: revide e exp')
 	verme.remove()
 	bichado.remove()
 
@@ -489,6 +489,20 @@ func _servos() -> void:
 	checa(not is_instance_valid(curto), 'o tempo acaba com o servo')
 	checa(not is_instance_valid(doP2), 'a morte do dono acaba com o servo')
 	p2.respawn()
+
+	# o servo que bateu e já sumiu não quebra a exp de quem fica
+	var some: Mob = map.summon(p1, ESQUELETO)[0]
+	var ferido: Mob = map.monster(c.x, c.y, VERME)[0]
+	ferido.takeDamage(p1, 1, some)
+	ferido.takeDamage(p1, 1, s)
+	some.remove()
+	await get_tree().process_frame
+	exp = p1.baseExp
+	var premiados: Array[Mob] = []
+	Mob.setupServantReward(func(servo: Mob, _m: Mob, _s: float) -> void: premiados.append(servo))
+	ferido.takeDamage(p1, ferido.status.hp, s)
+	Mob.setupServantReward(db._recompensaServo)
+	checa(p1.baseExp > exp and premiados == [s], 'o servo que bateu e sumiu não tira a exp dos outros')
 
 	# o spawn do effect das magias
 	var antes := _servosDe(p1)
