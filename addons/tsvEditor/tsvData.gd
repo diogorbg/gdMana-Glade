@@ -17,37 +17,56 @@ extends RefCounted
 # "# @race(enum 0=sem forma, 1=mortos-vivos): texto" e
 # "# @mode(flags 1=anda, 2=pega itens): texto". No flags, os valores são os
 # bits (1, 2, 4...) e a célula guarda a soma deles. Os rótulos não podem ter
-# vírgula. Se uma planilha regravou o arquivo, os tabs sobrando no fim e as
-# aspas em volta da linha do comentário são tirados.
+# vírgula. No lugar da lista, o enum, o key e o flags podem dar uma fonte
+# (ver resolveSource()): "# @mob(enum mobs.tsv): texto",
+# "# @quest(key Enums.Quest): texto". Se uma planilha regravou o arquivo, os
+# tabs sobrando no fim e as aspas em volta da linha do comentário são tirados.
 
 ## os tipos de coluna: célula vazia vale em todos. bool aceita os mesmos
-## valores do importador de itens (1/0, true/false, sim/não).
-const TYPES := ["int", "float", "bool", "string", "enum", "flags"]
+## valores do importador de itens (1/0, true/false, sim/não). key é o enum que
+## grava o nome (o key da tabela ou o nome no enum), e não o número.
+const TYPES := ["int", "float", "bool", "string", "enum", "key", "flags"]
 const BOOL_VALUES := ["0", "1", "false", "true", "não", "nao", "sim"]
 
-## o tipo de uma coluna: o nome (um dos TYPES, ou '' = sem tipo) e, no enum e
-## no flags, as opções [valor, rótulo], na ordem da descrição
+## o tipo de uma coluna: o nome (um dos TYPES, ou '' = sem tipo) e, no enum, no
+## key e no flags, as opções [valor, rótulo, busca], na ordem da descrição ou
+## da fonte (a busca é o texto a mais que o filtro acha: o id ou o key da tabela)
 class ColumnType:
 	var name := ""
 	var options: Array[PackedStringArray] = []
+	## a fonte das opções ('' = a lista do comentário)
+	var source := ""
+	## o problema da fonte ('' = achou); com ele, nenhum valor é conferido
+	var sourceError := ""
+	var _index := {}
+
+	## o tipo é uma lista de opções, das quais a célula guarda uma
+	func isList() -> bool:
+		return name in ["enum", "key"]
+
+	## refaz o índice dos valores (depois de mudar as opções)
+	func indexOptions() -> void:
+		_index.clear()
+		for i in options.size():
+			if not _index.has(options[i][0]):
+				_index[options[i][0]] = i
 
 	## o rótulo do valor ('' se não é uma das opções)
 	func labelOf(value: String) -> String:
-		for o in options:
-			if o[0] == value:
-				return o[1]
-		return ""
+		var i := indexOf(value)
+		return options[i][1] if i >= 0 else ""
 
 	## o índice da opção com o valor (-1 se não tem)
 	func indexOf(value: String) -> int:
-		for i in options.size():
-			if options[i][0] == value:
-				return i
-		return -1
+		return _index.get(value, -1)
 
 	## como a opção aparece na lista: só o rótulo (sem =, é o próprio valor)
 	func optionText(i: int) -> String:
 		return options[i][1]
+
+	## o texto em que a busca procura a opção: o rótulo, o valor e o resto
+	func searchText(i: int) -> String:
+		return " ".join(options[i]).to_lower()
 
 	## a soma dos bits que têm nome (flags)
 	func mask() -> int:
@@ -67,7 +86,7 @@ class ColumnType:
 
 	## o que há de errado no valor ('' = serve; vazio sempre serve)
 	func error(text: String) -> String:
-		if text.is_empty():
+		if text.is_empty() or sourceError:
 			return ""
 		match name:
 			"int":
@@ -76,7 +95,7 @@ class ColumnType:
 				return "" if text.is_valid_float() else "não é um número"
 			"bool":
 				return "" if text.to_lower() in BOOL_VALUES else "não é sim/não (1/0, true/false, sim/não)"
-			"enum":
+			"enum", "key":
 				return "" if indexOf(text) >= 0 else "não é uma das opções"
 			"flags":
 				if not text.is_valid_int() or text.to_int() < 0:
@@ -85,12 +104,17 @@ class ColumnType:
 				return "" if extra == 0 else "tem bits sem nome (%d)" % extra
 		return ""
 
-## lê o que está nos parênteses de "@coluna(tipo): texto"
+## lê o que está nos parênteses de "@coluna(tipo): texto", sem buscar a fonte
+## (ver columnTypeInfo())
 static func parseType(spec: String) -> ColumnType:
 	var t := ColumnType.new()
 	spec = spec.strip_edges()
 	t.name = spec.get_slice(" ", 0).to_lower()
-	for part in spec.substr(t.name.length()).split(",", false):
+	var rest := spec.substr(t.name.length()).strip_edges()
+	if isSource(rest):
+		t.source = rest
+		return t
+	for part in rest.split(",", false):
 		part = part.strip_edges()
 		if part.is_empty():
 			continue
@@ -98,8 +122,93 @@ static func parseType(spec: String) -> ColumnType:
 			t.options.append(PackedStringArray([part.get_slice("=", 0).strip_edges(), part.substr(part.find("=") + 1).strip_edges()]))
 		else:
 			t.options.append(PackedStringArray([part, part]))
+	t.indexOptions()
 	return t
 
+## o texto depois do tipo é uma fonte, e não a lista: uma tabela (termina em
+## .tsv) ou um enum de script (Classe.Enum)
+static func isSource(text: String) -> bool:
+	if text.is_empty() or text.contains(",") or text.contains("="):
+		return false
+	if text.ends_with(".tsv"):
+		return true
+	var parts := text.split(".")
+	return parts.size() == 2 and parts[0].is_valid_ascii_identifier() and parts[1].is_valid_ascii_identifier()
+
+## as tabelas já lidas como fonte: caminho → [data do arquivo, TsvData]
+static var _sourceTables := {}
+
+## preenche as opções de [param t] pela fonte dele (o sourceError diz o que
+## faltou). Uma tabela (caminho relativo a este arquivo, ou res://) dá as
+## linhas pelas colunas id, key e name: no enum, grava o id; no key, o key; o
+## rótulo é o name (sem ele, o key). Um enum de script (Classe.Enum, pelo
+## class_name; vale um const que guarda um enum, como o Enums.Item) grava o
+## número no enum e no flags e o nome no key; o rótulo é o nome.
+func resolveSource(t: ColumnType) -> void:
+	if t.source.ends_with(".tsv"):
+		_resolveTable(t)
+	else:
+		_resolveEnum(t)
+	t.indexOptions()
+
+func _resolveTable(t: ColumnType) -> void:
+	var file := t.source
+	if not file.begins_with("res://"):
+		if path.is_empty():
+			t.sourceError = "fonte '%s' relativa, mas a tabela não tem caminho" % file
+			return
+		file = path.get_base_dir().path_join(file).simplify_path()
+	if not FileAccess.file_exists(file):
+		t.sourceError = "a fonte '%s' não existe" % file
+		return
+	var time := FileAccess.get_modified_time(file)
+	var cached: Array = _sourceTables.get(file, [])
+	var table: RefCounted
+	if cached and cached[0] == time:
+		table = cached[1]
+	else:
+		table = get_script().new()
+		var err: Error = table.loadFile(file)
+		if err != OK:
+			t.sourceError = "não deu para ler a fonte '%s' (%s)" % [file, error_string(err)]
+			return
+		_sourceTables[file] = [time, table]
+	var valueCol := "key" if t.name == "key" else "id"
+	var v: int = table.header.find(valueCol)
+	if v < 0:
+		t.sourceError = "a fonte '%s' não tem a coluna %s" % [file.get_file(), valueCol]
+		return
+	var k: int = table.header.find("key")
+	var n: int = table.header.find("name")
+	var other: int = table.header.find("id" if valueCol == "key" else "key")
+	for r: PackedStringArray in table.rows:
+		if r[v].is_empty():
+			continue
+		var label := r[n] if n >= 0 and r[n] else (r[k] if k >= 0 and r[k] else r[v])
+		t.options.append(PackedStringArray([r[v], label, r[other] if other >= 0 else ""]))
+
+func _resolveEnum(t: ColumnType) -> void:
+	var className := t.source.get_slice(".", 0)
+	var enumName := t.source.get_slice(".", 1)
+	var scriptPath := ""
+	for c in ProjectSettings.get_global_class_list():
+		if c["class"] == className:
+			scriptPath = c["path"]
+			break
+	if scriptPath.is_empty():
+		t.sourceError = "a classe '%s' da fonte não existe (class_name)" % className
+		return
+	var script := load(scriptPath) as Script
+	var values: Variant = script.get_script_constant_map().get(enumName) if script else null
+	if not values is Dictionary:
+		t.sourceError = "'%s' não é um enum de %s" % [enumName, className]
+		return
+	for key: String in values:
+		var value := key if t.name == "key" else str(values[key])
+		t.options.append(PackedStringArray([value, key, str(values[key]) if t.name == "key" else ""]))
+
+## o arquivo lido (as fontes relativas partem dele)
+var path := ""
 var header := PackedStringArray()
 var rows: Array[PackedStringArray] = []
 ## os comentários, sem o # do começo (o resto da linha fica como está)
@@ -131,18 +240,25 @@ func columnDoc(column: String) -> String:
 
 ## nome do tipo da coluna, de "# @coluna(tipo): texto" ('' se não tem: não confere)
 func columnType(column: String) -> String:
-	return columnTypeInfo(column).name
+	return _typeSpec(column).name
 
-## o tipo da coluna com as opções (o primeiro "@coluna(tipo):" vale)
+## o tipo da coluna com as opções, já com as da fonte (o primeiro
+## "@coluna(tipo):" vale)
 func columnTypeInfo(column: String) -> ColumnType:
+	var t := _typeSpec(column)
+	if t.source:
+		resolveSource(t)
+	return t
+
+func _typeSpec(column: String) -> ColumnType:
 	for c in comments:
 		var doc := docOf(c)
 		if doc and doc[0] == column and doc[1]:
 			return parseType(doc[1])
 	return ColumnType.new()
 
-## os problemas nos tipos: coluna → mensagem (tipo desconhecido, enum ou
-## flags sem opções, flag que não é um bit)
+## os problemas nos tipos: coluna → mensagem (tipo desconhecido, fonte não
+## achada, enum ou flags sem opções, flag que não é um bit)
 func typeProblems() -> Dictionary[String, String]:
 	var out: Dictionary[String, String] = {}
 	for c in comments:
@@ -150,9 +266,15 @@ func typeProblems() -> Dictionary[String, String]:
 		if not doc or not doc[1]:
 			continue
 		var t := parseType(doc[1])
+		if t.source and t.name in ["enum", "key", "flags"]:
+			resolveSource(t)
 		if t.name not in TYPES:
 			out[doc[0]] = "tipo desconhecido '%s' (use %s)" % [t.name, ", ".join(TYPES)]
-		elif t.name in ["enum", "flags"] and t.options.is_empty():
+		elif t.source and t.name not in ["enum", "key", "flags"]:
+			out[doc[0]] = "%s não leva fonte (só enum, key e flags)" % t.name
+		elif t.sourceError:
+			out[doc[0]] = t.sourceError
+		elif t.name in ["enum", "key", "flags"] and t.options.is_empty():
 			out[doc[0]] = "%s sem opções" % t.name
 		elif t.name == "flags":
 			for o in t.options:
@@ -246,18 +368,19 @@ func toText() -> String:
 		out.append("\t".join(r))
 	return "\n".join(out) + "\n"
 
-func loadFile(path: String) -> Error:
-	if not FileAccess.file_exists(path):
+func loadFile(file: String) -> Error:
+	if not FileAccess.file_exists(file):
 		return ERR_FILE_NOT_FOUND
-	var text := FileAccess.get_file_as_string(path)
+	var text := FileAccess.get_file_as_string(file)
 	var err := FileAccess.get_open_error()
 	if err != OK:
 		return err
 	fromText(text)
+	path = file
 	return OK
 
-func saveFile(path: String) -> Error:
-	var f := FileAccess.open(path, FileAccess.WRITE)
+func saveFile(file: String) -> Error:
+	var f := FileAccess.open(file, FileAccess.WRITE)
 	if f == null:
 		return FileAccess.get_open_error()
 	f.store_string(toText())

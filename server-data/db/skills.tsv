@@ -9,7 +9,7 @@
 # @key(string): O nome no enum Skill (Skill.druida): letras, números e _, sem começar por número.
 # @key: O trades é o "não está preso" do TMW-BR: sem ela, as magias não saem (o require delas).
 # @name(string): O nome da skill, em inglês como o dos itens. Do skill_db.txt; nas classes, do tmwdata/skills.xml.
-# @kind(enum basic=básica, school=escola de magia, class=classe, active=ativa (usada pela magia), passive=passiva): O papel da skill no jogo. O gdMana não usa: serve para ler a tabela.
+# @kind(enum basic=básica, school=escola de magia, class=classe, active=skill ativa, passive=passiva): O papel da skill no jogo. O gdMana não usa: serve para ler a tabela.
 # @maxLevel(int): O nível máximo (vazio = sem limite). O max do skill_db.txt. O setSkill acima dele dá erro e não muda.
 # @requires(string): O key da skill de que esta depende (vazio = nenhuma). As skills de uma classe são a da classe e as que dependem dela, direta ou indiretamente.
 # @stats(string): Os atributos mínimos (vazio = nenhum), no formato {INT: 10, VIT: 20} (STR, AGI, VIT, INT, DEX, LUK), que pode usar o nível (lv): {INT: 5 + 5 * lv}. Valem para ativar ou subir a skill (canLearnSkill, os do próximo nível) e para lançar as magias dela (os do nível que se tem).

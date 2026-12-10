@@ -2,8 +2,8 @@
 # (ITEM_OvoMonstro; docs/combate.md, "Servos"). O autoload db lê esta tabela
 # (Tabela TSV). Cada monstro tem um só ovo e um só companheiro por jogador.
 #
-# @mob(int): A classe do monstro (o id do mobs.tsv). Única: a aba TSV marca a repetida.
-# @ovo(string): O item que o chama (nome no enum Item). Único.
+# @mob(enum mobs.tsv): A classe do monstro (o id do mobs.tsv). Única: a aba TSV marca a repetida.
+# @ovo(key items.tsv): O item que o chama (nome no enum Item). Único.
 # @niveis(int): Quantos níveis ele sobe acima do da classe. Vazio = não sobe.
 # @vidaMax(int): A vida no nível máximo; nos do meio, cresce em linha reta desde a da classe. Vazio = não evolui.
 # @ataqueMax(int): O ataque máximo (atk2) no nível máximo; o mínimo (atk1) cresce na mesma proporção. Vazio = não evolui.

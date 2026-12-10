@@ -18,11 +18,14 @@
 
 ### Tipos das colunas
 
-- A descrição também dá o tipo: `# @speed(int): texto` (`columnType()`/`columnTypeInfo()`, que devolve um `TsvData.ColumnType`; tipos em `TsvData.TYPES`: `int`, `float`, `bool` com os valores do importador de itens, `string`, `enum` e `flags`; vazio sempre vale).
+- A descrição também dá o tipo: `# @speed(int): texto` (`columnType()`/`columnTypeInfo()`, que devolve um `TsvData.ColumnType`; tipos em `TsvData.TYPES`: `int`, `float`, `bool` com os valores do importador de itens, `string`, `enum`, `key` e `flags`; vazio sempre vale).
 - O `enum` e o `flags` levam as opções separadas por vírgula, com o valor gravado antes do `=` e o rótulo depois: `# @race(enum 0=sem forma, 1=morto-vivo): texto`, `# @mode(flags 1=anda, 2=pega itens): texto` (no flags, os valores são bits e a célula guarda a soma). Os rótulos não podem ter vírgula nem `):`.
-- Na aba, o enum vira uma lista suspensa só com os rótulos (`CELL_MODE_RANGE`, com a opção `(vazio)` no fim), e o flags, uma célula com seta que abre um painel de caixas de marcar com o número embaixo (`CELL_MODE_CUSTOM`). A célula continua com o número, e a dica mostra as flags em texto.
+- **Fonte das opções:** no lugar da lista, o `enum`, o `key` e o `flags` podem dar uma fonte (`resolveSource()`). O `enum` grava o número, e o `key` grava o nome. Fonte não achada aparece na barra de status, e a coluna fica sem conferência.
+  - Uma tabela (termina em `.tsv`, relativa ao arquivo ou `res://`), pelas colunas `id`, `key` e `name`: `# @mob(enum mobs.tsv)` grava o `id` e `# @ovo(key items.tsv)` grava o `key`; o rótulo é o `name` (sem ele, o `key`). A tabela lida fica guardada até a data do arquivo mudar.
+  - Um enum de script (`Classe.Enum`, pelo `class_name`; vale o `const` que guarda um enum, como o `Enums.Item`): `# @quest(key Enums.Quest)` grava o nome, `# @x(enum Enums.Effect)` e `# @mode(flags MobRes.Mode)` gravam o número. O rótulo é o nome no enum.
+- Na aba, o enum e o key viram uma lista suspensa só com os rótulos (`CELL_MODE_RANGE`, com a opção `(vazio)` no fim). Com mais de `PICKER_MIN` (20) opções, a célula mostra o rótulo e abre uma lista com busca (`openPicker`), que procura pelo rótulo, pelo valor e pelo id ou key da tabela; as setas andam, Enter escolhe. O filtro da aba também acha a linha pelo rótulo. Se a fonte mudar, a aba se refaz ao voltar para ela (`refreshTypes`). O flags, uma célula com seta que abre um painel de caixas de marcar com o número embaixo (`CELL_MODE_CUSTOM`). A célula continua com o número, e a dica mostra as flags em texto.
 - Célula fora do tipo fica como texto, laranja, com a contagem na barra de status. Com o mouse em cima de uma célula fora do tipo ou repetida, o problema dela aparece no começo da barra de status (`updateCellMessage`).
-- Só têm dica as células com problema (o erro ou o repetido) e as de flags. O `auto_tooltip` do `Tree` está desligado, senão a célula sem dica mostraria o próprio texto (no enum, a lista de opções inteira).
+- Só têm dica as células com problema (o erro ou o repetido), as de flags e as listas cujo rótulo não é o valor (a dica mostra o valor). O `auto_tooltip` do `Tree` está desligado, senão a célula sem dica mostraria o próprio texto (no enum, a lista de opções inteira).
 - As colunas `int`, `float` e `flags` ordenam como número.
 
 ### Seleção e colunas escondidas
