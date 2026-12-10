@@ -3,24 +3,10 @@ class_name NPC_Nestor extends NpcBase
 # "res://server-data/npcsTmwBr/007_PraiaPorto/_shops.txt"
 # TMW-BR (eAthena), 007.gat,70,36 (Praia do Porto), shop "Nestor", classe 101.
 # Descrição:
-#    Comerciante: vende os itens abaixo e compra os do jogador. Os do original
-#    que o items.tsv não tem ficaram comentados. O Elixir da Sabedoria é do jogo.
-
-const ITENS := {
-	Item.bebidaCactus: 50,
-	Item.pocaoCactus: 60,
-	#1201: 100, # Faca
-	Item.facaAfiada: 300,
-	Item.adaga: 1000,
-	#3223: 500, # Gorro de Sono
-	#656: 250, # Chapéu de Servo
-	Item.camisaAlgodao: 1000,
-	Item.camisaCouro: 8000,
-	#603: -1, # Escudo de Couro
-	Item.faixaAlgodao: 3000,
-	Item.botasAlgodao: -1,
-	Item.elixirSabedoria: -1,
-}
+#    Comerciante: vende os itens da loja 'nestor' do shops.tsv e compra os do
+#    jogador. O Elixir da Sabedoria é do jogo. Faltam no items.tsv os do
+#    original: 1201 Faca (100), 3223 Gorro de Sono (500), 656 Chapéu de Servo
+#    (250) e 603 Escudo de Couro (-1).
 
 func _onTalk():
-	shop(ITENS)
+	shop(&'nestor')

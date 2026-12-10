@@ -51,7 +51,7 @@ func _onItemChanged(item: int, _before: int, after: int) -> void: setItem(item, 
 func _onEffectEnded(effect: int) -> void: setEffect(effect, 0, 0)
 
 func _onShopOpened(shop: Shop) -> void:
-	setShop(shop.npcId, shop.npcName, Shop.money(), shop.prices.duplicate(), shop.sellList(player))
+	setShop(shop.npcId, shop.npcName, shop.coin, shop.prices.duplicate(), shop.sellList(player))
 
 func _onVarChanged(varName: String, value: Variant) -> void:
 	var def := Registry.varDef(varName)

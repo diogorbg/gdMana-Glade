@@ -1,4 +1,4 @@
-# Tabelas de dados (`items.tsv`, `skills.tsv`, `skillCasts.tsv`, `mobs.tsv`, `mobsQuest.tsv` e `mobsDruida.tsv`)
+# Tabelas de dados (`items.tsv`, `skills.tsv`, `skillCasts.tsv`, `mobs.tsv`, `mobsQuest.tsv`, `mobsDruida.tsv` e `shops.tsv`)
 
 São TSV editados na aba **TSV** do editor (`docs/ferramentas.md`). As fontes da verdade são o `item_db.txt` o `skill_db.txt` e o `mob_db.txt` do TMW-BR (`~/.local/src/themanaworld-br/eathena-data/db/`) e, para as magias, o `conf/magic.conf`.
 
@@ -59,6 +59,12 @@ Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa
 - Os companheiros do druida, uma linha por monstro: `mob` (a classe; a primeira coluna, para a aba TSV marcar a repetida), `ovo` (o item que o chama, pelo nome no enum `Item`), `niveis` (quantos níveis ele sobe acima do da classe) e o atributo no nível máximo: `vidaMax`, `ataqueMax` (o `atk2`; o `atk1` vai na proporção), `defesaMax` (o `def`) e `dexMax`. Vazio = não sobe ou não evolui. As regras: `docs/combate.md`, "Servos".
 - O autoload `db` entrega as linhas (`TsvTable.rowsOf`, fora do editor) ao `ITEM_OvoMonstro.setup` e registra o uso e a variável de exp de cada ovo. A linha com erro (monstro ou ovo desconhecido ou repetido, número inválido) fica de fora, com o erro no Output.
 - **Novo companheiro:** o ovo no `items.tsv` (tipo 7, ovo de pet) e no `client-data/items.xml`, e uma linha aqui. Nenhum script muda.
+
+## `server-data/db/shops.tsv`
+
+- As lojas dos NPCs (os `_shops.txt` do TMW-BR), uma linha por loja e item: `shop` (a key, que o script passa ao `shop()`), `item` (pelo nome no enum `Item`), `price` (`-N` = N vezes o `price` do `items.tsv`; vazio = `-1`), `coin` (a moeda, pelo nome; vazio = o gold) e `condition` (texto livre; vazio = sempre). O autoload `db` entrega as linhas ao `Shop.setup`. A linha com erro (item ou moeda desconhecidos, preço que não é inteiro) fica de fora, com o erro no Output. As regras (as condições, a última linha que vale, a moeda): `docs/gdmana.md`, "Lojas".
+- A `condition` não é conferida: ela só vale porque o script a passa ao `shop()`. Variação por nível, quest ou classe é uma linha com condição, e o script decide quando passá-la (ex.: `shop(&'lady', 'bauCamelia' if getQuest(Quest.bauCamelia) > 2 else '')`).
+- Hoje, as lojas do 007 (Nestor) e do 007-4 (Lady, Mina e Ravino), na ordem do original. Os itens do Nestor que faltam no `items.tsv` estão no cabeçalho do `nestor.gd`.
 
 ## `server-data/db/exp.txt` e `statpoint.txt`
 

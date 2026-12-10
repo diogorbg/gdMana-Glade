@@ -38,7 +38,7 @@ addons/gdMana/         módulo gdMana, independente do jogo (shared/, server/, c
 addons/manaGlade/      biblioteca Mana GlaDe, independente do jogo, com um cliente pronto (tmwClient.tscn)
 addons/tsvEditor/      plugin de editor: edita .tsv como tabela
 addons/gdManaTools/    plugin de editor: importa a tabela de itens e gera os POT
-server-data/db/        as tabelas do jogo (itens, skills, magias, monstros, níveis) e o autoload db
+server-data/db/        as tabelas do jogo (itens, skills, magias, monstros, lojas, níveis) e o autoload db
 server-data/npcs/      NPCs portados do Evol Online (.gd + .txt original)
 server-data/npcsTmwBr/ NPCs do TMW-BR, uma cena Map por pasta
 server-data/maps/      as paredes de cada mapa (geradas)

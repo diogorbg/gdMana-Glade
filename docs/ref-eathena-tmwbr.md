@@ -105,6 +105,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `PlayerSession.shopOpened`, `Shop.sellList` | `map/clif.c:1605` `clif_npcbuysell`, `:1623` `clif_buylist`, `:1665` `clif_selllist` | as duas listas de uma vez, sem a escolha comprar/vender; o que o jogador tem com `value_sell > 0` | o desconto e a sobretaxa das skills (`pc_modifybuyvalue`, `pc_modifysellvalue`, `map/pc.c:3252`) |
 | `Shop.buy`, `PlayerServer.buyItems` | `map/npc.c:1029` `npc_buylist` | tudo ou nada; os números da resposta (`ShopFail`, o `0x00ca`); sem dinheiro, sem espaço (`fitItems` no lugar do `pc_checkadditem` e do `pc_inventoryblank`) | o peso (`TOO_HEAVY`); a troca entre jogadores; a exp do `shop_exp` |
 | `Shop.sell`, `PlayerServer.sellItems` | `map/npc.c:1158` `npc_selllist` | tudo ou nada, pelo `value_sell` (o `ItemRes.sellPrice`); o equipado também se vende | o dinheiro acima do máximo recusa (lá, é cortado no `MAX_ZENY`); a moeda não se vende |
+| `Shop.sellPriceOf` (a loja de outra moeda, `Shop.coin`, não compra) | Hercules: `hercules-ml/src/map/npc.c:2495` (o `npc_selllist` recusa a loja que não é de zeny, como o `itemshop`) | a recusa da venda | a moeda vem de uma coluna da tabela (`shops.tsv`), e não de um tipo de NPC |
 | `PlayerServer._checkShop` | `map/npc.c:881` `npc_checknear` | a cada pedido: perto e o NPC ligado | a loja também fecha ao se afastar, no warp, na morte e ao falar com outro NPC |
 
 ## Jogador: status, itens e equipamento

@@ -40,6 +40,7 @@ func _ready() -> void:
 	_vender()
 	await _fechar()
 	await _vilaPescadores()
+	_tabela()
 	print()
 	if falhas.is_empty():
 		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
@@ -155,7 +156,7 @@ func _fechar() -> void:
 
 ## As lojas do 007-4: [npcId, quantos itens, um item e o preço dele].
 const LOJAS_0074 := [
-	['ladyGaba', 16, I.vestidoBranco, 200000],
+	['lady', 16, I.vestidoBranco, 200000],
 	['mina', 7, I.cerveja, 175],
 	['ravino', 8, I.rockKnife, 3000000],
 ]
@@ -183,6 +184,45 @@ func _vilaPescadores() -> void:
 		for item: int in p2.shop.prices:
 			_confereCliente(item)
 	vila.queue_free()
+
+## Linhas de teste somadas ao shops.tsv: as condições, a moeda e a mistura.
+const LINHAS_TESTE: Array[Dictionary] = [
+	{'shop': 'teste', 'item': 'adaga', 'price': '100'},
+	{'shop': 'teste', 'item': 'maca', 'price': ''},
+	{'shop': 'teste', 'item': 'adaga', 'price': '80', 'condition': 'desconto'},
+	{'shop': 'teste', 'item': 'croconut', 'price': '5', 'condition': 'vip'},
+	{'shop': 'fichas', 'item': 'adaga', 'price': '3', 'coin': 'maca'},
+	{'shop': 'mista', 'item': 'adaga', 'price': '3', 'coin': 'maca'},
+	{'shop': 'mista', 'item': 'croconut', 'price': '3', 'condition': 'ouro'},
+]
+
+func _tabela() -> void:
+	print('--- a tabela (shops.tsv)')
+	var originais := TsvTable.rowsOf('res://server-data/db/shops.tsv')
+	var linhas: Array[Dictionary] = originais + LINHAS_TESTE
+	Shop.setup(linhas)
+	var s := Shop.new('x', 'X')
+	checa(s.readTable(&'teste', []) == '' and s.prices == {I.adaga: 100, I.maca: 10} and s.coin == I.gold,
+		'sem condição: só as linhas sem condição, o preço vazio é o do items.tsv, e a moeda é o gold')
+	s = Shop.new('x', 'X')
+	s.readTable(&'teste', ['desconto', 'vip'])
+	checa(s.prices == {I.adaga: 80, I.maca: 10, I.croconut: 5} and s.prices.keys()[0] == I.adaga,
+		'com condições: entram as linhas delas, e a adaga fica no lugar com o preço da última')
+	checa(Shop.conditionsOf(&'teste') == PackedStringArray(['desconto', 'vip']), 'as condições da loja, sem repetir')
+	checa(ScriptRes._flatten(['a', ['b', ''], &'c']) == PackedStringArray(['a', 'b', 'c']), 'as condições do shop() entram nos arrays')
+	checa(Shop.new('x', 'X').readTable(&'naoExiste', []) != '', 'a loja que não está na tabela é erro')
+	checa(Shop.new('x', 'X').readTable(&'mista', ['ouro']) != '', 'misturar moedas é erro')
+
+	s = Shop.new('x', 'X')
+	s.readTable(&'fichas', [])
+	checa(s.coin == I.maca and s.sellList(p1).is_empty(), 'a loja de maçãs vende por maçãs e não compra nada')
+	p1.addItem(I.maca, 10)
+	var macas: int = p1.items[I.maca]
+	var adagas: int = p1.items.get(I.adaga, 0)
+	checa(s.buy(p1, {I.adaga: 2}) == Fail.OKAY and p1.items[I.maca] == macas - 6 and p1.items[I.adaga] == adagas + 2,
+		'e a adaga custa 3 maçãs')
+	checa(s.sell(p1, {I.adaga: 1}) == Fail.REFUSED, 'vender a ela é recusado')
+	Shop.setup(originais)
 
 ## O que o cliente precisa para mostrar o item: a entrada no items.xml, o ícone e,
 ## no equipamento, os sprites (o .xml e as imagens dele).

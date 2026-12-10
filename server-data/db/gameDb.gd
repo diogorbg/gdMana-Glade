@@ -22,7 +22,7 @@ const PONTOS_MAX := 100
 var _mobsQuest: Dictionary[int, Array] = {}
 
 # Entrega ao gdMana os enums e a tabela de itens do jogo, os monstros, as
-# magias, os scripts de uso, as variáveis, as regras da recompensa e dos
+# magias, as lojas, os scripts de uso, as variáveis, as regras da recompensa e dos
 # servos, as tabelas de nível e as traduções dos scripts, e lê as contagens de
 # caça e os companheiros do druida. É um autoload, então roda antes de qualquer mapa ou
 # NPC.
@@ -37,6 +37,7 @@ func _init() -> void:
 		Spell.setup(Spell.readRows(TsvTable.rowsOf('res://server-data/db/skillCasts.tsv')))
 		_mobsQuest = _lerMobsQuest(TsvTable.rowsOf('res://server-data/db/mobsQuest.tsv'))
 		ITEM_OvoMonstro.setup(TsvTable.rowsOf('res://server-data/db/mobsDruida.tsv'))
+		Shop.setup(TsvTable.rowsOf('res://server-data/db/shops.tsv'))
 	for ovo in ITEM_OvoMonstro.ovos():
 		useScripts[ovo] = ITEM_OvoMonstro
 		Registry.declareVar(ITEM_OvoMonstro.varExp(ITEM_OvoMonstro.classeDo(ovo)), Registry.VarScope.OWNER, 0, 0)

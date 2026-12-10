@@ -1,0 +1,51 @@
+# As lojas dos NPCs (os _shops.txt do TMW-BR): o que cada uma vende e por
+# quanto. O autoload db lê esta tabela (Tabela TSV), e o script do NPC abre a
+# loja pela key: shop(&'lady'), ou shop(&'lady', 'condição', ...) para incluir
+# as linhas daquelas condições (docs/gdmana.md, "Lojas").
+#
+# @shop(string): A key da loja, que o script passa ao shop().
+# @item(key items.tsv): O item à venda (nome no enum Item).
+# @price(int): O preço. -N = N vezes o price do items.tsv. Vazio = -1.
+# @coin(key items.tsv): A moeda (nome no enum Item). Vazio = a gdmana/items/money (o gold). Uma loja de outra moeda não compra os itens do jogador.
+# @condition(string): Texto livre, que só o script entende: a linha só entra se o script passa esta condição ao shop(). Vazio = sempre. Item repetido: vale a última linha que entrou.
+shop	item	price	coin	condition
+nestor	bebidaCactus	50
+nestor	pocaoCactus	60
+nestor	facaAfiada	300
+nestor	adaga	1000
+nestor	camisaAlgodao	1000
+nestor	camisaCouro	8000
+nestor	faixaAlgodao	3000
+nestor	botasAlgodao	-1
+nestor	elixirSabedoria	-1
+lady	camisaAlgodao	2500
+lady	shortAlgodao	2500
+lady	saiaAlgodao	5000
+lady	faixaAlgodao	5000
+lady	botasAlgodao	5000
+lady	luvasAlgodao	10000
+lady	camiseta	15000
+lady	chapeuDeserto	50000
+lady	sueterGolaAlta	60000
+lady	sueterDecoteV	70000
+lady	tunicaSeda	80000
+lady	miniSaiaAlgodao	90000
+lady	calcaAlgodao	100000
+lady	veuNoiva	50000
+lady	vestidoBranco	200000
+lady	cartolaCetim	100000
+mina	queijo	-1
+mina	castanhaPara	-1
+mina	amendoim	-1
+mina	castanhaCaju	-1
+mina	cerveja	-1
+mina	coxaFrango	-1
+mina	file	-1
+ravino	facaAfiada	7000
+ravino	adaga	10000
+ravino	espadaAprendiz	13000
+ravino	facao	17000
+ravino	bastaoMadeira	20000
+ravino	cuteloAfiado	25000
+ravino	espadaCavaleiroLider	50000
+ravino	rockKnife	3000000

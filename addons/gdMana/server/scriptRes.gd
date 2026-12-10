@@ -604,25 +604,56 @@ func checkItems(take: Dictionary, give := {}) -> bool: return player.checkItems(
 func changeItems(take: Dictionary, give := {}) -> bool: return player.changeItems(take, give)
 
 ## O shop do eAthena: abre ao jogador a loja deste NPC, que vende os
-## [param items] ({Item.x: preço}; o preço -N é N vezes o price do items.tsv,
-## como o -1 dos _shops.txt) e compra os itens dele pelo sellPrice. Lá, ele
-## recebe o nome de um NPC shop e encerra o script; aqui, a conversa continua,
-## então chame no fim. Ver docs/gdmana.md, "Lojas".
+## [param items] e compra os itens dele pelo sellPrice. Lá, ele recebe o nome de
+## um NPC shop e encerra o script; aqui, a conversa continua, então chame no fim.
+## [param items] é a lista ({Item.x: preço}; o preço -N é N vezes o price do
+## items.tsv, como o -1 dos _shops.txt) ou a key de uma loja da tabela
+## (Shop.setup), com as [param conditions] que valem para o jogador (textos, ou
+## arrays deles). Ver docs/gdmana.md, "Lojas".
 ##   func _onTalk(): shop({Item.bebidaCactus: 50, Item.adaga: -1})
-func shop(items: Dictionary) -> void:
+##   func _onTalk(): shop(&'lady', 'bauCamelia' if getQuest(Quest.bauCamelia) > 2 else '')
+func shop(items: Variant, ...conditions: Array) -> void:
 	if not _inTalk('shop'): return
-	if not Shop.money():
-		error('shop(): falta o item do dinheiro (a configuração %s).' % Shop.SETTING_MONEY)
-		return
 	var id: Variant = map.npcs.find_key(original) if map else null
 	if id == null:
 		error('shop(): o NPC não está num mapa.')
 		return
-	for item: Variant in items:
-		if item is not int or not Registry.getItem(item) or items[item] is not int:
-			error('shop(): o item %s (preço %s) não existe ou o preço não é inteiro.' % [item, items[item]])
+	var s := Shop.new(id, name)
+	if items is Dictionary:
+		if conditions:
+			error('shop(): as condições são só da loja da tabela.')
 			return
-	player.openShop(Shop.new(id, name, items))
+		for item: Variant in items:
+			if item is not int or not Registry.getItem(item) or items[item] is not int:
+				error('shop(): o item %s (preço %s) não existe ou o preço não é inteiro.' % [item, items[item]])
+				return
+		s = Shop.new(id, name, items)
+	elif items is String or items is StringName:
+		var err := s.readTable(items, _flatten(conditions))
+		if err:
+			error('shop(): %s.' % err)
+			return
+	else:
+		error('shop(): %s não é a lista de itens nem a key de uma loja.' % [items])
+		return
+	if not s.coin:
+		error('shop(): falta o item do dinheiro (a configuração %s).' % Shop.SETTING_MONEY)
+		return
+	player.openShop(s)
+
+## As condições que aparecem na loja [param key] da tabela (Shop.setup), para o
+## script decidir quais valem e passá-las ao shop().
+func shopConditions(key: StringName) -> PackedStringArray:
+	if not Shop.hasTable(key): error("shopConditions(): a loja '%s' não está na tabela." % key)
+	return Shop.conditionsOf(key)
+
+## Os textos de [param values], entrando nos arrays; os vazios ficam de fora.
+static func _flatten(values: Array) -> PackedStringArray:
+	var out := PackedStringArray()
+	for v: Variant in values:
+		if v is Array or v is PackedStringArray: out.append_array(_flatten(Array(v)))
+		elif str(v): out.append(str(v))
+	return out
 
 ## Nome do item no idioma do jogador (getitemname do eAthena). O nome vem da
 ## tabela de itens, então a tradução está no .po dela (que o ScriptLang
