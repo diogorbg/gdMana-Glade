@@ -644,16 +644,17 @@ func _ovos() -> void:
 	await get_tree().process_frame
 	checa(p1.getVar(varExp) == ITEM_OvoMonstro.expMax(ABELHA) and abelha.status.level == 35
 		and abelha.status.maxHp == 125 and abelha.status.atk1 == 20 and abelha.status.atk2 == 40 and abelha.status.dexterity == 35
-		and abelha.status.hit == 70 and abelha.status.def == 0, 'no nível 35 (os do mobsDruida.tsv, e a defesa vazia não muda), a exp para')
+		and abelha.status.hit == 70 and abelha.status.def == 0, 'no nível 35 (os da tabela, e a defesa vazia não muda), a exp para')
 	await _larne()
 	for m in map.servantsOf(p1): m.remove()
 	p1.setVar(varExp, 0)
 	p1.delItem(OVO, 1)
 	p1.setSkill(VINCULUM, 0)
+	ITEM_OvoMonstro.setup(TsvTable.rowsOf('res://server-data/db/mobsDruida.tsv'))
 	await get_tree().process_frame
 
-## A leitura do mobsDruida.tsv, numa tabela de mentira (a verdadeira volta no
-## fim): a vazia não evolui, e as linhas com erro ficam de fora.
+## A leitura do mobsDruida.tsv, numa tabela de mentira (depois, a da
+## _tabelaComAbelhaFixa): a vazia não evolui, e as linhas com erro ficam de fora.
 func _tabelaDruida() -> void:
 	var erros: Array[String] = []
 	ManaLog.handler = func(msg: String, _isWarning: bool) -> void: erros.append(msg)
@@ -680,7 +681,17 @@ func _tabelaDruida() -> void:
 		'a coluna vazia não evolui; a outra vai em linha reta até o nivelMax, e o atk1 na proporção')
 	checa(ITEM_OvoMonstro.nivelMax(1003) == 10 and ITEM_OvoMonstro.nivel(1003, 1 << 40) == 10
 		and ITEM_OvoMonstro.atributo(1003, 10, MobStatus.Stat.ATK2) == 15, 'sem niveis, o companheiro não sobe')
-	ITEM_OvoMonstro.setup(TsvTable.rowsOf('res://server-data/db/mobsDruida.tsv'))
+	_tabelaComAbelhaFixa()
+
+## A tabela verdadeira com a abelha em números fixos (a defesa vazia, que não
+## evolui), para o balanceamento do mobsDruida.tsv não mudar o teste. A
+## verdadeira volta no fim dos ovos.
+func _tabelaComAbelhaFixa() -> void:
+	var linhas := TsvTable.rowsOf('res://server-data/db/mobsDruida.tsv')
+	for linha in linhas:
+		if linha.mob == str(ABELHA):
+			linha.merge({'niveis': '30', 'vidaMax': '125', 'ataqueMax': '40', 'defesaMax': '', 'dexMax': '35'}, true)
+	ITEM_OvoMonstro.setup(linhas)
 
 ## O Larne mostra os ovos numa página (a abelha 35, que está fora, e o
 ## morcego guardado, no meio de um nível) e os chama e guarda por ela.
