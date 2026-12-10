@@ -90,6 +90,8 @@
 # @equipScript(string): EquipScript. Como o useScript, para quando o item é equipado. Vazio = nenhum. O gdMana já equipa (PlayerServer.equip), mas ainda não roda esta coluna (o jogador não tem atributos), e a importação não a confere.
 # @equipScript: No item_db, era o próprio script (ex.: { bonus bAgi,3; }). Dos itens daqui, só o Boné GM (725) tinha um: { bonus bNoWeaponDamage, 1; bonus bNoMagicDamage, 1; }.
 # @equipScript: Servidor: roda de novo cada vez que ele recalcula os atributos do jogador, com as variáveis @slotId e @itemId.
+# !unique: id
+# !unique: key
 id	key	name	type	price	sell	weight	stack	atk	def	range	mbonus	gender	loc	wlv	lvl	view	useScript	equipScript
 1	gold	Gold	20	1		0	1000000000											
 2	crystallizedNectar	Crystallized Nectar	20	100		0	1000000											
@@ -194,7 +196,7 @@ id	key	name	type	price	sell	weight	stack	atk	def	range	mbonus	gender	loc	wlv	lvl
 762	flechaTerranite	Flecha de Terranite	10	3	1	1		25	0	0		2	32768					
 771	elixirSabedoria	Elixir da Sabedoria	0	3000		10						2			0			
 775	osso	Osso	3	140	70	10												
-1198	almaDeJackO	Alma de JackO	3	100000	1	1											
+1198	almaDeJackO	Alma de JackO	3	100000	1	1												
 1199	flecha	Flecha	10	3	1	1		25	0	0		2	32768					
 1200	arco	Arco	4	1000	500	20		20		5		2	34	1	1	11		
 1202	camisaAlgodao	Camisa de Algodão	5	10	5	13			2			2	512		0	0		

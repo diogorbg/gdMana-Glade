@@ -19,7 +19,8 @@ extends RefCounted
 # bits (1, 2, 4...) e a célula guarda a soma deles. Os rótulos não podem ter
 # vírgula. No lugar da lista, o enum, o key e o flags podem dar uma fonte
 # (ver resolveSource()): "# @mob(enum mobs.tsv): texto",
-# "# @quest(key Enums.Quest): texto". Se uma planilha regravou o arquivo, os
+# "# @quest(key Enums.Quest): texto". "# !unique: shop, item" declara uma chave
+# única (ver uniqueKeys()). Se uma planilha regravou o arquivo, os
 # tabs sobrando no fim e as aspas em volta da linha do comentário são tirados.
 
 ## os tipos de coluna: célula vazia vale em todos. bool aceita os mesmos
@@ -27,6 +28,8 @@ extends RefCounted
 ## grava o nome (o key da tabela ou o nome no enum), e não o número.
 const TYPES := ["int", "float", "bool", "string", "enum", "key", "flags"]
 const BOOL_VALUES := ["0", "1", "false", "true", "não", "nao", "sim"]
+## o comentário que declara uma chave única (ver uniqueKeys())
+const UNIQUE := "!unique:"
 
 ## o tipo de uma coluna: o nome (um dos TYPES, ou '' = sem tipo) e, no enum, no
 ## key e no flags, as opções [valor, rótulo, busca], na ordem da descrição ou
@@ -426,14 +429,57 @@ func nextInt(col: int) -> int:
 		top = maxi(top, r[col].to_int())
 	return top + 1
 
-## valores repetidos da coluna (sem os vazios) → quantas vezes aparecem
-func duplicates(col: int) -> Dictionary[String, int]:
-	var count: Dictionary[String, int] = {}
-	for r in rows:
-		if not r[col].is_empty():
-			count[r[col]] = count.get(r[col], 0) + 1
-	var out: Dictionary[String, int] = {}
-	for v in count:
-		if count[v] > 1:
-			out[v] = count[v]
+## as chaves únicas, de "# !unique: coluna, coluna" (uma por linha; com várias
+## colunas, o que não se repete é a combinação): os nomes das colunas
+func uniqueKeys() -> Array[PackedStringArray]:
+	var out: Array[PackedStringArray] = []
+	for c in comments:
+		c = c.strip_edges()
+		if not c.begins_with(UNIQUE):
+			continue
+		var names := PackedStringArray()
+		for n in c.substr(UNIQUE.length()).split(",", false):
+			if n.strip_edges():
+				names.append(n.strip_edges())
+		if names:
+			out.append(names)
+	return out
+
+## as colunas citadas no !unique que a tabela não tem
+func uniqueProblems() -> PackedStringArray:
+	var out := PackedStringArray()
+	for names in uniqueKeys():
+		for n in names:
+			if not header.has(n):
+				out.append("!unique: a coluna '%s' não existe" % n)
+	return out
+
+## as linhas repetidas numa chave única: linha → [[colunas da chave, quantas
+## vezes], ...]. A linha vazia em todas as colunas da chave não conta.
+func duplicates() -> Dictionary[int, Array]:
+	var out: Dictionary[int, Array] = {}
+	for names in uniqueKeys():
+		var cols := PackedInt32Array()
+		for n in names:
+			cols.append(header.find(n))
+		if cols.has(-1):
+			continue
+		var byKey := {}
+		for i in rows.size():
+			var key := "\t".join(keyValues(i, cols))
+			if key.replace("\t", "").is_empty():
+				continue
+			byKey.get_or_add(key, []).append(i)
+		for key in byKey:
+			var list: Array = byKey[key]
+			if list.size() > 1:
+				for i: int in list:
+					out.get_or_add(i, []).append([cols, list.size()])
+	return out
+
+## os valores da linha nas colunas
+func keyValues(row: int, cols: PackedInt32Array) -> PackedStringArray:
+	var out := PackedStringArray()
+	for c in cols:
+		out.append(rows[row][c])
 	return out

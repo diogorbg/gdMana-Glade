@@ -16,6 +16,11 @@
 - Se uma planilha regravou o arquivo, as aspas em volta da linha do comentário e os tabs do fim são tirados.
 - A linha da tabela no arquivo lido é `lineOf(i)`, e não `i + 2`.
 
+### Chaves únicas
+
+- `# !unique: coluna, coluna` declara o que não pode se repetir (`uniqueKeys()`); com várias colunas, é a combinação delas (o `shops.tsv`: `shop, item, condition`). Uma linha por chave: o `items.tsv` tem `!unique: id` e `!unique: key`. Sem a declaração, nada é conferido.
+- A aba pinta de vermelho, nas linhas repetidas, só as células das colunas da chave (`duplicates()`), com a dica e a lista na barra de status. A linha vazia em todas as colunas da chave não conta. Coluna citada que não existe aparece na barra de status (`uniqueProblems()`).
+
 ### Tipos das colunas
 
 - A descrição também dá o tipo: `# @speed(int): texto` (`columnType()`/`columnTypeInfo()`, que devolve um `TsvData.ColumnType`; tipos em `TsvData.TYPES`: `int`, `float`, `bool` com os valores do importador de itens, `string`, `enum`, `key` e `flags`; vazio sempre vale).

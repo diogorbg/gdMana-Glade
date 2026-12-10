@@ -9,6 +9,7 @@
 # @price(int): Por quanto a loja vende. -N = N vezes o price do items.tsv. Vazio = não vende.
 # @sell(int): Quanto a loja paga pelo item. -N = N vezes o que ele vale (o sell do items.tsv, ou metade do price). 0 = não compra. Vazio = a regra geral (o que ele vale; numa loja de outra moeda, convertido pela taxa dela).
 # @condition(string): Texto livre, que só o script entende: a linha só entra se o script passa esta condição ao shop(). Vazio = sempre. Item repetido: vale inteira a última linha que entrou.
+# !unique: shop, item, condition
 shop	item	price	sell	condition
 nestor	bebidaCactus	50
 nestor	pocaoCactus	60

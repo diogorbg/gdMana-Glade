@@ -10,6 +10,7 @@
 # @count(int): Quantos matar: a contagem para aí.
 # @aviso(int): Avisa na primeira morte e a cada tantas (Abelha: 25/1125). Vazio = a cada uma.
 # @map(string): Só conta neste mapa (o id, como 007). Vazio = em todos.
+# !unique: quest, state, mob
 quest	state	mob	counter	count	aviso	map
 praia	7	1002	contaMobs	15		007
 praia	12	1003	contaMobs	30	5	007

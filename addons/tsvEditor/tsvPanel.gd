@@ -58,8 +58,11 @@ var columnsMenu: PopupMenu
 ## mostrado na barra de status (as células não têm dica, fora as flags)
 var hoveredCol := -1
 var cellMessage := ""
-## valores repetidos da primeira coluna, no último paintAll
-var dups: Dictionary[String, int] = {}
+## as linhas repetidas nas chaves únicas (data.duplicates()), no último paintAll
+var dups: Dictionary[int, Array] = {}
+## as colunas que estão em alguma chave única, e os problemas do !unique, no último rebuild
+var uniqueCols: Dictionary[int, bool] = {}
+var uniqueErrors := PackedStringArray()
 var hovered: TreeItem
 var selectColor := Color(0.4, 0.6, 1.0, SELECT_ALPHA)
 var paintQueued := false
@@ -271,13 +274,18 @@ func updateLabels(warning := "") -> void:
 	else:
 		parts.append("%d coluna(s)" % data.columnCount())
 	if data.columnCount() > 0:
-		if not dups.is_empty():
-			parts.append("repetidos em '%s': %s" % [data.header[0], ", ".join(PackedStringArray(dups.keys()))])
+		var groups := {}
+		for i in dups:
+			for d: Array in dups[i]:
+				groups.get_or_add(keyNames(d[0]), {})[" / ".join(data.keyValues(i, d[0]))] = true
+		for g: String in groups:
+			parts.append("repetidos em '%s': %s" % [g, ", ".join(PackedStringArray(groups[g].keys()))])
 	var invalid := invalidCells()
 	if invalid > 0:
 		parts.append("%d célula(s) fora do tipo da coluna (em laranja)" % invalid)
 	for col in typeErrors:
 		parts.append("coluna '%s': %s" % [col, typeErrors[col]])
+	parts.append_array(uniqueErrors)
 	if data.movedComments > 0:
 		parts.append("%d comentário(s) fora do topo: vão para o topo ao salvar" % data.movedComments)
 	if data.longRows > 0:
@@ -308,6 +316,12 @@ func rebuild() -> void:
 	colTypes.clear()
 	enumTexts.resize(n)
 	typeErrors = data.typeProblems()
+	uniqueErrors = data.uniqueProblems()
+	uniqueCols.clear()
+	for names in data.uniqueKeys():
+		for name in names:
+			if data.header.has(name):
+				uniqueCols[data.header.find(name)] = true
 	for c in n:
 		var t := data.columnTypeInfo(data.header[c])
 		colTypes.append(t)
@@ -426,12 +440,12 @@ func rowLess(a: int, b: int, numeric: bool) -> bool:
 
 # --- cores e dicas das células ---
 
-# pinta todas as linhas (os repetidos da primeira coluna mudam com qualquer edição nela)
+# pinta todas as linhas (os repetidos mudam com qualquer edição numa coluna de chave)
 func paintAll() -> void:
 	paintQueued = false
 	if data.columnCount() == 0 or tree.get_root() == null:
 		return
-	dups = data.duplicates(0)
+	dups = data.duplicates()
 	for item in tree.get_root().get_children():
 		paintItem(item)
 
@@ -442,7 +456,7 @@ func queuePaint() -> void:
 		paintAll.call_deferred()
 
 # fundo de cada célula, do mais importante para o menos: fora do tipo,
-# repetido (só a primeira coluna), linha selecionada, linha sob o mouse. Só
+# repetido (só as colunas da chave), linha selecionada, linha sob o mouse. Só
 # têm dica as células com problema (o erro, o repetido), as de flags (os
 # nomes dos bits ligados) e as listas cujo rótulo não é o valor (o valor).
 func paintItem(item: TreeItem) -> void:
@@ -453,14 +467,15 @@ func paintItem(item: TreeItem) -> void:
 		var v := data.rows[i][c]
 		var t := colTypes[c]
 		var err := t.error(v)
+		var dup := dupText(i, c)
 		var tip := ""
 		var color := Color.TRANSPARENT
 		if err:
 			color = INVALID_COLOR
 			tip = "'%s' %s (a coluna é %s)" % [v, err, t.name]
-		elif c == 0 and dups.has(v):
+		elif dup:
 			color = DUP_COLOR
-			tip = "'%s' aparece %d vezes" % [v, dups[v]]
+			tip = dup
 		elif selected:
 			color = selectColor
 		elif item == hovered:
@@ -506,12 +521,28 @@ func updateCellMessage() -> void:
 	var i: int = hovered.get_metadata(0)
 	var v := data.rows[i][c]
 	var err := colTypes[c].error(v)
+	var dup := dupText(i, c)
 	if err:
 		setCellMessage("%s: '%s' %s (a coluna é %s)" % [data.header[c], v, err, colTypes[c].name])
-	elif c == 0 and dups.has(v):
-		setCellMessage("%s: '%s' aparece %d vezes" % [data.header[c], v, dups[v]])
+	elif dup:
+		setCellMessage("%s: %s" % [data.header[c], dup])
 	else:
 		setCellMessage("")
+
+# a célula (linha i, coluna c do arquivo) repetida numa chave única ('' = não)
+func dupText(i: int, c: int) -> String:
+	for d: Array in dups.get(i, []):
+		var cols: PackedInt32Array = d[0]
+		if cols.has(c):
+			var text := "'%s' aparece %d vezes" % [" / ".join(data.keyValues(i, cols)), d[1]]
+			return text if cols.size() == 1 else text + " (%s)" % keyNames(cols)
+	return ""
+
+func keyNames(cols: PackedInt32Array) -> String:
+	var names := PackedStringArray()
+	for c in cols:
+		names.append(data.header[c])
+	return " + ".join(names)
 
 func setCellMessage(message: String) -> void:
 	if message == cellMessage:
@@ -554,7 +585,7 @@ func setValue(item: TreeItem, col: int, v: String) -> void:
 		return
 	data.setCell(i, col, v)
 	setupCell(item, col)
-	if col == 0:
+	if uniqueCols.has(col):
 		paintAll()
 	else:
 		paintItem(item)

@@ -14,6 +14,8 @@
 # @requires(string): O key da skill de que esta depende (vazio = nenhuma). As skills de uma classe são a da classe e as que dependem dela, direta ou indiretamente.
 # @stats(string): Os atributos mínimos (vazio = nenhum), no formato {INT: 10, VIT: 20} (STR, AGI, VIT, INT, DEX, LUK), que pode usar o nível (lv): {INT: 5 + 5 * lv}. Valem para ativar ou subir a skill (canLearnSkill, os do próximo nível) e para lançar as magias dela (os do nível que se tem).
 # @start(int): O nível com que o personagem novo começa (vazio = sem a skill). No TMW-BR, o Emote e o Trade, que o script do início dava (npc/000_Inicio/warp_controlado.conf).
+# !unique: id
+# !unique: key
 id	key	name	kind	maxLevel	requires	stats	start
 1	emoticons	Emote	basic	1			1
 2	trades	Trade	basic	1			1

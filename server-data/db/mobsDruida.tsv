@@ -9,6 +9,8 @@
 # @ataqueMax(int): O ataque máximo (atk2) no nível máximo; o mínimo (atk1) cresce na mesma proporção. Vazio = não evolui.
 # @defesaMax(int): A defesa (def) no nível máximo. Vazio = não evolui.
 # @dexMax(int): A destreza no nível máximo (o acerto é a destreza mais o nível). Vazio = não evolui.
+# !unique: mob
+# !unique: ovo
 mob	ovo	niveis	vidaMax	ataqueMax	defesaMax	dexMax
 1003	ovoEscorpiao	30	200	60	5	40
 1017	ovoMorcego	30	300	100	5	50

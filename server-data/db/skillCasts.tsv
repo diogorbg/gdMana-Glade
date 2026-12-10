@@ -18,6 +18,8 @@
 # @range(string): Fórmula do alcance, em tiles (vazio = sem limite). O REQUIRE rdistance(...) <= n do original.
 # @require(string): Condição a mais (true ou false). O skill(Skill.trades) >= 1 é o "não está preso" do TMW-BR.
 # @effect(string): Os comandos do efeito, separados por ";", como o useScript dos itens: as funções do Spell.Effect (hoje, o instaHeal, o monTransform e o spawn). A magia com um comando que ainda não existe não sai.
+# !unique: key
+# !unique: word
 key	word	skill	level	target	catalysts	components	mana	castTime	range	require	effect
 cavaleiroForca	#hulk	cavaleiro			{Item.grimoriumAzul: 1}		caster.maxSp / (lv + 1)	60000 / lv			scStart(Sc.raiseAttackStrength, 30 * lv + 30, 90)
 magoFogo	#flame	mago		otherPlayer	{Item.grimoriumPurpura: 1}		caster.maxSp / lv	60000 / lv	lv * 2	skill(Skill.trades) >= 1	injure(target, caster.strength * lv)

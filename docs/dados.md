@@ -56,7 +56,7 @@ Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa
 
 ## `server-data/db/mobsDruida.tsv`
 
-- Os companheiros do druida, uma linha por monstro: `mob` (a classe; a primeira coluna, para a aba TSV marcar a repetida), `ovo` (o item que o chama, pelo nome no enum `Item`), `niveis` (quantos níveis ele sobe acima do da classe) e o atributo no nível máximo: `vidaMax`, `ataqueMax` (o `atk2`; o `atk1` vai na proporção), `defesaMax` (o `def`) e `dexMax`. Vazio = não sobe ou não evolui. As regras: `docs/combate.md`, "Servos".
+- Os companheiros do druida, uma linha por monstro: `mob` (a classe), `ovo` (o item que o chama, pelo nome no enum `Item`; os dois são `!unique`, `docs/ferramentas.md`), `niveis` (quantos níveis ele sobe acima do da classe) e o atributo no nível máximo: `vidaMax`, `ataqueMax` (o `atk2`; o `atk1` vai na proporção), `defesaMax` (o `def`) e `dexMax`. Vazio = não sobe ou não evolui. As regras: `docs/combate.md`, "Servos".
 - O autoload `db` entrega as linhas (`TsvTable.rowsOf`, fora do editor) ao `ITEM_OvoMonstro.setup` e registra o uso e a variável de exp de cada ovo. A linha com erro (monstro ou ovo desconhecido ou repetido, número inválido) fica de fora, com o erro no Output.
 - **Novo companheiro:** o ovo no `items.tsv` (tipo 7, ovo de pet) e no `client-data/items.xml`, e uma linha aqui. Nenhum script muda.
 
