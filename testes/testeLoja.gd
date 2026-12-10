@@ -39,8 +39,11 @@ func _ready() -> void:
 	_comprar()
 	_vender()
 	await _fechar()
+	var originais := TsvTable.rowsOf('res://server-data/db/shops.tsv')
+	_tabela(originais)
 	await _vilaPescadores()
-	_tabela()
+	Shop.clear()
+	Shop.addTable(originais)
 	print()
 	if falhas.is_empty():
 		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
@@ -183,46 +186,107 @@ func _vilaPescadores() -> void:
 		checa(p2.buyItems({loja[2]: 1}) == Fail.OKAY and p2.items[I.gold] == antes - loja[3], 'e o vende')
 		for item: int in p2.shop.prices:
 			_confereCliente(item)
+	_condicoesNaVenda(vila, p2)
 	vila.queue_free()
 
-## Linhas de teste somadas ao shops.tsv: as condições, a moeda e a mistura.
+## A condição que é uma função roda de novo a cada pedido: a loja 'teste' aberta
+## pela Lady, com a linha vip.
+func _condicoesNaVenda(vila: Map, p2: PlayerServer) -> void:
+	print('--- condições na venda')
+	p2.cell = (vila.get_node('lady') as ScriptNode).cell() + Vector2i(0, 2)
+	_vip = false
+	var s := Shop.new('lady', 'Lady')
+	s.readTable(&'teste', [_condicoes])
+	p2.openShop(s)
+	var aberturas := [0]
+	p2.shopOpened.connect(func(_s: Shop) -> void: aberturas[0] += 1)
+	checa(I.croconut not in p2.shop.prices, 'sem o vip, o croconut não está à venda')
+	_vip = true
+	checa(p2.buyItems({I.croconut: 1}) == Fail.REFUSED and aberturas[0] == 1 and p2.shop.prices.get(I.croconut) == 5,
+		'o vip veio com a loja aberta: o pedido é recusado e a loja nova vai ao cliente')
+	checa(p2.buyItems({I.croconut: 1}) == Fail.OKAY and aberturas[0] == 1, 'e o pedido seguinte passa')
+	_vip = false
+	checa(p2.sellItems({I.croconut: 1}) == Fail.REFUSED and I.croconut not in p2.shop.prices, 'a venda também confere')
+
+## Linhas de teste somadas às tabelas: as condições, o sell, a outra moeda.
 const LINHAS_TESTE: Array[Dictionary] = [
 	{'shop': 'teste', 'item': 'adaga', 'price': '100'},
-	{'shop': 'teste', 'item': 'maca', 'price': ''},
+	{'shop': 'teste', 'item': 'maca', 'price': '-1', 'sell': '-3'},
+	{'shop': 'teste', 'item': 'bebidaCactus', 'sell': '0'},
 	{'shop': 'teste', 'item': 'adaga', 'price': '80', 'condition': 'desconto'},
 	{'shop': 'teste', 'item': 'croconut', 'price': '5', 'condition': 'vip'},
-	{'shop': 'fichas', 'item': 'adaga', 'price': '3', 'coin': 'maca'},
-	{'shop': 'mista', 'item': 'adaga', 'price': '3', 'coin': 'maca'},
-	{'shop': 'mista', 'item': 'croconut', 'price': '3', 'condition': 'ouro'},
+	{'shop': 'teste', 'item': 'adaga', 'sell': '900', 'condition': 'fimDeEstoque'},
 ]
+## Uma loja em maçãs, com a taxa 2 (uma maçã vale 2 de gold).
+const LINHAS_REGIONAL: Array[Dictionary] = [
+	{'shop': 'regional', 'item': 'elixirSabedoria', 'price': '-1'},
+	{'shop': 'regional', 'item': 'bebidaCactus', 'sell': '20'},
+	{'shop': 'regional', 'item': 'croconut', 'price': '7'},
+]
+## Uma loja em maçãs, sem taxa.
+const LINHAS_FICHAS: Array[Dictionary] = [{'shop': 'fichas', 'item': 'adaga', 'price': '3'}]
 
-func _tabela() -> void:
-	print('--- a tabela (shops.tsv)')
-	var originais := TsvTable.rowsOf('res://server-data/db/shops.tsv')
-	var linhas: Array[Dictionary] = originais + LINHAS_TESTE
-	Shop.setup(linhas)
+var _vip := false
+
+func _condicoes() -> String:
+	return 'vip' if _vip else ''
+
+## Deixa as tabelas de teste para o _condicoesNaVenda; o _ready volta às originais.
+func _tabela(originais: Array[Dictionary]) -> void:
+	print('--- as tabelas (shops.tsv)')
+	Shop.clear()
+	Shop.addTable(originais)
+	Shop.addTable(LINHAS_TESTE)
+	Shop.addTable(LINHAS_REGIONAL, I.maca, 2)
+	Shop.addTable(LINHAS_FICHAS, I.maca)
+	ErrosEsperados.inicio()
+	Shop.addTable([{'shop': 'teste', 'item': 'adaga', 'price': '1'}])
+	Shop.addTable([{'shop': 'semTaxa', 'item': 'adaga', 'price': '-1'}], I.maca)
+	Shop.addTable([{'shop': 'semTaxa', 'item': 'naoExiste'}, {'shop': 'semTaxa', 'item': 'adaga', 'sell': 'x'}])
+	checa(ErrosEsperados.fim(['já está em outra tabela', 'moeda sem taxa', 'naoExiste', "'x' não é inteiro"]) and not Shop.hasTable(&'semTaxa'),
+		'a key repetida, o -N sem taxa, o item que não existe e o número inválido ficam de fora')
+
 	var s := Shop.new('x', 'X')
 	checa(s.readTable(&'teste', []) == '' and s.prices == {I.adaga: 100, I.maca: 10} and s.coin == I.gold,
-		'sem condição: só as linhas sem condição, o preço vazio é o do items.tsv, e a moeda é o gold')
-	s = Shop.new('x', 'X')
+		'sem condição: só as linhas sem condição, em gold; o price vazio não vende')
+	checa(s.sellPriceOf(I.maca) == 15 and s.sellPriceOf(I.bebidaCactus) == 0 and s.sellPriceOf(I.adaga) == 500,
+		'o sell -3 paga o triplo, o 0 não compra, e o vazio é a regra geral')
 	s.readTable(&'teste', ['desconto', 'vip'])
 	checa(s.prices == {I.adaga: 80, I.maca: 10, I.croconut: 5} and s.prices.keys()[0] == I.adaga,
 		'com condições: entram as linhas delas, e a adaga fica no lugar com o preço da última')
-	checa(Shop.conditionsOf(&'teste') == PackedStringArray(['desconto', 'vip']), 'as condições da loja, sem repetir')
-	checa(ScriptRes._flatten(['a', ['b', ''], &'c']) == PackedStringArray(['a', 'b', 'c']), 'as condições do shop() entram nos arrays')
+	s.readTable(&'teste', ['fimDeEstoque'])
+	checa(I.adaga not in s.prices and s.sellPriceOf(I.adaga) == 900, 'a última linha vale inteira: a adaga sai da venda e é comprada por 900')
+	checa(Shop.conditionsOf(&'teste') == PackedStringArray(['desconto', 'vip', 'fimDeEstoque']), 'as condições da loja, sem repetir')
+	checa(Shop.activeConditions(['a', ['b', ''], &'c', func() -> Array: return ['d'], null]) == PackedStringArray(['a', 'b', 'c', 'd']),
+		'as condições do shop(): textos, arrays e funções')
 	checa(Shop.new('x', 'X').readTable(&'naoExiste', []) != '', 'a loja que não está na tabela é erro')
-	checa(Shop.new('x', 'X').readTable(&'mista', ['ouro']) != '', 'misturar moedas é erro')
+
+	s.readTable(&'teste', [_condicoes])
+	_vip = false
+	checa(not s.refresh(), 'refresh sem mudança: nada')
+	_vip = true
+	checa(s.refresh() and s.prices.get(I.croconut) == 5 and not s.refresh(), 'a função mudou: o refresh refaz a lista')
+
+	s = Shop.new('x', 'X')
+	s.readTable(&'regional', [])
+	checa(s.coin == I.maca and s.prices == {I.elixirSabedoria: 1500, I.croconut: 7},
+		'a loja em maçãs: o -1 é o price convertido pela taxa (3000 / 2)')
+	checa(s.sellPriceOf(I.bebidaCactus) == 20 and s.sellPriceOf(I.adaga) == 250 and s.sellPriceOf(I.maca) == 0 and s.sellPriceOf(I.gold) == 0,
+		'paga o sell da tabela, os outros pela taxa (500 / 2), e não compra a moeda dela nem o gold')
+	p1.addItem(I.maca, 2000)
+	var macas: int = p1.items[I.maca]
+	checa(s.buy(p1, {I.elixirSabedoria: 1}) == Fail.OKAY and p1.items[I.maca] == macas - 1500, 'o elixir sai por 1500 maçãs')
+	p1.addItem(I.adaga)
+	checa(s.sell(p1, {I.adaga: 1}) == Fail.OKAY and p1.items[I.maca] == macas - 1500 + 250, 'e a adaga se vende por 250')
 
 	s = Shop.new('x', 'X')
 	s.readTable(&'fichas', [])
-	checa(s.coin == I.maca and s.sellList(p1).is_empty(), 'a loja de maçãs vende por maçãs e não compra nada')
-	p1.addItem(I.maca, 10)
-	var macas: int = p1.items[I.maca]
+	checa(s.coin == I.maca and s.sellList(p1).is_empty(), 'a loja de maçãs sem taxa não compra nada')
+	macas = p1.items[I.maca]
 	var adagas: int = p1.items.get(I.adaga, 0)
 	checa(s.buy(p1, {I.adaga: 2}) == Fail.OKAY and p1.items[I.maca] == macas - 6 and p1.items[I.adaga] == adagas + 2,
 		'e a adaga custa 3 maçãs')
 	checa(s.sell(p1, {I.adaga: 1}) == Fail.REFUSED, 'vender a ela é recusado')
-	Shop.setup(originais)
 
 ## O que o cliente precisa para mostrar o item: a entrada no items.xml, o ícone e,
 ## no equipamento, os sprites (o .xml e as imagens dele).

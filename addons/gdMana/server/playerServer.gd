@@ -239,7 +239,8 @@ func _shopDone(selling: bool, fail: PlayerSession.ShopFail) -> void:
 	shopDone.emit(selling, fail)
 
 ## O npc_checknear de cada pedido: a loja aberta, o jogador vivo e o NPC dela
-## ligado e perto (Map.isNpcNear). Sem o NPC, a loja fecha.
+## ligado e perto (Map.isNpcNear). Sem o NPC, a loja fecha. A loja cujas
+## condições mudaram (Shop.refresh) recusa e vai de novo ao cliente.
 func _checkShop(caller: String) -> PlayerSession.ShopFail:
 	if not shop or isDead():
 		debugVar('%s: %s sem loja aberta, ou morto.' % [playerName, caller])
@@ -247,6 +248,10 @@ func _checkShop(caller: String) -> PlayerSession.ShopFail:
 	var map := get_parent() as Map
 	if not map or not map.isNpcEnabled(shop.npcId) or not map.isNpcNear(shop.npcId, cell):
 		closeShop()
+		return PlayerSession.ShopFail.REFUSED
+	if shop.refresh():
+		debugVar('%s: %s com a loja mudada.' % [playerName, caller])
+		shopOpened.emit(shop)
 		return PlayerSession.ShopFail.REFUSED
 	return PlayerSession.ShopFail.OKAY
 

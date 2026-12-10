@@ -15,6 +15,8 @@ const SHIFT_STEP := 10
 const MAX_BUY := 30000
 
 var _session: PlayerSession
+## O NPC da loja mostrada.
+var _npc := ''
 var _selling := false
 ## O item escolhido (0 = nenhum) e a quantidade.
 var _item := 0
@@ -79,9 +81,15 @@ func confirm() -> void:
 	_onAction()
 
 
+## A mesma loja de novo (o servidor mandou a lista mudada) fica na aba e no item.
 func _onOpened() -> void:
+	var again := visible and _npc == _session.shopNpc
+	_npc = _session.shopNpc
 	_title.text = _session.shopName
-	showSelling(false)
+	if again:
+		_refresh()
+	else:
+		showSelling(false)
 	show()
 
 

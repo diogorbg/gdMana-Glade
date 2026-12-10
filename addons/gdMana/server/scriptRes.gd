@@ -604,14 +604,15 @@ func checkItems(take: Dictionary, give := {}) -> bool: return player.checkItems(
 func changeItems(take: Dictionary, give := {}) -> bool: return player.changeItems(take, give)
 
 ## O shop do eAthena: abre ao jogador a loja deste NPC, que vende os
-## [param items] e compra os itens dele pelo sellPrice. Lá, ele recebe o nome de
-## um NPC shop e encerra o script; aqui, a conversa continua, então chame no fim.
+## [param items] e compra os itens dele. Lá, ele recebe o nome de um NPC shop e
+## encerra o script; aqui, a conversa continua, então chame no fim.
 ## [param items] é a lista ({Item.x: preço}; o preço -N é N vezes o price do
-## items.tsv, como o -1 dos _shops.txt) ou a key de uma loja da tabela
-## (Shop.setup), com as [param conditions] que valem para o jogador (textos, ou
-## arrays deles). Ver docs/gdmana.md, "Lojas".
+## items.tsv, como o -1 dos _shops.txt) ou a key de uma loja das tabelas
+## (Shop.addTable), com as [param conditions] que valem para o jogador: textos,
+## arrays deles ou funções que os devolvem (sem await), que rodam de novo a
+## cada compra e venda. Ver docs/gdmana.md, "Lojas".
 ##   func _onTalk(): shop({Item.bebidaCactus: 50, Item.adaga: -1})
-##   func _onTalk(): shop(&'lady', 'bauCamelia' if getQuest(Quest.bauCamelia) > 2 else '')
+##   func _onTalk(): shop(&'lady', _condicoes)
 func shop(items: Variant, ...conditions: Array) -> void:
 	if not _inTalk('shop'): return
 	var id: Variant = map.npcs.find_key(original) if map else null
@@ -629,7 +630,7 @@ func shop(items: Variant, ...conditions: Array) -> void:
 				return
 		s = Shop.new(id, name, items)
 	elif items is String or items is StringName:
-		var err := s.readTable(items, _flatten(conditions))
+		var err := s.readTable(items, conditions)
 		if err:
 			error('shop(): %s.' % err)
 			return
@@ -641,19 +642,11 @@ func shop(items: Variant, ...conditions: Array) -> void:
 		return
 	player.openShop(s)
 
-## As condições que aparecem na loja [param key] da tabela (Shop.setup), para o
-## script decidir quais valem e passá-las ao shop().
+## As condições que aparecem na loja [param key] das tabelas (Shop.addTable),
+## para o script decidir quais valem e passá-las ao shop().
 func shopConditions(key: StringName) -> PackedStringArray:
 	if not Shop.hasTable(key): error("shopConditions(): a loja '%s' não está na tabela." % key)
 	return Shop.conditionsOf(key)
-
-## Os textos de [param values], entrando nos arrays; os vazios ficam de fora.
-static func _flatten(values: Array) -> PackedStringArray:
-	var out := PackedStringArray()
-	for v: Variant in values:
-		if v is Array or v is PackedStringArray: out.append_array(_flatten(Array(v)))
-		elif str(v): out.append(str(v))
-	return out
 
 ## Nome do item no idioma do jogador (getitemname do eAthena). O nome vem da
 ## tabela de itens, então a tradução está no .po dela (que o ScriptLang

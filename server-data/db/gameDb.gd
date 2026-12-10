@@ -37,7 +37,8 @@ func _init() -> void:
 		Spell.setup(Spell.readRows(TsvTable.rowsOf('res://server-data/db/skillCasts.tsv')))
 		_mobsQuest = _lerMobsQuest(TsvTable.rowsOf('res://server-data/db/mobsQuest.tsv'))
 		ITEM_OvoMonstro.setup(TsvTable.rowsOf('res://server-data/db/mobsDruida.tsv'))
-		Shop.setup(TsvTable.rowsOf('res://server-data/db/shops.tsv'))
+		# uma tabela por moeda; a de outra, com a taxa: addTable(linhas, Item.x, taxa)
+		Shop.addTable(TsvTable.rowsOf('res://server-data/db/shops.tsv'))
 	for ovo in ITEM_OvoMonstro.ovos():
 		useScripts[ovo] = ITEM_OvoMonstro
 		Registry.declareVar(ITEM_OvoMonstro.varExp(ITEM_OvoMonstro.classeDo(ovo)), Registry.VarScope.OWNER, 0, 0)

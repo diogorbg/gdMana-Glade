@@ -39,7 +39,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `player.nude()` | Tira todo o equipamento (para o NPC: não confere nada). | `nude` |
 | `map.makeItem(Item.x, n, x, y)` | Solta itens no chão do mapa, sem dono (`docs/gdmana.md`, "Itens no chão"). | `makeitem` |
 | `player.takeItem(id)` / `player.dropItem(Item.x, n)` | O "pegar" e o "largar" do cliente. | `pc_takeitem` / `pc_dropitem` |
-| `shop({Item.x: preço, ...})` / `shop(&'key', 'condição', ...)` | Abre ao jogador a loja deste NPC: vende os itens (o preço `-N` é N vezes o `price` do `items.tsv`), ou os da loja `key` do `shops.tsv` com as linhas das condições dadas, e compra os do jogador pelo `sellPrice` (`docs/gdmana.md`, "Lojas"). Lá, recebe o nome de um NPC `shop` e encerra o script; aqui, a conversa continua. | `shop "Nome"` (TMW-BR), o NPC `shop` |
+| `shop({Item.x: preço, ...})` / `shop(&'key', condições...)` | Abre ao jogador a loja deste NPC: vende os itens (o preço `-N` é N vezes o `price` do `items.tsv`), ou os da loja `key` das tabelas (`shops.tsv`) com as linhas das condições dadas (textos ou funções, que rodam de novo a cada pedido), e compra os do jogador pelo `sellPrice` (`docs/gdmana.md`, "Lojas"). Lá, recebe o nome de um NPC `shop` e encerra o script; aqui, a conversa continua. | `shop "Nome"` (TMW-BR), o NPC `shop` |
 | `player.buyItems({Item.x: n})` / `player.sellItems({Item.x: n})` / `player.closeShop()` | O comprar, o vender e o fechar da loja aberta, do cliente: tudo ou nada. | `npc_buylist` / `npc_selllist` |
 | `player.attack(mobId)` / `player.stopAttack()` | O ataque contínuo do cliente (`docs/combate.md`). | `pc_attack` / `pc_stopattack` |
 | `player.castSpell('#lum', alvo)` | Lança a magia pela palavra, no jogador `alvo` (vazio = ele mesmo) ou, se ela aceita monstro, no monstro mais perto com esse nome, conferindo e gastando o que a tabela pede (`docs/gdmana.md`, "Magias"). | `magic_message` (a palavra no chat) |
@@ -95,7 +95,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `isToday(t)` | A hora `t` é de hoje (fuso do servidor)? Para quest diária que vira à meia-noite. |
 | `MINUTE`, `HOUR`, `DAY`, `WEEK` | Durações em segundos. |
 | `randWeighted(5, 10, 15, 70)` | Índice sorteado pelos pesos (chance = peso / soma, sem precisar somar 100). Use com `match`; o último peso pode ser o "nada acontece". |
-| `shopConditions(&'key')` | As condições que aparecem na loja `key` do `shops.tsv`, para o script escolher as que passa ao `shop()` (`docs/gdmana.md`, "Lojas"). |
+| `shopConditions(&'key')` | As condições que aparecem na loja `key` das tabelas (`shops.tsv`), para o script escolher as que passa ao `shop()` (`docs/gdmana.md`, "Lojas"). |
 | `chance(5)` | `true` com 5% de chance (aceita fração, como `2.5`). |
 | `await menuLoop([op('A', falas), ..., op('Tchau.', falas).exit()])` | `menu` que se repete até o jogador escolher uma opção marcada com `.exit()` (que também roda as falas ou a função dela; se a função devolver `false`, o menu volta). Devolve o índice dessa opção. No eAthena, é o `goto L_Menu` no fim de cada opção. |
 | `await flow(_inicio)` | Conversa em grafo, o `goto` sem recursão: cada nó (função) devolve o próximo (`return _curar`) ou nada para terminar (`docs/gdmana.md`, "Conversa em grafo"). |

@@ -1,14 +1,15 @@
-# As lojas dos NPCs (os _shops.txt do TMW-BR): o que cada uma vende e por
-# quanto. O autoload db lê esta tabela (Tabela TSV), e o script do NPC abre a
-# loja pela key: shop(&'lady'), ou shop(&'lady', 'condição', ...) para incluir
-# as linhas daquelas condições (docs/gdmana.md, "Lojas").
+# As lojas dos NPCs (os _shops.txt do TMW-BR) que vendem pelo gold: o que cada
+# uma vende e compra, e por quanto. As lojas de outra moeda ficam numa tabela
+# por moeda. O autoload db lê as tabelas (Tabela TSV), e o script do NPC abre a
+# loja pela key: shop(&'lady'), ou shop(&'lady', condições...) para incluir as
+# linhas daquelas condições (docs/gdmana.md, "Lojas").
 #
-# @shop(string): A key da loja, que o script passa ao shop().
-# @item(key items.tsv): O item à venda (nome no enum Item).
-# @price(int): O preço. -N = N vezes o price do items.tsv. Vazio = -1.
-# @coin(key items.tsv): A moeda (nome no enum Item). Vazio = a gdmana/items/money (o gold). Uma loja de outra moeda não compra os itens do jogador.
-# @condition(string): Texto livre, que só o script entende: a linha só entra se o script passa esta condição ao shop(). Vazio = sempre. Item repetido: vale a última linha que entrou.
-shop	item	price	coin	condition
+# @shop(string): A key da loja, que o script passa ao shop(). Única entre as tabelas.
+# @item(key items.tsv): O item (nome no enum Item).
+# @price(int): Por quanto a loja vende. -N = N vezes o price do items.tsv. Vazio = não vende.
+# @sell(int): Quanto a loja paga pelo item. -N = N vezes o que ele vale (o sell do items.tsv, ou metade do price). 0 = não compra. Vazio = a regra geral (o que ele vale; numa loja de outra moeda, convertido pela taxa dela).
+# @condition(string): Texto livre, que só o script entende: a linha só entra se o script passa esta condição ao shop(). Vazio = sempre. Item repetido: vale inteira a última linha que entrou.
+shop	item	price	sell	condition
 nestor	bebidaCactus	50
 nestor	pocaoCactus	60
 nestor	facaAfiada	300
