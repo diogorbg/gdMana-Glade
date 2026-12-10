@@ -14,6 +14,8 @@ const SETTING_MONEY := 'gdmana/items/money'
 ## As lojas das tabelas, pela key: {coin, rate, rows}. Cada linha: {item,
 ## price, sell, condition}, com os preços já convertidos (null = vazio).
 static var _tables: Dictionary[StringName, Dictionary] = {}
+## As moedas das tabelas (addTable): são moeda em todas as lojas.
+static var _coins: Dictionary[int, bool] = {}
 
 ## O NPC da loja (o nome do nó) e o nome mostrado.
 var npcId: String
@@ -45,6 +47,14 @@ static func money() -> int:
 
 static func clear() -> void:
 	_tables.clear()
+	_coins.clear()
+
+## O item é dinheiro: o money(), a moeda de uma tabela ou o tipo COIN. A loja só
+## o compra com o sell na tabela dela (a troca de moedas é sempre explícita).
+static func isCoin(item: int) -> bool:
+	if item == money() or item in _coins: return true
+	var res := Registry.getItem(item)
+	return res != null and res.type == ItemRes.Type.COIN
 
 ## Soma as lojas de uma tabela (coluna → texto; os shops*.tsv do jogo), todas na
 ## moeda [param coinItem] (0 = o money()), com a taxa [param coinRate] (ver
@@ -55,6 +65,7 @@ static func clear() -> void:
 ## já está em outra tabela também.
 static func addTable(rows: Array[Dictionary], coinItem := 0, coinRate := 0) -> void:
 	var other := coinItem != 0 and coinItem != money()
+	if other: _coins[coinItem] = true
 	var added: Dictionary[StringName, Dictionary] = {}
 	for i in rows.size():
 		var row := rows[i]
@@ -151,12 +162,12 @@ static func priceOf(item: int, price: int) -> int:
 
 ## Quanto a loja paga por um [param item]: o sell da tabela ou, sem ele, o
 ## sellPrice do ItemRes (dividido pela taxa, na outra moeda). 0 = não compra: o
-## item sem preço, a própria moeda e as outras moedas sem sell.
+## item sem preço, a própria moeda e as outras moedas sem sell (isCoin).
 func sellPriceOf(item: int) -> int:
 	var res := Registry.getItem(item)
 	if not res or item == coin: return 0
 	if item in sells: return sells[item]
-	if res.type == ItemRes.Type.COIN: return 0
+	if isCoin(item): return 0
 	if coin == money(): return res.sellPrice()
 	@warning_ignore("integer_division")
 	return res.sellPrice() / rate if rate > 0 else 0
@@ -185,19 +196,23 @@ func buy(p: PlayerItems, amounts: Dictionary[int, int]) -> Fail:
 	return Fail.OKAY
 
 ## O npc_selllist do eAthena: [param p] vende [param amounts], tudo ou nada.
-## Como lá, o item equipado também se vende (e sai do corpo com o último). O
+## O item equipado não se vende, e o resto da pilha dele sim (sellable). O
 ## dinheiro que passaria do máximo recusa a venda (lá, ele é cortado no MAX_ZENY).
 func sell(p: PlayerItems, amounts: Dictionary[int, int]) -> Fail:
 	if not _validAmounts(amounts): return Fail.REFUSED
 	var total := 0
 	for item in amounts:
 		var price := sellPriceOf(item)
-		if price <= 0 or p.items.get(item, 0) < amounts[item]: return Fail.REFUSED
+		if price <= 0 or sellable(p, item) < amounts[item]: return Fail.REFUSED
 		total += price * amounts[item]
 	var give := {coin: total}
 	if p.fitItems(give, amounts) != PlayerSession.PickupFail.OKAY: return Fail.INV_FULL
 	p.changeItems(amounts, give)
 	return Fail.OKAY
+
+## Quantos [param item] o jogador pode vender: a pilha, menos o equipado.
+static func sellable(p: PlayerItems, item: int) -> int:
+	return p.items.get(item, 0) - int(p.isEquipped(item))
 
 ## O pedido do cliente: pelo menos um item, todos existentes, e as quantidades
 ## positivas.

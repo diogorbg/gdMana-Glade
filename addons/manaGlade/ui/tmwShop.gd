@@ -102,22 +102,27 @@ func _onTab(tab: int) -> void:
 
 
 ## O preço de cada item da aba: na de comprar, o que o NPC vende; na de vender,
-## o que o jogador tem e ele compra.
+## o que o jogador tem e ele compra (sem o equipado).
 func _rows() -> Dictionary[int, int]:
 	if not _selling:
 		return _session.shopBuy
 	var out: Dictionary[int, int] = {}
 	for item in _session.items:
-		if item in _session.shopSell:
+		if item in _session.shopSell and _sellable(item) > 0:
 			out[item] = _session.shopSell[item]
 	return out
+
+
+## O Shop.sellable do servidor: a pilha, menos o item equipado.
+func _sellable(item: int) -> int:
+	return _session.items.get(item, 0) - int(_session.isEquipped(item))
 
 
 func _maxAmount() -> int:
 	if not _item:
 		return 0
 	if _selling:
-		return _session.items.get(_item, 0)
+		return _sellable(_item)
 	var price: int = _session.shopBuy.get(_item, 0)
 	@warning_ignore("integer_division")
 	return mini(_session.shopMoneyAmount() / price, MAX_BUY) if price > 0 else MAX_BUY
@@ -133,9 +138,7 @@ func _refresh() -> void:
 	for item in rows:
 		var text := TmwItems.displayNameOf(item)
 		if _selling:
-			text += ' x%d' % _session.items[item]
-			if _session.isEquipped(item):
-				text = '[E] ' + text
+			text += ' x%d' % _sellable(item)
 		var icon := TmwItems.iconOf(item)
 		var i := _list.add_item('%s — %d' % [text, rows[item]], icon if icon else _noIcon)
 		_list.set_item_metadata(i, item)

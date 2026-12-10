@@ -2,7 +2,7 @@ extends Node
 
 ## A loja de NPC: o Nestor do 007 aberto pela LocalSession, comprar (sem
 ## dinheiro, com, o que ele não vende, sem espaço), vender (o que tem, o que não
-## tem, o equipado, a moeda) e o fechar (pedido, longe, warp, morte, NPC
+## tem, o equipado e o resto da pilha dele, a moeda) e o fechar (pedido, longe, warp, morte, NPC
 ## desligado). E as três lojas do 007-4: cada uma abre e vende, e cada item à
 ## venda tem o que o cliente mostra (o items.xml, o ícone e o sprite). Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha.
 ## Ver docs/cenas-de-teste.md.
@@ -126,9 +126,19 @@ func _vender() -> void:
 	p1.equip(I.adaga)
 	antes = sessao.shopMoneyAmount()
 	sessao.sellItems({I.adaga: 1})
-	checa(ultima() == Fail.OKAY and not sessao.isEquipped(I.adaga) and not sessao.items.has(I.adaga),
-		'a adaga equipada se vende e sai do corpo')
-	checa(sessao.shopMoneyAmount() == antes + 500, 'por 500')
+	checa(ultima() == Fail.REFUSED and sessao.isEquipped(I.adaga) and sessao.shopMoneyAmount() == antes,
+		'a adaga equipada não se vende')
+	p1.addItem(I.adaga, 2)
+	sessao.sellItems({I.adaga: 3})
+	checa(ultima() == Fail.REFUSED and sessao.items.get(I.adaga) == 3, 'com 3 adagas, uma equipada, vender as 3 é recusado')
+	sessao.sellItems({I.adaga: 2})
+	checa(ultima() == Fail.OKAY and sessao.items.get(I.adaga) == 1 and sessao.isEquipped(I.adaga),
+		'e as 2 de fora se vendem, e a equipada fica no corpo')
+	checa(sessao.shopMoneyAmount() == antes + 1000, 'por 500 cada')
+	antes = sessao.shopMoneyAmount()
+	p1.unequip(I.adaga)
+	sessao.sellItems({I.adaga: 1})
+	checa(ultima() == Fail.OKAY and not sessao.items.has(I.adaga), 'tirada do corpo, ela se vende')
 	sessao.sellItems({I.maca: 2, I.elixirSabedoria: 1})
 	checa(ultima() == Fail.OKAY and sessao.shopMoneyAmount() == antes + 500 + 10 + 1500, 'vende vários de uma vez')
 
@@ -225,6 +235,8 @@ const LINHAS_REGIONAL: Array[Dictionary] = [
 ]
 ## Uma loja em maçãs, sem taxa.
 const LINHAS_FICHAS: Array[Dictionary] = [{'shop': 'fichas', 'item': 'adaga', 'price': '3'}]
+## Uma loja de gold que troca maçãs (a moeda da regional) só com o sell.
+const LINHAS_CAMBIO: Array[Dictionary] = [{'shop': 'cambio', 'item': 'maca', 'sell': '2'}]
 
 var _vip := false
 
@@ -239,6 +251,7 @@ func _tabela(originais: Array[Dictionary]) -> void:
 	Shop.addTable(LINHAS_TESTE)
 	Shop.addTable(LINHAS_REGIONAL, I.maca, 2)
 	Shop.addTable(LINHAS_FICHAS, I.maca)
+	Shop.addTable(LINHAS_CAMBIO)
 	ErrosEsperados.inicio()
 	Shop.addTable([{'shop': 'teste', 'item': 'adaga', 'price': '1'}])
 	Shop.addTable([{'shop': 'semTaxa', 'item': 'adaga', 'price': '-1'}], I.maca)
@@ -251,6 +264,11 @@ func _tabela(originais: Array[Dictionary]) -> void:
 		'sem condição: só as linhas sem condição, em gold; o price vazio não vende')
 	checa(s.sellPriceOf(I.maca) == 15 and s.sellPriceOf(I.bebidaCactus) == 0 and s.sellPriceOf(I.adaga) == 500,
 		'o sell -3 paga o triplo, o 0 não compra, e o vazio é a regra geral')
+	checa(Shop.isCoin(I.maca) and Shop.isCoin(I.gold) and not Shop.isCoin(I.adaga), 'a moeda de uma tabela é moeda em todas')
+	var cambio := Shop.new('x', 'X')
+	cambio.readTable(&'cambio', [])
+	checa(cambio.sellPriceOf(I.maca) == 2 and Shop.new('x', 'X').sellPriceOf(I.maca) == 0,
+		'a loja de gold troca maçãs só com o sell na tabela; sem ele, não compra')
 	s.readTable(&'teste', ['desconto', 'vip'])
 	checa(s.prices == {I.adaga: 80, I.maca: 10, I.croconut: 5} and s.prices.keys()[0] == I.adaga,
 		'com condições: entram as linhas delas, e a adaga fica no lugar com o preço da última')
