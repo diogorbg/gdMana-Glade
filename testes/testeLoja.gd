@@ -141,6 +141,13 @@ func _vender() -> void:
 	checa(ultima() == Fail.OKAY and not sessao.items.has(I.adaga), 'tirada do corpo, ela se vende')
 	sessao.sellItems({I.maca: 2, I.elixirSabedoria: 1})
 	checa(ultima() == Fail.OKAY and sessao.shopMoneyAmount() == antes + 500 + 10 + 1500, 'vende vários de uma vez')
+	p1.addItem(I.moedasCassino)
+	sessao.sellItems({I.moedasCassino: 1})
+	checa(ultima() == Fail.REFUSED, 'as moedas de cassino (tipo 20) não se vendem sem o sell na tabela')
+	var bebida := Registry.getItem(I.bebidaCactus)
+	bebida.trade = ItemRes.Trade.NO_SELL
+	checa(p1.shop.sellPriceOf(I.bebidaCactus) == 0, 'o item com o NO_SELL (trade) não se vende')
+	bebida.trade = 0
 
 func _fechar() -> void:
 	print('--- fechar')
@@ -264,6 +271,9 @@ func _tabela(originais: Array[Dictionary]) -> void:
 		'sem condição: só as linhas sem condição, em gold; o price vazio não vende')
 	checa(s.sellPriceOf(I.maca) == 15 and s.sellPriceOf(I.bebidaCactus) == 0 and s.sellPriceOf(I.adaga) == 500,
 		'o sell -3 paga o triplo, o 0 não compra, e o vazio é a regra geral')
+	Registry.getItem(I.maca).trade = ItemRes.Trade.NO_SELL | ItemRes.Trade.NO_DROP
+	checa(s.sellPriceOf(I.maca) == 0, 'o NO_SELL vale mais que o sell da tabela')
+	Registry.getItem(I.maca).trade = 0
 	checa(Shop.isCoin(I.maca) and Shop.isCoin(I.gold) and not Shop.isCoin(I.adaga), 'a moeda de uma tabela é moeda em todas')
 	var cambio := Shop.new('x', 'X')
 	cambio.readTable(&'cambio', [])

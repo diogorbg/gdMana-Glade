@@ -162,10 +162,11 @@ static func priceOf(item: int, price: int) -> int:
 
 ## Quanto a loja paga por um [param item]: o sell da tabela ou, sem ele, o
 ## sellPrice do ItemRes (dividido pela taxa, na outra moeda). 0 = não compra: o
-## item sem preço, a própria moeda e as outras moedas sem sell (isCoin).
+## item sem preço, o NO_SELL (mesmo com sell), a própria moeda e as outras moedas
+## sem sell (isCoin).
 func sellPriceOf(item: int) -> int:
 	var res := Registry.getItem(item)
-	if not res or item == coin: return 0
+	if not res or item == coin or res.hasTrade(ItemRes.Trade.NO_SELL): return 0
 	if item in sells: return sells[item]
 	if isCoin(item): return 0
 	if coin == money(): return res.sellPrice()

@@ -7,10 +7,8 @@ class_name ItemRes
 # Os campos e os valores são os do item_db.txt do eAthena (a descrição de cada
 # um está no topo do items.tsv). Célula vazia vale 0, como o atoi do eAthena.
 # A descrição do item não é do servidor: fica no items.xml do cliente.
-# O stack e o tipo COIN não são do item_db: são do gdMana (o limite do
-# inventário). Por enquanto, o gdMana só usa o key, o name, o type, o stack, o
-# useScript, o loc e o gender (equipamento): o resto fica guardado para quando
-# houver loja e combate.
+# O stack, o trade e o tipo COIN não são do item_db: são do gdMana (o stack e o
+# trade, do Hercules). O resto que o combate ainda não usa fica guardado.
 
 ## Os tipos do item_db (Type), com os mesmos números.
 enum Type {
@@ -44,6 +42,21 @@ enum Loc {
 	ARROW = 32768, ## munição
 }
 
+## As restrições do item (o Trade do item_db do Hercules, os bits do ITR_*).
+## Hoje valem o NO_DROP (dropItem) e o NO_SELL (Shop): os outros esperam a
+## troca, o armazém e o correio.
+enum Trade {
+	NO_DROP = 1,
+	NO_TRADE = 2, ## nem troca entre jogadores, nem a banca
+	PARTNER_OVERRIDE = 4, ## o cônjuge recebe, mesmo com o NO_TRADE
+	NO_SELL = 8, ## a NPC
+	NO_CART = 16,
+	NO_STORAGE = 32,
+	NO_GUILD_STORAGE = 64,
+	NO_MAIL = 128,
+	NO_AUCTION = 256,
+}
+
 ## Id do item (o valor no enum do jogo).
 @export var id: int
 ## Nome no enum do jogo (Item.croconut).
@@ -59,6 +72,8 @@ enum Loc {
 ## Quanto o jogador pode ter do item (o Stack do Hercules; o item_db do TMW não
 ## tem). 0 = o padrão, a configuração SETTING_MAX_STACK. Ver maxStack().
 @export var stack: int
+## As restrições (a soma dos bits de Trade). 0 = nenhuma. Ver hasTrade().
+@export_flags("Não se larga:1", "Não se troca:2", "Cônjuge troca:4", "Não se vende:8", "Sem carrinho:16", "Sem armazém:32", "Sem armazém da guilda:64", "Sem correio:128", "Sem leilão:256") var trade: int
 @export var atk: int
 @export var def: int
 ## Alcance do ataque da arma, em tiles.
@@ -91,6 +106,10 @@ const DEFAULT_MAX_STACK := 30000
 ## O máximo que o jogador pode ter do item.
 func maxStack() -> int:
 	return stack if stack > 0 else int(ProjectSettings.get_setting(SETTING_MAX_STACK, DEFAULT_MAX_STACK))
+
+## Se o item tem a restrição [param flag] (um bit de Trade).
+func hasTrade(flag: Trade) -> bool:
+	return trade & flag != 0
 
 ## Se o item se empilha (o contrário do itemdb_isequip2 do tmwa): o equipamento
 ## não, e cada um ocupa um espaço.

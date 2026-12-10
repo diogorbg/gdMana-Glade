@@ -23,6 +23,10 @@ Adicionar uma linha em `server-data/db/items.tsv` (no editor, aba TSV → **Linh
 - Tabela com erro não é importada (o recurso e o enum ficam como estavam), e os erros saem no Output com `items.tsv:linha`.
 - O `itemParser` só existe dentro do editor (classe de editor): não dá para instanciá-lo em `--script`.
 
+### Restrições (`trade`)
+
+A coluna `trade` (depois do `stack`) é o `Trade` do `item_db.conf` do Hercules: a soma dos bits do `ItemRes.Trade`, com os números do `ITR_*` (1 não se larga, 2 não se troca, 4 o cônjuge troca, 8 não se vende a NPC, 16 sem carrinho, 32 sem armazém, 64 sem armazém da guilda, 128 sem correio, 256 sem leilão). Hoje valem o 1 (`dropItem`, `docs/gdmana.md`, "Largar") e o 8 (as lojas, "Lojas"); os outros esperam a troca, o armazém e o correio. Ao portar um item do Moubootaur Legends, some os do bloco `Trade` dele. Não há o `override` (o grupo de GM que ignora as restrições). O TMW não tem a coluna: lá, o item fica sem venda com `price` e `sell` vazios.
+
 ### Novo campo de item
 
 Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa no código (como o `stack`, depois do `weight`; `docs/gdmana.md`, "Limite do inventário"). `@export var` no `ItemRes` (int, float, bool, String ou enum) + coluna com o mesmo nome no `items.tsv`. Enum se escreve pelo número ou pelo nome, sem diferenciar caixa (`2` ou `usable`). Coluna que o `ItemRes` não tem é erro. Célula vazia vale 0 (o zero do tipo). Descreva a coluna no topo do `items.tsv` (`# @campo(tipo): texto`). Ao mudar o formato do recurso importado, suba `_get_format_version()` no `importer.gd`.

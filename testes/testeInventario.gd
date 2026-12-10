@@ -166,3 +166,9 @@ func _chao() -> void:
 	p1.addItem(I.gold, 10)
 	checa(not p1.dropItem(I.gold, 5), 'a moeda não se larga')
 	checa(p1.countItem(I.gold) == 10, 'e fica no inventário')
+	p1.addItem(I.moedasCassino)
+	checa(not p1.dropItem(I.moedasCassino), 'nem as moedas de cassino (tipo 20)')
+	var bebida := Registry.getItem(I.bebidaCactus)
+	bebida.trade = ItemRes.Trade.NO_DROP
+	checa(not p1.dropItem(I.bebidaCactus) and p1.countItem(I.bebidaCactus) == 1, 'o item com o NO_DROP (trade) não se larga')
+	bebida.trade = 0
