@@ -100,7 +100,7 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 1	gold	Gold	20	1		0	1000000000												
 2	crystallizedNectar	Crystallized Nectar	20	100		0	1000000												
 11	slimeSoap	Slime Soap	3	15		2													
-12	johanneKey	La Johanne's Key	3	0		1													
+12	johanneKey	La Johanne's Key	3	0		1		10											
 13	croconut	Croconut	2	30		8							2			0			
 14	halfCroconut	Half Croconut	0	12		4							2			0			
 21	knife	Knife	4	50		20			3		1		2	2	1	1	1		
@@ -191,7 +191,7 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 720	tunicaSeda	Túnica de Seda	5	8000	4000	5				2		0	2	512		30	0		
 723	chapeuDeserto	Chapéu do Deserto	5	5000	1000	20				3			2	256		0	0		
 724	faixaAlgodao	Faixa de Algodão	5	3000	500	5				2		0	2	256		0	0		
-725	boneGm	Boné GM	5	2000	500	20				5		5	2	256		0	0		
+725	boneGm	Boné GM	5	2000	500	20		11		5		5	2	256		0	0		
 735	botasAlgodao	Botas de Algodão	5	2000	500	10				1		1	2	64		0	0		
 740	raiz	Raiz	3	500	250	5													
 741	luvasAlgodao	Luvas de Algodão	5	2000	500	10				1			2	4		0	0		
@@ -355,12 +355,12 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 2507	calcaLaranjaAlgodao	Calça Laranja de Algodão	5	1000	500	20				2			2	1		1	0		
 2508	calcaRoxaAlgodao	Calça Roxa de Algodão	5	1000	500	20				2			2	1		1	0		
 2509	calcaVerdeEscuraAlgodao	Calça Verde Escura de Algodão	5	1000	500	20				2			2	1		1	0		
-3022	chaveBau	Chave do Baú de Achados e Perdidos	3	100	50	5													
+3022	chaveBau	Chave do Baú de Achados e Perdidos	3	100	50	5		10											
 3023	frascoVazio	Frasco Vazio	3	20	10	10													
-3024	venenoDeNinfas	Veneno de Ninfas	0	1000	500	20							2			0		addItem(Item.frascoVazio, 1); itemHeal(-9999, -9999)	
-3027	cestaMacas	Cesta de Maçãs	3	20	10	100													
-3028	tortaMaca	Torta de Maçã	0	50	10	10							2			0		itemHeal(75, 0)	
-3029	roloMacarrao	Rolo de Macarrão	4	50	25	300			30		1		2	2	1	1	1		
+3024	venenoDeNinfas	Veneno de Ninfas	0	1000	500	20		10					2			0		addItem(Item.frascoVazio, 1); itemHeal(-9999, -9999)	
+3027	cestaMacas	Cesta de Maçãs	3	20	10	100		10											
+3028	tortaMaca	Torta de Maçã	0	50	10	10		10					2			0		itemHeal(75, 0)	
+3029	roloMacarrao	Rolo de Macarrão	4	50	25	300		10	30		1		2	2	1	1	1		
 3030	facao	Facão	4	100	50	350			28		1		2	2	1	15	1		
 3032	cuteloAfiado	Cutelo Afiado	4	150	75	500			46		1		2	2	1	25	1		
 3035	cartolaCetim	cartolaCetim	5	2500	1250	10				1		2	2	256		0	0		
@@ -370,7 +370,7 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 3075	castanhaPara	castanhaPara	0	60	30	1							2			0		itemHeal(15, 0)	
 3076	amendoim	amendoim	0	60	30	1							2			0		itemHeal(15, 0)	
 3077	castanhaCaju	castanhaCaju	0	60	30	1							2			0		itemHeal(15, 0)	
-3090	lascaRocha	Lasca de Rocha	3	1	1	100							2			0			
+3090	lascaRocha	Lasca de Rocha	3	1	1	100		10					2			0			
 3091	bastaoMadeira	Bastão de Madeira	4	6000	3000	100			37	0	1	0	2	34	0	20	10		
 3101	vestidoBranco	Vestido Branco	5	8000	4000	10			0	2	0	0	0	512	0	0	0		
 3143	bilheteMagico	Bilhete Mágico	3	500	10	1													
@@ -387,7 +387,7 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 3210	grimoriumVerde	Grimorium Verde	0	50000	10	1							2			0			
 3211	grimoriumRubro	Grimorium Rubro	0	50000	10	1							2			0			
 3212	grimoriumBranco	Grimorium Branco	0	50000	10	1							2			0			
-3217	corda	Corda	3	500	250	20													
+3217	corda	Corda	3	500	250	20		10											
 3222	veuNoiva	Veu de Noiva	5	50000	20000	200				5		5	0	256		0	0		
 3267	calcaAlgodao	Calça de Algodão	5	1000	500	15				2			2	1		1	0		
 3418	flechaEnvenenada	Flecha (Envenenada)	10	10	3	1			75	0	0		2	32768					
