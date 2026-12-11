@@ -418,32 +418,32 @@ destCell = Vector2i(99, 68)
 [node name="paraCaverna" type="Node2D" parent="." unique_id=1243819989]
 position = Vector2(5408, 2400)
 script = ExtResource("29_warp")
-destMap = "007-1"
-destCell = Vector2i(44, 56)
+destMap = "007"
+destCell = Vector2i(128, 45)
 
 [node name="caraCaverna" type="Node2D" parent="." unique_id=1885714706]
 position = Vector2(5728, 2496)
 script = ExtResource("29_warp")
-destMap = "007-1"
-destCell = Vector2i(54, 59)
+destMap = "007"
+destCell = Vector2i(179, 89)
 
 [node name="paraCaverna2" type="Node2D" parent="." unique_id=2146843597]
 position = Vector2(4736, 832)
 script = ExtResource("29_warp")
-destMap = "008-1"
-destCell = Vector2i(44, 72)
+destMap = "007"
+destCell = Vector2i(142, 33)
 
 [node name="paraCaverna3" type="Node2D" parent="." unique_id=168987244]
 position = Vector2(4544, 1056)
 script = ExtResource("29_warp")
-destMap = "008-1"
-destCell = Vector2i(38, 79)
+destMap = "007"
+destCell = Vector2i(148, 26)
 
 [node name="paraCaverna4" type="Node2D" parent="." unique_id=2093081236]
 position = Vector2(4096, 1440)
 script = ExtResource("29_warp")
-destMap = "008-1"
-destCell = Vector2i(24, 91)
+destMap = "007"
+destCell = Vector2i(169, 75)
 
 [node name="paraCaptao" type="Node2D" parent="." unique_id=1893048720]
 position = Vector2(736, 3008)
@@ -461,8 +461,8 @@ destCell = Vector2i(51, 24)
 [node name="para(008-6,112,171)" type="Node2D" parent="." unique_id=257795500]
 position = Vector2(5728, 2848)
 script = ExtResource("29_warp")
-destMap = "008-6"
-destCell = Vector2i(112, 171)
+destMap = "007"
+destCell = Vector2i(179, 78)
 
 [node name="Mob007" type="Node2D" parent="." unique_id=1395027761]
 script = ExtResource("2_node")
