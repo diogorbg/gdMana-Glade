@@ -62,6 +62,7 @@ func _ready() -> void:
 	await _avisos()
 	await _atributos()
 	await _magia()
+	await _atalhos()
 	await _morte()
 	await _warp()
 	print()
@@ -561,8 +562,12 @@ func _linha(lista: ItemList, item: int) -> int:
 	return -1
 
 
+## O esquerdo age ao soltar (apertar e mover arrasta o item).
 func _clicarItem(lista: ItemList, item: int, botao := MOUSE_BUTTON_LEFT) -> void:
 	lista.item_clicked.emit(_linha(lista, item), Vector2.ZERO, botao)
+	var soltar := InputEventMouseButton.new()
+	soltar.button_index = botao
+	lista.gui_input.emit(soltar)
 
 
 func _avisos() -> void:
@@ -647,6 +652,64 @@ func _magia() -> void:
 		'no fim da forma, volta o corpo e o Verme sai')
 	await tecla(KEY_ESCAPE)
 	await limparMobs()
+
+
+func _atalhos() -> void:
+	print('== Atalhos ==')
+	var barra := cliente.shortcuts
+	var espacos := barra.find_children('*', 'TmwShortcutSlot', true, false)
+	var tecla1 := espacos[0].find_child('key') as Label
+	var teclaE := espacos[8].find_child('key') as Label
+	checa(espacos.size() == 12 and tecla1.text == '1' and teclaE.text == 'E', 'a barra tem 12 espaços, do 1 ao 8 e do E ao Y')
+	checa(barra.shortcuts[0].get('item') == Item.croconut and espacos[8].text == '#lum', 'quem não tinha atalhos começa com o croconut e o #lum')
+
+	p1.hp = p1.maxHp / 2
+	p1.sp = p1.maxSp
+	p1.castUntil = 0
+	await tecla(KEY_E)
+	await quadros(2)
+	checa(p1.hp == p1.maxHp, 'o E lança o #lum')
+	checa(cliente.session.castTimeLeft() > 0 and (espacos[8].find_child('recharge') as Control).visible, 'e o espaço mostra a recarga')
+
+	await botaoControle(JOY_BUTTON_DPAD_LEFT)
+	checa(await ate(func() -> bool: return box.visible, 2.0), 'o direcional para a esquerda usa o croconut (1), que conversa')
+	await _terminarConversa()
+
+	espacos[4]._drop_data(Vector2.ZERO, TmwShortcutSlot.itemDrag(Item.flecha))
+	checa(barra.shortcuts[4].get('item') == Item.flecha, 'o item arrastado do inventário fica no espaço')
+	Input.action_press('shortcut_layer')
+	await botaoControle(JOY_BUTTON_DPAD_LEFT)
+	await quadros(2)
+	checa(p1.isEquipped(Item.flecha) and not box.visible, 'com o LT, o direcional usa o grupo do 5 (equipa a flecha)')
+	await botaoControle(JOY_BUTTON_X)
+	await quadros(2)
+	checa(p1.attackTarget() == null, 'e o X é o atalho do E, e não o ataque')
+	Input.action_release('shortcut_layer')
+
+	await tecla(KEY_5)
+	await quadros(2)
+	checa(not p1.isEquipped(Item.flecha), 'o 5 tira a flecha')
+	await tecla(KEY_5)
+	p1.scStart(Enums.Effect.atkPot, 3000, 1)
+	await quadros(2)
+	checa((espacos[4].find_child('effectBack') as Control).visible, 'o efeito que começa logo depois do uso aparece no espaço')
+
+	espacos[5]._drop_data(Vector2.ZERO, espacos[4].dragData)
+	checa(barra.shortcuts[5].get('item') == Item.flecha and barra.shortcuts[4].is_empty(), 'arrastar de um espaço a outro troca os dois')
+	await clique((espacos[5] as Control).get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
+	await quadros(2)
+	checa(barra.shortcuts[5].is_empty(), 'o botão direito tira o atalho')
+	p1.unequip(Item.flecha)
+
+
+## Aperta e solta o botão do controle.
+func botaoControle(botao: JoyButton) -> void:
+	for apertado: bool in [true, false]:
+		var b := InputEventJoypadButton.new()
+		b.button_index = botao
+		b.pressed = apertado
+		tela.push_input(b, true)
+		await quadros(1)
 
 
 func _morte() -> void:

@@ -12,6 +12,7 @@
 # res://addons/manaGlade/ui/tmwStats.gd
 # res://addons/manaGlade/ui/tmwStats.tscn
 # res://addons/manaGlade/ui/tmwStatusBars.gd
+# res://addons/manaGlade/ui/tmwShortcuts.gd
 #
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
@@ -1754,6 +1755,14 @@ msgstr ""
 
 #: addons/manaGlade/ui/tmwStatusBars.gd:46
 msgid "Exp %d (maximum level)"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwShortcuts.gd:213
+msgid "Drag an item from the inventory here"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwShortcuts.gd:228
+msgid "Right-click or drag out: remove"
 msgstr ""
 
 msgid "gdMana - Mana GlaDe"

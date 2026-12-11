@@ -7,7 +7,8 @@ extends Node2D
 ##   control.setup(session)     # uma vez, antes do session.enter(...)
 ##
 ## Usa as ações move_*, interact, attack e pickup do projeto. Na cena, fica antes
-## da interface, que assim recebe as teclas e os cliques primeiro.
+## da interface, que assim recebe as teclas e os cliques primeiro (a
+## TmwShortcuts fica com os botões do controle quando o LT está apertado).
 
 ## Mudou o [member selected] ou o [member auto].
 signal selectionChanged
@@ -362,16 +363,17 @@ func _repeatAim() -> void:
 		_aimAtMouse()
 
 
-## Com a ação attack segurada e sem alvo, mira de novo em volta do jogador.
+## Com a ação attack segurada e sem alvo, mira de novo em volta do jogador. Com
+## o LT (a camada da TmwShortcuts), os botões são atalhos.
 func _repeatAttack() -> void:
-	if Input.is_action_pressed('attack') and not target:
+	if Input.is_action_pressed('attack') and not target and not TmwShortcuts.layerHeld():
 		_aimAround()
 
 
 ## Com a ação pickup segurada, pega o que fica perto (o jogador andando, ou os
 ## itens que caem em volta).
 func _repeatPickup() -> void:
-	if Input.is_action_pressed('pickup') and not target:
+	if Input.is_action_pressed('pickup') and not target and not TmwShortcuts.layerHeld():
 		_takeNear()
 
 

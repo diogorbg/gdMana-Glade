@@ -3,6 +3,9 @@ class_name PlayerServer extends PlayerCombat
 ## item, que roda o script dele) e o andar (moveTo, o toque e os warps de
 ## tile). O resto vem das camadas de baixo (ver PlayerBase).
 
+## A magia [param word] saiu; a próxima só daqui a [param msDelay] ms (castUntil).
+signal spellCast(word: String, msDelay: int)
+
 ## O último tile de parede que o moveTo recusou (para avisar uma vez só).
 var _refusedCell := Vector2i(-1, -1)
 ## Até quando (Time.get_ticks_msec()) o jogador não lança magia: o cast_tick do
@@ -197,8 +200,11 @@ func castSpell(word: String, targetName := '') -> bool:
 					subject = mob
 					best = d
 	var fail := spell.cast(self, subject)
-	if fail: debugVar('%s: %s não saiu (%s).' % [playerName, word, Spell.Fail.find_key(fail)])
-	return fail == Spell.Fail.OK
+	if fail:
+		debugVar('%s: %s não saiu (%s).' % [playerName, word, Spell.Fail.find_key(fail)])
+		return false
+	spellCast.emit(word, maxi(castUntil - Time.get_ticks_msec(), 0))
+	return true
 
 ## O message do eAthena: um aviso só para este jogador (sinal messaged).
 func message(text: String) -> void:

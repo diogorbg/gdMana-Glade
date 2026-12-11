@@ -28,6 +28,9 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	for effect in effects:
 		effectEnds[effect] = Time.get_ticks_msec() + player.effectTimeLeft(effect)
 	transformMob = player.transformMob
+	castEnd = player.castUntil # o mesmo relógio
+	castDelay = castTimeLeft()
+	player.spellCast.connect(setSpellCast)
 	player.statusChanged.connect(setStat)
 	player.varChanged.connect(_onVarChanged)
 	player.effectStarted.connect(setEffect)

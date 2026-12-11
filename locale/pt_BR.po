@@ -229,6 +229,14 @@ msgstr "Exp %d/%d (%.1f%%)"
 msgid "Exp %d (maximum level)"
 msgstr "Exp %d (nível máximo)"
 
+#: addons/manaGlade/ui/tmwShortcuts.gd
+msgid "Drag an item from the inventory here"
+msgstr "Arraste um item do inventário para cá"
+
+#: addons/manaGlade/ui/tmwShortcuts.gd
+msgid "Right-click or drag out: remove"
+msgstr "Direito ou arrastar para fora: tirar"
+
 msgid "TMW Godot"
 msgstr ""
 

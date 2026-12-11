@@ -8,8 +8,8 @@ extends Node2D
 ##
 ## Teclas: a roda dá zoom, + e - também (em pixels exatos), 0 volta ao zoom
 ## padrão, I mostra o inventário, F2 os atributos, F11 liga a tela cheia e o Esc
-## fecha a loja, sai da tela cheia, ou tira a seleção e desliga o automático. O
-## resto é do TmwControl.
+## fecha a loja, sai da tela cheia, ou tira a seleção e desliga o automático. Os
+## atalhos são da TmwShortcuts, e o resto, do TmwControl.
 
 ## O mapa em que o jogador está foi carregado, com os seres.
 signal mapLoaded
@@ -28,6 +28,8 @@ const ZOOM_PIXEL: Array[float] = [0.125, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0
 ## Carrega o mapa pela cena montada (SCENE), se ela existe; desligado, monta na
 ## hora pelo .tmx. Para comparar o tempo da troca de mapa.
 @export var useScenes := true
+## Onde a barra de atalhos guarda os de cada personagem ('' = não guarda).
+@export var shortcutsFile := 'user://shortcuts.cfg'
 
 @onready var map: TmxMap = $Map
 @onready var player: TmwPlayer = $Player
@@ -40,6 +42,7 @@ const ZOOM_PIXEL: Array[float] = [0.125, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0
 @onready var inventory: TmwInventory = $Interface/Inventory
 @onready var stats: TmwStats = $Interface/Stats
 @onready var shop: TmwShop = $Interface/Shop
+@onready var shortcuts: TmwShortcuts = $Interface/Shortcuts
 @onready var fullscreenButton: CheckButton = $Interface/Fullscreen
 
 ## O jogador como o cliente o vê (null = ainda não entrou).
@@ -62,6 +65,7 @@ func _ready() -> void:
 	camera.zoom = Vector2.ONE * ZOOM_DEFAULT
 	view.mapEntered.connect(_onMapEntered)
 	inventory.canUse = control.isFree
+	shortcuts.canUse = control.isFree
 	pageBox.markdown.imageOf = pageImage
 	fullscreenButton.toggled.connect(setFullscreen)
 
@@ -81,6 +85,8 @@ func enter(newSession: PlayerSession) -> void:
 	inventory.setup(session)
 	stats.setup(session)
 	shop.setup(session)
+	shortcuts.savePath = shortcutsFile
+	shortcuts.setup(session)
 	($Interface/StatusBars as TmwStatusBars).setup(session)
 	($Interface/DeathNotice as TmwDeathNotice).setup(session)
 	session.enter(view, UiChannel.new(dialogBox, pageBox), TranslationServer.get_locale())

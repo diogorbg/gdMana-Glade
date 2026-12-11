@@ -40,6 +40,9 @@ signal effectStarted(effect: int, value: int, msLeft: int)
 signal effectEnded(effect: int)
 ## O jogador tomou a forma do monstro [param mobClass] (0 = voltou à dele).
 signal transformChanged(mobClass: int)
+## A magia saiu: a próxima (qualquer uma) só daqui a [param msDelay] ms. O
+## servidor do TMW não manda.
+signal spellCast(word: String, msDelay: int)
 ## Uma loja de NPC abriu (o clif_npcbuysell do eAthena, já com as duas listas):
 ## o que ela tem está nos shop*.
 signal shopOpened
@@ -97,6 +100,10 @@ var effects: Dictionary[int, int] = {}
 var effectEnds: Dictionary[int, int] = {}
 ## A classe do monstro cuja forma o jogador tem (0 = a dele).
 var transformMob := 0
+## A recarga das magias: até quando (Time.get_ticks_msec() deste cliente) e
+## quanto ela durava ao começar.
+var castEnd := 0
+var castDelay := 0
 ## A loja aberta: o npcId ('' = nenhuma), o nome do NPC, o item que é o dinheiro,
 ## o preço de cada item que ela vende e quanto ela paga por cada item do jogador
 ## (os que ele tinha ao abrir e os que ela vende).
@@ -116,6 +123,8 @@ func hasEffect(effect: int) -> bool: return effect in effects
 ## Os ms que faltam do efeito (0 = não está ativo).
 func effectTimeLeft(effect: int) -> int:
 	return maxi(effectEnds[effect] - Time.get_ticks_msec(), 0) if effect in effectEnds else 0
+## Os ms que faltam para lançar outra magia (0 = já pode).
+func castTimeLeft() -> int: return maxi(castEnd - Time.get_ticks_msec(), 0)
 func isDead() -> bool: return getStat(Stat.HP) <= 0
 func isEquipped(item: int) -> bool: return item in equipment.values()
 ## Os pontos que o próximo +1 no atributo [param stat] (um dos PARAMS) custa
@@ -201,6 +210,12 @@ func setEffect(effect: int, value: int, msLeft: int) -> void:
 	elif effects.erase(effect):
 		effectEnds.erase(effect)
 		effectEnded.emit(effect)
+
+## A magia [param word] saiu, com a recarga de [param msDelay] ms.
+func setSpellCast(word: String, msDelay: int) -> void:
+	castEnd = Time.get_ticks_msec() + msDelay
+	castDelay = msDelay
+	spellCast.emit(word, msDelay)
 
 func setTransform(mobClass: int) -> void:
 	transformMob = mobClass

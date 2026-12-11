@@ -13,8 +13,9 @@ extends Node2D
 ##
 ## Aqui fica só o que é do teste: a pasta dos dados e o personagem pela linha de
 ## comando, os personagens, o salvamento, os números do monstro selecionado
-## (lidos do servidor), as medições da troca de mapa e as teclas L e K, que
-## lançam o #lum e o #versi do Veterano.
+## (lidos do servidor), as medições da troca de mapa, as teclas L e K, que
+## lançam o #lum e o #versi do Veterano, e os atalhos de quem ainda não tem
+## nenhum (o croconut no 1 e o #lum no E).
 
 const Item = Enums.Item
 const Skill = Enums.Skill
@@ -45,7 +46,7 @@ const ITENS_50: Dictionary[Item, int] = {
 	Item.gold: 5000,
 }
 #const DICAS := 'setas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · segurando: repete · Shift + direito/item: automático · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário · F2: atributos'
-const DICAS := 'direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · F11: tela cheia · I: inventário · F2: atributos · L: #lum · K: #versi no selecionado · roda, + e -: zoom · 0: zoom 2x'
+const DICAS := 'direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · 1-8, E R T Y: atalhos (arraste do inventário) · F11: tela cheia · I: inventário · F2: atributos · L: #lum · K: #versi no selecionado · roda, + e -: zoom · 0: zoom 2x'
 ## O argumento (depois de --) que troca a pasta dos dados do cliente.
 const ARG_DADOS := '--dados='
 ## O argumento que ignora o p1 salvo: ele começa da cena (e o save novo
@@ -150,7 +151,11 @@ func _ready() -> void:
 		p1.hp = p1.maxHp
 		p1.sp = p1.maxSp
 	if salvar: _ligarSave()
+	else: cliente.shortcutsFile = ''
 	cliente.enter(LocalSession.new(p1))
+	if cliente.shortcuts.isEmpty():
+		cliente.shortcuts.setItem(0, Item.croconut)
+		cliente.shortcuts.setSpell(8, '#lum')
 
 
 ## Põe no p1 os dados salvos e o leva ao mapa em que ele estava.
