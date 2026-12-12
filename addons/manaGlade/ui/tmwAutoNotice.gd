@@ -1,6 +1,6 @@
 class_name TmwAutoNotice
 extends PanelContainer
-## O automático ligado (atacando ou pegando os itens), ao lado da TmwMobPanel.
+## O automático ligado (atacando e pegando os itens, ou só pegando), ao lado da TmwMobPanel.
 ## É à parte dela porque, pegando os itens, não há monstro selecionado.
 
 ## A distância até a janela do monstro, em pixels.
@@ -31,4 +31,4 @@ func _place() -> void:
 
 func _refresh() -> void:
 	visible = _control.auto != TmwControl.Auto.NONE
-	_mode.text = tr('Auto: picking up items') if _control.auto == TmwControl.Auto.TAKE else tr('Auto: attacking')
+	_mode.text = tr('Auto: picking up items') if _control.auto == TmwControl.Auto.TAKE else tr('Auto: attack and loot')

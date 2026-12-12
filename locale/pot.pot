@@ -1963,7 +1963,7 @@ msgid "Auto: picking up items"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwAutoNotice.gd
-msgid "Auto: attacking"
+msgid "Auto: attack and loot"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwAutoNotice.tscn

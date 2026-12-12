@@ -7,7 +7,8 @@
 3. To stop, just walk away.
 
 Tired of clicking? `Shift` + right-click turns on auto-attack: when a monster falls, your
-character goes straight to the next one. `Esc` turns it off.
+character picks up what it dropped and goes to the next one, within the red circle. On the
+keyboard, tap `Ctrl` and then hold it. `Esc` turns it off.
 
 ## Hitting
 

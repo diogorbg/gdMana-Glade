@@ -276,7 +276,7 @@ func _ready() -> void:
 	c.startAuto(TmwControl.Auto.ATTACK, mob.bodyCenter())
 	await quadros(1)
 	area = painel.get_global_rect()
-	checa(avisoAuto.visible and avisoAuto._mode.text == 'Automático: atacando' and avisoAuto.position == Vector2(area.end.x + TmwAutoNotice.GAP, area.position.y),
+	checa(avisoAuto.visible and avisoAuto._mode.text == 'Automático: ataque e coleta' and avisoAuto.position == Vector2(area.end.x + TmwAutoNotice.GAP, area.position.y),
 			'com ele, aparece ao lado da janela do monstro %s' % avisoAuto.get_global_rect())
 	c.cancel()
 	c.select(null)

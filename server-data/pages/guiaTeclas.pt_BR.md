@@ -6,7 +6,7 @@
 | Andar tile a tile     |                        | `Alt` + setas       |            |
 | Conversar             | Clique no NPC          | `Enter` ou `Espaço` | `A`        |
 | Atacar                | Botão direito          | `Ctrl`              | `X`        |
-| Ataque automático     | `Shift` + direito      |                     |            |
+| Ataque automático     | `Shift` + direito      | `Ctrl`, segurar `Ctrl` | `X`, segurar `X` |
 | Pegar um item         | Clique no item         | `Z`                 | `A`        |
 | Pegar todos em volta  | `Shift` + clique       |                     |            |
 | Parar o automático    | Clique no chão         | `Esc`               |            |
@@ -28,8 +28,10 @@
 - **Segure** em vez de apertar várias vezes: com o `Ctrl`, você ataca um monstro atrás do
   outro; com o `Z`, pega os itens enquanto anda.
 - Segure o botão esquerdo no chão, e o seu personagem segue o mouse.
-- O automático só procura monstros perto de onde você clicou. Sem nenhum por ali, ele
-  desliga sozinho.
+- Para ligar o automático sem o mouse, dê um toque no `Ctrl` e, logo em seguida, segure-o
+  por meio segundo.
+- O automático só procura monstros dentro do círculo vermelho, e pega os itens do chão. Sem
+  mais nada por ali, ele desliga sozinho.
 
 ---
 

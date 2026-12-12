@@ -402,9 +402,37 @@ func _combate() -> void:
 	var a := (await criarMob(VERME, CAMPO + Vector2i(3, 2))).id
 	var b := (await criarMob(VERME, CAMPO + Vector2i(5, -2))).id
 	await clique(doTile(CAMPO + Vector2i(4, 0)), MOUSE_BUTTON_RIGHT, true)
-	checa((da('AutoNotice') as Control).visible and mostra('AutoNotice', 'Automático: atacando'), 'Shift + direito liga o automático')
+	checa((da('AutoNotice') as Control).visible and mostra('AutoNotice', 'Automático: ataque e coleta'), 'Shift + direito liga o automático')
 	checa(await ate(func() -> bool: return not servidor().mobs.has(a) and not servidor().mobs.has(b), 60.0), 'o automático mata os dois')
 	checa(await ate(func() -> bool: return not (da('AutoNotice') as Control).visible, 10.0), 'e desliga sem mais nenhum')
+
+	# e pega os itens, os de antes e o que cai depois da morte
+	await levar(CAMPO)
+	for solto: int in servidor().floorItems.keys(): servidor().clearFloorItem(solto)
+	servidor().makeItem(Item.flecha, 1, CAMPO.x - 4, CAMPO.y)
+	var c := (await criarMob(VERME, CAMPO + Vector2i(3, 0)))
+	var morto := c.id
+	var flechas: int = p1.items.get(Item.flecha, 0)
+	servidor().mobDied.connect(func(_id: int) -> void:
+		servidor().createTimer(Mob.DROP_DELAY / 1000.0).timeout.connect(func() -> void:
+			servidor().makeItem(Item.flecha, 1, CAMPO.x + 3, CAMPO.y + 1)), CONNECT_ONE_SHOT)
+	# o atalho: um toque na attack e ela segurada
+	var ligado := func() -> bool: return (da('AutoNotice') as Control).visible
+	Input.action_press('attack')
+	await acao('attack')
+	await segundos(0.7)
+	checa(not ligado.call(), 'a attack só segurada não liga o automático')
+	Input.action_release('attack')
+	await quadros(2)
+	await acao('attack')
+	Input.action_press('attack')
+	await acao('attack')
+	checa(not ligado.call(), 'nem o toque duplo, antes do tempo')
+	checa(await ate(ligado, 1.0), 'um toque e ela segurada liga')
+	Input.action_release('attack')
+	checa(await ate(func() -> bool: return not ligado.call(), 40.0) and not servidor().mobs.has(morto), 'ele mata o monstro e desliga')
+	checa(p1.items.get(Item.flecha, 0) >= flechas + 2 and servidor().floorItems.is_empty(),
+			'e pega os itens, até o que cai depois da morte (%d flechas)' % (p1.items.get(Item.flecha, 0) - flechas))
 	await limparMobs()
 
 

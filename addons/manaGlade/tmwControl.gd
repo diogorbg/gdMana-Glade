@@ -32,19 +32,33 @@ const FRONT := 24.0
 const AIM_RADIUS := 2.0
 ## Raio da ação attack e do automático, em tiles.
 const AUTO_RADIUS := 9.0
+## Quanto o automático passa do AUTO_RADIUS, em tiles, atrás do que os monstros
+## mortos na beirada largaram.
+const LOOT_MARGIN := 2.0
+## Depois de matar, o automático espera isto, em ms, o que o monstro larga cair
+## (o servidor demora 500, o Mob.DROP_DELAY).
+const LOOT_WAIT := 700
+## O atalho do automático: a attack apertada de novo em até DOUBLE_TAP ms e
+## segurada por AUTO_HOLD ms (ver _holdForAuto).
+const DOUBLE_TAP := 400
+const AUTO_HOLD := 500
 ## Quem golpeou o jogador há até isso, em ms, é a preferência da mira: dois
 ## golpes do monstro mais lento, com folga (ver _priority).
 const RECENT_HIT := 5000
 ## O clique num ser que se arrasta mais que isso (pixels da tela) vira um clique
 ## no chão segurado (senão, a câmera andando mudaria o tile do mouse).
 const DRAG := 8.0
+## Valores da _priority.
+const PRIORITY_HITTER := 1
+const PRIORITY_OTHER := 3
 const SELECT_COLOR := Color(1, 1, 1, 0.8)
 const ATTACK_COLOR := Color(1, 0.3, 0.2, 0.9)
 
 ## O que fazer ao chegar perto do [member target].
 enum Action { TALK, ATTACK, TAKE }
 ## O automático (o comando "preso" pelo Shift, ver _followAuto): sem alvo, vai
-## sozinho ao próximo monstro ou item, e desliga quando não há mais nenhum.
+## sozinho ao próximo, e desliga quando não há mais nenhum. O ATTACK também pega
+## os itens do chão; o TAKE, só eles.
 enum Auto { NONE, ATTACK, TAKE }
 
 @export var map: TmxMap
@@ -92,6 +106,12 @@ var _holdingAim := false
 ## O centro do raio do automático (o ponto do clique, em coordenadas globais):
 ## fixo, para o jogador não ir vagando pelo mapa.
 var _autoCenter := Vector2.ZERO
+## Até quando (Time.get_ticks_msec) esperar o que o último morto larga.
+var _lootUntil := 0
+## Quando a attack foi apertada por último, e desde quando o segundo aperto está
+## segurado (0 = não está).
+var _attackTapAt := -DOUBLE_TAP
+var _autoHoldAt := 0
 ## Os seres que o comando segurado e o automático pulam: até onde não deu para
 ## chegar, e o item já pedido (o servidor pode não dar). Senão, tentariam a cada
 ## quadro. Esvazia a cada comando novo.
@@ -101,7 +121,7 @@ var _circle := Vector2.INF
 
 
 func _init() -> void:
-	z_index = 100  # o círculo da mira, por cima do mapa e dos seres
+	z_index = 100  # os círculos da mira e do automático, por cima do mapa e dos seres
 	# antes do jogador: ele anda já com o canWalk e o caminho deste quadro
 	process_physics_priority = -1
 
@@ -135,6 +155,7 @@ func _physics_process(_delta: float) -> void:
 	if isFree():
 		_repeatAim()
 		if not walking:
+			_holdForAuto()
 			_repeatAttack()
 		_repeatPickup()
 		_followAuto()
@@ -172,19 +193,22 @@ func goTo(being: TmwBeing, newAction: Action) -> void:
 
 ## Ataca um monstro (menos os servos e os ignorados) com o corpo até [param radius] tiles do [param center]
 ## (coordenadas globais): o de menor _priority e, entre eles, o mais perto do
-## [param from] (sem ele, do centro). Devolve se achou (sem nenhum, nada muda).
-func aimAt(center: Vector2, radius: float, from := Vector2.INF) -> bool:
+## [param from] (sem ele, do centro). Os de _priority acima da [param worst] ficam
+## de fora. Devolve se achou (sem nenhum, nada muda).
+func aimAt(center: Vector2, radius: float, from := Vector2.INF, worst := PRIORITY_OTHER) -> bool:
 	if from == Vector2.INF:
 		from = center
 	var best: TmwMob = null
 	var bestDist := INF
-	var bestPriority := 99
+	var bestPriority := worst
 	for mob: TmwMob in world.mobs.values():
 		if mob.bodyCenter().distance_to(center) > radius * map.tileSize.x or mob in _skipped or not world.isPresent(mob) \
 				or world.isServant(mob) or (memory and memory.isIgnored(mob.monster)):
 			continue
 		var dist := mob.bodyCenter().distance_to(from)
 		var priority := _priority(mob)
+		if priority > worst:
+			continue
 		if priority < bestPriority or (priority == bestPriority and dist < bestDist):
 			best = mob
 			bestDist = dist
@@ -201,12 +225,14 @@ func startAuto(mode: Auto, center: Vector2) -> void:
 	auto = mode
 	_autoCenter = center
 	_skipped.clear()
+	queue_redraw()
 	selectionChanged.emit()
 
 
 func stopAuto() -> void:
 	if auto != Auto.NONE:
 		auto = Auto.NONE
+		queue_redraw()
 		selectionChanged.emit()
 
 
@@ -247,6 +273,7 @@ func toggleSit() -> void:
 func cancel() -> void:
 	_forgetTarget()
 	_holding = false
+	_autoHoldAt = 0
 	_stopAim()
 	stopAuto()
 
@@ -363,6 +390,8 @@ func _onBeingGone(being: TmwBeing) -> void:
 	if being == selected:
 		select(null)
 	if being == target:
+		if action == Action.ATTACK:
+			_lootUntil = Time.get_ticks_msec() + LOOT_WAIT
 		_forgetTarget()
 
 
@@ -409,11 +438,28 @@ func _repeatAim() -> void:
 		_aimAtMouse()
 
 
-## Com a ação attack segurada e sem alvo, mira de novo em volta do jogador. Com
-## o LT (a camada da TmwShortcuts), os botões são atalhos.
+## Com a ação attack segurada e sem alvo, mira de novo em volta do jogador (no
+## automático, quem escolhe é ele).
 func _repeatAttack() -> void:
-	if not typing and Input.is_action_pressed('attack') and not target and not TmwShortcuts.layerHeld():
+	if _attackHeld() and not target and auto == Auto.NONE:
 		_aimAround()
+
+
+## Um toque na attack e, logo depois, ela segurada: liga o automático em volta do
+## jogador.
+func _holdForAuto() -> void:
+	if not _autoHoldAt:
+		return
+	if not _attackHeld():
+		_autoHoldAt = 0
+	elif Time.get_ticks_msec() - _autoHoldAt >= AUTO_HOLD:
+		_autoHoldAt = 0
+		startAuto(Auto.ATTACK, player.global_position)
+
+
+## Com o LT (a camada da TmwShortcuts), os botões são atalhos.
+func _attackHeld() -> bool:
+	return not typing and Input.is_action_pressed('attack') and not TmwShortcuts.layerHeld()
 
 
 ## Com a ação pickup segurada, pega o que fica perto (o jogador andando, ou os
@@ -423,18 +469,21 @@ func _repeatPickup() -> void:
 		_takeNear()
 
 
-## Sem alvo, vai ao próximo monstro (pela _priority) ou item, o mais perto do
-## jogador, a até AUTO_RADIUS tiles do _autoCenter. Sem nenhum, desliga.
+## Sem alvo, vai ao próximo, o mais perto do jogador, a até AUTO_RADIUS tiles do
+## _autoCenter: quem o está golpeando, senão um item, senão outro monstro (pela
+## _priority). Sem nenhum, desliga.
 func _followAuto() -> void:
 	if auto == Auto.NONE or target:
 		return
-	if auto == Auto.ATTACK and aimAt(_autoCenter, AUTO_RADIUS, player.global_position):
+	if auto == Auto.ATTACK and aimAt(_autoCenter, AUTO_RADIUS, player.global_position, PRIORITY_HITTER):
 		return
-	if auto == Auto.TAKE:
-		var item := _nearestItem()
-		if item:
-			goTo(item, Action.TAKE)
-			return
+	var item := _nearestItem()
+	if item:
+		goTo(item, Action.TAKE)
+		return
+	if auto == Auto.ATTACK and (Time.get_ticks_msec() < _lootUntil
+			or aimAt(_autoCenter, AUTO_RADIUS, player.global_position)):
+		return
 	stopAuto()
 
 
@@ -446,8 +495,8 @@ func _priority(mob: TmwMob) -> int:
 	if mob == selected:
 		return 0
 	if world.hasHitPlayer(mob, RECENT_HIT):
-		return 1
-	return 2 if world.isAggressive(mob) else 3
+		return PRIORITY_HITTER
+	return 2 if world.isAggressive(mob) else PRIORITY_OTHER
 
 
 ## A mira do botão direito. Com Depurar > Formas de Colisão Visíveis, mostra o
@@ -472,6 +521,8 @@ func _stopAim() -> void:
 
 
 func _draw() -> void:
+	if auto == Auto.ATTACK:
+		draw_arc(to_local(_autoCenter), AUTO_RADIUS * map.tileSize.x, 0.0, TAU, 96, ATTACK_COLOR, 1.0)
 	if _circle != Vector2.INF:
 		draw_arc(_circle, AIM_RADIUS * map.tileSize.x, 0.0, TAU, 48, ATTACK_COLOR, 1.0)
 		draw_circle(_circle, 1.5, ATTACK_COLOR)
@@ -481,10 +532,11 @@ func _draw() -> void:
 func _nearestItem() -> TmwFloorItem:
 	var cell := map.cellAt(player.position)
 	var center := map.cellAt(map.to_local(_autoCenter))
+	var radius := AUTO_RADIUS + (LOOT_MARGIN if auto == Auto.ATTACK else 0.0)
 	var best: TmwFloorItem = null
 	var bestDist := INF
 	for item: TmwFloorItem in world.floorItems.values():
-		if MapGrid.distance(item.cell, center) > AUTO_RADIUS or item in _skipped or not world.isPresent(item):
+		if MapGrid.distance(item.cell, center) > radius or item in _skipped or not world.isPresent(item):
 			continue
 		var dist := Vector2(item.cell - cell).length_squared()
 		if dist < bestDist:
@@ -548,6 +600,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed('attack') and isFree():
 		get_viewport().set_input_as_handled()
 		_skipped.clear()
+		var now := Time.get_ticks_msec()
+		_autoHoldAt = now if now - _attackTapAt <= DOUBLE_TAP else 0
+		_attackTapAt = now
 		_aimAround()
 	elif event.is_action_pressed('pickup') and isFree():
 		# depois da interact: o A do controle perto de um NPC fala com ele

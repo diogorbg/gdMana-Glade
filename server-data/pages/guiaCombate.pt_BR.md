@@ -7,7 +7,9 @@
 3. Para parar, é só andar.
 
 Cansou de clicar? `Shift` + botão direito liga o ataque automático: quando um
-monstro cai, o seu personagem já vai para o próximo. O `Esc` desliga.
+monstro cai, o seu personagem pega o que ele largou e vai para o próximo, sem sair do
+círculo vermelho. Pelo teclado, dê um toque no `Ctrl` e segure-o em seguida. O `Esc`
+desliga.
 
 ## Acertar
 

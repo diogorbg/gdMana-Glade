@@ -561,8 +561,8 @@ msgid "Auto: picking up items"
 msgstr "Automático: pegando os itens"
 
 #: addons/manaGlade/ui/tmwAutoNotice.gd
-msgid "Auto: attacking"
-msgstr "Automático: atacando"
+msgid "Auto: attack and loot"
+msgstr "Automático: ataque e coleta"
 
 #: addons/manaGlade/ui/tmwAutoNotice.tscn
 msgid "Esc turns it off"
