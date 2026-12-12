@@ -1834,6 +1834,14 @@ msgid "Target: the selected monster, or yourself"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwSkillWindow.gd
+msgid "Requires: %s"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwSkillWindow.gd
+msgid "Uses up: %s"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwSkillWindow.gd
 msgid "Click: cast. Drag: put in the shortcuts"
 msgstr ""
 

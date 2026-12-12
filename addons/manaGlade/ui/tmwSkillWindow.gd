@@ -77,6 +77,10 @@ func _tooltipOf(spell: SpellInfo) -> String:
 		SpellInfo.Target.OTHER_PLAYER: lines.append(tr('Target: another player'))
 		SpellInfo.Target.MOB: lines.append(tr('Target: the selected monster'))
 		SpellInfo.Target.BEING: lines.append(tr('Target: the selected monster, or yourself'))
+	if spell.catalysts:
+		lines.append(tr('Requires: %s') % TmwItems.listText(spell.catalysts))
+	if spell.components:
+		lines.append(tr('Uses up: %s') % TmwItems.listText(spell.components))
 	lines.append(tr('Click: cast. Drag: put in the shortcuts'))
 	return '\n'.join(lines)
 

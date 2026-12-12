@@ -245,6 +245,8 @@ func _ready() -> void:
 	checa('Mana insuficiente.' in avisos, 'a que não saiu diz por quê')
 	var componentes: Dictionary[int, int] = {FLECHA: 15}
 	sessao.spells['#lum'].components = componentes
+	sessao.spellsChanged.emit()
+	checa('Gasta: %s x15' % TmwItems.displayNameOf(FLECHA) in magias.get_item_tooltip(1), 'a dica mostra o que a magia gasta')
 	sessao.setItem(FLECHA, 3)
 	sessao.spellFailed.emit('#lum', SpellInfo.Fail.COMPONENT)
 	avisos = cliente.map.find_children('*', 'Label', true, false).map(func(l: Label) -> String: return l.text)

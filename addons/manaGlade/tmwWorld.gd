@@ -418,8 +418,5 @@ func _onSpellFailed(word: String, reason: SpellInfo.Fail) -> void:
 
 ## O que falta no inventário para a magia (null = o cliente não a conhece).
 func _missingText(spell: SpellInfo) -> String:
-	var names := PackedStringArray()
-	var missing: Dictionary[int, int] = spell.missingItems(_session.items) if spell else ({} as Dictionary[int, int])
-	for item in missing:
-		names.append(TmwItems.displayNameOf(item) + (' x%d' % missing[item] if missing[item] > 1 else ''))
-	return tr('Missing: %s') % ', '.join(names) if names else tr('Missing an item for this spell.')
+	var missing := TmwItems.listText(spell.missingItems(_session.items)) if spell else ''
+	return tr('Missing: %s') % missing if missing else tr('Missing an item for this spell.')

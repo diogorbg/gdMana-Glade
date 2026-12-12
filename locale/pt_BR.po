@@ -306,6 +306,14 @@ msgid "Target: the selected monster, or yourself"
 msgstr "Alvo: o monstro selecionado, ou você"
 
 #: addons/manaGlade/ui/tmwSkillWindow.gd
+msgid "Requires: %s"
+msgstr "Precisa ter: %s"
+
+#: addons/manaGlade/ui/tmwSkillWindow.gd
+msgid "Uses up: %s"
+msgstr "Gasta: %s"
+
+#: addons/manaGlade/ui/tmwSkillWindow.gd
 msgid "Click: cast. Drag: put in the shortcuts"
 msgstr "Clique: lançar. Arrastar: pôr nos atalhos"
 

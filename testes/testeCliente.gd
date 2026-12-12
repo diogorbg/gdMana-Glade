@@ -690,8 +690,9 @@ func _skills() -> void:
 		'com as skills do Veterano, e a palavra da magia: %s' % [linhas.call()])
 	var lum := lista.item_count - 1
 	var dica := lista.get_item_tooltip(lum)
-	checa('Mana: %d' % (p1.maxSp / 3) in dica and 'Recarga: 20 s' in dica and 'Alcance: 6' in dica and 'Alvo: um jogador' in dica,
-		'a dica do #lum tem os números do servidor: %s' % dica.replace('\n', ' | '))
+	checa('Mana: %d' % (p1.maxSp / 3) in dica and 'Recarga: 20 s' in dica and 'Alcance: 6' in dica and 'Alvo: um jogador' in dica
+		and 'Precisa ter: Grimorium Verde' in dica and 'Gasta' not in dica,
+		'a dica do #lum tem os números do servidor e o item: %s' % dica.replace('\n', ' | '))
 
 	p1.hp = p1.maxHp / 2
 	p1.sp = p1.maxSp

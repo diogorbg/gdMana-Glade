@@ -75,6 +75,14 @@ static func displayNameOf(id: int) -> String:
 	return TranslationServer.translate(text)
 
 
+## Os itens (id → quantidade) num texto: 'Adaga, Flecha x12'.
+static func listText(items: Dictionary[int, int]) -> String:
+	var names := PackedStringArray()
+	for id in items:
+		names.append(displayNameOf(id) + (' x%d' % items[id] if items[id] > 1 else ''))
+	return ', '.join(names)
+
+
 ## A descrição do item ('' se o items.xml não tem).
 static func descriptionOf(id: int) -> String:
 	var info := infoOf(id)
