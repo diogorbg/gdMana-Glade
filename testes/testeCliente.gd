@@ -440,6 +440,43 @@ func _combate() -> void:
 			'e pega os itens, até o que cai depois da morte (%d flechas)' % (p1.items.get(Item.flecha, 0) - flechas))
 	await tecla(KEY_ESCAPE)
 	await limparMobs()
+	await _revide()
+
+
+## O automático golpeado de fora da zona.
+func _revide() -> void:
+	var golpeia := func(mob: Mob) -> void: p1.world.showMobHit(mob.id, p1.playerName, 1, WorldChannel.Hit.NORMAL, 1000)
+	var centro := CAMPO + Vector2i(-4, 0)
+	await levar(CAMPO)
+	var longe := await criarMob(VERME, CAMPO + Vector2i(8, 0))
+	var id := longe.id
+	await clique(doTile(centro), MOUSE_BUTTON_RIGHT, true)
+	await segundos(0.5)
+	checa(cliente.control.target == null, 'o automático não vai atrás de quem está fora da zona')
+	golpeia.call(longe)
+	checa(await ate(func() -> bool: return not servidor().mobs.has(id), 30.0), 'mas revida se ele golpeia')
+	checa(await ate(func() -> bool: return p1.cell == centro, 10.0) and (da('AutoNotice') as Control).visible, 'e volta ao centro da zona %s' % p1.cell)
+	await tecla(KEY_ESCAPE)
+
+	# do outro lado das pedras, aonde não se chega
+	centro = Vector2i(147, 77)
+	for mob: Mob in servidor().mobs.values():
+		if Map.distance(mob.cell, centro) < 25: mob.remove()
+	await levar(centro)
+	var isolado := await criarMob(VERME, Vector2i(160, 73))
+	await clique(doTile(centro), MOUSE_BUTTON_RIGHT, true)
+	await quadros(5)
+	golpeia.call(isolado)
+	checa(await ate(func() -> bool: return p1.cell.x > centro.x + 3), 'tenta chegar até o inacessível')
+	checa(await ate(func() -> bool:
+		golpeia.call(isolado)
+		return p1.cell == centro, 10.0), 'e, sem conseguir, volta ao centro %s' % p1.cell)
+	await segundos(0.5)
+	golpeia.call(isolado)
+	await segundos(0.5)
+	checa(p1.cell == centro and cliente.control.target == null and (da('AutoNotice') as Control).visible, 'onde espera, sem tentar de novo')
+	await tecla(KEY_ESCAPE)
+	await limparMobs()
 
 
 ## O X, a vida que volta em dobro e o que levanta.

@@ -48,9 +48,7 @@ const RECENT_HIT := 5000
 ## O clique num ser que se arrasta mais que isso (pixels da tela) vira um clique
 ## no chão segurado (senão, a câmera andando mudaria o tile do mouse).
 const DRAG := 8.0
-## Valores da _priority.
-const PRIORITY_HITTER := 1
-const PRIORITY_OTHER := 3
+const NO_CELL := MapGrid.NO_CELL
 const SELECT_COLOR := Color(1, 1, 1, 0.8)
 const ATTACK_COLOR := Color(1, 0.3, 0.2, 0.9)
 
@@ -106,6 +104,10 @@ var _holdingAim := false
 ## O centro do raio do automático (o ponto do clique, em coordenadas globais):
 ## fixo, para o jogador não ir vagando pelo mapa.
 var _autoCenter := Vector2.ZERO
+## Voltando ao centro do automático (ver _returnToCenter), e o tile onde a última
+## volta acabou: se o centro não se alcança, é o mais perto dele.
+var _returning := false
+var _returnedTo := NO_CELL
 ## Até quando (Time.get_ticks_msec) esperar o que o último morto larga.
 var _lootUntil := 0
 ## Quando a attack foi apertada por último, e desde quando o segundo aperto está
@@ -184,6 +186,7 @@ func goTo(being: TmwBeing, newAction: Action) -> void:
 	if being == target and newAction == action:
 		return
 	_forgetTarget()
+	_returning = false
 	target = being
 	action = newAction
 	_targetCell = world.cellOf(being)
@@ -193,31 +196,36 @@ func goTo(being: TmwBeing, newAction: Action) -> void:
 
 ## Ataca um monstro (menos os servos e os ignorados) com o corpo até [param radius] tiles do [param center]
 ## (coordenadas globais): o de menor _priority e, entre eles, o mais perto do
-## [param from] (sem ele, do centro). Os de _priority acima da [param worst] ficam
-## de fora. Devolve se achou (sem nenhum, nada muda).
-func aimAt(center: Vector2, radius: float, from := Vector2.INF, worst := PRIORITY_OTHER) -> bool:
+## [param from] (sem ele, do centro). Devolve se achou (sem nenhum, nada muda).
+func aimAt(center: Vector2, radius: float, from := Vector2.INF) -> bool:
 	if from == Vector2.INF:
 		from = center
 	var best: TmwMob = null
 	var bestDist := INF
-	var bestPriority := worst
+	var bestPriority := 99
 	for mob: TmwMob in world.mobs.values():
-		if mob.bodyCenter().distance_to(center) > radius * map.tileSize.x or mob in _skipped or not world.isPresent(mob) \
-				or world.isServant(mob) or (memory and memory.isIgnored(mob.monster)):
+		if mob.bodyCenter().distance_to(center) > radius * map.tileSize.x or mob in _skipped or not _canAim(mob):
 			continue
 		var dist := mob.bodyCenter().distance_to(from)
 		var priority := _priority(mob)
-		if priority > worst:
-			continue
 		if priority < bestPriority or (priority == bestPriority and dist < bestDist):
 			best = mob
 			bestDist = dist
 			bestPriority = priority
 	if not best:
 		return false
-	select(best, ATTACK_COLOR)
-	goTo(best, Action.ATTACK)
+	_attackMob(best)
 	return true
+
+
+func _attackMob(mob: TmwMob) -> void:
+	select(mob, ATTACK_COLOR)
+	goTo(mob, Action.ATTACK)
+
+
+## Se a mira pode escolher o [param mob]: vivo, e nem servo nem ignorado.
+func _canAim(mob: TmwMob) -> bool:
+	return world.isPresent(mob) and not world.isServant(mob) and not (memory and memory.isIgnored(mob.monster))
 
 
 ## Liga o automático [param mode] em volta do [param center] (coordenadas globais).
@@ -225,6 +233,8 @@ func startAuto(mode: Auto, center: Vector2) -> void:
 	auto = mode
 	_autoCenter = center
 	_skipped.clear()
+	_returning = false
+	_returnedTo = NO_CELL
 	queue_redraw()
 	selectionChanged.emit()
 
@@ -313,9 +323,12 @@ func _followTarget() -> void:
 	elif not player.isFollowingPath():
 		# chegou ao fim do caminho e não ficou perto: não tem como chegar
 		var being := target
-		_skipped.append(being)
+		if being not in _skipped:
+			_skipped.append(being)
 		_forgetTarget()
 		unreachable.emit(being)
+		if auto == Auto.ATTACK and being is TmwMob and world.hasHitPlayer(being as TmwMob, RECENT_HIT):
+			_returnToCenter()
 
 
 func _act() -> void:
@@ -470,19 +483,66 @@ func _repeatPickup() -> void:
 		_takeNear()
 
 
-## Sem alvo, vai ao próximo, o mais perto do jogador, a até AUTO_RADIUS tiles do
-## _autoCenter: quem o está golpeando, senão um item, senão outro monstro (pela
-## _priority). Sem nenhum, fica parado, esperando.
+## Sem alvo, vai ao próximo, o mais perto do jogador: quem o está golpeando (até
+## de fora da zona), senão um item, senão outro monstro (pela _priority), os dois
+## a até AUTO_RADIUS tiles do _autoCenter. Sem nenhum, espera na zona.
 func _followAuto() -> void:
 	if auto == Auto.NONE or target:
 		return
-	if auto == Auto.ATTACK and aimAt(_autoCenter, AUTO_RADIUS, player.global_position, PRIORITY_HITTER):
-		return
+	if auto == Auto.ATTACK:
+		var hitter := _nearestHitter()
+		if hitter:
+			_attackMob(hitter)
+			return
+		if _returning:
+			if player.isFollowingPath():
+				return
+			_returning = false
+			_returnedTo = map.cellAt(player.position)
 	var item := _nearestItem()
 	if item:
 		goTo(item, Action.TAKE)
-	elif auto == Auto.ATTACK and Time.get_ticks_msec() >= _lootUntil:
-		aimAt(_autoCenter, AUTO_RADIUS, player.global_position)
+	elif auto == Auto.ATTACK and Time.get_ticks_msec() >= _lootUntil \
+			and not aimAt(_autoCenter, AUTO_RADIUS, player.global_position) \
+			and (_isOutsideZone() or _isHitByUnreachable()):
+		_returnToCenter()
+
+
+## Quem golpeou o jogador há pouco, o mais perto dele, ou null. O pulado só vale
+## já no alcance da arma: não precisa de caminho.
+func _nearestHitter() -> TmwMob:
+	var cell := map.cellAt(player.position)
+	var best: TmwMob = null
+	var bestDist := INF
+	for mob: TmwMob in world.mobs.values():
+		if not world.hasHitPlayer(mob, RECENT_HIT) or not _canAim(mob) \
+				or (mob in _skipped and MapGrid.distance(cell, world.cellOf(mob)) > _session.getStat(Stat.ATTACK_RANGE)):
+			continue
+		var dist := mob.position.distance_to(player.position)
+		if dist < bestDist:
+			best = mob
+			bestDist = dist
+	return best
+
+
+func _isOutsideZone() -> bool:
+	return player.global_position.distance_to(_autoCenter) > AUTO_RADIUS * map.tileSize.x
+
+
+func _isHitByUnreachable() -> bool:
+	return _skipped.any(func(being: TmwBeing) -> bool:
+		return being is TmwMob and world.hasHitPlayer(being as TmwMob, RECENT_HIT))
+
+
+## Anda até o centro do automático, sem parar para os itens nem para quem não o
+## está golpeando.
+func _returnToCenter() -> void:
+	var cell := map.cellAt(player.position)
+	var center := map.cellAt(map.to_local(_autoCenter))
+	if cell in [center, _returnedTo]:
+		return
+	_walkPath(center)
+	_returning = true
 
 
 # --- Escolher o alvo --------------------------------------------------------
@@ -493,8 +553,8 @@ func _priority(mob: TmwMob) -> int:
 	if mob == selected:
 		return 0
 	if world.hasHitPlayer(mob, RECENT_HIT):
-		return PRIORITY_HITTER
-	return 2 if world.isAggressive(mob) else PRIORITY_OTHER
+		return 1
+	return 2 if world.isAggressive(mob) else 3
 
 
 ## A mira do botão direito. Com Depurar > Formas de Colisão Visíveis, mostra o
