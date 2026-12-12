@@ -145,9 +145,9 @@ func send(text: String) -> void:
 	_session.chat(_channel, text)
 
 
-## Um aviso do jogo, na aba DEBUG.
-func addNotice(text: String) -> void:
-	_receive(DEBUG, '', text)
+## Um aviso do jogo, na aba DEBUG. O [param quiet] não passa na linha embaixo.
+func addNotice(text: String, quiet := false) -> void:
+	_receive(DEBUG, '', text, quiet)
 
 
 # --- As mensagens -----------------------------------------------------------
@@ -158,7 +158,7 @@ func _onEntered() -> void:
 	_refreshUnread()
 
 
-func _receive(channel: String, sender: String, text: String) -> void:
+func _receive(channel: String, sender: String, text: String, quiet := false) -> void:
 	_addTab(channel)
 	var message := {sender = sender, text = text.replace('\n', ' '), time = Time.get_time_string_from_system().left(5)}
 	_logs[channel].append(message)
@@ -170,7 +170,7 @@ func _receive(channel: String, sender: String, text: String) -> void:
 	if sender and sender != _session.playerName and not (isOpen() and channel == _channel):
 		_unread[channel] = _unread.get(channel, 0) + 1
 		_refreshUnread()
-	if not isOpen():
+	if not isOpen() and not quiet:
 		_showLine(channel, message)
 
 

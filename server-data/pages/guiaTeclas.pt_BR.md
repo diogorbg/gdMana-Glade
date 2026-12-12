@@ -11,6 +11,7 @@
 | Pegar todos em volta  | `Shift` + clique       |                     |            |
 | Parar o automático    | Clique no chão         | `Esc`               |            |
 | Sentar e levantar     |                        | `X`                 |            |
+| Virar sem andar       |                        | Segurar `X` + setas |            |
 | Atributos             |                        | `F2`                |            |
 | Inventário            |                        | `F3`                |            |
 | Skills                |                        | `F5`                |            |

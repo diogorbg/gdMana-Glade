@@ -12,8 +12,9 @@ extends Node
 ## O [param being] saiu do jogo: o monstro morreu (na tela, ele pode cair um
 ## pouco depois) ou o item saiu do chão. Quem o tinha como alvo o esquece.
 signal beingGone(being: TmwBeing)
-## Um aviso apareceu em cima do jogador (o TmwClient o guarda no chat).
-signal noticed(text: String)
+## Um aviso apareceu em cima do jogador (o TmwClient o guarda no chat). O
+## [param quiet] é o que se repete muito (a exp): só fica guardado.
+signal noticed(text: String, quiet: bool)
 
 ## O monstro que morreu com a flecha do jogador voando cai quando ela chega, ou
 ## depois deste tempo, em segundos, se ela se perder.
@@ -395,8 +396,8 @@ func _endBattle() -> void:
 
 
 ## Um aviso que sobe de cima da cabeça do jogador, na vez dele na fila.
-func _notice(text: String, color: Color) -> void:
-	noticed.emit(text)
+func _notice(text: String, color: Color, quiet := false) -> void:
+	noticed.emit(text, quiet)
 	var now := Time.get_ticks_msec()
 	var wait := maxi(_nextNoticeAt - now, 0)
 	if wait > NOTICE_INTERVAL * NOTICE_MAX:
@@ -414,7 +415,7 @@ func _showNotice(text: String, color: Color) -> void:
 
 ## O message do servidor (e o _onSpellFailed): parado em cima da cabeça do jogador.
 func _onMessaged(text: String) -> void:
-	noticed.emit(text)
+	noticed.emit(text, false)
 	if is_instance_valid(_message):
 		_message.queue_free()
 	_message = TmwSplashText.still(text, TmwSplashText.COLOR_MESSAGE)
@@ -422,7 +423,7 @@ func _onMessaged(text: String) -> void:
 
 
 func _onExpGained(amount: int) -> void:
-	_notice(tr('+%d exp') % amount, TmwSplashText.COLOR_EXP)
+	_notice(tr('+%d exp') % amount, TmwSplashText.COLOR_EXP, true)
 
 
 func _onLeveledUp(level: int) -> void:

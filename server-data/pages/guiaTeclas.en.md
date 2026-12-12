@@ -11,6 +11,7 @@
 | Pick up all around    | `Shift` + click        |                     |            |
 | Stop auto-attack      | Click the ground       | `Esc`               |            |
 | Sit and stand up      |                        | `X`                 |            |
+| Turn without walking  |                        | Hold `X` + arrows   |            |
 | Attributes            |                        | `F2`                |            |
 | Inventory             |                        | `F3`                |            |
 | Skills                |                        | `F5`                |            |

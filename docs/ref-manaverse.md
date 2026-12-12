@@ -93,7 +93,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| `TmwControl.toggleSit` | `being/localplayer.cpp:766` `LocalPlayer::toggleSit` | senta parado e levanta. Lá a tecla é o S (nosso `move_down`), quem anda não senta, e quem está sentado não anda (`canMove`, `:2907`) |
+| `TmwControl.toggleSit` | `being/localplayer.cpp:766` `LocalPlayer::toggleSit` | senta parado e levanta. Lá a tecla é o S (nosso `move_down`), quem anda não senta, e quem está sentado não anda (`canMove`, `:2907`). Segurar a tecla para virar é nosso |
 
 ## Atributos (`addons/manaGlade/ui/tmwStats.gd`)
 

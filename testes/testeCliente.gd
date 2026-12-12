@@ -434,6 +434,30 @@ func _sentar() -> void:
 	Input.action_release('move_left')
 	checa(not p1.sitting, 'andar levanta')
 	await quadros(2)
+
+	# segurado, as setas só viram
+	var jogador := cliente.player
+	var antes := jogador.position
+	Input.action_press('sit')
+	await acao('sit')
+	var viradas: Array[String] = []
+	for lado: String in ['up', 'right', 'down', 'left']:
+		Input.action_press('move_' + lado)
+		await quadros(3)
+		viradas.append(jogador.direction)
+		if lado != 'left': Input.action_release('move_' + lado)
+	checa(','.join(viradas) == 'up,right,down,left' and p1.sitting and corpo.action == 'sit' and jogador.position == antes,
+			'com o X segurado, as setas só viram %s' % [viradas])
+	Input.action_release('sit')
+	await quadros(5)
+	checa(p1.sitting and jogador.position == antes, 'soltar o X antes da seta não levanta')
+	Input.action_release('move_left')
+	await quadros(2)
+	Input.action_press('move_left')
+	await quadros(3)
+	Input.action_release('move_left')
+	checa(not p1.sitting and jogador.position.x < antes.x, 'e a seta de novo anda')
+	await quadros(2)
 	p1.hp = p1.maxHp
 	await acao('sit')
 	p1.takeDamage(1)

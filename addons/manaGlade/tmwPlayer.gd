@@ -18,7 +18,7 @@ extends CharacterBody2D
 ## preferência e cancelam o caminho (ver [method isWalkingByInput]).
 ##
 ## Segurando a ação move_grid (Alt), anda de tile em tile, de centro a centro
-## (8 direções): ver [method _gridVelocity].
+## (8 direções): ver [method _gridVelocity]. Segurando a sit, as move_* só o viram.
 
 ## Chegou ao fim do caminho do [method walk] (ou parou numa parede).
 signal arrived
@@ -98,6 +98,9 @@ var _stuckFor := 0.0
 var dead := false
 ## Sentado (o PlayerSession.sitting): parado, fica na ação sit.
 var sitting := false
+## As move_* só viram o jogador: a ação sit está segurada, ou foi solta antes
+## delas (senão, ele andaria e levantaria).
+var _turning := false
 ## O passo na grade em andamento: o centro do tile aonde ele vai.
 var _stepping := false
 var _stepTarget := Vector2.ZERO
@@ -179,6 +182,11 @@ func _physics_process(delta: float) -> void:
 	if dead:
 		return
 	var input := _inputDirection()
+	_turning = Input.is_action_pressed('sit') or (_turning and input != Vector2.ZERO)
+	if _turning:
+		if input and not _swing:
+			direction = _directionOf(input.normalized())
+		input = Vector2.ZERO
 	if input:
 		_path.clear()
 	velocity = input * speed
@@ -220,9 +228,9 @@ func _inputDirection() -> Vector2:
 	return Input.get_vector('move_left', 'move_right', 'move_up', 'move_down') if canWalk and readKeys and not dead else Vector2.ZERO
 
 
-## Se as ações move_* estão mandando nele agora.
+## Se as ações move_* estão fazendo ele andar agora (e não só virar).
 func isWalkingByInput() -> bool:
-	return _inputDirection() != Vector2.ZERO
+	return _inputDirection() != Vector2.ZERO and not (_turning or Input.is_action_pressed('sit'))
 
 
 ## O servidor deu um golpe no [param target] (até o que errou): mostra o golpe,

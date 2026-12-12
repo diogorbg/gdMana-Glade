@@ -567,6 +567,9 @@ func _teclas() -> void:
 	checa(abertas.call() == antes, 'o I e o M não abrem nada')
 
 	var chat := cliente.chat
+	var linhas := chat._lines.get_child_count()
+	sessao.expGained.emit(34)
+	checa(chat._lines.get_child_count() == linhas and chat._logs[TmwChat.DEBUG][-1].text.begins_with('+34'), 'a exp ganha vai só para o Depurador')
 	apertar(KEY_F12)
 	checa(chat.isOpen() and chat._channel == TmwChat.DEBUG, 'o F12 abre o chat no Depurador')
 	apertar(KEY_F8)
