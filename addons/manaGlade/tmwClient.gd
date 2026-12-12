@@ -31,11 +31,14 @@ const ZOOM_PIXEL: Array[float] = [0.125, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0
 @export var useScenes := true
 ## Onde a barra de atalhos guarda os de cada personagem ('' = não guarda).
 @export var shortcutsFile := 'user://shortcuts.cfg'
+## Onde ficam os monstros ignorados e o que se estimou deles ('' = não guarda).
+@export var mobsFile := 'user://mobs.cfg'
 
 @onready var map: TmxMap = $Map
 @onready var player: TmwPlayer = $Player
 @onready var camera: Camera2D = $Player/Camera2D
 @onready var world: TmwWorld = $World
+@onready var mobMemory: TmwMobMemory = $MobMemory
 @onready var control: TmwControl = $Control
 @onready var fade: TmwFade = $Fade
 @onready var dialogBox: DialogBox = $Interface/DialogBox
@@ -86,6 +89,8 @@ static func pageImage(target: String) -> Texture2D:
 func enter(newSession: PlayerSession) -> void:
 	session = newSession
 	world.setup(session, view)
+	mobMemory.savePath = mobsFile
+	mobMemory.setup(session, view, world)
 	control.setup(session)
 	inventory.setup(session)
 	stats.setup(session)
@@ -93,6 +98,7 @@ func enter(newSession: PlayerSession) -> void:
 	shop.setup(session)
 	shortcuts.savePath = shortcutsFile
 	shortcuts.setup(session)
+	($Interface/MobPanel as TmwMobPanel).setup(control, mobMemory)
 	($Interface/StatusBars as TmwStatusBars).setup(session)
 	($Interface/DeathNotice as TmwDeathNotice).setup(session)
 	session.enter(view, UiChannel.new(dialogBox, pageBox), TranslationServer.get_locale())

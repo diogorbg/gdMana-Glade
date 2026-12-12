@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwShop.tscn" id="13_shop"]
 [ext_resource type="Script" path="res://addons/manaGlade/ui/tmwShortcuts.gd" id="14_shortcuts"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwSkillWindow.tscn" id="15_skills"]
+[ext_resource type="Script" path="res://addons/manaGlade/tmwMobMemory.gd" id="16_memory"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwMobPanel.tscn" id="17_mob"]
 
 [node name="TmwClient" type="Node2D"]
 script = ExtResource("1_client")
@@ -29,11 +31,15 @@ script = ExtResource("4_world")
 map = NodePath("../Map")
 player = NodePath("../Player")
 
-[node name="Control" type="Node2D" parent="." node_paths=PackedStringArray("map", "player", "world", "dialogBox")]
+[node name="MobMemory" type="Node" parent="."]
+script = ExtResource("16_memory")
+
+[node name="Control" type="Node2D" parent="." node_paths=PackedStringArray("map", "player", "world", "memory", "dialogBox")]
 script = ExtResource("5_control")
 map = NodePath("../Map")
 player = NodePath("../Player")
 world = NodePath("../World")
+memory = NodePath("../MobMemory")
 dialogBox = NodePath("../Interface/DialogBox")
 
 [node name="Interface" type="CanvasLayer" parent="."]
@@ -115,6 +121,8 @@ theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 text = "Full screen (F11)"
+
+[node name="MobPanel" parent="Interface" instance=ExtResource("17_mob")]
 
 [node name="Inventory" parent="Interface" instance=ExtResource("6_inventory")]
 

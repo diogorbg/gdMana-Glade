@@ -9,6 +9,7 @@ const VERME := 1002
 const FLECHA := 1199
 const OURO := 1
 const INICIO := Vector2i(117, 84)
+const MEMORIA := 'user://teste-monstros.cfg'
 
 @onready var cliente: TmwClient = $Cliente
 
@@ -154,6 +155,8 @@ func _ready() -> void:
 		get_window().size = Vector2i(1280, 720)  # nele, a janela nasce com 64x64
 	checa(not cliente.control.isFree(), 'antes de entrar, o cliente fica parado')
 	await quadros(3)
+	DirAccess.remove_absolute(MEMORIA)
+	cliente.mobsFile = MEMORIA
 	cliente.enter(sessao)
 	var c := cliente.control
 	checa(cliente.world.mapId == '007' and cliente.map.cellAt(cliente.player.position) == INICIO, 'entra no 007')
@@ -226,8 +229,35 @@ func _ready() -> void:
 
 	var mob := cliente.world.mobs[1]
 	checa(c.aimAt(mob.bodyCenter(), TmwControl.AIM_RADIUS) and c.selected == mob, 'a mira marca o monstro')
+	var painel := cliente.get_node('Interface/MobPanel') as TmwMobPanel
+	var mundo := sessao.mundo
+	var memoria := cliente.mobMemory
+	await quadros(2)
+	area = painel.get_global_rect()
+	checa(painel.visible and absf(area.get_center().x - 640) <= 1 and area.position.y < 100 and not area.intersects(botoes.get_global_rect()),
+			'ele aparece no alto, ao centro, abaixo dos botões %s' % area)
+	checa(painel._name.text == 'Verme' and painel._hpText.text == 'Vida ?' and painel._details.text.begins_with('Passivo'),
+			'com o que se sabe: a vida, ainda não (%s)' % painel._details.text)
+	mundo.showMobHit(1, sessao.playerName, 4, WorldChannel.Hit.NORMAL, 1000)
+	mundo.showMobHit(1, sessao.playerName, 6, WorldChannel.Hit.NORMAL, 1000)
+	var alcance := MapGrid.distance(sessao.tile, INICIO + Vector2i(4, 0))
+	checa('Dano em você: ~4–6' in painel._details.text and 'Alcance: ~%d' % alcance in painel._details.text, 'os golpes dele dão o dano e o alcance (%s)' % painel._details.text)
+
+	clicar(painel._ignore)
+	checa(memoria.isIgnored(VERME) and c.target == null and c.selected == mob and painel._ignore.text == 'Deixar de ignorar',
+			'ignorado, deixa de ser o alvo e continua selecionado')
+	checa(not c.aimAt(mob.bodyCenter(), TmwControl.AIM_RADIUS), 'e a mira o pula')
+	var outra := TmwMobMemory.new() # como ao abrir o cliente de novo
+	outra.savePath = MEMORIA
+	outra._session = sessao
+	outra._load()
+	checa(outra.isIgnored(VERME) and outra._estimateOf(VERME).attackRange == alcance, 'salvo: o cliente aberto de novo lembra')
+	outra.free()
+	clicar(painel._ignore)
+	checa(not memoria.isIgnored(VERME) and c.aimAt(mob.bodyCenter(), TmwControl.AIM_RADIUS), 'o botão de novo desfaz')
 	c.cancel()
 	c.select(null)
+	checa(not painel.visible, 'sem seleção, a janela some')
 	var atacar := botoes.get_node('Attack') as Button
 	clicar(atacar, [true])
 	await quadros(2)
@@ -237,6 +267,7 @@ func _ready() -> void:
 	checa(not Input.is_action_pressed('attack'), 'até soltar')
 	checa(await ate(func() -> bool: return cliente.world.mobs.is_empty(), 10.0), 'vai até ele e o mata')
 	checa(c.target == null and c.selected == null, 'e o esquece')
+	_estimativas()
 
 	var pegar := botoes.get_node('Pickup') as Button
 	clicar(pegar, [true])
@@ -302,7 +333,48 @@ func _ready() -> void:
 	else: print_rich('[color=red]%d falha(s):[/color]\n  %s' % [falhas.size(), '\n  '.join(falhas)])
 	cliente.queue_free()
 	await quadros(2)
+	DirAccess.remove_absolute(MEMORIA)
 	get_tree().quit(1 if falhas else 0)
+
+
+## O que a memória deduz dos golpes, com monstros que o servidor descreve mais ou menos.
+func _estimativas() -> void:
+	var mundo := sessao.mundo
+	var memoria := cliente.mobMemory
+	var nasce := func(id: int, extra := {}) -> void:
+		var info := {'id': id, 'mobClass': VERME, 'cell': INICIO + Vector2i(8, 0), 'speed': 400, 'path': [] as Array[Vector2i]}
+		info.merge(extra)
+		mundo.showMob(info)
+	var golpe := func(id: int, dano: int) -> void: mundo.showPlayerHit('Outro', id, dano, WorldChannel.Hit.NORMAL, 1000)
+	nasce.call(50)
+	memoria._estimateOf(VERME).temper = TmwMobMemory.Temper.UNKNOWN # o dos golpes do roteiro
+	var info := memoria.infoOf(50)
+	checa(info.maxHp == 21 and not info.hpSent and info.temper == TmwMobMemory.Temper.UNKNOWN, 'a morte do anterior (3 golpes de 7) dá a vida da classe: %d' % info.maxHp)
+	golpe.call(50, 5)
+	checa(memoria.infoOf(50).hp == 16, 'e o golpe desconta dela')
+	golpe.call(50, 20)
+	golpe.call(50, 1)
+	info = memoria.infoOf(50)
+	checa(info.maxHp == 0 and info.damageTaken == 26, 'quem sobrevive a mais que isso desfaz a estimativa')
+	mundo.showMobDeath(50)
+	nasce.call(51)
+	checa(memoria.infoOf(51).maxHp == 26, 'que a morte dele refaz')
+	golpe.call(51, 0)
+	mundo.showMobHit(51, sessao.playerName, 1, WorldChannel.Hit.NORMAL, 1000)
+	checa(memoria.infoOf(51).temper == TmwMobMemory.Temper.PASSIVE, 'quem só revida parece passivo')
+	nasce.call(52)
+	mundo.showMobHit(52, sessao.playerName, 1, WorldChannel.Hit.NORMAL, 1000)
+	checa(memoria.infoOf(51).temper == TmwMobMemory.Temper.AGGRESSIVE, 'e quem golpeia primeiro é agressivo')
+	nasce.call(53, {'hp': 80, 'maxHp': 100, 'attackRange': 2, 'aggressive': false})
+	golpe.call(53, 30)
+	info = memoria.infoOf(53)
+	checa(info.hpSent and info.hp == 50 and info.maxHp == 100 and info.rangeSent and info.attackRange == 2
+			and info.temperSent and info.temper == TmwMobMemory.Temper.PASSIVE, 'o que o servidor manda vale mais que a estimativa')
+	cliente.control.select(cliente.world.mobs[53])
+	var painel := cliente.get_node('Interface/MobPanel') as TmwMobPanel
+	checa(painel._hpText.text == 'Vida 50/100' and 'Alcance: 2' in painel._details.text, 'e aparece sem o ~')
+	for id in [51, 52, 53]:
+		mundo.showMobDeath(id)
 
 
 func _physics_process(_delta: float) -> void:

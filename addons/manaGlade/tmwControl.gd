@@ -51,6 +51,8 @@ enum Auto { NONE, ATTACK, TAKE }
 ## O jogador (tmwPlayer.tscn).
 @export var player: TmwPlayer
 @export var world: TmwWorld
+## Quem a mira pula (null = ninguém).
+@export var memory: TmwMobMemory
 ## Aberta, o jogador não anda nem clica.
 @export var dialogBox: DialogBox
 
@@ -103,6 +105,8 @@ func setup(session: PlayerSession) -> void:
 	_session = session
 	session.died.connect(cancel)
 	world.beingGone.connect(_onBeingGone)
+	if memory:
+		memory.ignoredChanged.connect(_onIgnoredChanged)
 
 
 func _physics_process(_delta: float) -> void:
@@ -158,7 +162,7 @@ func goTo(being: TmwBeing, newAction: Action) -> void:
 		_walkPath(_targetCell)
 
 
-## Ataca um monstro (menos os servos) com o corpo até [param radius] tiles do [param center]
+## Ataca um monstro (menos os servos e os ignorados) com o corpo até [param radius] tiles do [param center]
 ## (coordenadas globais): o de menor _priority e, entre eles, o mais perto do
 ## [param from] (sem ele, do centro). Devolve se achou (sem nenhum, nada muda).
 func aimAt(center: Vector2, radius: float, from := Vector2.INF) -> bool:
@@ -169,7 +173,7 @@ func aimAt(center: Vector2, radius: float, from := Vector2.INF) -> bool:
 	var bestPriority := 99
 	for mob: TmwMob in world.mobs.values():
 		if mob.bodyCenter().distance_to(center) > radius * map.tileSize.x or mob in _skipped or not world.isPresent(mob) \
-				or world.isServant(mob):
+				or world.isServant(mob) or (memory and memory.isIgnored(mob.monster)):
 			continue
 		var dist := mob.bodyCenter().distance_to(from)
 		var priority := _priority(mob)
@@ -342,6 +346,19 @@ func _onBeingGone(being: TmwBeing) -> void:
 		select(null)
 	if being == target:
 		_forgetTarget()
+
+
+## O jogador passou a ignorar a classe do alvo: para de atacá-lo, e ele continua
+## só selecionado (para dar para desfazer).
+func _onIgnoredChanged(mobClass: int) -> void:
+	if not memory.isIgnored(mobClass):
+		return
+	if target is TmwMob and (target as TmwMob).monster == mobClass:
+		_forgetTarget()
+		if player.isFollowingPath():
+			player.walk(PackedVector2Array([map.cellCenter(map.cellAt(player.position))]))
+	if is_instance_valid(selected) and selected is TmwMob and (selected as TmwMob).monster == mobClass:
+		select(selected)
 
 
 # --- Os comandos segurados e o automático -----------------------------------

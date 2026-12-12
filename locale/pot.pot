@@ -1889,3 +1889,59 @@ msgstr ""
 
 msgid "gdMana - Mana GlaDe"
 msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.gd
+msgid "Stop ignoring"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.gd
+msgid "Ignore"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.gd
+msgid "HP ~%d/~%d"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.gd
+msgid "HP ? (damage taken: %d)"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.gd
+msgid "HP ?"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.gd
+msgid "Servant of %s"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.gd
+msgid "Aggressive"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.gd
+msgid "Passive"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.gd
+msgid "%.1f tiles/s"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.gd
+msgid "Speed: %s"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.gd
+msgid "Damage to you: %s"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.gd
+msgid "Range: %s"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.tscn
+msgid "~: estimated from what you have seen\n?: not seen yet"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwMobPanel.tscn
+msgid "Never attack this kind of monster. To undo it, select one with Shift + click"
+msgstr ""

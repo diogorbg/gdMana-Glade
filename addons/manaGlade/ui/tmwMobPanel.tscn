@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwMobPanel.gd" id="1_panel"]
+
+[sub_resource type="StyleBoxFlat" id="background"]
+bg_color = Color(0, 0, 0, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="hpFill"]
+bg_color = Color(0.7843137, 0.1960784, 0.1960784, 1)
+
+[node name="mobPanel" type="PanelContainer"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -140.0
+offset_top = 56.0
+offset_right = 140.0
+offset_bottom = 56.0
+grow_horizontal = 2
+tooltip_text = "~: estimated from what you have seen
+?: not seen yet"
+script = ExtResource("1_panel")
+
+[node name="box" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="header" type="HBoxContainer" parent="box"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="name" type="Label" parent="box/header"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+
+[node name="ignore" type="Button" parent="box/header"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+tooltip_auto_translate_mode = 1
+tooltip_text = "Never attack this kind of monster. To undo it, select one with Shift + click"
+focus_mode = 0
+
+[node name="hp" type="ProgressBar" parent="box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(264, 16)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("background")
+theme_override_styles/fill = SubResource("hpFill")
+show_percentage = false
+
+[node name="hpText" type="Label" parent="box/hp"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="details" type="Label" parent="box"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1

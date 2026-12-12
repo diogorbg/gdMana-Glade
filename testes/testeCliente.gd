@@ -374,8 +374,17 @@ func _combate() -> void:
 	await cliqueNo(ser, MOUSE_BUTTON_LEFT, true)
 	checa(selecionado() == ser and p1.attackTarget() == null, 'Shift + clique só seleciona')
 	checa('monstro' in (da('Selecionado') as Label).text and 'HP %d' % mob.status.hp in (da('Selecionado') as Label).text, 'mostra os números do monstro')
+	var painel := da('MobPanel') as Control
+	checa(painel.visible and mostra('MobPanel', ser.displayName), 'e a janela dele abre')
+	await quadros(2)
+	await clique((painel.find_child('ignore') as Button).get_global_rect().get_center())
+	await cliqueNo(ser, MOUSE_BUTTON_RIGHT)
+	await acao('attack')
+	await quadros(3)
+	checa(p1.attackTarget() == null and cliente.control.target == null, 'ignorado, nem o botão direito nem a attack o atacam')
+	await clique((painel.find_child('ignore') as Button).get_global_rect().get_center())
 	await tecla(KEY_ESCAPE)
-	checa(selecionado() == null, 'o Esc tira a seleção')
+	checa(selecionado() == null and not painel.visible, 'o Esc tira a seleção')
 
 	await cliqueNo(ser, MOUSE_BUTTON_RIGHT)
 	checa(selecionado() == ser, 'o botão direito marca o alvo')

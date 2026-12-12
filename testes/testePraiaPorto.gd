@@ -148,7 +148,9 @@ func _ready() -> void:
 		p1.hp = p1.maxHp
 		p1.sp = p1.maxSp
 	if salvar: _ligarSave()
-	else: cliente.shortcutsFile = ''
+	else:
+		cliente.shortcutsFile = ''
+		cliente.mobsFile = ''
 	cliente.enter(LocalSession.new(p1))
 	if cliente.shortcuts.isEmpty():
 		cliente.shortcuts.setItem(0, Item.croconut)
