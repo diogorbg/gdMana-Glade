@@ -2,8 +2,8 @@ class_name TmwSkillWindow
 extends PanelContainer
 ## As skills do jogador: uma linha por skill, com o ícone, o nome (do
 ## [TmwSkills]) e o nível. A que dá magias tem uma linha por magia, com a
-## palavra (os números na dica): o clique a lança no próprio jogador, e arrastar
-## a leva à [TmwShortcuts]. Segue a sessão dada no [method setup].
+## palavra (os números na dica): o clique a lança, e arrastar a leva à
+## [TmwShortcuts]. Segue a sessão dada no [method setup].
 ##
 ## A lista não pega o foco: as teclas continuam com o jogo.
 
@@ -12,6 +12,8 @@ const NO_MANA_COLOR := Color(1, 1, 1, 0.4)
 
 ## Se o jogador pode lançar uma magia agora (o TmwClient troca: o control.isFree).
 var canUse := func() -> bool: return true
+## Lança a magia da palavra (o TmwClient troca: o control.castSpell, que sabe o alvo).
+var castSpell := func(word: String) -> void: _session.castSpell(word)
 
 var _session: PlayerSession
 ## A skill sem ícone leva um vazio do mesmo tamanho (os nomes ficam alinhados).
@@ -73,8 +75,8 @@ func _tooltipOf(spell: SpellInfo) -> String:
 	match spell.target:
 		SpellInfo.Target.PLAYER: lines.append(tr('Target: a player'))
 		SpellInfo.Target.OTHER_PLAYER: lines.append(tr('Target: another player'))
-		SpellInfo.Target.MOB: lines.append(tr('Target: a monster'))
-		SpellInfo.Target.BEING: lines.append(tr('Target: a player or a monster'))
+		SpellInfo.Target.MOB: lines.append(tr('Target: the selected monster'))
+		SpellInfo.Target.BEING: lines.append(tr('Target: the selected monster, or yourself'))
 	lines.append(tr('Click: cast. Drag: put in the shortcuts'))
 	return '\n'.join(lines)
 
@@ -116,7 +118,7 @@ func _dragSpell(at: Vector2) -> Variant:
 	return TmwShortcutSlot.spellDrag(spell.word)
 
 
-## Lança a magia [param word] no próprio jogador, como o clique.
+## Lança a magia [param word], como o clique.
 func activate(word: String) -> void:
 	if _session.spells.has(word) and canUse.call():
-		_session.castSpell(word, '')
+		castSpell.call(word)

@@ -170,8 +170,9 @@ func shopMoneyAmount() -> int: return items.get(shopMoney, 0) if shopMoney else 
 @abstract func equip(item: int) -> void
 @abstract func unequip(item: int) -> void
 @abstract func useItem(item: int) -> void
-## A magia pela palavra ('#lum'), no jogador [param targetName] ('' = ele mesmo).
-@abstract func castSpell(word: String, targetName: String) -> void
+## A magia pela palavra ('#lum'), no jogador [param targetName] ('' = ele mesmo)
+## ou, com [param mobId], nesse monstro.
+@abstract func castSpell(word: String, targetName := '', mobId := 0) -> void
 ## Sobe 1 no atributo [param stat] (um dos PARAMS), pagando os pontos: a
 ## resposta são os statusChanged do atributo, do custo e dos pontos.
 @abstract func statusUp(stat: Stat) -> void

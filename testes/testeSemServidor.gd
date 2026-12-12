@@ -131,7 +131,7 @@ class SessaoFalsa extends PlayerSession:
 	func equip(_item: int) -> void: pass
 	func unequip(_item: int) -> void: pass
 	func useItem(_item: int) -> void: pass
-	func castSpell(word: String, _targetName: String) -> void: lancadas.append(word)
+	func castSpell(word: String, _targetName := '', _mobId := 0) -> void: lancadas.append(word)
 
 	func statusUp(stat: Stat) -> void:
 		if not canStatusUp(stat): return

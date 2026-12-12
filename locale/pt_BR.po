@@ -258,12 +258,12 @@ msgid "Target: another player"
 msgstr "Alvo: outro jogador"
 
 #: addons/manaGlade/ui/tmwSkillWindow.gd
-msgid "Target: a monster"
-msgstr "Alvo: um monstro"
+msgid "Target: the selected monster"
+msgstr "Alvo: o monstro selecionado"
 
 #: addons/manaGlade/ui/tmwSkillWindow.gd
-msgid "Target: a player or a monster"
-msgstr "Alvo: um jogador ou um monstro"
+msgid "Target: the selected monster, or yourself"
+msgstr "Alvo: o monstro selecionado, ou você"
 
 #: addons/manaGlade/ui/tmwSkillWindow.gd
 msgid "Click: cast. Drag: put in the shortcuts"

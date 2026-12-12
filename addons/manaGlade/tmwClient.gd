@@ -68,6 +68,8 @@ func _ready() -> void:
 	inventory.canUse = control.isFree
 	shortcuts.canUse = control.isFree
 	skills.canUse = control.isFree
+	shortcuts.castSpell = control.castSpell
+	skills.castSpell = control.castSpell
 	pageBox.markdown.imageOf = pageImage
 	fullscreenButton.toggled.connect(setFullscreen)
 

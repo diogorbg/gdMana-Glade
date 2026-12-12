@@ -1,8 +1,8 @@
 class_name TmwShortcuts
 extends HBoxContainer
 ## A barra de atalhos: SIZE espaços em grupos de GROUP, cada um com um item (o
-## uso equipa, tira ou usa, como o clique no inventário) ou uma magia (a palavra,
-## no próprio jogador). Embaixo de cada um, a recarga das magias e o tempo do
+## uso equipa, tira ou usa, como o clique no inventário) ou uma magia (a palavra).
+## Embaixo de cada um, a recarga das magias e o tempo do
 ## efeito que o uso começou. Ver docs/cliente-tmwBr.md, "Interface".
 ##   shortcuts.setup(session)     # uma vez, antes do session.enter(...)
 ##
@@ -29,6 +29,8 @@ const JOY_NAMES := {
 
 ## Se o jogador pode usar um atalho agora (o TmwClient troca: o control.isFree).
 var canUse := func() -> bool: return true
+## Lança a magia da palavra (o TmwClient troca: o control.castSpell, que sabe o alvo).
+var castSpell := func(word: String) -> void: _session.castSpell(word)
 ## Onde os atalhos ficam salvos, por personagem ('' = não salva).
 var savePath := ''
 ## Cada espaço: {} (vazio), {item = id} ou {spell = palavra}, com o effect (o id
@@ -108,7 +110,7 @@ func use(index: int) -> void:
 	_lastUse = s
 	_lastUseTime = Time.get_ticks_msec()
 	if s.has('spell'):
-		_session.castSpell(s.spell, '')
+		castSpell.call(s.spell)
 		return
 	var item: int = s.item
 	if not _session.items.has(item):

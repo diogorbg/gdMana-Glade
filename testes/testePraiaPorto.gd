@@ -205,19 +205,8 @@ func _salvar() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is not InputEventKey or not event.pressed or event.echo: return
 	match event.physical_keycode:
-		KEY_L: cliente.session.castSpell('#lum', '')
-		KEY_K: _larva()
-
-
-## O #versi diz o nome do monstro, e o servidor acha o mais perto com esse nome.
-## O nome é o do mobs.tsv, lido do servidor (o do cliente pode ser outro).
-func _larva() -> void:
-	var ser := cliente.control.selected
-	var m: Mob = (p1.get_parent() as Map).getMob((ser as TmwMob).mobId) if ser is TmwMob else null
-	if not m:
-		print('#versi: selecione um monstro (Shift + clique)')
-		return
-	cliente.session.castSpell('#versi', Registry.getMob(m.mobClass).name)
+		KEY_L: cliente.control.castSpell('#lum')
+		KEY_K: cliente.control.castSpell('#versi')
 
 
 func _exit_tree() -> void:

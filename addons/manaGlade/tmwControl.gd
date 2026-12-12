@@ -1,7 +1,7 @@
 class_name TmwControl
 extends Node2D
-## O que o jogador manda fazer: clique, mira, ataque, automático, conversa e
-## pegar do chão, pelo mouse, pelo teclado e pelo controle. Pede tudo à
+## O que o jogador manda fazer: clique, mira, ataque, automático, conversa,
+## pegar do chão e o alvo das magias, pelo mouse, pelo teclado e pelo controle. Pede tudo à
 ## PlayerSession e pergunta ao TmwWorld quem está onde. Os comandos, um por um,
 ## em docs/cliente-tmwBr.md, "O controle".
 ##   control.setup(session)     # uma vez, antes do session.enter(...)
@@ -207,6 +207,17 @@ func select(being: TmwBeing, color := SELECT_COLOR) -> void:
 		being.markColor = color
 		being.selected = true
 	selectionChanged.emit()
+
+
+## Lança a magia [param word]: a que aceita monstro, no selecionado; as outras (e
+## a que também aceita jogador, sem monstro selecionado), no próprio jogador.
+func castSpell(word: String) -> void:
+	var spell: SpellInfo = _session.spells.get(word)
+	var mobId := 0
+	if spell and spell.target in [SpellInfo.Target.MOB, SpellInfo.Target.BEING] \
+			and is_instance_valid(selected) and selected is TmwMob:
+		mobId = (selected as TmwMob).mobId
+	_session.castSpell(word, '', mobId)
 
 
 ## Esquece o que o jogador ia fazer: o alvo (e para o ataque), os botões

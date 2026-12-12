@@ -227,6 +227,21 @@ func _larva(map: Map) -> void:
 	d.setSkill(S.versipellis, 2)
 	checa(d.castSpell('#versi', 'Limo Vermelho') and d.transformHpLeft == d.maxHp * 40 / 100,
 		'versipellis 2 (alcance 4): alcança, e aguenta 40%% da vida')
+	d.monTransformEnd()
+	d.castUntil = 0
+	d.sp = d.maxSp
+	var escorpiao: Mob = map.monster(13, 10, 1003)[0]
+	var id := escorpiao.id
+	checa(d.castSpell('#versi', '', id) and d.transformMob == 1003, 'pelo id: esse monstro')
+	d.monTransformEnd()
+	d.castUntil = 0
+	d.sp = d.maxSp
+	escorpiao.remove()
+	checa(not d.castSpell('#versi', 'Limo Vermelho', id) and d.transformMob == 0 and d.sp == d.maxSp,
+		'o id de quem não está mais: TARGET, sem trocar pelo nome')
+	d.hp = 1
+	d.setSkill(S.lum, 1)
+	checa(not d.castSpell('#lum', '', longe.id) and d.hp == 1, 'o id de um monstro numa magia de jogador: TARGET')
 	longe.remove()
 	d.free()
 	outro.free()

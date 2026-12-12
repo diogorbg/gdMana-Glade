@@ -695,11 +695,47 @@ func _skills() -> void:
 	p1.setSkill(Enums.Skill.versipellis, 1)
 	await quadros(3)
 	checa(lista.item_count == 5 and linhas.call()[4] == 'Versipellis (nível 1)  #versi', 'a skill nova aparece com a magia')
+	await _versi(lista)
 	p1.setSkill(Enums.Skill.versipellis, 0)
 	await quadros(3)
 	checa(lista.item_count == 4 and not cliente.session.spells.has('#versi'), 'e some quando sai')
 	await tecla(KEY_F3)
 	checa(not painel.visible, 'e o F3 esconde')
+
+
+## O #versi pela janela e pela barra, no monstro selecionado.
+func _versi(lista: ItemList) -> void:
+	var versi := lista.item_count - 1
+	checa('Alvo: o monstro selecionado' in lista.get_item_tooltip(versi), 'a dica do #versi pede o monstro selecionado')
+	var lugar := lista.get_global_transform() * lista.get_item_rect(versi).get_center()
+	p1.sp = p1.maxSp
+	p1.castUntil = 0
+	cliente.control.select(null)
+	await clique(lugar)
+	await quadros(2)
+	checa(p1.transformMob == 0 and p1.sp == p1.maxSp, 'o clique no #versi sem monstro selecionado: nada')
+	var tile := p1.cell
+	var alvo := await criarMob(VERME, tile + Vector2i(0, 1))
+	cliente.control.select(mobDe(alvo.id))
+	await clique(lugar)
+	await quadros(2)
+	checa(p1.transformMob == VERME, 'com o Verme selecionado: a forma dele')
+	p1.monTransformEnd()
+	p1.castUntil = 0
+	p1.sp = p1.maxSp
+	cliente.shortcuts.setSpell(9, '#versi')
+	await tecla(KEY_R)
+	await quadros(2)
+	checa(p1.transformMob == VERME, 'e pelo atalho também')
+	p1.monTransformEnd()
+	p1.castUntil = 0
+	p1.sp = p1.maxSp
+	p1.hp = p1.maxHp / 2
+	cliente.control.castSpell('#lum')
+	checa(p1.hp == p1.maxHp, 'com o monstro selecionado, o #lum continua no próprio jogador')
+	cliente.shortcuts.clearSlot(9)
+	p1.castUntil = 0
+	await limparMobs()
 
 
 func _atalhos() -> void:

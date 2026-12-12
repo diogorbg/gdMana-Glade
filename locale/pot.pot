@@ -1786,11 +1786,11 @@ msgid "Target: another player"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwSkillWindow.gd
-msgid "Target: a monster"
+msgid "Target: the selected monster"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwSkillWindow.gd
-msgid "Target: a player or a monster"
+msgid "Target: the selected monster, or yourself"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwSkillWindow.gd

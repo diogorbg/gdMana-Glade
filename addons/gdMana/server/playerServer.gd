@@ -190,14 +190,18 @@ func runEvent(npc: ScriptRes, method: StringName, args: Array) -> void:
 ## ('#lum') e `targetName`, o nome do alvo. Como lá, o nome vazio ou de quem não
 ## está (aqui, no mapa) faz do próprio jogador o alvo. Na magia que aceita
 ## monstro, o nome que não é de jogador acha o monstro vivo mais perto com esse
-## nome (o da tabela, sem diferenciar maiúsculas). Devolve se a magia saiu;
-## o motivo de não sair vai para o console. Ver Spell.cast.
-func castSpell(word: String, targetName := '') -> bool:
+## nome (o da tabela, sem diferenciar maiúsculas). Com `mobId`, o alvo é esse
+## monstro, e o nome não conta (o que não está mais no mapa não vira o próprio
+## jogador: a magia não sai). Devolve se a magia saiu; o motivo de não sair vai
+## para o console. Ver Spell.cast.
+func castSpell(word: String, targetName := '', mobId := 0) -> bool:
 	var spell := Spell.byWord(word)
 	if not spell or not _canAct('castSpell'): return false
 	var subject: Node = self
-	if targetName:
-		var map := get_parent() as Map
+	var map := get_parent() as Map
+	if mobId:
+		subject = map.getMob(mobId) if map else null
+	elif targetName:
 		for p in map.players():
 			if p.playerName == targetName: subject = p
 		if subject == self and spell.target in [Spell.Target.MOB, Spell.Target.BEING]:
