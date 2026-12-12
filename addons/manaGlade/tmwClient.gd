@@ -99,6 +99,7 @@ func enter(newSession: PlayerSession) -> void:
 	shortcuts.savePath = shortcutsFile
 	shortcuts.setup(session)
 	($Interface/MobPanel as TmwMobPanel).setup(control, mobMemory)
+	($Interface/AutoNotice as TmwAutoNotice).setup(control, $Interface/MobPanel as TmwMobPanel)
 	($Interface/StatusBars as TmwStatusBars).setup(session)
 	($Interface/DeathNotice as TmwDeathNotice).setup(session)
 	session.enter(view, UiChannel.new(dialogBox, pageBox), TranslationServer.get_locale())

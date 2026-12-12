@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwAutoNotice.gd" id="1_auto"]
+
+[node name="autoNotice" type="PanelContainer"]
+visible = false
+mouse_filter = 2
+script = ExtResource("1_auto")
+
+[node name="box" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="mode" type="Label" parent="box"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+
+[node name="hint" type="Label" parent="box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Esc turns it off"

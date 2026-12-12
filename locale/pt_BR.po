@@ -543,3 +543,15 @@ msgstr "~: estimado pelo que você já viu\n?: ainda não visto"
 #: addons/manaGlade/ui/tmwMobPanel.tscn
 msgid "Never attack this kind of monster. To undo it, select one with Shift + click"
 msgstr "Nunca atacar este tipo de monstro. Para desfazer, selecione um com Shift + clique"
+
+#: addons/manaGlade/ui/tmwAutoNotice.gd
+msgid "Auto: picking up items"
+msgstr "Automático: pegando os itens"
+
+#: addons/manaGlade/ui/tmwAutoNotice.gd
+msgid "Auto: attacking"
+msgstr "Automático: atacando"
+
+#: addons/manaGlade/ui/tmwAutoNotice.tscn
+msgid "Esc turns it off"
+msgstr "O Esc desliga"

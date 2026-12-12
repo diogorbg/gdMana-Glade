@@ -373,7 +373,6 @@ func _combate() -> void:
 
 	await cliqueNo(ser, MOUSE_BUTTON_LEFT, true)
 	checa(selecionado() == ser and p1.attackTarget() == null, 'Shift + clique só seleciona')
-	checa('monstro' in (da('Selecionado') as Label).text and 'HP %d' % mob.status.hp in (da('Selecionado') as Label).text, 'mostra os números do monstro')
 	var painel := da('MobPanel') as Control
 	checa(painel.visible and mostra('MobPanel', ser.displayName), 'e a janela dele abre')
 	await quadros(2)
@@ -400,9 +399,9 @@ func _combate() -> void:
 	var a := (await criarMob(VERME, CAMPO + Vector2i(3, 2))).id
 	var b := (await criarMob(VERME, CAMPO + Vector2i(5, -2))).id
 	await clique(doTile(CAMPO + Vector2i(4, 0)), MOUSE_BUTTON_RIGHT, true)
-	checa('Automático' in (da('Selecionado') as Label).text, 'Shift + direito liga o automático')
+	checa((da('AutoNotice') as Control).visible and mostra('AutoNotice', 'Automático: atacando'), 'Shift + direito liga o automático')
 	checa(await ate(func() -> bool: return not servidor().mobs.has(a) and not servidor().mobs.has(b), 60.0), 'o automático mata os dois')
-	checa(await ate(func() -> bool: return 'Automático' not in (da('Selecionado') as Label).text, 10.0), 'e desliga sem mais nenhum')
+	checa(await ate(func() -> bool: return not (da('AutoNotice') as Control).visible, 10.0), 'e desliga sem mais nenhum')
 	await limparMobs()
 
 
@@ -492,7 +491,7 @@ func _itens() -> void:
 	await quadros(2)
 	await cliqueNo(itemDe(id), MOUSE_BUTTON_LEFT, true)
 	checa(await ate(func() -> bool: return p1.items[Item.flecha] == antes + 7, 10.0), 'Shift + clique pega todos em volta')
-	await ate(func() -> bool: return 'Automático' not in (da('Selecionado') as Label).text)
+	await ate(func() -> bool: return not (da('AutoNotice') as Control).visible)
 
 	# o item de outro jogador, na vez dele
 	var outro := PlayerServer.new()

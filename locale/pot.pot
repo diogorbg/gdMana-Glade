@@ -1945,3 +1945,15 @@ msgstr ""
 #: addons/manaGlade/ui/tmwMobPanel.tscn
 msgid "Never attack this kind of monster. To undo it, select one with Shift + click"
 msgstr ""
+
+#: addons/manaGlade/ui/tmwAutoNotice.gd
+msgid "Auto: picking up items"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwAutoNotice.gd
+msgid "Auto: attacking"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwAutoNotice.tscn
+msgid "Esc turns it off"
+msgstr ""

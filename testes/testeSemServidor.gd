@@ -255,9 +255,19 @@ func _ready() -> void:
 	outra.free()
 	clicar(painel._ignore)
 	checa(not memoria.isIgnored(VERME) and c.aimAt(mob.bodyCenter(), TmwControl.AIM_RADIUS), 'o botão de novo desfaz')
+	var avisoAuto := cliente.get_node('Interface/AutoNotice') as TmwAutoNotice
+	checa(not avisoAuto.visible, 'sem o automático, o aviso dele não aparece')
+	c.startAuto(TmwControl.Auto.ATTACK, mob.bodyCenter())
+	await quadros(1)
+	area = painel.get_global_rect()
+	checa(avisoAuto.visible and avisoAuto._mode.text == 'Automático: atacando' and avisoAuto.position == Vector2(area.end.x + TmwAutoNotice.GAP, area.position.y),
+			'com ele, aparece ao lado da janela do monstro %s' % avisoAuto.get_global_rect())
 	c.cancel()
 	c.select(null)
-	checa(not painel.visible, 'sem seleção, a janela some')
+	checa(not painel.visible and not avisoAuto.visible, 'sem seleção, a janela some, e o aviso também')
+	c.startAuto(TmwControl.Auto.TAKE, mob.bodyCenter())
+	checa(avisoAuto.visible and avisoAuto._mode.text == 'Automático: pegando os itens' and not painel.visible, 'pegando os itens, só o aviso')
+	c.stopAuto()
 	var atacar := botoes.get_node('Attack') as Button
 	clicar(atacar, [true])
 	await quadros(2)

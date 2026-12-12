@@ -12,9 +12,8 @@ extends Node2D
 ## personagem, e, salvo, volta de onde parou: ver docs/cenas-de-teste.md.
 ##
 ## Aqui fica só o que é do teste: a pasta dos dados e o personagem pela linha de
-## comando, os personagens, o salvamento, os números do monstro selecionado
-## (lidos do servidor), as medições da troca de mapa e os atalhos de quem
-## ainda não tem nenhum (o croconut no 1 e o #lum no E).
+## comando, os personagens, o salvamento, o NPC selecionado, as medições da troca
+## de mapa e os atalhos de quem ainda não tem nenhum (o croconut no 1 e o #lum no E).
 
 const Item = Enums.Item
 const Skill = Enums.Skill
@@ -137,9 +136,6 @@ func _ready() -> void:
 	cliente.mapLoaded.connect(_mapaCarregado)
 	cliente.control.selectionChanged.connect(_atualizarSelecionado)
 	cliente.control.unreachable.connect(func(ser: TmwBeing) -> void: print('não dá para chegar até %s' % ser.displayName))
-	# os números do monstro selecionado mudam a cada golpe
-	cliente.view.playerHitMob.connect(_atualizarSelecionado.unbind(5))
-	cliente.view.mobHitPlayer.connect(_atualizarSelecionado.unbind(5))
 	if not carregado:
 		var itens: Dictionary[Item, int] = PERSONAGENS[personagem].itens
 		for item in itens:
@@ -228,33 +224,8 @@ func _medirPrimeiroQuadro(inicio: float) -> void:
 func _atualizarSelecionado() -> void:
 	var ser := cliente.control.selected
 	var texto := ''
-	if ser is TmwMob:
-		texto = 'Selecionado: monstro %s' % _descrever(ser as TmwMob)
-	elif ser is TmwFloorItem:
+	if ser is TmwFloorItem:
 		texto = 'Selecionado: item no chão %s (%d)' % [ser.displayName, (ser as TmwFloorItem).item]
-	elif ser:
+	elif ser is TmwNpc:
 		texto = 'Selecionado: NPC %s' % ser.displayName
-	match cliente.control.auto:
-		TmwControl.Auto.ATTACK: texto += '\nAutomático: atacando em volta (Esc desliga)'
-		TmwControl.Auto.TAKE: texto += '\nAutomático: pegando os itens em volta (Esc desliga)'
 	rotuloSelecionado.text = texto
-
-
-## O "investigar": o nome e os números de combate do monstro, lidos direto do
-## servidor do teste (o cliente de verdade não os tem).
-func _descrever(mob: TmwMob) -> String:
-	var texto := '%s (%d)' % [mob.displayName, mob.monster]
-	var m := (p1.get_parent() as Map).getMob(mob.mobId)
-	if not m:
-		return texto
-	var st := m.status
-	return texto + ' · nível %d · HP %d/%d · ataque %d-%d · defesa %d · %s%s%s%s' % [
-		st.level, st.hp, st.maxHp, st.atk1, st.atk2, st.def,
-		'agressivo' if st.mode & MobRes.Mode.AGGRESSIVE else 'passivo' if st.mode & MobRes.Mode.CAN_ATTACK else 'não ataca',
-		'' if st.mode & MobRes.Mode.CAN_MOVE else ', parado',
-		' · atacando %s' % _nomeDoAlvo(m.target) if m.target else '',
-		' · servo de %s' % m.master.playerName if m.master else '']
-
-
-func _nomeDoAlvo(alvo: Node) -> String:
-	return (alvo as PlayerServer).playerName if alvo is PlayerServer else (alvo as Mob).status.res.name
