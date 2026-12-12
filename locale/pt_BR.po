@@ -185,6 +185,14 @@ msgstr "Aproximar (+ ou roda)"
 msgid "Full screen (F11)"
 msgstr "Tela cheia (F11)"
 
+#: addons/manaGlade/tmwClient.tscn
+msgid "Map (M)"
+msgstr "Mapa (M)"
+
+#: addons/manaGlade/tmwClient.tscn
+msgid "Hold M to show the map only until you release it"
+msgstr "Segure o M para mostrar o mapa só até soltar"
+
 #: addons/manaGlade/tmwWorld.gd
 msgid "level %d!"
 msgstr "nível %d!"

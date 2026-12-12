@@ -17,6 +17,7 @@ script = ExtResource("1_inv")
 layout_mode = 2
 
 [node name="title" type="Label" parent="box"]
+unique_name_in_owner = true
 layout_mode = 2
 text = "Inventory (right-click: drop 1, Shift: all)"
 

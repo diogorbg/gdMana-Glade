@@ -185,7 +185,7 @@ func _ready() -> void:
 		clicar(botoes.get_node(nome))
 		zooms.append(cliente.camera.zoom.x)
 	checa(zooms == [3.0, 2.0, 1.0, 2.0], 'os do zoom fazem o mesmo que as teclas %s' % [zooms])
-	var janelas: Dictionary[String, Control] = {Inventory = cliente.inventory, Stats = cliente.stats, Skills = cliente.skills}
+	var janelas: Dictionary[String, Control] = {Inventory = cliente.inventory, Stats = cliente.stats, Skills = cliente.skills, Map = cliente.minimap}
 	for nome in janelas:
 		var botao := botoes.get_node(nome + 'Button') as Button
 		var aberta := janelas[nome].visible
@@ -194,6 +194,8 @@ func _ready() -> void:
 		checa(janelas[nome].visible != aberta and botao.button_pressed != aberta, '%s: o clique troca' % nome)
 		janelas[nome].visible = aberta # como pela tecla
 		checa(botao.button_pressed == aberta, '%s: e o botão acompanha a janela' % nome)
+
+	await _miniMapa()
 
 	c.goTo(cliente.world.npcs['npc'], TmwControl.Action.TALK)
 	checa(await ate(func() -> bool: return cliente.dialogBox.visible), 'vai até o NPC e conversa')
@@ -347,6 +349,54 @@ func _ready() -> void:
 	get_tree().quit(1 if falhas else 0)
 
 
+func _miniMapa() -> void:
+	var mini := cliente.minimap
+	var inventario := cliente.inventory
+	var tela := get_viewport().get_visible_rect().size
+	await quadros(2)
+	var area := mini.get_global_rect()
+	checa(mini.visible and area.end.x == tela.x - 8 and area.position.y < 100, 'o mini mapa abre no alto, à direita %s' % area)
+	checa(mini._texture.get_size() == Vector2(cliente.map.mapSize * 2), 'com 2 pixels por tile %s' % mini._texture.get_size())
+	var imagem := mini._texture.get_image()
+	checa(imagem.get_format() == Image.FORMAT_L8 and imagem.get_pixel(50, 270) != imagem.get_pixel(230, 190), 'em tons de cinza')
+	checa(inventario.get_global_rect().position.y > area.end.y, 'e o inventário fica embaixo dele')
+
+	var meio := mini.pointOf(cliente.player.position)
+	checa(meio.distance_to(mini.size / 2) <= 2, 'o jogador fica no meio %s' % meio)
+	var antes := cliente.player.position
+	cliente.player.position = cliente.map.cellCenter(Vector2i(2, 3))
+	checa(mini.pointOf(cliente.player.position) == Vector2(5, 7) and mini.cellAt(Vector2(5, 7)) == Vector2i(2, 3), 'menos na beirada do mapa, onde ele para de rolar')
+	cliente.player.position = antes
+
+	apertar(KEY_M)
+	await quadros(2)
+	checa(not mini.visible and inventario.get_global_rect().position.y == area.position.y, 'o M esconde, e o inventário sobe')
+	apertar(KEY_M)
+	checa(mini.visible, 'e o M de novo mostra')
+	for comecava: bool in [false, true]:
+		mini.visible = comecava
+		apertar(KEY_M, [true])
+		var segurado := mini.visible
+		await ate(func() -> bool: return false, TmwMinimap.HOLD / 1000.0 + 0.05) # pelo relógio, como a tecla
+		segurado = segurado and mini.visible
+		apertar(KEY_M, [false])
+		checa(segurado and not mini.visible, 'segurado, fica até soltar (%s)' % ('já aberto' if comecava else 'fechado'))
+	mini.show()
+
+	for i in 40: sessao.setItem(5000 + i, 1)
+	await quadros(3)
+	checa(inventario.get_global_rect().end.y <= tela.y, 'o inventário cheio rola, sem sair da tela %s' % inventario.get_global_rect())
+	for i in 40: sessao.setItem(5000 + i, 0)
+
+	var destino := INICIO + Vector2i(3, 3)
+	cliente.control.startAuto(TmwControl.Auto.TAKE, cliente.player.global_position)
+	clicarEm(mini.get_global_rect().position + mini.pointOf(cliente.map.cellCenter(destino)))
+	checa(cliente.control.auto == TmwControl.Auto.NONE, 'o clique nele desliga o automático')
+	checa(await ate(func() -> bool: return sessao.tile == destino and not cliente.player.isFollowingPath()), 'e anda até lá %s' % sessao.tile)
+	cliente.control.walkTo(INICIO)
+	await ate(func() -> bool: return sessao.tile == INICIO and not cliente.player.isFollowingPath())
+
+
 ## O que a memória deduz dos golpes, com monstros que o servidor descreve mais ou menos.
 func _estimativas() -> void:
 	var mundo := sessao.mundo
@@ -397,9 +447,9 @@ func checa(ok: bool, oQue: String) -> void:
 	if not ok: falhas.append(oQue)
 
 
-## Aperta e solta a tecla (pela posição: o + é a do =).
-func apertar(tecla: Key) -> void:
-	for pressionada in [true, false]:
+## Aperta e solta a tecla (pela posição: o + é a do =), ou só uma das [param partes].
+func apertar(tecla: Key, partes: Array[bool] = [true, false]) -> void:
+	for pressionada in partes:
 		var evento := InputEventKey.new()
 		evento.physical_keycode = tecla
 		evento.pressed = pressionada
@@ -408,11 +458,15 @@ func apertar(tecla: Key) -> void:
 
 ## Aperta e solta o mouse no [param botao] (ou só uma das [param partes]).
 func clicar(botao: Button, partes: Array[bool] = [true, false]) -> void:
+	clicarEm(botao.get_global_rect().get_center(), partes)
+
+
+func clicarEm(ponto: Vector2, partes: Array[bool] = [true, false]) -> void:
 	for pressionado in partes:
 		var evento := InputEventMouseButton.new()
 		evento.button_index = MOUSE_BUTTON_LEFT
 		evento.pressed = pressionado
-		evento.position = botao.get_global_rect().get_center()
+		evento.position = ponto
 		evento.global_position = evento.position
 		get_viewport().push_input(evento, true)
 

@@ -92,6 +92,13 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 |---|---|---|
 | a linha de cada atributo no `TmwStats` | `gui/widgets/attrs/changedisplay.cpp:40` `ChangeDisplay::ChangeDisplay` e `:61` `ChangeDisplay::update` | nome, valor, botão + e o custo ("Max" com custo 0); o + só com pontos que bastem. Falta o `quickStats` (vários cliques de uma vez, `:86`) e o desconto antes da resposta (de propósito) |
 
+## Mini mapa (`addons/manaGlade/ui/tmwMinimap.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| `TmwMinimap._textureOf` | `gui/windows/minimap.cpp:118` `Minimap::setMap` | a propriedade `minimap` e, sem ela, `graphics/minimaps/<id>.png`. Sem imagem, o ManaVerse esconde a janela; nós a montamos (`TmxMap.renderMinimap`). Falta o mapa das paredes (`showExtMinimaps`) |
+| `TmwMinimap._origin`, `_pixelsPerTile` | `gui/windows/minimap.cpp:269` `Minimap::draw2` e `:219` | a rolagem com o jogador, presa às beiradas, e a escala da imagem. Faltam os pontos dos outros seres e do grupo |
+
 ## Morte do jogador (`addons/manaGlade/ui/tmwDeathNotice.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |

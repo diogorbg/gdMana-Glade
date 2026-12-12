@@ -55,6 +55,8 @@ const FLIP_D := 0x20000000
 const GID_MASK := 0x1FFFFFFF
 ## O animation-delay do ManaVerse é em ticks de 10 ms.
 const TICK := 0.01
+## Quantos pixels do mini mapa tem cada tile (por lado), como nos do TMW.
+const MINIMAP_SCALE := 2
 
 
 ## Nó de XML lido pelo readXml.
@@ -287,6 +289,69 @@ func cellCenter(cell: Vector2i) -> Vector2:
 ## Tile em que fica o ponto [param pos] (coordenadas do mapa).
 func cellAt(pos: Vector2) -> Vector2i:
 	return Vector2i((pos / Vector2(tileSize)).floor())
+
+
+## O mapa visto de longe, em tons de cinza: as camadas visíveis (menos a de
+## colisão), com MINIMAP_SCALE pixels por tile. null = sem mapa.
+func renderMinimap() -> Image:
+	if mapSize == Vector2i.ZERO:
+		return null
+	var result := Image.create_empty(mapSize.x * MINIMAP_SCALE, mapSize.y * MINIMAP_SCALE, false, Image.FORMAT_RGBA8)
+	var atlases: Dictionary[int, Image] = {}
+	for layer in layers:
+		if layer == collision or not layer.visible:
+			continue
+		var tiles := {}  # [fonte, coords, alternativo] → Image
+		for cell in layer.get_used_cells():
+			var sourceId := layer.get_cell_source_id(cell)
+			var key := [sourceId, layer.get_cell_atlas_coords(cell), layer.get_cell_alternative_tile(cell)]
+			var tile: Image = tiles.get(key)
+			if tile == null:
+				var source := tileSet.get_source(sourceId) as TileSetAtlasSource
+				if not atlases.has(sourceId):
+					atlases[sourceId] = _imageOf(source.texture)
+				tile = _shrinkTile(atlases[sourceId], source.get_tile_texture_region(key[1]), key[2], layer.modulate.a)
+				tiles[key] = tile
+			# o tile alto sobe a partir da célula, como no mapa
+			var pos := Vector2i(cell.x, cell.y + 1) * MINIMAP_SCALE - Vector2i(0, tile.get_height())
+			result.blend_rect(tile, Rect2i(Vector2i.ZERO, tile.get_size()), pos)
+	result.convert(Image.FORMAT_L8)
+	return result
+
+
+static func _imageOf(texture: Texture2D) -> Image:
+	var image := texture.get_image()
+	if image.is_compressed():
+		image.decompress()
+	image.clear_mipmaps()
+	image.convert(Image.FORMAT_RGBA8)
+	return image
+
+
+## O tile [param region] do [param atlas] na escala do mini mapa: cada pixel é a
+## média dos que ele cobre.
+func _shrinkTile(atlas: Image, region: Rect2i, alternative: int, opacity: float) -> Image:
+	var tile := atlas.get_region(region)
+	if alternative & TileSetAtlasSource.TRANSFORM_TRANSPOSE:
+		tile.rotate_90(CLOCKWISE)
+		tile.flip_x()
+	if alternative & TileSetAtlasSource.TRANSFORM_FLIP_H:
+		tile.flip_x()
+	if alternative & TileSetAtlasSource.TRANSFORM_FLIP_V:
+		tile.flip_y()
+	# na média, o pixel transparente não pode pesar na cor
+	tile.premultiply_alpha()
+	var small := (tile.get_size() * MINIMAP_SCALE / tileSize).max(Vector2i.ONE)
+	# sem os mipmaps já prontos, a trilinear da Godot vira bilinear (sem média)
+	tile.generate_mipmaps()
+	tile.resize(small.x, small.y, Image.INTERPOLATE_TRILINEAR)
+	tile.clear_mipmaps()
+	for y in small.y:
+		for x in small.x:
+			var color := tile.get_pixel(x, y)
+			if color.a > 0.0:
+				tile.set_pixel(x, y, Color(color.r / color.a, color.g / color.a, color.b / color.a, color.a * opacity))
+	return tile
 
 
 func _addTileset(node: XmlNode, dir: String) -> bool:

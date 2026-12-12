@@ -7,9 +7,10 @@ extends Node2D
 ##   $Cliente.enter(LocalSession.new(p1))
 ##
 ## Teclas: a roda dá zoom, + e - também (em pixels exatos), 0 volta ao zoom
-## padrão, I mostra o inventário, F2 os atributos, F3 as skills, F11 liga a
-## tela cheia e o Esc fecha a loja, sai da tela cheia, ou tira a seleção e
-## desliga o automático. Os atalhos são da TmwShortcuts, e o resto, do TmwControl.
+## padrão, I mostra o inventário, F2 os atributos, F3 as skills, M o mini mapa
+## (segurada, só até soltar), F11 liga a tela cheia e o Esc fecha a loja, sai da
+## tela cheia, ou tira a seleção e desliga o automático. Os atalhos são da
+## TmwShortcuts, e o resto, do TmwControl.
 ## Os botões no alto, à direita (Interface/Buttons), fazem o mesmo que as teclas.
 
 ## O mapa em que o jogador está foi carregado, com os seres.
@@ -25,6 +26,8 @@ const ZOOM_DEFAULT := 2.0
 ## Os zooms do + e do -: cada pixel do mapa vira um número inteiro de pixels da
 ## tela (ou o contrário).
 const ZOOM_PIXEL: Array[float] = [0.125, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
+## Entre o mini mapa e o inventário, que fica embaixo dele, em pixels.
+const PANEL_GAP := 8.0
 
 ## Carrega o mapa pela cena montada (SCENE), se ela existe; desligado, monta na
 ## hora pelo .tmx. Para comparar o tempo da troca de mapa.
@@ -48,6 +51,7 @@ const ZOOM_PIXEL: Array[float] = [0.125, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0
 @onready var skills: TmwSkillWindow = $Interface/Skills
 @onready var shop: TmwShop = $Interface/Shop
 @onready var shortcuts: TmwShortcuts = $Interface/Shortcuts
+@onready var minimap: TmwMinimap = $Interface/Minimap
 @onready var fullscreenButton: CheckButton = $Interface/Buttons/Fullscreen
 
 ## O jogador como o cliente o vê (null = ainda não entrou).
@@ -76,6 +80,8 @@ func _ready() -> void:
 	skills.castSpell = control.castSpell
 	pageBox.markdown.imageOf = pageImage
 	_setupButtons()
+	minimap.visibility_changed.connect(_placeInventory)
+	_placeInventory()
 
 
 ## As imagens das páginas: o ícone do item ("item:<id>") ou da skill
@@ -92,6 +98,7 @@ func enter(newSession: PlayerSession) -> void:
 	mobMemory.savePath = mobsFile
 	mobMemory.setup(session, view, world)
 	control.setup(session)
+	minimap.setup(map, player, control)
 	inventory.setup(session)
 	stats.setup(session)
 	skills.setup(session)
@@ -154,6 +161,7 @@ func _loadMap() -> void:
 	world.build()
 	loadTime = Vector2(mapEnd - start, Time.get_ticks_usec() - mapEnd) / 1000.0
 	_placePlayer()
+	minimap.refresh()
 	mapLoaded.emit()
 
 
@@ -172,6 +180,7 @@ func _setupButtons() -> void:
 	_toggleWindow($Interface/Buttons/InventoryButton, inventory)
 	_toggleWindow($Interface/Buttons/StatsButton, stats)
 	_toggleWindow($Interface/Buttons/SkillsButton, skills)
+	_toggleWindow($Interface/Buttons/MapButton, minimap)
 	($Interface/Buttons/ZoomOut as Button).pressed.connect(_zoomPixel.bind(-1))
 	($Interface/Buttons/ZoomDefault as Button).pressed.connect(_zoomDefault)
 	($Interface/Buttons/ZoomIn as Button).pressed.connect(_zoomPixel.bind(1))
@@ -197,6 +206,11 @@ func _toggleWindow(button: Button, window: Control) -> void:
 	window.visibility_changed.connect(func() -> void: button.set_pressed_no_signal(window.visible))
 
 
+## O inventário sobe para o lugar do mini mapa quando ele não está na tela.
+func _placeInventory() -> void:
+	inventory.setTop(minimap.offset_bottom + PANEL_GAP if minimap.visible else minimap.offset_top)
+
+
 # A interface e o controle recebem antes (são filhos).
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
@@ -206,6 +220,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_zoomBy(2.0 if event.alt_pressed else 1.25)
 			MOUSE_BUTTON_WHEEL_DOWN:
 				_zoomBy(0.5 if event.alt_pressed else 0.8)
+	elif event is InputEventKey and event.physical_keycode == KEY_M and not event.echo:
+		minimap.setKey(event.pressed)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_0, KEY_KP_0:

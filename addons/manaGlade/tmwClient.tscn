@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://addons/manaGlade/tmwMobMemory.gd" id="16_memory"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwMobPanel.tscn" id="17_mob"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwAutoNotice.tscn" id="18_auto"]
+[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwMinimap.gd" id="19_minimap"]
 
 [node name="TmwClient" type="Node2D"]
 script = ExtResource("1_client")
@@ -85,6 +86,13 @@ focus_mode = 0
 toggle_mode = true
 text = "Skills (F3)"
 
+[node name="MapButton" type="Button" parent="Interface/Buttons"]
+layout_mode = 2
+tooltip_text = "Hold M to show the map only until you release it"
+focus_mode = 0
+toggle_mode = true
+text = "Map (M)"
+
 [node name="ZoomOut" type="Button" parent="Interface/Buttons"]
 auto_translate_mode = 2
 custom_minimum_size = Vector2(32, 0)
@@ -126,6 +134,18 @@ text = "Full screen (F11)"
 [node name="MobPanel" parent="Interface" instance=ExtResource("17_mob")]
 
 [node name="AutoNotice" parent="Interface" instance=ExtResource("18_auto")]
+
+[node name="Minimap" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -208.0
+offset_top = 48.0
+offset_right = -8.0
+offset_bottom = 208.0
+grow_horizontal = 0
+script = ExtResource("19_minimap")
 
 [node name="Inventory" parent="Interface" instance=ExtResource("6_inventory")]
 

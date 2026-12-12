@@ -1629,6 +1629,14 @@ msgstr ""
 msgid "Full screen (F11)"
 msgstr ""
 
+#: addons/manaGlade/tmwClient.tscn
+msgid "Map (M)"
+msgstr ""
+
+#: addons/manaGlade/tmwClient.tscn
+msgid "Hold M to show the map only until you release it"
+msgstr ""
+
 #: addons/manaGlade/tmwSplashText.gd:91
 msgid "dodge"
 msgstr ""
