@@ -411,7 +411,7 @@ func listCopies() -> void:
 ##   entrar na de outro NPC, rearma).
 ## Conversando, não toca em nada. Chegar num tile pelo warp não conta: quem
 ## cai em cima de um warp ou de uma área só a toca depois de andar.
-## Andar acaba a invencibilidade (como o clif_parse_WalkToXY).
+## Andar acaba a invencibilidade (como o clif_parse_WalkToXY) e levanta.
 ## O tile de parede (ou fora do mapa) é recusado: o jogador continua no
 ## anterior para o servidor (Map.isWall; avisa uma vez por tile recusado).
 func moveTo(to: Vector2i) -> void:
@@ -425,6 +425,7 @@ func moveTo(to: Vector2i) -> void:
 	cell = to
 	_movedAt = Time.get_ticks_msec()
 	endInvincible()
+	stand()
 	if shop and map and not map.isNpcNear(shop.npcId, cell): closeShop()
 	var node := map.touchAt(to) if map else null
 	if not node:

@@ -38,7 +38,7 @@ A sua chance contra cada monstro daqui está em [Monstros](page:guiaMonstros).
 ## Recuperar e morrer
 
 - Parado, você recupera um pouco de vida a cada 6 segundos. Andar recomeça a
-  contagem.
+  contagem. Sentado (`X`), a vida e a mana voltam duas vezes mais rápido.
 - Comidas e bebidas curam na hora. Veja a [tabela](page:itens).
 - Quem morre volta com metade da vida.
 - Do nível 20 em diante, morrer também custa experiência: metade do que o nível

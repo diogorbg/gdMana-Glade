@@ -1,6 +1,6 @@
 class_name TmwWholeMap
 extends TmwMinimap
-## O mapa inteiro, grande, no centro da tela, enquanto a tecla está segurada. O
+## O mapa inteiro, grande, no centro da tela, enquanto uma das teclas está segurada. O
 ## resto é como no [TmwMinimap]: a imagem, o ponto do jogador e o clique.
 
 ## A tecla foi só tocada (o TmwClient mostra ou esconde o mini mapa).
@@ -25,7 +25,15 @@ func refresh() -> void:
 	_fit()
 
 
-## A tecla desceu ou subiu.
+## A tecla que só mostra o mapa desceu ou subiu: abre na hora, sem o toque.
+func hold(pressed: bool) -> void:
+	if not pressed:
+		_release()
+	elif _texture:
+		show()
+
+
+## A tecla que também tem o toque desceu ou subiu.
 func setKey(pressed: bool) -> void:
 	if pressed:
 		_keyAt = Time.get_ticks_msec()

@@ -81,6 +81,8 @@ func setup(session: PlayerSession, view: WorldView) -> void:
 	session.died.connect(player.die)
 	session.respawned.connect(player.revive)
 	session.respawned.connect(_endBattle)
+	session.sitChanged.connect(player.setSitting)
+	session.expGained.connect(_onExpGained)
 	session.leveledUp.connect(_onLeveledUp)
 	session.pickedUp.connect(_onPickedUp)
 	session.pickupFailed.connect(_onPickupFailed)
@@ -375,6 +377,7 @@ func _onEntered() -> void:
 	for item in positions:
 		player.equip(item, positions[item])
 	player.setForm(_session.transformMob)
+	player.setSitting(_session.sitting)
 	_refreshBars()
 
 
@@ -416,6 +419,10 @@ func _onMessaged(text: String) -> void:
 		_message.queue_free()
 	_message = TmwSplashText.still(text, TmwSplashText.COLOR_MESSAGE)
 	_splash(_message, player.position + OVER_HEAD)
+
+
+func _onExpGained(amount: int) -> void:
+	_notice(tr('+%d exp') % amount, TmwSplashText.COLOR_EXP)
 
 
 func _onLeveledUp(level: int) -> void:

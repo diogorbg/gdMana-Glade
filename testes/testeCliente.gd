@@ -55,6 +55,7 @@ func _ready() -> void:
 	await _andar()
 	await _conversa()
 	await _combate()
+	await _sentar()
 	await _preferencia()
 	await _itens()
 	await _inventario()
@@ -394,6 +395,8 @@ func _combate() -> void:
 	checa(selecionado() == null, 'o morto sai da seleção')
 	var numeros := Array(textos).filter(func(t: String) -> bool: return t.is_valid_int() or t == 'errou')
 	checa(not numeros.is_empty(), 'os números do dano aparecem %s' % [numeros])
+	checa(await ate(func() -> bool: return Array(textos).any(func(t: String) -> bool: return t.begins_with('+') and t.ends_with(' exp')), 3.0),
+			'e a exp ganha')
 
 	# o automático passa de um ao outro e desliga
 	var a := (await criarMob(VERME, CAMPO + Vector2i(3, 2))).id
@@ -403,6 +406,48 @@ func _combate() -> void:
 	checa(await ate(func() -> bool: return not servidor().mobs.has(a) and not servidor().mobs.has(b), 60.0), 'o automático mata os dois')
 	checa(await ate(func() -> bool: return not (da('AutoNotice') as Control).visible, 10.0), 'e desliga sem mais nenhum')
 	await limparMobs()
+
+
+## O X, a vida que volta em dobro e o que levanta.
+func _sentar() -> void:
+	print('== Sentar ==')
+	await levar(CAMPO)
+	var corpo := cliente.player.body
+	var volta := func() -> int:
+		p1.hp = 1
+		p1._hpSub = 0
+		p1._naturalHeal(PlayerServer.NATURAL_HEAL_HP_INTERVAL)
+		return p1.hp - 1
+	await segundos(0.5) # parado, para o servidor
+	checa(volta.call() == p1.nhealHp, 'de pé, a vida volta %d a cada 6 s' % p1.nhealHp)
+	await acao('sit')
+	await quadros(2)
+	checa(p1.sitting and corpo.action == 'sit', 'o X senta')
+	checa(volta.call() == p1.nhealHp * 2, 'sentado, o dobro')
+	await acao('sit')
+	await quadros(2)
+	checa(not p1.sitting and corpo.action == 'stand', 'o X de novo levanta')
+
+	await acao('sit')
+	Input.action_press('move_left')
+	await quadros(3)
+	Input.action_release('move_left')
+	checa(not p1.sitting, 'andar levanta')
+	await quadros(2)
+	p1.hp = p1.maxHp
+	await acao('sit')
+	p1.takeDamage(1)
+	checa(not p1.sitting, 'o golpe levanta')
+	var mob := await criarMob(VERME, p1.cell + Vector2i(1, 0))
+	await acao('sit')
+	var sentou := p1.sitting
+	await cliqueNo(mobDe(mob.id), MOUSE_BUTTON_RIGHT)
+	checa(await ate(func() -> bool: return p1.attackTarget() == mob) and sentou and not p1.sitting, 'atacar levanta')
+	await acao('sit')
+	checa(p1.sitting and p1.attackTarget() == null, 'e sentar para o ataque')
+	await acao('sit')
+	await limparMobs()
+	p1.hp = p1.maxHp
 
 
 ## Quem a ação attack escolhe entre vários monstros.

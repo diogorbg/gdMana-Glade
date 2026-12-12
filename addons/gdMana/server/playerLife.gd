@@ -24,6 +24,8 @@ var invincibleUntil := 0
 var transformMob := 0
 var transformEnds := 0
 var transformHpLeft := 0
+## Sentado (sit): a vida e a mana voltam no dobro da velocidade. Não se salva.
+var sitting := false
 ## O NPC (npcId) em cuja área de toque o jogador está e que já rodou o
 ## _onTouch: o areanpc_id do eAthena ('' = nenhum).
 var _touchedNpc := ''
@@ -72,6 +74,7 @@ const INVINCIBLE_TIME := 5000
 ## Diferente de lá, não para o jogador: quem anda é o cliente.
 func takeDamage(amount: int) -> void:
 	if isDead() or amount <= 0: return
+	stand()
 	# para no 0: o cliente não vê a vida negativa (statusChanged)
 	hp = maxi(hp - amount, 0)
 	if transformHpLeft > 0:
@@ -82,6 +85,7 @@ func takeDamage(amount: int) -> void:
 ## A parte da morte do pc_damage.
 func _die() -> void:
 	hp = 0
+	stand()
 	if baseLevel >= DEATH_PENALTY_LEVEL:
 		var before := baseExp
 		# como no C, a conta é em double e corta para inteiro
@@ -208,13 +212,14 @@ const WALK_STEP := 150
 ## e cada NATURAL_HEAL_HP_INTERVAL dele devolve nhealHp de vida. Andar zera a
 ## conta da vida (o walktimer), mas não a da mana, que devolve nhealSp a cada
 ## NATURAL_HEAL_SP_INTERVAL. Com a vida (ou a mana) cheia, a conta dela zera.
-## Morto, nada volta. Ainda não há o peso (o natural_heal_weight_rate: lá, com
-## metade do peso máximo, nada volta), sentar (que dobra) nem os estados.
+## Sentado, o tempo conta em dobro. Morto, nada volta. Ainda não há o peso (o natural_heal_weight_rate: lá, com
+## metade do peso máximo, nada volta) nem os estados.
 func _naturalHeal(diff: int) -> void:
 	if isDead():
 		_hpSub = 0
 		_spSub = 0
 		return
+	if sitting: diff *= 2
 	if hp >= maxHp or _isWalking():
 		_hpSub = 0
 	else:
@@ -241,6 +246,23 @@ func _naturalHeal(diff: int) -> void:
 ## Se o jogador está andando (o walktimer do eAthena), pelo último moveTo.
 func _isWalking() -> bool:
 	return Time.get_ticks_msec() - _movedAt < WALK_STEP * 2
+
+# --- Sentar -----------------------------------------------------------------
+
+## O sentar do cliente (o pc_setsit do eAthena). Andar, atacar, levar dano e
+## morrer levantam; o warp não. Devolve se está sentado.
+func sit() -> bool:
+	if not _canAct('sit'): return false
+	if not sitting:
+		sitting = true
+		sitChanged.emit(true)
+	return true
+
+## Levanta (o pc_setstand).
+func stand() -> void:
+	if not sitting: return
+	sitting = false
+	sitChanged.emit(false)
 
 # --- Warp -----------------------------------------------------------------
 

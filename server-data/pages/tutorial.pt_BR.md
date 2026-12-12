@@ -8,7 +8,7 @@ Boas-vindas, **{player}**!
 2. Espere ele cair e pegue os itens do chão com `Z`.
 3. Com a vida baixa:
    - use uma ![](item:535) Maçã;
-   - ou fique parado até ela voltar.
+   - ou sente com `X` até ela voltar.
 
 ## Teclas
 

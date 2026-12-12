@@ -24,6 +24,10 @@ signal equipChanged(item: int, pos: int, equipped: bool)
 signal died
 signal respawned
 signal leveledUp(level: int)
+## O jogador ganhou [param amount] de exp do nível.
+signal expGained(amount: int)
+## O jogador sentou ou levantou (sitting).
+signal sitChanged(sitting: bool)
 ## O item veio do chão.
 signal pickedUp(item: int, amount: int)
 ## O item do chão não veio: [param reason] diz por quê.
@@ -112,6 +116,8 @@ const JOB_LEVEL_VAR := 'jobLevel'
 ## O nome do jogador, que o identifica nos golpes do WorldChannel.
 var playerName := ''
 var female := false
+## Sentado, a vida e a mana voltam mais rápido.
+var sitting := false
 ## O status, por Stat (ver getStat).
 var stats: Dictionary[int, int] = {}
 ## O inventário: a quantidade de cada item, pelo id (só > 0).
@@ -189,6 +195,10 @@ func shopMoneyAmount() -> int: return items.get(shopMoney, 0) if shopMoney else 
 ## Golpeia o monstro até o stopAttack, ou até ele sair do alcance.
 @abstract func attack(mobId: int) -> void
 @abstract func stopAttack() -> void
+## Senta, ou levanta (sitChanged). O servidor também levanta quem anda, ataca,
+## leva dano ou morre.
+@abstract func sit() -> void
+@abstract func stand() -> void
 ## Pega o item do chão (pickedUp ou pickupFailed).
 @abstract func takeItem(floorId: int) -> void
 @abstract func dropItem(item: int, amount: int) -> void
@@ -263,6 +273,10 @@ func setSpellCast(word: String, msDelay: int) -> void:
 	castEnd = Time.get_ticks_msec() + msDelay
 	castDelay = msDelay
 	spellCast.emit(word, msDelay)
+
+func setSitting(on: bool) -> void:
+	sitting = on
+	sitChanged.emit(on)
 
 func setTransform(mobClass: int) -> void:
 	transformMob = mobClass

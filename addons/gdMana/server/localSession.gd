@@ -30,6 +30,7 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	for effect in effects:
 		effectEnds[effect] = Time.get_ticks_msec() + player.effectTimeLeft(effect)
 	transformMob = player.transformMob
+	sitting = player.sitting
 	chatChannels = Registry.chatChannels.duplicate()
 	castEnd = player.castUntil # o mesmo relógio
 	castDelay = castTimeLeft()
@@ -47,6 +48,8 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	player.died.connect(died.emit)
 	player.respawned.connect(respawned.emit)
 	player.leveledUp.connect(leveledUp.emit)
+	player.expGained.connect(expGained.emit)
+	player.sitChanged.connect(setSitting)
 	player.pickedUp.connect(pickedUp.emit)
 	player.pickupFailed.connect(pickupFailed.emit)
 	player.messaged.connect(messaged.emit)
@@ -72,6 +75,8 @@ func _onVarChanged(varName: String, value: Variant) -> void:
 func moveTo(cell: Vector2i) -> void: player.moveTo(cell)
 func attack(mobId: int) -> void: player.attack(mobId)
 func stopAttack() -> void: player.stopAttack()
+func sit() -> void: player.sit()
+func stand() -> void: player.stand()
 func takeItem(floorId: int) -> void: player.takeItem(floorId)
 func dropItem(item: int, amount: int) -> void: player.dropItem(item, amount)
 func unequip(item: int) -> void: player.unequip(item)

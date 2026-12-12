@@ -8,7 +8,7 @@ extends Node2D
 ##
 ## Teclas: as janelas ficam nas do ManaVerse (F2 atributos, F3 inventário, F5
 ## skills, F6 mini mapa, e segurado o mapa inteiro, F7 chat, F8 barra de atalhos,
-## F10 depurador). A roda dá zoom, + e - também (em pixels exatos), 0 volta ao
+## F12 depurador), e o Tab segurado também mostra o mapa inteiro. A roda dá zoom, + e - também (em pixels exatos), 0 volta ao
 ## zoom padrão, Enter abre o chat, F11 liga a tela cheia e o Esc fecha a loja, sai
 ## da tela cheia, ou tira a seleção e desliga o automático. Os atalhos são da
 ## TmwShortcuts, e o resto, do TmwControl.
@@ -271,6 +271,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_zoomBy(0.5 if event.alt_pressed else 0.8)
 	elif event is InputEventKey and event.physical_keycode == KEY_F6 and not event.echo:
 		wholeMap.setKey(event.pressed)
+	elif event is InputEventKey and event.physical_keycode == KEY_TAB and not event.echo:
+		wholeMap.hold(event.pressed and not event.alt_pressed)  # o Alt + Tab é do sistema
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_0, KEY_KP_0:
@@ -292,7 +294,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				chat.toggle()
 			KEY_F8:
 				_showBar(not _barOn)
-			KEY_F10:
+			KEY_F12:
 				chat.toggle(TmwChat.DEBUG)
 			KEY_F11:
 				setFullscreen(not isFullscreen())

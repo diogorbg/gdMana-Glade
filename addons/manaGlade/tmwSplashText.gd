@@ -22,6 +22,7 @@ const COLOR_PLAYER_MISS := Color('#ffff00')
 ## O item pego (o PICKUP_INFO do ManaVerse).
 const COLOR_PICKUP := Color('#28dc28')
 const COLOR_LEVEL := Color.GOLD
+const COLOR_EXP := Color('#ffff00')
 ## O aviso do servidor, que no ManaVerse vai para o chat.
 const COLOR_MESSAGE := Color.WHITE
 

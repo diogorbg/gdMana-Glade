@@ -1634,7 +1634,7 @@ msgid "Map (F6)"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
-msgid "Hold F6 to see the whole map"
+msgid "Hold Tab or F6 to see the whole map"
 msgstr ""
 
 #: addons/manaGlade/tmwSplashText.gd:91
@@ -1643,6 +1643,10 @@ msgstr ""
 
 #: addons/manaGlade/tmwSplashText.gd:91
 msgid "miss"
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "+%d exp"
 msgstr ""
 
 #: addons/manaGlade/tmwWorld.gd:383

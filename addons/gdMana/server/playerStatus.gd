@@ -227,6 +227,7 @@ func getExp(base: int) -> void:
 		base = int(base * 0.9)
 	baseExp = maxi(baseExp + base, 0)
 	debugVar('%s: exp %d -> %d' % [playerName, antes, baseExp])
+	if base > 0: expGained.emit(base)
 	while _checkBaseLevelUp(): pass
 
 ## O pc_checkbaselevelup: com a exp do nível, sobe um: a exp dele sai, o

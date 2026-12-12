@@ -19,6 +19,7 @@ func attack(mobId: int) -> bool:
 	var mob := map.getMob(mobId) if map else null
 	if not mob or mob.isDead() or mob.master or not _canAct('attack'): return false
 	endInvincible()
+	stand() # o original deixa atacar sentado
 	var now := Time.get_ticks_msec()
 	var wait := _canAttackAt - now
 	_attackMob = mob
@@ -38,6 +39,12 @@ func attackTarget() -> Mob:
 ## Pegar um item para o ataque (o pc_stopattack do pc_takeitem).
 func takeItem(floorId: int) -> bool:
 	if not super(floorId): return false
+	stopAttack()
+	return true
+
+## Sentar também.
+func sit() -> bool:
+	if not super(): return false
 	stopAttack()
 	return true
 

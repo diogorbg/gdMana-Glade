@@ -6,7 +6,7 @@ extends Node2D
 ## em docs/cliente-tmwBr.md, "O controle".
 ##   control.setup(session)     # uma vez, antes do session.enter(...)
 ##
-## Usa as ações move_*, interact, attack e pickup do projeto. Na cena, fica antes
+## Usa as ações move_*, interact, attack, pickup e sit do projeto. Na cena, fica antes
 ## da interface, que assim recebe as teclas e os cliques primeiro (a
 ## TmwShortcuts fica com os botões do controle quando o LT está apertado).
 
@@ -124,6 +124,8 @@ func _physics_process(_delta: float) -> void:
 	var walking := player.isWalkingByInput()
 	if walking:
 		cancel()
+	if _session.sitting and (walking or player.isFollowingPath()):
+		_session.stand()
 	# o servidor decide se o tile é de um warp (e aí a troca de mapa já começou)
 	_session.moveTo(map.cellAt(player.position))
 	if isFree():
@@ -228,6 +230,16 @@ func castSpell(word: String) -> void:
 			and is_instance_valid(selected) and selected is TmwMob:
 		mobId = (selected as TmwMob).mobId
 	_session.castSpell(word, '', mobId)
+
+
+## Senta (parando o que ia fazer) ou levanta.
+func toggleSit() -> void:
+	if _session.sitting:
+		_session.stand()
+	elif not player.isWalkingByInput():
+		cancel()
+		player.stop()
+		_session.sit()
 
 
 ## Esquece o que o jogador ia fazer: o alvo (e para o ataque), os botões
@@ -542,6 +554,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_skipped.clear()
 		_takeNear()
+	elif event.is_action_pressed('sit') and isFree():
+		get_viewport().set_input_as_handled()
+		toggleSit()
 	elif event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		# consumido: o picking de física (que vem depois) não recebe o clique. Os
 		# seres só dizem se o mouse está em cima (TmwBeing.hovered).

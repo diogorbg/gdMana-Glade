@@ -75,7 +75,8 @@ O cliente só conhece a `PlayerSession`, o `WorldChannel` e o `DialogChannel` (`
 |---|---|---|
 | `moveTo(cell)` | `0x0085` | resposta em `0x0087` |
 | `talk(npcId)` | `0x0090` | |
-| `attack(mobId)` | `0x0089`, ação 7 (contínuo; 0 = um golpe, 2 = sentar, 3 = levantar) | |
+| `attack(mobId)` | `0x0089`, ação 7 (contínuo; 0 = um golpe) | |
+| `sit()`, `stand()` | `0x0089`, ação 2 e 3 | resposta em `0x008a`, com o mesmo número no tipo |
 | `stopAttack()` | `0x0118` | o tmw-mcp não monta este |
 | `takeItem(floorId)` | `0x009f` | resposta em `0x00a0`, com o motivo da recusa |
 | `dropItem`, `equip`, `unequip`, `useItem` | `0x00a2`, `0x00a9`, `0x00ab`, `0x00a7` | levam a **posição no inventário**, e não o id do item |
@@ -90,6 +91,8 @@ O cliente só conhece a `PlayerSession`, o `WorldChannel` e o `DialogChannel` (`
 | `setItem` | `0x01ee` (lista) e `0x00a0`, `0x00af`, `0x01c8` (mudanças) |
 | `setEquip` | `0x00a4` (lista), `0x00aa`, `0x00ac` e, só para a flecha, `0x013c` |
 | `pickedUp`, `pickupFailed` | `0x00a0` (o `pickup_fail`) |
+| `setSitting` | `0x008a`, tipo 2 (sentou) ou 3 (levantou). Quem anda ou leva dano levanta sem aviso |
+| `expGained` | não vem: é a diferença do `SP_BASEEXP` no `0x00b1` (na subida de nível, somando a exp que o nível pedia) |
 | `died` | `0x0080` com o id do jogador e motivo 1 |
 
 **O mapa (`WorldChannel`)**

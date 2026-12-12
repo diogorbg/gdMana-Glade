@@ -38,7 +38,7 @@ Your chance against each monster around here is in [Monsters](page:guiaMonstros)
 ## Recovering and dying
 
 - While standing still, you recover a little HP every 6 seconds. Walking restarts the
-  count.
+  count. While sitting (`X`), HP and mana come back twice as fast.
 - Food and drinks heal instantly. See the [table](page:itens).
 - If you die, you come back with half your HP.
 - From level 20 on, dying also costs experience: half of what the whole level requires.

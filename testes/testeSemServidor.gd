@@ -88,6 +88,8 @@ class SessaoFalsa extends PlayerSession:
 		golpeEm = Time.get_ticks_msec()
 
 	func stopAttack() -> void: atacando = 0
+	func sit() -> void: setSitting(true)
+	func stand() -> void: setSitting(false)
 
 	## O relógio do "servidor" (a cena chama a cada quadro).
 	func passar() -> void:
@@ -97,6 +99,7 @@ class SessaoFalsa extends PlayerSession:
 		mundo.showPlayerHit(playerName, atacando, DANO, WorldChannel.Hit.NORMAL, INTERVALO)
 		if vidaMob > 0: return
 		mundo.showMobDeath(atacando)
+		expGained.emit(12)
 		atacando = 0
 		mundo.showFloorItem({'id': 1, 'item': FLECHA, 'amount': 2, 'cell': tile + Vector2i(1, 3), 'sub': Vector2i(8, 8)})
 
@@ -211,6 +214,7 @@ func _ready() -> void:
 	await _miniMapa()
 	await _chat()
 	_teclas()
+	await _sentar()
 
 	c.goTo(cliente.world.npcs['npc'], TmwControl.Action.TALK)
 	checa(await ate(func() -> bool: return cliente.dialogBox.visible), 'vai até o NPC e conversa')
@@ -424,6 +428,10 @@ func _miniMapa() -> void:
 			await ate(func() -> bool: return sessao.tile == INICIO and not cliente.player.isFollowingPath())
 		apertar(KEY_F6, [false])
 		checa(not inteiro.visible and mini.visible == aberto, 'até soltar, e o mini mapa fica como estava')
+		apertar(KEY_TAB, [true])
+		checa(inteiro.visible, 'o Tab segurado também abre o mapa inteiro, na hora')
+		apertar(KEY_TAB, [false])
+		checa(not inteiro.visible and mini.visible == aberto, 'até soltar, sem mexer no mini mapa')
 
 	for i in 40: sessao.setItem(5000 + i, 1)
 	await quadros(3)
@@ -559,12 +567,12 @@ func _teclas() -> void:
 	checa(abertas.call() == antes, 'o I e o M não abrem nada')
 
 	var chat := cliente.chat
-	apertar(KEY_F10)
-	checa(chat.isOpen() and chat._channel == TmwChat.DEBUG, 'o F10 abre o chat no Depurador')
+	apertar(KEY_F12)
+	checa(chat.isOpen() and chat._channel == TmwChat.DEBUG, 'o F12 abre o chat no Depurador')
 	apertar(KEY_F8)
 	checa(not cliente.shortcuts.visible, 'com ele aberto, o F8 não traz a barra de atalhos')
-	apertar(KEY_F10)
-	checa(not chat.isOpen() and not cliente.shortcuts.visible, 'o F10 fecha, e a barra fica como o F8 deixou')
+	apertar(KEY_F12)
+	checa(not chat.isOpen() and not cliente.shortcuts.visible, 'o F12 fecha, e a barra fica como o F8 deixou')
 	apertar(KEY_F8)
 	checa(cliente.shortcuts.visible, 'e volta com ele')
 	chat._select('')
@@ -572,6 +580,23 @@ func _teclas() -> void:
 	var aberto := chat.isOpen() and chat._channel == ''
 	apertar(KEY_F7)
 	checa(aberto and not chat.isOpen(), 'o F7 abre e fecha o chat')
+
+
+func _sentar() -> void:
+	var jogador := cliente.player
+	cliente.control.walkTo(INICIO + Vector2i(3, 0))
+	await quadros(5)
+	apertar(KEY_X)
+	await quadros(2)
+	checa(sessao.sitting and jogador.body.action == 'sit' and not jogador.isFollowingPath(), 'o X para o jogador e senta')
+	apertar(KEY_X)
+	await quadros(2)
+	checa(not sessao.sitting and jogador.body.action == 'stand', 'e levanta')
+	apertar(KEY_X)
+	cliente.control.walkTo(INICIO)
+	await quadros(2)
+	checa(not sessao.sitting and jogador.body.action == 'walk', 'andar também levanta')
+	checa(await ate(func() -> bool: return sessao.tile == INICIO and not jogador.isFollowingPath()), 'e ele segue o caminho')
 
 
 ## As janelas como ficaram, num cliente aberto depois.

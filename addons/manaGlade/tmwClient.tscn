@@ -94,7 +94,7 @@ text = "Skills (F5)"
 
 [node name="MapButton" type="Button" parent="Interface/Buttons"]
 layout_mode = 2
-tooltip_text = "Hold F6 to see the whole map"
+tooltip_text = "Hold Tab or F6 to see the whole map"
 focus_mode = 0
 toggle_mode = true
 text = "Map (F6)"

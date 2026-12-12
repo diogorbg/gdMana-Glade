@@ -87,6 +87,14 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `TmwSplashText.rising` | `particle/particleengine.cpp:310` `ParticleEngine::addTextRiseFadeOutEffect` | a velocidade 0,5 para cima, a gravidade 0,0015, 3 s de vida e 1 s de fade. O `still` é o mesmo, parado (nosso) |
 | a fila do `TmwWorld._notice` | `being/localplayer.cpp:300` (o `LocalPlayer::logic`) e `:1127` `addMessageToQueue` | um aviso a cada 30 passos (0,3 s), até 20 na fila, saindo de `mPixelY - 48` (o `OVER_HEAD`) |
 
+| `TmwWorld._onExpGained` | `being/localplayer.cpp:1302` `LocalPlayer::attributeChanged` e `:1256` `addXpMessage` | o texto que sobe, no amarelo do `EXP_INFO`. Lá sai da diferença da exp, e não aparece no golpe que sobe de nível; o nosso vem do servidor (`expGained`). Falta a exp da profissão |
+
+## Sentar (`addons/manaGlade/tmwControl.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| `TmwControl.toggleSit` | `being/localplayer.cpp:766` `LocalPlayer::toggleSit` | senta parado e levanta. Lá a tecla é o S (nosso `move_down`), quem anda não senta, e quem está sentado não anda (`canMove`, `:2907`) |
+
 ## Atributos (`addons/manaGlade/ui/tmwStats.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
@@ -111,7 +119,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| as teclas F do `TmwClient._unhandled_input` | `input/inputactionmap.h:597` a `:727` (`keyWindowHelp` a `keyWindowEmoteBar`) | F2, F3, F5, F6, F7, F8 e F10. O F10 abre a aba Depurador, e não a janela de debug. Faltam F1, F4, F9 e F12; o F11 (social) é a nossa tela cheia |
+| as teclas F do `TmwClient._unhandled_input` | `input/inputactionmap.h:597` a `:727` (`keyWindowHelp` a `keyWindowEmoteBar`) | F2, F3, F5, F6, F7 e F8. A janela de debug (F10) é a nossa aba Depurador, no F12. Faltam F1, F4, F9 e os emoticons (F12); o F11 (social) é a nossa tela cheia |
 | `TmwWindowMemory` | `gui/widgets/window.cpp:1088` `Window::loadWindowState` e `saveWindowState` | a janela aberta ou fechada (`<nome>Visible`), para todos os personagens. Falta a posição (as nossas janelas são fixas) |
 
 ## Morte do jogador (`addons/manaGlade/ui/tmwDeathNotice.gd`)

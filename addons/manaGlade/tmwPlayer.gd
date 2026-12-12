@@ -96,6 +96,8 @@ var _path := PackedVector2Array()
 var _stuckFor := 0.0
 ## Morto (ver die): deitado na ação dead, sem andar.
 var dead := false
+## Sentado (o PlayerSession.sitting): parado, fica na ação sit.
+var sitting := false
 ## O passo na grade em andamento: o centro do tile aonde ele vai.
 var _stepping := false
 var _stepTarget := Vector2.ZERO
@@ -210,7 +212,7 @@ func _physics_process(delta: float) -> void:
 		_animateSwing(now)
 	if not _swing:
 		for sprite in _sprites:
-			sprite.play('walk' if walked else 'stand', direction)
+			sprite.play('walk' if walked else 'sit' if sitting else 'stand', direction)
 
 
 ## A direção das ações move_* (zero = nenhuma, ou ele não pode andar).
@@ -448,6 +450,11 @@ func revive() -> void:
 	dead = false
 	for sprite in _sprites:
 		sprite.play('stand', direction)
+
+
+## Tem a assinatura do PlayerSession.sitChanged.
+func setSitting(on: bool) -> void:
+	sitting = on
 
 
 ## Anda sozinho pelos [param path] (coordenadas do mapa, ex.: os centros dos

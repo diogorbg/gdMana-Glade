@@ -30,6 +30,11 @@ signal respawned
 ## O jogador subiu para o nível [param level] (o clif_misceffect do eAthena):
 ## a deixa do cliente para o efeito.
 signal leveledUp(level: int)
+## O jogador ganhou [param amount] de exp do nível (getExp), já sem o que o
+## limite da subida cortou. Sai antes do leveledUp.
+signal expGained(amount: int)
+## O jogador sentou ou levantou (sit, stand).
+signal sitChanged(sitting: bool)
 ## Um valor do status mudou (o clif_updatestatus do eAthena): [param type] diz
 ## qual, e [param value] é o novo. Sai dos setters, só quando o valor muda de
 ## verdade, então vale para tudo que mexe nele (heal, takeDamage, a vida que
