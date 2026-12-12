@@ -38,14 +38,75 @@ dialogBox = NodePath("../Interface/DialogBox")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 
-[node name="Fullscreen" type="CheckButton" parent="Interface"]
+[node name="Buttons" type="HBoxContainer" parent="Interface"]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -200.0
+offset_left = -8.0
 offset_top = 8.0
 offset_right = -8.0
 grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Attack" type="Button" parent="Interface/Buttons"]
+layout_mode = 2
+tooltip_text = "Also: right-click, or X on the gamepad"
+focus_mode = 0
+text = "Attack (Ctrl)"
+
+[node name="Pickup" type="Button" parent="Interface/Buttons"]
+layout_mode = 2
+tooltip_text = "Also: click the item, or A on the gamepad"
+focus_mode = 0
+text = "Pick up (Z)"
+
+[node name="InventoryButton" type="Button" parent="Interface/Buttons"]
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "Inventory (I)"
+
+[node name="StatsButton" type="Button" parent="Interface/Buttons"]
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "Attributes (F2)"
+
+[node name="SkillsButton" type="Button" parent="Interface/Buttons"]
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "Skills (F3)"
+
+[node name="ZoomOut" type="Button" parent="Interface/Buttons"]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+tooltip_auto_translate_mode = 1
+tooltip_text = "Zoom out (- or wheel)"
+focus_mode = 0
+text = "-"
+
+[node name="ZoomDefault" type="Button" parent="Interface/Buttons"]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+tooltip_auto_translate_mode = 1
+tooltip_text = "Zoom 2x (0)"
+focus_mode = 0
+text = "2x"
+
+[node name="ZoomIn" type="Button" parent="Interface/Buttons"]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+tooltip_auto_translate_mode = 1
+tooltip_text = "Zoom in (+ or wheel)"
+focus_mode = 0
+text = "+"
+
+[node name="Fullscreen" type="CheckButton" parent="Interface/Buttons"]
+layout_mode = 2
 focus_mode = 0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)

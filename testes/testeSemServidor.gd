@@ -172,6 +172,26 @@ func _ready() -> void:
 	checa(depois == 2.0 and cliente.camera.zoom.x == 1.0, 'entre dois, vão ao de cima e ao de baixo')
 	apertar(KEY_0)
 
+	var botoes := cliente.get_node('Interface/Buttons') as Control
+	await quadros(2)
+	var area := botoes.get_global_rect()
+	checa(area.end.x <= 1280 and area.position.x > 400 and area.end.y <= cliente.inventory.position.y,
+			'os botões cabem no alto, à direita, acima do inventário %s' % area)
+	zooms.clear()
+	for nome: String in ['ZoomIn', 'ZoomDefault', 'ZoomOut', 'ZoomDefault']:
+		clicar(botoes.get_node(nome))
+		zooms.append(cliente.camera.zoom.x)
+	checa(zooms == [3.0, 2.0, 1.0, 2.0], 'os do zoom fazem o mesmo que as teclas %s' % [zooms])
+	var janelas: Dictionary[String, Control] = {Inventory = cliente.inventory, Stats = cliente.stats, Skills = cliente.skills}
+	for nome in janelas:
+		var botao := botoes.get_node(nome + 'Button') as Button
+		var aberta := janelas[nome].visible
+		checa(botao.button_pressed == aberta, '%s: o botão começa como a janela' % nome)
+		clicar(botao)
+		checa(janelas[nome].visible != aberta and botao.button_pressed != aberta, '%s: o clique troca' % nome)
+		janelas[nome].visible = aberta # como pela tecla
+		checa(botao.button_pressed == aberta, '%s: e o botão acompanha a janela' % nome)
+
 	c.goTo(cliente.world.npcs['npc'], TmwControl.Action.TALK)
 	checa(await ate(func() -> bool: return cliente.dialogBox.visible), 'vai até o NPC e conversa')
 	checa(MapGrid.distance(sessao.tile, INICIO + Vector2i(-5, 0)) <= TmwControl.TALK_RANGE, 'e a sessão soube do caminho %s' % sessao.tile)
@@ -206,9 +226,24 @@ func _ready() -> void:
 
 	var mob := cliente.world.mobs[1]
 	checa(c.aimAt(mob.bodyCenter(), TmwControl.AIM_RADIUS) and c.selected == mob, 'a mira marca o monstro')
+	c.cancel()
+	c.select(null)
+	var atacar := botoes.get_node('Attack') as Button
+	clicar(atacar, [true])
+	await quadros(2)
+	checa(c.target == mob and Input.is_action_pressed('attack'), 'o botão Atacar também, e vale segurado')
+	clicar(atacar, [false])
+	await quadros(2)
+	checa(not Input.is_action_pressed('attack'), 'até soltar')
 	checa(await ate(func() -> bool: return cliente.world.mobs.is_empty(), 10.0), 'vai até ele e o mata')
 	checa(c.target == null and c.selected == null, 'e o esquece')
 
+	var pegar := botoes.get_node('Pickup') as Button
+	clicar(pegar, [true])
+	await quadros(2)
+	checa(Input.is_action_pressed('pickup'), 'o botão Pegar vale como a tecla')
+	clicar(pegar, [false])
+	await quadros(2)
 	c.goTo(cliente.world.floorItems[1], TmwControl.Action.TAKE)
 	checa(await ate(func() -> bool: return sessao.items.get(FLECHA, 0) == 2), 'pega o item do chão')
 	checa(cliente.world.floorItems.is_empty(), 'e ele sai da tela')
@@ -287,6 +322,17 @@ func apertar(tecla: Key) -> void:
 		evento.physical_keycode = tecla
 		evento.pressed = pressionada
 		get_viewport().push_input(evento)
+
+
+## Aperta e solta o mouse no [param botao] (ou só uma das [param partes]).
+func clicar(botao: Button, partes: Array[bool] = [true, false]) -> void:
+	for pressionado in partes:
+		var evento := InputEventMouseButton.new()
+		evento.button_index = MOUSE_BUTTON_LEFT
+		evento.pressed = pressionado
+		evento.position = botao.get_global_rect().get_center()
+		evento.global_position = evento.position
+		get_viewport().push_input(evento, true)
 
 
 func quadros(n: int) -> void:

@@ -44,7 +44,6 @@ const ITENS_50: Dictionary[Item, int] = {
 	Item.croconut: 2, Item.grimoriumVerde: 1,
 	Item.gold: 5000,
 }
-const DICAS := 'direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · I: inventário · F2: atributos · F3: skills · roda, + e -: zoom · 0: zoom 2x'
 ## O argumento (depois de --) que troca a pasta dos dados do cliente.
 const ARG_DADOS := '--dados='
 ## O argumento que ignora o p1 salvo: ele começa da cena (e o save novo
@@ -205,8 +204,8 @@ func _exit_tree() -> void:
 func _mapaCarregado() -> void:
 	var mapa := cliente.map
 	var nome: String = mapa.properties.get('name', '?')
-	rotuloInfo.text = '%s (%s, %s)\n%s' % [nome, mapa.tmxPath.get_file(),
-			'cena montada' if cliente.loadedFromScene else 'montado na hora', DICAS]
+	rotuloInfo.text = '%s (%s, %s)' % [nome, mapa.tmxPath.get_file(),
+			'cena montada' if cliente.loadedFromScene else 'montado na hora']
 	print('mapa %s: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [cliente.view.mapId, nome,
 			mapa.mapSize.x, mapa.mapSize.y, cliente.world.npcs.size(), cliente.view.npcs.size(), cliente.world.mobs.size()])
 	if medirTroca:

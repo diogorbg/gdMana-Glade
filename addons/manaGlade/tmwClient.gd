@@ -10,6 +10,7 @@ extends Node2D
 ## padrão, I mostra o inventário, F2 os atributos, F3 as skills, F11 liga a
 ## tela cheia e o Esc fecha a loja, sai da tela cheia, ou tira a seleção e
 ## desliga o automático. Os atalhos são da TmwShortcuts, e o resto, do TmwControl.
+## Os botões no alto, à direita (Interface/Buttons), fazem o mesmo que as teclas.
 
 ## O mapa em que o jogador está foi carregado, com os seres.
 signal mapLoaded
@@ -44,7 +45,7 @@ const ZOOM_PIXEL: Array[float] = [0.125, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0
 @onready var skills: TmwSkillWindow = $Interface/Skills
 @onready var shop: TmwShop = $Interface/Shop
 @onready var shortcuts: TmwShortcuts = $Interface/Shortcuts
-@onready var fullscreenButton: CheckButton = $Interface/Fullscreen
+@onready var fullscreenButton: CheckButton = $Interface/Buttons/Fullscreen
 
 ## O jogador como o cliente o vê (null = ainda não entrou).
 var session: PlayerSession
@@ -71,7 +72,7 @@ func _ready() -> void:
 	shortcuts.castSpell = control.castSpell
 	skills.castSpell = control.castSpell
 	pageBox.markdown.imageOf = pageImage
-	fullscreenButton.toggled.connect(setFullscreen)
+	_setupButtons()
 
 
 ## As imagens das páginas: o ícone do item ("item:<id>") ou da skill
@@ -155,7 +156,39 @@ func _placePlayer() -> void:
 	camera.reset_smoothing()
 
 
-# --- Teclas, zoom e tela cheia ----------------------------------------------
+# --- Botões, teclas, zoom e tela cheia --------------------------------------
+
+func _setupButtons() -> void:
+	fullscreenButton.toggled.connect(setFullscreen)
+	_holdAction($Interface/Buttons/Attack, &'attack')
+	_holdAction($Interface/Buttons/Pickup, &'pickup')
+	_toggleWindow($Interface/Buttons/InventoryButton, inventory)
+	_toggleWindow($Interface/Buttons/StatsButton, stats)
+	_toggleWindow($Interface/Buttons/SkillsButton, skills)
+	($Interface/Buttons/ZoomOut as Button).pressed.connect(_zoomPixel.bind(-1))
+	($Interface/Buttons/ZoomDefault as Button).pressed.connect(_zoomDefault)
+	($Interface/Buttons/ZoomIn as Button).pressed.connect(_zoomPixel.bind(1))
+
+
+## O [param button] vale como a tecla da [param action], também segurado (o
+## TmwControl repete a ação enquanto ela está apertada).
+func _holdAction(button: Button, action: StringName) -> void:
+	var send := func(pressed: bool) -> void:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+	button.button_down.connect(send.bind(true))
+	button.button_up.connect(send.bind(false))
+
+
+## O [param button] mostra e esconde a [param window], e fica apertado com ela
+## aberta (também pela tecla).
+func _toggleWindow(button: Button, window: Control) -> void:
+	button.set_pressed_no_signal(window.visible)
+	button.toggled.connect(window.set_visible)
+	window.visibility_changed.connect(func() -> void: button.set_pressed_no_signal(window.visible))
+
 
 # A interface e o controle recebem antes (são filhos).
 func _unhandled_input(event: InputEvent) -> void:
@@ -169,7 +202,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_0, KEY_KP_0:
-				camera.zoom = Vector2.ONE * ZOOM_DEFAULT
+				_zoomDefault()
 			KEY_EQUAL, KEY_KP_ADD:
 				_zoomPixel(1)
 			KEY_MINUS, KEY_KP_SUBTRACT:
@@ -189,6 +222,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ESCAPE:
 				control.select(null)
 				control.stopAuto()
+
+
+func _zoomDefault() -> void:
+	camera.zoom = Vector2.ONE * ZOOM_DEFAULT
 
 
 func _zoomBy(factor: float) -> void:

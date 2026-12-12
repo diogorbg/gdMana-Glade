@@ -98,12 +98,13 @@ As ações que o projeto precisa ter (a seção `[input]` do `project.godot` daq
 
 ## O cliente (`TmwClient`, `tmwClient.tscn`)
 
-A cena que junta tudo: `Map`, `Player`, `World`, `Control`, `Interface` (as barras, os atalhos, o inventário, os atributos, as skills, a loja, a conversa, a página, o aviso de morte e o botão de tela cheia) e `Fade`. Ponha-a na cena e chame `enter(session)`, uma vez. Ela só conhece a `PlayerSession`: o exemplo com o servidor junto é a `testePraiaPorto`, e o com uma sessão de mentira, a `testeSemServidor` (`docs/cenas-de-teste.md`).
+A cena que junta tudo: `Map`, `Player`, `World`, `Control`, `Interface` (as barras, os atalhos, o inventário, os atributos, as skills, a loja, a conversa, a página, o aviso de morte e os botões do alto) e `Fade`. Ponha-a na cena e chame `enter(session)`, uma vez. Ela só conhece a `PlayerSession`: o exemplo com o servidor junto é a `testePraiaPorto`, e o com uma sessão de mentira, a `testeSemServidor` (`docs/cenas-de-teste.md`).
 
 - **O projeto** precisa do `addons/manaGlade`, do `shared/` e do `client/` do gdMana, das ações de entrada (acima), da pasta dos dados (`managlade/data/root`) e, para o português, do `locale/pt_BR.po`.
 - **Mapa:** no `view.mapEntered` (o primeiro mapa também), carrega o `maps/<id do mapa>.tmx` dos dados, ou a cena montada dele, se existe (`useScenes`), entre o `clear()` e o `build()` do `TmwWorld`, e avisa pelo `mapLoaded`. O `loadTime` é quanto isso levou.
 - **Troca de mapa:** com a tela escura, pelo `TmwFade`. Enquanto escurece (`control.changingMap`), o jogador continua andando no mapa antigo, mas não avisa o servidor nem clica. Logo depois da troca, ele já anda no novo, enquanto a tela clareia. Se vier outro warp enquanto escurece, a troca vai para o destino mais novo (e recarrega mesmo se ele voltou ao mapa da tela, porque os avisos dele no meio se perderam). O warp dentro do mesmo mapa não tem fade.
 - **Teclas:** a roda dá zoom (com Alt, mais depressa; o Ctrl é o ataque), + e - também, mas só nos zooms de pixel exato (`ZOOM_PIXEL`: 1/8, 1/4, 1/2, 1x a 8x; fora deles, vão ao próximo), 0 volta ao zoom padrão (2x), I mostra e esconde o inventário, F2 os atributos e F3 as skills (começam escondidos), F11 liga a tela cheia com zoom 2x (ao sair, volta o da janela), e o Esc fecha a loja, sai da tela cheia ou tira a seleção e desliga o automático. Os atalhos ficam salvos em `shortcutsFile` (export; `user://shortcuts.cfg`, `''` não salva).
+- **Botões** (`Interface/Buttons`, no alto, à direita): fazem o mesmo que as teclas, com a tecla no nome e os outros jeitos na dica. Atacar e Pegar mandam a ação (`attack`, `pickup`) e valem também segurados; Inventário, Atributos e Skills ficam apertados com a janela aberta; depois, o zoom (-, 2x e +) e a tela cheia. Não pegam o foco.
 
 ## Jogador (`TmwPlayer`, `tmwPlayer.tscn`)
 

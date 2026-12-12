@@ -1594,6 +1594,38 @@ msgid "Close"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
+msgid "Attack (Ctrl)"
+msgstr ""
+
+#: addons/manaGlade/tmwClient.tscn
+msgid "Also: right-click, or X on the gamepad"
+msgstr ""
+
+#: addons/manaGlade/tmwClient.tscn
+msgid "Pick up (Z)"
+msgstr ""
+
+#: addons/manaGlade/tmwClient.tscn
+msgid "Also: click the item, or A on the gamepad"
+msgstr ""
+
+#: addons/manaGlade/tmwClient.tscn
+msgid "Inventory (I)"
+msgstr ""
+
+#: addons/manaGlade/tmwClient.tscn
+msgid "Zoom out (- or wheel)"
+msgstr ""
+
+#: addons/manaGlade/tmwClient.tscn
+msgid "Zoom 2x (0)"
+msgstr ""
+
+#: addons/manaGlade/tmwClient.tscn
+msgid "Zoom in (+ or wheel)"
+msgstr ""
+
+#: addons/manaGlade/tmwClient.tscn
 msgid "Full screen (F11)"
 msgstr ""
 
@@ -1769,6 +1801,7 @@ msgstr ""
 msgid "The shop refused."
 msgstr ""
 
+#: addons/manaGlade/tmwClient.tscn
 #: addons/manaGlade/ui/tmwStats.tscn
 msgid "Attributes (F2)"
 msgstr ""
@@ -1797,6 +1830,7 @@ msgstr ""
 msgid "Exp %d (maximum level)"
 msgstr ""
 
+#: addons/manaGlade/tmwClient.tscn
 #: addons/manaGlade/ui/tmwSkillWindow.tscn
 msgid "Skills (F3)"
 msgstr ""

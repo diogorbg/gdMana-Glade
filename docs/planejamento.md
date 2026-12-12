@@ -50,6 +50,7 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 ## Habilidades e magias
 
 - [ ] Pontos de habilidade: regra do jogo, por variável e NPC (no TMW-BR, os mestres e o `QUEST_Classe`; no tmw.org, um ponto a cada job, `pc_checkjoblevelup`). A profissão, se houver, sobe na recompensa da morte do monstro (`docs/combate.md`, "Recompensa").
+- [ ] A dica Skill info não apareceu no editor
 - [ ] Outro jogador como alvo da magia no cliente: depende de "Ver os outros jogadores".
 - [ ] Os outros comandos do `effect` (`scStart`, `injure`, `warp`), o `require` que vê o alvo, o `matk` e salvar a recarga.
 - [ ] Os grimórios (3207 a 3212): portar o `openGrimorium`. As classes vêm dos mestres (NPCs a portar).
