@@ -12,8 +12,8 @@ extends Node2D
 ## personagem, e, salvo, volta de onde parou: ver docs/cenas-de-teste.md.
 ##
 ## Aqui fica só o que é do teste: a pasta dos dados e o personagem pela linha de
-## comando, os personagens, o salvamento, o NPC selecionado, as medições da troca
-## de mapa e os atalhos de quem ainda não tem nenhum (o croconut no 1 e o #lum no E).
+## comando, os personagens, o salvamento, as medições da troca de mapa e os
+## atalhos de quem ainda não tem nenhum (o croconut no 1 e o #lum no E).
 
 const Item = Enums.Item
 const Skill = Enums.Skill
@@ -91,7 +91,6 @@ var carregado := false
 ## O jogador, que a cena põe no 007 e o save pode levar a outro mapa.
 var p1: PlayerServer
 @onready var rotuloInfo: Label = $Textos/Info
-@onready var rotuloSelecionado: Label = $Textos/Selecionado
 
 
 ## Antes do _ready dos filhos, que já leem os dados, e antes de o p1 entrar no
@@ -134,7 +133,6 @@ func _criar() -> void:
 
 func _ready() -> void:
 	cliente.mapLoaded.connect(_mapaCarregado)
-	cliente.control.selectionChanged.connect(_atualizarSelecionado)
 	cliente.control.unreachable.connect(func(ser: TmwBeing) -> void: print('não dá para chegar até %s' % ser.displayName))
 	if not carregado:
 		var itens: Dictionary[Item, int] = PERSONAGENS[personagem].itens
@@ -219,13 +217,3 @@ func _mapaCarregado() -> void:
 func _medirPrimeiroQuadro(inicio: float) -> void:
 	await RenderingServer.frame_post_draw
 	print('  primeiro quadro em %.1f ms' % ((Time.get_ticks_usec() - inicio) / 1000.0))
-
-
-func _atualizarSelecionado() -> void:
-	var ser := cliente.control.selected
-	var texto := ''
-	if ser is TmwFloorItem:
-		texto = 'Selecionado: item no chão %s (%d)' % [ser.displayName, (ser as TmwFloorItem).item]
-	elif ser is TmwNpc:
-		texto = 'Selecionado: NPC %s' % ser.displayName
-	rotuloSelecionado.text = texto
