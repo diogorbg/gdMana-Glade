@@ -104,7 +104,7 @@ auto_translate_mode = 2
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
 tooltip_auto_translate_mode = 1
-tooltip_text = "Zoom out (- or wheel)"
+tooltip_text = "Zoom out (-)"
 focus_mode = 0
 text = "-"
 
@@ -122,7 +122,7 @@ auto_translate_mode = 2
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
 tooltip_auto_translate_mode = 1
-tooltip_text = "Zoom in (+ or wheel)"
+tooltip_text = "Zoom in (+)"
 focus_mode = 0
 text = "+"
 

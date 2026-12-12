@@ -149,7 +149,7 @@ func _stopScroll() -> void:
 	_scrollSpeed = 0.0
 	set_process(false)
 
-## A roda do mouse no começo ou no fim do texto não passa para o jogo (o zoom).
+## A roda do mouse no começo ou no fim do texto não passa para o jogo.
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton: accept_event()
 

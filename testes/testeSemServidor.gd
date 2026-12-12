@@ -176,17 +176,18 @@ func _ready() -> void:
 	checa(cliente.world.npcs.size() == 1 and cliente.world.mobs.size() == 1, 'com um NPC e um monstro')
 	checa(cliente.camera.zoom == Vector2.ONE * 2, 'abre no zoom 2x')
 	var zooms := []
-	for tecla in [KEY_EQUAL, KEY_MINUS, KEY_MINUS, KEY_MINUS, KEY_KP_ADD, KEY_0]:
+	for tecla in [KEY_EQUAL, KEY_MINUS, KEY_MINUS, KEY_MINUS, KEY_KP_ADD, KEY_KP_ADD, KEY_0]:
 		apertar(tecla)
 		zooms.append(cliente.camera.zoom.x)
-	checa(zooms == [3.0, 2.0, 1.0, 0.5, 1.0, 2.0], 'o + e o - vão de pixel exato em pixel exato, e o 0 volta %s' % [zooms])
-	cliente.camera.zoom = Vector2.ONE * 1.25 # como depois da roda
-	apertar(KEY_EQUAL)
-	var depois := cliente.camera.zoom.x
-	cliente.camera.zoom = Vector2.ONE * 1.25
-	apertar(KEY_MINUS)
-	checa(depois == 2.0 and cliente.camera.zoom.x == 1.0, 'entre dois, vão ao de cima e ao de baixo')
-	apertar(KEY_0)
+	checa(zooms == [3.0, 2.0, 1.0, 1.0, 2.0, 3.0, 2.0], 'o + e o - vão de 1 em 1, até o 1x, e o 0 volta %s' % [zooms])
+	for botao: MouseButton in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		var roda := InputEventMouseButton.new()
+		roda.button_index = botao
+		roda.pressed = true
+		roda.position = Vector2(640, 360)
+		roda.global_position = roda.position
+		get_viewport().push_input(roda)
+		checa(cliente.camera.zoom.x == 2.0, 'a roda do mouse não mexe no zoom')
 
 	var botoes := cliente.get_node('Interface/Buttons') as Control
 	await quadros(2)
@@ -223,14 +224,6 @@ func _ready() -> void:
 	checa(not pagina.visible, 'a página espera a fala')
 	await lerAtePagina()
 	checa(pagina.visible and not cliente.dialogBox.visible and pagina.titleLabel.text == 'Página falsa', 'e abre no lugar da caixa')
-	var zoom := cliente.camera.zoom
-	var roda := InputEventMouseButton.new()
-	roda.button_index = MOUSE_BUTTON_WHEEL_UP
-	roda.pressed = true
-	roda.position = pagina.textLabel.get_global_rect().get_center()
-	roda.global_position = roda.position
-	get_viewport().push_input(roda)
-	checa(cliente.camera.zoom == zoom, 'a roda do mouse nela não mexe no zoom')
 	pagina.textLabel.meta_clicked.emit('page:outra')
 	checa(pagina.visible and pagina.titleLabel.text == 'Outra', 'o link abre a outra')
 	var esc := InputEventAction.new()

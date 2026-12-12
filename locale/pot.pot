@@ -1614,7 +1614,7 @@ msgid "Inventory (F3)"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
-msgid "Zoom out (- or wheel)"
+msgid "Zoom out (-)"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
@@ -1622,7 +1622,7 @@ msgid "Zoom 2x (0)"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
-msgid "Zoom in (+ or wheel)"
+msgid "Zoom in (+)"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn

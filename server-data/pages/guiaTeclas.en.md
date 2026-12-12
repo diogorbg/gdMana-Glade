@@ -20,7 +20,7 @@
 | Chat                  | Chat button            | `Enter` or `F7`     |            |
 | Shortcut bar          |                        | `F8`                |            |
 | Game notices          |                        | `F12`               |            |
-| Zoom                  | Wheel                  | `+` `-`, `0` resets |            |
+| Zoom                  | `-` `2x` `+` buttons   | `+` `-`, `0` resets |            |
 | Full screen           |                        | `F11`               |            |
 
 ## Tips

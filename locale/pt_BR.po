@@ -170,16 +170,16 @@ msgid "Inventory (F3)"
 msgstr "Inventário (F3)"
 
 #: addons/manaGlade/tmwClient.tscn
-msgid "Zoom out (- or wheel)"
-msgstr "Afastar (- ou roda)"
+msgid "Zoom out (-)"
+msgstr "Afastar (-)"
 
 #: addons/manaGlade/tmwClient.tscn
 msgid "Zoom 2x (0)"
 msgstr "Zoom 2x (0)"
 
 #: addons/manaGlade/tmwClient.tscn
-msgid "Zoom in (+ or wheel)"
-msgstr "Aproximar (+ ou roda)"
+msgid "Zoom in (+)"
+msgstr "Aproximar (+)"
 
 #: addons/manaGlade/tmwClient.tscn
 msgid "Full screen (F11)"

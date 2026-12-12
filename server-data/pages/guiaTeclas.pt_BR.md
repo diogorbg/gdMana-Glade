@@ -20,7 +20,7 @@
 | Chat                  | Botão Chat             | `Enter` ou `F7`     |            |
 | Barra de atalhos      |                        | `F8`                |            |
 | Avisos do jogo        |                        | `F12`               |            |
-| Zoom                  | Roda                   | `+` `-`, `0` normal |            |
+| Zoom                  | Botões `-` `2x` `+`    | `+` `-`, `0` normal |            |
 | Tela cheia            |                        | `F11`               |            |
 
 ## Dicas

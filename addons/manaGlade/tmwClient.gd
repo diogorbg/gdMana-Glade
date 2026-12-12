@@ -8,9 +8,9 @@ extends Node2D
 ##
 ## Teclas: as janelas ficam nas do ManaVerse (F2 atributos, F3 inventário, F5
 ## skills, F6 mini mapa, e segurado o mapa inteiro, F7 chat, F8 barra de atalhos,
-## F12 depurador), e o Tab segurado também mostra o mapa inteiro. A roda dá zoom, + e - também (em pixels exatos), 0 volta ao
-## zoom padrão, Enter abre o chat, F11 liga e desliga a tela cheia e o Esc fecha a
-## loja, ou tira a seleção e desliga o automático. Os atalhos são da
+## F12 depurador), e o Tab segurado também mostra o mapa inteiro. + e - dão zoom,
+## 0 volta ao zoom padrão, Enter abre o chat, F11 liga e desliga a tela cheia e o
+## Esc fecha a loja, ou tira a seleção e desliga o automático. Os atalhos são da
 ## TmwShortcuts, e o resto, do TmwControl.
 ## Os botões no alto, à direita (Interface/Buttons), fazem o mesmo que as teclas.
 
@@ -20,13 +20,11 @@ signal mapLoaded
 const TMX := 'maps/%s.tmx'
 ## A cena montada pelo bakeTmx.gd.
 const SCENE := 'maps/%s.scn'
-const ZOOM_MIN := 0.125
+## O zoom é sempre inteiro: cada pixel do mapa vira um número exato de pixels da tela.
+const ZOOM_MIN := 1.0
 const ZOOM_MAX := 8.0
 ## O zoom ao abrir, ao entrar na tela cheia e na tecla 0.
 const ZOOM_DEFAULT := 2.0
-## Os zooms do + e do -: cada pixel do mapa vira um número inteiro de pixels da
-## tela (ou o contrário).
-const ZOOM_PIXEL: Array[float] = [0.125, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
 ## Entre o mini mapa e o inventário, que fica embaixo dele, em pixels.
 const PANEL_GAP := 8.0
 
@@ -200,9 +198,9 @@ func _setupButtons() -> void:
 	_toggleWindow($Interface/Buttons/StatsButton, stats)
 	_toggleWindow($Interface/Buttons/SkillsButton, skills)
 	_toggleWindow($Interface/Buttons/MapButton, minimap)
-	($Interface/Buttons/ZoomOut as Button).pressed.connect(_zoomPixel.bind(-1))
+	($Interface/Buttons/ZoomOut as Button).pressed.connect(_zoomBy.bind(-1))
 	($Interface/Buttons/ZoomDefault as Button).pressed.connect(_zoomDefault)
-	($Interface/Buttons/ZoomIn as Button).pressed.connect(_zoomPixel.bind(1))
+	($Interface/Buttons/ZoomIn as Button).pressed.connect(_zoomBy.bind(1))
 
 
 ## O [param button] vale como a tecla da [param action], também segurado (o
@@ -262,14 +260,7 @@ func _placeInventory() -> void:
 
 # A interface e o controle recebem antes (são filhos).
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
-		match event.button_index:
-			# o Alt acelera (o Ctrl é o ataque)
-			MOUSE_BUTTON_WHEEL_UP:
-				_zoomBy(2.0 if event.alt_pressed else 1.25)
-			MOUSE_BUTTON_WHEEL_DOWN:
-				_zoomBy(0.5 if event.alt_pressed else 0.8)
-	elif event is InputEventKey and event.physical_keycode == KEY_F6 and not event.echo:
+	if event is InputEventKey and event.physical_keycode == KEY_F6 and not event.echo:
 		wholeMap.setKey(event.pressed)
 	elif event is InputEventKey and event.physical_keycode == KEY_TAB and not event.echo:
 		wholeMap.hold(event.pressed and not event.alt_pressed)  # o Alt + Tab é do sistema
@@ -278,9 +269,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_0, KEY_KP_0:
 				_zoomDefault()
 			KEY_EQUAL, KEY_KP_ADD:
-				_zoomPixel(1)
+				_zoomBy(1)
 			KEY_MINUS, KEY_KP_SUBTRACT:
-				_zoomPixel(-1)
+				_zoomBy(-1)
 			# perto de um NPC, o Enter fala com ele (a ação interact, do TmwControl)
 			KEY_ENTER, KEY_KP_ENTER:
 				chat.open()
@@ -309,22 +300,8 @@ func _zoomDefault() -> void:
 	camera.zoom = Vector2.ONE * ZOOM_DEFAULT
 
 
-func _zoomBy(factor: float) -> void:
-	camera.zoom = (camera.zoom * factor).clampf(ZOOM_MIN, ZOOM_MAX)
-
-
-## O próximo zoom do ZOOM_PIXEL acima (direction 1) ou abaixo (-1) do atual,
-## que pode estar entre dois (depois da roda).
-func _zoomPixel(direction: int) -> void:
-	var zoom := camera.zoom.x
-	var target := zoom
-	for step in ZOOM_PIXEL:
-		if direction > 0 and step > zoom + 0.001:
-			target = step
-			break
-		if direction < 0 and step < zoom - 0.001:
-			target = step
-	camera.zoom = Vector2.ONE * target
+func _zoomBy(step: int) -> void:
+	camera.zoom = Vector2.ONE * clampf(camera.zoom.x + step, ZOOM_MIN, ZOOM_MAX)
 
 
 ## Na tela cheia, o zoom vai para o ZOOM_DEFAULT; ao sair, volta ao de antes.
