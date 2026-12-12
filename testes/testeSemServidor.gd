@@ -10,6 +10,7 @@ const FLECHA := 1199
 const OURO := 1
 const INICIO := Vector2i(117, 84)
 const MEMORIA := 'user://teste-monstros.cfg'
+const JANELAS := 'user://teste-janelas.cfg'
 
 @onready var cliente: TmwClient = $Cliente
 
@@ -163,7 +164,9 @@ func _ready() -> void:
 	checa(not cliente.control.isFree(), 'antes de entrar, o cliente fica parado')
 	await quadros(3)
 	DirAccess.remove_absolute(MEMORIA)
+	DirAccess.remove_absolute(JANELAS)
 	cliente.mobsFile = MEMORIA
+	cliente.windowsFile = JANELAS
 	cliente.enter(sessao)
 	var c := cliente.control
 	checa(cliente.world.mapId == '007' and cliente.map.cellAt(cliente.player.position) == INICIO, 'entra no 007')
@@ -185,7 +188,7 @@ func _ready() -> void:
 	var botoes := cliente.get_node('Interface/Buttons') as Control
 	await quadros(2)
 	var area := botoes.get_global_rect()
-	checa(area.end.x <= 1280 and area.position.x > 400 and area.end.y <= cliente.inventory.position.y,
+	checa(area.end.x <= 1280 and area.position.x > 380 and area.end.y <= cliente.inventory.position.y,
 			'os botões cabem no alto, à direita, acima do inventário %s' % area)
 	var barras := (cliente.get_node('Interface/StatusBars') as Control).get_global_rect()
 	checa(barras.position == Vector2(8, 8) and not barras.intersects(area), 'as barras ficam no alto, à esquerda, sem encostar nos botões %s' % barras)
@@ -207,6 +210,7 @@ func _ready() -> void:
 
 	await _miniMapa()
 	await _chat()
+	_teclas()
 
 	c.goTo(cliente.world.npcs['npc'], TmwControl.Action.TALK)
 	checa(await ate(func() -> bool: return cliente.dialogBox.visible), 'vai até o NPC e conversa')
@@ -336,12 +340,12 @@ func _ready() -> void:
 	checa(sessao.getStat(PlayerSession.Stat.AGI) == 6 and sessao.getStat(PlayerSession.Stat.STATUS_POINT) == 1, 'o + dos atributos pede o statusUp')
 	checa(mais.disabled, 'e desliga sem pontos para o próximo')
 
-	apertar(KEY_F3)
+	apertar(KEY_F5)
 	var magias := cliente.skills.find_child('list') as ItemList
-	checa(cliente.skills.visible and magias.item_count == 2 and magias.get_item_text(1) == 'Lum (nível 2)  #lum', 'o F3 mostra as skills da sessão')
+	checa(cliente.skills.visible and magias.item_count == 2 and magias.get_item_text(1) == 'Lum (nível 2)  #lum', 'o F5 mostra as skills da sessão')
 	cliente.skills.activate('#lum')
 	checa(sessao.lancadas == ['#lum'], 'e a magia clicada é pedida')
-	apertar(KEY_F3)
+	apertar(KEY_F5)
 	sessao.spellFailed.emit('#lum', SpellInfo.Fail.MANA)
 	var avisos := cliente.map.find_children('*', 'Label', true, false).map(func(l: Label) -> String: return l.text)
 	checa('Mana insuficiente.' in avisos, 'a que não saiu diz por quê')
@@ -366,12 +370,15 @@ func _ready() -> void:
 	c.walkTo(destino)
 	checa(await ate(func() -> bool: return sessao.tile == destino), 'onde ele anda')
 
+	await _janelasSalvas()
+
 	print()
 	if falhas.is_empty(): print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
 	else: print_rich('[color=red]%d falha(s):[/color]\n  %s' % [falhas.size(), '\n  '.join(falhas)])
 	cliente.queue_free()
 	await quadros(2)
 	DirAccess.remove_absolute(MEMORIA)
+	DirAccess.remove_absolute(JANELAS)
 	get_tree().quit(1 if falhas else 0)
 
 
@@ -394,16 +401,16 @@ func _miniMapa() -> void:
 	checa(mini.pointOf(cliente.player.position) == Vector2(5, 7) and mini.cellAt(Vector2(5, 7)) == Vector2i(2, 3), 'menos na beirada do mapa, onde ele para de rolar')
 	cliente.player.position = antes
 
-	apertar(KEY_M)
+	apertar(KEY_F6)
 	await quadros(2)
-	checa(not mini.visible and inventario.get_global_rect().position.y == area.position.y, 'o M esconde, e o inventário sobe')
-	apertar(KEY_M)
-	checa(mini.visible, 'e o M de novo mostra')
+	checa(not mini.visible and inventario.get_global_rect().position.y == area.position.y, 'o F6 esconde, e o inventário sobe')
+	apertar(KEY_F6)
+	checa(mini.visible, 'e o F6 de novo mostra')
 	var inteiro := cliente.wholeMap
 	var destino := INICIO + Vector2i(3, 3)
 	for aberto: bool in [false, true]:
 		mini.visible = aberto
-		apertar(KEY_M, [true])
+		apertar(KEY_F6, [true])
 		checa(not inteiro.visible and mini.visible == aberto, 'ao apertar, ainda nada muda')
 		checa(await ate(func() -> bool: return inteiro.visible, 1.0), 'segurado, abre o mapa inteiro')
 		area = inteiro.get_global_rect()
@@ -415,7 +422,7 @@ func _miniMapa() -> void:
 			checa(await ate(func() -> bool: return sessao.tile == destino and not cliente.player.isFollowingPath()), 'o clique nele anda até lá')
 			cliente.control.walkTo(INICIO)
 			await ate(func() -> bool: return sessao.tile == INICIO and not cliente.player.isFollowingPath())
-		apertar(KEY_M, [false])
+		apertar(KEY_F6, [false])
 		checa(not inteiro.visible and mini.visible == aberto, 'até soltar, e o mini mapa fica como estava')
 
 	for i in 40: sessao.setItem(5000 + i, 1)
@@ -532,6 +539,68 @@ func _chat() -> void:
 	checa(await ate(func() -> bool: return chat._lines.get_child_count() == 0, 12.0), 'as linhas somem sozinhas')
 	for canal in chat._channels: chat._unread.erase(canal)
 	chat._refreshUnread()
+
+
+## As teclas F, as do ManaVerse, e as letras que já não abrem nada.
+func _teclas() -> void:
+	var janelas: Dictionary[Key, Control] = {KEY_F2: cliente.stats, KEY_F3: cliente.inventory, KEY_F5: cliente.skills,
+			KEY_F6: cliente.minimap, KEY_F8: cliente.shortcuts}
+	var abertas := func() -> Array: return janelas.values().map(func(j: Control) -> bool: return j.visible)
+	var antes: Array = abertas.call()
+	for tecla: Key in janelas:
+		var janela := janelas[tecla]
+		var aberta := janela.visible
+		apertar(tecla)
+		var trocou := janela.visible != aberta
+		apertar(tecla)
+		checa(trocou and janela.visible == aberta, 'o %s mostra e esconde: %s' % [OS.get_keycode_string(tecla), janela.name])
+	apertar(KEY_I)
+	apertar(KEY_M)
+	checa(abertas.call() == antes, 'o I e o M não abrem nada')
+
+	var chat := cliente.chat
+	apertar(KEY_F10)
+	checa(chat.isOpen() and chat._channel == TmwChat.DEBUG, 'o F10 abre o chat no Depurador')
+	apertar(KEY_F8)
+	checa(not cliente.shortcuts.visible, 'com ele aberto, o F8 não traz a barra de atalhos')
+	apertar(KEY_F10)
+	checa(not chat.isOpen() and not cliente.shortcuts.visible, 'o F10 fecha, e a barra fica como o F8 deixou')
+	apertar(KEY_F8)
+	checa(cliente.shortcuts.visible, 'e volta com ele')
+	chat._select('')
+	apertar(KEY_F7)
+	var aberto := chat.isOpen() and chat._channel == ''
+	apertar(KEY_F7)
+	checa(aberto and not chat.isOpen(), 'o F7 abre e fecha o chat')
+
+
+## As janelas como ficaram, num cliente aberto depois.
+func _janelasSalvas() -> void:
+	cliente.inventory.hide()
+	cliente.minimap.hide()
+	cliente.stats.hide()
+	cliente.skills.show()
+	apertar(KEY_F8)
+	var arquivo := ConfigFile.new()
+	checa(arquivo.load(JANELAS) != OK or arquivo.get_value('open', 'shortcuts', true), 'a janela que mudou não é salva na hora (o F8 do editor)')
+	await get_tree().create_timer(TmwWindowMemory.SAVE_DELAY + 0.2).timeout
+	checa(arquivo.load(JANELAS) == OK and arquivo.get_value('open', 'shortcuts', true) == false, 'mas logo depois')
+	cliente.stats.show()
+	cliente.queue_free()
+	await quadros(2)
+	checa(arquivo.load(JANELAS) == OK and arquivo.get_value('open', 'stats', false) == true, 'ou ao sair')
+
+	cliente = (load('res://addons/manaGlade/tmwClient.tscn') as PackedScene).instantiate()
+	cliente.windowsFile = JANELAS
+	cliente.mobsFile = MEMORIA
+	add_child(cliente)
+	sessao = SessaoFalsa.new()
+	cliente.enter(sessao)
+	await quadros(2)
+	checa(cliente.skills.visible and cliente.stats.visible and not cliente.inventory.visible and not cliente.minimap.visible
+			and not cliente.shortcuts.visible, 'o cliente novo abre com as janelas como ficaram')
+	var botoes := cliente.get_node('Interface/Buttons')
+	checa((botoes.get_node('SkillsButton') as Button).button_pressed and not (botoes.get_node('InventoryButton') as Button).button_pressed, 'e os botões acompanham')
 
 
 ## Digita, letra por letra.

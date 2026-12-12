@@ -107,6 +107,13 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | as abas Geral e Depurador | `game.cpp:295` e `:300` (`localChatTab`, `debugChatTab`) | os nomes e o que vai em cada uma. Fechado, com as linhas e os botões, é nosso |
 | a aba da conversa particular | `gui/windows/chatwindow.cpp:1117` `ChatWindow::addWhisper` | abre com a primeira mensagem |
 
+## Janelas (`addons/manaGlade/tmwClient.gd`, `tmwWindowMemory.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| as teclas F do `TmwClient._unhandled_input` | `input/inputactionmap.h:597` a `:727` (`keyWindowHelp` a `keyWindowEmoteBar`) | F2, F3, F5, F6, F7, F8 e F10. O F10 abre a aba Depurador, e não a janela de debug. Faltam F1, F4, F9 e F12; o F11 (social) é a nossa tela cheia |
+| `TmwWindowMemory` | `gui/widgets/window.cpp:1088` `Window::loadWindowState` e `saveWindowState` | a janela aberta ou fechada (`<nome>Visible`), para todos os personagens. Falta a posição (as nossas janelas são fixas) |
+
 ## Morte do jogador (`addons/manaGlade/ui/tmwDeathNotice.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |

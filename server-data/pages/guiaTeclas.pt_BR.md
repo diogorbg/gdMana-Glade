@@ -10,7 +10,14 @@
 | Pegar um item         | Clique no item         | `Z`                 | `A`        |
 | Pegar todos em volta  | `Shift` + clique       |                     |            |
 | Parar o automático    | Clique no chão         | `Esc`               |            |
-| Inventário            |                        | `I`                 |            |
+| Atributos             |                        | `F2`                |            |
+| Inventário            |                        | `F3`                |            |
+| Skills                |                        | `F5`                |            |
+| Mini mapa             |                        | `F6`                |            |
+| Mapa inteiro          |                        | Segurar `F6`        |            |
+| Chat                  | Botão Chat             | `Enter` ou `F7`     |            |
+| Barra de atalhos      |                        | `F8`                |            |
+| Avisos do jogo        |                        | `F10`               |            |
 | Zoom                  | Roda                   | `+` `-`, `0` normal |            |
 | Tela cheia            |                        | `F11`               |            |
 

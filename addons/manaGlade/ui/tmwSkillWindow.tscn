@@ -14,7 +14,7 @@ layout_mode = 2
 
 [node name="title" type="Label" parent="box"]
 layout_mode = 2
-text = "Skills (F3)"
+text = "Skills (F5)"
 
 [node name="list" type="ItemList" parent="box"]
 unique_name_in_owner = true

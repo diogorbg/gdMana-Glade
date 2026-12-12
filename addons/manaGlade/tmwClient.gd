@@ -6,10 +6,11 @@ extends Node2D
 ## docs/cliente-tmwBr.md, "O cliente".
 ##   $Cliente.enter(LocalSession.new(p1))
 ##
-## Teclas: a roda dá zoom, + e - também (em pixels exatos), 0 volta ao zoom
-## padrão, Enter abre o chat, I mostra o inventário, F2 os atributos, F3 as skills, M o mini mapa
-## (segurada, o mapa inteiro até soltar), F11 liga a tela cheia e o Esc fecha a loja, sai da
-## tela cheia, ou tira a seleção e desliga o automático. Os atalhos são da
+## Teclas: as janelas ficam nas do ManaVerse (F2 atributos, F3 inventário, F5
+## skills, F6 mini mapa, e segurado o mapa inteiro, F7 chat, F8 barra de atalhos,
+## F10 depurador). A roda dá zoom, + e - também (em pixels exatos), 0 volta ao
+## zoom padrão, Enter abre o chat, F11 liga a tela cheia e o Esc fecha a loja, sai
+## da tela cheia, ou tira a seleção e desliga o automático. Os atalhos são da
 ## TmwShortcuts, e o resto, do TmwControl.
 ## Os botões no alto, à direita (Interface/Buttons), fazem o mesmo que as teclas.
 
@@ -36,12 +37,15 @@ const PANEL_GAP := 8.0
 @export var shortcutsFile := 'user://shortcuts.cfg'
 ## Onde ficam os monstros ignorados e o que se estimou deles ('' = não guarda).
 @export var mobsFile := 'user://mobs.cfg'
+## Onde ficam as janelas deixadas abertas ('' = não guarda).
+@export var windowsFile := 'user://windows.cfg'
 
 @onready var map: TmxMap = $Map
 @onready var player: TmwPlayer = $Player
 @onready var camera: Camera2D = $Player/Camera2D
 @onready var world: TmwWorld = $World
 @onready var mobMemory: TmwMobMemory = $MobMemory
+@onready var windowMemory: TmwWindowMemory = $WindowMemory
 @onready var control: TmwControl = $Control
 @onready var fade: TmwFade = $Fade
 @onready var dialogBox: DialogBox = $Interface/DialogBox
@@ -70,6 +74,8 @@ var loadTime := Vector2.ZERO
 var _arrival := Vector2i.ZERO
 ## O zoom da janela, para voltar a ele quando sai da tela cheia.
 var _windowZoom := Vector2.ONE * ZOOM_DEFAULT
+## O jogador quer a barra de atalhos (o chat aberto a esconde mesmo assim).
+var _barOn := true
 
 
 func _ready() -> void:
@@ -103,6 +109,7 @@ static func pageImage(target: String) -> Texture2D:
 ## Entra no jogo. Uma vez, com o cliente já na árvore.
 func enter(newSession: PlayerSession) -> void:
 	session = newSession
+	_restoreWindows()
 	world.setup(session, view)
 	mobMemory.savePath = mobsFile
 	mobMemory.setup(session, view, world)
@@ -218,9 +225,27 @@ func _toggleWindow(button: Button, window: Control) -> void:
 	window.visibility_changed.connect(func() -> void: button.set_pressed_no_signal(window.visible))
 
 
+## As janelas voltam como ficaram da última vez. O chat começa sempre fechado.
+func _restoreWindows() -> void:
+	windowMemory.savePath = windowsFile
+	windowMemory.restore()
+	windowMemory.track('inventory', inventory)
+	windowMemory.track('stats', stats)
+	windowMemory.track('skills', skills)
+	windowMemory.track('minimap', minimap)
+	_barOn = windowMemory.isOpen('shortcuts', true)
+	shortcuts.visible = _barOn
+
+
+func _showBar(on: bool) -> void:
+	_barOn = on
+	shortcuts.visible = on and not chat.isOpen()
+	windowMemory.setOpen('shortcuts', on)
+
+
 ## O chat aberto toma o lugar da barra de atalhos e as teclas.
 func _onChatToggled(on: bool) -> void:
-	shortcuts.visible = not on
+	shortcuts.visible = _barOn and not on
 	control.typing = on
 
 
@@ -244,7 +269,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_zoomBy(2.0 if event.alt_pressed else 1.25)
 			MOUSE_BUTTON_WHEEL_DOWN:
 				_zoomBy(0.5 if event.alt_pressed else 0.8)
-	elif event is InputEventKey and event.physical_keycode == KEY_M and not event.echo:
+	elif event is InputEventKey and event.physical_keycode == KEY_F6 and not event.echo:
 		wholeMap.setKey(event.pressed)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
@@ -257,12 +282,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			# perto de um NPC, o Enter fala com ele (a ação interact, do TmwControl)
 			KEY_ENTER, KEY_KP_ENTER:
 				chat.open()
-			KEY_I:
-				inventory.visible = not inventory.visible
 			KEY_F2:
 				stats.visible = not stats.visible
 			KEY_F3:
+				inventory.visible = not inventory.visible
+			KEY_F5:
 				skills.visible = not skills.visible
+			KEY_F7:
+				chat.toggle()
+			KEY_F8:
+				_showBar(not _barOn)
+			KEY_F10:
+				chat.toggle(TmwChat.DEBUG)
 			KEY_F11:
 				setFullscreen(not isFullscreen())
 			KEY_ESCAPE when shop.visible:

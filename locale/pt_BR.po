@@ -166,8 +166,8 @@ msgid "Also: click the item, or A on the gamepad"
 msgstr "Também: clique no item, ou A no controle"
 
 #: addons/manaGlade/tmwClient.tscn
-msgid "Inventory (I)"
-msgstr "Inventário (I)"
+msgid "Inventory (F3)"
+msgstr "Inventário (F3)"
 
 #: addons/manaGlade/tmwClient.tscn
 msgid "Zoom out (- or wheel)"
@@ -186,12 +186,12 @@ msgid "Full screen (F11)"
 msgstr "Tela cheia (F11)"
 
 #: addons/manaGlade/tmwClient.tscn
-msgid "Map (M)"
-msgstr "Mapa (M)"
+msgid "Map (F6)"
+msgstr "Mapa (F6)"
 
 #: addons/manaGlade/tmwClient.tscn
-msgid "Hold M to see the whole map"
-msgstr "Segure o M para ver o mapa inteiro"
+msgid "Hold F6 to see the whole map"
+msgstr "Segure o F6 para ver o mapa inteiro"
 
 #: addons/manaGlade/tmwWorld.gd
 msgid "level %d!"
@@ -311,8 +311,8 @@ msgstr "Exp %d (nível máximo)"
 
 #: addons/manaGlade/tmwClient.tscn
 #: addons/manaGlade/ui/tmwSkillWindow.tscn
-msgid "Skills (F3)"
-msgstr "Skills (F3)"
+msgid "Skills (F5)"
+msgstr "Skills (F5)"
 
 #: addons/manaGlade/ui/tmwSkillWindow.gd
 msgid "%s (level %d)"

@@ -1,6 +1,6 @@
 # Itens
 
-A tecla `I` abre o inventário. O clique usa, equipa ou tira o item, e o botão direito
+A tecla `F3` abre o inventário. O clique usa, equipa ou tira o item, e o botão direito
 larga um no chão (com `Shift`, todos). O equipamento não dá para largar.
 
 ## Para consumir

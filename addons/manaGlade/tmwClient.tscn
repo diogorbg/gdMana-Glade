@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://addons/manaGlade/ui/tmwMinimap.gd" id="19_minimap"]
 [ext_resource type="Script" path="res://addons/manaGlade/ui/tmwWholeMap.gd" id="20_wholemap"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwChat.tscn" id="21_chat"]
+[ext_resource type="Script" path="res://addons/manaGlade/tmwWindowMemory.gd" id="22_windows"]
 
 [node name="TmwClient" type="Node2D"]
 script = ExtResource("1_client")
@@ -37,6 +38,9 @@ player = NodePath("../Player")
 
 [node name="MobMemory" type="Node" parent="."]
 script = ExtResource("16_memory")
+
+[node name="WindowMemory" type="Node" parent="."]
+script = ExtResource("22_windows")
 
 [node name="Control" type="Node2D" parent="." node_paths=PackedStringArray("map", "player", "world", "memory", "dialogBox")]
 script = ExtResource("5_control")
@@ -74,7 +78,7 @@ text = "Pick up (Z)"
 layout_mode = 2
 focus_mode = 0
 toggle_mode = true
-text = "Inventory (I)"
+text = "Inventory (F3)"
 
 [node name="StatsButton" type="Button" parent="Interface/Buttons"]
 layout_mode = 2
@@ -86,14 +90,14 @@ text = "Attributes (F2)"
 layout_mode = 2
 focus_mode = 0
 toggle_mode = true
-text = "Skills (F3)"
+text = "Skills (F5)"
 
 [node name="MapButton" type="Button" parent="Interface/Buttons"]
 layout_mode = 2
-tooltip_text = "Hold M to see the whole map"
+tooltip_text = "Hold F6 to see the whole map"
 focus_mode = 0
 toggle_mode = true
-text = "Map (M)"
+text = "Map (F6)"
 
 [node name="ZoomOut" type="Button" parent="Interface/Buttons"]
 auto_translate_mode = 2

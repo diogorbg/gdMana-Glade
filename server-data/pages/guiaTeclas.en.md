@@ -10,7 +10,14 @@
 | Pick up an item       | Click the item         | `Z`                 | `A`        |
 | Pick up all around    | `Shift` + click        |                     |            |
 | Stop auto-attack      | Click the ground       | `Esc`               |            |
-| Inventory             |                        | `I`                 |            |
+| Attributes            |                        | `F2`                |            |
+| Inventory             |                        | `F3`                |            |
+| Skills                |                        | `F5`                |            |
+| Minimap               |                        | `F6`                |            |
+| Whole map             |                        | Hold `F6`           |            |
+| Chat                  | Chat button            | `Enter` or `F7`     |            |
+| Shortcut bar          |                        | `F8`                |            |
+| Game notices          |                        | `F10`               |            |
 | Zoom                  | Wheel                  | `+` `-`, `0` resets |            |
 | Full screen           |                        | `F11`               |            |
 

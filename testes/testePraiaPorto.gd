@@ -90,7 +90,6 @@ var carregado := false
 @onready var cliente: TmwClient = $Cliente
 ## O jogador, que a cena põe no 007 e o save pode levar a outro mapa.
 var p1: PlayerServer
-@onready var rotuloInfo: Label = $Textos/Info
 
 
 ## Antes do _ready dos filhos, que já leem os dados, e antes de o p1 entrar no
@@ -145,6 +144,7 @@ func _ready() -> void:
 	else:
 		cliente.shortcutsFile = ''
 		cliente.mobsFile = ''
+		cliente.windowsFile = ''
 	cliente.enter(LocalSession.new(p1))
 	if cliente.shortcuts.isEmpty():
 		cliente.shortcuts.setItem(0, Item.croconut)
@@ -200,8 +200,8 @@ func _exit_tree() -> void:
 func _mapaCarregado() -> void:
 	var mapa := cliente.map
 	var nome: String = mapa.properties.get('name', '?')
-	rotuloInfo.text = '%s (%s, %s)' % [nome, mapa.tmxPath.get_file(),
-			'cena montada' if cliente.loadedFromScene else 'montado na hora']
+	cliente.chat.addNotice('%s (%s, %s)' % [nome, mapa.tmxPath.get_file(),
+			'cena montada' if cliente.loadedFromScene else 'montado na hora'])
 	print('mapa %s: %s, %dx%d tiles, %d NPCs com sprite de %d, %d monstros' % [cliente.view.mapId, nome,
 			mapa.mapSize.x, mapa.mapSize.y, cliente.world.npcs.size(), cliente.view.npcs.size(), cliente.world.mobs.size()])
 	if medirTroca:

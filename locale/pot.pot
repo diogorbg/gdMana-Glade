@@ -1610,7 +1610,7 @@ msgid "Also: click the item, or A on the gamepad"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
-msgid "Inventory (I)"
+msgid "Inventory (F3)"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
@@ -1630,11 +1630,11 @@ msgid "Full screen (F11)"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
-msgid "Map (M)"
+msgid "Map (F6)"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
-msgid "Hold M to see the whole map"
+msgid "Hold F6 to see the whole map"
 msgstr ""
 
 #: addons/manaGlade/tmwSplashText.gd:91
@@ -1840,7 +1840,7 @@ msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
 #: addons/manaGlade/ui/tmwSkillWindow.tscn
-msgid "Skills (F3)"
+msgid "Skills (F5)"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwSkillWindow.gd

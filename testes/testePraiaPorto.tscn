@@ -45,17 +45,4 @@ sprite = 322
 
 [node name="007-4" parent="Servidor" unique_id=708436211 instance=ExtResource("7_vila")]
 
-[node name="Textos" type="CanvasLayer" parent="." unique_id=329306352]
-
-[node name="Info" type="Label" parent="Textos" unique_id=39788940]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 8.0
-offset_top = -8.0
-offset_bottom = -8.0
-grow_vertical = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 4
-
 [node name="Cliente" parent="." unique_id=598079628 instance=ExtResource("2_cliente")]

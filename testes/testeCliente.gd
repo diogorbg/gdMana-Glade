@@ -520,9 +520,9 @@ func _inventario() -> void:
 	print('== Inventário ==')
 	var painel := da('Inventory') as Control
 	var lista := painel.find_children('*', 'ItemList', true, false)[0] as ItemList
-	await tecla(KEY_I)
-	checa(not painel.visible, 'a tecla I esconde')
-	await tecla(KEY_I)
+	await tecla(KEY_F3)
+	checa(not painel.visible, 'a tecla F3 esconde')
+	await tecla(KEY_F3)
 	checa(painel.visible, 'e mostra')
 	_clicarItem(lista, Item.adaga)
 	await quadros(2)
@@ -691,9 +691,9 @@ func _skills() -> void:
 	var linhas := func() -> Array: return range(lista.item_count).map(func(i: int) -> String: return lista.get_item_text(i))
 	p1.setSkill(Enums.Skill.versipellis, 0) # a do _magia
 	checa(not painel.visible, 'a janela das skills começa escondida')
-	await tecla(KEY_F3)
+	await tecla(KEY_F5)
 	await quadros(2)
-	checa(painel.visible, 'a tecla F3 mostra')
+	checa(painel.visible, 'a tecla F5 mostra')
 	checa(linhas.call() == ['Emoticons (nível 1)', 'Negociação (nível 1)', 'Druida / Druidesa (nível 1)', 'Lum (nível 3)  #lum'],
 		'com as skills do Veterano, e a palavra da magia: %s' % [linhas.call()])
 	var lum := lista.item_count - 1
@@ -729,8 +729,8 @@ func _skills() -> void:
 	p1.setSkill(Enums.Skill.versipellis, 0)
 	await quadros(3)
 	checa(lista.item_count == 4 and not cliente.session.spells.has('#versi'), 'e some quando sai')
-	await tecla(KEY_F3)
-	checa(not painel.visible, 'e o F3 esconde')
+	await tecla(KEY_F5)
+	checa(not painel.visible, 'e o F5 esconde')
 
 
 ## O #versi pela janela, no monstro selecionado.

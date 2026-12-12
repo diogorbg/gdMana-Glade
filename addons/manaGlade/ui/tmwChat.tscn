@@ -52,7 +52,7 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-tooltip_text = "Enter"
+tooltip_text = "Enter, F7"
 text = "Chat"
 
 [node name="panel" type="PanelContainer" parent="."]

@@ -104,6 +104,14 @@ func open(channel := _channel) -> void:
 	toggled.emit(true)
 
 
+## Abre na aba do [param channel], ou fecha, se já está nela.
+func toggle(channel := _channel) -> void:
+	if isOpen() and channel == _channel:
+		close()
+	else:
+		open(channel)
+
+
 ## O texto não enviado fica para a próxima vez.
 func close() -> void:
 	if not isOpen():

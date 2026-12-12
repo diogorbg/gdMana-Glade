@@ -1,6 +1,6 @@
 # Items
 
-The `I` key opens the inventory. Click an item to use it, equip it or take it off, and
+The `F3` key opens the inventory. Click an item to use it, equip it or take it off, and
 right-click to drop one on the ground (with `Shift`, all of them). Equipment can't be
 dropped.
 
