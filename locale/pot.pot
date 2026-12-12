@@ -1634,7 +1634,7 @@ msgid "Map (M)"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
-msgid "Hold M to show the map only until you release it"
+msgid "Hold M to see the whole map"
 msgstr ""
 
 #: addons/manaGlade/tmwSplashText.gd:91

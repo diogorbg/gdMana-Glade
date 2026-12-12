@@ -373,22 +373,30 @@ func _miniMapa() -> void:
 	checa(not mini.visible and inventario.get_global_rect().position.y == area.position.y, 'o M esconde, e o inventário sobe')
 	apertar(KEY_M)
 	checa(mini.visible, 'e o M de novo mostra')
-	for comecava: bool in [false, true]:
-		mini.visible = comecava
+	var inteiro := cliente.wholeMap
+	var destino := INICIO + Vector2i(3, 3)
+	for aberto: bool in [false, true]:
+		mini.visible = aberto
 		apertar(KEY_M, [true])
-		var segurado := mini.visible
-		await ate(func() -> bool: return false, TmwMinimap.HOLD / 1000.0 + 0.05) # pelo relógio, como a tecla
-		segurado = segurado and mini.visible
+		checa(not inteiro.visible and mini.visible == aberto, 'ao apertar, ainda nada muda')
+		checa(await ate(func() -> bool: return inteiro.visible, 1.0), 'segurado, abre o mapa inteiro')
+		area = inteiro.get_global_rect()
+		checa(area.size == Vector2(cliente.map.mapSize * 4) and get_viewport().get_visible_rect().encloses(area)
+				and area.get_center().distance_to(tela / 2) <= 1, 'grande, no centro %s' % area)
+		checa(inteiro.cellAt(inteiro.pointOf(cliente.map.cellCenter(destino))) == destino and inteiro.cellAt(Vector2.ONE) == Vector2i.ZERO, 'sem rolar')
+		if aberto:
+			clicarEm(area.position + inteiro.pointOf(cliente.map.cellCenter(destino)))
+			checa(await ate(func() -> bool: return sessao.tile == destino and not cliente.player.isFollowingPath()), 'o clique nele anda até lá')
+			cliente.control.walkTo(INICIO)
+			await ate(func() -> bool: return sessao.tile == INICIO and not cliente.player.isFollowingPath())
 		apertar(KEY_M, [false])
-		checa(segurado and not mini.visible, 'segurado, fica até soltar (%s)' % ('já aberto' if comecava else 'fechado'))
-	mini.show()
+		checa(not inteiro.visible and mini.visible == aberto, 'até soltar, e o mini mapa fica como estava')
 
 	for i in 40: sessao.setItem(5000 + i, 1)
 	await quadros(3)
 	checa(inventario.get_global_rect().end.y <= tela.y, 'o inventário cheio rola, sem sair da tela %s' % inventario.get_global_rect())
 	for i in 40: sessao.setItem(5000 + i, 0)
 
-	var destino := INICIO + Vector2i(3, 3)
 	cliente.control.startAuto(TmwControl.Auto.TAKE, cliente.player.global_position)
 	clicarEm(mini.get_global_rect().position + mini.pointOf(cliente.map.cellCenter(destino)))
 	checa(cliente.control.auto == TmwControl.Auto.NONE, 'o clique nele desliga o automático')

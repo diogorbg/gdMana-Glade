@@ -8,7 +8,7 @@ extends Node2D
 ##
 ## Teclas: a roda dá zoom, + e - também (em pixels exatos), 0 volta ao zoom
 ## padrão, I mostra o inventário, F2 os atributos, F3 as skills, M o mini mapa
-## (segurada, só até soltar), F11 liga a tela cheia e o Esc fecha a loja, sai da
+## (segurada, o mapa inteiro até soltar), F11 liga a tela cheia e o Esc fecha a loja, sai da
 ## tela cheia, ou tira a seleção e desliga o automático. Os atalhos são da
 ## TmwShortcuts, e o resto, do TmwControl.
 ## Os botões no alto, à direita (Interface/Buttons), fazem o mesmo que as teclas.
@@ -52,6 +52,7 @@ const PANEL_GAP := 8.0
 @onready var shop: TmwShop = $Interface/Shop
 @onready var shortcuts: TmwShortcuts = $Interface/Shortcuts
 @onready var minimap: TmwMinimap = $Interface/Minimap
+@onready var wholeMap: TmwWholeMap = $Interface/WholeMap
 @onready var fullscreenButton: CheckButton = $Interface/Buttons/Fullscreen
 
 ## O jogador como o cliente o vê (null = ainda não entrou).
@@ -80,6 +81,7 @@ func _ready() -> void:
 	skills.castSpell = control.castSpell
 	pageBox.markdown.imageOf = pageImage
 	_setupButtons()
+	wholeMap.tapped.connect(func() -> void: minimap.visible = not minimap.visible)
 	minimap.visibility_changed.connect(_placeInventory)
 	_placeInventory()
 
@@ -99,6 +101,7 @@ func enter(newSession: PlayerSession) -> void:
 	mobMemory.setup(session, view, world)
 	control.setup(session)
 	minimap.setup(map, player, control)
+	wholeMap.setup(map, player, control)
 	inventory.setup(session)
 	stats.setup(session)
 	skills.setup(session)
@@ -162,6 +165,7 @@ func _loadMap() -> void:
 	loadTime = Vector2(mapEnd - start, Time.get_ticks_usec() - mapEnd) / 1000.0
 	_placePlayer()
 	minimap.refresh()
+	wholeMap.refresh()
 	mapLoaded.emit()
 
 
@@ -221,7 +225,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			MOUSE_BUTTON_WHEEL_DOWN:
 				_zoomBy(0.5 if event.alt_pressed else 0.8)
 	elif event is InputEventKey and event.physical_keycode == KEY_M and not event.echo:
-		minimap.setKey(event.pressed)
+		wholeMap.setKey(event.pressed)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_0, KEY_KP_0:

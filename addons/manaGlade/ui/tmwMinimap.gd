@@ -3,10 +3,8 @@ extends Control
 ## O mini mapa: um pedaço de tamanho fixo (o do nó) do mapa em tons de cinza, que
 ## rola com o jogador. O clique anda até o lugar. A imagem é a dos dados
 ## (graphics/minimaps/) ou, sem ela, a do [method TmxMap.renderMinimap]. Ver
-## docs/cliente-tmwBr.md, "Interface".
+## docs/cliente-tmwBr.md, "Interface". O mapa inteiro é o [TmwWholeMap].
 
-## Segurar a tecla por mais que isso, em ms, mostra só até soltar.
-const HOLD := 300
 ## Onde ficam as imagens dos dados (o do ManaVerse), para o mapa sem a
 ## propriedade minimap.
 const FILE := 'graphics/minimaps/%s.png'
@@ -20,9 +18,8 @@ var _control: TmwControl
 var _texture: Texture2D
 ## A posição do jogador no último desenho.
 var _drawnAt := Vector2.INF
-## Quando a tecla desceu (-1 = solta), e se o mini mapa já estava na tela.
-var _keyAt := -1
-var _wasVisible := false
+## Quantos pixels da tela tem cada um da imagem.
+var _zoom := 1.0
 
 ## .tmx → imagem montada, para voltar a um mapa não montar de novo.
 static var _rendered: Dictionary[String, Texture2D] = {}
@@ -39,24 +36,6 @@ func setup(map: TmxMap, player: TmwPlayer, control: TmwControl) -> void:
 func refresh() -> void:
 	_texture = _textureOf(_map)
 	queue_redraw()
-
-
-## A tecla desceu ou subiu: um toque mostra ou esconde; segurada, o mini mapa
-## fica na tela até soltar.
-func setKey(pressed: bool) -> void:
-	if pressed:
-		_keyAt = Time.get_ticks_msec()
-		_wasVisible = visible
-		show()
-	elif _keyAt >= 0:
-		visible = not _wasVisible and Time.get_ticks_msec() - _keyAt < HOLD
-		_keyAt = -1
-
-
-func _notification(what: int) -> void:
-	# fora da janela, o soltar da tecla não chega
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		setKey(false)
 
 
 func _process(_delta: float) -> void:
@@ -91,18 +70,19 @@ func _draw() -> void:
 	if _texture:
 		_drawnAt = _player.position
 		var origin := _origin()
-		var shown := Rect2(origin, _texture.get_size()).intersection(Rect2(Vector2.ZERO, size))
-		draw_texture_rect_region(_texture, shown, Rect2(shown.position - origin, shown.size))
+		var shown := Rect2(origin, _imageSize()).intersection(Rect2(Vector2.ZERO, size))
+		draw_texture_rect_region(_texture, shown, Rect2((shown.position - origin) / _zoom, shown.size / _zoom))
 		var point := pointOf(_drawnAt)
-		draw_circle(point, 3.5, Color.BLACK)
-		draw_circle(point, 2.5, PLAYER)
+		var radius := 2.5 * maxf(_zoom, 1.0)
+		draw_circle(point, radius + 1.0, Color.BLACK)
+		draw_circle(point, radius, PLAYER)
 	draw_rect(Rect2(Vector2.ZERO, size), BORDER, false, 2.0)
 
 
 ## Onde fica o canto da imagem: o jogador no centro, sem passar das beiradas do
 ## mapa. O mapa menor que o mini mapa fica parado, no centro.
 func _origin() -> Vector2:
-	var image := _texture.get_size()
+	var image := _imageSize()
 	var origin := (size / 2 - _toImage(_player.position)).clamp(size - image, Vector2.ZERO)
 	for axis in 2:
 		if image[axis] <= size[axis]:
@@ -114,9 +94,14 @@ func _toImage(pos: Vector2) -> Vector2:
 	return pos / Vector2(_map.tileSize) * _pixelsPerTile()
 
 
+## O tamanho da imagem na tela.
+func _imageSize() -> Vector2:
+	return _texture.get_size() * _zoom
+
+
 ## A imagem dos dados pode ter outra escala.
 func _pixelsPerTile() -> Vector2:
-	return _texture.get_size() / Vector2(_map.mapSize)
+	return _imageSize() / Vector2(_map.mapSize)
 
 
 static func _textureOf(map: TmxMap) -> Texture2D:

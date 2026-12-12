@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwMobPanel.tscn" id="17_mob"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwAutoNotice.tscn" id="18_auto"]
 [ext_resource type="Script" path="res://addons/manaGlade/ui/tmwMinimap.gd" id="19_minimap"]
+[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwWholeMap.gd" id="20_wholemap"]
 
 [node name="TmwClient" type="Node2D"]
 script = ExtResource("1_client")
@@ -88,7 +89,7 @@ text = "Skills (F3)"
 
 [node name="MapButton" type="Button" parent="Interface/Buttons"]
 layout_mode = 2
-tooltip_text = "Hold M to show the map only until you release it"
+tooltip_text = "Hold M to see the whole map"
 focus_mode = 0
 toggle_mode = true
 text = "Map (M)"
@@ -176,6 +177,12 @@ visible = false
 [node name="DialogBox" parent="Interface" instance=ExtResource("8_box")]
 
 [node name="PageBox" parent="Interface" instance=ExtResource("11_page")]
+
+[node name="WholeMap" type="Control" parent="Interface"]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("20_wholemap")
 
 [node name="DeathNotice" parent="Interface" instance=ExtResource("9_death")]
 
