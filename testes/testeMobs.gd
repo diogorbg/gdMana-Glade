@@ -298,6 +298,20 @@ func _veronica() -> void:
 	checa(sim.ok and total == 9, 'nove prêmios: a página tem todos (%d)' % total)
 	checa(pagina.count('](item:') == p1.items.size(), 'uma linha por tipo de item')
 	checa(p1.getQuest(Q.mobPt) == 5 and pagina.contains('Restam **5** Pontos'), 'e os pontos que restam')
+	# "Todos": 1 + 2 + ... + 13 = 91 dos 100 pontos
+	p1.setQuest(Q.tvis, 1)
+	p1.setQuest(Q.mobPt, 100)
+	p1.items.clear()
+	sim = await p1.simulate('veronica', [10])
+	total = 0
+	for item in p1.items: total += p1.items[item]
+	checa(sim.ok and total == 13 and p1.getQuest(Q.mobPt) == 9 and p1.getQuest(Q.tvis) == 14,
+		'todos os prêmios: 13 por 91 pontos (%d)' % total)
+	# a recusa vem depois do "Todos"
+	p1.setQuest(Q.mobPt, 1000)
+	p1.items.clear()
+	sim = await p1.simulate('veronica', [11])
+	checa(sim.ok and p1.items.is_empty() and p1.getQuest(Q.mobPt) == 1000, 'a recusa não troca nada')
 	p1.cell = antes
 
 ## Se alguma narração do [param sim] contém [param texto].
