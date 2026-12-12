@@ -406,7 +406,7 @@ func _onSpellFailed(word: String, reason: SpellInfo.Fail) -> void:
 	match reason:
 		SpellInfo.Fail.SKILL: text = tr("You don't know this spell.")
 		SpellInfo.Fail.STATS: text = tr('Your attributes are too low.')
-		SpellInfo.Fail.CATALYST, SpellInfo.Fail.COMPONENT: text = tr('Missing an item for this spell.')
+		SpellInfo.Fail.CATALYST, SpellInfo.Fail.COMPONENT: text = _missingText(spell)
 		SpellInfo.Fail.MANA: text = tr('Not enough mana.')
 		SpellInfo.Fail.TARGET when spell and spell.target == SpellInfo.Target.MOB: text = tr('Select a monster.')
 		SpellInfo.Fail.TARGET: text = tr('Invalid target.')
@@ -414,3 +414,12 @@ func _onSpellFailed(word: String, reason: SpellInfo.Fail) -> void:
 		SpellInfo.Fail.DELAY: text = tr('Still recharging.')
 		_: text = tr("You can't cast this now.")
 	_onMessaged(text)
+
+
+## O que falta no inventário para a magia (null = o cliente não a conhece).
+func _missingText(spell: SpellInfo) -> String:
+	var names := PackedStringArray()
+	var missing: Dictionary[int, int] = spell.missingItems(_session.items) if spell else ({} as Dictionary[int, int])
+	for item in missing:
+		names.append(TmwItems.displayNameOf(item) + (' x%d' % missing[item] if missing[item] > 1 else ''))
+	return tr('Missing: %s') % ', '.join(names) if names else tr('Missing an item for this spell.')

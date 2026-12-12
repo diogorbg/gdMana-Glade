@@ -235,6 +235,8 @@ func infoFor(caster: PlayerServer) -> SpellInfo:
 	info.mana = manaCost(caster)
 	info.castDelay = castDelay(caster)
 	info.range = rangeOf(caster)
+	info.catalysts = catalysts.duplicate()
+	info.components = components.duplicate()
 	return info
 
 ## Se todos os comandos do effect existem (senão, a magia nunca sai).

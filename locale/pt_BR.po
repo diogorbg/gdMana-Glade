@@ -170,6 +170,10 @@ msgid "Your attributes are too low."
 msgstr "Seus atributos são baixos demais."
 
 #: addons/manaGlade/tmwWorld.gd
+msgid "Missing: %s"
+msgstr "Falta: %s"
+
+#: addons/manaGlade/tmwWorld.gd
 msgid "Missing an item for this spell."
 msgstr "Falta um item para esta magia."
 

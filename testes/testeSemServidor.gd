@@ -243,6 +243,12 @@ func _ready() -> void:
 	sessao.spellFailed.emit('#lum', SpellInfo.Fail.MANA)
 	var avisos := cliente.map.find_children('*', 'Label', true, false).map(func(l: Label) -> String: return l.text)
 	checa('Mana insuficiente.' in avisos, 'a que não saiu diz por quê')
+	var componentes: Dictionary[int, int] = {FLECHA: 15}
+	sessao.spells['#lum'].components = componentes
+	sessao.setItem(FLECHA, 3)
+	sessao.spellFailed.emit('#lum', SpellInfo.Fail.COMPONENT)
+	avisos = cliente.map.find_children('*', 'Label', true, false).map(func(l: Label) -> String: return l.text)
+	checa('Falta: %s x12' % TmwItems.displayNameOf(FLECHA) in avisos, 'e, do item que se gasta, quantos faltam %s' % [avisos])
 
 	sessao.morrer()
 	var aviso := cliente.get_node('Interface/DeathNotice') as Control

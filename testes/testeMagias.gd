@@ -260,6 +260,7 @@ func _lista(map: Map) -> void:
 	d.setSkill(S.mago, 1)
 	var lum := d.spellList().get('#lum') as SpellInfo
 	checa(d.spellList().keys() == ['#lum'], 'o #lum entra, e o #flame não (o injure ainda não existe)')
+	checa(lum.missingItems({}) == {I.grimoriumVerde: 1} and lum.missingItems({I.grimoriumVerde: 1}).is_empty(), 'e o item que ela pede')
 	checa(lum.skill == S.lum and lum.target == SpellInfo.Target.PLAYER and lum.mana == d.maxSp
 		and lum.castDelay == 60000 and lum.range == 2, 'com a skill, o alvo e os números do lum 1')
 	for i in 3: await get_tree().process_frame

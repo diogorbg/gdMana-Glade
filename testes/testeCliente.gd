@@ -636,6 +636,11 @@ func _magia() -> void:
 	checa(p1.hp == 1 and Array(textos) == ['Ainda recarregando.', 'Ainda recarregando.'], 'de novo, antes da recarga: só o aviso %s' % [textos])
 	checa(_avisosNaTela('Ainda recarregando.') == 1, 'e o novo substitui o anterior')
 
+	p1.delItem(Item.grimoriumVerde)
+	await tecla(KEY_E)
+	checa(textos[-1] == 'Falta: ' + TmwItems.displayNameOf(Item.grimoriumVerde), 'sem o grimório, diz qual item falta: %s' % textos[-1])
+	p1.addItem(Item.grimoriumVerde)
+
 	# o #versi no monstro selecionado, e o jogador se vê como ele
 	p1.hp = p1.maxHp
 	p1.sp = p1.maxSp

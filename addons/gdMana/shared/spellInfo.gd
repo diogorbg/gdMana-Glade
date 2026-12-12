@@ -37,7 +37,20 @@ var mana := 0
 var castDelay := 0
 ## Em tiles (-1 = sem limite).
 var range := -1
+## Os itens que a magia pede (id → quantidade): os que não se gastam e os que se gastam.
+var catalysts: Dictionary[int, int] = {}
+var components: Dictionary[int, int] = {}
+
+## O que falta em [param items] (o inventário) para lançar a magia (id → quantidade).
+func missingItems(items: Dictionary[int, int]) -> Dictionary[int, int]:
+	var out: Dictionary[int, int] = {}
+	for needed: Dictionary[int, int] in [catalysts, components]:
+		for item in needed:
+			var lack: int = needed[item] - items.get(item, 0)
+			if lack > out.get(item, 0): out[item] = lack
+	return out
 
 func equals(other: SpellInfo) -> bool:
 	return other != null and word == other.word and skill == other.skill and target == other.target \
-		and mana == other.mana and castDelay == other.castDelay and range == other.range
+		and mana == other.mana and castDelay == other.castDelay and range == other.range \
+		and catalysts == other.catalysts and components == other.components

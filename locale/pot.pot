@@ -1634,6 +1634,10 @@ msgid "Your attributes are too low."
 msgstr ""
 
 #: addons/manaGlade/tmwWorld.gd
+msgid "Missing: %s"
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
 msgid "Missing an item for this spell."
 msgstr ""
 
