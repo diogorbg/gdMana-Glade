@@ -15,14 +15,10 @@ bg_color = Color(0.1960784, 0.3921569, 0.8627451, 1)
 bg_color = Color(0.8235294, 0.7058824, 0.1960784, 1)
 
 [node name="statusBars" type="PanelContainer"]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
 offset_left = 8.0
-offset_top = -8.0
+offset_top = 8.0
 offset_right = 8.0
-offset_bottom = -8.0
-grow_vertical = 0
+offset_bottom = 8.0
 mouse_filter = 2
 script = ExtResource("1_bars")
 

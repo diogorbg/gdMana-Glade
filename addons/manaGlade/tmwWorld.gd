@@ -22,6 +22,9 @@ const OVER_HEAD := Vector2(0, -32)
 ## encavalarem; passando de NOTICE_MAX na fila, o novo é descartado.
 const NOTICE_INTERVAL := 300
 const NOTICE_MAX := 20
+## O jogador está em batalha até este tempo (ms) depois do último golpe que deu
+## ou levou (até o que errou): é quando a barra de vida aparece no pé dele.
+const BATTLE_TIME := 5000
 
 @export var map: TmxMap
 ## O jogador (tmwPlayer.tscn).
@@ -44,6 +47,8 @@ var _dying: Dictionary[TmwMob, bool] = {}
 var _pendingHits: Dictionary[TmwMob, int] = {}
 ## Quando (Time.get_ticks_msec) cada monstro golpeou o jogador pela última vez.
 var _hitPlayerAt: Dictionary[int, int] = {}
+## Até quando (Time.get_ticks_msec) o jogador está em batalha.
+var _battleUntil := 0
 ## As classes sem sprite no monsters.xml (avisadas uma vez).
 var _noSprite: Dictionary[int, bool] = {}
 ## Quando (Time.get_ticks_msec) sai o próximo aviso da fila.
@@ -67,16 +72,22 @@ func setup(session: PlayerSession, view: WorldView) -> void:
 	view.mobHitPlayer.connect(_onMobHitPlayer)
 	view.mobHitMob.connect(_onMobHitMob)
 	session.entered.connect(_onEntered)
+	session.statusChanged.connect(_refreshHp.unbind(2))
 	session.equipChanged.connect(player.equip)
 	session.lookChanged.connect(player.setLook)
 	session.transformChanged.connect(player.setForm)
 	session.died.connect(player.die)
 	session.respawned.connect(player.revive)
+	session.respawned.connect(_endBattle)
 	session.leveledUp.connect(_onLeveledUp)
 	session.pickedUp.connect(_onPickedUp)
 	session.pickupFailed.connect(_onPickupFailed)
 	session.messaged.connect(_onMessaged)
 	session.spellFailed.connect(_onSpellFailed)
+
+
+func _process(_delta: float) -> void:
+	player.hpBar.visible = isInBattle()
 
 
 # --- O mapa -----------------------------------------------------------------
@@ -91,6 +102,7 @@ func clear() -> void:
 	_dying.clear()
 	_pendingHits.clear()
 	_hitPlayerAt.clear()
+	_endBattle()
 
 
 ## Cria os seres do mapa em que o jogador está (o do WorldView), já carregado no
@@ -155,6 +167,11 @@ func isAggressive(mob: TmwMob) -> bool:
 ## Se o [param mob] é o servo de um jogador (só o servidor do gdMana diz).
 func isServant(mob: TmwMob) -> bool:
 	return _view.mobs.get(mob.mobId, {}).get('master', '') != ''
+
+
+## Se o jogador deu ou levou um golpe há pouco (BATTLE_TIME) e está vivo.
+func isInBattle() -> bool:
+	return Time.get_ticks_msec() < _battleUntil and not _session.isDead()
 
 
 # --- NPCs e itens no chão ---------------------------------------------------
@@ -292,6 +309,7 @@ func _onPlayerHitMob(playerName: String, mobId: int, damage: int, hit: WorldChan
 	if not mob:
 		return
 	if playerName == _session.playerName:
+		_startBattle()
 		_pendingHits[mob] = _pendingHits.get(mob, 0) + 1
 		player.attack(mob, delay / 1000.0, _showHit.bind(mob, damage, hit))
 	else:
@@ -318,6 +336,7 @@ func _onMobHitPlayer(mobId: int, playerName: String, damage: int, hit: WorldChan
 	if playerName != _session.playerName or not mob:
 		return
 	_hitPlayerAt[mobId] = Time.get_ticks_msec()
+	_startBattle()
 	mob.attack(player.position, delay / 1000.0)
 	_splash(TmwSplashText.ofHit(damage, hit, true), player.position)
 
@@ -354,6 +373,19 @@ func _onEntered() -> void:
 	for item in positions:
 		player.equip(item, positions[item])
 	player.setForm(_session.transformMob)
+	_refreshHp()
+
+
+func _refreshHp() -> void:
+	player.hpBar.setHp(_session.getStat(PlayerSession.Stat.HP), _session.getStat(PlayerSession.Stat.MAX_HP))
+
+
+func _startBattle() -> void:
+	_battleUntil = Time.get_ticks_msec() + BATTLE_TIME
+
+
+func _endBattle() -> void:
+	_battleUntil = 0
 
 
 ## Um aviso que sobe de cima da cabeça do jogador, na vez dele na fila.

@@ -73,6 +73,7 @@ const LAYER_PRIORITY := [Loc.WEAPON, Loc.SHIELD, Loc.TORSO, Loc.LEGS, Loc.HEAD,
 @onready var body: TmwSprite = $Body
 @onready var hair: TmwSprite = $Hair
 @onready var camera: Camera2D = $Camera2D
+@onready var hpBar: TmwHpBar = $HpBar
 
 ## Direção do sprite: down, left, up ou right.
 var direction := 'down'

@@ -59,6 +59,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `LAYERS` (ordem de desenho) | `net/tmwa/sprite.h` (os `SPRITE_*`) | corpo, pés, pernas, torso, acessórios, cabelo, cabeça, capa, luvas, arma, escudo |
 | corpo (`BODY`) e cabelo (`HAIR`) como itens negativos | `being/being.cpp:374` `Being::setSubtype` (raça = -100 - id) e `net/tmwa/beingrecv.cpp:150` (cabelo = -id) | o sprite do `racesprite`/`hairsprite` do `items.xml`; faltam a raça e o cabelo do personagem, e a cor pelo `hair.xml` |
 | sprite do item por gênero | `resources/db/itemdb.cpp:966` `loadSpriteRef` | o `<sprite gender="...">` do `items.xml` |
+| `TmwHpBar` (a barra de vida no pé) | `being/being.cpp:3993` `Being::drawPlayerSpriteAt` (o `showOwnHP`) e `:4318` `Being::drawHpBar`; as cores em `gui/userpalette.cpp:260` | 100x4 pixels, 6 acima da borda de baixo do tile, verde e vermelho. Lá, aparece sempre e na ordem do sprite; aqui, só em batalha e por cima dos seres. Faltam a da mana (`PLAYER_MATK` > 0), os ícones de status e o `hpBarOffsetX/Y` |
 | `move_grid` (Alt) vira (`_gridVelocity`) | `progs/manaverse/actions/move.cpp:67` `moveUp` (e os outros: com o `EMOTE`, o `directUp` em `:200`); a tecla em `input/inputactionmap.h:868` (`keySmilie`, Alt esquerdo); `game.cpp:992` (com o `EMOTE`, não anda) | lá, Alt + direção só vira. Aqui, vira e, segurando, anda de tile em tile (o passo do ManaVerse); o Alt não abre os emotes |
 
 ## Projétil (`addons/manaGlade/tmwMissile.gd`)

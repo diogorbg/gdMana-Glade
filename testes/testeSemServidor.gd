@@ -180,6 +180,9 @@ func _ready() -> void:
 	var area := botoes.get_global_rect()
 	checa(area.end.x <= 1280 and area.position.x > 400 and area.end.y <= cliente.inventory.position.y,
 			'os botões cabem no alto, à direita, acima do inventário %s' % area)
+	var barras := (cliente.get_node('Interface/StatusBars') as Control).get_global_rect()
+	checa(barras.position == Vector2(8, 8) and not barras.intersects(area), 'as barras ficam no alto, à esquerda, sem encostar nos botões %s' % barras)
+	checa(cliente.stats.position.y >= barras.end.y and cliente.skills.position.y >= barras.end.y, 'e os atributos e as skills, abaixo delas')
 	zooms.clear()
 	for nome: String in ['ZoomIn', 'ZoomDefault', 'ZoomOut', 'ZoomDefault']:
 		clicar(botoes.get_node(nome))
@@ -240,6 +243,8 @@ func _ready() -> void:
 			'ele aparece no alto, ao centro, abaixo dos botões %s' % area)
 	checa(painel._name.text == 'Verme' and painel._hpText.text == 'Vida ?' and painel._details.text.begins_with('Passivo'),
 			'com o que se sabe: a vida, ainda não (%s)' % painel._details.text)
+	var barra := cliente.player.hpBar
+	checa(not barra.visible, 'fora de batalha, o jogador não tem a barra de vida no pé')
 	mundo.showMobHit(1, sessao.playerName, 4, WorldChannel.Hit.NORMAL, 1000)
 	mundo.showMobHit(1, sessao.playerName, 6, WorldChannel.Hit.NORMAL, 1000)
 	var alcance := MapGrid.distance(sessao.tile, INICIO + Vector2i(4, 0))
@@ -270,6 +275,13 @@ func _ready() -> void:
 	c.startAuto(TmwControl.Auto.TAKE, mob.bodyCenter())
 	checa(avisoAuto.visible and avisoAuto._mode.text == 'Automático: pegando os itens' and not painel.visible, 'pegando os itens, só o aviso')
 	c.stopAuto()
+	sessao.setStat(PlayerSession.Stat.HP, 25)
+	await quadros(2)
+	checa(barra.visible and barra._hp.size == Vector2(50, 4), 'o golpe a mostra, com a metade da vida %s' % barra._hp.size)
+	cliente.world._battleUntil = Time.get_ticks_msec() # como depois do BATTLE_TIME
+	await quadros(2)
+	checa(not barra.visible, 'e ela some quando a batalha acaba')
+	sessao.setStat(PlayerSession.Stat.HP, 50)
 	var atacar := botoes.get_node('Attack') as Button
 	clicar(atacar, [true])
 	await quadros(2)
@@ -279,6 +291,7 @@ func _ready() -> void:
 	checa(not Input.is_action_pressed('attack'), 'até soltar')
 	checa(await ate(func() -> bool: return cliente.world.mobs.is_empty(), 10.0), 'vai até ele e o mata')
 	checa(c.target == null and c.selected == null, 'e o esquece')
+	checa(barra.visible, 'golpear também mostra a barra de vida')
 	_estimativas()
 
 	var pegar := botoes.get_node('Pickup') as Button
@@ -332,7 +345,9 @@ func _ready() -> void:
 
 	sessao.morrer()
 	var aviso := cliente.get_node('Interface/DeathNotice') as Control
+	await quadros(2)
 	checa(aviso.visible and not c.isFree(), 'morre, e o aviso aparece')
+	checa(not barra.visible, 'e o morto não tem a barra de vida')
 	(aviso.find_children('*', 'Button', true, false)[0] as Button).pressed.emit()
 	checa(not aviso.visible and not sessao.isDead(), 'o botão revive')
 	checa(await ate(func() -> bool: return cliente.world.mapId == '007-4' and c.isFree()), 'e a tela troca de mapa')

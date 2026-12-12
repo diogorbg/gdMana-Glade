@@ -4,9 +4,9 @@
 
 [node name="stats" type="PanelContainer"]
 offset_left = 8.0
-offset_top = 48.0
+offset_top = 100.0
 offset_right = 8.0
-offset_bottom = 48.0
+offset_bottom = 100.0
 script = ExtResource("1_stats")
 
 [node name="box" type="VBoxContainer" parent="."]
