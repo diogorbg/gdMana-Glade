@@ -40,6 +40,10 @@ signal effectStarted(effect: int, value: int, msLeft: int)
 signal effectEnded(effect: int)
 ## O jogador tomou a forma do monstro [param mobClass] (0 = voltou à dele).
 signal transformChanged(mobClass: int)
+## O nível da skill mudou (0 = não tem mais).
+signal skillChanged(skill: int, level: int)
+## As magias que o jogador pode lançar, ou os números delas, mudaram (spells).
+signal spellsChanged
 ## A magia saiu: a próxima (qualquer uma) só daqui a [param msDelay] ms. O
 ## servidor do TMW não manda.
 signal spellCast(word: String, msDelay: int)
@@ -92,6 +96,10 @@ var items: Dictionary[int, int] = {}
 ## O item de cada posição, por um bit de ItemRes.Loc (a arma de duas mãos
 ## aparece nas duas).
 var equipment: Dictionary[int, int] = {}
+## O nível de cada skill, pelo id do enum de skills do jogo (só > 0).
+var skills: Dictionary[int, int] = {}
+## As magias que o jogador pode lançar, pela palavra do castSpell.
+var spells: Dictionary[String, SpellInfo] = {}
 ## As variáveis do jogador, pelo nome (a aparência entre elas, ver getLook).
 var vars: Dictionary[String, Variant] = {}
 ## Os efeitos ativos: o valor de cada um, pelo id do enum de efeitos do jogo, e
@@ -194,6 +202,16 @@ func setEquip(item: int, pos: int, equipped: bool) -> void:
 		if equipped: equipment[bit] = item
 		elif equipment.get(bit, 0) == item: equipment.erase(bit)
 	equipChanged.emit(item, pos, equipped)
+
+func setSkill(skill: int, level: int) -> void:
+	if level > 0: skills[skill] = level
+	else: skills.erase(skill)
+	skillChanged.emit(skill, level)
+
+## Todas as magias de uma vez (a lista é pequena).
+func setSpells(value: Dictionary[String, SpellInfo]) -> void:
+	spells = value
+	spellsChanged.emit()
 
 func setVar(varName: String, value: Variant) -> void:
 	vars[varName] = value

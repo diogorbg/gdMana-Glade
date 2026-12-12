@@ -31,6 +31,7 @@ class SessaoFalsa extends PlayerSession:
 	var vidaMob := 20
 	var atacando := 0
 	var golpeEm := 0
+	var lancadas: Array[String] = []
 
 	func isTalking() -> bool: return conversando
 
@@ -43,6 +44,12 @@ class SessaoFalsa extends PlayerSession:
 		for stat in PARAMS:
 			stats[stat] = 5
 			stats[costOf(stat)] = 2
+		skills = {1: 1, 420: 2}
+		var lum := SpellInfo.new()
+		lum.word = '#lum'
+		lum.skill = 420
+		lum.mana = 8
+		spells = {'#lum': lum}
 		entered.emit()
 		ir('007', INICIO)
 
@@ -124,7 +131,7 @@ class SessaoFalsa extends PlayerSession:
 	func equip(_item: int) -> void: pass
 	func unequip(_item: int) -> void: pass
 	func useItem(_item: int) -> void: pass
-	func castSpell(_word: String, _targetName: String) -> void: pass
+	func castSpell(word: String, _targetName: String) -> void: lancadas.append(word)
 
 	func statusUp(stat: Stat) -> void:
 		if not canStatusUp(stat): return
@@ -226,6 +233,13 @@ func _ready() -> void:
 	mais.pressed.emit()
 	checa(sessao.getStat(PlayerSession.Stat.AGI) == 6 and sessao.getStat(PlayerSession.Stat.STATUS_POINT) == 1, 'o + dos atributos pede o statusUp')
 	checa(mais.disabled, 'e desliga sem pontos para o próximo')
+
+	apertar(KEY_F3)
+	var magias := cliente.skills.find_child('list') as ItemList
+	checa(cliente.skills.visible and magias.item_count == 2 and magias.get_item_text(1) == 'Lum (nível 2)  #lum', 'o F3 mostra as skills da sessão')
+	cliente.skills.activate('#lum')
+	checa(sessao.lancadas == ['#lum'], 'e a magia clicada é pedida')
+	apertar(KEY_F3)
 
 	sessao.morrer()
 	var aviso := cliente.get_node('Interface/DeathNotice') as Control

@@ -1757,8 +1757,48 @@ msgstr ""
 msgid "Exp %d (maximum level)"
 msgstr ""
 
+#: addons/manaGlade/ui/tmwSkillWindow.tscn
+msgid "Skills (F3)"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwSkillWindow.gd
+msgid "%s (level %d)"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwSkillWindow.gd
+msgid "Mana: %d"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwSkillWindow.gd
+msgid "Recharge: %s s"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwSkillWindow.gd
+msgid "Range: %d"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwSkillWindow.gd
+msgid "Target: a player"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwSkillWindow.gd
+msgid "Target: another player"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwSkillWindow.gd
+msgid "Target: a monster"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwSkillWindow.gd
+msgid "Target: a player or a monster"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwSkillWindow.gd
+msgid "Click: cast. Drag: put in the shortcuts"
+msgstr ""
+
 #: addons/manaGlade/ui/tmwShortcuts.gd:213
-msgid "Drag an item from the inventory here"
+msgid "Drag an item or a spell here"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwShortcuts.gd:228

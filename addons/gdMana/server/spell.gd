@@ -6,13 +6,7 @@
 class_name Spell extends RefCounted
 
 ## Em quem a magia é lançada.
-enum Target {
-	NONE, ## sem alvo: age no lançador ou em volta dele
-	PLAYER, ## um jogador, que pode ser o lançador
-	OTHER_PLAYER, ## outro jogador
-	MOB, ## um monstro
-	BEING, ## um jogador ou um monstro
-}
+const Target = SpellInfo.Target
 
 ## Por que a magia não sai (checkCast e cast).
 enum Fail {
@@ -243,6 +237,20 @@ func castDelay(caster: PlayerServer) -> int:
 ## O alcance, em tiles (-1 = sem limite).
 func rangeOf(caster: PlayerServer) -> int:
 	return int(_run('range', caster, -1)) if 'range' in _parsed else -1
+
+## A magia como o cliente deste lançador a vê.
+func infoFor(caster: PlayerServer) -> SpellInfo:
+	var info := SpellInfo.new()
+	info.word = word
+	info.skill = skill
+	info.target = target
+	info.mana = manaCost(caster)
+	info.castDelay = castDelay(caster)
+	info.range = rangeOf(caster)
+	return info
+
+## Se todos os comandos do effect existem (senão, a magia nunca sai).
+func isImplemented() -> bool: return not _missingCommand
 
 ## Se o lançador pode lançar a magia agora: o nível, os atributos, os itens,
 ## a mana e o requisito. O alvo, o alcance e a recarga são conferidos no lançamento.

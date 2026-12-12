@@ -7,9 +7,9 @@ extends Node2D
 ##   $Cliente.enter(LocalSession.new(p1))
 ##
 ## Teclas: a roda dá zoom, + e - também (em pixels exatos), 0 volta ao zoom
-## padrão, I mostra o inventário, F2 os atributos, F11 liga a tela cheia e o Esc
-## fecha a loja, sai da tela cheia, ou tira a seleção e desliga o automático. Os
-## atalhos são da TmwShortcuts, e o resto, do TmwControl.
+## padrão, I mostra o inventário, F2 os atributos, F3 as skills, F11 liga a
+## tela cheia e o Esc fecha a loja, sai da tela cheia, ou tira a seleção e
+## desliga o automático. Os atalhos são da TmwShortcuts, e o resto, do TmwControl.
 
 ## O mapa em que o jogador está foi carregado, com os seres.
 signal mapLoaded
@@ -41,6 +41,7 @@ const ZOOM_PIXEL: Array[float] = [0.125, 0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0
 @onready var pageBox: PageBox = $Interface/PageBox
 @onready var inventory: TmwInventory = $Interface/Inventory
 @onready var stats: TmwStats = $Interface/Stats
+@onready var skills: TmwSkillWindow = $Interface/Skills
 @onready var shop: TmwShop = $Interface/Shop
 @onready var shortcuts: TmwShortcuts = $Interface/Shortcuts
 @onready var fullscreenButton: CheckButton = $Interface/Fullscreen
@@ -66,6 +67,7 @@ func _ready() -> void:
 	view.mapEntered.connect(_onMapEntered)
 	inventory.canUse = control.isFree
 	shortcuts.canUse = control.isFree
+	skills.canUse = control.isFree
 	pageBox.markdown.imageOf = pageImage
 	fullscreenButton.toggled.connect(setFullscreen)
 
@@ -84,6 +86,7 @@ func enter(newSession: PlayerSession) -> void:
 	control.setup(session)
 	inventory.setup(session)
 	stats.setup(session)
+	skills.setup(session)
 	shop.setup(session)
 	shortcuts.savePath = shortcutsFile
 	shortcuts.setup(session)
@@ -173,6 +176,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				inventory.visible = not inventory.visible
 			KEY_F2:
 				stats.visible = not stats.visible
+			KEY_F3:
+				skills.visible = not skills.visible
 			KEY_F11:
 				setFullscreen(not isFullscreen())
 			KEY_ESCAPE when shop.visible:

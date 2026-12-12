@@ -1,7 +1,7 @@
 class_name TmwShortcutSlot
 extends Button
-## Um espaço da barra de atalhos ([TmwShortcuts]): o ícone (ou a palavra da
-## magia), a tecla, a quantidade, a recarga (a sombra, que encolhe de baixo
+## Um espaço da barra de atalhos ([TmwShortcuts]): o ícone (ou, sem ele, a
+## palavra da magia), a tecla, a quantidade, a recarga (a sombra, que encolhe de baixo
 ## para cima) e a barra do efeito. O que mostrar é a barra que decide; daqui
 ## saem o clique, o arrastar e o soltar.
 
@@ -32,6 +32,11 @@ static func itemDrag(item: int) -> Dictionary:
 	return {DRAG: {item = item}}
 
 
+## O que a janela de skills entrega ao arrastar a magia [param word].
+static func spellDrag(word: String) -> Dictionary:
+	return {DRAG: {spell = word}}
+
+
 static func isDrag(data: Variant) -> bool:
 	return data is Dictionary and data.get(DRAG) is Dictionary
 
@@ -53,7 +58,7 @@ func setKey(text: String) -> void:
 	_key.text = text
 
 
-## [param label] é o texto sem ícone (a magia); [param amount], o que vai no
+## [param label] é o texto sem ícone (a palavra da magia); [param amount], o que vai no
 ## canto ('' = nada). Indisponível, o ícone fica apagado.
 func display(image: Texture2D, label: String, amount: String, available: bool) -> void:
 	icon = image

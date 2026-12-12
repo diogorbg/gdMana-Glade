@@ -62,6 +62,7 @@ func _ready() -> void:
 	await _avisos()
 	await _atributos()
 	await _magia()
+	await _skills()
 	await _atalhos()
 	await _morte()
 	await _warp()
@@ -654,6 +655,53 @@ func _magia() -> void:
 	await limparMobs()
 
 
+func _skills() -> void:
+	print('== Skills ==')
+	var painel := da('Skills') as TmwSkillWindow
+	var lista := painel.find_child('list') as ItemList
+	var linhas := func() -> Array: return range(lista.item_count).map(func(i: int) -> String: return lista.get_item_text(i))
+	p1.setSkill(Enums.Skill.versipellis, 0) # a do _magia
+	checa(not painel.visible, 'a janela das skills começa escondida')
+	await tecla(KEY_F3)
+	await quadros(2)
+	checa(painel.visible, 'a tecla F3 mostra')
+	checa(linhas.call() == ['Emoticons (nível 1)', 'Negociação (nível 1)', 'Druida / Druidesa (nível 1)', 'Lum (nível 3)  #lum'],
+		'com as skills do Veterano, e a palavra da magia: %s' % [linhas.call()])
+	var lum := lista.item_count - 1
+	var dica := lista.get_item_tooltip(lum)
+	checa('Mana: %d' % (p1.maxSp / 3) in dica and 'Recarga: 20 s' in dica and 'Alcance: 6' in dica and 'Alvo: um jogador' in dica,
+		'a dica do #lum tem os números do servidor: %s' % dica.replace('\n', ' | '))
+
+	p1.hp = p1.maxHp / 2
+	p1.sp = p1.maxSp
+	p1.castUntil = 0
+	await clique(lista.get_global_transform() * lista.get_item_rect(lum).get_center())
+	await quadros(2)
+	checa(p1.hp == p1.maxHp, 'o clique no Lum lança o #lum')
+	p1.sp = 0
+	await quadros(1)
+	checa(lista.get_item_icon_modulate(lum) == TmwSkillWindow.NO_MANA_COLOR and lista.get_item_icon_modulate(0) == Color.WHITE,
+		'sem mana, a magia apaga, e as outras skills não')
+	p1.sp = p1.maxSp
+	var espaco := cliente.shortcuts.find_children('*', 'TmwShortcutSlot', true, false)[9] as Control
+	var mana := p1.sp
+	p1.castUntil = 0
+	await arrastar(lista.get_global_transform() * lista.get_item_rect(0).get_center(), espaco.get_global_rect().get_center())
+	checa(cliente.shortcuts.shortcuts[9].is_empty(), 'a skill sem magia não se arrasta')
+	await arrastar(lista.get_global_transform() * lista.get_item_rect(lum).get_center(), espaco.get_global_rect().get_center())
+	checa(cliente.shortcuts.shortcuts[9].get('spell') == '#lum' and p1.sp == mana, 'o Lum arrastado até a barra fica no espaço, sem ser lançado')
+	cliente.shortcuts.clearSlot(9)
+
+	p1.setSkill(Enums.Skill.versipellis, 1)
+	await quadros(3)
+	checa(lista.item_count == 5 and linhas.call()[4] == 'Versipellis (nível 1)  #versi', 'a skill nova aparece com a magia')
+	p1.setSkill(Enums.Skill.versipellis, 0)
+	await quadros(3)
+	checa(lista.item_count == 4 and not cliente.session.spells.has('#versi'), 'e some quando sai')
+	await tecla(KEY_F3)
+	checa(not painel.visible, 'e o F3 esconde')
+
+
 func _atalhos() -> void:
 	print('== Atalhos ==')
 	var barra := cliente.shortcuts
@@ -661,7 +709,15 @@ func _atalhos() -> void:
 	var tecla1 := espacos[0].find_child('key') as Label
 	var teclaE := espacos[8].find_child('key') as Label
 	checa(espacos.size() == 12 and tecla1.text == '1' and teclaE.text == 'E', 'a barra tem 12 espaços, do 1 ao 8 e do E ao Y')
-	checa(barra.shortcuts[0].get('item') == Item.croconut and espacos[8].text == '#lum', 'quem não tinha atalhos começa com o croconut e o #lum')
+	checa(barra.shortcuts[0].get('item') == Item.croconut and barra.shortcuts[8].get('spell') == '#lum', 'quem não tinha atalhos começa com o croconut e o #lum')
+
+	checa(espacos[8].icon == TmwSkills.iconOf(Enums.Skill.lum) and espacos[8].text == '', 'o #lum aparece com o ícone da skill')
+	p1.sp = 0
+	await quadros(1)
+	var apagado: Color = espacos[8].get_theme_color('icon_normal_color')
+	p1.sp = p1.maxSp
+	await quadros(1)
+	checa(apagado != Color.WHITE and espacos[8].get_theme_color('icon_normal_color') == Color.WHITE, 'apagado sem mana, e aceso com ela')
 
 	p1.hp = p1.maxHp / 2
 	p1.sp = p1.maxSp
@@ -700,6 +756,24 @@ func _atalhos() -> void:
 	await quadros(2)
 	checa(barra.shortcuts[5].is_empty(), 'o botão direito tira o atalho')
 	p1.unequip(Item.flecha)
+
+
+## Arrasta com o botão esquerdo, de um ponto da tela a outro.
+func arrastar(de: Vector2, ate_: Vector2) -> void:
+	for passo: Array in [[de, true], [de.lerp(ate_, 0.5), null], [ate_, null], [ate_, false]]:
+		var evento: InputEventMouse
+		if passo[1] == null:
+			evento = InputEventMouseMotion.new()
+			evento.relative = (ate_ - de) / 2.0
+			evento.button_mask = MOUSE_BUTTON_MASK_LEFT
+		else:
+			evento = InputEventMouseButton.new()
+			evento.button_index = MOUSE_BUTTON_LEFT
+			evento.pressed = passo[1]
+		evento.position = passo[0]
+		evento.global_position = passo[0]
+		tela.push_input(evento, true)
+		await quadros(1)
 
 
 ## Aperta e solta o botão do controle.

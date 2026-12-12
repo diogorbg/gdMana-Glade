@@ -28,6 +28,12 @@ static func infoOf(id: int) -> Info:
 	return _db.get(id)
 
 
+## O nome da skill já traduzido (sem ela no skills.xml, o número).
+static func displayNameOf(id: int) -> String:
+	var info := infoOf(id)
+	return TranslationServer.translate(info.name) if info else '#%d' % id
+
+
 ## O ícone da skill (null sem ícone).
 static func iconOf(id: int) -> Texture2D:
 	if _icons.has(id):

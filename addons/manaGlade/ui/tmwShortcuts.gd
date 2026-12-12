@@ -77,6 +77,8 @@ func setup(session: PlayerSession) -> void:
 	session.entered.connect(_onEntered)
 	session.itemChanged.connect(_refresh.unbind(2))
 	session.equipChanged.connect(_refresh.unbind(3))
+	session.spellsChanged.connect(_refresh)
+	session.statusChanged.connect(_onStatusChanged)
 	session.effectStarted.connect(_onEffectStarted)
 
 
@@ -209,10 +211,13 @@ func _refresh() -> void:
 		slot.dragData = {DRAG: s, DRAG_FROM: i} if not s.is_empty() else {}
 		if s.is_empty():
 			slot.display(null, '', '', true)
-			slot.tooltip_text = tr('Drag an item from the inventory here')
+			slot.tooltip_text = tr('Drag an item or a spell here')
 		elif s.has('spell'):
-			slot.display(null, s.spell, '', true)
-			slot.tooltip_text = s.spell
+			# a que o jogador não tem (mais) fica com a palavra, apagada
+			var spell: SpellInfo = _session.spells.get(s.spell) if _session else null
+			var available := spell != null and spell.mana <= _session.getStat(PlayerSession.Stat.SP)
+			slot.display(TmwSkills.iconOf(spell.skill) if spell else null, s.spell, '', available)
+			slot.tooltip_text = '%s  %s' % [TmwSkills.displayNameOf(spell.skill), s.spell] if spell else s.spell
 		else:
 			var item: int = s.item
 			var amount: int = _session.items.get(item, 0) if _session else 0
@@ -225,6 +230,12 @@ func _refresh() -> void:
 			slot.tooltip_text = TmwItems.displayNameOf(item)
 		if not s.is_empty():
 			slot.tooltip_text += '\n' + tr('Right-click or drag out: remove')
+
+
+## A mana acende e apaga as magias.
+func _onStatusChanged(type: PlayerSession.Stat, _value: int) -> void:
+	if type == PlayerSession.Stat.SP and shortcuts.any(func(s: Dictionary) -> bool: return s.has('spell')):
+		_refresh()
 
 
 func _process(_delta: float) -> void:

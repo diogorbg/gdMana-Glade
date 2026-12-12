@@ -23,6 +23,8 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	stats = player.statList()
 	items = player.items.duplicate()
 	equipment = player.equipment.duplicate()
+	skills = player.skills.duplicate()
+	spells = player.spellList()
 	vars = player.clientVars()
 	effects = player.effects.duplicate()
 	for effect in effects:
@@ -31,6 +33,8 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	castEnd = player.castUntil # o mesmo relógio
 	castDelay = castTimeLeft()
 	player.spellCast.connect(setSpellCast)
+	player.skillChanged.connect(_onSkillChanged)
+	player.spellsChanged.connect(setSpells)
 	player.statusChanged.connect(setStat)
 	player.varChanged.connect(_onVarChanged)
 	player.effectStarted.connect(setEffect)
@@ -51,6 +55,7 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	player.world = world # manda o mapa atual
 
 func _onItemChanged(item: int, _before: int, after: int) -> void: setItem(item, after)
+func _onSkillChanged(skill: int, _before: int, after: int) -> void: setSkill(skill, after)
 func _onEffectEnded(effect: int) -> void: setEffect(effect, 0, 0)
 
 func _onShopOpened(shop: Shop) -> void:

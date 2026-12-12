@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwStats.tscn" id="12_stats"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwShop.tscn" id="13_shop"]
 [ext_resource type="Script" path="res://addons/manaGlade/ui/tmwShortcuts.gd" id="14_shortcuts"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwSkillWindow.tscn" id="15_skills"]
 
 [node name="TmwClient" type="Node2D"]
 script = ExtResource("1_client")
@@ -73,6 +74,9 @@ theme_override_constants/separation = 12
 script = ExtResource("14_shortcuts")
 
 [node name="Stats" parent="Interface" instance=ExtResource("12_stats")]
+visible = false
+
+[node name="Skills" parent="Interface" instance=ExtResource("15_skills")]
 visible = false
 
 [node name="Shop" parent="Interface" instance=ExtResource("13_shop")]

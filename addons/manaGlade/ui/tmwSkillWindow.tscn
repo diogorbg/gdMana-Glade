@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwSkillWindow.gd" id="1_skills"]
+
+[node name="skills" type="PanelContainer"]
+offset_left = 214.0
+offset_top = 48.0
+offset_right = 494.0
+offset_bottom = 48.0
+script = ExtResource("1_skills")
+
+[node name="box" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="title" type="Label" parent="box"]
+layout_mode = 2
+text = "Skills (F3)"
+
+[node name="list" type="ItemList" parent="box"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+focus_mode = 0
+auto_height = true
+fixed_icon_size = Vector2i(32, 32)

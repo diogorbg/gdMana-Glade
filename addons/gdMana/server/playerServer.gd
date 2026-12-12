@@ -5,6 +5,8 @@ class_name PlayerServer extends PlayerCombat
 
 ## A magia [param word] saiu; a próxima só daqui a [param msDelay] ms (castUntil).
 signal spellCast(word: String, msDelay: int)
+## As magias que o jogador pode lançar, ou os números delas, mudaram (ver spellList).
+signal spellsChanged(spells: Dictionary[String, SpellInfo])
 
 ## O último tile de parede que o moveTo recusou (para avisar uma vez só).
 var _refusedCell := Vector2i(-1, -1)
@@ -13,11 +15,17 @@ var _refusedCell := Vector2i(-1, -1)
 var castUntil := 0
 ## A loja aberta (null = nenhuma). Ver openShop.
 var shop: Shop
+## As magias do último spellsChanged, e se algo que muda as fórmulas mudou depois.
+var _spells: Dictionary[String, SpellInfo] = {}
+var _spellsDirty := true
 
 func _ready() -> void:
 	if not playerName: playerName = name
 	died.connect(closeShop)
 	warped.connect(closeShop.unbind(2))
+	skillChanged.connect(_markSpells.unbind(3))
+	equipChanged.connect(_markSpells.unbind(3))
+	statusChanged.connect(_onStatusForSpells)
 	# como o pc_setpos da entrada no jogo: em parede, vai para um tile livre
 	var map := get_parent() as Map
 	if map: cell = map.landingCell(cell)
@@ -37,6 +45,7 @@ func _process(_delta: float) -> void:
 	_effectTick(now)
 	_transformTick(now)
 	_attackTick(now)
+	if _spellsDirty: _updateSpells()
 
 # --- Conversa -------------------------------------------------------------
 
@@ -205,6 +214,32 @@ func castSpell(word: String, targetName := '') -> bool:
 		return false
 	spellCast.emit(word, maxi(castUntil - Time.get_ticks_msec(), 0))
 	return true
+
+## As magias que o jogador pode lançar, pela palavra: as que o nível das skills
+## dele alcança e que já têm efeito, com os números dele (SpellInfo). O que se
+## gasta ou falta na hora (mana, itens, recarga) não conta.
+func spellList() -> Dictionary[String, SpellInfo]:
+	var out: Dictionary[String, SpellInfo] = {}
+	for spell in Spell.all():
+		if spell.levelOf(self) >= spell.level and spell.isImplemented():
+			out[spell.word] = spell.infoFor(self)
+	return out
+
+func _markSpells() -> void: _spellsDirty = true
+
+## A vida e a mana mudam o tempo todo, e não entram nas fórmulas.
+func _onStatusForSpells(type: Stat, _value: int) -> void:
+	if type != Stat.HP and type != Stat.SP: _spellsDirty = true
+
+## Uma vez por quadro, porque uma mudança só (equipar, subir de nível) dá vários avisos.
+func _updateSpells() -> void:
+	_spellsDirty = false
+	var spells := spellList()
+	if spells.keys() == _spells.keys() \
+			and spells.keys().all(func(word: String) -> bool: return spells[word].equals(_spells[word])):
+		return
+	_spells = spells
+	spellsChanged.emit(spells)
 
 ## O message do eAthena: um aviso só para este jogador (sinal messaged).
 func message(text: String) -> void:

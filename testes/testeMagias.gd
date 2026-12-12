@@ -28,6 +28,7 @@ func _ready() -> void:
 	_lancar(p)
 	_lum(map)
 	_larva(map)
+	await _lista(map)
 	_erros()
 	_requires()
 	_atributos()
@@ -229,6 +230,29 @@ func _larva(map: Map) -> void:
 	longe.remove()
 	d.free()
 	outro.free()
+
+## O que vai ao cliente: o spellList e o spellsChanged.
+func _lista(map: Map) -> void:
+	var d := _jogador(map, 'Druida')
+	var avisos: Array[Dictionary] = []
+	d.spellsChanged.connect(func(m: Dictionary[String, SpellInfo]) -> void: avisos.append(m))
+	checa(d.spellList().is_empty(), 'sem skills de magia, a lista é vazia')
+	d.setSkill(S.lum, 1)
+	d.setSkill(S.mago, 1)
+	var lum := d.spellList().get('#lum') as SpellInfo
+	checa(d.spellList().keys() == ['#lum'], 'o #lum entra, e o #flame não (o injure ainda não existe)')
+	checa(lum.skill == S.lum and lum.target == SpellInfo.Target.PLAYER and lum.mana == d.maxSp
+		and lum.castDelay == 60000 and lum.range == 2, 'com a skill, o alvo e os números do lum 1')
+	for i in 3: await get_tree().process_frame
+	checa(avisos.size() == 1 and avisos[0].has('#lum'), 'as duas mudanças dão um aviso só (%d)' % avisos.size())
+	d.sp = 0
+	d.hp = 1
+	for i in 3: await get_tree().process_frame
+	checa(avisos.size() == 1, 'a vida e a mana não avisam')
+	d.intelligence = 50
+	for i in 3: await get_tree().process_frame
+	checa(avisos.size() == 2 and avisos[1]['#lum'].mana == d.maxSp and d.maxSp != lum.mana, 'a INT muda a mana máxima, e o custo chega novo')
+	d.free()
 
 func _jogador(map: Map, nome: String) -> PlayerServer:
 	var p := PlayerServer.new()
