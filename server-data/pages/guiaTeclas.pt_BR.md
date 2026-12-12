@@ -31,7 +31,7 @@
 - Para ligar o automático sem o mouse, dê um toque no `Ctrl` e, logo em seguida, segure-o
   por meio segundo.
 - O automático só procura monstros dentro do círculo vermelho, e pega os itens do chão. Sem
-  mais nada por ali, ele desliga sozinho.
+  nada por ali, ele espera até aparecer.
 
 ---
 

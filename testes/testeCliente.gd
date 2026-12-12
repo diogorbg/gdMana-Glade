@@ -398,13 +398,18 @@ func _combate() -> void:
 	checa(await ate(func() -> bool: return Array(textos).any(func(t: String) -> bool: return t.begins_with('+') and t.ends_with(' exp')), 3.0),
 			'e a exp ganha')
 
-	# o automático passa de um ao outro e desliga
+	# o automático passa de um ao outro e, sem mais nenhum, espera
 	var a := (await criarMob(VERME, CAMPO + Vector2i(3, 2))).id
 	var b := (await criarMob(VERME, CAMPO + Vector2i(5, -2))).id
 	await clique(doTile(CAMPO + Vector2i(4, 0)), MOUSE_BUTTON_RIGHT, true)
 	checa((da('AutoNotice') as Control).visible and mostra('AutoNotice', 'Automático: ataque e coleta'), 'Shift + direito liga o automático')
 	checa(await ate(func() -> bool: return not servidor().mobs.has(a) and not servidor().mobs.has(b), 60.0), 'o automático mata os dois')
-	checa(await ate(func() -> bool: return not (da('AutoNotice') as Control).visible, 10.0), 'e desliga sem mais nenhum')
+	await segundos(1.5)
+	checa((da('AutoNotice') as Control).visible and cliente.control.target == null, 'e continua ligado sem mais nenhum')
+	var novo := (await criarMob(VERME, CAMPO + Vector2i(2, 1))).id
+	checa(await ate(func() -> bool: return not servidor().mobs.has(novo), 30.0), 'o que aparece depois também morre')
+	await tecla(KEY_ESCAPE)
+	checa(not (da('AutoNotice') as Control).visible, 'o Esc o desliga')
 
 	# e pega os itens, os de antes e o que cai depois da morte
 	await levar(CAMPO)
@@ -430,9 +435,10 @@ func _combate() -> void:
 	checa(not ligado.call(), 'nem o toque duplo, antes do tempo')
 	checa(await ate(ligado, 1.0), 'um toque e ela segurada liga')
 	Input.action_release('attack')
-	checa(await ate(func() -> bool: return not ligado.call(), 40.0) and not servidor().mobs.has(morto), 'ele mata o monstro e desliga')
-	checa(p1.items.get(Item.flecha, 0) >= flechas + 2 and servidor().floorItems.is_empty(),
+	checa(await ate(func() -> bool: return not servidor().mobs.has(morto), 40.0) and ligado.call(), 'solta, ele continua e mata o monstro')
+	checa(await ate(func() -> bool: return p1.items.get(Item.flecha, 0) >= flechas + 2 and servidor().floorItems.is_empty(), 10.0),
 			'e pega os itens, até o que cai depois da morte (%d flechas)' % (p1.items.get(Item.flecha, 0) - flechas))
+	await tecla(KEY_ESCAPE)
 	await limparMobs()
 
 
@@ -588,7 +594,9 @@ func _itens() -> void:
 	await quadros(2)
 	await cliqueNo(itemDe(id), MOUSE_BUTTON_LEFT, true)
 	checa(await ate(func() -> bool: return p1.items[Item.flecha] == antes + 7, 10.0), 'Shift + clique pega todos em volta')
-	await ate(func() -> bool: return not (da('AutoNotice') as Control).visible)
+	id = servidor().makeItem(Item.flecha, 1, CAMPO.x + 2, CAMPO.y + 2)
+	checa(await ate(func() -> bool: return p1.items[Item.flecha] == antes + 8, 10.0), 'e espera os que caem depois')
+	await tecla(KEY_ESCAPE)
 
 	# o item de outro jogador, na vez dele
 	var outro := PlayerServer.new()
@@ -606,7 +614,7 @@ func _itens() -> void:
 	# os avisos saem um a um (TmwWorld.NOTICE_INTERVAL): os da coleta anterior vêm antes
 	await ate(func() -> bool: return 'O item é de outra pessoa.' in textos, 8.0)
 	var recusas := Array(textos).count('O item é de outra pessoa.')
-	checa(p1.items[Item.flecha] == antes + 7 and recusas > 0, 'o item de outro não vem, e avisa')
+	checa(p1.items[Item.flecha] == antes + 8 and recusas > 0, 'o item de outro não vem, e avisa')
 	checa(recusas <= 2, 'segurada, a tecla não repete o pedido recusado (%d avisos)' % recusas)
 	servidor().clearFloorItem(id)
 	outro.queue_free()

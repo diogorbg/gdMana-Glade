@@ -57,8 +57,8 @@ const ATTACK_COLOR := Color(1, 0.3, 0.2, 0.9)
 ## O que fazer ao chegar perto do [member target].
 enum Action { TALK, ATTACK, TAKE }
 ## O automático (o comando "preso" pelo Shift, ver _followAuto): sem alvo, vai
-## sozinho ao próximo, e desliga quando não há mais nenhum. O ATTACK também pega
-## os itens do chão; o TAKE, só eles.
+## sozinho ao próximo e, quando não há nenhum, espera aparecer. O ATTACK também
+## pega os itens do chão; o TAKE, só eles.
 enum Auto { NONE, ATTACK, TAKE }
 
 @export var map: TmxMap
@@ -387,6 +387,7 @@ func _take(item: TmwFloorItem) -> void:
 ## Um monstro morreu ou um item saiu do chão: deixa de ser o alvo na hora (o
 ## automático já passa ao próximo).
 func _onBeingGone(being: TmwBeing) -> void:
+	_skipped.erase(being)
 	if being == selected:
 		select(null)
 	if being == target:
@@ -471,7 +472,7 @@ func _repeatPickup() -> void:
 
 ## Sem alvo, vai ao próximo, o mais perto do jogador, a até AUTO_RADIUS tiles do
 ## _autoCenter: quem o está golpeando, senão um item, senão outro monstro (pela
-## _priority). Sem nenhum, desliga.
+## _priority). Sem nenhum, fica parado, esperando.
 func _followAuto() -> void:
 	if auto == Auto.NONE or target:
 		return
@@ -480,11 +481,8 @@ func _followAuto() -> void:
 	var item := _nearestItem()
 	if item:
 		goTo(item, Action.TAKE)
-		return
-	if auto == Auto.ATTACK and (Time.get_ticks_msec() < _lootUntil
-			or aimAt(_autoCenter, AUTO_RADIUS, player.global_position)):
-		return
-	stopAuto()
+	elif auto == Auto.ATTACK and Time.get_ticks_msec() >= _lootUntil:
+		aimAt(_autoCenter, AUTO_RADIUS, player.global_position)
 
 
 # --- Escolher o alvo --------------------------------------------------------

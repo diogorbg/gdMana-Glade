@@ -31,7 +31,7 @@
 - To turn on auto-attack without the mouse, tap `Ctrl`, then right away hold it for half a
   second.
 - Auto-attack only looks for monsters inside the red circle, and picks up the items on the
-  ground. With nothing left around, it turns itself off.
+  ground. With nothing around, it waits for something to show up.
 
 ---
 
