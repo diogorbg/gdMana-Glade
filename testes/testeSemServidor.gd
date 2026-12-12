@@ -240,6 +240,9 @@ func _ready() -> void:
 	cliente.skills.activate('#lum')
 	checa(sessao.lancadas == ['#lum'], 'e a magia clicada é pedida')
 	apertar(KEY_F3)
+	sessao.spellFailed.emit('#lum', SpellInfo.Fail.MANA)
+	var avisos := cliente.map.find_children('*', 'Label', true, false).map(func(l: Label) -> String: return l.text)
+	checa('Mana insuficiente.' in avisos, 'a que não saiu diz por quê')
 
 	sessao.morrer()
 	var aviso := cliente.get_node('Interface/DeathNotice') as Control

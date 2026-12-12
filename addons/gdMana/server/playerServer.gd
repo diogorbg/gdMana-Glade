@@ -5,6 +5,8 @@ class_name PlayerServer extends PlayerCombat
 
 ## A magia [param word] saiu; a próxima só daqui a [param msDelay] ms (castUntil).
 signal spellCast(word: String, msDelay: int)
+## A magia [param word] não saiu (castSpell).
+signal spellFailed(word: String, reason: Spell.Fail)
 ## As magias que o jogador pode lançar, ou os números delas, mudaram (ver spellList).
 signal spellsChanged(spells: Dictionary[String, SpellInfo])
 
@@ -193,7 +195,7 @@ func runEvent(npc: ScriptRes, method: StringName, args: Array) -> void:
 ## nome (o da tabela, sem diferenciar maiúsculas). Com `mobId`, o alvo é esse
 ## monstro, e o nome não conta (o que não está mais no mapa não vira o próprio
 ## jogador: a magia não sai). Devolve se a magia saiu; o motivo de não sair vai
-## para o console. Ver Spell.cast.
+## no spellFailed e para o console. Ver Spell.cast.
 func castSpell(word: String, targetName := '', mobId := 0) -> bool:
 	var spell := Spell.byWord(word)
 	if not spell or not _canAct('castSpell'): return false
@@ -215,6 +217,7 @@ func castSpell(word: String, targetName := '', mobId := 0) -> bool:
 	var fail := spell.cast(self, subject)
 	if fail:
 		debugVar('%s: %s não saiu (%s).' % [playerName, word, Spell.Fail.find_key(fail)])
+		spellFailed.emit(word, fail)
 		return false
 	spellCast.emit(word, maxi(castUntil - Time.get_ticks_msec(), 0))
 	return true

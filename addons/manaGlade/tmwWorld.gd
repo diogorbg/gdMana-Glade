@@ -48,7 +48,8 @@ var _hitPlayerAt: Dictionary[int, int] = {}
 var _noSprite: Dictionary[int, bool] = {}
 ## Quando (Time.get_ticks_msec) sai o próximo aviso da fila.
 var _nextNoticeAt := 0
-## O message que está na tela: o novo o substitui.
+## O aviso parado que está na tela (o message, ou a magia que não saiu): o novo
+## o substitui.
 var _message: TmwSplashText
 
 
@@ -75,6 +76,7 @@ func setup(session: PlayerSession, view: WorldView) -> void:
 	session.pickedUp.connect(_onPickedUp)
 	session.pickupFailed.connect(_onPickupFailed)
 	session.messaged.connect(_onMessaged)
+	session.spellFailed.connect(_onSpellFailed)
 
 
 # --- O mapa -----------------------------------------------------------------
@@ -371,7 +373,7 @@ func _showNotice(text: String, color: Color) -> void:
 	_splash(TmwSplashText.rising(text, color), player.position + OVER_HEAD)
 
 
-## O message do servidor: parado em cima da cabeça do jogador.
+## O message do servidor (e o _onSpellFailed): parado em cima da cabeça do jogador.
 func _onMessaged(text: String) -> void:
 	if is_instance_valid(_message):
 		_message.queue_free()
@@ -395,3 +397,20 @@ func _onPickupFailed(_floorId: int, reason: PlayerSession.PickupFail) -> void:
 		PlayerSession.PickupFail.STACK_FULL: text = tr('Stack is too big.')
 		_: text = tr('Item belongs to someone else.')
 	_notice(text, TmwSplashText.COLOR_PICKUP)
+
+
+## Parado, e não na fila dos que sobem: quem aperta o atalho várias vezes vê um só.
+func _onSpellFailed(word: String, reason: SpellInfo.Fail) -> void:
+	var spell: SpellInfo = _session.spells.get(word)
+	var text: String
+	match reason:
+		SpellInfo.Fail.SKILL: text = tr("You don't know this spell.")
+		SpellInfo.Fail.STATS: text = tr('Your attributes are too low.')
+		SpellInfo.Fail.CATALYST, SpellInfo.Fail.COMPONENT: text = tr('Missing an item for this spell.')
+		SpellInfo.Fail.MANA: text = tr('Not enough mana.')
+		SpellInfo.Fail.TARGET when spell and spell.target == SpellInfo.Target.MOB: text = tr('Select a monster.')
+		SpellInfo.Fail.TARGET: text = tr('Invalid target.')
+		SpellInfo.Fail.RANGE: text = tr('Too far away.')
+		SpellInfo.Fail.DELAY: text = tr('Still recharging.')
+		_: text = tr("You can't cast this now.")
+	_onMessaged(text)

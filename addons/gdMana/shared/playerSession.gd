@@ -47,6 +47,9 @@ signal spellsChanged
 ## A magia saiu: a próxima (qualquer uma) só daqui a [param msDelay] ms. O
 ## servidor do TMW não manda.
 signal spellCast(word: String, msDelay: int)
+## A magia pedida no castSpell não saiu: [param reason] diz por quê. O servidor
+## do TMW não manda.
+signal spellFailed(word: String, reason: SpellInfo.Fail)
 ## Uma loja de NPC abriu (o clif_npcbuysell do eAthena, já com as duas listas):
 ## o que ela tem está nos shop*.
 signal shopOpened
@@ -171,7 +174,7 @@ func shopMoneyAmount() -> int: return items.get(shopMoney, 0) if shopMoney else 
 @abstract func unequip(item: int) -> void
 @abstract func useItem(item: int) -> void
 ## A magia pela palavra ('#lum'), no jogador [param targetName] ('' = ele mesmo)
-## ou, com [param mobId], nesse monstro.
+## ou, com [param mobId], nesse monstro (spellCast ou spellFailed).
 @abstract func castSpell(word: String, targetName := '', mobId := 0) -> void
 ## Sobe 1 no atributo [param stat] (um dos PARAMS), pagando os pontos: a
 ## resposta são os statusChanged do atributo, do custo e dos pontos.

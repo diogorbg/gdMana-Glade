@@ -9,19 +9,7 @@ class_name Spell extends RefCounted
 const Target = SpellInfo.Target
 
 ## Por que a magia não sai (checkCast e cast).
-enum Fail {
-	OK,
-	SKILL, ## o nível da skill não chega ao `level`
-	STATS, ## os atributos não chegam aos mínimos da skill (Registry.skillStats)
-	CATALYST, ## falta um item dos `catalysts`
-	COMPONENT, ## falta um item dos `components`
-	MANA, ## a mana não paga o custo
-	REQUIRE, ## o `require` deu falso
-	TARGET, ## o alvo não serve (ex.: o próprio lançador, num otherPlayer)
-	RANGE, ## o alvo está longe, ou noutro mapa
-	DELAY, ## a recarga do lançador (castUntil) não passou
-	EFFECT, ## o effect usa um comando que ainda não existe
-}
+const Fail = SpellInfo.Fail
 
 ## O que as fórmulas enxergam, além dos enums Item e Skill do jogo:
 ##   caster.maxSp / lv

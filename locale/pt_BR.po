@@ -162,6 +162,42 @@ msgid "Item belongs to someone else."
 msgstr "O item é de outra pessoa."
 
 #: addons/manaGlade/tmwWorld.gd
+msgid "You don't know this spell."
+msgstr "Você não sabe esta magia."
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Your attributes are too low."
+msgstr "Seus atributos são baixos demais."
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Missing an item for this spell."
+msgstr "Falta um item para esta magia."
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Not enough mana."
+msgstr "Mana insuficiente."
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Select a monster."
+msgstr "Selecione um monstro."
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Invalid target."
+msgstr "Alvo inválido."
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Too far away."
+msgstr "Longe demais."
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Still recharging."
+msgstr "Ainda recarregando."
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "You can't cast this now."
+msgstr "Não dá para lançar isto agora."
+
+#: addons/manaGlade/tmwWorld.gd
 msgid "Item is too heavy."
 msgstr "O item é pesado demais."
 

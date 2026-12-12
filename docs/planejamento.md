@@ -50,7 +50,7 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 ## Habilidades e magias
 
 - [ ] Pontos de habilidade: regra do jogo, por variável e NPC (no TMW-BR, os mestres e o `QUEST_Classe`; no tmw.org, um ponto a cada job, `pc_checkjoblevelup`). A profissão, se houver, sobe na recompensa da morte do monstro (`docs/combate.md`, "Recompensa").
-- [ ] Avisar o jogador de por que a magia não saiu (sem alvo, longe, sem o grimório...; hoje, só no console do servidor). E outro jogador como alvo no cliente, que depende de "Ver os outros jogadores".
+- [ ] Outro jogador como alvo da magia no cliente: depende de "Ver os outros jogadores".
 - [ ] Os outros comandos do `effect` (`scStart`, `injure`, `warp`), o `require` que vê o alvo, o `matk` e salvar a recarga.
 - [ ] Os grimórios (3207 a 3212): portar o `openGrimorium`. As classes vêm dos mestres (NPCs a portar).
 - [ ] **Versipellis** (`#versi`, do druida): copiar a forma de um monstro, que acaba com o tempo, com a morte ou depois de perder uma certa quantia de vida. O servidor já faz (`docs/dados.md`, `skillCasts.tsv`), e o jogador se vê como o monstro (`docs/cliente-tmwBr.md`, "Jogador"); para os outros o verem, depende de "Ver os outros jogadores".

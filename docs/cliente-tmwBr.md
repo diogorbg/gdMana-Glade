@@ -65,7 +65,7 @@ Um nó da cena do cliente que mostra o que o servidor mandou: liga o `WorldView`
 - **Golpes:** o do jogador mostra a animação (`TmwPlayer.attack`), e o número pula do monstro quando o golpe acerta (com o arco, quando a flecha chega). O dos outros jogadores, só o número. O golpe no jogador mostra a animação do monstro e o número em cima do jogador, e o do servo em outro monstro (`mobHitMob`), a animação do servo e o número em cima do alvo.
 - **Morte do monstro:** ele sai do jogo na hora (o sinal `beingGone`; o `isPresent` já é falso), mas só cai quando o dano que o matou aparece: com a flecha do jogador voando, quando ela chega (no máximo `DEATH_WAIT`, 2 s). Cair é tirar o nó e pôr o `TmwMob.corpse()` no chão pelo `corpseTime`, como o ManaVerse. O `mobSpawned` do mesmo id cria outro nó.
 - **`beingGone(ser)`** sai também quando um item deixa o chão: quem o tinha como alvo o esquece.
-- **O jogador:** o gênero e o equipamento, a morte e a volta, e os avisos de cima da cabeça dele: o nível novo, o item pego e o item que é de outro sobem, um de cada vez (uma fila com 0,3 s entre eles e até 20 esperando, como a do ManaVerse); o `message` do servidor fica parado, em branco (o novo substitui o anterior; no ManaVerse, iria para o chat).
+- **O jogador:** o gênero e o equipamento, a morte e a volta, e os avisos de cima da cabeça dele: o nível novo, o item pego e o item que é de outro sobem, um de cada vez (uma fila com 0,3 s entre eles e até 20 esperando, como a do ManaVerse); o `message` do servidor fica parado, em branco (o novo substitui o anterior; no ManaVerse, iria para o chat). Do mesmo jeito, e no mesmo lugar, aparece por que a magia não saiu (o `spellFailed`: "Selecione um monstro.", "Longe demais.", "Mana insuficiente."...).
 
 ## O controle (`TmwControl`, `tmwControl.gd`)
 
@@ -86,7 +86,7 @@ As ações que o projeto precisa ter (a seção `[input]` do `project.godot` daq
 - **Shift + direito** liga o ataque automático: o monstro do mouse, depois os seguintes em volta do clique.
 - **Pegar:** o clique num item vai até ele e o pede (as regras: `docs/gdmana.md`, "Itens no chão"). **Shift + clique** pega todos em volta do clique. A ação `pickup` pega o item do tile do jogador ou, sem ele, um em volta (o `pickUpItems` do ManaVerse). O A do controle está também na `interact`, que vem antes: perto de um NPC, ele fala.
 - **Selecionar:** Shift + clique esquerdo (fora de um item) só marca o ser (`selected`); no vazio, tira a marca.
-- **Lançar magia** (`castSpell(palavra)`, o que a barra de atalhos e a janela de skills chamam): a que aceita monstro (`SpellInfo.target` `MOB` ou `BEING`) vai no `selected`, pelo id, seja ele marcado pelo Shift + clique ou pelo ataque; as outras, no próprio jogador, e também a `BEING` sem monstro selecionado. A `MOB` sem monstro selecionado não sai. O jogador não anda até o alvo: longe, o servidor recusa.
+- **Lançar magia** (`castSpell(palavra)`, o que a barra de atalhos e a janela de skills chamam): a que aceita monstro (`SpellInfo.target` `MOB` ou `BEING`) vai no `selected`, pelo id, seja ele marcado pelo Shift + clique ou pelo ataque; as outras, no próprio jogador, e também a `BEING` sem monstro selecionado. A `MOB` sem monstro selecionado não sai. O jogador não anda até o alvo: longe, o servidor recusa. O motivo de não sair aparece em cima dele ("O mundo na tela").
 - **O círculo da mira** só aparece, enquanto segura, com *Depurar > Formas de Colisão Visíveis* (no terminal, `--debug-collisions`).
 
 ### Para quem usa

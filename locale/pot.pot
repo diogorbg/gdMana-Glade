@@ -1625,6 +1625,42 @@ msgstr ""
 msgid "Item belongs to someone else."
 msgstr ""
 
+#: addons/manaGlade/tmwWorld.gd
+msgid "You don't know this spell."
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Your attributes are too low."
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Missing an item for this spell."
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Not enough mana."
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Select a monster."
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Invalid target."
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Too far away."
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "Still recharging."
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
+msgid "You can't cast this now."
+msgstr ""
+
 #: addons/manaGlade/ui/tmwDeathNotice.gd:21
 msgid "You are dead."
 msgstr ""

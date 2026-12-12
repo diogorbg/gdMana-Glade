@@ -206,6 +206,12 @@ func mostra(nome: String, parte: String) -> bool:
 	return false
 
 
+## Quantos textos iguais a [param texto] estão no mapa.
+func _avisosNaTela(texto: String) -> int:
+	return tela.find_children('*', 'Label', true, false).filter(func(l: Label) -> bool:
+		return l.get_parent() is Node2D and l.text == texto and not l.is_queued_for_deletion()).size()
+
+
 func mapaNaTela() -> String:
 	return (cliente.map.tmxPath).get_file().get_basename()
 
@@ -613,21 +619,24 @@ func _atributos() -> void:
 	checa(not painel.visible, 'e o F2 esconde')
 
 
-## O L da cena lança o #lum do Veterano (lum 3) nele mesmo, e o K, o #versi no
-## monstro selecionado (o jogador se vê como ele).
+## Pelos atalhos: o #lum do Veterano (lum 3) nele mesmo, e o #versi no monstro
+## selecionado (o jogador se vê como ele), com os avisos de quando não saem.
 func _magia() -> void:
 	print('== Magia ==')
 	p1.hp = p1.maxHp / 2
 	p1.sp = p1.maxSp
-	await tecla(KEY_L)
+	await tecla(KEY_E)
 	checa(p1.hp == p1.maxHp and p1.sp == p1.maxSp - p1.maxSp / 3,
-		'a tecla L cura com o #lum (vida %d/%d, mana %d/%d)' % [p1.hp, p1.maxHp, p1.sp, p1.maxSp])
+		'o E cura com o #lum (vida %d/%d, mana %d/%d)' % [p1.hp, p1.maxHp, p1.sp, p1.maxSp])
 	checa(mostra('StatusBars', 'Vida %d/%d' % [p1.hp, p1.maxHp]), 'as barras mostram a cura')
 	p1.hp = 1
-	await tecla(KEY_L)
-	checa(p1.hp == 1, 'de novo, antes da recarga: nada')
+	textos.clear()
+	await tecla(KEY_E)
+	await tecla(KEY_E)
+	checa(p1.hp == 1 and Array(textos) == ['Ainda recarregando.', 'Ainda recarregando.'], 'de novo, antes da recarga: só o aviso %s' % [textos])
+	checa(_avisosNaTela('Ainda recarregando.') == 1, 'e o novo substitui o anterior')
 
-	# o K lança o #versi no monstro selecionado, e o jogador se vê como ele
+	# o #versi no monstro selecionado, e o jogador se vê como ele
 	p1.hp = p1.maxHp
 	p1.sp = p1.maxSp
 	p1.castUntil = 0
@@ -636,13 +645,20 @@ func _magia() -> void:
 	# o item no chão (a flecha largada antes) pegaria o Shift + clique
 	for solto: int in servidor().floorItems.keys(): servidor().clearFloorItem(solto)
 	var mob := await criarMob(VERME, CAMPO + Vector2i(1, 0))
-	await tecla(KEY_K)
-	checa(p1.transformMob == 0, 'o K sem monstro selecionado: nada')
+	cliente.shortcuts.setSpell(9, '#versi')
+	textos.clear()
+	await tecla(KEY_R)
+	checa(p1.transformMob == 0 and 'Selecione um monstro.' in textos, 'o #versi no R sem monstro selecionado pede um %s' % [textos])
+	var longe := await criarMob(VERME, CAMPO + Vector2i(5, 0))
+	cliente.control.select(mobDe(longe.id))
+	await tecla(KEY_R)
+	checa(p1.transformMob == 0 and 'Longe demais.' in textos, 'no de longe, avisa, mesmo com outro perto %s' % [textos])
 	await cliqueNo(mobDe(mob.id), MOUSE_BUTTON_LEFT, true)
-	await tecla(KEY_K)
+	await tecla(KEY_R)
+	cliente.shortcuts.clearSlot(9)
 	var jogador := cliente.player
 	var sprite: String = TmwMob.infoOf(VERME).sprites[0][0]
-	checa(p1.transformMob == VERME and jogador.form == VERME, 'o K no Verme selecionado: a forma dele')
+	checa(p1.transformMob == VERME and jogador.form == VERME, 'no Verme selecionado: a forma dele')
 	checa(not jogador.body.visible and not jogador.hair.visible
 		and jogador.get_children().any(func(n: Node) -> bool: return n is TmwSprite and n.visible and n.xmlPath == sprite),
 		'o jogador aparece com o sprite do Verme, sem o corpo e o cabelo')
@@ -703,7 +719,7 @@ func _skills() -> void:
 	checa(not painel.visible, 'e o F3 esconde')
 
 
-## O #versi pela janela e pela barra, no monstro selecionado.
+## O #versi pela janela, no monstro selecionado.
 func _versi(lista: ItemList) -> void:
 	var versi := lista.item_count - 1
 	checa('Alvo: o monstro selecionado' in lista.get_item_tooltip(versi), 'a dica do #versi pede o monstro selecionado')
@@ -723,17 +739,9 @@ func _versi(lista: ItemList) -> void:
 	p1.monTransformEnd()
 	p1.castUntil = 0
 	p1.sp = p1.maxSp
-	cliente.shortcuts.setSpell(9, '#versi')
-	await tecla(KEY_R)
-	await quadros(2)
-	checa(p1.transformMob == VERME, 'e pelo atalho também')
-	p1.monTransformEnd()
-	p1.castUntil = 0
-	p1.sp = p1.maxSp
 	p1.hp = p1.maxHp / 2
 	cliente.control.castSpell('#lum')
 	checa(p1.hp == p1.maxHp, 'com o monstro selecionado, o #lum continua no próprio jogador')
-	cliente.shortcuts.clearSlot(9)
 	p1.castUntil = 0
 	await limparMobs()
 

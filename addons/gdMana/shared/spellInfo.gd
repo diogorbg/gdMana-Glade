@@ -12,6 +12,21 @@ enum Target {
 	BEING, ## um jogador ou um monstro
 }
 
+## Por que a magia não sai.
+enum Fail {
+	OK,
+	SKILL, ## o nível da skill não chega ao mínimo da magia
+	STATS, ## os atributos não chegam aos mínimos da skill (Registry.skillStats)
+	CATALYST, ## falta um item dos que ela pede e não gasta
+	COMPONENT, ## falta um item dos que ela gasta
+	MANA, ## a mana não paga o custo
+	REQUIRE, ## o requisito da magia deu falso
+	TARGET, ## o alvo não serve (ex.: o próprio lançador, num otherPlayer)
+	RANGE, ## o alvo está longe, ou noutro mapa
+	DELAY, ## a recarga do lançador não passou
+	EFFECT, ## o effect usa um comando que ainda não existe
+}
+
 ## O que o castSpell recebe (ex.: '#lum').
 var word := ''
 ## A skill que dá a magia: o nome e o ícone são os dela.

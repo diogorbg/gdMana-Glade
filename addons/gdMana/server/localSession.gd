@@ -33,6 +33,7 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	castEnd = player.castUntil # o mesmo relógio
 	castDelay = castTimeLeft()
 	player.spellCast.connect(setSpellCast)
+	player.spellFailed.connect(spellFailed.emit)
 	player.skillChanged.connect(_onSkillChanged)
 	player.spellsChanged.connect(setSpells)
 	player.statusChanged.connect(setStat)

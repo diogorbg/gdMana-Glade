@@ -209,12 +209,16 @@ func _larva(map: Map) -> void:
 	outro.cell = Vector2i(10, 11)
 	var perto: Mob = map.monster(11, 10, 1008)[0]
 	var longe: Mob = map.monster(14, 10, 1008)[0]
+	var motivos := []
+	d.spellFailed.connect(func(palavra: String, motivo: Fail) -> void: motivos.append([palavra, motivo]))
 	checa(not d.castSpell('#versi') and d.sp == d.maxSp, 'sem nome: o próprio druida não serve (TARGET), sem gastar')
 	checa(not d.castSpell('#versi', 'Outro') and d.transformMob == 0, 'o nome de um jogador: TARGET')
 	checa(not d.castSpell('#versi', 'Escorpião') and d.transformMob == 0, 'nenhum monstro com o nome no mapa: TARGET')
+	checa(motivos.size() == 3 and motivos[0] == ['#versi', Fail.TARGET], 'cada um avisa no spellFailed: %s' % [motivos])
 	var antes := Time.get_ticks_msec()
 	checa(d.castSpell('#versi', 'limo vermelho') and d.transformMob == 1008,
 		'pelo nome, sem diferenciar maiúsculas, o mais perto (o outro está fora do alcance 2)')
+	checa(motivos.size() == 3, 'a que sai não avisa')
 	checa(d.transformHpLeft == d.maxHp * 30 / 100 and d.transformEnds - antes >= 5 * Spell.Context.MIN,
 		'versipellis 1: 5 min (o MIN do effect), e acaba depois de perder 30%% da vida (%d de %d)' % [d.transformHpLeft, d.maxHp])
 	checa(d.sp == d.maxSp - d.maxSp / 2 and d.countItem(I.grimoriumVerde) == 1, 'gasta metade da mana, e o grimório fica')
