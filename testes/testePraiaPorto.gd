@@ -44,8 +44,7 @@ const ITENS_50: Dictionary[Item, int] = {
 	Item.croconut: 2, Item.grimoriumVerde: 1,
 	Item.gold: 5000,
 }
-#const DICAS := 'setas/WASD/controle ou clique: andar · clique no NPC ou A/Enter/Espaço: falar · direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · segurando: repete · Shift + direito/item: automático · Shift + clique: selecionar · roda: zoom · 0: zoom 1 · F11: tela cheia · I: inventário · F2: atributos'
-const DICAS := 'direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · 1-8, E R T Y: atalhos (arraste do inventário ou das skills) · F11: tela cheia · I: inventário · F2: atributos · F3: skills · roda, + e -: zoom · 0: zoom 2x'
+const DICAS := 'direito, Ctrl ou X: atacar · clique no item, Z ou A: pegar · I: inventário · F2: atributos · F3: skills · roda, + e -: zoom · 0: zoom 2x'
 ## O argumento (depois de --) que troca a pasta dos dados do cliente.
 const ARG_DADOS := '--dados='
 ## O argumento que ignora o p1 salvo: ele começa da cena (e o save novo
