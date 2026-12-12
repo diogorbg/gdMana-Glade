@@ -33,6 +33,7 @@ class SessaoFalsa extends PlayerSession:
 	var atacando := 0
 	var golpeEm := 0
 	var lancadas: Array[String] = []
+	var ditas: Array[String] = []
 
 	func isTalking() -> bool: return conversando
 
@@ -51,6 +52,7 @@ class SessaoFalsa extends PlayerSession:
 		lum.skill = 420
 		lum.mana = 8
 		spells = {'#lum': lum}
+		chatChannels = ['#world']
 		entered.emit()
 		ir('007', INICIO)
 
@@ -128,6 +130,11 @@ class SessaoFalsa extends PlayerSession:
 
 	func closeShop() -> void: clearShop()
 
+	func chat(channel: String, text: String) -> void:
+		ditas.append('%s|%s' % [channel, text])
+		if channel == '@Sumido': chatFailed.emit(channel, ChatFail.OFFLINE)
+		else: chatReceived.emit(channel, playerName, text)
+
 	func dropItem(item: int, amount: int) -> void: setItem(item, items.get(item, 0) - amount)
 	func equip(_item: int) -> void: pass
 	func unequip(_item: int) -> void: pass
@@ -199,6 +206,7 @@ func _ready() -> void:
 		checa(botao.button_pressed == aberta, '%s: e o botão acompanha a janela' % nome)
 
 	await _miniMapa()
+	await _chat()
 
 	c.goTo(cliente.world.npcs['npc'], TmwControl.Action.TALK)
 	checa(await ate(func() -> bool: return cliente.dialogBox.visible), 'vai até o NPC e conversa')
@@ -421,6 +429,133 @@ func _miniMapa() -> void:
 	checa(await ate(func() -> bool: return sessao.tile == destino and not cliente.player.isFollowingPath()), 'e anda até lá %s' % sessao.tile)
 	cliente.control.walkTo(INICIO)
 	await ate(func() -> bool: return sessao.tile == INICIO and not cliente.player.isFollowingPath())
+
+
+func _chat() -> void:
+	var chat := cliente.chat
+	var linhas := func() -> Array: return chat._lines.get_children().map(func(l: Label) -> String: return l.text)
+	var botoes := func() -> Array: return chat._pending.get_children().slice(1).map(func(b: Button) -> String: return b.text)
+	var abas := func() -> Array: return range(chat._tabs.tab_count).map(func(i: int) -> String: return chat._tabs.get_tab_title(i))
+	checa(not chat.isOpen() and cliente.shortcuts.visible, 'o chat começa fechado')
+	checa(abas.call() == ['Geral', 'Depurador', '#world'], 'com as abas do ML %s' % [abas.call()])
+
+	sessao.chatReceived.emit('', 'Ana', 'oi')
+	sessao.chatReceived.emit('#world', 'Beto', 'alguém? '.repeat(60))
+	sessao.chatReceived.emit('@Caio', 'Caio', 'psiu')
+	sessao.chatReceived.emit('@Caio', 'Caio', '[b]ei[/b]')
+	sessao.messaged.emit('um aviso')
+	await quadros(3)
+	var textos: Array = linhas.call()
+	checa(textos.size() == 5 and textos[0] == 'Ana: oi' and textos[2] == '[@Caio] Caio: psiu' and textos[4] == 'um aviso', 'cada mensagem nova passa numa linha %s' % [textos.size()])
+	var barra := cliente.shortcuts.get_global_rect()
+	var tela := get_viewport().get_visible_rect()
+	var longa := chat._lines.get_child(1) as Label
+	checa(longa.get_line_count() == 1 and longa.size.x <= TmwChat.WIDTH_MAX and tela.encloses(longa.get_global_rect()), 'a comprida é cortada %s' % longa.get_global_rect())
+	checa(chat._lines.get_global_rect().end.y <= barra.position.y, 'acima da barra de atalhos')
+	checa(botoes.call() == ['Geral (1)', '#world (1)', 'Caio (2)'], 'e quem falou deixa um botão (o aviso, não) %s' % [botoes.call()])
+	var canto := chat._pending.get_global_rect()
+	checa(canto.position.x < 20 and canto.end.y > tela.end.y - 20 and not canto.intersects(barra), 'no canto de baixo, à esquerda, sem encostar na barra %s %s' % [canto, barra])
+
+	clicar(chat._pending.get_child(3))
+	await quadros(2)
+	checa(chat.isOpen() and chat._channel == '@Caio' and '[b]ei[/b]' in chat._log.get_parsed_text(), 'o clique abre nessa aba, e o BBCode dos outros fica como texto')
+	checa(not cliente.shortcuts.visible and chat._panel.get_global_rect().encloses(barra), 'no lugar da barra de atalhos %s' % chat._panel.get_global_rect())
+	checa(chat._input.is_editing() and abas.call() == ['Geral (1)', 'Depurador', '#world (1)', 'Caio'], 'pronto para digitar')
+
+	var antes := cliente.player.position
+	Input.action_press('move_right')
+	Input.action_press('attack')
+	await quadros(10)
+	checa(cliente.player.position == antes and cliente.control.target == null, 'as teclas não andam nem atacam')
+	Input.action_release('move_right')
+	Input.action_release('attack')
+	var aberto := cliente.inventory.visible
+	digitar('i1-m')
+	apertar(KEY_CTRL)
+	checa(chat._input.text == 'i1-m' and cliente.inventory.visible == aberto and cliente.camera.zoom.x == 2.0 and cliente.control.target == null, 'elas viram texto')
+	apertar(KEY_TAB)
+	checa(chat._channel == '' and chat._input.is_editing(), 'o Tab troca de aba')
+	apertar(KEY_ENTER)
+	checa(sessao.ditas == ['|i1-m'] and not chat.isOpen() and cliente.shortcuts.visible, 'o Enter manda e fecha %s' % [sessao.ditas])
+	await quadros(2)
+	checa(linhas.call()[-1] == 'Falso: i1-m' and botoes.call() == ['#world (1)'], 'a própria fala passa, sem botão')
+
+	apertar(KEY_ENTER)
+	checa(chat.isOpen() and chat._channel == '', 'e o Enter abre de novo, na mesma aba')
+	digitar('rascunho')
+	cliente.dialogBox.show()
+	checa(not chat.isOpen(), 'a conversa com o NPC o fecha')
+	chat.open()
+	checa(not chat.isOpen(), 'e ele não abre no meio dela')
+	cliente.dialogBox.hide()
+	chat.open()
+	checa(chat._input.text == 'rascunho', 'mas o texto fica')
+	chat._input.clear()
+	var ladrao := Button.new()
+	add_child(ladrao)
+	ladrao.grab_focus()
+	await quadros(2)
+	checa(chat._input.is_editing(), 'quem pega o foco não para a digitação')
+	apertar(KEY_ESCAPE)
+	checa(not chat.isOpen() and ladrao.has_focus(), 'e o recebe quando o Esc fecha')
+	ladrao.free()
+
+	for dito: String in ['#lum', '/w "Dona Ana" bom dia', '/w Sumido oi']: chat.send(dito)
+	checa(sessao.lancadas == ['#lum'], 'a palavra da magia a lança')
+	sessao.lancadas.clear()
+	checa(sessao.ditas.slice(1) == ['@Dona Ana|bom dia', '@Sumido|oi'], 'o /w fala em particular')
+	checa(linhas.call()[-1] == '[@Sumido] Sumido não está no jogo.' and chat._input.text == 'oi', 'a que não saiu diz por quê, e o texto volta (%s)' % [linhas.call()[-1]])
+	chat._input.clear()
+
+	for i in 230: sessao.chatReceived.emit('', 'Ana', 'linha %d' % i)
+	chat.open('')
+	await quadros(4)
+	var rolagem := chat._log.get_v_scroll_bar()
+	var fim := rolagem.max_value - rolagem.page
+	checa(absf(rolagem.value - fim) < 2 and fim > 1000 and 'linha 229' in chat._log.get_parsed_text() and not 'linha 29\n' in chat._log.get_parsed_text(), 'abre no fim, só com as últimas %d' % TmwChat.LOG_MAX)
+	var meio := chat._log.get_global_rect().get_center()
+	await arrastar(meio, Vector2(0, 60))
+	checa(absf(rolagem.value - (fim - 60)) < 2, 'arrastar rola o texto (%d de %d)' % [rolagem.value, fim])
+	checa(chat._channel == '', 'sem clicar no nome embaixo do mouse')
+	sessao.chatReceived.emit('', 'Ana', 'mais uma')
+	await quadros(3)
+	checa(rolagem.value < fim - 40, 'e a mensagem nova não tira da leitura')
+	clicarEm(chat._log.global_position + Vector2(52, 30))
+	checa(chat._channel == '@Ana', 'o clique no nome abre a particular')
+	chat._closeTab(chat._channels.find('@Ana'))
+	checa(chat._channel == '' and not 'Ana' in abas.call(), 'que o botão direito na aba fecha %s' % [abas.call()])
+	clicar(chat.get_node('%close'))
+	checa(not chat.isOpen(), 'o × fecha')
+	clicar(chat.get_node('%open'))
+	checa(chat.isOpen(), 'e o botão do canto abre')
+	chat.close()
+	checa(await ate(func() -> bool: return chat._lines.get_child_count() == 0, 12.0), 'as linhas somem sozinhas')
+	for canal in chat._channels: chat._unread.erase(canal)
+	chat._refreshUnread()
+
+
+## Digita, letra por letra.
+func digitar(texto: String) -> void:
+	for letra in texto:
+		var evento := InputEventKey.new()
+		evento.unicode = letra.unicode_at(0)
+		evento.keycode = OS.find_keycode_from_string(letra.to_upper())
+		evento.physical_keycode = evento.keycode
+		evento.pressed = true
+		get_viewport().push_input(evento)
+
+
+func arrastar(de: Vector2, quanto: Vector2) -> void:
+	clicarEm(de, [true])
+	for i in 10:
+		var evento := InputEventMouseMotion.new()
+		evento.button_mask = MOUSE_BUTTON_MASK_LEFT
+		evento.relative = quanto / 10
+		evento.position = de + quanto * (i + 1) / 10
+		evento.global_position = evento.position
+		get_viewport().push_input(evento, true)
+	await quadros(1)
+	clicarEm(de + quanto, [false])
 
 
 ## O que a memória deduz dos golpes, com monstros que o servidor descreve mais ou menos.

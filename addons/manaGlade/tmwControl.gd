@@ -59,6 +59,12 @@ enum Auto { NONE, ATTACK, TAKE }
 ## Trocando de mapa (quem troca liga e desliga): o jogador não clica nem avisa o
 ## servidor, que já o pôs no mapa novo, mas continua andando no antigo.
 var changingMap := false
+## Digitando (o chat aberto): as teclas não andam nem repetem comandos; o mouse
+## continua valendo.
+var typing := false:
+	set(value):
+		typing = value
+		player.readKeys = not value
 ## O ser selecionado (Shift + clique, ou o alvo do ataque).
 var selected: TmwBeing
 ## O NPC destacado, com quem a ação interact fala (null = ninguém perto).
@@ -394,14 +400,14 @@ func _repeatAim() -> void:
 ## Com a ação attack segurada e sem alvo, mira de novo em volta do jogador. Com
 ## o LT (a camada da TmwShortcuts), os botões são atalhos.
 func _repeatAttack() -> void:
-	if Input.is_action_pressed('attack') and not target and not TmwShortcuts.layerHeld():
+	if not typing and Input.is_action_pressed('attack') and not target and not TmwShortcuts.layerHeld():
 		_aimAround()
 
 
 ## Com a ação pickup segurada, pega o que fica perto (o jogador andando, ou os
 ## itens que caem em volta).
 func _repeatPickup() -> void:
-	if Input.is_action_pressed('pickup') and not target and not TmwShortcuts.layerHeld():
+	if not typing and Input.is_action_pressed('pickup') and not target and not TmwShortcuts.layerHeld():
 		_takeNear()
 
 

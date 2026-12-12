@@ -30,6 +30,7 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	for effect in effects:
 		effectEnds[effect] = Time.get_ticks_msec() + player.effectTimeLeft(effect)
 	transformMob = player.transformMob
+	chatChannels = Registry.chatChannels.duplicate()
 	castEnd = player.castUntil # o mesmo relógio
 	castDelay = castTimeLeft()
 	player.spellCast.connect(setSpellCast)
@@ -52,6 +53,8 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	player.shopOpened.connect(_onShopOpened)
 	player.shopClosed.connect(clearShop)
 	player.shopDone.connect(shopDone.emit)
+	player.chatted.connect(chatReceived.emit)
+	player.chatFailed.connect(chatFailed.emit)
 	entered.emit()
 	player.world = world # manda o mapa atual
 
@@ -77,6 +80,7 @@ func castSpell(word: String, targetName := '', mobId := 0) -> void: player.castS
 func buyItems(amounts: Dictionary[int, int]) -> void: player.buyItems(amounts)
 func sellItems(amounts: Dictionary[int, int]) -> void: player.sellItems(amounts)
 func closeShop() -> void: player.closeShop()
+func chat(channel: String, text: String) -> void: player.chat(channel, text)
 
 func statusUp(stat: Stat) -> void:
 	if stat in PARAMS: player.statusUp((stat - Stat.STR) as PlayerServer.Param)

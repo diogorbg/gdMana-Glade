@@ -48,6 +48,8 @@ const LAYER_PRIORITY := [Loc.WEAPON, Loc.SHIELD, Loc.TORSO, Loc.LEGS, Loc.HEAD,
 @export var speed := 32.0 / 0.15
 ## Desligado, o jogador fica parado (ex.: durante uma conversa).
 @export var canWalk := true
+## Desligado, ele não segue as ações move_* (quem digita no chat), só o caminho.
+var readKeys := true
 ## O tamanho do tile: o passo na grade (move_grid).
 @export var tileSize := Vector2(32, 32)
 ## O corpo e os sprites de equipamento: "male" ou "female" (o gender do
@@ -181,10 +183,10 @@ func _physics_process(delta: float) -> void:
 	var onGrid := false
 	if canWalk and _path:
 		velocity = _pathVelocity(delta)
-	elif _stepping or (canWalk and Input.is_action_pressed('move_grid')):
+	elif _stepping or (canWalk and readKeys and Input.is_action_pressed('move_grid')):
 		# o passo começado vai até o centro do tile, mesmo soltando o Alt
 		onGrid = true
-		var holding := Input.is_action_pressed('move_grid')
+		var holding := readKeys and Input.is_action_pressed('move_grid')
 		velocity = _gridVelocity(input if holding else Vector2.ZERO, delta) if canWalk else Vector2.ZERO
 	move_and_slide()
 	if velocity and not onGrid:
@@ -213,7 +215,7 @@ func _physics_process(delta: float) -> void:
 
 ## A direção das ações move_* (zero = nenhuma, ou ele não pode andar).
 func _inputDirection() -> Vector2:
-	return Input.get_vector('move_left', 'move_right', 'move_up', 'move_down') if canWalk and not dead else Vector2.ZERO
+	return Input.get_vector('move_left', 'move_right', 'move_up', 'move_down') if canWalk and readKeys and not dead else Vector2.ZERO
 
 
 ## Se as ações move_* estão mandando nele agora.

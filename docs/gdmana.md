@@ -207,6 +207,24 @@ O flooritem do eAthena, em `addons/gdMana/server/map.gd` (o chão) e `playerLife
 - **Largar:** `player.dropItem(item, amount := 1)` (o `clif_parse_DropItem` e o `pc_dropitem`): vivo, sem conversar e com o bastante. Solta em volta do tile do jogador, sem dono. Como no TMW-BR, o equipamento (`ItemRes.type` acima de `ETC`, menos a flecha) não se larga, nem a moeda (`COIN`, como o Zeny) e o item com o `NO_DROP` (a coluna `trade`, `docs/dados.md`), e o item largado sai do corpo (a flecha equipada, mesmo sobrando). Diferente de lá, sem tile livre o item não some do inventário. Falta o mapflag `no_player_drops`.
 - **O que o cliente sabe:** o `map.floorItemList()` (o que o `clif_getareachar_item` mandaria ao entrar no mapa) dá cada item como `{'id', 'item', 'amount', 'cell', 'sub'}`. Depois, `map.floorItemAdded(info)` (o mesmo dicionário; o `clif_dropflooritem`) e `map.floorItemRemoved(floorId, taker)` (pego por `taker`, ou sumido com `null`; o `clif_takeitem`/`clif_clearflooritem`) avisam o que muda. Os itens ficam no `Map`: quem sai do mapa e volta os vê de novo. O cliente recebe tudo pelo `player.world` ("O que o cliente vê").
 
+## Chat
+
+`player.chat(canal, texto)` (no cliente, `session.chat`). O canal diz a quem a mensagem vai, e é também a aba do cliente:
+
+| Canal | Quem lê |
+|---|---|
+| `''` | quem está no mesmo mapa a até `Map.AREA_SIZE` (14) tiles |
+| `'#world'` (os `Registry.chatChannels`, que o jogo pode trocar) | todos os mapas |
+| `'@Nome'` | só esse jogador, em qualquer mapa, pelo nome exato. Para ele, o canal é o `'@'` + o nome de quem falou |
+
+- **A resposta:** cada um recebe o `chatted(canal, quem, texto)` (no cliente, `chatReceived`), e quem falou também. Se não sai, `chatFailed(canal, motivo)`, com um `PlayerSession.ChatFail`: `TOO_LONG` (mais de `CHAT_MAX`, 255 letras), `FLOOD`, `OFFLINE`, `SELF` ou `CHANNEL`.
+- **O texto** fica numa linha, sem caracteres de controle, e o cliente o mostra sem ler BBCode.
+- **Magia:** a mensagem que começa com a palavra de uma (`#lum Nome`) a lança, em qualquer canal, e ninguém a lê ("Magias").
+- **Anti-flood:** com os números do TMW, até `FLOOD_LINES` (10) mensagens a cada `FLOOD_TIME` (10 s), e a repetida conta 3. Lá, quem passa é banido; aqui, a mensagem só não sai.
+- **Numa sessão do TMW:** não há canais (`chatChannels` vazio), e a particular enviada não volta (`docs/tmw-mcp.md`): a sessão emite o `chatReceived` dela.
+- **Falta** (`docs/planejamento.md`): ir pela rede, calar e ignorar um jogador, e a fala sobre a cabeça.
+- **Teste:** `testeChat` (`docs/cenas-de-teste.md`). A janela do cliente é o `TmwChat` (`docs/cliente-tmwBr.md`, "Interface").
+
 ## Lojas
 
 O NPC `shop` do eAthena (o `npc_buylist` e o `npc_selllist`), em `addons/gdMana/server/shop.gd` (`Shop`) e no `PlayerServer` (a loja aberta). Lá, a loja é um tipo de NPC; aqui, é um comando do script, como o `shop "Nome"` do TMW-BR.

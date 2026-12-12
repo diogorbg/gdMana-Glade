@@ -57,6 +57,12 @@ signal shopOpened
 signal shopClosed
 ## A resposta do buyItems ([param selling] false) ou do sellItems (true).
 signal shopDone(selling: bool, fail: ShopFail)
+## Uma mensagem do chat. [param channel] é a conversa: '' (quem está perto), um
+## dos chatChannels ('#world') ou a particular com alguém ('@Nome'). [param sender]
+## é quem falou: a própria fala também volta, com o playerName.
+signal chatReceived(channel: String, sender: String, text: String)
+## A mensagem pedida no chat não saiu: [param reason] diz por quê.
+signal chatFailed(channel: String, reason: ChatFail)
 
 ## Os valores do status que o servidor manda (os SP_* do eAthena). Os atributos
 ## são os valores base, e os *_COST, os pontos que o próximo +1 em cada um custa
@@ -77,6 +83,20 @@ enum PickupFail { OKAY = 0, TOO_HEAVY = 2, INV_FULL = 4, STACK_FULL = 5, DROP_ST
 ## vale, como a loja longe ou fechada, o item que ela não vende ou que o jogador
 ## não tem.
 enum ShopFail { OKAY = 0, NO_MONEY = 1, TOO_HEAVY = 2, INV_FULL = 3, REFUSED = 4 }
+
+## Por que a mensagem do chat não saiu.
+enum ChatFail {
+	OKAY,
+	TOO_LONG, ## mais de CHAT_MAX letras
+	FLOOD,    ## muitas mensagens, ou repetidas, em pouco tempo
+	OFFLINE,  ## a particular para quem não está no jogo
+	SELF,     ## a particular para si mesmo
+	CHANNEL,  ## o canal não existe
+}
+## O tamanho máximo de uma mensagem, em letras (o padrão do chat_maxline do tmwa).
+const CHAT_MAX := 255
+## O começo do canal da conversa particular ('@Nome').
+const WHISPER := '@'
 
 ## As partes da aparência, com os números dos LOOK_* do eAthena. No TMW, o
 ## estilo N do cabelo é o item -N do items.xml, e a cor, a do id N no hair.xml.
@@ -123,6 +143,8 @@ var shopName := ''
 var shopMoney := 0
 var shopBuy: Dictionary[int, int] = {}
 var shopSell: Dictionary[int, int] = {}
+## Os canais de chat do servidor, fora o de perto e os particulares (no TMW, nenhum).
+var chatChannels: Array[String] = []
 
 ## O valor do status (0 = o servidor ainda não mandou).
 func getStat(type: Stat) -> int: return stats.get(type, 0)
@@ -188,6 +210,9 @@ func shopMoneyAmount() -> int: return items.get(shopMoney, 0) if shopMoney else 
 @abstract func sellItems(amounts: Dictionary[int, int]) -> void
 ## Fecha a loja (shopClosed).
 @abstract func closeShop() -> void
+## Fala no [param channel] (os do chatReceived): a resposta é o chatReceived da
+## própria fala, ou o chatFailed.
+@abstract func chat(channel: String, text: String) -> void
 
 # --- Para a implementação: o que o servidor mandou --------------------------
 

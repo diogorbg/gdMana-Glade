@@ -563,3 +563,51 @@ msgstr "Automático: atacando"
 #: addons/manaGlade/ui/tmwAutoNotice.tscn
 msgid "Esc turns it off"
 msgstr "O Esc desliga"
+
+#: addons/manaGlade/ui/tmwChat.tscn
+msgid "Chat"
+msgstr "Chat"
+
+#: addons/manaGlade/ui/tmwChat.tscn
+msgid "Enter"
+msgstr "Enter"
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "General"
+msgstr "Geral"
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "Debug"
+msgstr "Depurador"
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "Click to whisper"
+msgstr "Clique para falar em particular"
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "Right-click: close"
+msgstr "Botão direito: fechar"
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "The message is too long."
+msgstr "A mensagem é comprida demais."
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "Too many messages. Wait a little."
+msgstr "Muitas mensagens. Espere um pouco."
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "%s is not online."
+msgstr "%s não está no jogo."
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "You can't whisper to yourself."
+msgstr "Você não pode falar em particular consigo mesmo."
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "Your message could not be sent."
+msgstr "A mensagem não pôde ser enviada."
+
+#: addons/manaGlade/ui/tmwChat.tscn
+msgid "Close (Esc)"
+msgstr "Fechar (Esc)"

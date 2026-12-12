@@ -340,6 +340,14 @@ func players() -> Array[PlayerServer]:
 		if node is PlayerServer: out.append(node)
 	return out
 
+## Os jogadores de todos os mapas carregados (este e os irmãos).
+func allPlayers() -> Array[PlayerServer]:
+	if not get_parent(): return players()
+	var out: Array[PlayerServer] = []
+	for node in get_parent().get_children():
+		if node is Map: out.append_array((node as Map).players())
+	return out
+
 ## disablenpc do eAthena: o NPC some e não começa mais conversa (nem uso de
 ## item, se for um script de item). Uma conversa em andamento vai até o fim.
 ## Usa o visible do ScriptNode, o mesmo que desliga o NPC no editor.

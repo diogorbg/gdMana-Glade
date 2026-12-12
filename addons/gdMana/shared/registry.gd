@@ -30,6 +30,8 @@ static var skillStart: Dictionary[int, int] = {}
 ## Enum de efeitos com duração do jogo (nome → id; os SC_* do eAthena). O
 ## gdMana só guarda o valor e o tempo de cada um.
 static var effects: Dictionary = {}
+## Os canais de chat que chegam a todos os mapas (o #world do ML). O jogo pode trocar.
+static var chatChannels: Array[String] = ['#world']
 
 ## Quem vê a variável do jogador: só o servidor, o dono (o cliente dele) ou
 ## também quem está perto.

@@ -7,7 +7,7 @@ extends Node2D
 ##   $Cliente.enter(LocalSession.new(p1))
 ##
 ## Teclas: a roda dá zoom, + e - também (em pixels exatos), 0 volta ao zoom
-## padrão, I mostra o inventário, F2 os atributos, F3 as skills, M o mini mapa
+## padrão, Enter abre o chat, I mostra o inventário, F2 os atributos, F3 as skills, M o mini mapa
 ## (segurada, o mapa inteiro até soltar), F11 liga a tela cheia e o Esc fecha a loja, sai da
 ## tela cheia, ou tira a seleção e desliga o automático. Os atalhos são da
 ## TmwShortcuts, e o resto, do TmwControl.
@@ -51,6 +51,7 @@ const PANEL_GAP := 8.0
 @onready var skills: TmwSkillWindow = $Interface/Skills
 @onready var shop: TmwShop = $Interface/Shop
 @onready var shortcuts: TmwShortcuts = $Interface/Shortcuts
+@onready var chat: TmwChat = $Interface/Chat
 @onready var minimap: TmwMinimap = $Interface/Minimap
 @onready var wholeMap: TmwWholeMap = $Interface/WholeMap
 @onready var fullscreenButton: CheckButton = $Interface/Buttons/Fullscreen
@@ -79,6 +80,12 @@ func _ready() -> void:
 	skills.canUse = control.isFree
 	shortcuts.castSpell = control.castSpell
 	skills.castSpell = control.castSpell
+	chat.castSpell = control.castSpell
+	chat.canOpen = func() -> bool: return not dialogBox.visible and not pageBox.visible
+	chat.toggled.connect(_onChatToggled)
+	dialogBox.visibility_changed.connect(_closeChatFor.bind(dialogBox))
+	pageBox.visibility_changed.connect(_closeChatFor.bind(pageBox))
+	world.noticed.connect(chat.addNotice)
 	pageBox.markdown.imageOf = pageImage
 	_setupButtons()
 	wholeMap.tapped.connect(func() -> void: minimap.visible = not minimap.visible)
@@ -108,6 +115,7 @@ func enter(newSession: PlayerSession) -> void:
 	shop.setup(session)
 	shortcuts.savePath = shortcutsFile
 	shortcuts.setup(session)
+	chat.setup(session)
 	($Interface/MobPanel as TmwMobPanel).setup(control, mobMemory)
 	($Interface/AutoNotice as TmwAutoNotice).setup(control, $Interface/MobPanel as TmwMobPanel)
 	($Interface/StatusBars as TmwStatusBars).setup(session)
@@ -210,6 +218,18 @@ func _toggleWindow(button: Button, window: Control) -> void:
 	window.visibility_changed.connect(func() -> void: button.set_pressed_no_signal(window.visible))
 
 
+## O chat aberto toma o lugar da barra de atalhos e as teclas.
+func _onChatToggled(on: bool) -> void:
+	shortcuts.visible = not on
+	control.typing = on
+
+
+## A conversa com o NPC usa o mesmo lugar da tela (o texto não enviado fica).
+func _closeChatFor(box: Control) -> void:
+	if box.visible:
+		chat.close()
+
+
 ## O inventário sobe para o lugar do mini mapa quando ele não está na tela.
 func _placeInventory() -> void:
 	inventory.setTop(minimap.offset_bottom + PANEL_GAP if minimap.visible else minimap.offset_top)
@@ -234,6 +254,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_zoomPixel(1)
 			KEY_MINUS, KEY_KP_SUBTRACT:
 				_zoomPixel(-1)
+			# perto de um NPC, o Enter fala com ele (a ação interact, do TmwControl)
+			KEY_ENTER, KEY_KP_ENTER:
+				chat.open()
 			KEY_I:
 				inventory.visible = not inventory.visible
 			KEY_F2:

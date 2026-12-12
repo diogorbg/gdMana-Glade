@@ -100,6 +100,13 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `TmwMinimap._textureOf` | `gui/windows/minimap.cpp:118` `Minimap::setMap` | a propriedade `minimap` e, sem ela, `graphics/minimaps/<id>.png`. Sem imagem, o ManaVerse esconde a janela; nós a montamos (`TmxMap.renderMinimap`). Falta o mapa das paredes (`showExtMinimaps`) |
 | `TmwMinimap._origin`, `_pixelsPerTile` | `gui/windows/minimap.cpp:269` `Minimap::draw2` e `:219` | a rolagem com o jogador, presa às beiradas, e a escala da imagem. Faltam os pontos dos outros seres e do grupo |
 
+## Chat (`addons/manaGlade/ui/tmwChat.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| as abas Geral e Depurador | `game.cpp:295` e `:300` (`localChatTab`, `debugChatTab`) | os nomes e o que vai em cada uma. Fechado, com as linhas e os botões, é nosso |
+| a aba da conversa particular | `gui/windows/chatwindow.cpp:1117` `ChatWindow::addWhisper` | abre com a primeira mensagem |
+
 ## Morte do jogador (`addons/manaGlade/ui/tmwDeathNotice.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |

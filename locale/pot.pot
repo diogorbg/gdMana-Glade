@@ -1965,3 +1965,51 @@ msgstr ""
 #: addons/manaGlade/ui/tmwAutoNotice.tscn
 msgid "Esc turns it off"
 msgstr ""
+
+#: addons/manaGlade/ui/tmwChat.tscn
+msgid "Chat"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwChat.tscn
+msgid "Enter"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "General"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "Debug"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "Click to whisper"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "Right-click: close"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "The message is too long."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "Too many messages. Wait a little."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "%s is not online."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "You can't whisper to yourself."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwChat.gd
+msgid "Your message could not be sent."
+msgstr ""
+
+#: addons/manaGlade/ui/tmwChat.tscn
+msgid "Close (Esc)"
+msgstr ""

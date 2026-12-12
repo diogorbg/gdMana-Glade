@@ -1,6 +1,6 @@
 class_name PlayerServer extends PlayerCombat
 ## O jogador do servidor. Este arquivo tem a conversa com os NPCs (e o uso de
-## item, que roda o script dele) e o andar (moveTo, o toque e os warps de
+## item, que roda o script dele), o chat e o andar (moveTo, o toque e os warps de
 ## tile). O resto vem das camadas de baixo (ver PlayerBase).
 
 ## A magia [param word] saiu; a próxima só daqui a [param msDelay] ms (castUntil).
@@ -9,6 +9,17 @@ signal spellCast(word: String, msDelay: int)
 signal spellFailed(word: String, reason: Spell.Fail)
 ## As magias que o jogador pode lançar, ou os números delas, mudaram (ver spellList).
 signal spellsChanged(spells: Dictionary[String, SpellInfo])
+## O jogador leu uma mensagem do chat, a dele também (PlayerSession.chatReceived).
+signal chatted(channel: String, sender: String, text: String)
+## A mensagem dele não saiu (chat).
+signal chatFailed(channel: String, reason: PlayerSession.ChatFail)
+
+## O anti-flood, com os números do TMW (chat_spam_* e chat_lame_penalty): a cada
+## FLOOD_TIME ms, no máximo FLOOD_LINES mensagens, e a repetida conta
+## REPEAT_COST a mais.
+const FLOOD_TIME := 10000
+const FLOOD_LINES := 10
+const REPEAT_COST := 2
 
 ## O último tile de parede que o moveTo recusou (para avisar uma vez só).
 var _refusedCell := Vector2i(-1, -1)
@@ -20,6 +31,11 @@ var shop: Shop
 ## As magias do último spellsChanged, e se algo que muda as fórmulas mudou depois.
 var _spells: Dictionary[String, SpellInfo] = {}
 var _spellsDirty := true
+## O anti-flood: quantas mensagens desde que a contagem zerou, quando ela zera
+## de novo e a última mensagem.
+var _chatLines := 0
+var _chatResetAt := 0
+var _lastChat := ''
 
 func _ready() -> void:
 	if not playerName: playerName = name
@@ -251,6 +267,62 @@ func _updateSpells() -> void:
 ## O message do eAthena: um aviso só para este jogador (sinal messaged).
 func message(text: String) -> void:
 	messaged.emit(text)
+
+# --- Chat -------------------------------------------------------------------
+
+## O jogador fala no [param channel] (PlayerSession.chatReceived): '' é quem está
+## a até Map.AREA_SIZE tiles, '#world' (Registry.chatChannels) todos os mapas, e
+## '@Nome' só esse jogador. A fala volta também para ele. Se ela começa com a
+## palavra de uma magia, lança a magia, com o resto como alvo (o magic_message do
+## eAthena). O motivo de não sair vai no chatFailed. Ver docs/gdmana.md, "Chat".
+func chat(channel: String, text: String) -> PlayerSession.ChatFail:
+	text = _cleanChat(text.left(PlayerSession.CHAT_MAX + 1))
+	if not text: return PlayerSession.ChatFail.OKAY
+	var word := text.get_slice(' ', 0)
+	if Spell.byWord(word):
+		castSpell(word, text.substr(word.length()).strip_edges())
+		return PlayerSession.ChatFail.OKAY
+	var fail := _sendChat(channel, text)
+	if fail:
+		debugVar('%s: a mensagem não saiu (%s).' % [playerName, PlayerSession.ChatFail.find_key(fail)])
+		chatFailed.emit(channel, fail)
+	return fail
+
+func _sendChat(channel: String, text: String) -> PlayerSession.ChatFail:
+	if text.length() > PlayerSession.CHAT_MAX: return PlayerSession.ChatFail.TOO_LONG
+	if _isFlood(text): return PlayerSession.ChatFail.FLOOD
+	var map := get_parent() as Map
+	var everyone: Array[PlayerServer] = map.allPlayers() if map else ([self] as Array[PlayerServer])
+	if channel.begins_with(PlayerSession.WHISPER):
+		var target := channel.trim_prefix(PlayerSession.WHISPER)
+		if target == playerName: return PlayerSession.ChatFail.SELF
+		for p in everyone:
+			if p.playerName != target: continue
+			p.chatted.emit(PlayerSession.WHISPER + playerName, playerName, text)
+			chatted.emit(channel, playerName, text)
+			return PlayerSession.ChatFail.OKAY
+		return PlayerSession.ChatFail.OFFLINE
+	if channel and channel not in Registry.chatChannels: return PlayerSession.ChatFail.CHANNEL
+	for p in everyone:
+		if channel or (p.get_parent() == map and Map.distance(cell, p.cell) <= Map.AREA_SIZE):
+			p.chatted.emit(channel, playerName, text)
+	return PlayerSession.ChatFail.OKAY
+
+## Uma linha só, sem caracteres de controle (o texto vem do cliente).
+static func _cleanChat(text: String) -> String:
+	var out := ''
+	for c in text: out += c if c.unicode_at(0) >= 32 and c.unicode_at(0) != 127 else ' '
+	return out.strip_edges()
+
+## O tmw_CheckChatSpam do tmwa, que bane: aqui, a mensagem só não sai.
+func _isFlood(text: String) -> bool:
+	var now := Time.get_ticks_msec()
+	if now >= _chatResetAt:
+		_chatResetAt = now + FLOOD_TIME
+		_chatLines = 0
+	_chatLines += 1 + (REPEAT_COST if text == _lastChat else 0)
+	_lastChat = text
+	return _chatLines > FLOOD_LINES
 
 # --- Loja -------------------------------------------------------------------
 # A loja fica aberta até o jogador fechar, se afastar do NPC (moveTo), trocar
