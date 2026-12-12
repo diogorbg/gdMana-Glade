@@ -23,7 +23,7 @@ const OVER_HEAD := Vector2(0, -32)
 const NOTICE_INTERVAL := 300
 const NOTICE_MAX := 20
 ## O jogador está em batalha até este tempo (ms) depois do último golpe que deu
-## ou levou (até o que errou): é quando a barra de vida aparece no pé dele.
+## ou levou (até o que errou): é quando as barras de vida e de mana aparecem no pé dele.
 const BATTLE_TIME := 5000
 
 @export var map: TmxMap
@@ -72,7 +72,7 @@ func setup(session: PlayerSession, view: WorldView) -> void:
 	view.mobHitPlayer.connect(_onMobHitPlayer)
 	view.mobHitMob.connect(_onMobHitMob)
 	session.entered.connect(_onEntered)
-	session.statusChanged.connect(_refreshHp.unbind(2))
+	session.statusChanged.connect(_refreshBars.unbind(2))
 	session.equipChanged.connect(player.equip)
 	session.lookChanged.connect(player.setLook)
 	session.transformChanged.connect(player.setForm)
@@ -373,11 +373,12 @@ func _onEntered() -> void:
 	for item in positions:
 		player.equip(item, positions[item])
 	player.setForm(_session.transformMob)
-	_refreshHp()
+	_refreshBars()
 
 
-func _refreshHp() -> void:
+func _refreshBars() -> void:
 	player.hpBar.setHp(_session.getStat(PlayerSession.Stat.HP), _session.getStat(PlayerSession.Stat.MAX_HP))
+	player.hpBar.setMp(_session.getStat(PlayerSession.Stat.SP), _session.getStat(PlayerSession.Stat.MAX_SP))
 
 
 func _startBattle() -> void:

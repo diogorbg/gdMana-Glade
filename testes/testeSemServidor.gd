@@ -276,12 +276,15 @@ func _ready() -> void:
 	checa(avisoAuto.visible and avisoAuto._mode.text == 'Automático: pegando os itens' and not painel.visible, 'pegando os itens, só o aviso')
 	c.stopAuto()
 	sessao.setStat(PlayerSession.Stat.HP, 25)
+	sessao.setStat(PlayerSession.Stat.SP, 4)
 	await quadros(2)
-	checa(barra.visible and barra._hp.size == Vector2(50, 4), 'o golpe a mostra, com a metade da vida %s' % barra._hp.size)
+	checa(barra.visible and barra._hp[0].size.x == 40 and barra._hp[1].position.x == 40 and barra._hp[1].size.x == 40, 'o golpe a mostra, com a metade da vida')
+	checa(barra._mp[0].size.x == 32 and barra._mp[1].size.x == 48, 'e a mana embaixo')
 	cliente.world._battleUntil = Time.get_ticks_msec() # como depois do BATTLE_TIME
 	await quadros(2)
 	checa(not barra.visible, 'e ela some quando a batalha acaba')
 	sessao.setStat(PlayerSession.Stat.HP, 50)
+	sessao.setStat(PlayerSession.Stat.SP, 10)
 	var atacar := botoes.get_node('Attack') as Button
 	clicar(atacar, [true])
 	await quadros(2)
