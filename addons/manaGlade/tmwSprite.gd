@@ -79,9 +79,12 @@ var speedScale := 1.0
 ## Os canais de tinta de cada imageset, como no src: "W", ou já com a paleta
 ## ("W:#ffffff,000000"). Compartilhado: não mude.
 var _dyeSlots: Array[PackedStringArray] = []
+var _ghost: TmwGhost
 
 
 func _ready() -> void:
+	_ghost = TmwGhost.new(_paint)
+	add_child(_ghost, false, INTERNAL_MODE_BACK)
 	_load()
 
 
@@ -209,9 +212,14 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	_paint(self)
+	_ghost.queue_redraw()
+
+
+func _paint(canvas: CanvasItem) -> void:
 	if _frames.is_empty():
 		return
-	draw_texture_rect_region(frameTexture(), frameRect(), frameRegion())
+	canvas.draw_texture_rect_region(frameTexture(), frameRect(), frameRegion())
 
 
 ## A animação da ação na direção: {frames, end} (ação que não existe = a
@@ -250,6 +258,8 @@ func _updateDye() -> void:
 				byChannel[channel] = readPalette(palette)
 	if byChannel.is_empty():
 		material = null
+		if _ghost:
+			_ghost.setDye(null)
 		return
 	var image := Image.create_empty(256, DYE_CHANNELS.length(), false, Image.FORMAT_RGB8)
 	var mask := 0
@@ -262,6 +272,8 @@ func _updateDye() -> void:
 	shader.set_shader_parameter('palettes', ImageTexture.create_from_image(image))
 	shader.set_shader_parameter('channels', mask)
 	material = shader
+	if _ghost:
+		_ghost.setDye(shader)
 
 
 ## Aplica a tinta numa cópia de [param image], com a mesma regra do

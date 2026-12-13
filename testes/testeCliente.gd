@@ -611,7 +611,9 @@ func _itens() -> void:
 	await quadros(2)
 	checa(itemDe(id) != null, 'o item aparece no chão')
 	var fantasma := itemDe(id).get_node_or_null('ghost') as CanvasItem
-	checa(fantasma != null and fantasma.z_index > 0 and fantasma.material == TmwFloorItem.GHOST, 'com o fantasma por cima do cenário')
+	checa(fantasma != null and fantasma.z_index > 0 and fantasma.material == TmwGhost.MATERIAL, 'com o fantasma por cima do cenário')
+	var doCorpo := cliente.player.body._ghost as TmwGhost
+	checa(doCorpo.is_visible_in_tree() and doCorpo.z_index > 0, 'e o jogador também tem o dele')
 	await cliqueNo(itemDe(id))
 	checa(await ate(func() -> bool: return p1.items.get(Item.flecha, 0) == antes + 2), 'o clique vai até ele e pega')
 	checa(await ate(func() -> bool: return itemDe(id) == null), 'e ele sai do chão')

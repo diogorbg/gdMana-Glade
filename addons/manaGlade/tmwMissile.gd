@@ -52,6 +52,7 @@ var _dieDistance := 8.0
 var _lifetime := 500
 var _rest := 0.0
 var _frame := 0
+var _ghost: TmwGhost
 
 
 ## Atira o efeito [param effectPath] (o missile-particle, já com o caminho do
@@ -137,14 +138,25 @@ func _frameOf(vel: Vector3) -> int:
 	return roundi(angle / (TAU / count)) % count
 
 
+func _ready() -> void:
+	# sem ele, o fantasma do alvo cobriria a flecha
+	_ghost = TmwGhost.new(_paint)
+	add_child(_ghost, false, INTERNAL_MODE_BACK)
+
+
 func _draw() -> void:
+	_paint(self)
+	_ghost.queue_redraw()
+
+
+func _paint(canvas: CanvasItem) -> void:
 	var index := _effect.frames[_frame]
 	var size := Vector2(_effect.size)
 	var region := Rect2(Vector2((index % _effect.columns) * size.x, (index / _effect.columns) * size.y), size)
 	# centrada no ponto, subindo com a altura (o ImageParticle::draw), a partir
 	# do pé (lá, o ser fica na borda de baixo do tile)
 	var y := TmwSprite.FOOT_Y - _pos.z - size.y / 2.0
-	draw_texture_rect_region(_effect.texture, Rect2(Vector2(-size.x / 2.0, y), size), region)
+	canvas.draw_texture_rect_region(_effect.texture, Rect2(Vector2(-size.x / 2.0, y), size), region)
 
 
 ## O efeito do XML [param path] (do disco só na primeira vez).

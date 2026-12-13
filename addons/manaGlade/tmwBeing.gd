@@ -86,6 +86,7 @@ func _setupBeing(rect: Rect2) -> void:
 	_label.size = Vector2(200, 16)
 	_label.position = Vector2(-100, 0) + foot()
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label.z_index = TmwGhost.Z + 1  # o nome não some atrás do cenário
 	add_child(_label)
 	_refreshLook()
 

@@ -24,10 +24,6 @@ const ICON_Y := 15
 ## O quadrado do item sem ícone: a cor e o lado, em pixels.
 const NO_ICON := Color(0.9, 0.8, 0.3, 0.9)
 const NO_ICON_SIZE := 10
-## O fantasma: o ícone de novo, por cima do mapa, num xadrez de pixels, para o
-## item encoberto pelo cenário aparecer (docs/cliente-tmwBr.md, "Seres").
-const GHOST := preload('res://addons/manaGlade/ghost.tres')
-const GHOST_Z := 1
 
 
 ## Põe o item no [param tile] do [param map], deslocado pelo [param sub] que
@@ -69,12 +65,12 @@ func _ready() -> void:
 		rect = Rect2(box.position, box.size)
 	# o nome embaixo do ícone (o foot)
 	_setupBeing(rect)
-	_label.z_index = GHOST_Z + 1  # o nome também não some atrás do cenário
 
 
+## O fantasma do ícone (ver [TmwGhost]): uma cópia do nó, que não muda mais.
 func _addGhost(icon: CanvasItem) -> void:
 	var ghost := icon.duplicate() as CanvasItem
 	ghost.name = 'ghost'
-	ghost.material = GHOST
-	ghost.z_index = GHOST_Z
+	ghost.material = TmwGhost.MATERIAL
+	ghost.z_index = TmwGhost.Z
 	add_child(ghost)

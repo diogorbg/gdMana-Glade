@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
-// A tinta do TMW do dye.gdshader (ver lá a regra), para um Sprite3D: o mesmo
+// A tinta do TMW do dye.gdshaderinc (ver lá a regra), para um Sprite3D: o mesmo
 // cálculo, com a textura num uniform (o material_override do Sprite3D não
 // recebe a dele) e o recorte da transparência em 0,5 (alpha scissor), para a
 // profundidade decidir quem fica na frente. O modulate do sprite vem no COLOR.
