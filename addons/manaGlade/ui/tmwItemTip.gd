@@ -13,6 +13,12 @@ const COLOR_USABLE := Color('b4d7ec')
 const COLOR_GENERIC := Color('dbdbdb')
 const COLOR_EFFECT := Color('a6e3a1')
 const COLOR_DIM := Color(1, 1, 1, 0.6)
+## O espaço até a janela, no [method placeBeside], em pixels.
+const GAP := 4
+
+## A janela a não cobrir e a altura da linha, na tela (vazio = junto do mouse).
+var _beside := Rect2()
+var _top := 0.0
 
 
 ## A dica do [param item], com a [param note] embaixo ('' = nenhuma).
@@ -20,6 +26,41 @@ static func create(item: int, note := '') -> TmwItemTip:
 	var tip := TmwItemTip.new()
 	tip._build(item, note)
 	return tip
+
+
+## Põe a dica à esquerda da [param panel] (à direita, se não couber), na altura
+## [param y] do [param control], em vez de junto do mouse.
+func placeBeside(panel: Control, control: Control, y: float) -> void:
+	_beside = panel.get_screen_transform() * Rect2(Vector2.ZERO, panel.size)
+	_top = (control.get_screen_transform() * Vector2(0, y)).y
+
+
+func _enter_tree() -> void:
+	var popup := get_window() as Popup
+	if popup and _beside.has_area():
+		# a Godot põe a dica junto do mouse antes de mostrar: só depois dá para mudar
+		popup.visibility_changed.connect(_place.bind(popup))
+		popup.size_changed.connect(_place.bind(popup))
+
+
+func _place(popup: Popup) -> void:
+	if not popup.visible:
+		return
+	var screen := _screenOf(popup)
+	var at := Vector2(_beside.position.x - GAP - popup.size.x, _top)
+	if at.x < screen.position.x and _beside.end.x + GAP + popup.size.x <= screen.end.x:
+		at.x = _beside.end.x + GAP
+	popup.position = at.min(screen.end - Vector2(popup.size)).max(screen.position)
+
+
+## Onde a janela da dica cabe: a tela do jogo ou, na janela nativa, o monitor.
+func _screenOf(popup: Popup) -> Rect2:
+	if not popup.is_embedded():
+		return DisplayServer.screen_get_usable_rect(popup.current_screen)
+	var view := popup.get_parent().get_viewport()
+	while not view.gui_embed_subwindows:
+		view = view.get_parent().get_viewport()
+	return view.get_visible_rect()
 
 
 func _build(item: int, note: String) -> void:

@@ -67,7 +67,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| `TmwItemTip` | `gui/popups/itempopup.cpp:189` `ItemPopup::setItem` (as cores em `:421` `setLabelColor`, do tema `jewelry`) | o ícone, o nome na cor do tipo, a descrição, o efeito e o peso. Aqui, também o tipo, e sem o id; faltam o refino, as cartas e as opções |
+| `TmwItemTip` | `gui/popups/itempopup.cpp:189` `ItemPopup::setItem` (as cores em `:421` `setLabelColor`, do tema `jewelry`) | o ícone, o nome na cor do tipo, a descrição, o efeito e o peso. Aqui, também o tipo, e sem o id, e nas listas fica ao lado da janela (lá, embaixo do mouse: `gui/widgets/popup.cpp:236` `Popup::position`); faltam o refino, as cartas e as opções |
 | `TmwItems._loadFields`, `_statsOf` e `effectLines` | `resources/db/itemfielddb.cpp:55` `loadFields`; `resources/db/itemdb.cpp:499` (`readItemStatsString`) e `:620` (`addStats`/`requireStats`) | os atributos do item viram texto pelo `itemfields.xml`, com o `signed`. Lá, separados por " / "; aqui, um por linha, na ordem do arquivo |
 
 ## Projétil (`addons/manaGlade/tmwMissile.gd`)

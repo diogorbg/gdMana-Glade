@@ -36,6 +36,7 @@ func _ready() -> void:
 	tela = SubViewport.new()
 	tela.size = Vector2i(1280, 720)
 	tela.disable_3d = true
+	tela.gui_embed_subwindows = true # as dicas abrem na tela do jogo (no headless, a raiz é minúscula)
 	add_child(tela)
 	get_tree().node_added.connect(_entrou)
 	jogo = (load(JOGO) as PackedScene).instantiate()
@@ -702,7 +703,30 @@ func _dica(lista: ItemList) -> void:
 	var textos: Array = achar.call()[0].find_children('*', 'Label', true, false).map(func(l: Label) -> String: return l.text)
 	checa(textos[0] == TmwItems.displayNameOf(Item.adaga) and 'Arma de uma mão' in textos
 		and 'Ataque: +15\nAlcance: 1' in textos and 'Peso: 100 g' in textos, 'com o nome, o tipo, os efeitos e o peso: %s' % [textos])
+	_aoLado(lista, Item.adaga, achar.call()[0], 'à esquerda do inventário')
 	await mouse(Vector2.ZERO)
+	await ate(func() -> bool: return achar.call().is_empty(), 1.0)
+	var barra := lista.get_v_scroll_bar()
+	barra.value = barra.max_value
+	checa(barra.value > 0, 'a lista do inventário rola')
+	await mouse(lista.get_global_rect().get_center())
+	if await ate(func() -> bool: return not achar.call().is_empty(), 2.0):
+		var meio := lista.get_item_at_position(lista.size / 2, true)
+		_aoLado(lista, lista.get_item_metadata(meio), achar.call()[0], 'à esquerda com a lista rolada')
+	else:
+		checa(false, 'a dica abre com a lista rolada')
+	await mouse(Vector2.ZERO)
+	barra.value = 0
+
+
+## A [param dica] fica à esquerda da janela da lista, na altura da linha do item.
+func _aoLado(lista: ItemList, item: int, dica: TmwItemTip, onde: String) -> void:
+	var popup := Rect2(dica.get_window().position, dica.get_window().size)
+	var janela := (lista.owner as Control).get_global_rect()
+	var linha := lista.global_position.y + lista.get_item_rect(_linha(lista, item)).position.y - lista.get_v_scroll_bar().value
+	var topo := minf(linha, tela.size.y - popup.size.y)
+	checa(popup.end.x <= janela.position.x and popup.end.x > janela.position.x - 10 and absf(popup.position.y - topo) <= 1.0,
+		'a dica fica %s, na altura do item: %s, janela %s, linha %s' % [onde, popup, janela, linha])
 
 
 func _loja() -> void:
@@ -717,6 +741,14 @@ func _loja() -> void:
 	p1.addItem(Item.gold, 100)
 	var ouro: int = p1.items[Item.gold]
 	var bebidas: int = p1.items.get(Item.bebidaCactus, 0)
+	var dicas := func() -> Array[Node]: return lista.find_children('*', 'TmwItemTip', true, false)
+	await quadros(2)
+	await mouse(lista.get_global_transform() * lista.get_item_rect(_linha(lista, Item.bebidaCactus)).get_center())
+	if await ate(func() -> bool: return not dicas.call().is_empty(), 2.0):
+		_aoLado(lista, Item.bebidaCactus, dicas.call()[0], 'à esquerda da loja')
+	else:
+		checa(false, 'o mouse na bebida abre a dica dela na loja')
+	await mouse(Vector2.ZERO)
 	lista.item_selected.emit(_linha(lista, Item.bebidaCactus))
 	(botao.call('more') as Button).pressed.emit()
 	(botao.call('action') as Button).pressed.emit()
