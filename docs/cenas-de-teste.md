@@ -30,6 +30,7 @@ Instancia o mapa `vilaPescadores.tscn` com o jogador `p1` dentro dele, um botão
 
 Servidor e cliente ENet em `127.0.0.1:6901`, a mesma cena nos dois lados, porque as RPCs precisam do mesmo `NodePath`.
 
+- O servidor tem o botão "Avisar a todos", e o cliente mostra o ping.
 - O papel vem dos argumentos depois de `--`: `--servidor` (instancia o `testeRedeMapa.tscn` com os NPCs; `--sair-vazio` fecha quando o último jogador sai), `--cliente` ou `--porta=N`. Sem argumento, a cena mostra botões (headless = servidor).
 - No editor: *Depurar > Personalizar Instâncias de Execução*, 2 instâncias.
 - No WSL: `godot --headless --path . res://testes/testeRede.tscn -- --servidor --sair-vazio &` e um cliente `--script` que instancia a cena (com `-- --cliente`), espera o `ready` e dirige a `DialogBox` como no `testeDialogo`.
@@ -37,7 +38,7 @@ Servidor e cliente ENet em `127.0.0.1:6901`, a mesma cena nos dois lados, porque
 
 ## `testes/testeRedeLocal.tscn`: a rede num processo só
 
-Instancia a `testeRede` como servidor e como cliente, cada uma com o próprio `SceneMultiplayer` (`SceneTree.set_multiplayer`), na porta 6931. Confere a fila do `NetModule` (uma RPC por quadro, na ordem), as mensagens inválidas e as desconhecidas, uma conversa e uma página pela `DialogBox`, a versão recusada e a queda do cliente. Rode com `godot --headless --path . res://testes/testeRedeLocal.tscn`: sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1).
+Instancia a `testeRede` como servidor e como cliente, cada uma com o próprio `SceneMultiplayer` (`SceneTree.set_multiplayer`), na porta 6931. Confere a fila do `NetModule` (uma RPC por quadro, na ordem), as mensagens inválidas e as desconhecidas, uma conversa e uma página pela `DialogBox`, e o `NetSystem`: a entrada, o ping, os avisos, as recusas (versão, pelo jogo e por prazo) e a queda do cliente. Rode com `godot --headless --path . res://testes/testeRedeLocal.tscn`: sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1).
 
 ## `testes/testeSalvar.tscn`: salvar e carregar
 

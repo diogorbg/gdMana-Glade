@@ -6,9 +6,9 @@ O que falta fazer, uma linha por tarefa. O feito fica nos outros docs e no git; 
 
 Hoje o gdMana roda um mundo inteiro **num processo só**: o jogador do mesmo processo anda, conversa, luta, ganha nível e salva. Para virar um servidor onde várias pessoas jogam juntas, falta, nesta ordem:
 
-1. [ ] **A sessão e o mundo pela rede.** Só a conversa vai pela rede (`NetDialog`). Faltam o módulo Sistema (entrada e versão), uma `PlayerSession` e um `WorldChannel` pelo ENet, no molde do `NetModule` (`docs/rede.md`).
+1. [ ] **A sessão e o mundo pela rede.** A entrada (`NetSystem`) e a conversa (`NetDialog`) já vão pela rede. Faltam uma `PlayerSession` e um `WorldChannel` pelo ENet, no molde do `NetModule` (`docs/rede.md`).
 2. [ ] **Um servidor de verdade.** O `Server` (`addons/gdMana/server/server.gd`) está vazio. Falta: conta e senha (PBKDF2 no formato do ML; `docs/SEGURANCA.local.md`), criar e escolher personagem, entrar no mapa salvo (`player.loadedMap`), a queda e o logout (`cancelTalk`), salvar no `SqlitePlayerStore` no login, no logout e de tempos em tempos, AFK e servidor headless.
-3. [ ] **Não confiar no cliente.** O `moveTo` conferir se o tile é vizinho do anterior e a velocidade (hoje um cliente alterado se teleporta), um intervalo mínimo por pedido e um tamanho máximo por mensagem.
+3. [ ] **Não confiar no cliente.** O `moveTo` conferir se o tile é vizinho do anterior e a velocidade (hoje um cliente alterado se teleporta), um intervalo mínimo por pedido e um tamanho máximo por mensagem, e desligar o `SceneMultiplayer.server_relay` (ligado, cada cliente sabe o id dos outros e manda pacotes a eles pelo servidor).
 4. [ ] **Chat** (`docs/gdmana.md`, "Chat"): funciona no mesmo processo. Faltam ir pela rede, calar e ignorar um jogador, e a fala sobre a cabeça.
 5. [ ] **Lojas** (`docs/gdmana.md`, "Lojas"): as do 007 e do 007-4 já vendem; faltam os 4 itens do Nestor que o `items.tsv` não tem (1201, 3223, 656 e 603) e as lojas pela rede.
 6. [ ] **Troca entre jogadores**, salvando os dois lados juntos (`saveMany`), como toda passagem de item entre jogadores (o item largado por um e pego por outro também): com cada um salvo numa hora, uma queda entre os dois saves duplica.

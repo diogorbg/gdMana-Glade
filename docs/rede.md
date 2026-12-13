@@ -1,6 +1,6 @@
 # Rede por módulos
 
-Plano da rede do gdMana (`docs/planejamento.md`): agrupar por quadro, isolar falhas e aceitar versões diferentes de cliente e servidor. Hoje só a conversa vai pela rede, já neste molde: o `NetDialog`, um nó para todos os jogadores, sobre o `NetModule` (`docs/gdmana.md`, "Canal de diálogo e caixa"; `testes/testeRede.tscn` e `testeRedeLocal.tscn`).
+Plano da rede do gdMana (`docs/planejamento.md`): agrupar por quadro, isolar falhas e aceitar versões diferentes de cliente e servidor. Hoje vão pela rede a entrada (`NetSystem`, abaixo) e a conversa (`NetDialog`; `docs/gdmana.md`, "Canal de diálogo e caixa"), cada um num nó para todos os jogadores, sobre o `NetModule`. Testes: `testes/testeRede.tscn` e `testeRedeLocal.tscn`.
 
 ## Por quê
 
@@ -20,8 +20,8 @@ A via é por onde a fila sai: um canal do ENet, uma conexão WebSocket própria 
 
 | Módulo | Entrega | Canal | Proteção |
 |---|---|---|---|
-| Sistema (entrada, versão, ping, avisos) | reliable | 1 | pequeno e raro, sempre primeiro |
-| Conversa com NPC | reliable | 2 | sem descarte (já é pouco tráfego) |
+| Sistema (entrada, versão, ping, avisos; `NetSystem`) | reliable | 1 | pequeno e raro, sempre primeiro |
+| Conversa com NPC (`NetDialog`) | reliable | 2 | sem descarte (já é pouco tráfego) |
 | Estado (itens, quests, vida, exp) | reliable | 3 | junta as mudanças do mesmo quadro |
 | Chat | reliable | 4 | tamanho máximo, anti-flood, descarte do global, prioridade baixa |
 | Efeitos (dano na tela, emotes) | unreliable | 5 | perder não importa: a vida de verdade vem pelo estado |
@@ -32,13 +32,28 @@ A via é por onde a fila sai: um canal do ENet, uma conexão WebSocket própria 
 
 - Uma RPC por sentido e por módulo: `_fromServer(messages)` e `_fromClient(messages)`, com `messages = [[tipo, dados...], ...]`. Com as RPCs fixas, o MD5 não muda, e a conferência passa a ser nossa.
 - **Tabela de tipos nossa**, como os números de pacote do tmwa: cada módulo tem um enum por sentido (`NetDialog.ToClient` e `ToServer`) e os tipos dos campos de cada mensagem. O `NetModule.isValid()` confere a mensagem antes de ela ser lida. Tipo desconhecido e mensagem malformada são ignorados sem perder o resto do lote, e os campos a mais no fim também.
-- **`NetModule.PROTOCOL_VERSION`** (como o `0x7530`/`0x7531` do tmwa): o cliente a manda ao entrar, e o servidor recusa a diferente ("atualize o cliente"). Quem desconecta é o cliente, para o aviso não se perder. Só sobe numa mudança incompatível: tipo novo e campo novo no fim não pedem. Por enquanto, a conferência está no `_entrar` da `testeRede`; vai para o módulo Sistema.
+- **`NetModule.PROTOCOL_VERSION`** (como o `0x7530`/`0x7531` do tmwa): o cliente a manda ao entrar, e o servidor recusa a diferente. Só sobe numa mudança incompatível: tipo novo e campo novo no fim não pedem.
+
+## A entrada
+
+É do `NetSystem`:
+
+1. O cliente conecta e manda `enter(locale)`, com a versão.
+2. Versão diferente: o servidor recusa sozinho. Igual: emite `entryRequested(peer, locale)`, uma vez por conexão, e o jogo responde com `accept(peer, nome)` ou `refuse(peer, motivo)`, na hora ou depois (ex.: ler o banco). O `accept` devolve `false` se o jogador caiu nesse meio-tempo.
+3. No cliente, vem o `accepted(nome)` ou o `refused(razão, detalhe)`. Na recusa, quem desconecta é o cliente, para o motivo não se perder.
+
+- Quem conecta e não entra em `entryTimeout` (10 s), ou é recusado e não sai, é desconectado.
+- `ENTER` e `REFUSED` só ganham campos no fim, mesmo numa versão nova: é por eles que versões diferentes se entendem.
+- A ordem só vale dentro de um canal: uma mensagem de outro módulo pode chegar antes do `accepted`.
+- Depois da entrada: `notice(texto)` avisa a todos (o aviso a um jogador só é o `messaged` da `PlayerSession`), e o cliente mede o ping a cada 5 s (`latencyMeasured`).
+
+Ainda sem conta nem senha (`docs/planejamento.md`, o servidor de verdade).
 
 ## Um módulo novo
 
 Uma classe que estende o `NetModule`, em `shared/`, com o mesmo nó nos dois lados. Ela tem o `CHANNEL`, os dois enums com as tabelas de campos, as duas RPCs e o `_transmit()`, que escolhe uma delas. Quem manda chama `post(peer, tipo, campos...)`. O molde é o `NetDialog`. Isso substitui a ideia de RPCs no nó de cada jogador, que fica só se o `MultiplayerSpawner` pedir.
 
-Falta, nesta ordem: o Sistema (entrada e versão), o Estado (a `PlayerSession`), o Movimento (o `WorldChannel`) e o Chat. O limite de tamanho e de pedidos por jogador vale para todos e vai no `NetModule`.
+Falta, nesta ordem: o Estado (a `PlayerSession`), o Movimento (o `WorldChannel`) e o Chat. O limite de tamanho e de pedidos por jogador vale para todos e vai no `NetModule`.
 
 ## Protocolos (conferido na 4.7.2)
 

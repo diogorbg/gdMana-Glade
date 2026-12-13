@@ -2,7 +2,7 @@ extends Node
 ## A rede num processo só: a testeRede como servidor e como cliente, cada uma
 ## com a própria conexão (um SceneMultiplayer por ramo da árvore). Confere a
 ## fila e as mensagens do NetModule/NetDialog, uma conversa e uma página pela
-## DialogBox, a versão e a saída do jogador. Termina com "N verificação(ões) ok"
+## DialogBox, a entrada, os avisos e o ping do NetSystem e a saída do jogador. Termina com "N verificação(ões) ok"
 ## ou as falhas, e sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeRedeLocal.tscn
 
@@ -40,25 +40,70 @@ func _ready() -> void:
 		await _fim()
 		return
 
+	await _sistema(servidor, cliente, id)
 	await _fila(ns, nc, jogador.channel as NetChannel)
 	await _invalidas(nc, jogador.channel as NetChannel)
 	await _conversas(servidor, cliente, jogador)
 
-	var velho := _lado('velho', '--cliente', NetModule.PROTOCOL_VERSION + 1)
-	checa(await ate(func() -> bool: return 'Atualize o cliente' in velho.status.text), 'outra versão é recusada')
-	checa(servidor.mapa.players().size() == 1, 'e não vira jogador')
-	checa(await ate(func() -> bool: return servidor.multiplayer.get_peers().size() == 1), 'e o cliente recusado sai')
+	await _recusas(servidor)
 
 	# o cliente cai no meio da conversa
 	cliente._pedirFala('npcIdioma')
 	checa(await ate(func() -> bool: return jogador.currentNpc != null), 'começa outra conversa')
 	cliente.multiplayer.multiplayer_peer.close()
 	checa(await ate(func() -> bool: return servidor.multiplayer.get_peers().is_empty()), 'o servidor vê a queda')
+	checa(servidor.sistema._entries.is_empty() and not servidor.sistema.accept(id, 'x'), 'e quem caiu não entra mais')
 	ns.envios.clear()
 	ns.sendNext(id)
 	await quadros(2)
 	checa(ns.envios.is_empty() and ns._queues.is_empty() and ns._channels.is_empty(), 'e não manda nem guarda nada para quem saiu')
 	await _fim()
+
+
+## A entrada que deu certo, o ping e os avisos.
+func _sistema(servidor: Node, cliente: Node, id: int) -> void:
+	print('o sistema')
+	var ss: NetSystem = servidor.sistema
+	var sc: NetSystem = cliente.sistema
+	checa(await ate(func() -> bool: return 'conectado como Jogador %d' % id in cliente.status.text), 'o cliente recebe o nome')
+	checa(ss.isEntered(id), 'e o servidor sabe que ele entrou')
+	checa(await ate(func() -> bool: return cliente.latencia.text.ends_with(' ms')), 'o ping volta: %s' % cliente.latencia.text)
+	ss.notice('Olá a todos')
+	checa(await ate(func() -> bool: return cliente.status.text == 'Aviso: Olá a todos'), 'o aviso chega')
+	var pedidos := [0]
+	ss.entryRequested.connect(func(_peer: int, _locale: String) -> void: pedidos[0] += 1)
+	sc.enter('en')
+	sc._fromClient.rpc_id(1, [[NetSystem.ToServer.ENTER, 'x'], [NetSystem.ToServer.PING, null]])
+	await quadros(10)
+	checa(pedidos[0] == 0 and servidor.mapa.players().size() == 1, 'entrar de novo é ignorado')
+
+
+## Quem não entra: outra versão, recusado pelo jogo e quem só conecta.
+func _recusas(servidor: Node) -> void:
+	print('as recusas')
+	var ss: NetSystem = servidor.sistema
+	var soUm := func() -> bool: return servidor.multiplayer.get_peers().size() == 1
+	var velho := _lado('velho', '--cliente', NetModule.PROTOCOL_VERSION + 1)
+	checa(await ate(func() -> bool: return 'Atualize o cliente' in velho.status.text), 'outra versão é recusada')
+	checa(servidor.mapa.players().size() == 1, 'e não vira jogador')
+	checa(await ate(soUm), 'e o cliente recusado sai')
+	checa('Atualize o cliente' in velho.status.text, 'com o motivo ainda na tela')
+
+	ss.entryRequested.disconnect(servidor._onEntrar)
+	var recusar := func(peer: int, _locale: String) -> void: ss.refuse(peer, 'Conta bloqueada')
+	ss.entryRequested.connect(recusar)
+	var barrado := _lado('barrado', '--cliente')
+	checa(await ate(func() -> bool: return 'Conta bloqueada' in barrado.status.text), 'o jogo recusa com o motivo dele')
+	checa(await ate(soUm), 'e o cliente sai')
+	ss.entryRequested.disconnect(recusar)
+
+	# ninguém responde ao pedido: vence o prazo
+	ss.entryTimeout = 0.5
+	var mudo := _lado('mudo', '--cliente')
+	checa(await ate(func() -> bool: return servidor.multiplayer.get_peers().size() == 2), 'outro conecta e não entra')
+	checa(await ate(soUm), 'e é desconectado no fim do prazo')
+	checa(await ate(func() -> bool: return 'desconectou' in mudo.status.text), 'e fica sabendo')
+	checa(ss._entries.size() == 1, 'só quem entrou continua')
 
 
 ## Uma RPC por quadro, na ordem, e os campos intactos do outro lado.
@@ -168,7 +213,7 @@ func _lado(nome: String, papel: String, versao := NetModule.PROTOCOL_VERSION) ->
 	cena.get_node('net').set_script(NetAnotado)
 	cena.papel = papel
 	cena.porta = PORTA
-	cena.versao = versao
+	cena.get_node('sistema').version = versao
 	ramo.add_child(cena)
 	return cena
 

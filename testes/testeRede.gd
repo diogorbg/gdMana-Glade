@@ -1,7 +1,7 @@
 extends Node
 
-## Teste do NetChannel: servidor e cliente locais (ENet em 127.0.0.1), na
-## mesma cena (as RPCs precisam do mesmo NodePath nos dois lados).
+## Teste da rede (NetSystem e NetChannel): servidor e cliente locais (ENet em
+## 127.0.0.1), na mesma cena (as RPCs precisam do mesmo NodePath nos dois lados).
 ##
 ## Servidor: abre a porta e instancia o mapa com os NPCs (testeRedeMapa.tscn).
 ## Cada cliente que entra vira um PlayerServer no mapa, com um NetChannel.
@@ -19,17 +19,17 @@ const ENDERECO := '127.0.0.1'
 const PORTA := 6901
 const MAX_JOGADORES := 8
 
+@onready var sistema: NetSystem = $sistema
 @onready var net: NetDialog = $net
 @onready var box: DialogBox = %dialogBox
 @onready var pagina: PageBox = %pageBox
 @onready var status: Label = %status
+@onready var latencia: Label = %latencia
 @onready var botoes: VBoxContainer = %botoes
 
 var porta := PORTA
 ## '--servidor' ou '--cliente': no lugar dos argumentos (testeRedeLocal).
 var papel := ''
-## Cliente: a versão que ele diz falar.
-var versao := NetModule.PROTOCOL_VERSION
 ## Servidor fecha quando o último jogador sai (para testes automáticos).
 var sairVazio := false
 ## Só no servidor (carregado com load(): o cliente não compila os NPCs).
@@ -77,9 +77,11 @@ func _servidor() -> void:
 	multiplayer.multiplayer_peer = peer
 	multiplayer.peer_connected.connect(func(id: int) -> void: _status('Servidor: peer %d conectou.' % id))
 	multiplayer.peer_disconnected.connect(_onSaiu)
+	sistema.entryRequested.connect(_onEntrar)
 	mapa = (load(MAPA) as PackedScene).instantiate() as Map
 	add_child(mapa)
 	_status('Servidor na porta %d.' % porta)
+	_botao('Avisar a todos', sistema.notice.bind('O servidor vai reiniciar.'))
 
 ## O jogador do peer `id` (null se não entrou).
 func _jogador(id: int) -> PlayerServer:
@@ -101,18 +103,12 @@ func _onSaiu(id: int) -> void:
 		_status('Servidor: sem jogadores, saindo (--sair-vazio).')
 		get_tree().quit.call_deferred() # depois do queue_free do jogador
 
-@rpc('any_peer', 'call_remote', 'reliable')
-func _entrar(versaoCliente: int, locale: String) -> void:
-	if not multiplayer.is_server(): return
-	var id := multiplayer.get_remote_sender_id()
-	if _jogador(id): return
-	if versaoCliente != NetModule.PROTOCOL_VERSION:
-		_status('Servidor: peer %d recusado (versão %d, e não %d).' % [id, versaoCliente, NetModule.PROTOCOL_VERSION])
-		_recusado.rpc_id(id, NetModule.PROTOCOL_VERSION)
-		return
+func _onEntrar(id: int, locale: String) -> void:
+	var nome := 'Jogador %d' % id
+	if not sistema.accept(id, nome): return
 	var p := PlayerServer.new()
 	p.name = str(id)
-	p.playerName = 'Jogador %d' % id
+	p.playerName = nome
 	# os NPCs traduzem pelo player.lang; findLang limpa o que o cliente mandou
 	p.lang = ScriptLang.findLang(locale)
 	p.channel = NetChannel.new(net, id)
@@ -124,7 +120,7 @@ func _entrar(versaoCliente: int, locale: String) -> void:
 		ids.append(npcId)
 		nomes.append(mapa.npcs[npcId].name)
 	_status("Servidor: '%s' entrou (idioma '%s')." % [p.playerName, p.lang])
-	_bemVindo.rpc_id(id, p.playerName, ids, nomes)
+	_npcs.rpc_id(id, ids, nomes)
 
 @rpc('any_peer', 'call_remote', 'reliable')
 func _falar(npcId: String) -> void:
@@ -159,33 +155,34 @@ func _cliente() -> void:
 	multiplayer.connected_to_server.connect(_onConectou)
 	multiplayer.connection_failed.connect(_status.bind('Cliente: não conectou em %s:%d.' % [ENDERECO, porta]))
 	multiplayer.server_disconnected.connect(_onServidorCaiu)
+	sistema.accepted.connect(func(nome: String) -> void: _status('Cliente: conectado como %s.' % nome))
+	sistema.refused.connect(_onRecusado)
+	sistema.noticed.connect(func(texto: String) -> void: _status('Aviso: ' + texto))
+	sistema.latencyMeasured.connect(func(msec: int) -> void: latencia.text = '%d ms' % msec)
 	pagina.markdown.imageOf = TmwItems.pageImage
 	NetDialogClient.link(net, box, pagina)
 	_status('Cliente: conectando em %s:%d...' % [ENDERECO, porta])
 
 func _onConectou() -> void:
 	_status('Cliente: conectado, entrando...')
-	_entrar.rpc_id(1, versao, TranslationServer.get_locale())
+	sistema.enter(TranslationServer.get_locale())
 
 func _onServidorCaiu() -> void:
 	_limparBotoes()
+	latencia.text = ''
 	box.finish(true)
 	pagina.dismiss()
 	_status('Cliente: o servidor desconectou.')
 
-## O servidor fala outra versão. Quem sai é o cliente: se o servidor o
-## derrubasse, o aviso podia se perder.
-@rpc('authority', 'call_remote', 'reliable')
-func _recusado(versaoServidor: int) -> void:
-	_limparBotoes()
-	_status('Cliente: versão %d, e o servidor usa a %d. Atualize o cliente.' % [versao, versaoServidor])
+func _onRecusado(motivo: NetSystem.Refusal, detalhe: String) -> void:
 	multiplayer.server_disconnected.disconnect(_onServidorCaiu) # o aviso fica na tela
-	multiplayer.multiplayer_peer.close.call_deferred() # não no meio do poll
+	if motivo == NetSystem.Refusal.VERSION:
+		_status('Cliente: versão %d, e o servidor usa a %s. Atualize o cliente.' % [sistema.version, detalhe])
+	else: _status('Cliente: entrada recusada (%s).' % detalhe)
 
-## Resposta do servidor ao _entrar: o nome do jogador e os NPCs do mapa.
+## Os NPCs do mapa, um botão para cada. Outro canal: pode chegar antes do accepted.
 @rpc('authority', 'call_remote', 'reliable')
-func _bemVindo(nome: String, ids: PackedStringArray, nomes: PackedStringArray) -> void:
-	_status('Cliente: conectado como %s.' % nome)
+func _npcs(ids: PackedStringArray, nomes: PackedStringArray) -> void:
 	_limparBotoes()
 	for i in ids.size():
 		_botao('Falar: %s' % nomes[i], _pedirFala.bind(ids[i]))
