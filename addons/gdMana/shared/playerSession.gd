@@ -44,6 +44,9 @@ signal effectStarted(effect: int, value: int, msLeft: int)
 signal effectEnded(effect: int)
 ## O jogador tomou a forma do monstro [param mobClass] (0 = voltou à dele).
 signal transformChanged(mobClass: int)
+## Os monstros ignoram o jogador por [param msLeft] ms (0 = acabou antes da hora:
+## o fim pelo relógio não avisa). O servidor do TMW não manda.
+signal invincibleChanged(msLeft: int)
 ## O nível da skill mudou (0 = não tem mais).
 signal skillChanged(skill: int, level: int)
 ## As magias que o jogador pode lançar, ou os números delas, mudaram (spells).
@@ -137,6 +140,8 @@ var effects: Dictionary[int, int] = {}
 var effectEnds: Dictionary[int, int] = {}
 ## A classe do monstro cuja forma o jogador tem (0 = a dele).
 var transformMob := 0
+## Até quando os monstros ignoram o jogador (Time.get_ticks_msec() deste cliente).
+var invincibleEnds := 0
 ## A recarga das magias: até quando (Time.get_ticks_msec() deste cliente) e
 ## quanto ela durava ao começar.
 var castEnd := 0
@@ -175,9 +180,9 @@ func canStatusUp(stat: Stat) -> bool:
 	return cost > 0 and cost <= getStat(Stat.STATUS_POINT)
 ## O Stat do custo do atributo [param stat] (Stat.STR → Stat.STR_COST).
 static func costOf(stat: Stat) -> Stat: return (Stat.STR_COST + stat - Stat.STR) as Stat
-## Se os monstros ignoram o jogador agora. Acaba pelo relógio, sem sinal. O
-## servidor do TMW não conta isso ao cliente.
-func isInvincible() -> bool: return false
+## Os ms em que os monstros ainda ignoram o jogador (0 = já o atacam).
+func invincibleTimeLeft() -> int: return maxi(invincibleEnds - Time.get_ticks_msec(), 0)
+func isInvincible() -> bool: return invincibleTimeLeft() > 0
 ## Se há uma conversa em andamento (mesmo com a caixa fechada).
 @abstract func isTalking() -> bool
 func isShopOpen() -> bool: return shopNpc != ''
@@ -286,6 +291,10 @@ func setSitting(on: bool) -> void:
 func setTransform(mobClass: int) -> void:
 	transformMob = mobClass
 	transformChanged.emit(mobClass)
+
+func setInvincible(msLeft: int) -> void:
+	invincibleEnds = Time.get_ticks_msec() + msLeft
+	invincibleChanged.emit(msLeft)
 
 func setShop(npcId: String, npcName: String, money: int, buy: Dictionary[int, int], sell: Dictionary[int, int]) -> void:
 	shopNpc = npcId

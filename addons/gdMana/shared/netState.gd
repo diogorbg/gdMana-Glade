@@ -17,6 +17,7 @@ enum ToClient {
 	ENTERED = 1, STAT = 2, ITEM = 3, EQUIP = 4, DIED = 5, RESPAWNED = 6, LEVELED_UP = 7, EXP_GAINED = 8,
 	SITTING = 9, PICKED_UP = 10, PICKUP_FAILED = 11, MESSAGE = 12, VAR = 13, EFFECT = 14, TRANSFORM = 15,
 	SKILL = 16, SPELLS = 17, SPELL_CAST = 18, SPELL_FAILED = 19, SHOP_OPENED = 20, SHOP_CLOSED = 21, SHOP_DONE = 22,
+	INVINCIBLE = 23,
 }
 enum ToServer {
 	ENTER = 1, MOVE = 2, TALK = 3, ATTACK = 4, STOP_ATTACK = 5, SIT = 6, STAND = 7, TAKE_ITEM = 8, DROP_ITEM = 9,
@@ -27,9 +28,9 @@ enum ToServer {
 const _TO_CLIENT: Dictionary[int, Array] = {
 	# nome, mulher, status, itens, equipamento, skills, magias (SpellInfo.toData), variáveis,
 	# efeitos {id: [valor, ms]}, forma de monstro, sentado, recarga das magias (o que falta e a duração),
-	# canais do chat
+	# canais do chat, invencibilidade que falta (ms)
 	ToClient.ENTERED: [TYPE_STRING, TYPE_BOOL, TYPE_DICTIONARY, TYPE_DICTIONARY, TYPE_DICTIONARY, TYPE_DICTIONARY,
-		TYPE_ARRAY, TYPE_DICTIONARY, TYPE_DICTIONARY, TYPE_INT, TYPE_BOOL, TYPE_INT, TYPE_INT, TYPE_PACKED_STRING_ARRAY],
+		TYPE_ARRAY, TYPE_DICTIONARY, TYPE_DICTIONARY, TYPE_INT, TYPE_BOOL, TYPE_INT, TYPE_INT, TYPE_PACKED_STRING_ARRAY, TYPE_INT],
 	ToClient.STAT: [TYPE_INT, TYPE_INT], # Stat, valor
 	ToClient.ITEM: [TYPE_INT, TYPE_INT], # item, quantidade
 	ToClient.EQUIP: [TYPE_INT, TYPE_INT, TYPE_BOOL], # item, posições, equipado
@@ -51,6 +52,7 @@ const _TO_CLIENT: Dictionary[int, Array] = {
 	ToClient.SHOP_OPENED: [TYPE_STRING, TYPE_STRING, TYPE_INT, TYPE_DICTIONARY, TYPE_DICTIONARY], # npcId, nome, moeda, vende, paga
 	ToClient.SHOP_CLOSED: [],
 	ToClient.SHOP_DONE: [TYPE_BOOL, TYPE_INT], # vendendo, ShopFail
+	ToClient.INVINCIBLE: [TYPE_INT], # ms (0 = acabou)
 }
 const _TO_SERVER: Dictionary[int, Array] = {
 	ToServer.ENTER: [TYPE_STRING], # locale
@@ -122,6 +124,7 @@ func _forward(peer: int, s: PlayerSession) -> void:
 	s.effectStarted.connect(func(effect: int, value: int, msLeft: int) -> void: postState(peer, ToClient.EFFECT, 1, effect, value, msLeft))
 	s.effectEnded.connect(func(effect: int) -> void: postState(peer, ToClient.EFFECT, 1, effect, 0, 0))
 	s.transformChanged.connect(func(mobClass: int) -> void: postState(peer, ToClient.TRANSFORM, 0, mobClass))
+	s.invincibleChanged.connect(func(msLeft: int) -> void: postState(peer, ToClient.INVINCIBLE, 0, msLeft))
 	s.skillChanged.connect(func(skill: int, level: int) -> void: postState(peer, ToClient.SKILL, 1, skill, level))
 	s.spellsChanged.connect(_sendSpells.bind(peer))
 	s.spellCast.connect(func(word: String, msDelay: int) -> void: post(peer, ToClient.SPELL_CAST, word, msDelay))
@@ -137,7 +140,7 @@ func _sendEntered(peer: int) -> void:
 	post(peer, ToClient.ENTERED, s.playerName, s.female, s.stats.duplicate(), s.items.duplicate(),
 		s.equipment.duplicate(), s.skills.duplicate(), _spellsData(s), s.vars.duplicate(), effects,
 		s.transformMob, s.sitting, s.castTimeLeft(), s.castDelay,
-		PackedStringArray(s.chatChannels))
+		PackedStringArray(s.chatChannels), s.invincibleTimeLeft())
 
 func _sendSpells(peer: int) -> void:
 	postState(peer, ToClient.SPELLS, 0, _spellsData(_players[peer].session))
@@ -207,6 +210,7 @@ func _apply(s: PlayerSession, m: Array) -> void:
 		ToClient.SHOP_OPENED: s.setShop(m[1], m[2], m[3], _intDict(m[4]), _intDict(m[5]))
 		ToClient.SHOP_CLOSED: s.clearShop()
 		ToClient.SHOP_DONE: s.shopDone.emit(m[1], m[2])
+		ToClient.INVINCIBLE: s.setInvincible(m[1])
 
 ## Na ordem dos campos do _sendEntered.
 func _applyEntered(s: PlayerSession, m: Array) -> void:
@@ -227,6 +231,7 @@ func _applyEntered(s: PlayerSession, m: Array) -> void:
 	s.castEnd = now + m[12]
 	s.castDelay = m[13]
 	s.chatChannels.assign(m[14])
+	s.invincibleEnds = now + m[15]
 	s.entered.emit()
 
 static func _spellsFrom(list: Array) -> Dictionary[String, SpellInfo]:

@@ -5,8 +5,6 @@ class_name NetSession extends PlayerSession
 ## NetChat, e os outros pedidos vão pelo NetState. Crie depois do NetSystem.accepted.
 ##   session = NetSession.new($state, $dialog, $world, $chat)
 ##   client.enter(session)
-##
-## Ainda não vai pela rede a invencibilidade (isInvincible é sempre falso).
 
 const _To := NetState.ToServer
 

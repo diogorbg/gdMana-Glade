@@ -250,6 +250,7 @@ func _diferencas(a: PlayerSession, b: PlayerSession) -> PackedStringArray:
 		out.append('spells: %s e %s' % [a.spells.keys(), b.spells.keys()])
 	for efeito in a.effects:
 		if absi(a.effectTimeLeft(efeito) - b.effectTimeLeft(efeito)) > 500: out.append('o tempo do efeito %d' % efeito)
+	if absi(a.invincibleTimeLeft() - b.invincibleTimeLeft()) > 500: out.append('a invencibilidade')
 	return out
 
 
@@ -314,11 +315,24 @@ func _estado(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	jogador.scEnd(Enums.Effect.poison)
 	await _iguais(sl, sc, 'o efeito acaba')
 
+	jogador._setInvincible()
+	checa(await ate(sc.isInvincible), 'a invencibilidade começa')
+	await _iguais(sl, sc, 'com o tempo que falta')
+	jogador.endInvincible()
+	checa(await ate(func() -> bool: return not sc.isInvincible()), 'e acaba antes da hora')
+	await quadros(2)
+	es.envios.clear()
+	jogador.endInvincible()
+	await quadros(2)
+	checa(es.envios.is_empty(), 'e acabar de novo não manda nada')
+	jogador._setInvincible()
+
 	# do zero, com o estado cheio
 	var nova := NetSession.new(cliente.estado, cliente.net, cliente.mundo, cliente.chat)
 	cliente.estado.session = nova
 	es._sendEntered(id)
 	await _iguais(sl, nova, 'e quem entrasse agora receberia tudo isso')
+	checa(nova.isInvincible(), 'com a invencibilidade')
 	cliente.estado.session = sc
 
 	# a morte e a volta no mesmo quadro: a vida de cada aviso é a da hora (pela

@@ -4,16 +4,15 @@ O que falta fazer, uma linha por tarefa. O feito fica nos outros docs e no git; 
 
 ## Para o gdMana ser funcional
 
-Hoje o gdMana roda um mundo inteiro **num processo só**: o jogador do mesmo processo anda, conversa, luta, ganha nível e salva. Para virar um servidor onde várias pessoas jogam juntas, falta, nesta ordem:
+Hoje várias pessoas já jogam juntas pela rede (`docs/rede.md`; `testes/testeRedePraia.tscn`): andam, conversam, lutam e ganham nível, mas sem conta, sem save e com o servidor confiando no cliente. Para abrir o servidor a qualquer um, falta, nesta ordem:
 
-1. [ ] **A sessão e o mundo pela rede** (`docs/rede.md`). O `TmwClient` já joga pela rede (`testes/testeRedePraia.tscn`). Falta a invencibilidade, que não aparece nas barras.
-2. [ ] **Um servidor de verdade.** O `Server` (`addons/gdMana/server/server.gd`) está vazio. Falta: conta e senha (PBKDF2 no formato do ML; `docs/SEGURANCA.local.md`), criar e escolher personagem, entrar no mapa salvo (`player.loadedMap`), a queda e o logout (`cancelTalk`), salvar no `SqlitePlayerStore` no login, no logout e de tempos em tempos, AFK e servidor headless.
-3. [ ] **Não confiar no cliente.** O `moveTo` conferir se o tile é vizinho do anterior e a velocidade (hoje um cliente alterado se teleporta), um intervalo mínimo por pedido e um tamanho máximo por mensagem, e desligar o `SceneMultiplayer.server_relay` (ligado, cada cliente sabe o id dos outros e manda pacotes a eles pelo servidor).
-4. [ ] **Chat** (`docs/gdmana.md`, "Chat"): funciona, também pela rede. Faltam calar e ignorar um jogador, e a fala sobre a cabeça.
-5. [ ] **Lojas** (`docs/gdmana.md`, "Lojas"): as do 007 e do 007-4 já vendem; faltam os 4 itens do Nestor que o `items.tsv` não tem (1201, 3223, 656 e 603).
-6. [ ] **Troca entre jogadores**, salvando os dois lados juntos (`saveMany`), como toda passagem de item entre jogadores (o item largado por um e pego por outro também): com cada um salvo numa hora, uma queda entre os dois saves duplica.
-7. [ ] **Separar cliente e servidor na exportação**: os autoloads `db` e `server` (hoje quebram o preset do cliente), a cena do mapa em duas camadas (`<mapa>.tscn` compartilhada e `<mapa>_npcs.tscn` só do servidor), os itens em público (nome, ícone) e privado (scripts, drops), e os presets conferidos em `.zip` (o do servidor com o filtro `server-data/pages/*.md`). Manter o modo "tudo junto" (listen server).
-8. [ ] **Mapa sem jogador dorme** (o `mob_ai_lazy`; hoje pensa a cada 100 ms) e **área de interesse** (mandar só o que está perto): com todos os mapas carregados, o custo cresce com o tamanho do mundo, e não com os jogadores.
+1. [ ] **Um servidor de verdade.** O `Server` (`addons/gdMana/server/server.gd`) está vazio. Falta: conta e senha (PBKDF2 no formato do ML; `docs/SEGURANCA.local.md`), criar e escolher personagem, entrar no mapa salvo (`player.loadedMap`), a queda e o logout (`cancelTalk`), salvar no `SqlitePlayerStore` no login, no logout e de tempos em tempos, AFK e servidor headless.
+2. [ ] **Não confiar no cliente.** O `moveTo` conferir se o tile é vizinho do anterior e a velocidade (hoje um cliente alterado se teleporta), um intervalo mínimo por pedido e um tamanho máximo por mensagem, e desligar o `SceneMultiplayer.server_relay` (ligado, cada cliente sabe o id dos outros e manda pacotes a eles pelo servidor).
+3. [ ] **Chat** (`docs/gdmana.md`, "Chat"): funciona, também pela rede. Faltam calar e ignorar um jogador, e a fala sobre a cabeça.
+4. [ ] **Lojas** (`docs/gdmana.md`, "Lojas"): as do 007 e do 007-4 já vendem; faltam os 4 itens do Nestor que o `items.tsv` não tem (1201, 3223, 656 e 603).
+5. [ ] **Troca entre jogadores**, salvando os dois lados juntos (`saveMany`), como toda passagem de item entre jogadores (o item largado por um e pego por outro também): com cada um salvo numa hora, uma queda entre os dois saves duplica.
+6. [ ] **Separar cliente e servidor na exportação**: os autoloads `db` e `server` (hoje quebram o preset do cliente), a cena do mapa em duas camadas (`<mapa>.tscn` compartilhada e `<mapa>_npcs.tscn` só do servidor), os itens em público (nome, ícone) e privado (scripts, drops), e os presets conferidos em `.zip` (o do servidor com o filtro `server-data/pages/*.md`). Manter o modo "tudo junto" (listen server).
+7. [ ] **Mapa sem jogador dorme** (o `mob_ai_lazy`; hoje pensa a cada 100 ms) e **área de interesse** (mandar só o que está perto): com todos os mapas carregados, o custo cresce com o tamanho do mundo, e não com os jogadores.
 
 Depois disso o servidor funciona, e o resto abaixo é o jogo ficar completo.
 
@@ -83,7 +82,7 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 
 ## Cliente oficial do TMW (protocolo tmwAthena)
 
-O jogador conecta no gdMana com o ManaVerse sem perceber a diferença (`docs/tmw-mcp.md`; referência: `tools/protocol.py` do tmwa): login, personagem e mapa → andar e ver os outros → chat → NPC pelo `TmwaChannel` → inventário, itens e warp → monstros e combate. Depende dos itens 1 e 2 de "Para o gdMana ser funcional".
+O jogador conecta no gdMana com o ManaVerse sem perceber a diferença (`docs/tmw-mcp.md`; referência: `tools/protocol.py` do tmwa): login, personagem e mapa → andar e ver os outros → chat → NPC pelo `TmwaChannel` → inventário, itens e warp → monstros e combate. Depende do item 1 de "Para o gdMana ser funcional".
 
 ## Testes
 

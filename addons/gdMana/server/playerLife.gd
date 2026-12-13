@@ -158,10 +158,13 @@ func isInvincible() -> bool:
 ## Acaba a invencibilidade (o pc_delinvincibletimer): o jogador andou, usou
 ## um item ou atacou.
 func endInvincible() -> void:
+	if not isInvincible(): return
 	invincibleUntil = 0
+	invincibleChanged.emit(0)
 
 func _setInvincible() -> void:
 	invincibleUntil = Time.get_ticks_msec() + INVINCIBLE_TIME
+	invincibleChanged.emit(INVINCIBLE_TIME)
 
 # --- Forma de monstro ---------------------------------------------------------
 

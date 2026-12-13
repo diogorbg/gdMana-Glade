@@ -279,7 +279,7 @@ func _entrada() -> void:
 	var vivos := servidor().mobList().size()
 	checa(seres('TmwMob').size() == vivos, 'um TmwMob por monstro vivo (%d de %d)' % [seres('TmwMob').size(), vivos])
 	checa(mostra('StatusBars', 'Vida %d/%d' % [p1.hp, p1.maxHp]) and mostra('StatusBars', 'Nível 50'), 'as barras mostram a vida e o nível')
-	if not rede: checa(mostra('StatusBars', 'invencível'), 'quem entra está invencível') # ainda não vai
+	checa(mostra('StatusBars', 'invencível'), 'quem entra está invencível')
 	var lista := da('Inventory').find_children('*', 'ItemList', true, false)[0] as ItemList
 	checa(lista.item_count == p1.items.size(), 'o inventário lista os %d itens' % p1.items.size())
 	congelar()

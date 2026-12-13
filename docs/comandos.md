@@ -148,7 +148,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `player.expGained(quantidade)` | Sinal da exp do nível que o `getExp` deu, para o aviso do cliente. |
 | `player.sit()` / `player.stand()` / `player.sitting`, `sitChanged(sentado)` | O sentar do cliente: a vida e a mana voltam no dobro da velocidade (`docs/gdmana.md`, "Sentar"). |
 | `player.statusChanged(tipo, valor)` | Sinal de um valor do status que mudou (`PlayerServer.Stat`: vida, mana, os máximos, nível, exp, pontos, atributos e alcance), para as barras do cliente (o `clif_updatestatus` do eAthena). |
-| `player.isInvincible()` / `player.endInvincible()` | Os monstros ignoram o jogador 5 s depois de entrar no jogo, do warp e do respawn; andar, usar um item ou atacar acaba antes. |
+| `player.isInvincible()` / `player.endInvincible()`; sinal `invincibleChanged(ms)` | Os monstros ignoram o jogador 5 s depois de entrar no jogo, do warp e do respawn; andar, usar um item ou atacar acaba antes. |
 | `PlayerStore` / `TextPlayerStore.new(pasta)` / `SqlitePlayerStore.new(banco)` / `player.toData()` / `fromData(dados)` | Onde o servidor guarda os jogadores (interface) / a versão em texto, um arquivo por jogador, para conferir o que se salva / a de produção, em SQLite, com o `saveMany` numa transação / os dados do jogador que duram entre sessões / pôr os dados no jogador antes de ele entrar no mapa (`docs/gdmana.md`, "Salvar e carregar"). |
 | `PlayerServer.setupLevels(exp.txt, statpoint.txt)` | Lê as tabelas de nível do jogo, um número por linha (no `db`: as do TMW-BR, em `server-data/db/`). |
 | `listQuests()`, `listItems()`, `player.listStatus()`, `map.listNpcs()`, `db.listItems()` | Listagens para depuração. |

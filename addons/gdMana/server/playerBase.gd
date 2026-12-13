@@ -65,6 +65,9 @@ signal effectEnded(effect: int)
 ## O jogador tomou a forma do monstro [param mobClass] (monTransform), ou
 ## voltou à dele (0).
 signal transformChanged(mobClass: int)
+## Os monstros ignoram o jogador por [param msLeft] ms (0 = acabou antes da hora:
+## o fim pelo relógio não avisa). Ver PlayerLife.invincibleUntil.
+signal invincibleChanged(msLeft: int)
 ## Uma loja abriu para o jogador (o ScriptRes.shop; o clif_npcbuysell do eAthena).
 signal shopOpened(shop: Shop)
 ## A loja fechou (PlayerServer.closeShop).

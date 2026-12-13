@@ -12,7 +12,6 @@ var player: PlayerServer
 func _init(playerServer: PlayerServer) -> void:
 	player = playerServer
 
-func isInvincible() -> bool: return player.isInvincible()
 func isTalking() -> bool: return player.currentNpc != null
 
 func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
@@ -31,6 +30,7 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 		effectEnds[effect] = Time.get_ticks_msec() + player.effectTimeLeft(effect)
 	transformMob = player.transformMob
 	sitting = player.sitting
+	invincibleEnds = player.invincibleUntil # o mesmo relógio
 	chatChannels = Registry.chatChannels.duplicate()
 	castEnd = player.castUntil # o mesmo relógio
 	castDelay = castTimeLeft()
@@ -45,6 +45,7 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	player.itemChanged.connect(_onItemChanged)
 	player.equipChanged.connect(setEquip)
 	player.transformChanged.connect(setTransform)
+	player.invincibleChanged.connect(setInvincible)
 	player.died.connect(died.emit)
 	player.respawned.connect(respawned.emit)
 	player.leveledUp.connect(leveledUp.emit)

@@ -57,7 +57,6 @@ O `NetState` leva uma `PlayerSession` inteira de um lado ao outro (`docs/gdmana.
 - **Cliente:** depois do `accepted`, `NetSession.new(state, dialog, world, chat)`, que se entrega ao cliente como qualquer sessão. O `enter()` dela pede o estado, e tudo vem numa mensagem só (`ENTERED`); depois, só o que muda. Antes disso, os outros pedidos não valem.
 - **O mesmo valor mudado várias vezes no quadro sai uma vez** (`NetModule.postState`), como a vida e os itens. A troca não passa por cima de um aviso: o `DIED` chega com a vida em 0, mesmo se o jogador reviveu no mesmo quadro.
 - **O `moveTo` vai aqui**, e não no Movimento: precisa chegar (um tile perdido é um warp que não dispara) e na ordem dos outros pedidos (andar até o NPC e falar com ele).
-- Ainda não vai a invencibilidade (no cliente, `isInvincible()` é sempre falso).
 
 ## O mapa e o movimento
 
