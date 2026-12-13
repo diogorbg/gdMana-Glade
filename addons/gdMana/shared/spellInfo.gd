@@ -50,6 +50,22 @@ func missingItems(items: Dictionary[int, int]) -> Dictionary[int, int]:
 			if lack > out.get(item, 0): out[item] = lack
 	return out
 
+## Para a rede (NetState): campo novo só no fim.
+func toData() -> Array:
+	return [word, skill, target, mana, castDelay, range, catalysts, components]
+
+static func fromData(data: Array) -> SpellInfo:
+	var info := SpellInfo.new()
+	info.word = data[0]
+	info.skill = data[1]
+	info.target = data[2]
+	info.mana = data[3]
+	info.castDelay = data[4]
+	info.range = data[5]
+	info.catalysts.assign(data[6])
+	info.components.assign(data[7])
+	return info
+
 func equals(other: SpellInfo) -> bool:
 	return other != null and word == other.word and skill == other.skill and target == other.target \
 		and mana == other.mana and castDelay == other.castDelay and range == other.range \

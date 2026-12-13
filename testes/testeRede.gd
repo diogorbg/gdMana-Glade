@@ -1,12 +1,12 @@
 extends Node
 
-## Teste da rede (NetSystem e NetChannel): servidor e cliente locais (ENet em
+## Teste da rede (NetSystem, NetState e NetDialog): servidor e cliente locais (ENet em
 ## 127.0.0.1), na mesma cena (as RPCs precisam do mesmo NodePath nos dois lados).
 ##
 ## Servidor: abre a porta e instancia o mapa com os NPCs (testeRedeMapa.tscn).
-## Cada cliente que entra vira um PlayerServer no mapa, com um NetChannel.
-## Cliente: só a DialogBox e a PageBox (ligadas pelo NetDialogClient) e um botão por NPC,
-## com a lista que o servidor manda. Não roda script de NPC.
+## Cada cliente que entra vira um PlayerServer no mapa, com uma LocalSession.
+## Cliente: a NetSession, com a DialogBox, a PageBox, as barras e o inventário, e
+## um botão por NPC, com a lista que o servidor manda. Não roda script de NPC.
 ##
 ## Papel pelos argumentos (depois de "--"): --servidor ou --cliente, e
 ## --porta=N (e --sair-vazio, no servidor). Sem argumento, a cena mostra botões para escolher; headless
@@ -18,11 +18,15 @@ const MAPA := 'res://testes/testeRedeMapa.tscn'
 const ENDERECO := '127.0.0.1'
 const PORTA := 6901
 const MAX_JOGADORES := 8
+const Item = Enums.Item
 
 @onready var sistema: NetSystem = $sistema
 @onready var net: NetDialog = $net
+@onready var estado: NetState = $estado
 @onready var box: DialogBox = %dialogBox
 @onready var pagina: PageBox = %pageBox
+@onready var barras: TmwStatusBars = %barras
+@onready var inventario: TmwInventory = %inventario
 @onready var status: Label = %status
 @onready var latencia: Label = %latencia
 @onready var botoes: VBoxContainer = %botoes
@@ -34,6 +38,8 @@ var papel := ''
 var sairVazio := false
 ## Só no servidor (carregado com load(): o cliente não compila os NPCs).
 var mapa: Map
+## Só no cliente.
+var sessao: NetSession
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args() + OS.get_cmdline_args()
@@ -98,6 +104,7 @@ func _onSaiu(id: int) -> void:
 		p.cancelTalk() # o NetChannel não manda nada a quem já saiu
 		p.queue_free()
 	net.unregister(id)
+	estado.unregister(id)
 	_status('Servidor: peer %d saiu.' % id)
 	if sairVazio and multiplayer.get_peers().is_empty():
 		_status('Servidor: sem jogadores, saindo (--sair-vazio).')
@@ -109,33 +116,19 @@ func _onEntrar(id: int, locale: String) -> void:
 	var p := PlayerServer.new()
 	p.name = str(id)
 	p.playerName = nome
-	# os NPCs traduzem pelo player.lang; findLang limpa o que o cliente mandou
-	p.lang = ScriptLang.findLang(locale)
-	p.channel = NetChannel.new(net, id)
 	mapa.add_child(p)
+	p.changeItems({}, {Item.gold: 500, Item.croconut: 5, Item.knife: 1, Item.boneGm: 1})
+	# para o narrador contar tudo de novo
+	p.talkEnded.connect(func(_npc: ScriptRes, _cancelado: bool) -> void: p.quests.erase('generalNarrator'))
+	estado.register(id, LocalSession.new(p), WorldChannel.new(), NetChannel.new(net, id))
 	var ids := PackedStringArray()
 	var nomes := PackedStringArray()
 	for npcId in mapa.npcs:
 		if not npcId.begins_with('npc'): continue
 		ids.append(npcId)
 		nomes.append(mapa.npcs[npcId].name)
-	_status("Servidor: '%s' entrou (idioma '%s')." % [p.playerName, p.lang])
+	_status("Servidor: '%s' entrou (idioma '%s')." % [p.playerName, locale])
 	_npcs.rpc_id(id, ids, nomes)
-
-@rpc('any_peer', 'call_remote', 'reliable')
-func _falar(npcId: String) -> void:
-	var p := _remetente()
-	if not p or not npcId.begins_with('npc') or npcId not in mapa.npcs: return
-	if npcId == 'npcNarrator': p.quests.erase('generalNarrator')
-	await p.talkNpc(npcId)
-
-@rpc('any_peer', 'call_remote', 'reliable')
-func _usarCroconut() -> void:
-	var p := _remetente()
-	if not p or p.currentNpc: return
-	if not p.hasItem(Enums.Item.croconut): p.addItem(Enums.Item.croconut)
-	if not p.hasItem(Enums.Item.knife): p.addItem(Enums.Item.knife)
-	await p.useItem(Enums.Item.croconut)
 
 @rpc('any_peer', 'call_remote', 'reliable')
 func _cancelar() -> void:
@@ -155,12 +148,11 @@ func _cliente() -> void:
 	multiplayer.connected_to_server.connect(_onConectou)
 	multiplayer.connection_failed.connect(_status.bind('Cliente: não conectou em %s:%d.' % [ENDERECO, porta]))
 	multiplayer.server_disconnected.connect(_onServidorCaiu)
-	sistema.accepted.connect(func(nome: String) -> void: _status('Cliente: conectado como %s.' % nome))
+	sistema.accepted.connect(_onEntrou)
 	sistema.refused.connect(_onRecusado)
 	sistema.noticed.connect(func(texto: String) -> void: _status('Aviso: ' + texto))
 	sistema.latencyMeasured.connect(func(msec: int) -> void: latencia.text = '%d ms' % msec)
 	pagina.markdown.imageOf = TmwItems.pageImage
-	NetDialogClient.link(net, box, pagina)
 	_status('Cliente: conectando em %s:%d...' % [ENDERECO, porta])
 
 func _onConectou() -> void:
@@ -170,9 +162,16 @@ func _onConectou() -> void:
 func _onServidorCaiu() -> void:
 	_limparBotoes()
 	latencia.text = ''
-	box.finish(true)
-	pagina.dismiss()
 	_status('Cliente: o servidor desconectou.')
+
+func _onEntrou(nome: String) -> void:
+	_status('Cliente: conectado como %s.' % nome)
+	sessao = NetSession.new(estado, net)
+	barras.setup(sessao)
+	inventario.setup(sessao)
+	sessao.entered.connect(barras.show)
+	sessao.entered.connect(inventario.show)
+	sessao.enter(WorldChannel.new(), UiChannel.new(box, pagina), TranslationServer.get_locale())
 
 func _onRecusado(motivo: NetSystem.Refusal, detalhe: String) -> void:
 	multiplayer.server_disconnected.disconnect(_onServidorCaiu) # o aviso fica na tela
@@ -186,12 +185,8 @@ func _npcs(ids: PackedStringArray, nomes: PackedStringArray) -> void:
 	_limparBotoes()
 	for i in ids.size():
 		_botao('Falar: %s' % nomes[i], _pedirFala.bind(ids[i]))
-	_botao('Usar Croconut', _pedirCroconut)
 	_botao('Cancelar conversa', func() -> void: _cancelar.rpc_id(1))
 
 ## Os pedidos só saem sem conversa na tela (o servidor também confere).
 func _pedirFala(npcId: String) -> void:
-	if not box.visible and not pagina.visible: _falar.rpc_id(1, npcId)
-
-func _pedirCroconut() -> void:
-	if not box.visible and not pagina.visible: _usarCroconut.rpc_id(1)
+	if not sessao.isTalking() and not box.visible: sessao.talk(npcId)

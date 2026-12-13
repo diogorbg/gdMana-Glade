@@ -1,6 +1,6 @@
 # Rede por módulos
 
-Plano da rede do gdMana (`docs/planejamento.md`): agrupar por quadro, isolar falhas e aceitar versões diferentes de cliente e servidor. Hoje vão pela rede a entrada (`NetSystem`, abaixo) e a conversa (`NetDialog`; `docs/gdmana.md`, "Canal de diálogo e caixa"), cada um num nó para todos os jogadores, sobre o `NetModule`. Testes: `testes/testeRede.tscn` e `testeRedeLocal.tscn`.
+Plano da rede do gdMana (`docs/planejamento.md`): agrupar por quadro, isolar falhas e aceitar versões diferentes de cliente e servidor. Hoje vão pela rede a entrada (`NetSystem`), o estado do jogador (`NetState`), os dois abaixo, e a conversa (`NetDialog`; `docs/gdmana.md`, "Canal de diálogo e caixa"), cada um num nó para todos os jogadores, sobre o `NetModule`. Testes: `testes/testeRede.tscn` e `testeRedeLocal.tscn`.
 
 ## Por quê
 
@@ -22,7 +22,7 @@ A via é por onde a fila sai: um canal do ENet, uma conexão WebSocket própria 
 |---|---|---|---|
 | Sistema (entrada, versão, ping, avisos; `NetSystem`) | reliable | 1 | pequeno e raro, sempre primeiro |
 | Conversa com NPC (`NetDialog`) | reliable | 2 | sem descarte (já é pouco tráfego) |
-| Estado (itens, quests, vida, exp) | reliable | 3 | junta as mudanças do mesmo quadro |
+| Estado (itens, vida, exp, loja) e os pedidos do jogador (`NetState`) | reliable | 3 | junta as mudanças do mesmo quadro |
 | Chat | reliable | 4 | tamanho máximo, anti-flood, descarte do global, prioridade baixa |
 | Efeitos (dano na tela, emotes) | unreliable | 5 | perder não importa: a vida de verdade vem pelo estado |
 | Movimento | unreliable_ordered | 6 | uma foto por tick, só de quem está perto (área de interesse); pode ser o `MultiplayerSynchronizer` |
@@ -49,11 +49,21 @@ A via é por onde a fila sai: um canal do ENet, uma conexão WebSocket própria 
 
 Ainda sem conta nem senha (`docs/planejamento.md`, o servidor de verdade).
 
+## O estado do jogador
+
+O `NetState` leva uma `PlayerSession` inteira de um lado ao outro (`docs/gdmana.md`, "A sessão do jogador"): o que ela avisa no servidor, a cópia do cliente avisa também.
+
+- **Servidor:** `state.register(peer, LocalSession.new(p), world, NetChannel.new(dialog, peer))`, junto com o `accept`. Quem confere os pedidos é a `LocalSession`. Na saída, `unregister(peer)`, antes do `queue_free()` do jogador.
+- **Cliente:** depois do `accepted`, `NetSession.new(state, dialog)`, que se entrega ao cliente como qualquer sessão. O `enter()` dela pede o estado, e tudo vem numa mensagem só (`ENTERED`); depois, só o que muda. Antes disso, os outros pedidos não valem.
+- **O mesmo valor mudado várias vezes no quadro sai uma vez** (`NetModule.postState`), como a vida e os itens. A troca não passa por cima de um aviso: o `DIED` chega com a vida em 0, mesmo se o jogador reviveu no mesmo quadro.
+- **O `moveTo` vai aqui**, e não no Movimento: precisa chegar (um tile perdido é um warp que não dispara) e na ordem dos outros pedidos (andar até o NPC e falar com ele).
+- Ainda não vão: o mapa (o `world` do `enter` não recebe nada), o chat e a invencibilidade (no cliente, `isInvincible()` é sempre falso).
+
 ## Um módulo novo
 
-Uma classe que estende o `NetModule`, em `shared/`, com o mesmo nó nos dois lados. Ela tem o `CHANNEL`, os dois enums com as tabelas de campos, as duas RPCs e o `_transmit()`, que escolhe uma delas. Quem manda chama `post(peer, tipo, campos...)`. O molde é o `NetDialog`. Isso substitui a ideia de RPCs no nó de cada jogador, que fica só se o `MultiplayerSpawner` pedir.
+Uma classe que estende o `NetModule`, em `shared/`, com o mesmo nó nos dois lados. Ela tem o `CHANNEL`, os dois enums com as tabelas de campos, as duas RPCs e o `_transmit()`, que escolhe uma delas. Quem manda chama `post(peer, tipo, campos...)`, ou `postState` se só importa o último valor. O molde é o `NetDialog`. Isso substitui a ideia de RPCs no nó de cada jogador, que fica só se o `MultiplayerSpawner` pedir.
 
-Falta, nesta ordem: o Estado (a `PlayerSession`), o Movimento (o `WorldChannel`) e o Chat. O limite de tamanho e de pedidos por jogador vale para todos e vai no `NetModule`.
+Falta, nesta ordem: o Movimento (o `WorldChannel`) e o Chat. No Movimento, o `showMap` precisa chegar depois do `ENTERED`: ou vai no canal do Estado, ou o cliente o segura até lá. O limite de tamanho e de pedidos por jogador vale para todos e vai no `NetModule`.
 
 ## Protocolos (conferido na 4.7.2)
 

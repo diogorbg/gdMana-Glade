@@ -2,7 +2,8 @@ extends Node
 ## A rede num processo só: a testeRede como servidor e como cliente, cada uma
 ## com a própria conexão (um SceneMultiplayer por ramo da árvore). Confere a
 ## fila e as mensagens do NetModule/NetDialog, uma conversa e uma página pela
-## DialogBox, a entrada, os avisos e o ping do NetSystem e a saída do jogador. Termina com "N verificação(ões) ok"
+## DialogBox, a entrada, os avisos e o ping do NetSystem, o estado e os pedidos
+## do NetState e a saída do jogador. Termina com "N verificação(ões) ok"
 ## ou as falhas, e sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeRedeLocal.tscn
 
@@ -24,6 +25,19 @@ class NetAnotado extends NetDialog:
 		envios.clear()
 		return lista
 
+## O NetState que anota cada RPC que manda.
+class EstadoAnotado extends NetState:
+	var envios: Array[Array] = []
+	func _transmit(peer: int, messages: Array) -> void:
+		envios.append(messages)
+		super(peer, messages)
+
+## A sessão do servidor que anota os ataques (o mapa do teste não tem monstros).
+class SessaoAnotada extends LocalSession:
+	var ataques := []
+	func attack(mobId: int) -> void: ataques.append(mobId)
+	func stopAttack() -> void: ataques.append(0)
+
 var falhas := PackedStringArray()
 var verificacoes := 0
 
@@ -44,6 +58,9 @@ func _ready() -> void:
 	await _fila(ns, nc, jogador.channel as NetChannel)
 	await _invalidas(nc, jogador.channel as NetChannel)
 	await _conversas(servidor, cliente, jogador)
+	await _estado(servidor, cliente, jogador)
+	await _pedidos(servidor, cliente, jogador)
+	await _outraSessao(servidor, cliente, jogador)
 
 	await _recusas(servidor)
 
@@ -55,8 +72,9 @@ func _ready() -> void:
 	checa(servidor.sistema._entries.is_empty() and not servidor.sistema.accept(id, 'x'), 'e quem caiu não entra mais')
 	ns.envios.clear()
 	ns.sendNext(id)
+	jogador.setVar('hairStyle', 1)
 	await quadros(2)
-	checa(ns.envios.is_empty() and ns._queues.is_empty() and ns._channels.is_empty(), 'e não manda nem guarda nada para quem saiu')
+	checa(ns.envios.is_empty() and ns._queues.is_empty() and ns._channels.is_empty() and servidor.estado._players.is_empty(), 'e não manda nem guarda nada para quem saiu')
 	await _fim()
 
 
@@ -187,6 +205,7 @@ func _conversas(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	checa(await ate(func() -> bool:
 		caixa._onAdvanceInput()
 		return caixa.options.get_child_count() == 7), 'o Bibliotecário mostra o menu')
+	checa(cliente.sessao.isTalking(), 'a sessão do cliente sabe da conversa')
 	await quadros(2) # o botão da opção pega o foco no fim do quadro
 	caixa._onOptionPressed(1)
 	checa(await ate(func() -> bool: return pagina.visible), 'a página abre')
@@ -196,6 +215,211 @@ func _conversas(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 		return caixa.options.get_child_count() == 7), 'e, fechada, o menu volta')
 	cliente._cancelar.rpc_id(1)
 	checa(await ate(func() -> bool: return not caixa.visible and not jogador.currentNpc), 'cancelar fecha a caixa')
+	checa(not cliente.sessao.isTalking(), 'e a conversa acaba na sessão')
+
+
+const Item := Enums.Item
+const Stat := PlayerSession.Stat
+const CAMPOS: Array[String] = ['playerName', 'female', 'stats', 'items', 'equipment', 'skills', 'vars', 'effects',
+	'transformMob', 'sitting', 'castDelay', 'shopNpc', 'shopName', 'shopMoney', 'shopBuy', 'shopSell']
+const VERME := 1002
+
+## O que a sessão `b` tem de diferente da `a`.
+func _diferencas(a: PlayerSession, b: PlayerSession) -> PackedStringArray:
+	var out := PackedStringArray()
+	for campo in CAMPOS:
+		if a.get(campo) != b.get(campo): out.append('%s: %s e %s' % [campo, a.get(campo), b.get(campo)])
+	if a.spells.keys() != b.spells.keys() or a.spells.keys().any(func(w: String) -> bool: return not a.spells[w].equals(b.spells[w])):
+		out.append('spells: %s e %s' % [a.spells.keys(), b.spells.keys()])
+	for efeito in a.effects:
+		if absi(a.effectTimeLeft(efeito) - b.effectTimeLeft(efeito)) > 500: out.append('o tempo do efeito %d' % efeito)
+	return out
+
+
+func _iguais(a: PlayerSession, b: PlayerSession, oQue: String) -> void:
+	var ok := await ate(func() -> bool: return _diferencas(a, b).is_empty(), 2.0)
+	checa(ok, oQue if ok else '%s: %s' % [oQue, '; '.join(_diferencas(a, b))])
+
+
+## Os avisos (o que não fica no estado), na ordem.
+func _anotar(s: PlayerSession) -> Array:
+	var lista := []
+	for nome: String in ['died', 'respawned', 'shopOpened', 'shopClosed']:
+		s.connect(nome, func() -> void: lista.append([nome]))
+	for nome: String in ['leveledUp', 'expGained', 'messaged']:
+		s.connect(nome, func(a: Variant) -> void: lista.append([nome, a]))
+	for nome: String in ['pickedUp', 'pickupFailed', 'spellCast', 'spellFailed', 'shopDone']:
+		s.connect(nome, func(a: Variant, b: Variant) -> void: lista.append([nome, a, b]))
+	return lista
+
+
+## O que muda no servidor chega ao cliente.
+func _estado(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
+	print('o estado')
+	var es := servidor.estado as EstadoAnotado
+	var id := jogador.name.to_int()
+	var sl := es._players[id].session
+	var sc: NetSession = cliente.sessao
+	await _iguais(sl, sc, 'quem entra recebe tudo')
+	checa(sc.items.get(Item.croconut) == 5 and sc.getStat(Stat.MAX_HP) > 0 and sc.getLook(PlayerSession.Look.HAIR) == 2, 'com os itens, o status e a aparência')
+	checa(cliente.barras.visible and cliente.inventario.visible, 'e a interface aparece')
+
+	var noServidor := _anotar(sl)
+	var noCliente := _anotar(sc)
+	await quadros(2)
+	es.envios.clear()
+	for i in 3: jogador.heal(-1)
+	jogador.addItem(Item.croconut, 2)
+	jogador.delItem(Item.croconut, 1)
+	await quadros(2)
+	var enviado := es.envios.duplicate()
+	var nossas := func(m: Array) -> bool: return m.slice(0, 2) in [[NetState.ToClient.STAT, Stat.HP], [NetState.ToClient.ITEM, Item.croconut]]
+	checa(enviado.size() == 1 and enviado[0].filter(nossas) == [[NetState.ToClient.STAT, Stat.HP, jogador.hp], [NetState.ToClient.ITEM, Item.croconut, 6]],
+		'as mudanças do mesmo valor no quadro viram uma: %s' % [enviado])
+
+	jogador.setSkill(Enums.Skill.druida, 1)
+	jogador.intelligence = 30
+	jogador.vitality = 30
+	jogador.setSkill(Enums.Skill.lum, 1)
+	jogador.setSkill(Enums.Skill.mago, 1)
+	jogador.setSkill(Enums.Skill.mago, 0)
+	jogador.setVar('hairStyle', 5)
+	jogador.scStart(Enums.Effect.blessing, 60000, 7)
+	jogador.scStart(Enums.Effect.poison, 60000, 1)
+	jogador.equip(Item.knife)
+	jogador.monTransform(VERME, 60000)
+	jogador.sit()
+	jogador.getExp(500)
+	jogador.message('Olá')
+	await _iguais(sl, sc, 'status, skills, magias, variáveis, efeitos, equipamento, forma e sentar')
+	checa(sc.spells.has('#lum') and sc.effects.size() == 2 and sc.transformMob == VERME and sc.sitting
+			and sc.isEquipped(Item.knife) and sc.getLook(PlayerSession.Look.HAIR) == 5, 'com os valores certos')
+	jogador.scEnd(Enums.Effect.poison)
+	await _iguais(sl, sc, 'o efeito acaba')
+
+	# do zero, com o estado cheio
+	var nova := NetSession.new(cliente.estado, cliente.net)
+	cliente.estado.session = nova
+	es._sendEntered(id)
+	await _iguais(sl, nova, 'e quem entrasse agora receberia tudo isso')
+	cliente.estado.session = sc
+
+	# a morte e a volta no mesmo quadro: a vida de cada aviso é a da hora (pela
+	# cena: com `sc` no lambda, a sessão seguraria a si mesma)
+	var mortoNaHora := [null, null]
+	sc.died.connect(func() -> void: mortoNaHora[0] = cliente.sessao.isDead())
+	sc.respawned.connect(func() -> void: mortoNaHora[1] = cliente.sessao.isDead())
+	jogador.takeDamage(99999)
+	sl.respawn()
+	checa(await ate(func() -> bool: return mortoNaHora[1] != null) and mortoNaHora == [true, false], 'a morte chega com a vida em 0, e a volta, com a nova')
+	await _iguais(sl, sc, 'e tudo continua igual')
+	checa(not noServidor.is_empty() and noCliente == noServidor, 'os avisos chegam na ordem: %s' % [noCliente])
+
+
+## O que o cliente pede, o servidor faz, e a resposta volta.
+func _pedidos(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
+	print('os pedidos')
+	var sl: PlayerSession = servidor.estado._players[jogador.name.to_int()].session
+	var sc: NetSession = cliente.sessao
+	var avisos := _anotar(sc)
+	sc.moveTo(Vector2i(3, 4))
+	sc.sit()
+	checa(await ate(func() -> bool: return sc.sitting) and jogador.cell == Vector2i(3, 4), 'andar e sentar, na ordem')
+	sc.stand()
+	checa(await ate(func() -> bool: return not sc.sitting), 'levantar')
+	sc.unequip(Item.knife)
+	checa(await ate(func() -> bool: return not sc.isEquipped(Item.knife)), 'tirar')
+	sc.equip(Item.knife)
+	checa(await ate(func() -> bool: return sc.isEquipped(Item.knife)), 'equipar')
+	var pontos := sc.getStat(Stat.STATUS_POINT)
+	var agi := sc.getStat(Stat.AGI)
+	sc.statusUp(Stat.AGI)
+	checa(pontos > 0 and await ate(func() -> bool: return sc.getStat(Stat.AGI) == agi + 1 and sc.getStat(Stat.STATUS_POINT) < pontos), 'subir um atributo')
+
+	var tinha := sc.items[Item.croconut]
+	sc.dropItem(Item.croconut, 2)
+	checa(await ate(func() -> bool: return sc.items[Item.croconut] == tinha - 2), 'largar')
+	var noChao: Dictionary = servidor.mapa.floorItemList()[0]
+	sc.moveTo(noChao.cell)
+	sc.takeItem(noChao.id)
+	checa(await ate(func() -> bool: return ['pickedUp', Item.croconut, 2] in avisos) and sc.items[Item.croconut] == tinha, 'e pegar')
+
+	jogador.heal(0, 9999)
+	sc.castSpell('#lum')
+	checa(await ate(func() -> bool: return avisos.any(func(a: Array) -> bool: return a[0] in ['spellCast', 'spellFailed'] and a[1] == '#lum')), 'lançar a magia: %s' % [avisos.back()])
+
+	jogador.openShop(Shop.new('npcGodette', 'Godette', {Item.croconut: 10}))
+	checa(await ate(func() -> bool: return sc.isShopOpen()), 'a loja abre')
+	await _iguais(sl, sc, 'com as listas')
+	var ouro := sc.items[Item.gold]
+	sc.buyItems({Item.croconut: 3})
+	checa(await ate(func() -> bool: return ['shopDone', false, 0] in avisos) and sc.items[Item.gold] == ouro - 30, 'comprar')
+	sc.sellItems({Item.croconut: 1})
+	checa(await ate(func() -> bool: return ['shopDone', true, 0] in avisos) and sc.items[Item.croconut] == tinha + 2, 'vender')
+	sc.closeShop()
+	checa(await ate(func() -> bool: return not sc.isShopOpen()) and not jogador.shop, 'fechar a loja')
+
+	jogador.takeDamage(99999)
+	checa(await ate(sc.isDead), 'a morte')
+	sc.respawn()
+	checa(await ate(func() -> bool: return not sc.isDead()), 'e a volta')
+	sc.useItem(Item.croconut)
+	checa(await ate(sc.isTalking) and cliente.box.visible, 'usar o item que conversa')
+	cliente._cancelar.rpc_id(1)
+	checa(await ate(func() -> bool: return not sc.isTalking()), 'e cancelar')
+
+	# o que um cliente alterado pode pedir
+	await _iguais(sl, sc, 'tudo igual nos dois lados')
+	var antes := jogador.items.duplicate()
+	ErrosEsperados.inicio()
+	for item: int in [0, -1, 987654, Item.gold]:
+		sc.equip(item)
+		sc.unequip(item)
+		sc.useItem(item)
+		sc.dropItem(item, 1)
+	for qtd: int in [0, -5, 99999]: sc.dropItem(Item.croconut, qtd)
+	for npc: String in ['', 'nada', '../p1', '/root']: sc.talk(npc)
+	sc.takeItem(987654)
+	sc.attack(987654)
+	sc.castSpell('#nada', 'x', -1)
+	sc.statusUp(Stat.HP)
+	sc.respawn()
+	sc.closeShop()
+	sc.buyItems({Item.croconut: 1})
+	cliente.estado.post(1, NetState.ToServer.BUY, {'x': [], Item.croconut: 'muitos'})
+	cliente.estado.post(1, NetState.ToServer.MOVE, 'x')
+	cliente.estado.post(1, NetState.ToServer.ENTER, 'pt_BR') # já entrou
+	await quadros(15)
+	checa(ErrosEsperados.fim([]), 'os pedidos sem sentido não dão erro no servidor')
+	checa(jogador.items == antes and not jogador.currentNpc, 'nem mudam nada')
+	await _iguais(sl, sc, 'e os dois lados continuam iguais')
+
+
+## Trocar a sessão do jogador: a velha é liberada, e a nova só atende depois de entrar.
+func _outraSessao(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
+	print('outra sessão')
+	await quadros(2) # a função anterior solta as variáveis dela
+	var id := jogador.name.to_int()
+	var estado: NetState = servidor.estado
+	var velha: WeakRef = weakref(estado._players[id].session)
+	var nova := SessaoAnotada.new(jogador)
+	estado.register(id, nova, WorldChannel.new(), jogador.channel)
+	checa(velha.get_ref() == null, 'a sessão trocada é liberada')
+	var velhaNoCliente: WeakRef = weakref(cliente.sessao)
+	cliente.sessao.sit()
+	await quadros(10)
+	checa(not jogador.sitting, 'antes de entrar, os pedidos não valem')
+	var sc := NetSession.new(cliente.estado, cliente.net)
+	cliente.sessao = sc
+	cliente.barras.setup(sc)
+	cliente.inventario.setup(sc)
+	sc.enter(WorldChannel.new(), UiChannel.new(cliente.box, cliente.pagina), 'pt_BR')
+	checa(velhaNoCliente.get_ref() == null, 'a velha do cliente também')
+	checa(await ate(func() -> bool: return jogador.lang == 'pt_BR'), 'o idioma vem na entrada')
+	sc.attack(7)
+	sc.stopAttack()
+	checa(await ate(func() -> bool: return nova.ataques == [7, 0]), 'atacar e parar')
+	await _iguais(nova, sc, 'e o estado é o dela')
 
 
 ## Sem esperar: a resposta fica em `resposta[0]`.
@@ -211,6 +435,7 @@ func _lado(nome: String, papel: String, versao := NetModule.PROTOCOL_VERSION) ->
 	get_tree().set_multiplayer(SceneMultiplayer.new(), ramo.get_path())
 	var cena := CENA.instantiate()
 	cena.get_node('net').set_script(NetAnotado)
+	cena.get_node('estado').set_script(EstadoAnotado)
 	cena.papel = papel
 	cena.porta = PORTA
 	cena.get_node('sistema').version = versao

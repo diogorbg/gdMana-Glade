@@ -1,25 +1,59 @@
-class_name NetDialogClient
+class_name NetDialogClient extends RefCounted
 
-## Liga a DialogBox e a PageBox do cliente ao NetDialog: os pedidos do servidor
-## vão para elas, e as respostas do jogador voltam ao servidor. É o UiChannel da
-## rede (quem roda o DialogChannel é o servidor).
-##   NetDialogClient.link($net, $ui/dialogBox, $ui/pageBox)
+## Liga um DialogChannel do cliente (o UiChannel) ao NetDialog: os pedidos do
+## servidor vão para ele, e as respostas do jogador voltam. Quem o segura é a
+## NetSession; sem ela:
+##   talk = NetDialogClient.new($net, UiChannel.new($ui/dialogBox, $ui/pageBox))
 
-static func link(net: NetDialog, box: DialogBox, pages: PageBox = null) -> void:
-	net.began.connect(box.begin)
-	net.linesReceived.connect(box.addLines)
-	net.nextRequested.connect(box.waitNext)
-	net.closeRequested.connect(box.waitClose)
-	net.optionsReceived.connect(box.showOptions)
-	net.ended.connect(box.finish)
-	# o idioma da interface deste cliente
-	net.langRequested.connect(func() -> void: net.answerLang(TranslationServer.get_locale()))
-	box.advanced.connect(net.advance)
-	box.chose.connect(net.choose)
-	if not pages:
-		net.pageReceived.connect(net.answerPage.unbind(1)) # fecha sem mostrar
-		return
-	net.pageReceived.connect(func(text: String) -> void: box.waitPage(pages.open.bind(text)))
-	pages.giveWayTo(box)
-	pages.closed.connect(net.answerPage)
-	pages.pageRequested.connect(net.answerPage)
+## Entre o começo e o fim da conversa no servidor (a caixa pode continuar na
+## tela, com falas para ler).
+var isTalking := false
+
+var _net: NetDialog
+var _channel: DialogChannel
+
+func _init(net: NetDialog, channel: DialogChannel) -> void:
+	_net = net
+	_channel = channel
+	net.began.connect(_onBegan)
+	net.linesReceived.connect(_channel.showLines)
+	net.nextRequested.connect(_onNext)
+	net.closeRequested.connect(_onClose)
+	net.optionsReceived.connect(_onOptions)
+	net.pageReceived.connect(_onPage)
+	net.langRequested.connect(_onLang)
+	net.ended.connect(_onEnded)
+	net.multiplayer.server_disconnected.connect(_onEnded.bind(true))
+
+func _onBegan() -> void:
+	isTalking = true
+	_channel.reset()
+	_channel.begin()
+
+func _onEnded(cancelled: bool) -> void:
+	if not isTalking: return
+	isTalking = false
+	if cancelled: _channel.cancel() # solta quem espera a resposta, abaixo
+	_channel.end()
+
+# Cancelada, a resposta não vai: ela já é da conversa seguinte.
+
+func _onNext() -> void:
+	await _channel.requestNext()
+	if not _channel.isCancelled: _net.advance()
+
+func _onClose() -> void:
+	await _channel.requestClose()
+	if not _channel.isCancelled: _net.advance()
+
+func _onOptions(options: PackedStringArray) -> void:
+	var index := await _channel.requestChoice(options)
+	if not _channel.isCancelled: _net.choose(index)
+
+func _onPage(text: String) -> void:
+	var target := await _channel.requestPage(text)
+	if not _channel.isCancelled: _net.answerPage(target)
+
+func _onLang() -> void:
+	var locale := await _channel.requestLang()
+	if not _channel.isCancelled: _net.answerLang(locale)

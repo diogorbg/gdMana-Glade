@@ -5,6 +5,9 @@
 [ext_resource type="PackedScene" uid="uid://coxxebolpxxnm" path="res://addons/gdMana/client/dialogBox.tscn" id="3_box"]
 [ext_resource type="PackedScene" path="res://addons/gdMana/client/pageBox.tscn" id="4_page"]
 [ext_resource type="Script" path="res://addons/gdMana/shared/netSystem.gd" id="5_sistema"]
+[ext_resource type="Script" path="res://addons/gdMana/shared/netState.gd" id="6_estado"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwStatusBars.tscn" id="7_barras"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwInventory.tscn" id="8_inventario"]
 
 [node name="testeRede" type="Node" unique_id=648343638]
 script = ExtResource("1_rede")
@@ -14,6 +17,9 @@ script = ExtResource("5_sistema")
 
 [node name="net" type="Node" parent="." unique_id=1929570428]
 script = ExtResource("2_net")
+
+[node name="estado" type="Node" parent="."]
+script = ExtResource("6_estado")
 
 [node name="ui" type="CanvasLayer" parent="." unique_id=1386438037]
 
@@ -32,6 +38,20 @@ layout_mode = 2
 [node name="botoes" type="VBoxContainer" parent="ui/menu" unique_id=273298953]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="barras" parent="ui" instance=ExtResource("7_barras")]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 0.0
+offset_right = 0.0
+grow_horizontal = 2
+
+[node name="inventario" parent="ui" instance=ExtResource("8_inventario")]
+unique_name_in_owner = true
+visible = false
 
 [node name="dialogBox" parent="ui" unique_id=722959526 instance=ExtResource("3_box")]
 unique_name_in_owner = true

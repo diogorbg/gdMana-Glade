@@ -25,7 +25,7 @@ Abra o `project.godot` na Godot. Não há cena principal: abra a cena desejada e
 | `testes/testePraiaPorto.tscn` | Mapas 007 (Praia do Porto) e 007-4 (Vila dos Pescadores) do TMW-BR, com os NPCs e os monstros: o jogador anda, conversa, luta e passa pelos warps. |
 | `testes/testePraiaPorto3d.tscn` | A mesma cena mostrada em 3D. |
 | `testes/testeGodette.tscn` | O sistema de NPCs: um jogador simulado responde sozinho, e o caminho de cada conversa aparece no painel **Saída**. |
-| `testes/testeRede.tscn` | Conversa pela rede (ENet, só local): rode duas instâncias (*Depurar > Personalizar Instâncias de Execução*, argumentos `--servidor` e `--cliente`) ou escolha o papel pelos botões. |
+| `testes/testeRede.tscn` | A conversa, o estado e o inventário do jogador pela rede (ENet, só local): rode duas instâncias (*Depurar > Personalizar Instâncias de Execução*, argumentos `--servidor` e `--cliente`) ou escolha o papel pelos botões. |
 
 As outras cenas de teste estão em [docs/cenas-de-teste.md](docs/cenas-de-teste.md).
 

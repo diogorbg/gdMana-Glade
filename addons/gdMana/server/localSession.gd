@@ -78,8 +78,6 @@ func stopAttack() -> void: player.stopAttack()
 func sit() -> void: player.sit()
 func stand() -> void: player.stand()
 func takeItem(floorId: int) -> void: player.takeItem(floorId)
-func dropItem(item: int, amount: int) -> void: player.dropItem(item, amount)
-func unequip(item: int) -> void: player.unequip(item)
 func respawn() -> void: player.respawn()
 func castSpell(word: String, targetName := '', mobId := 0) -> void: player.castSpell(word, targetName, mobId)
 func buyItems(amounts: Dictionary[int, int]) -> void: player.buyItems(amounts)
@@ -90,11 +88,19 @@ func chat(channel: String, text: String) -> void: player.chat(channel, text)
 func statusUp(stat: Stat) -> void:
 	if stat in PARAMS: player.statusUp((stat - Stat.STR) as PlayerServer.Param)
 
-@warning_ignore("missing_await") # o fim da conversa vem pelo DialogChannel
-func talk(npcId: String) -> void: player.talkNpc(npcId)
+# O cliente pode pedir qualquer item e qualquer NPC: o que não serve é ignorado
+# aqui, porque no PlayerServer ele é erro do script.
 
-# O cliente pode pedir qualquer item: o que não serve é ignorado aqui, porque
-# no PlayerServer ele é erro do script.
+@warning_ignore("missing_await") # o fim da conversa vem pelo DialogChannel
+func talk(npcId: String) -> void:
+	var map := player.get_parent() as Map
+	if map and map.getNpc(npcId): player.talkNpc(npcId)
+
+func dropItem(item: int, amount: int) -> void:
+	if item in player.items: player.dropItem(item, amount)
+
+func unequip(item: int) -> void:
+	if player.isEquipped(item): player.unequip(item)
 
 func equip(item: int) -> void:
 	var res := Registry.getItem(item)

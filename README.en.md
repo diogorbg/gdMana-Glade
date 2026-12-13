@@ -43,7 +43,7 @@ Start with `testes/testePraiaPorto.tscn`, the one in the picture. Talk to Fred, 
 | `testes/testePraiaPorto.tscn` | Maps 007 (Port Beach) and 007-4 (Fishermen's Village) from TMW-BR, with their NPCs and monsters: the player walks, talks, fights and takes the warps between the two. |
 | `testes/testePraiaPorto3d.tscn` | The same scene shown in 3D. |
 | `testes/testeGodette.tscn` | The NPC system. It runs simulated conversations: a simulated player answers on its own, and the path of each conversation appears in the **Output** panel, with a summary at the end. |
-| `testes/testeRede.tscn` | Conversations over the network (ENet, local only): a server with the NPCs, and clients that only show the dialog box. Run two instances (*Debug > Customize Run Instances*, arguments `--servidor` for the server and `--cliente` for the client) or pick the role with the buttons. |
+| `testes/testeRede.tscn` | Conversations, player state and inventory over the network (ENet, local only): a server with the NPCs, and clients that only show the interface. Run two instances (*Debug > Customize Run Instances*, arguments `--servidor` for the server and `--cliente` for the client) or pick the role with the buttons. |
 | `testes/testeCliente.tscn` | Plays `testePraiaPorto` on its own, following a script of clicks and keys, and checks the result. |
 | `testes/testeSemServidor.tscn` | The client with a fake session, without the gdMana server. |
 

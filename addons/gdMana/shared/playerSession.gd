@@ -3,8 +3,8 @@ class_name PlayerSession extends RefCounted
 
 ## O jogador deste cliente, como o cliente o vê: guarda o que o servidor mandou,
 ## avisa pelos sinais e leva os pedidos. O cliente só conhece isto, e nunca o
-## PlayerServer. Quem implementa sabe onde está o servidor: o LocalSession (no
-## mesmo processo) e, no futuro, a rede do gdMana e a do TMW. O mapa vem pelo
+## PlayerServer. Quem implementa sabe onde está o servidor: a LocalSession (no
+## mesmo processo), a NetSession (pela rede) e, no futuro, a do TMW. O mapa vem pelo
 ## WorldChannel, e a conversa, pelo DialogChannel, os dois dados no enter().
 ##   session.entered.connect(_onEntered)
 ##   session.enter(world, UiChannel.new(box), TranslationServer.get_locale())
