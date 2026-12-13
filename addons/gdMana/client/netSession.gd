@@ -1,41 +1,47 @@
 class_name NetSession extends PlayerSession
 
 ## A sessão do jogador com o servidor do gdMana pela rede: o estado chega pelo
-## NetState, a conversa, pelo NetDialog, o mapa, pelo NetWorld, e os pedidos vão
-## pelo NetState. Crie depois do NetSystem.accepted.
-##   session = NetSession.new($state, $dialog, $world)
+## NetState, a conversa, pelo NetDialog, o mapa, pelo NetWorld, o chat, pelo
+## NetChat, e os outros pedidos vão pelo NetState. Crie depois do NetSystem.accepted.
+##   session = NetSession.new($state, $dialog, $world, $chat)
 ##   client.enter(session)
 ##
-## Ainda não vão pela rede: o chat e a invencibilidade (isInvincible é sempre
-## falso).
+## Ainda não vai pela rede a invencibilidade (isInvincible é sempre falso).
 
 const _To := NetState.ToServer
 
 var _state: NetState
 var _netDialog: NetDialog
 var _netWorld: NetWorld
+var _netChat: NetChat
 var _dialog: NetDialogClient
 ## O último tile mandado neste mapa: o TmwControl repete o moveTo a cada quadro.
 var _sentCell := MapGrid.NO_CELL
 
-func _init(state: NetState, dialog: NetDialog, netWorld: NetWorld) -> void:
+func _init(state: NetState, dialog: NetDialog, netWorld: NetWorld, netChat: NetChat) -> void:
 	_state = state
 	_netDialog = dialog
 	_netWorld = netWorld
+	_netChat = netChat
 	_netWorld.mapReceived.connect(_onMapReceived)
 
 func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	_dialog = NetDialogClient.new(_netDialog, dialog)
 	_state.session = self
-	# o mapa só depois do estado, como na LocalSession
+	# o mapa e o chat só depois do estado, como na LocalSession
 	_netWorld.world = null
+	_netChat.session = null
 	entered.connect(_netWorld.set.bind(&"world", world), CONNECT_ONE_SHOT)
+	entered.connect(_onEntered, CONNECT_ONE_SHOT)
 	_ask(_To.ENTER, lang)
 
 func isTalking() -> bool: return _dialog != null and _dialog.isTalking
 
 func _ask(type: NetState.ToServer, ...fields: Array) -> void:
 	_state.post.callv([1, type] + fields)
+
+# um bind com `self` faria a sessão segurar a si mesma
+func _onEntered() -> void: _netChat.session = self
 
 func _onMapReceived() -> void:
 	_sentCell = MapGrid.NO_CELL
@@ -62,6 +68,4 @@ func respawn() -> void: _ask(_To.RESPAWN)
 func buyItems(amounts: Dictionary[int, int]) -> void: _ask(_To.BUY, amounts.duplicate())
 func sellItems(amounts: Dictionary[int, int]) -> void: _ask(_To.SELL, amounts.duplicate())
 func closeShop() -> void: _ask(_To.CLOSE_SHOP)
-
-func chat(_channel: String, _text: String) -> void:
-	ManaLog.warning('NetSession: o chat ainda não vai pela rede.')
+func chat(channel: String, text: String) -> void: _netChat.say(channel, text)

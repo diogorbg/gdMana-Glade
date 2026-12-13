@@ -69,6 +69,7 @@ func _ready() -> void:
 	await _magia()
 	await _skills()
 	await _atalhos()
+	await _chat()
 	await _morte()
 	await _warp()
 	print()
@@ -1081,6 +1082,18 @@ func botaoControle(botao: JoyButton) -> void:
 		b.pressed = apertado
 		tela.push_input(b, true)
 		await quadros(1)
+
+
+## O servidor e a janela juntos; o resto está na testeChat e na testeSemServidor.
+func _chat() -> void:
+	print('== Chat ==')
+	var conversas := cliente.chat._logs
+	cliente.chat.send('oi')
+	checa(await ate(func() -> bool: return not conversas[''].is_empty()) and conversas[''][-1].sender == p1.playerName, 'a própria fala volta para a aba')
+	cliente.chat.send('/w Sumido oi')
+	checa(await ate(func() -> bool: return not conversas.get('@Sumido', []).is_empty()) and conversas['@Sumido'][-1].sender == '', 'e a que não saiu avisa')
+	checa('#world' in conversas, 'a aba do #world vem do servidor')
+	cliente.chat._input.clear()
 
 
 func _morte() -> void:

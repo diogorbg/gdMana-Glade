@@ -1,7 +1,8 @@
 extends Node
 
-## Teste da rede (NetSystem, NetState, NetWorld e NetDialog): servidor e cliente locais (ENet em
-## 127.0.0.1), na mesma cena (as RPCs precisam do mesmo NodePath nos dois lados).
+## Teste da rede (NetSystem, NetState, NetWorld, NetDialog e NetChat): servidor e
+## cliente locais (ENet em 127.0.0.1), na mesma cena (as RPCs precisam do mesmo
+## NodePath nos dois lados).
 ##
 ## Servidor: abre a porta e instancia o mapa com os NPCs (testeRedeMapa.tscn).
 ## Cada cliente que entra vira um PlayerServer no mapa, com uma LocalSession.
@@ -24,6 +25,7 @@ const Item = Enums.Item
 @onready var net: NetDialog = $net
 @onready var estado: NetState = $estado
 @onready var mundo: NetWorld = $mundo
+@onready var chat: NetChat = $chat
 @onready var box: DialogBox = %dialogBox
 @onready var pagina: PageBox = %pageBox
 @onready var barras: TmwStatusBars = %barras
@@ -107,6 +109,7 @@ func _onSaiu(id: int) -> void:
 		p.queue_free()
 	net.unregister(id)
 	estado.unregister(id)
+	chat.unregister(id)
 	_status('Servidor: peer %d saiu.' % id)
 	if sairVazio and multiplayer.get_peers().is_empty():
 		_status('Servidor: sem jogadores, saindo (--sair-vazio).')
@@ -122,7 +125,9 @@ func _onEntrar(id: int, locale: String) -> void:
 	p.changeItems({}, {Item.gold: 500, Item.croconut: 5, Item.knife: 1, Item.boneGm: 1})
 	# para o narrador contar tudo de novo
 	p.talkEnded.connect(func(_npc: ScriptRes, _cancelado: bool) -> void: p.quests.erase('generalNarrator'))
-	estado.register(id, LocalSession.new(p), NetWorldChannel.new(mundo, id), NetChannel.new(net, id))
+	var daqui := LocalSession.new(p)
+	chat.register(id, daqui)
+	estado.register(id, daqui, NetWorldChannel.new(mundo, id), NetChannel.new(net, id))
 	var ids := PackedStringArray()
 	var nomes := PackedStringArray()
 	for npcId in mapa.npcs:
@@ -168,7 +173,7 @@ func _onServidorCaiu() -> void:
 
 func _onEntrou(nome: String) -> void:
 	_status('Cliente: conectado como %s.' % nome)
-	sessao = NetSession.new(estado, net, mundo)
+	sessao = NetSession.new(estado, net, mundo, chat)
 	barras.setup(sessao)
 	inventario.setup(sessao)
 	sessao.entered.connect(barras.show)

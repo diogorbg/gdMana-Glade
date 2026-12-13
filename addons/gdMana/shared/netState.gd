@@ -26,9 +26,10 @@ enum ToServer {
 
 const _TO_CLIENT: Dictionary[int, Array] = {
 	# nome, mulher, status, itens, equipamento, skills, magias (SpellInfo.toData), variáveis,
-	# efeitos {id: [valor, ms]}, forma de monstro, sentado, recarga das magias (o que falta e a duração)
+	# efeitos {id: [valor, ms]}, forma de monstro, sentado, recarga das magias (o que falta e a duração),
+	# canais do chat
 	ToClient.ENTERED: [TYPE_STRING, TYPE_BOOL, TYPE_DICTIONARY, TYPE_DICTIONARY, TYPE_DICTIONARY, TYPE_DICTIONARY,
-		TYPE_ARRAY, TYPE_DICTIONARY, TYPE_DICTIONARY, TYPE_INT, TYPE_BOOL, TYPE_INT, TYPE_INT],
+		TYPE_ARRAY, TYPE_DICTIONARY, TYPE_DICTIONARY, TYPE_INT, TYPE_BOOL, TYPE_INT, TYPE_INT, TYPE_PACKED_STRING_ARRAY],
 	ToClient.STAT: [TYPE_INT, TYPE_INT], # Stat, valor
 	ToClient.ITEM: [TYPE_INT, TYPE_INT], # item, quantidade
 	ToClient.EQUIP: [TYPE_INT, TYPE_INT, TYPE_BOOL], # item, posições, equipado
@@ -135,7 +136,8 @@ func _sendEntered(peer: int) -> void:
 	for effect in s.effects: effects[effect] = [s.effects[effect], s.effectTimeLeft(effect)]
 	post(peer, ToClient.ENTERED, s.playerName, s.female, s.stats.duplicate(), s.items.duplicate(),
 		s.equipment.duplicate(), s.skills.duplicate(), _spellsData(s), s.vars.duplicate(), effects,
-		s.transformMob, s.sitting, s.castTimeLeft(), s.castDelay)
+		s.transformMob, s.sitting, s.castTimeLeft(), s.castDelay,
+		PackedStringArray(s.chatChannels))
 
 func _sendSpells(peer: int) -> void:
 	postState(peer, ToClient.SPELLS, 0, _spellsData(_players[peer].session))
@@ -224,6 +226,7 @@ func _applyEntered(s: PlayerSession, m: Array) -> void:
 	s.sitting = m[11]
 	s.castEnd = now + m[12]
 	s.castDelay = m[13]
+	s.chatChannels.assign(m[14])
 	s.entered.emit()
 
 static func _spellsFrom(list: Array) -> Dictionary[String, SpellInfo]:

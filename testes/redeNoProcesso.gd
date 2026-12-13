@@ -24,17 +24,20 @@ func ligar(p: PlayerServer) -> NetSession:
 	cliente.multiplayer.multiplayer_peer = conexao
 	await cliente.multiplayer.connected_to_server
 	var id := cliente.multiplayer.get_unique_id()
-	(servidor.get_node('estado') as NetState).register(id, LocalSession.new(p),
+	var sessao := LocalSession.new(p)
+	(servidor.get_node('chat') as NetChat).register(id, sessao)
+	(servidor.get_node('estado') as NetState).register(id, sessao,
 			NetWorldChannel.new(servidor.get_node('mundo') as NetWorld, id),
 			NetChannel.new(servidor.get_node('dialogo') as NetDialog, id))
 	return NetSession.new(cliente.get_node('estado') as NetState, cliente.get_node('dialogo') as NetDialog,
-			cliente.get_node('mundo') as NetWorld)
+			cliente.get_node('mundo') as NetWorld, cliente.get_node('chat') as NetChat)
 
 
 func _ramo(nome: String) -> Node:
 	var ramo := Node.new()
 	ramo.name = nome
-	var modulos: Dictionary[String, NetModule] = {'estado': NetState.new(), 'dialogo': NetDialog.new(), 'mundo': NetWorld.new()}
+	var modulos: Dictionary[String, NetModule] = {'estado': NetState.new(), 'dialogo': NetDialog.new(),
+			'mundo': NetWorld.new(), 'chat': NetChat.new()}
 	for modulo in modulos:
 		modulos[modulo].name = modulo
 		ramo.add_child(modulos[modulo])

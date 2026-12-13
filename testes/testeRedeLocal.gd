@@ -3,7 +3,7 @@ extends Node
 ## com a própria conexão (um SceneMultiplayer por ramo da árvore). Confere a
 ## fila e as mensagens do NetModule/NetDialog, uma conversa e uma página pela
 ## DialogBox, a entrada, os avisos e o ping do NetSystem, o estado e os pedidos
-## do NetState, o mapa do NetWorld e a saída do jogador. Termina com "N verificação(ões) ok"
+## do NetState, o mapa do NetWorld, o NetChat e a saída do jogador. Termina com "N verificação(ões) ok"
 ## ou as falhas, e sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeRedeLocal.tscn
 
@@ -39,6 +39,13 @@ class MundoAnotado extends NetWorld:
 		envios.append(messages.map(func(m: Array) -> int: return m[0]))
 		super(peer, messages)
 
+## O NetChat que anota cada RPC que manda.
+class ChatAnotado extends NetChat:
+	var envios: Array[Array] = []
+	func _transmit(peer: int, messages: Array) -> void:
+		envios.append(messages)
+		super(peer, messages)
+
 ## A sessão do servidor que anota os ataques (o mapa do teste não tem monstros).
 class SessaoAnotada extends LocalSession:
 	var ataques := []
@@ -68,6 +75,7 @@ func _ready() -> void:
 	await _estado(servidor, cliente, jogador)
 	await _pedidos(servidor, cliente, jogador)
 	await _mundo(servidor, cliente, jogador)
+	await _chat(servidor, cliente, jogador)
 	await _outraSessao(servidor, cliente, jogador)
 
 	await _recusas(servidor)
@@ -82,7 +90,8 @@ func _ready() -> void:
 	ns.sendNext(id)
 	jogador.setVar('hairStyle', 1)
 	await quadros(2)
-	checa(ns.envios.is_empty() and ns._queues.is_empty() and ns._channels.is_empty() and servidor.estado._players.is_empty(), 'e não manda nem guarda nada para quem saiu')
+	checa(ns.envios.is_empty() and ns._queues.is_empty() and ns._channels.is_empty() and servidor.estado._players.is_empty()
+			and servidor.chat._players.is_empty(), 'e não manda nem guarda nada para quem saiu')
 	await _fim()
 
 
@@ -229,7 +238,7 @@ func _conversas(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 const Item := Enums.Item
 const Stat := PlayerSession.Stat
 const CAMPOS: Array[String] = ['playerName', 'female', 'stats', 'items', 'equipment', 'skills', 'vars', 'effects',
-	'transformMob', 'sitting', 'castDelay', 'shopNpc', 'shopName', 'shopMoney', 'shopBuy', 'shopSell']
+	'transformMob', 'sitting', 'castDelay', 'shopNpc', 'shopName', 'shopMoney', 'shopBuy', 'shopSell', 'chatChannels']
 const VERME := 1002
 
 ## O que a sessão `b` tem de diferente da `a`.
@@ -306,7 +315,7 @@ func _estado(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	await _iguais(sl, sc, 'o efeito acaba')
 
 	# do zero, com o estado cheio
-	var nova := NetSession.new(cliente.estado, cliente.net, cliente.mundo)
+	var nova := NetSession.new(cliente.estado, cliente.net, cliente.mundo, cliente.chat)
 	cliente.estado.session = nova
 	es._sendEntered(id)
 	await _iguais(sl, nova, 'e quem entrasse agora receberia tudo isso')
@@ -539,6 +548,102 @@ func _mundo(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	checa(await ate(func() -> bool: return vista.mapId == 'mapa'), 'de volta')
 
 
+## O chat: a Bia, no servidor e sem rede, conversa com o cliente.
+func _chat(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
+	print('o chat')
+	const Fail := PlayerSession.ChatFail
+	var cs := servidor.chat as ChatAnotado
+	var cc := cliente.chat as ChatAnotado
+	var sc: NetSession = cliente.sessao
+	var eu := jogador.playerName
+	var bia := PlayerServer.new()
+	bia.name = 'bia'
+	bia.playerName = 'Bia'
+	bia.cell = jogador.cell
+	servidor.mapa.add_child(bia)
+	var daBia := []
+	bia.chatted.connect(func(canal: String, quem: String, texto: String) -> void: daBia.append([canal, quem, texto]))
+	var lidas := []
+	sc.chatReceived.connect(func(canal: String, quem: String, texto: String) -> void: lidas.append([canal, quem, texto]))
+	var recusas := []
+	sc.chatFailed.connect(func(canal: String, motivo: Fail) -> void: recusas.append([canal, motivo]))
+	checa(sc.chatChannels == ['#world'], 'o cliente conhece os canais')
+	await quadros(2)
+	cs.envios.clear()
+	cc.envios.clear()
+
+	sc.chat('', ' oi\tgente ')
+	checa(await ate(func() -> bool: return lidas == [['', eu, 'oi gente']]), 'a própria fala volta: %s' % [lidas])
+	checa(daBia == [['', eu, 'oi gente']], 'e quem está perto a lê')
+	lidas.clear()
+	cs.envios.clear()
+	bia.chat('', 'olá')
+	bia.chat('#world', '[b]a todos[/b]')
+	bia.chat('@' + eu, 'psiu')
+	checa(await ate(func() -> bool: return lidas.size() == 3)
+			and lidas == [['', 'Bia', 'olá'], ['#world', 'Bia', '[b]a todos[/b]'], ['@Bia', 'Bia', 'psiu']], 'os três canais, na ordem: %s' % [lidas])
+	checa(cs.envios.size() == 1, 'numa RPC só')
+	lidas.clear()
+	sc.chat('@Bia', 'sim?')
+	checa(await ate(func() -> bool: return lidas == [['@Bia', eu, 'sim?']]) and daBia.back() == ['@' + eu, eu, 'sim?'], 'a resposta particular')
+
+	lidas.clear()
+	cc.envios.clear()
+	sc.chat('@Ninguém', 'a')
+	sc.chat('', 'x'.repeat(5000))
+	sc.chat('#outro', 'b')
+	checa(await ate(func() -> bool: return recusas.size() == 3)
+			and recusas == [['@Ninguém', Fail.OFFLINE], ['', Fail.TOO_LONG], ['#outro', Fail.CHANNEL]], 'a que não sai diz por quê: %s' % [recusas])
+	checa(lidas.is_empty() and cc.envios[0][1][2].length() == PlayerSession.CHAT_MAX + 1, 'e a comprida nem vai inteira')
+	var magias := _anotar(sc)
+	sc.chat('', '#lum Bia')
+	checa(await ate(func() -> bool: return magias.any(func(a: Array) -> bool: return a[0] in ['spellCast', 'spellFailed'])) and lidas.is_empty(), 'a palavra da magia a lança')
+
+	recusas.clear()
+	jogador._chatResetAt = 0
+	for i in 20: sc.chat('', 'fala %d' % i)
+	checa(await ate(func() -> bool: return lidas.size() + recusas.size() == 20) and lidas.size() == PlayerServer.FLOOD_LINES
+			and recusas.all(func(r: Array) -> bool: return r == ['', Fail.FLOOD]), 'o anti-flood')
+	jogador._chatResetAt = 0
+
+	# mais gente falando no #world do que dá para ler
+	await get_tree().create_timer(NetChat.WORLD_TIME / 1000.0).timeout
+	lidas.clear()
+	const N := NetChat.WORLD_LINES
+	for i in 3 * N: jogador.chatted.emit('#world', 'Alguém', str(i))
+	bia.chat('@' + eu, 'e eu?')
+	jogador.chat('#world', 'minha')
+	var textos := func() -> Array: return lidas.map(func(m: Array) -> String: return m[2])
+	var primeiras := range(N).map(str) + ['e eu?', 'minha']
+	checa(await ate(func() -> bool: return lidas.size() >= N + 2) and textos.call() == primeiras, 'o #world tem limite, e a particular e a própria fala, não: %s' % [textos.call()])
+	checa(await ate(func() -> bool: return lidas.size() > N + 2) and textos.call() == primeiras + range(2 * N, 3 * N).map(str), 'as últimas vêm depois, e as do meio se perdem: %s' % [textos.call()])
+	await get_tree().create_timer(NetChat.WORLD_TIME / 1000.0).timeout
+	lidas.clear()
+	bia.chat('#world', 'calmo')
+	checa(await ate(func() -> bool: return textos.call() == ['calmo']), 'e, passado o aperto, volta ao normal')
+
+	# o que um cliente alterado pode mandar
+	lidas.clear()
+	recusas.clear()
+	jogador._chatResetAt = 0
+	cc._fromClient.rpc_id(1, [null, [], [999, 'a'], [1], [1, 'a'], [1, '', 7], [1, '@' + 'x'.repeat(9999), 'a'], [1, '', 'vale', 'campo novo']])
+	cs._fromServer.rpc_id(jogador.name.to_int(), [null, [999], [1, 'a'], [2, '', 'x'], [1, '', 'Bia', 'também']])
+	checa(await ate(func() -> bool: return lidas.size() == 2), 'as malformadas não perdem as outras: %s' % [lidas])
+	await quadros(5)
+	checa(lidas.size() == 2 and recusas.is_empty(), 'e são ignoradas')
+
+	# a mensagem que chega antes do estado
+	lidas.clear()
+	cc.session = null
+	bia.chat('', 'antes')
+	await quadros(5)
+	checa(lidas.is_empty(), 'sem a sessão, a mensagem espera')
+	cc.session = sc
+	checa(textos.call() == ['antes'], 'e é entregue depois')
+	bia.queue_free()
+	await quadros(2)
+
+
 ## Trocar a sessão do jogador: a velha é liberada, e a nova só atende depois de entrar.
 func _outraSessao(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	print('outra sessão')
@@ -548,12 +653,16 @@ func _outraSessao(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	var velha: WeakRef = weakref(estado._players[id].session)
 	var nova := SessaoAnotada.new(jogador)
 	estado.register(id, nova, NetWorldChannel.new(servidor.mundo, id), jogador.channel)
+	servidor.chat.register(id, nova)
 	checa(velha.get_ref() == null, 'a sessão trocada é liberada')
 	var velhaNoCliente: WeakRef = weakref(cliente.sessao)
+	var ditas := []
+	jogador.chatted.connect(func(_canal: String, _quem: String, texto: String) -> void: ditas.append(texto))
 	cliente.sessao.sit()
+	cliente.sessao.chat('', 'cedo')
 	await quadros(10)
-	checa(not jogador.sitting, 'antes de entrar, os pedidos não valem')
-	var sc := NetSession.new(cliente.estado, cliente.net, cliente.mundo)
+	checa(not jogador.sitting and ditas.is_empty(), 'antes de entrar, os pedidos não valem')
+	var sc := NetSession.new(cliente.estado, cliente.net, cliente.mundo, cliente.chat)
 	cliente.sessao = sc
 	cliente.barras.setup(sc)
 	cliente.inventario.setup(sc)
@@ -566,6 +675,8 @@ func _outraSessao(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	checa(await ate(func() -> bool: return nova.ataques == [7, 0]), 'atacar e parar')
 	await _iguais(nova, sc, 'e o estado é o dela')
 	checa(vista.mapId == 'mapa' and not vista.mobs.is_empty(), 'e o mapa vai para a vista nova')
+	sc.chat('', 'agora')
+	checa(await ate(func() -> bool: return ditas == ['agora']), 'e o chat volta a valer')
 
 
 ## Sem esperar: a resposta fica em `resposta[0]`.
@@ -583,6 +694,7 @@ func _lado(nome: String, papel: String, versao := NetModule.PROTOCOL_VERSION) ->
 	cena.get_node('net').set_script(NetAnotado)
 	cena.get_node('estado').set_script(EstadoAnotado)
 	cena.get_node('mundo').set_script(MundoAnotado)
+	cena.get_node('chat').set_script(ChatAnotado)
 	cena.papel = papel
 	cena.porta = PORTA
 	cena.get_node('sistema').version = versao

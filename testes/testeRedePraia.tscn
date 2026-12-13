@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://addons/gdMana/shared/netDialog.gd" id="3_dialogo"]
 [ext_resource type="Script" path="res://addons/gdMana/shared/netState.gd" id="4_estado"]
 [ext_resource type="Script" path="res://addons/gdMana/shared/netWorld.gd" id="5_mundo"]
+[ext_resource type="Script" path="res://addons/gdMana/shared/netChat.gd" id="6_chat"]
 
 [node name="testeRedePraia" type="Node"]
 script = ExtResource("1_teste")
@@ -20,6 +21,9 @@ script = ExtResource("4_estado")
 
 [node name="mundo" type="Node" parent="."]
 script = ExtResource("5_mundo")
+
+[node name="chat" type="Node" parent="."]
+script = ExtResource("6_chat")
 
 [node name="ui" type="CanvasLayer" parent="."]
 

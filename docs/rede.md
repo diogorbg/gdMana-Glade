@@ -1,6 +1,6 @@
 # Rede por módulos
 
-Plano da rede do gdMana (`docs/planejamento.md`): agrupar por quadro, isolar falhas e aceitar versões diferentes de cliente e servidor. Hoje vão pela rede a entrada (`NetSystem`), o estado do jogador (`NetState`) e o mapa (`NetWorld`), os três abaixo, e a conversa (`NetDialog`; `docs/gdmana.md`, "Canal de diálogo e caixa"), cada um num nó para todos os jogadores, sobre o `NetModule`. Só falta o chat. Para jogar: `testes/testeRedePraia.tscn`. Testes: `testes/testeRede.tscn` e `testeRedeLocal.tscn`.
+Plano da rede do gdMana (`docs/planejamento.md`): agrupar por quadro, isolar falhas e aceitar versões diferentes de cliente e servidor. Hoje vão pela rede a entrada (`NetSystem`), o estado do jogador (`NetState`), o mapa (`NetWorld`) e o chat (`NetChat`), os quatro abaixo, e a conversa (`NetDialog`; `docs/gdmana.md`, "Canal de diálogo e caixa"), cada um num nó para todos os jogadores, sobre o `NetModule`. Para jogar: `testes/testeRedePraia.tscn`. Testes: `testes/testeRede.tscn` e `testeRedeLocal.tscn`.
 
 ## Por quê
 
@@ -23,7 +23,7 @@ A via é por onde a fila sai: um canal do ENet, uma conexão WebSocket própria 
 | Sistema (entrada, versão, ping, avisos; `NetSystem`) | reliable | 1 | pequeno e raro, sempre primeiro |
 | Conversa com NPC (`NetDialog`) | reliable | 2 | sem descarte (já é pouco tráfego) |
 | Estado (itens, vida, exp, loja) e os pedidos do jogador (`NetState`) | reliable | 3 | junta as mudanças do mesmo quadro |
-| Chat | reliable | 4 | tamanho máximo, anti-flood, descarte do global, prioridade baixa |
+| Chat (`NetChat`) | reliable | 4 | tamanho máximo, anti-flood, limite e descarte do `#world` |
 | Efeitos (emotes e o que for só enfeite; ainda não há) | unreliable | 5 | perder não importa |
 | Movimento (o mapa, os seres, por onde andam e os golpes; `NetWorld`) | reliable; os golpes, unreliable_ordered | 6 | junta os passos do mesmo quadro; falta mandar só a quem está perto (área de interesse) |
 | Arquivos grandes (mapas, sprites, atualizações) | HTTP | fora do jogo | como a URL de updates do `0x0063` do tmwa |
@@ -54,10 +54,10 @@ Ainda sem conta nem senha (`docs/planejamento.md`, o servidor de verdade).
 O `NetState` leva uma `PlayerSession` inteira de um lado ao outro (`docs/gdmana.md`, "A sessão do jogador"): o que ela avisa no servidor, a cópia do cliente avisa também.
 
 - **Servidor:** `state.register(peer, LocalSession.new(p), world, NetChannel.new(dialog, peer))`, junto com o `accept`. Quem confere os pedidos é a `LocalSession`. Na saída, `unregister(peer)`, antes do `queue_free()` do jogador.
-- **Cliente:** depois do `accepted`, `NetSession.new(state, dialog)`, que se entrega ao cliente como qualquer sessão. O `enter()` dela pede o estado, e tudo vem numa mensagem só (`ENTERED`); depois, só o que muda. Antes disso, os outros pedidos não valem.
+- **Cliente:** depois do `accepted`, `NetSession.new(state, dialog, world, chat)`, que se entrega ao cliente como qualquer sessão. O `enter()` dela pede o estado, e tudo vem numa mensagem só (`ENTERED`); depois, só o que muda. Antes disso, os outros pedidos não valem.
 - **O mesmo valor mudado várias vezes no quadro sai uma vez** (`NetModule.postState`), como a vida e os itens. A troca não passa por cima de um aviso: o `DIED` chega com a vida em 0, mesmo se o jogador reviveu no mesmo quadro.
 - **O `moveTo` vai aqui**, e não no Movimento: precisa chegar (um tile perdido é um warp que não dispara) e na ordem dos outros pedidos (andar até o NPC e falar com ele).
-- Ainda não vão: o chat e a invencibilidade (no cliente, `isInvincible()` é sempre falso).
+- Ainda não vai a invencibilidade (no cliente, `isInvincible()` é sempre falso).
 
 ## O mapa e o movimento
 
@@ -71,11 +71,21 @@ O `NetWorld` leva o `WorldChannel` (`docs/gdmana.md`, "O que o cliente vê"): ca
 - **A chegada (`ARRIVED`):** o cliente leva um tempo para saber do warp, e os tiles que manda até lá são do mapa antigo. O servidor ignora o `moveTo` até o cliente dizer que recebeu o mapa (o `LoadEndAck` do eAthena). A resposta vai pelo `NetState`, na ordem dos `moveTo`.
 - **O `moveTo` repetido não sai:** o `TmwControl` o chama a cada quadro, e a `NetSession` só manda o tile novo.
 
+## O chat
+
+O `NetChat` leva o `chat()` da `PlayerSession` e traz o `chatReceived` e o `chatFailed`. As regras das mensagens são do `PlayerServer` (`docs/gdmana.md`, "Chat").
+
+- **Servidor:** `chat.register(peer, sessao)`, com a mesma `LocalSession` do `state.register`, e `chat.unregister(peer)` na saída. Antes da entrada (`ENTER`), as mensagens não valem.
+- **Cliente:** o `NetChat` é o último argumento da `NetSession`. Como o mapa, a mensagem que chega antes do `ENTERED` espera por ele, que traz também os canais (`chatChannels`).
+- **Tamanho:** o texto comprido já sai cortado do cliente, uma letra acima do limite, e o servidor responde `TOO_LONG`.
+- **O `#world` tem limite por leitor:** `WORLD_LINES` (10) mensagens a cada `WORLD_TIME` (1 s). As seguintes esperam o próximo segundo, só as 10 últimas, e as mais velhas são descartadas, sem aviso. O anti-flood limita quem fala; este, o que uma multidão manda a cada um. A própria fala, a particular e a de quem está perto nunca são descartadas.
+- **A ordem com os outros módulos não é garantida**, porque o canal é outro: uma fala pode chegar antes do passo de quem falou.
+
 ## Um módulo novo
 
 Uma classe que estende o `NetModule`, em `shared/`, com o mesmo nó nos dois lados. Ela tem o `CHANNEL`, os dois enums com as tabelas de campos, as duas RPCs e o `_transmit()`, que escolhe uma delas. Quem manda chama `post(peer, tipo, campos...)`, ou `postState` se só importa o último valor. O molde é o `NetDialog`. Isso substitui a ideia de RPCs no nó de cada jogador, que fica só se o `MultiplayerSpawner` pedir.
 
-Falta o Chat. O limite de tamanho e de pedidos por jogador vale para todos e vai no `NetModule`.
+Falta o módulo dos Efeitos, quando houver emotes. Falta também o limite de tamanho e de pedidos por jogador, que vale para todos e vai no `NetModule`.
 
 ## Protocolos (conferido na 4.7.2)
 

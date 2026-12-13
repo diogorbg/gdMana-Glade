@@ -226,7 +226,8 @@ O flooritem do eAthena, em `addons/gdMana/server/map.gd` (o chão) e `playerLife
 - **Magia:** a mensagem que começa com a palavra de uma (`#lum Nome`) a lança, em qualquer canal, e ninguém a lê ("Magias").
 - **Anti-flood:** com os números do TMW, até `FLOOD_LINES` (10) mensagens a cada `FLOOD_TIME` (10 s), e a repetida conta 3. Lá, quem passa é banido; aqui, a mensagem só não sai.
 - **Numa sessão do TMW:** não há canais (`chatChannels` vazio), e a particular enviada não volta (`docs/tmw-mcp.md`): a sessão emite o `chatReceived` dela.
-- **Falta** (`docs/planejamento.md`): ir pela rede, calar e ignorar um jogador, e a fala sobre a cabeça.
+- **Pela rede:** o `NetChat` (`docs/rede.md`, "O chat").
+- **Falta** (`docs/planejamento.md`): calar e ignorar um jogador, e a fala sobre a cabeça.
 - **Teste:** `testeChat` (`docs/cenas-de-teste.md`). A janela do cliente é o `TmwChat` (`docs/cliente-tmwBr.md`, "Interface").
 
 ## Lojas

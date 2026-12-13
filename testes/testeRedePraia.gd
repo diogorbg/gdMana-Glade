@@ -24,6 +24,7 @@ const ITENS: Dictionary[int, int] = {
 @onready var dialogo: NetDialog = $dialogo
 @onready var estado: NetState = $estado
 @onready var mundo: NetWorld = $mundo
+@onready var chat: NetChat = $chat
 @onready var status: Label = %status
 @onready var botoes: VBoxContainer = %botoes
 
@@ -109,7 +110,9 @@ func _onEntrar(peer: int, _locale: String) -> void:
 	mapas.get_node('007').add_child(p)
 	p.changeItems({}, ITENS)
 	for item: int in [Item.camisetaAzulClara, Item.shortAlgodao]: p.equip(item)
-	estado.register(peer, LocalSession.new(p), NetWorldChannel.new(mundo, peer), NetChannel.new(dialogo, peer))
+	var sessao := LocalSession.new(p)
+	chat.register(peer, sessao)
+	estado.register(peer, sessao, NetWorldChannel.new(mundo, peer), NetChannel.new(dialogo, peer))
 	_status('Servidor: %s entrou.' % nome)
 
 
@@ -121,6 +124,7 @@ func _onSaiu(peer: int) -> void:
 		_status('Servidor: %s saiu.' % p.playerName)
 	dialogo.unregister(peer)
 	estado.unregister(peer)
+	chat.unregister(peer)
 	if sairVazio and multiplayer.get_peers().is_empty(): get_tree().quit.call_deferred()
 
 
@@ -152,7 +156,7 @@ func _onEntrou(nome: String) -> void:
 	cliente.windowsFile = ''
 	cliente.optionsFile = ''
 	add_child(cliente)
-	cliente.enter(NetSession.new(estado, dialogo, mundo))
+	cliente.enter(NetSession.new(estado, dialogo, mundo, chat))
 	cliente.shortcuts.setItem(0, Item.croconut)
 
 
