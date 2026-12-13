@@ -312,7 +312,7 @@ func _followTarget() -> void:
 		if player.isFollowingPath() and player.destination() != map.cellCenter(cell):
 			player.walk(PackedVector2Array([map.cellCenter(cell)]))
 		if not player.isFollowingPath():
-			player.faceTo(target.position)
+			player.avatar.faceTo(target.position)
 			_act()
 		return
 	_attacking = false
@@ -381,13 +381,13 @@ func _forgetTarget() -> void:
 	_attacking = false
 	if action == Action.ATTACK:
 		_session.stopAttack()
-		player.stopAttack()
+		player.avatar.stopAttack()
 
 
 func _talk(npc: TmwNpc) -> void:
 	cancel()
 	player.stop()
-	player.faceTo(npc.position)
+	player.avatar.faceTo(npc.position)
 	_session.talk(npc.npcId)
 
 
@@ -621,7 +621,7 @@ func _takeNear() -> void:
 
 ## O NPC visível mais perto do ponto à frente do jogador, até TALK_RANGE tiles dele.
 func _npcInReach() -> TmwNpc:
-	var point := player.position + player.facing() * FRONT
+	var point := player.position + player.avatar.facing() * FRONT
 	var cell := map.cellAt(player.position)
 	var best: TmwNpc = null
 	var bestDist := INF

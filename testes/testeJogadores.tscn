@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://testes/testeJogadores.gd" id="1_teste"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/tmwClient.tscn" id="2_cliente"]
+[ext_resource type="PackedScene" uid="uid://53q7f706fpc8" path="res://server-data/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn" id="3_praia"]
+[ext_resource type="PackedScene" uid="uid://dldll8w1v038h" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/vilaPescadores.tscn" id="4_vila"]
+
+[node name="TesteJogadores" type="Node2D"]
+script = ExtResource("1_teste")
+
+[node name="Servidor" type="Node" parent="."]
+
+[node name="007" parent="Servidor" instance=ExtResource("3_praia")]
+
+[node name="007-4" parent="Servidor" instance=ExtResource("4_vila")]
+
+[node name="Cliente" parent="." instance=ExtResource("2_cliente")]

@@ -1,0 +1,311 @@
+extends Node2D
+## Os outros jogadores na tela: a Bia (só no servidor) entra, anda, se veste,
+## senta, luta, vira monstro, morre e troca de mapa, e o cliente do Ivo confere o
+## que aparece. No headless, termina com "N verificação(ões) ok" ou as falhas, e
+## sai sozinha. No editor, depois do roteiro a Bia fica passeando, e dá para
+## andar com o Ivo ao lado dela. Ver docs/cenas-de-teste.md.
+##   godot --headless --path . res://testes/testeJogadores.tscn
+
+const Item := Enums.Item
+const VERME := 1002
+## Um lugar do 007 sem paredes em volta, longe dos NPCs e dos warps.
+const CAMPO := Vector2i(117, 84)
+
+@onready var cliente: TmwClient = $Cliente
+@onready var praia: Map = $"Servidor/007"
+@onready var vila: Map = $"Servidor/007-4"
+
+var ivo: PlayerServer
+var bia: PlayerServer
+## O que a Bia vê.
+var vistaBia := WorldView.new()
+var falhas := PackedStringArray()
+var verificacoes := 0
+
+
+func _ready() -> void:
+	TranslationServer.set_locale('pt_BR')
+	cliente.shortcutsFile = ''
+	cliente.mobsFile = ''
+	cliente.windowsFile = ''
+	cliente.optionsFile = ''
+	for mob: Mob in praia.mobs.values():
+		if Map.distance(mob.cell, CAMPO) < 25: mob.remove()
+		mob.set_process(false)
+	ivo = _jogador('Ivo', CAMPO, PlayerServer.Sex.MALE)
+	praia.add_child(ivo)
+	bia = _jogador('Bia', CAMPO + Vector2i(3, 0), PlayerServer.Sex.FEMALE)
+	for item: Item in [Item.saiaAlgodao, Item.adaga, Item.chapeuDesertoVerde, Item.arcoFloresta]: bia.addItem(item)
+	bia.addItem(Item.flecha, 100)
+	bia.setLook(PlayerServer.Look.HAIR, 5)
+	bia.setLook(PlayerServer.Look.HAIR_COLOR, 3)
+	praia.add_child(bia)
+	bia.world = vistaBia
+	bia.equip(Item.saiaAlgodao)
+	cliente.enter(LocalSession.new(ivo))
+	await quadros(3)
+
+	await _entrada()
+	await _andar()
+	await _vestir()
+	await _sentar()
+	await _lutar()
+	await _forma()
+	await _morte()
+	await _mapas()
+
+	print()
+	if falhas.is_empty(): print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
+	else: print_rich('[color=red]%d falha(s):[/color]\n  %s' % [falhas.size(), '\n  '.join(falhas)])
+	if DisplayServer.get_name() != 'headless':
+		@warning_ignore("missing_await")
+		_passear()
+		return
+	cliente.queue_free()
+	$Servidor.queue_free()
+	await quadros(2)
+	get_tree().quit(1 if falhas else 0)
+
+
+func _jogador(nome: String, tile: Vector2i, sexo: PlayerServer.Sex) -> PlayerServer:
+	var p := PlayerServer.new()
+	p.name = nome
+	p.playerName = nome
+	p.sex = sexo
+	p.baseLevel = 50
+	p.dexterity = 60
+	p.cell = tile
+	return p
+
+
+# --- O roteiro --------------------------------------------------------------
+
+func _entrada() -> void:
+	print('== Entrada ==')
+	var dela := naTela()
+	checa(cliente.world.players.keys() == ['Bia'], 'quem já estava no mapa aparece, e o próprio jogador, não %s' % [cliente.world.players.keys()])
+	checa(dela != null and tileDe(dela) == bia.cell and dela.displayName == 'Bia', 'no tile dela, com o nome')
+	var visual := dela.avatar
+	checa(visual.gender == 'female' and visual.hairStyle == 5 and visual.hairColor == 3 and Item.saiaAlgodao in visual._items.values(),
+			'com o gênero, o cabelo e a roupa')
+	checa(vistaBia.players.keys() == ['Ivo'] and vistaBia.players.Ivo.cell == CAMPO and not vistaBia.players.Ivo.female, 'e ela vê o Ivo')
+	cliente.control.select(dela)
+	checa(dela.selected and not (cliente.get_node('Interface/MobPanel') as Control).visible, 'dá para selecioná-la')
+
+
+func _andar() -> void:
+	print('== Andar ==')
+	var dela := naTela()
+	var acoes := {}
+	var longe := [0.0]
+	var olhar := func() -> void:
+		acoes[dela.avatar.body.action] = true
+		longe[0] = maxf(longe[0], dela.position.distance_to(cliente.map.cellCenter(bia.cell)))
+	await andar(bia, [Vector2i.RIGHT])
+	get_tree().process_frame.connect(olhar)
+	await andar(bia, [Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.DOWN, Vector2i.ONE, Vector2i.ONE, Vector2i.LEFT])
+	get_tree().process_frame.disconnect(olhar)
+	checa(acoes.keys() == ['walk'], 'anda sem parar entre um tile e outro %s' % [acoes.keys()])
+	checa(longe[0] <= 64.0, 'sem ficar para trás (até %.0f pixels)' % longe[0])
+	checa(await ate(func() -> bool: return dela.position == cliente.map.cellCenter(bia.cell)), 'até o centro do tile dela')
+	checa(dela.avatar.direction == 'left', 'virada para onde andou (%s)' % dela.avatar.direction)
+	checa(await ate(func() -> bool: return dela.avatar.body.action == 'stand'), 'e fica de pé')
+	# a rede atrasou: vários tiles de uma vez
+	var inicio := Time.get_ticks_msec()
+	for i in 10: bia.moveTo(bia.cell + Vector2i.LEFT)
+	checa(await ate(func() -> bool: return tileDe(dela) == bia.cell) and Time.get_ticks_msec() - inicio < 1200,
+			'atrasada, anda mais rápido (%d ms para 10 tiles)' % (Time.get_ticks_msec() - inicio))
+	bia.warp('007', CAMPO.x + 3, CAMPO.y)
+	checa(tileDe(dela) == bia.cell and naTela() == dela, 'o warp no mesmo mapa a põe no tile, sem andar')
+	checa(dela.selected, 'e ela continua selecionada')
+	ivo.moveTo(CAMPO + Vector2i.UP)
+	checa(vistaBia.players.Ivo.cell == ivo.cell, 'o Ivo também anda para ela')
+
+
+func _vestir() -> void:
+	print('== Vestir ==')
+	var visual := naTela().avatar
+	bia.equip(Item.chapeuDesertoVerde)
+	checa(visual._items.get(ItemRes.Loc.HEAD) == Item.chapeuDesertoVerde, 'o chapéu posto aparece')
+	bia.unequip(Item.chapeuDesertoVerde)
+	checa(ItemRes.Loc.HEAD not in visual._items and ItemRes.Loc.HEAD not in cliente.view.players.Bia.equipment, 'e o tirado some')
+	bia.setLook(PlayerServer.Look.HAIR_COLOR, 7)
+	checa(visual.hairColor == 7 and cliente.view.players.Bia.vars.hairColor == 7, 'a cor do cabelo muda')
+	Registry.declareVar('segredo', Registry.VarScope.OWNER, 0)
+	var avisos := []
+	var ouvir := func(_quem: String, nome: String, _valor: Variant) -> void: avisos.append(nome)
+	cliente.view.playerVarChanged.connect(ouvir)
+	bia.setVar('segredo', 9)
+	bia.warp('007', bia.cell.x, bia.cell.y)
+	checa(avisos.is_empty() and 'segredo' not in cliente.view.players.Bia.vars, 'a variável que não é pública não sai do servidor')
+	cliente.view.playerVarChanged.disconnect(ouvir)
+	Registry.playerVars.erase('segredo')
+	bia.vars.erase('segredo')
+
+
+func _sentar() -> void:
+	print('== Sentar ==')
+	var corpo := naTela().avatar.body
+	bia.sit()
+	checa(await ate(func() -> bool: return corpo.action == 'sit'), 'ela senta')
+	await andar(bia, [Vector2i.DOWN])
+	checa(corpo.action == 'walk', 'e andar a levanta')
+	checa(await ate(func() -> bool: return corpo.action == 'stand'), 'de pé')
+
+
+func _lutar() -> void:
+	print('== Lutar ==')
+	var dela := naTela()
+	bia.equip(Item.adaga)
+	var mob := verme(bia.cell + Vector2i.RIGHT)
+	mob.status.hp = 100000
+	var golpes := [0]
+	var contar := func(_p: PlayerServer, _id: int, _dano: int, _hit: Battle.Hit, _ms: int) -> void: golpes[0] += 1
+	praia.playerHitMob.connect(contar)
+	bia.attack(mob.id)
+	checa(await ate(func() -> bool: return dela.avatar.body.action == 'attack'), 'o golpe dela aparece')
+	checa(dela.avatar.direction == 'right', 'virado para o monstro')
+	checa(await ate(func() -> bool: return golpes[0] >= 3), 'e continua')
+	checa(not cliente.world.isInBattle(), 'sem pôr o Ivo em batalha')
+	var antes := numeros()
+	mob.target = null
+	praia.mobHitPlayer.emit(mob.id, bia, 3, Battle.Hit.NORMAL, 1000)
+	checa(numeros() == antes + 1 and not cliente.world.isInBattle(), 'o golpe do monstro nela mostra o dano')
+	mob.status.hp = 1
+	var id := mob.id
+	checa(await ate(func() -> bool: return not praia.getMob(id) and not cliente.world.mobs.has(id), 8.0), 'ela mata o monstro, e ele cai')
+	await segundos(0.5)
+	checa(not dela.avatar.isSwinging() and dela.avatar._nextAt == 0.0, 'e ela para de golpear')
+
+	bia.equip(Item.arcoFloresta)
+	bia.equip(Item.flecha)
+	mob = verme(bia.cell + Vector2i(4, 0))
+	mob.status.hp = 100000
+	golpes[0] = 0
+	bia.attack(mob.id)
+	checa(await ate(func() -> bool: return not cliente.map.find_children('*', 'TmwMissile', true, false).is_empty()), 'com o arco, a flecha voa')
+	var feitos: int = golpes[0]
+	await ate(func() -> bool: return golpes[0] > feitos)
+	# no instante do golpe, antes de a flecha sair
+	bia.warp('007-4', 100, 29)
+	checa(naTela() == null and cliente.control.selected == null, 'ela sai do mapa no meio do golpe, e da seleção')
+	checa(await ate(func() -> bool: return cliente.world._pendingHits.is_empty(), 1.5), 'e o dano da última flecha ainda aparece')
+	praia.playerHitMob.disconnect(contar)
+	mob.remove()
+	bia.warp('007', CAMPO.x + 3, CAMPO.y)
+	checa(naTela() != null and tileDe(naTela()) == bia.cell and Item.arcoFloresta in naTela().avatar._items.values(), 'e volta, com o arco')
+
+
+func _forma() -> void:
+	print('== Forma de monstro ==')
+	var visual := naTela().avatar
+	bia.monTransform(VERME, 60000)
+	checa(visual.form == VERME and not visual.body.visible, 'ela vira o Verme')
+	await andar(bia, [Vector2i.LEFT])
+	checa(visual._sprites[0].action == 'walk', 'e anda como ele')
+	bia.monTransformEnd()
+	checa(visual.form == 0 and visual.body.visible, 'e volta')
+
+
+func _morte() -> void:
+	print('== Morte ==')
+	var dela := naTela()
+	bia.monTransform(VERME, 60000)
+	bia.takeDamage(999999)
+	checa(dela.avatar.dead and dela.avatar.form == 0 and dela.avatar.body.action == 'dead', 'ela morre, na forma dela, e fica deitada')
+	await segundos(0.3)
+	checa(dela.avatar.body.action == 'dead', 'sem se levantar')
+	# quem chega depois já a vê morta
+	ivo.warp('007-4', 100, 29)
+	await naTelaDoMapa('007-4')
+	checa(cliente.world.players.is_empty(), 'na vila, o Ivo não a vê')
+	ivo.warp('007', CAMPO.x, CAMPO.y)
+	await naTelaDoMapa('007')
+	dela = naTela()
+	checa(dela != null and dela.avatar.dead and dela.avatar.body.action == 'dead', 'de volta, ela ainda está deitada')
+	bia.respawn()
+	checa(not dela.avatar.dead and await ate(func() -> bool: return dela.avatar.body.action == 'stand'), 'e revive')
+
+
+func _mapas() -> void:
+	print('== Mapas ==')
+	bia.warp('007-4', 102, 29)
+	checa(naTela() == null and vistaBia.players.is_empty(), 'o warp a leva da tela, e o Ivo da dela')
+	ivo.warp('007-4', 100, 29)
+	await naTelaDoMapa('007-4')
+	checa(naTela() != null and tileDe(naTela()) == bia.cell and vistaBia.players.keys() == ['Ivo'], 'na vila, os dois se veem de novo')
+	bia.queue_free()
+	await quadros(2)
+	checa(naTela() == null and cliente.view.players.is_empty(), 'e quem sai do jogo some')
+	bia = _jogador('Bia', Vector2i(102, 29), PlayerServer.Sex.FEMALE)
+	vila.add_child(bia)
+	checa(naTela() != null and tileDe(naTela()) == bia.cell, 'quem entra no jogo aparece')
+
+
+## Para olhar no editor: ela passeia em volta, senta e troca de cabelo.
+func _passear() -> void:
+	while is_inside_tree():
+		for lado: Vector2i in [Vector2i.RIGHT, Vector2i.ONE, Vector2i.LEFT, Vector2i(-1, -1)]:
+			await andar(bia, [lado, lado, lado])
+		bia.setLook(PlayerServer.Look.HAIR, randi_range(1, 8))
+		await segundos(0.5)
+		bia.sit()
+		await segundos(2.0)
+
+
+# --- Auxiliares -------------------------------------------------------------
+
+## A Bia na tela do Ivo, ou null.
+func naTela() -> TmwOtherPlayer:
+	return cliente.world.players.get('Bia')
+
+
+func tileDe(ser: TmwBeing) -> Vector2i:
+	return cliente.world.cellOf(ser)
+
+
+func naTelaDoMapa(id: String) -> void:
+	await ate(func() -> bool: return cliente.world.mapId == id and cliente.control.isFree())
+
+
+## Um Verme parado.
+func verme(tile: Vector2i) -> Mob:
+	var mob := praia.monster(tile.x, tile.y, VERME)[0]
+	mob.set_process(false)
+	return mob
+
+
+## Quantos números de golpe estão no mapa.
+func numeros() -> int:
+	return cliente.map.find_children('*', 'TmwSplashText', true, false).filter(
+			func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()
+
+
+## Anda como um cliente: avisa um tile por passo.
+func andar(p: PlayerServer, passos: Array[Vector2i]) -> void:
+	for passo in passos:
+		p.moveTo(p.cell + passo)
+		await segundos(0.15 * Vector2(passo).length())
+
+
+func segundos(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+func quadros(n: int) -> void:
+	for i in n: await get_tree().physics_frame
+
+
+## Espera a [param condicao] por até [param prazo] segundos. Devolve se ela veio.
+func ate(condicao: Callable, prazo := 5.0) -> bool:
+	var fim := Time.get_ticks_msec() + int(prazo * 1000)
+	while not condicao.call():
+		if Time.get_ticks_msec() > fim: return false
+		await get_tree().physics_frame
+	return true
+
+
+func checa(ok: bool, oQue: String) -> void:
+	verificacoes += 1
+	print_rich(('  [color=green]ok[/color]  ' if ok else '  [color=red]FALHOU[/color]  ') + oQue)
+	if not ok: falhas.append(oQue)

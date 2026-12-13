@@ -54,6 +54,12 @@ signal playerHitMob(player: PlayerServer, mobId: int, damage: int, hit: Battle.H
 signal mobHitPlayer(mobId: int, player: PlayerServer, damage: int, hit: Battle.Hit, delay: int)
 ## O golpe do servo (Mob.master) em outro monstro.
 signal mobHitMob(mobId: int, targetId: int, damage: int, hit: Battle.Hit, delay: int)
+## Um jogador entrou no mapa (no jogo ou pelo warp), ou o warp o levou a outro
+## tile deste mesmo mapa (o clif_spawnpc). O resto do que ele faz (andar,
+## equipar, sentar...) são os sinais dele mesmo (ver _watchPlayer).
+signal playerEntered(player: PlayerServer)
+## Um jogador saiu do mapa ou do jogo (o clif_clearchar).
+signal playerLeft(player: PlayerServer)
 
 ## As paredes do mapa (o .gat do eAthena; no TMW-BR, salvas pelo
 ## addons/manaGlade/bakeTmx.gd). Sem ela, nada é parede: o warp vai aonde o
@@ -124,6 +130,10 @@ func _init() -> void:
 	playerHitMob.connect(_sendPlayerHit)
 	mobHitPlayer.connect(_sendMobHit)
 	mobHitMob.connect(_sendMobHitMob)
+	playerEntered.connect(_sendPlayer)
+	playerLeft.connect(_sendPlayerLeft)
+	child_entered_tree.connect(_onChildEntered)
+	child_exiting_tree.connect(_onChildExiting)
 
 func _ready() -> void:
 	var spawns: Array[MobSpawnNode] = []
@@ -340,6 +350,47 @@ func players() -> Array[PlayerServer]:
 		if node is PlayerServer: out.append(node)
 	return out
 
+## Os jogadores do mapa, menos [param except], como o cliente dele os recebe ao
+## entrar (PlayerServer.info). Depois, os showPlayer... do WorldChannel.
+func playerList(except: PlayerServer = null) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for p in _others(except): out.append(p.info())
+	return out
+
+func _others(player: PlayerServer) -> Array[PlayerServer]:
+	var out := players()
+	out.erase(player)
+	return out
+
+func _onChildEntered(node: Node) -> void:
+	var p := node as PlayerServer
+	if not p: return
+	_watchPlayer(p, true)
+	# quem acaba de entrar no jogo ainda não tem o tile certo (o _ready dele)
+	if p.is_node_ready(): playerEntered.emit(p)
+	else: p.ready.connect(_onPlayerReady.bind(p), CONNECT_ONE_SHOT)
+
+func _onPlayerReady(p: PlayerServer) -> void:
+	if p.get_parent() == self: playerEntered.emit(p)
+
+func _onChildExiting(node: Node) -> void:
+	var p := node as PlayerServer
+	if not p: return
+	_watchPlayer(p, false)
+	playerLeft.emit(p)
+
+## Liga (ou desliga) o que os outros do mapa veem do jogador aos sinais dele.
+func _watchPlayer(p: PlayerServer, on: bool) -> void:
+	for link: Array in [
+		[p.moved, _sendPlayerMove], [p.varChanged, _sendPlayerVar], [p.equipChanged, _sendPlayerEquip],
+		[p.sitChanged, _sendPlayerSit], [p.died, _sendPlayerDeath], [p.respawned, _sendPlayerRespawn],
+		[p.transformChanged, _sendPlayerForm],
+	]:
+		var change: Signal = link[0]
+		var send := (link[1] as Callable).bind(p)
+		if on: change.connect(send)
+		else: change.disconnect(send)
+
 ## Os jogadores de todos os mapas carregados (este e os irmãos).
 func allPlayers() -> Array[PlayerServer]:
 	if not get_parent(): return players()
@@ -528,7 +579,7 @@ func floorItemList() -> Array[Dictionary]:
 ## Manda ao jogador [param p] tudo o que há no mapa (WorldChannel.showMap): o
 ## warp chama, e trocar o PlayerServer.world também.
 func sendMap(p: PlayerServer) -> void:
-	p.world.showMap(name, p.cell, npcList(), mobList(), floorItemList())
+	p.world.showMap(name, p.cell, npcList(), mobList(), floorItemList(), playerList(p))
 
 func _sendNpc(npcId: String, enabled: bool) -> void:
 	for p in players(): p.world.showNpc(npcId, enabled)
@@ -559,6 +610,36 @@ func _sendMobHit(mobId: int, player: PlayerServer, damage: int, hit: Battle.Hit,
 
 func _sendMobHitMob(mobId: int, targetId: int, damage: int, hit: Battle.Hit, delay: int) -> void:
 	for p in players(): p.world.showMobHitMob(mobId, targetId, damage, hit, delay)
+
+# Só aos outros: o próprio jogador sabe de si pela PlayerSession.
+
+func _sendPlayer(player: PlayerServer) -> void:
+	for p in _others(player): p.world.showPlayer(player.info())
+
+func _sendPlayerLeft(player: PlayerServer) -> void:
+	for p in _others(player): p.world.hidePlayer(player.playerName)
+
+func _sendPlayerMove(cell: Vector2i, player: PlayerServer) -> void:
+	for p in _others(player): p.world.showPlayerMove(player.playerName, cell)
+
+func _sendPlayerVar(varName: String, value: Variant, player: PlayerServer) -> void:
+	if Registry.varDef(varName).scope != Registry.VarScope.PUBLIC: return
+	for p in _others(player): p.world.showPlayerVar(player.playerName, varName, value)
+
+func _sendPlayerEquip(item: int, pos: int, equipped: bool, player: PlayerServer) -> void:
+	for p in _others(player): p.world.showPlayerEquip(player.playerName, item, pos, equipped)
+
+func _sendPlayerSit(sitting: bool, player: PlayerServer) -> void:
+	for p in _others(player): p.world.showPlayerSit(player.playerName, sitting)
+
+func _sendPlayerDeath(player: PlayerServer) -> void:
+	for p in _others(player): p.world.showPlayerDeath(player.playerName)
+
+func _sendPlayerRespawn(player: PlayerServer) -> void:
+	for p in _others(player): p.world.showPlayerRespawn(player.playerName)
+
+func _sendPlayerForm(mobClass: int, player: PlayerServer) -> void:
+	for p in _others(player): p.world.showPlayerForm(player.playerName, mobClass)
 
 func _debug(s: String) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
 

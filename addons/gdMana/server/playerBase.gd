@@ -22,6 +22,8 @@ signal equipChanged(item: int, pos: int, equipped: bool)
 ## O jogador foi levado (warp) ao tile `cell` do mapa `map`, que pode ser o
 ## mesmo de antes. É a deixa do cliente para trocar o mapa e pôr o jogador lá.
 signal warped(map: Map, cell: Vector2i)
+## O jogador entrou andando no tile [param cell] (moveTo).
+signal moved(cell: Vector2i)
 ## O jogador morreu (takeDamage, ou heal até 0): a deixa do cliente para a
 ## ação dead e o aviso de morte, que pede o respawn().
 signal died
@@ -153,7 +155,7 @@ var equipment: Dictionary[int, int] = {}
 
 ## Por onde passam as conversas deste jogador (console, simulador, UI, rede).
 var channel: DialogChannel = ConsoleChannel.new()
-## Por onde o jogador vê o mapa (NPCs, monstros, itens no chão, golpes): o
+## Por onde o jogador vê o mapa (NPCs, monstros, itens no chão, os outros jogadores, golpes): o
 ## WorldView no cliente local. Trocar manda o mapa atual inteiro (Map.sendMap).
 var world := WorldChannel.new():
 	set(value):
@@ -405,10 +407,17 @@ func setVar(varName: String, value: Variant) -> Variant:
 ## As variáveis que vão ao cliente do dono (as que não são só do servidor),
 ## todas, com o padrão.
 func clientVars() -> Dictionary[String, Variant]:
+	return _varsOf([Registry.VarScope.OWNER, Registry.VarScope.PUBLIC])
+
+## As que os outros jogadores também veem.
+func publicVars() -> Dictionary[String, Variant]:
+	return _varsOf([Registry.VarScope.PUBLIC])
+
+func _varsOf(scopes: Array[Registry.VarScope]) -> Dictionary[String, Variant]:
 	var out: Dictionary[String, Variant] = {}
 	for varName in Registry.playerVars:
 		var def := Registry.playerVars[varName]
-		if def.scope != Registry.VarScope.SERVER: out[varName] = vars.get(varName, def.defaultValue)
+		if def.scope in scopes: out[varName] = vars.get(varName, def.defaultValue)
 	return out
 
 func _varDef(varName: String, caller: String) -> Registry.VarDef:

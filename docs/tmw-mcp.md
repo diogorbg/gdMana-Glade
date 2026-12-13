@@ -106,6 +106,11 @@ O cliente só conhece a `PlayerSession`, o `WorldChannel` e o `DialogChannel` (`
 | `showFloorItem`, `hideFloorItem` | `0x009d` (já estava lá), `0x009e` (caiu agora), `0x00a1` |
 | `showPlayerHit`, `showMobHit` | `0x008a` |
 | `showNpcTalk` | `0x008d` com o id do NPC |
+| `showPlayer` | `0x01d8` (o mesmo formato dos seres, mais o nível). O nome se pede com o `0x0094` |
+| `showPlayerMove` | `0x01da`: a origem e o destino, e não cada tile |
+| `hidePlayer`, `showPlayerDeath` | `0x0080`, pelo motivo, como no monstro |
+| `showPlayerSit` | `0x008a`, tipo 2 ou 3 |
+| `showPlayerVar` (a aparência), `showPlayerEquip` | `0x01d7` (o `clif_changelook`) |
 
 **A conversa (`DialogChannel`)**
 
@@ -117,7 +122,7 @@ O cliente só conhece a `PlayerSession`, o `WorldChannel` e o `DialogChannel` (`
 | `showClose` | `0x00b6` → `0x0146` |
 | sem equivalente | digitar número (`0x0142` → `0x0143`) ou texto (`0x01d4` → `0x01d5`) |
 
-**O que as interfaces ainda não cobrem:** outros jogadores (`0x01d8` e `0x01da`: o mesmo formato dos seres, mais o nível), chat (`0x008c`, `0x008d`, `0x008e`), mensagem particular (`0x0096`, `0x0097`), lojas (`0x00c4` a `0x00cb`), troca entre jogadores (`0x00e4` a `0x00f0`), emotes (`0x00bf`, `0x00c0`) e a lista de quem está online (`0x0210`, `0x0211`).
+**O que as interfaces ainda não cobrem:** chat (`0x008c`, `0x008d`, `0x008e`), mensagem particular (`0x0096`, `0x0097`), lojas (`0x00c4` a `0x00cb`), troca entre jogadores (`0x00e4` a `0x00f0`), emotes (`0x00bf`, `0x00c0`) e a lista de quem está online (`0x0210`, `0x0211`).
 
 **Quem é o ser:** NPCs e monstros chegam pelos mesmos pacotes, e a diferença é o campo `species`. O tmw-mcp trata 1002 ou mais como monstro e 45 como warp (`monsters.py`). O nome do monstro vem do `monsters.xml`; o dos outros se pede com `0x0094` (resposta em `0x0095`).
 

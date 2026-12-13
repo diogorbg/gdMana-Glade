@@ -19,7 +19,7 @@ Não há cena principal (`run/main_scene`) configurada: cada cena de teste é ex
 | `docs/comandos.md` | Todos os comandos dos scripts, com o equivalente no eAthena ("gdMana × eAthena" e "Exclusivos do gdMana") |
 | `docs/gdmana.md` | NPCs e o módulo: mapa, warp, toque, canal e caixa de diálogo, páginas em Markdown, API de diálogo e menus, quests, tradução, inventário, equipamento, status, uso de item |
 | `docs/cenas-de-teste.md` | O que cada cena de teste faz e como dirigi-la no headless (`testePraiaPorto`, `testeRede`, `testeDialogo`...) |
-| `docs/cliente-tmwBr.md` | Mana GlaDe (`addons/manaGlade/`): `TmwData`, `TmxMap`, `TmwSprite` e a tinta, `TmwBeing`/`TmwMob`/`TmwNpc`, `TmwPlayer`, `TmwItems`, o `TmwWorld` (o mundo na tela), o `TmwControl` (os comandos do jogador), o `TmwClient` (a cena que junta tudo), a interface (`ui/`), o fade e os textos no mapa |
+| `docs/cliente-tmwBr.md` | Mana GlaDe (`addons/manaGlade/`): `TmwData`, `TmxMap`, `TmwSprite` e a tinta, `TmwBeing`/`TmwMob`/`TmwNpc`/`TmwOtherPlayer`, `TmwPlayer` e o visual dele (`TmwAvatar`), `TmwItems`, o `TmwWorld` (o mundo na tela), o `TmwControl` (os comandos do jogador), o `TmwClient` (a cena que junta tudo), a interface (`ui/`), o fade e os textos no mapa |
 | `docs/combate.md` | Monstros e combate do gdMana (`Mob`, `MobSpawnNode`, `MobStatus`, `MobRes`, `Battle`, `PlayerCombat`) |
 | `docs/dados.md` | `items.tsv`, `skills.tsv`, `skillCasts.tsv` e `mobs.tsv`: colunas, novo item, novo campo de item, nova skill; NPCs do TMW-BR |
 | `docs/ferramentas.md` | Plugins de editor: `tsvEditor` (aba TSV, tipos das colunas) e `gdManaTools` (importador de itens, POT) |

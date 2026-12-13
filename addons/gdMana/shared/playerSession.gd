@@ -236,11 +236,16 @@ func setItem(item: int, amount: int) -> void:
 	itemChanged.emit(item, amount)
 
 func setEquip(item: int, pos: int, equipped: bool) -> void:
+	changeEquipment(equipment, item, pos, equipped)
+	equipChanged.emit(item, pos, equipped)
+
+## Põe (ou tira) o item nas posições [param pos] do [param worn] (o item de cada
+## bit de ItemRes.Loc). O WorldView também usa, nos outros jogadores.
+static func changeEquipment(worn: Dictionary, item: int, pos: int, equipped: bool) -> void:
 	for bit: int in ItemRes.Loc.values():
 		if not pos & bit: continue
-		if equipped: equipment[bit] = item
-		elif equipment.get(bit, 0) == item: equipment.erase(bit)
-	equipChanged.emit(item, pos, equipped)
+		if equipped: worn[bit] = item
+		elif worn.get(bit, 0) == item: worn.erase(bit)
 
 func setSkill(skill: int, level: int) -> void:
 	if level > 0: skills[skill] = level

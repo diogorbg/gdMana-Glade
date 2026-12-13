@@ -4,7 +4,7 @@ Cada cena roda sozinha (F6 no editor; não há `run/main_scene`). Os comandos ge
 
 ## `testes/rodarTodos.sh`: as automáticas em paralelo
 
-`bash testes/rodarTodos.sh` roda no headless, ao mesmo tempo, as cenas que saem sozinhas (`testeGodette`, `testePagina`, `testeSalvar`, `testeInventario`, `testeLoja`, `testeMagias`, `testeMobs`, `testeChat`, `testeSemServidor` e `testeCliente`) e mostra, por cena, o tempo e o resumo dela, os avisos de vazamento na saída e se o `git status` mudou (reimportação). Leva o tempo da mais lenta, a `testeCliente` (uns 30 s). Com nomes, roda só as que os contêm (`bash testes/rodarTodos.sh godette mobs`, sem diferenciar maiúsculas). `GODOT=<binário>` troca o executável. Os logs ficam numa pasta temporária, cujo caminho aparece no fim. Sai com 1 se alguma cena falhar ou terminar sem o resumo. Cena nova que sai sozinha entra na lista `TODAS` do script.
+`bash testes/rodarTodos.sh` roda no headless, ao mesmo tempo, as cenas que saem sozinhas (`testeGodette`, `testePagina`, `testeSalvar`, `testeInventario`, `testeLoja`, `testeMagias`, `testeMobs`, `testeChat`, `testeJogadores`, `testeSemServidor` e `testeCliente`) e mostra, por cena, o tempo e o resumo dela, os avisos de vazamento na saída e se o `git status` mudou (reimportação). Leva o tempo da mais lenta, a `testeCliente` (uns 30 s). Com nomes, roda só as que os contêm (`bash testes/rodarTodos.sh godette mobs`, sem diferenciar maiúsculas). `GODOT=<binário>` troca o executável. Os logs ficam numa pasta temporária, cujo caminho aparece no fim. Sai com 1 se alguma cena falhar ou terminar sem o resumo. Cena nova que sai sozinha entra na lista `TODAS` do script.
 
 ## Erros esperados
 
@@ -66,6 +66,10 @@ Abre a `testePraiaPorto` num `SubViewport` e joga com eventos de mouse e de tecl
 ## `testes/testeChat.tscn`: o chat do servidor
 
 Quatro jogadores em dois mapas: quem lê cada canal, a magia pela palavra, o anti-flood e o que é recusado (`docs/gdmana.md`, "Chat"). Sai sozinha. A janela do chat é conferida na `testeSemServidor`.
+
+## `testes/testeJogadores.tscn`: os outros jogadores
+
+O Ivo, com um `TmwClient`, vê a Bia, que só existe no servidor: entrar, andar, se vestir, sentar, lutar (com a adaga e com o arco), a forma de monstro, morrer, o warp e sair do jogo. Confere também o que a Bia recebe do Ivo. No headless, sai sozinha, em uns 20 s. No editor (F6), depois do roteiro a Bia fica passeando, sentando e trocando de cabelo, e dá para andar com o Ivo ao lado dela.
 
 ## `testes/testeSemServidor.tscn`: o cliente sem o servidor
 

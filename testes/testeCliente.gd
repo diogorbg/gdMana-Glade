@@ -322,8 +322,18 @@ func _conversa() -> void:
 	await levar(Vector2i(62, 40))
 	var fred := npcDe('fred')
 	var tileFred: Vector2i = cliente.map.cellAt(fred.position)
+	# outro jogador em cima do NPC não pode tirar o clique dele
+	var intrometido := PlayerServer.new()
+	intrometido.playerName = 'Intrometido'
+	intrometido.cell = tileFred
+	servidor().add_child(intrometido)
+	await quadros(2)
+	var naFrente := cliente.world.players['Intrometido']
+	await mouse(naTela(fred.bodyCenter()))
+	checa(naFrente.position == fred.position and fred.hovered and not naFrente.hovered, 'com outro jogador no mesmo tile, o mouse pega o NPC')
 	await cliqueNo(fred)
 	checa(await ate(func() -> bool: return p1.currentNpc != null), 'o clique no NPC vai até ele e conversa')
+	intrometido.queue_free()
 	checa(Map.distance(p1.cell, tileFred) <= 2, 'conversa a até 2 tiles (%s, %s)' % [p1.cell, tileFred])
 	checa(box.visible, 'a caixa abre')
 	var onde := p1.cell
@@ -484,7 +494,7 @@ func _revide() -> void:
 func _sentar() -> void:
 	print('== Sentar ==')
 	await levar(CAMPO)
-	var corpo := cliente.player.body
+	var corpo := cliente.player.avatar.body
 	var volta := func() -> int:
 		p1.hp = 1
 		p1._hpSub = 0
@@ -516,7 +526,7 @@ func _sentar() -> void:
 	for lado: String in ['up', 'right', 'down', 'left']:
 		Input.action_press('move_' + lado)
 		await quadros(3)
-		viradas.append(jogador.direction)
+		viradas.append(jogador.avatar.direction)
 		if lado != 'left': Input.action_release('move_' + lado)
 	checa(','.join(viradas) == 'up,right,down,left' and p1.sitting and corpo.action == 'sit' and jogador.position == antes,
 			'com o X segurado, as setas só viram %s' % [viradas])
@@ -613,7 +623,7 @@ func _itens() -> void:
 	checa(itemDe(id) != null, 'o item aparece no chão')
 	var fantasma := itemDe(id).get_node_or_null('ghost') as CanvasItem
 	checa(fantasma != null and fantasma.z_index > 0 and fantasma.material == TmwGhost.MATERIAL, 'com o fantasma por cima do cenário')
-	var doCorpo := cliente.player.body._ghost as TmwGhost
+	var doCorpo := cliente.player.avatar.body._ghost as TmwGhost
 	checa(doCorpo.is_visible_in_tree() and doCorpo.z_index > 0, 'e o jogador também tem o dele')
 	await cliqueNo(itemDe(id))
 	checa(await ate(func() -> bool: return p1.items.get(Item.flecha, 0) == antes + 2), 'o clique vai até ele e pega')
@@ -676,7 +686,7 @@ func _inventario() -> void:
 	await quadros(2)
 	checa(p1.isEquipped(Item.adaga), 'o clique equipa a adaga')
 	checa('[E]' in lista.get_item_text(_linha(lista, Item.adaga)), 'ela fica marcada na lista')
-	checa(cliente.player.get('_items').values().has(Item.adaga), 'e vai para a camada do jogador')
+	checa(cliente.player.avatar._items.values().has(Item.adaga), 'e vai para a camada do jogador')
 	_clicarItem(lista, Item.adaga)
 	await quadros(2)
 	checa(not p1.isEquipped(Item.adaga), 'o clique de novo tira')
@@ -860,7 +870,7 @@ func _magia() -> void:
 	await cliqueNo(mobDe(mob.id), MOUSE_BUTTON_LEFT, true)
 	await tecla(KEY_R)
 	cliente.shortcuts.clearSlot(9)
-	var jogador := cliente.player
+	var jogador := cliente.player.avatar
 	var sprite: String = TmwMob.infoOf(VERME).sprites[0][0]
 	checa(p1.transformMob == VERME and jogador.form == VERME, 'no Verme selecionado: a forma dele')
 	checa(not jogador.body.visible and not jogador.hair.visible
@@ -1062,13 +1072,13 @@ func _morte() -> void:
 	p1.takeDamage(99999)
 	await quadros(2)
 	var aviso := da('DeathNotice') as Control
-	checa(aviso.visible and cliente.player.dead, 'o jogador deita e o aviso aparece')
+	checa(aviso.visible and cliente.player.avatar.dead, 'o jogador deita e o aviso aparece')
 	var onde := p1.cell
 	await clique(doTile(CAMPO + Vector2i(-4, 0)))
 	await segundos(0.4)
 	checa(p1.cell == onde, 'morto, não anda')
 	await acao('ui_accept')
-	checa(not p1.isDead() and not aviso.visible and not cliente.player.dead, 'o botão Reviver (pelo ui_accept) revive')
+	checa(not p1.isDead() and not aviso.visible and not cliente.player.avatar.dead, 'o botão Reviver (pelo ui_accept) revive')
 	checa(p1.hp < p1.maxHp and mostra('StatusBars', 'Vida %d/' % p1.hp), 'com metade da vida')
 	checa(await ate(func() -> bool: return mapaNaTela() == '007-4'), 'e leva ao hospital (%s)' % mapaNaTela())
 	await segundos(0.5)

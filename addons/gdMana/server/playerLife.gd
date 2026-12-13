@@ -144,6 +144,13 @@ func fromData(data: Dictionary) -> bool:
 	saveCell = data.get('saveCell', saveCell)
 	return true
 
+## O jogador como os outros do mapa o recebem (Map.playerList; o clif_set0078):
+## {name, cell, female, vars (as públicas, com a aparência), equipment, sitting,
+## dead, transformMob}, com os nomes da PlayerSession.
+func info() -> Dictionary:
+	return {'name': playerName, 'cell': cell, 'female': isFemale(), 'vars': publicVars(),
+		'equipment': equipment.duplicate(), 'sitting': sitting, 'dead': isDead(), 'transformMob': transformMob}
+
 ## Se os monstros ignoram o jogador agora (ver invincibleUntil).
 func isInvincible() -> bool:
 	return Time.get_ticks_msec() < invincibleUntil
@@ -300,11 +307,14 @@ func warp(mapId: String, x: int, y: int) -> bool:
 		return false
 	var servants: Array[Mob] = []
 	if from and to != from: servants = from.servantsOf(self)
+	# antes do reparent, que já mostra o jogador aos outros do mapa novo
+	cell = to.landingCell(Vector2i(x, y))
 	if to != from:
 		_forgetOtherCopies()
 		_touchedNpc = ''
 		reparent(to, false)
-	cell = to.landingCell(Vector2i(x, y))
+	else:
+		to.playerEntered.emit(self)
 	if cell != Vector2i(x, y):
 		debugVar('warp: (%d, %d) de %s é parede, fora do mapa ou o (0, 0): %s foi para %s.' % [x, y, to.name, playerName, cell])
 	# o clif_parse_LoadEndAck, quando o cliente termina de carregar o mapa

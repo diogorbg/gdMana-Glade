@@ -426,6 +426,7 @@ func moveTo(to: Vector2i) -> void:
 	_movedAt = Time.get_ticks_msec()
 	endInvincible()
 	stand()
+	moved.emit(cell)
 	if shop and map and not map.isNpcNear(shop.npcId, cell): closeShop()
 	var node := map.touchAt(to) if map else null
 	if not node:

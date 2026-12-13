@@ -11,7 +11,7 @@ class_name WorldView extends WorldChannel
 ## cópias dos dicionários: local, o mesmo vai a todos os jogadores do mapa.
 
 ## Chegou ao tile [param cell] do mapa [param mapId] (o mesmo de antes, no warp
-## dentro dele). Os dados (npcs, mobs, floorItems) já são os de lá.
+## dentro dele). Os dados (npcs, mobs, floorItems, players) já são os de lá.
 signal mapEntered(mapId: String, cell: Vector2i)
 signal npcChanged(npcId: String, enabled: bool)
 signal npcTalked(npcId: String, text: String)
@@ -24,6 +24,16 @@ signal mobDied(mobId: int)
 signal playerHitMob(playerName: String, mobId: int, damage: int, hit: Hit, delay: int)
 signal mobHitPlayer(mobId: int, playerName: String, damage: int, hit: Hit, delay: int)
 signal mobHitMob(mobId: int, targetId: int, damage: int, hit: Hit, delay: int)
+## Outro jogador entrou no mapa, ou foi levado a outro tile dele.
+signal playerAppeared(info: Dictionary)
+signal playerLeft(playerName: String)
+signal playerMoved(playerName: String, cell: Vector2i)
+signal playerVarChanged(playerName: String, varName: String, value: Variant)
+signal playerEquipChanged(playerName: String, item: int, pos: int, equipped: bool)
+signal playerSitChanged(playerName: String, sitting: bool)
+signal playerDied(playerName: String)
+signal playerRespawned(playerName: String)
+signal playerTransformChanged(playerName: String, mobClass: int)
 
 var mapId := ''
 ## Os NPCs com aparência, pelo id: {id, name, sprite, cell, enabled}.
@@ -36,9 +46,12 @@ var npcs: Dictionary[String, Dictionary] = {}
 var mobs: Dictionary[int, Dictionary] = {}
 ## Os itens no chão, pelo id: {id, item, amount, cell, sub}.
 var floorItems: Dictionary[int, Dictionary] = {}
+## Os outros jogadores, pelo nome: {name, cell, female, vars, equipment, sitting,
+## dead, transformMob}, sempre como estão agora (o cell é o último tile).
+var players: Dictionary[String, Dictionary] = {}
 
 func showMap(newMapId: String, cell: Vector2i, npcList: Array[Dictionary], mobList: Array[Dictionary],
-		floorItemList: Array[Dictionary]) -> void:
+		floorItemList: Array[Dictionary], playerList: Array[Dictionary]) -> void:
 	mapId = newMapId
 	npcs.clear()
 	for info in npcList: npcs[info.id] = info.duplicate()
@@ -46,6 +59,8 @@ func showMap(newMapId: String, cell: Vector2i, npcList: Array[Dictionary], mobLi
 	for info in mobList: mobs[info.id] = info.duplicate()
 	floorItems.clear()
 	for info in floorItemList: floorItems[info.id] = info.duplicate()
+	players.clear()
+	for info in playerList: players[info.name] = info.duplicate(true)
 	mapEntered.emit(mapId, cell)
 
 func showNpc(npcId: String, enabled: bool) -> void:
@@ -74,6 +89,44 @@ func showMobWalk(mobId: int, path: Array[Vector2i]) -> void:
 func showMobDeath(mobId: int) -> void:
 	mobs.erase(mobId)
 	mobDied.emit(mobId)
+
+func showPlayer(info: Dictionary) -> void:
+	players[info.name] = info.duplicate(true)
+	playerAppeared.emit(info)
+
+func hidePlayer(playerName: String) -> void:
+	if players.erase(playerName): playerLeft.emit(playerName)
+
+func showPlayerMove(playerName: String, cell: Vector2i) -> void:
+	if _setPlayer(playerName, 'cell', cell): playerMoved.emit(playerName, cell)
+
+func showPlayerVar(playerName: String, varName: String, value: Variant) -> void:
+	if playerName not in players: return
+	players[playerName].vars[varName] = value
+	playerVarChanged.emit(playerName, varName, value)
+
+func showPlayerEquip(playerName: String, item: int, pos: int, equipped: bool) -> void:
+	if playerName not in players: return
+	PlayerSession.changeEquipment(players[playerName].equipment, item, pos, equipped)
+	playerEquipChanged.emit(playerName, item, pos, equipped)
+
+func showPlayerSit(playerName: String, sitting: bool) -> void:
+	if _setPlayer(playerName, 'sitting', sitting): playerSitChanged.emit(playerName, sitting)
+
+func showPlayerDeath(playerName: String) -> void:
+	if _setPlayer(playerName, 'dead', true): playerDied.emit(playerName)
+
+func showPlayerRespawn(playerName: String) -> void:
+	if _setPlayer(playerName, 'dead', false): playerRespawned.emit(playerName)
+
+func showPlayerForm(playerName: String, mobClass: int) -> void:
+	if _setPlayer(playerName, 'transformMob', mobClass): playerTransformChanged.emit(playerName, mobClass)
+
+## Devolve false (e o aviso se perde) se o jogador não está no mapa.
+func _setPlayer(playerName: String, key: String, value: Variant) -> bool:
+	if playerName not in players: return false
+	players[playerName][key] = value
+	return true
 
 func showPlayerHit(playerName: String, mobId: int, damage: int, hit: Hit, delay: int) -> void:
 	playerHitMob.emit(playerName, mobId, damage, hit, delay)

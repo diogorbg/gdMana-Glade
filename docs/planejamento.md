@@ -6,15 +6,14 @@ O que falta fazer, uma linha por tarefa. O feito fica nos outros docs e no git; 
 
 Hoje o gdMana roda um mundo inteiro **num processo só**: o jogador do mesmo processo anda, conversa, luta, ganha nível e salva. Para virar um servidor onde várias pessoas jogam juntas, falta, nesta ordem:
 
-1. [ ] **Ver os outros jogadores.** O `WorldChannel` só mostra NPCs, monstros e itens no chão. Faltam os jogadores do mapa: entrar e sair, andar, aparência e equipamento, sentar, golpes, morte.
-2. [ ] **A sessão e o mundo pela rede.** Só a conversa vai pela rede (`NetDialog`). Falta uma `PlayerSession` e um `WorldChannel` pelo ENet, com as filas por módulo, a tabela de tipos e a `PROTOCOL_VERSION` (`docs/rede.md`).
-3. [ ] **Um servidor de verdade.** O `Server` (`addons/gdMana/server/server.gd`) está vazio. Falta: conta e senha (PBKDF2 no formato do ML; `docs/SEGURANCA.local.md`), criar e escolher personagem, entrar no mapa salvo (`player.loadedMap`), a queda e o logout (`cancelTalk`), salvar no `SqlitePlayerStore` no login, no logout e de tempos em tempos, AFK e servidor headless.
-4. [ ] **Não confiar no cliente.** O `moveTo` conferir se o tile é vizinho do anterior e a velocidade (hoje um cliente alterado se teleporta), um intervalo mínimo por pedido e um tamanho máximo por mensagem.
-5. [ ] **Chat** (`docs/gdmana.md`, "Chat"): funciona no mesmo processo. Faltam ir pela rede, calar e ignorar um jogador, e a fala sobre a cabeça (depois do item 1).
-6. [ ] **Lojas** (`docs/gdmana.md`, "Lojas"): as do 007 e do 007-4 já vendem; faltam os 4 itens do Nestor que o `items.tsv` não tem (1201, 3223, 656 e 603) e as lojas pela rede.
-7. [ ] **Troca entre jogadores**, salvando os dois lados juntos (`saveMany`), como toda passagem de item entre jogadores (o item largado por um e pego por outro também): com cada um salvo numa hora, uma queda entre os dois saves duplica.
-8. [ ] **Separar cliente e servidor na exportação**: os autoloads `db` e `server` (hoje quebram o preset do cliente), a cena do mapa em duas camadas (`<mapa>.tscn` compartilhada e `<mapa>_npcs.tscn` só do servidor), os itens em público (nome, ícone) e privado (scripts, drops), e os presets conferidos em `.zip` (o do servidor com o filtro `server-data/pages/*.md`). Manter o modo "tudo junto" (listen server).
-9. [ ] **Mapa sem jogador dorme** (o `mob_ai_lazy`; hoje pensa a cada 100 ms) e **área de interesse** (mandar só o que está perto): com todos os mapas carregados, o custo cresce com o tamanho do mundo, e não com os jogadores.
+1. [ ] **A sessão e o mundo pela rede.** Só a conversa vai pela rede (`NetDialog`). Falta uma `PlayerSession` e um `WorldChannel` pelo ENet, com as filas por módulo, a tabela de tipos e a `PROTOCOL_VERSION` (`docs/rede.md`).
+2. [ ] **Um servidor de verdade.** O `Server` (`addons/gdMana/server/server.gd`) está vazio. Falta: conta e senha (PBKDF2 no formato do ML; `docs/SEGURANCA.local.md`), criar e escolher personagem, entrar no mapa salvo (`player.loadedMap`), a queda e o logout (`cancelTalk`), salvar no `SqlitePlayerStore` no login, no logout e de tempos em tempos, AFK e servidor headless.
+3. [ ] **Não confiar no cliente.** O `moveTo` conferir se o tile é vizinho do anterior e a velocidade (hoje um cliente alterado se teleporta), um intervalo mínimo por pedido e um tamanho máximo por mensagem.
+4. [ ] **Chat** (`docs/gdmana.md`, "Chat"): funciona no mesmo processo. Faltam ir pela rede, calar e ignorar um jogador, e a fala sobre a cabeça.
+5. [ ] **Lojas** (`docs/gdmana.md`, "Lojas"): as do 007 e do 007-4 já vendem; faltam os 4 itens do Nestor que o `items.tsv` não tem (1201, 3223, 656 e 603) e as lojas pela rede.
+6. [ ] **Troca entre jogadores**, salvando os dois lados juntos (`saveMany`), como toda passagem de item entre jogadores (o item largado por um e pego por outro também): com cada um salvo numa hora, uma queda entre os dois saves duplica.
+7. [ ] **Separar cliente e servidor na exportação**: os autoloads `db` e `server` (hoje quebram o preset do cliente), a cena do mapa em duas camadas (`<mapa>.tscn` compartilhada e `<mapa>_npcs.tscn` só do servidor), os itens em público (nome, ícone) e privado (scripts, drops), e os presets conferidos em `.zip` (o do servidor com o filtro `server-data/pages/*.md`). Manter o modo "tudo junto" (listen server).
+8. [ ] **Mapa sem jogador dorme** (o `mob_ai_lazy`; hoje pensa a cada 100 ms) e **área de interesse** (mandar só o que está perto): com todos os mapas carregados, o custo cresce com o tamanho do mundo, e não com os jogadores.
 
 Depois disso o servidor funciona, e o resto abaixo é o jogo ficar completo.
 
@@ -44,19 +43,18 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 - [ ] Grupo (o `party.conf` do 007-4) e armazém.
 - [ ] Os itens que os drops do `mobs.tsv` citam e o `items.tsv` não tem (136, do `item_db.txt` do TMW-BR, como o 1198, a Alma de JackO): cada morte avisa (`Mob: o drop ... não está na tabela de itens`) e o drop não cai.
 - [ ] Variáveis do jogador (`docs/gdmana.md`, "Variáveis do jogador"):
-	- O escopo público ainda só chega ao dono: passa pelo `WorldChannel` quando os outros jogadores aparecerem na tela.
 	- Ver se as quests (escopo servidor) e as skills (dono) viram variáveis, com os atalhos tipados (`getq`, `getSkillLv`) como fachadas que validam o id, ou ficam à parte. Skill e item mantêm as tabelas, porque o motor os lê.
 
 ## Habilidades e magias
 
 - [ ] Pontos de habilidade: regra do jogo, por variável e NPC (no TMW-BR, os mestres e o `QUEST_Classe`; no tmw.org, um ponto a cada job, `pc_checkjoblevelup`). A profissão, se houver, sobe na recompensa da morte do monstro (`docs/combate.md`, "Recompensa").
 - [ ] A dica Skill info não apareceu no editor
-- [ ] Outro jogador como alvo da magia no cliente: depende de "Ver os outros jogadores".
+- [ ] Outro jogador como alvo da magia no cliente (já dá para selecioná-lo, e a sessão já leva o nome dele no `castSpell`; o `TmwControl` ainda só manda o monstro).
 - [ ] Os outros comandos do `effect` (`scStart`, `injure`, `warp`), o `require` que vê o alvo, o `matk` e salvar a recarga.
 - [ ] Os grimórios (3207 a 3212): portar o `openGrimorium`. As classes vêm dos mestres (NPCs a portar).
-- [ ] **Versipellis** (`#versi`, do druida): copiar a forma de um monstro, que acaba com o tempo, com a morte ou depois de perder uma certa quantia de vida. O servidor já faz (`docs/dados.md`, `skillCasts.tsv`), e o jogador se vê como o monstro (`docs/cliente-tmwBr.md`, "Jogador"); para os outros o verem, depende de "Ver os outros jogadores".
+- [ ] **Versipellis** (`#versi`, do druida): copiar a forma de um monstro, que acaba com o tempo, com a morte ou depois de perder uma certa quantia de vida. O servidor já faz (`docs/dados.md`, `skillCasts.tsv`), e todos o veem como o monstro (`docs/cliente-tmwBr.md`, "O visual do jogador").
 	- Jogo: limitar pelo nível do monstro (o `lv`), quando o `require` vir o alvo; e os atributos da skill (o `stats`, hoje vazio).
-	- Cliente: o `TmwPlayer` com o visual do `TmwMob` enquanto dura. No protocolo do TMW, conferir como vai o disfarce (a classe do ser trocada pelo id do monstro?).
+	- No protocolo do TMW, conferir como vai o disfarce (a classe do ser trocada pelo id do monstro?).
 - [ ] **Vinculum** (`#vincu`, do druida, a única skill dos companheiros): capturar um monstro num ovo, que depois se usa para chamá-lo como companheiro (já feito: `docs/combate.md`, "Servos"). A magia simula um golpe no monstro, sem tirar vida. Se o dano simulado o mataria, ele é capturado, e o druida ganha o ovo dele: o primeiro é o Ovo de Abelha (`Item.ovoAbelha`, 9049). Se não mataria, nada acontece, e é preciso enfraquecer o monstro antes.
 	- **A captura é uma morte** em tudo, menos na animação: o dano simulado entra no `takeDamage` do druida (só a vida que faltava), e a exp de todos que bateram, os drops do maior dano, as contagens de caça, o evento de morte (de quem matou: o druida) e o renascimento do spawn ficam como estão (`docs/combate.md`, "Recompensa"). Assim, quem lutou não perde nada para o druida que chegou no fim.
 	- Falta: o golpe simulado (o `Battle` do druida, sem aplicar), os ovos dos outros monstros (id = 8000 + a classe), o ovo com o inventário cheio, a animação de captura no cliente (um sinal ao lado do `mobDied`) e o que não se captura (servos; talvez chefes e monstros de evento).
@@ -85,11 +83,11 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 
 ## Cliente oficial do TMW (protocolo tmwAthena)
 
-O jogador conecta no gdMana com o ManaVerse sem perceber a diferença (`docs/tmw-mcp.md`; referência: `tools/protocol.py` do tmwa): login, personagem e mapa → andar e ver os outros → chat → NPC pelo `TmwaChannel` → inventário, itens e warp → monstros e combate. Depende dos itens 1 a 3 de "Para o gdMana ser funcional".
+O jogador conecta no gdMana com o ManaVerse sem perceber a diferença (`docs/tmw-mcp.md`; referência: `tools/protocol.py` do tmwa): login, personagem e mapa → andar e ver os outros → chat → NPC pelo `TmwaChannel` → inventário, itens e warp → monstros e combate. Depende dos itens 1 e 2 de "Para o gdMana ser funcional".
 
 ## Testes
 
-- [ ] `testeCliente`: duas falhas que vão e vêm (passou inteira uma vez em 8/dez/2026, e falhou também no commit de antes das mudanças nas skills): "o item de outro não vem, e avisa" (`testes/testeCliente.gd:493`) e "o nível novo aparece" (`:547`). Descobrir se é tempo de espera ou bug.
+- [ ] `testeCliente`: duas falhas que vão e vêm (passou inteira uma vez em 8/dez/2026, e falhou também no commit de antes das mudanças nas skills): "o item de outro não vem, e avisa" (`testes/testeCliente.gd:669`) e "o nível novo aparece" (`:796`). Descobrir se é tempo de espera ou bug.
 
 ## Depois
 

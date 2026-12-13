@@ -1,7 +1,7 @@
 class_name TmwWorld
 extends Node
-## O que aparece no mapa: um ser por NPC, monstro e item no chão do WorldView,
-## os golpes, as mortes e os textos que pulam, e o jogador (o que ele veste, a
+## O que aparece no mapa: um ser por NPC, monstro, item no chão e outro jogador
+## do WorldView, os golpes, as mortes e os textos que pulam, e o jogador (o que ele veste, a
 ## morte e os avisos dele). Só mostra o que o servidor mandou: o que o
 ## clique faz é do TmwControl, e quem carrega o mapa é o TmwClient. Ver
 ## docs/cliente-tmwBr.md, "O mundo na tela".
@@ -10,13 +10,14 @@ extends Node
 ##   world.build()                  # depois: os seres do mapa novo
 
 ## O [param being] saiu do jogo: o monstro morreu (na tela, ele pode cair um
-## pouco depois) ou o item saiu do chão. Quem o tinha como alvo o esquece.
+## pouco depois), o item saiu do chão ou o outro jogador saiu do mapa. Quem o
+## tinha como alvo o esquece.
 signal beingGone(being: TmwBeing)
 ## Um aviso apareceu em cima do jogador (o TmwClient o guarda no chat). O
 ## [param quiet] é o que se repete muito (a exp): só fica guardado.
 signal noticed(text: String, quiet: bool)
 
-## O monstro que morreu com a flecha do jogador voando cai quando ela chega, ou
+## O monstro que morreu com a flecha de um jogador voando cai quando ela chega, ou
 ## depois deste tempo, em segundos, se ela se perder.
 const DEATH_WAIT := 2.0
 ## Da origem do jogador a mais, para os avisos saírem de cima da cabeça.
@@ -40,12 +41,14 @@ var mapId := ''
 var npcs: Dictionary[String, TmwNpc] = {}
 var mobs: Dictionary[int, TmwMob] = {}
 var floorItems: Dictionary[int, TmwFloorItem] = {}
+## Os outros jogadores, pelo nome.
+var players: Dictionary[String, TmwOtherPlayer] = {}
 
 var _session: PlayerSession
 var _view: WorldView
 ## Os que o servidor já matou e ainda não caíram.
 var _dying: Dictionary[TmwMob, bool] = {}
-## Os golpes do jogador cujo dano ainda não apareceu (a flecha voando): a morte
+## Os golpes dos jogadores cujo dano ainda não apareceu (a flecha voando): a morte
 ## do monstro, na tela, espera o último.
 var _pendingHits: Dictionary[TmwMob, int] = {}
 ## Quando (Time.get_ticks_msec) cada monstro golpeou o jogador pela última vez.
@@ -74,15 +77,24 @@ func setup(session: PlayerSession, view: WorldView) -> void:
 	view.playerHitMob.connect(_onPlayerHitMob)
 	view.mobHitPlayer.connect(_onMobHitPlayer)
 	view.mobHitMob.connect(_onMobHitMob)
+	view.playerAppeared.connect(_onPlayerAppeared)
+	view.playerLeft.connect(_onPlayerLeft)
+	view.playerMoved.connect(_onPlayerMoved)
+	view.playerVarChanged.connect(_onPlayerVarChanged)
+	view.playerEquipChanged.connect(_onPlayerEquipChanged)
+	view.playerSitChanged.connect(_onPlayerSitChanged)
+	view.playerDied.connect(_onPlayerDied)
+	view.playerRespawned.connect(_onPlayerRespawned)
+	view.playerTransformChanged.connect(_onPlayerTransformChanged)
 	session.entered.connect(_onEntered)
 	session.statusChanged.connect(_refreshBars.unbind(2))
-	session.equipChanged.connect(player.equip)
-	session.lookChanged.connect(player.setLook)
-	session.transformChanged.connect(player.setForm)
+	session.equipChanged.connect(player.avatar.equip)
+	session.lookChanged.connect(player.avatar.setLook)
+	session.transformChanged.connect(player.avatar.setForm)
 	session.died.connect(player.die)
-	session.respawned.connect(player.revive)
+	session.respawned.connect(player.avatar.revive)
 	session.respawned.connect(_endBattle)
-	session.sitChanged.connect(player.setSitting)
+	session.sitChanged.connect(player.avatar.setSitting)
 	session.expGained.connect(_onExpGained)
 	session.leveledUp.connect(_onLeveledUp)
 	session.pickedUp.connect(_onPickedUp)
@@ -100,7 +112,7 @@ func _process(_delta: float) -> void:
 ## Tira os seres do mapa da tela. Chame antes de carregar outro.
 func clear() -> void:
 	mapId = ''
-	for list: Dictionary in [npcs, mobs, floorItems]:
+	for list: Dictionary in [npcs, mobs, floorItems, players]:
 		for being: TmwBeing in list.values():
 			being.queue_free()
 		list.clear()
@@ -120,6 +132,8 @@ func build() -> void:
 		_onFloorItemAdded(info)
 	for info: Dictionary in _view.mobs.values():
 		_onMobSpawned(info)
+	for info: Dictionary in _view.players.values():
+		_onPlayerAppeared(info)
 
 
 func _onScreen() -> bool:
@@ -135,9 +149,10 @@ func isPresent(being: TmwBeing) -> bool:
 			and not (being is TmwMob and _dying.has(being as TmwMob))
 
 
-## O ser com o mouse em cima (NPC, senão monstro, senão item), ou null.
+## O ser com o mouse em cima (NPC, senão monstro, senão item, senão outro
+## jogador), ou null.
 func beingUnderMouse() -> TmwBeing:
-	for list: Dictionary in [npcs, mobs, floorItems]:
+	for list: Dictionary in [npcs, mobs, floorItems, players]:
 		for being: TmwBeing in list.values():
 			if being.hovered and isPresent(being):
 				return being
@@ -273,7 +288,7 @@ func _onMobWalked(mobId: int, path: Array[Vector2i]) -> void:
 
 
 ## O monstro sai do jogo na hora, mas só cai quando o dano que o matou aparece:
-## com a flecha do jogador voando, quando ela chega.
+## com a flecha de um jogador voando, quando ela chega.
 func _onMobDied(mobId: int) -> void:
 	var mob := _mobOf(mobId)
 	if not mob:
@@ -281,6 +296,8 @@ func _onMobDied(mobId: int) -> void:
 	_dying[mob] = true
 	_hitPlayerAt.erase(mobId)
 	beingGone.emit(mob)
+	for other: TmwOtherPlayer in players.values():
+		other.avatar.stopAttack(mob)
 	if _pendingHits.has(mob):
 		get_tree().create_timer(DEATH_WAIT).timeout.connect(_showDeath.bind(mob))
 	else:
@@ -306,22 +323,26 @@ func _showDeath(mob) -> void:
 
 # --- Golpes -----------------------------------------------------------------
 
-## Um jogador golpeou um monstro: o deste cliente mostra a animação, e o número
-## sai quando o golpe acerta (com arco, quando a flecha chega). O dos outros, na
-## hora.
+## Um jogador golpeou um monstro: ele mostra a animação, e o número sai quando o
+## golpe acerta (com arco, quando a flecha chega). Sem ele na tela, na hora.
 func _onPlayerHitMob(playerName: String, mobId: int, damage: int, hit: WorldChannel.Hit, delay: int) -> void:
 	var mob := _mobOf(mobId)
 	if not mob:
 		return
+	var avatar: TmwAvatar = null
 	if playerName == _session.playerName:
 		_startBattle()
+		avatar = player.avatar
+	elif players.has(playerName):
+		avatar = players[playerName].avatar
+	if avatar:
 		_pendingHits[mob] = _pendingHits.get(mob, 0) + 1
-		player.attack(mob, delay / 1000.0, _showHit.bind(mob, damage, hit))
+		avatar.attack(mob, delay / 1000.0, _showHit.bind(mob, damage, hit))
 	else:
 		_splash(TmwSplashText.ofHit(damage, hit), mob.position)
 
 
-## O golpe do jogador acertou: mostra o número e, se era o último pendente, a
+## O golpe de um jogador acertou: mostra o número e, se era o último pendente, a
 ## morte que esperava por ele.
 func _showHit(mob, damage: int, hit: WorldChannel.Hit) -> void:
 	if not is_instance_valid(mob):
@@ -338,12 +359,16 @@ func _showHit(mob, damage: int, hit: WorldChannel.Hit) -> void:
 
 func _onMobHitPlayer(mobId: int, playerName: String, damage: int, hit: WorldChannel.Hit, delay: int) -> void:
 	var mob := _mobOf(mobId)
-	if playerName != _session.playerName or not mob:
+	if not mob:
 		return
-	_hitPlayerAt[mobId] = Time.get_ticks_msec()
-	_startBattle()
-	mob.attack(player.position, delay / 1000.0)
-	_splash(TmwSplashText.ofHit(damage, hit, true), player.position)
+	var victim: Node2D = player if playerName == _session.playerName else players.get(playerName)
+	if not victim:
+		return
+	if victim == player:
+		_hitPlayerAt[mobId] = Time.get_ticks_msec()
+		_startBattle()
+	mob.attack(victim.position, delay / 1000.0)
+	_splash(TmwSplashText.ofHit(damage, hit, true), victim.position)
 
 
 ## O servo golpeou outro monstro.
@@ -362,23 +387,96 @@ func _splash(splash: TmwSplashText, origin: Vector2) -> void:
 	map.addBeing(splash)
 
 
+# --- Os outros jogadores -----------------------------------------------------
+
+## O outro jogador no mapa da tela, ou null.
+func _otherOf(playerName: String) -> TmwOtherPlayer:
+	return players.get(playerName) if _onScreen() else null
+
+
+## Entrou no mapa, ou o warp o levou a outro tile dele.
+func _onPlayerAppeared(info: Dictionary) -> void:
+	if not _onScreen():
+		return
+	var other := _otherOf(info.name)
+	if not other:
+		other = TmwOtherPlayer.new()
+		other.playerName = info.name
+		other.name = 'player_%s' % info.name
+		map.addBeing(other)
+		players[info.name] = other
+	other.avatar.wear(info.female, info.vars, info.equipment)
+	other.avatar.setForm(info.transformMob)
+	other.avatar.setSitting(info.sitting)
+	other.place(map.cellCenter(info.cell))
+	if info.dead:
+		other.die()
+	elif other.avatar.dead:
+		other.avatar.revive()
+
+
+func _onPlayerLeft(playerName: String) -> void:
+	var other := _otherOf(playerName)
+	if not other:
+		return
+	players.erase(playerName)
+	other.avatar.endAttack()  # antes de sumir: o dano do golpe que já saiu ainda aparece
+	other.visible = false
+	beingGone.emit(other)
+	other.queue_free()
+
+
+func _onPlayerMoved(playerName: String, cell: Vector2i) -> void:
+	var other := _otherOf(playerName)
+	if other:
+		other.stepTo(map.cellCenter(cell))
+
+
+func _onPlayerVarChanged(playerName: String, varName: String, value: Variant) -> void:
+	var other := _otherOf(playerName)
+	var type: Variant = PlayerSession.LOOK_VARS.find_key(varName)
+	if other and type != null:
+		other.avatar.setLook(type, value)
+
+
+func _onPlayerEquipChanged(playerName: String, item: int, pos: int, equipped: bool) -> void:
+	var other := _otherOf(playerName)
+	if other:
+		other.avatar.equip(item, pos, equipped)
+
+
+func _onPlayerSitChanged(playerName: String, sitting: bool) -> void:
+	var other := _otherOf(playerName)
+	if other:
+		other.avatar.setSitting(sitting)
+
+
+func _onPlayerDied(playerName: String) -> void:
+	var other := _otherOf(playerName)
+	if other:
+		other.die()
+
+
+func _onPlayerRespawned(playerName: String) -> void:
+	var other := _otherOf(playerName)
+	if other:
+		other.avatar.revive()
+
+
+func _onPlayerTransformChanged(playerName: String, mobClass: int) -> void:
+	var other := _otherOf(playerName)
+	if other:
+		other.avatar.setForm(mobClass)
+
+
 # --- O jogador --------------------------------------------------------------
 
 ## O estado do jogador chegou: mostra o que ele é e veste (o resto vem pelo
 ## equipChanged).
 func _onEntered() -> void:
-	player.gender = 'female' if _session.female else 'male'
-	for type in PlayerSession.LOOK_VARS:
-		if PlayerSession.LOOK_VARS[type] in _session.vars:
-			player.setLook(type as PlayerSession.Look, _session.getLook(type))
-	var positions: Dictionary[int, int] = {}
-	for loc in _session.equipment:
-		var item := _session.equipment[loc]
-		positions[item] = positions.get(item, 0) | loc
-	for item in positions:
-		player.equip(item, positions[item])
-	player.setForm(_session.transformMob)
-	player.setSitting(_session.sitting)
+	player.avatar.wear(_session.female, _session.vars, _session.equipment)
+	player.avatar.setForm(_session.transformMob)
+	player.avatar.setSitting(_session.sitting)
 	_refreshBars()
 
 

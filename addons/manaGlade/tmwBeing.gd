@@ -1,7 +1,7 @@
 @abstract
 class_name TmwBeing
 extends Node2D
-## O que os seres do mapa no cliente (TmwNpc, TmwMob e TmwFloorItem) têm em comum: o nome,
+## O que os seres do mapa no cliente (TmwNpc, TmwMob, TmwOtherPlayer e TmwFloorItem) têm em comum: o nome,
 ## que aparece com o mouse em cima, o destaque, a marca de seleção embaixo do
 ## pé e a área do mouse. A origem é o centro do tile (onde o ser anda), e o pé
 ## fica um pouco abaixo ([method foot]).
@@ -107,6 +107,7 @@ func _setupBeing(rect: Rect2) -> void:
 	_area.mouse_exited.connect(_hover.bind(false))
 	get_viewport().physics_object_picking = true
 	get_viewport().physics_object_picking_first_only = true
+	get_viewport().physics_object_picking_sort = true  # o z_index da área desempata
 	_updatePickable()
 
 

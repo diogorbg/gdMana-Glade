@@ -66,7 +66,7 @@ class SessaoFalsa extends PlayerSession:
 		if mapa == '007':
 			mobs.append({'id': 1, 'mobClass': VERME, 'cell': tile + Vector2i(4, 0), 'speed': 400,
 					'path': [] as Array[Vector2i], 'aggressive': false})
-		mundo.showMap(mapa, tile, npcs, mobs, [] as Array[Dictionary])
+		mundo.showMap(mapa, tile, npcs, mobs, [] as Array[Dictionary], [] as Array[Dictionary])
 
 	func moveTo(cell: Vector2i) -> void: tile = cell
 
@@ -732,14 +732,14 @@ func _sentar() -> void:
 	await quadros(5)
 	apertar(KEY_X)
 	await quadros(2)
-	checa(sessao.sitting and jogador.body.action == 'sit' and not jogador.isFollowingPath(), 'o X para o jogador e senta')
+	checa(sessao.sitting and jogador.avatar.body.action == 'sit' and not jogador.isFollowingPath(), 'o X para o jogador e senta')
 	apertar(KEY_X)
 	await quadros(2)
-	checa(not sessao.sitting and jogador.body.action == 'stand', 'e levanta')
+	checa(not sessao.sitting and jogador.avatar.body.action == 'stand', 'e levanta')
 	apertar(KEY_X)
 	cliente.control.walkTo(INICIO)
 	await quadros(2)
-	checa(not sessao.sitting and jogador.body.action == 'walk', 'andar também levanta')
+	checa(not sessao.sitting and jogador.avatar.body.action == 'walk', 'andar também levanta')
 	checa(await ate(func() -> bool: return sessao.tile == INICIO and not jogador.isFollowingPath()), 'e ele segue o caminho')
 
 
