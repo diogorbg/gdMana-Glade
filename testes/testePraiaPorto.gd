@@ -146,6 +146,7 @@ func _ready() -> void:
 	else:
 		cliente.shortcutsFile = ''
 		cliente.mobsFile = ''
+		cliente.ignoredFile = ''
 		cliente.windowsFile = ''
 		cliente.optionsFile = ''
 	if ARG_REDE in OS.get_cmdline_user_args():

@@ -34,6 +34,9 @@ const BATTLE_TIME := 5000
 ## O jogador (tmwPlayer.tscn).
 @export var player: TmwPlayer
 
+## De quem a fala não aparece (o TmwClient troca: o TmwPlayerMemory.isSilenced).
+var isSilenced := func(_playerName: String) -> bool: return false
+
 ## O mapa que está na tela. Na troca, o WorldView já é o do mapa novo, e os
 ## avisos dele são ignorados até o [method build], que o lê inteiro.
 var mapId := ''
@@ -100,6 +103,7 @@ func setup(session: PlayerSession, view: WorldView) -> void:
 	session.pickedUp.connect(_onPickedUp)
 	session.pickupFailed.connect(_onPickupFailed)
 	session.messaged.connect(_onMessaged)
+	session.chatReceived.connect(_onChatReceived)
 	session.spellFailed.connect(_onSpellFailed)
 
 
@@ -467,6 +471,18 @@ func _onPlayerTransformChanged(playerName: String, mobClass: int) -> void:
 	var other := _otherOf(playerName)
 	if other:
 		other.avatar.setForm(mobClass)
+
+
+## Quem fala perto fala também sobre a cabeça (os outros canais, só no TmwChat).
+func _onChatReceived(channel: String, sender: String, text: String) -> void:
+	if channel != '':
+		return
+	if sender == _session.playerName:
+		player.say(text)
+		return
+	var other := _otherOf(sender)
+	if other and not isSilenced.call(sender):
+		other.say(text)
 
 
 # --- O jogador --------------------------------------------------------------

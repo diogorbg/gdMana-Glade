@@ -530,10 +530,12 @@ msgid "Necromancer"
 msgstr "Necromante"
 
 #: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
 msgid "Stop ignoring"
 msgstr "Deixar de ignorar"
 
 #: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
 msgid "Ignore"
 msgstr "Ignorar"
 
@@ -705,3 +707,35 @@ msgstr "Amuleto"
 #: client-data/items.xml
 msgid "Can be cut in half with a blade."
 msgstr "Dá para cortar ao meio com uma lâmina."
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Ignored"
+msgstr "Ignorado"
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Muted until you leave the game"
+msgstr "Calado até você sair do jogo"
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Whisper"
+msgstr "Conversar"
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Mute"
+msgstr "Calar"
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Unmute"
+msgstr "Voltar a ouvir"
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Hide what this player says until you leave the game"
+msgstr "Esconder o que este jogador fala até você sair do jogo"
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Always hide what this player says. To undo it, select the player with Shift + click"
+msgstr "Esconder sempre o que este jogador fala. Para desfazer, selecione-o com Shift + clique"
+
+#: addons/manaGlade/ui/tmwPlayerPanel.tscn
+msgid "Options for this player"
+msgstr "Opções para este jogador"

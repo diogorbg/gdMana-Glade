@@ -171,6 +171,7 @@ func _ready() -> void:
 	DirAccess.remove_absolute(JANELAS)
 	DirAccess.remove_absolute(OPCOES)
 	cliente.mobsFile = MEMORIA
+	cliente.ignoredFile = ''
 	cliente.windowsFile = JANELAS
 	cliente.optionsFile = OPCOES
 	cliente.enter(sessao)
@@ -763,6 +764,7 @@ func _janelasSalvas() -> void:
 	cliente.windowsFile = JANELAS
 	cliente.optionsFile = OPCOES
 	cliente.mobsFile = MEMORIA
+	cliente.ignoredFile = ''
 	add_child(cliente)
 	sessao = SessaoFalsa.new()
 	cliente.enter(sessao)

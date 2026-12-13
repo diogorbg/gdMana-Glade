@@ -50,6 +50,8 @@ var contentScale := 1.0:
 		ContentScale.apply(self, value)
 		_fit()
 		if isOpen(): _rewrite()  # volta ao fim do texto
+## De quem as mensagens não aparecem (o TmwClient troca: o TmwPlayerMemory.isSilenced).
+var isSilenced := func(_playerName: String) -> bool: return false
 ## Lança a magia da palavra (o TmwClient troca: o control.castSpell, que sabe o alvo).
 var castSpell := func(word: String) -> void: _session.castSpell(word)
 
@@ -177,6 +179,8 @@ func _onEntered() -> void:
 
 
 func _receive(channel: String, sender: String, text: String, quiet := false) -> void:
+	if sender and sender != _session.playerName and isSilenced.call(sender):
+		return
 	_addTab(channel)
 	var message := {sender = sender, text = text.replace('\n', ' '), time = Time.get_time_string_from_system().left(5)}
 	_logs[channel].append(message)

@@ -43,6 +43,8 @@ const SKILLS_LEFT := 214.0
 @export var shortcutsFile := 'user://shortcuts.cfg'
 ## Onde ficam os monstros ignorados e o que se estimou deles ('' = não guarda).
 @export var mobsFile := 'user://mobs.cfg'
+## Onde ficam os jogadores ignorados ('' = não guarda).
+@export var ignoredFile := 'user://ignored.cfg'
 ## Onde ficam as janelas deixadas abertas ('' = não guarda).
 @export var windowsFile := 'user://windows.cfg'
 ## Onde ficam as opções do jogador ('' = não guarda).
@@ -53,6 +55,7 @@ const SKILLS_LEFT := 214.0
 @onready var camera: Camera2D = $Player/Camera2D
 @onready var world: TmwWorld = $World
 @onready var mobMemory: TmwMobMemory = $MobMemory
+@onready var playerMemory: TmwPlayerMemory = $PlayerMemory
 @onready var windowMemory: TmwWindowMemory = $WindowMemory
 @onready var control: TmwControl = $Control
 @onready var fade: TmwFade = $Fade
@@ -70,6 +73,7 @@ const SKILLS_LEFT := 214.0
 @onready var buttons: HFlowContainer = $Interface/Buttons
 @onready var statusBars: TmwStatusBars = $Interface/StatusBars
 @onready var mobPanel: TmwMobPanel = $Interface/MobPanel
+@onready var playerPanel: TmwPlayerPanel = $Interface/PlayerPanel
 @onready var fullscreenButton: CheckButton = $Interface/Buttons/Fullscreen
 
 ## O jogador como o cliente o vê (null = ainda não entrou).
@@ -100,7 +104,10 @@ func _ready() -> void:
 	skills.castSpell = control.castSpell
 	chat.castSpell = control.castSpell
 	chat.canOpen = func() -> bool: return not dialogBox.visible and not pageBox.visible
+	chat.isSilenced = playerMemory.isSilenced
+	world.isSilenced = playerMemory.isSilenced
 	chat.toggled.connect(_onChatToggled)
+	playerPanel.whisperAsked.connect(func(playerName: String) -> void: chat.open(TmwChat.WHISPER + playerName))
 	shortcuts.item_rect_changed.connect(_onBarMoved)
 	_onBarMoved()
 	dialogBox.visibility_changed.connect(_closeChatFor.bind(dialogBox))
@@ -133,6 +140,8 @@ func enter(newSession: PlayerSession) -> void:
 	world.setup(session, view)
 	mobMemory.savePath = mobsFile
 	mobMemory.setup(session, view, world)
+	playerMemory.savePath = ignoredFile
+	playerMemory.setup(session)
 	control.setup(session)
 	minimap.setup(map, player, control)
 	wholeMap.setup(map, player, control)
@@ -144,6 +153,7 @@ func enter(newSession: PlayerSession) -> void:
 	shortcuts.setup(session)
 	chat.setup(session)
 	mobPanel.setup(control, mobMemory)
+	playerPanel.setup(control, playerMemory)
 	($Interface/AutoNotice as TmwAutoNotice).setup(control, mobPanel)
 	statusBars.setup(session)
 	($Interface/DeathNotice as TmwDeathNotice).setup(session)
@@ -289,7 +299,7 @@ func _closeChatFor(box: Control) -> void:
 func _onScaleChanged(part: TmwOptions.Part, factor: float) -> void:
 	match part:
 		TmwOptions.Part.INTERFACE:
-			for panel: Control in [buttons, statusBars, mobPanel, $Interface/AutoNotice]:
+			for panel: Control in [buttons, statusBars, mobPanel, playerPanel, $Interface/AutoNotice]:
 				ContentScale.apply(panel, factor)
 			_layout()
 		TmwOptions.Part.WINDOWS:
@@ -318,8 +328,9 @@ func _layout() -> void:
 	minimap.offset_top = top
 	inventory.setTop(minimap.offset_bottom + PANEL_GAP if minimap.visible else top)
 	shop.setTop(top, options.scaleOf(TmwOptions.Part.WINDOWS))
-	mobPanel.offset_top = maxf(MOB_TOP, buttonsEnd + 2 * PANEL_GAP)
-	mobPanel.offset_bottom = mobPanel.offset_top
+	for panel: Control in [mobPanel, playerPanel]:
+		panel.offset_top = maxf(MOB_TOP, buttonsEnd + 2 * PANEL_GAP)
+		panel.offset_bottom = panel.offset_top
 	stats.offset_top = maxf(STATS_TOP, bars.y + PANEL_GAP)
 	stats.offset_bottom = stats.offset_top
 	var statsEnd := stats.offset_left + stats.get_combined_minimum_size().x

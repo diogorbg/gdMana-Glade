@@ -1933,10 +1933,12 @@ msgid "gdMana - Mana GlaDe"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
 msgid "Stop ignoring"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
 msgid "Ignore"
 msgstr ""
 
@@ -2103,4 +2105,36 @@ msgstr ""
 
 #: addons/manaGlade/ui/tmwItemTip.gd
 msgid "Charm"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Ignored"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Muted until you leave the game"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Whisper"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Mute"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Unmute"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Hide what this player says until you leave the game"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwPlayerPanel.gd
+msgid "Always hide what this player says. To undo it, select the player with Shift + click"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwPlayerPanel.tscn
+msgid "Options for this player"
 msgstr ""

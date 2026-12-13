@@ -23,6 +23,8 @@
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwChat.tscn" id="21_chat"]
 [ext_resource type="Script" path="res://addons/manaGlade/tmwWindowMemory.gd" id="22_windows"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwOptions.tscn" id="23_options"]
+[ext_resource type="Script" path="res://addons/manaGlade/tmwPlayerMemory.gd" id="24_players"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwPlayerPanel.tscn" id="25_player"]
 
 [node name="TmwClient" type="Node2D"]
 script = ExtResource("1_client")
@@ -39,6 +41,9 @@ player = NodePath("../Player")
 
 [node name="MobMemory" type="Node" parent="."]
 script = ExtResource("16_memory")
+
+[node name="PlayerMemory" type="Node" parent="."]
+script = ExtResource("24_players")
 
 [node name="WindowMemory" type="Node" parent="."]
 script = ExtResource("22_windows")
@@ -146,6 +151,8 @@ theme_override_constants/outline_size = 4
 text = "Full screen (F11)"
 
 [node name="MobPanel" parent="Interface" instance=ExtResource("17_mob")]
+
+[node name="PlayerPanel" parent="Interface" instance=ExtResource("25_player")]
 
 [node name="AutoNotice" parent="Interface" instance=ExtResource("18_auto")]
 

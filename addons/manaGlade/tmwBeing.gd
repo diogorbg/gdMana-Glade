@@ -46,9 +46,8 @@ var hovered := false:
 		return _hovered
 
 var _label: Label
-## A fala sobre a cabeça (ver [method say]) e o tempo dela.
-var _speech: Label
-var _speechTimer: Timer
+## A fala sobre a cabeça (ver [method say]).
+var _speech: TmwSpeech
 var _area: Area2D
 var _hovered := false
 ## O retângulo dos sprites (ver _setupBeing).
@@ -111,29 +110,13 @@ func _setupBeing(rect: Rect2) -> void:
 	_updatePickable()
 
 
-## Fala [param text] sobre a cabeça (o npctalk), como o texto do ManaVerse:
-## some depois de 2 s + 30 ms por letra (o texto de 200 letras ou mais, 2 s).
-## Uma fala nova troca a anterior.
+## Fala [param text] sobre a cabeça (o npctalk, ou o chat do outro jogador).
 func say(text: String) -> void:
 	if not _speech:
-		_speech = Label.new()
-		_speech.z_index = 100  # por cima do mapa e dos seres, como o TmwSplashText
-		_speech.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_speech.add_theme_font_size_override('font_size', 11)
-		_speech.add_theme_constant_override('outline_size', 3)
-		_speech.add_theme_color_override('font_outline_color', Color.BLACK)
-		_speech.size = Vector2(400, 16)
-		_speech.position = Vector2(-200, _rect.position.y - 16 - 4)
-		_speech.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_speech = TmwSpeech.new()
 		add_child(_speech)
-		_speechTimer = Timer.new()
-		_speechTimer.one_shot = true
-		_speechTimer.timeout.connect(_speech.hide)
-		add_child(_speechTimer)
-	_speech.text = text
-	_speech.show()
-	var ticks := 200 + 3 * text.length() if text.length() < 200 else 200
-	_speechTimer.start(ticks / 100.0)
+		_speech.place(_rect.position.y)
+	_speech.say(text)
 
 
 ## A marca de seleção, atrás dos sprites (o _draw do nó vem antes dos filhos).

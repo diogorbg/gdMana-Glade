@@ -153,6 +153,7 @@ func _onEntrou(nome: String) -> void:
 	# várias instâncias dividem a pasta user://
 	cliente.shortcutsFile = ''
 	cliente.mobsFile = ''
+	cliente.ignoredFile = ''
 	cliente.windowsFile = ''
 	cliente.optionsFile = ''
 	add_child(cliente)

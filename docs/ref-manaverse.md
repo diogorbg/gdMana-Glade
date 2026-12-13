@@ -37,7 +37,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `corpseTime` | `being/being.cpp:1996` (no `Being::logic`; o `removeDeadBeings` do tmwa) | `speed` × max(quadros da ação `dead`, 10) ms |
 | o corpo é do cliente | idem | o servidor tira o monstro na hora; o cliente o mostra até o tempo acabar |
 | o `TmwMob` morto sai da cena (`TmwWorld._showDeath`) | `actormanager.cpp:957` `ActorManager::logic` (o `delete actor` do `mDeleteActors`, `:1008`) | o ser morto é apagado; ao renascer, o servidor o manda de novo e o cliente cria outro |
-| `TmwBeing.say` (o `npcTalk`) | `being/being.cpp:575` `Being::setSpeech`, as constantes em `:155` | 2 s + 30 ms por letra (o texto de 200 letras ou mais, 2 s), o texto sobre a cabeça (`TEXT_OVERHEAD`, `:2465`) | o balão (`NAME_IN_BUBBLE`), o corte em `mConfLineLim` e os links `[@@...]` |
+| `TmwSpeech` (o `npcTalk` e o chat de perto) | `being/being.cpp:575` `Being::setSpeech`, as constantes em `:155` | 2 s + 30 ms por letra (o texto de 200 letras ou mais, 2 s), o texto sobre a cabeça (`TEXT_OVERHEAD`, `:2465`) | o balão (`NAME_IN_BUBBLE`), o corte em `mConfLineLim` e os links `[@@...]` |
 
 ## Item no chão (`addons/manaGlade/tmwFloorItem.gd`, `tmwControl.gd`)
 
@@ -50,6 +50,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | a ação `pickup` (`TmwControl._takeNear`) | `being/localplayer.cpp:1612` `LocalPlayer::pickUpItems`; a tecla em `input/inputactionmap.h:277` (`keyPickup`) | o item do tile do jogador; sem ele, um em volta. A tecla Z (o botão 1 do controle de lá vira o A daqui) |
 | a vida estimada do `TmwMobMemory` | `being/being.cpp:823` (no `Being::takeDamage`) | o dano levado, e a vida máxima da classe por ele. Lá, vale o maior já visto; aqui, o menor até a morte. O resto das estimativas é nosso |
 | ignorar o monstro (`TmwMobMemory.setIgnored`) | `actormanager.cpp:1953` `addIgnoreAttackMob`; pulado em `:1213`; salvo em `:2066` | a lista salva, que a mira pula. Lá, pelo nome, por servidor e por comando; aqui, pela classe, por personagem, e o botão direito também a pula |
+| ignorar e calar o jogador (`TmwPlayerMemory`) | `being/playerrelations.cpp:355` `setRelation` e `:329` `hasPermission`; conferido no chat em `net/tmwa/chatrecv.cpp:188` e `:401` | a lista salva, só do cliente, e as falas descartadas ao chegar. Lá, há outras relações (amigo, inimigo, o `DISREGARDED`, que só fala sobre a cabeça) e a troca também é recusada; o calar até sair do jogo é nosso |
 | a ação `attack` (`TmwControl._aimAround`) | `actions/actions.cpp:915` `targetAttack` (`progs/manaverse/`); a tecla em `input/inputactionmap.h:119` (`keyTargetAttack`, o LCtrl) | o alvo marcado, senão o monstro vivo mais perto (lá, até 90 tiles; aqui, `AUTO_RADIUS`, e pela `_priority`). O X do controle é nosso |
 | `TmwWorld._onPickedUp` e `_onPickupFailed` | `being/localplayer.cpp:972` e `:1011` (`addMessageToQueue` com o `PICKUP_INFO`), `gui/userpalette.cpp:245` (`0x28dc28`); as recusas em `:918` (o `Pickup` em `enums/being/pickup.h:31`) | o nome do item pego e as recusas traduzidas: "Item belongs to someone else.", "Inventory is full.", "Stack is too big." e "Item is too heavy." |
 

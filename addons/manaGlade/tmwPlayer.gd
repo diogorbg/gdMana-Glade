@@ -44,6 +44,8 @@ var _stepping := false
 var _stepTarget := Vector2.ZERO
 ## Quando virou na grade (-1 = não virou): só anda depois de TURN_TIME.
 var _turnedAt := -1.0
+## A fala sobre a cabeça (ver [method say]).
+var _speech: TmwSpeech
 
 ## Na grade, a direção nova só vira o jogador (como o Alt do ManaVerse); se
 ## continua segurada por este tempo, ele anda.
@@ -106,6 +108,15 @@ func die() -> void:
 	stop()
 	velocity = Vector2.ZERO
 	avatar.die()
+
+
+## Fala [param text] sobre a cabeça (o que ele disse no chat).
+func say(text: String) -> void:
+	if not _speech:
+		_speech = TmwSpeech.new()
+		add_child(_speech)
+		_speech.place(avatar.body.frameRect().position.y)
+	_speech.say(text)
 
 
 ## Anda sozinho pelos [param path] (coordenadas do mapa, ex.: os centros dos

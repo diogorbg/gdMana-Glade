@@ -8,6 +8,7 @@ extends Node2D
 
 const Item := Enums.Item
 const VERME := 1002
+const IGNORADOS := 'user://teste-ignorados.cfg'
 ## Um lugar do 007 sem paredes em volta, longe dos NPCs e dos warps.
 const CAMPO := Vector2i(117, 84)
 
@@ -27,6 +28,8 @@ func _ready() -> void:
 	TranslationServer.set_locale('pt_BR')
 	cliente.shortcutsFile = ''
 	cliente.mobsFile = ''
+	DirAccess.remove_absolute(IGNORADOS)
+	cliente.ignoredFile = IGNORADOS
 	cliente.windowsFile = ''
 	cliente.optionsFile = ''
 	for mob: Mob in praia.mobs.values():
@@ -46,6 +49,7 @@ func _ready() -> void:
 	await quadros(3)
 
 	_entrada()
+	await _conversar()
 	await _andar()
 	_vestir()
 	await _sentar()
@@ -53,6 +57,7 @@ func _ready() -> void:
 	await _forma()
 	await _morte()
 	await _mapas()
+	DirAccess.remove_absolute(IGNORADOS)
 
 	print()
 	if falhas.is_empty(): print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
@@ -91,6 +96,86 @@ func _entrada() -> void:
 	checa(vistaBia.players.keys() == ['Ivo'] and vistaBia.players.Ivo.cell == CAMPO and not vistaBia.players.Ivo.female, 'e ela vê o Ivo')
 	cliente.control.select(dela)
 	checa(dela.selected and not (cliente.get_node('Interface/MobPanel') as Control).visible, 'dá para selecioná-la')
+
+
+## A janela do jogador selecionado, o menu dela e a fala sobre a cabeça.
+func _conversar() -> void:
+	print('== Conversar ==')
+	const Choice := TmwPlayerPanel.Choice
+	var dela := naTela()
+	var painel := cliente.playerPanel
+	var memoria := cliente.playerMemory
+	var chat := cliente.chat
+	var menu := painel._menu.get_popup()
+	var opcoes := func() -> Array: return range(menu.item_count).map(func(i: int) -> String: return menu.get_item_text(i))
+	var escolher := func(opcao: int) -> void: menu.id_pressed.emit(opcao)
+	var ditas := func(canal: String) -> Array: return chat._logs.get(canal, []).map(func(m: Dictionary) -> String: return m.text)
+	await quadros(2)
+	checa(painel.visible and painel._name.text == 'Bia' and not painel._state.visible, 'a janela dela abre, com o nome')
+	cliente.mobPanel.show()
+	await quadros(2)
+	checa(painel.get_global_rect().position.y == cliente.mobPanel.get_global_rect().position.y
+			and painel.size.x <= cliente.mobPanel.size.x, 'no lugar da do monstro %s' % painel.get_global_rect())
+	cliente.mobPanel.hide()
+	checa(opcoes.call() == ['Conversar', 'Calar', 'Ignorar'], 'com o menu %s' % [opcoes.call()])
+	painel._menu.show_popup()
+	checa(menu.visible, 'que o [...] abre')
+	menu.hide()
+
+	bia.chat('', 'oi')
+	checa(dela._speech.visible and dela._speech.text == 'oi' and ditas.call('') == ['oi'], 'a fala dela aparece sobre a cabeça e no chat')
+	await quadros(2)
+	var uma := dela._speech.get_rect()
+	bia.chat('', 'uma fala bem comprida '.repeat(10))
+	await quadros(2)
+	var varias := dela._speech.get_rect()
+	checa(varias.size.x == uma.size.x and varias.size.y >= uma.size.y * 3 and absf(varias.end.y - uma.end.y) < 1, 'a comprida quebra em linhas, para cima (%s, %s)' % [uma, varias])
+	bia.chat('', 'curta')
+	await quadros(2)
+	checa(dela._speech.get_rect() == uma, 'e a curta volta ao lugar %s' % dela._speech.get_rect())
+	ivo.chat('', 'olá')
+	checa(cliente.player._speech.visible and cliente.player._speech.text == 'olá', 'a do próprio Ivo também')
+	bia.chat('#world', 'alguém?')
+	checa(dela._speech.text == 'curta' and 'alguém?' in ditas.call('#world'), 'a do #world, só no chat')
+	checa(await ate(func() -> bool: return not dela._speech.visible), 'e ela some sozinha')
+
+	escolher.call(Choice.WHISPER)
+	checa(chat.isOpen() and chat._channel == '@Bia', 'Conversar abre a particular com ela')
+	chat.close()
+	chat._closeTab(chat._channels.find('@Bia'))
+
+	bia._chatResetAt = 0
+	escolher.call(Choice.MUTE)
+	checa(memoria.isMuted('Bia') and painel._state.text == 'Calado até você sair do jogo' and opcoes.call() == ['Conversar', 'Voltar a ouvir', 'Ignorar'], 'Calar: a janela diz (%s)' % [opcoes.call()])
+	checa(menu.is_item_disabled(0), 'e não dá para conversar sem ouvir a resposta')
+	for canal: String in ['', '#world', '@Ivo']: bia.chat(canal, 'calada')
+	checa(not dela._speech.visible and not chat._logs.values().any(func(m: Array) -> bool: return m.any(func(d: Dictionary) -> bool: return d.text == 'calada'))
+			and '@Bia' not in chat._channels, 'e nada do que ela fala aparece')
+	checa(not FileAccess.file_exists(IGNORADOS), 'calar não é salvo')
+	escolher.call(Choice.MUTE)
+	bia._chatResetAt = 0
+	bia.chat('', 'voltei')
+	checa(not painel._state.visible and dela._speech.visible and ditas.call('')[-1] == 'voltei', 'até voltar a ouvir')
+	dela._speech.hide()
+
+	escolher.call(Choice.MUTE)
+	escolher.call(Choice.IGNORE)
+	checa(memoria.isIgnored('Bia') and painel._state.text == 'Ignorado' and opcoes.call()[2] == 'Deixar de ignorar' and menu.is_item_disabled(1), 'Ignorar: a janela diz (%s)' % [opcoes.call()])
+	bia.chat('', 'ignorada')
+	checa(not dela._speech.visible and 'ignorada' not in ditas.call(''), 'e a fala não aparece')
+	var outra := TmwPlayerMemory.new() # como ao abrir o cliente de novo
+	outra.savePath = IGNORADOS
+	outra._session = cliente.session
+	outra._load()
+	checa(outra.isIgnored('Bia') and not outra.isMuted('Bia'), 'salvo: o cliente aberto de novo lembra')
+	outra.free()
+	escolher.call(Choice.IGNORE)
+	checa(not memoria.isSilenced('Bia') and not painel._state.visible, 'e dá para desfazer')
+	cliente.control.select(null)
+	checa(not painel.visible, 'sem seleção, a janela some')
+	cliente.control.select(dela)
+	ivo._chatResetAt = 0
+	bia._chatResetAt = 0
 
 
 func _andar() -> void:
@@ -189,6 +274,7 @@ func _lutar() -> void:
 	# no instante do golpe, antes de a flecha sair
 	bia.warp('007-4', 100, 29)
 	checa(naTela() == null and cliente.control.selected == null, 'ela sai do mapa no meio do golpe, e da seleção')
+	checa(not cliente.playerPanel.visible, 'e a janela dela fecha')
 	checa(await ate(func() -> bool: return cliente.world._pendingHits.is_empty(), 1.5), 'e o dano da última flecha ainda aparece')
 	praia.playerHitMob.disconnect(contar)
 	mob.remove()
