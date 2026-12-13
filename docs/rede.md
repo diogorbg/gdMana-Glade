@@ -1,14 +1,14 @@
 # Rede por módulos
 
-Plano da rede do gdMana (`docs/planejamento.md`): agrupar por quadro, isolar falhas e aceitar versões diferentes de cliente e servidor. Hoje só a conversa vai pela rede, num `NetDialog` para todos os jogadores (`testes/testeRede.tscn`; `docs/gdmana.md`, "Canal de diálogo e caixa").
+Plano da rede do gdMana (`docs/planejamento.md`): agrupar por quadro, isolar falhas e aceitar versões diferentes de cliente e servidor. Hoje só a conversa vai pela rede, já neste molde: o `NetDialog`, um nó para todos os jogadores, sobre o `NetModule` (`docs/gdmana.md`, "Canal de diálogo e caixa"; `testes/testeRede.tscn` e `testeRedeLocal.tscn`).
 
 ## Por quê
 
-Hoje cada `rpc_id` vira um pacote UDP na hora (o `put_packet` do ENet sempre chama `flush()`). O MD5 do `@rpc` (só os **nomes** das funções) recusa cliente e servidor com funções diferentes, mas não pega argumentos mudados. O tmwa agrupa de graça (o `mes` só escreve no buffer da sessão, e o laço principal manda tudo num `send()`), mas vai tudo num TCP só: um pacote perdido trava o jogo inteiro.
+Cada `rpc_id` vira um pacote UDP na hora (o `put_packet` do ENet sempre chama `flush()`). O MD5 do `@rpc` (só os **nomes** das funções) recusa cliente e servidor com funções diferentes, mas não pega argumentos mudados. O tmwa agrupa de graça (o `mes` só escreve no buffer da sessão, e o laço principal manda tudo num `send()`), mas vai tudo num TCP só: um pacote perdido trava o jogo inteiro.
 
 ## Cada módulo tem uma fila e uma "via"
 
-Os módulos são conversa, chat, estado, movimento etc. (tabela abaixo). A fila é do módulo, por peer, e sai no fim do quadro (`call_deferred`). Fim do quadro, e não "até o `await`": senão uma fala antes de um `sleep()` só sairia depois dele.
+Os módulos são conversa, chat, estado, movimento etc. (tabela abaixo). A fila é do módulo, por peer, e sai no fim do quadro (`call_deferred`). Fim do quadro, e não "até o `await`": senão uma fala antes de um `sleep()` só sairia depois dele. É o `NetModule.post()`.
 
 A via é por onde a fila sai: um canal do ENet, uma conexão WebSocket própria ou um processo separado. O módulo não sabe qual é, como o NPC não sabe qual `DialogChannel` usa. Começa com tudo em canais do ENet; depois dá para tirar o chat para um processo próprio sem mexer no resto.
 
@@ -30,13 +30,15 @@ A via é por onde a fila sai: um canal do ENet, uma conexão WebSocket própria 
 
 ## Mensagens e versão
 
-- Uma RPC por sentido e por via: `_fromServer(messages)` e `_fromClient(messages)`, com `messages = [[tipo, dados...], ...]`. Com as RPCs fixas, o MD5 não muda, e a conferência passa a ser nossa.
-- **Tabela de tipos nossa**, como os números de pacote do tmwa. Na conversa: `LINES`, `NEXT`, `CLOSE`, `OPTIONS`, `END`, `ASK_LANG` e, do cliente, `ADVANCE`, `CHOOSE`, `LANG`. Tipo desconhecido é ignorado (cada mensagem já vem separada), e os dados podem ser `Dictionary` com campos opcionais.
-- **`PROTOCOL_VERSION`** no `_entrar` (como o `0x7530`/`0x7531` do tmwa): o servidor recusa ("atualize o cliente") ou desliga recursos.
+- Uma RPC por sentido e por módulo: `_fromServer(messages)` e `_fromClient(messages)`, com `messages = [[tipo, dados...], ...]`. Com as RPCs fixas, o MD5 não muda, e a conferência passa a ser nossa.
+- **Tabela de tipos nossa**, como os números de pacote do tmwa: cada módulo tem um enum por sentido (`NetDialog.ToClient` e `ToServer`) e os tipos dos campos de cada mensagem. O `NetModule.isValid()` confere a mensagem antes de ela ser lida. Tipo desconhecido e mensagem malformada são ignorados sem perder o resto do lote, e os campos a mais no fim também.
+- **`NetModule.PROTOCOL_VERSION`** (como o `0x7530`/`0x7531` do tmwa): o cliente a manda ao entrar, e o servidor recusa a diferente ("atualize o cliente"). Quem desconecta é o cliente, para o aviso não se perder. Só sobe numa mudança incompatível: tipo novo e campo novo no fim não pedem. Por enquanto, a conferência está no `_entrar` da `testeRede`; vai para o módulo Sistema.
 
-## Primeiro passo
+## Um módulo novo
 
-O `NetDialog` vira a fila e a via da conversa (canal 2), com a tabela de tipos e a versão. O `NetChannel` e a `DialogBox` mudam pouco. Os outros módulos seguem o mesmo molde quando existirem. Isso substitui a ideia de RPCs no nó de cada jogador, que fica só se o `MultiplayerSpawner` pedir.
+Uma classe que estende o `NetModule`, em `shared/`, com o mesmo nó nos dois lados. Ela tem o `CHANNEL`, os dois enums com as tabelas de campos, as duas RPCs e o `_transmit()`, que escolhe uma delas. Quem manda chama `post(peer, tipo, campos...)`. O molde é o `NetDialog`. Isso substitui a ideia de RPCs no nó de cada jogador, que fica só se o `MultiplayerSpawner` pedir.
+
+Falta, nesta ordem: o Sistema (entrada e versão), o Estado (a `PlayerSession`), o Movimento (o `WorldChannel`) e o Chat. O limite de tamanho e de pedidos por jogador vale para todos e vai no `NetModule`.
 
 ## Protocolos (conferido na 4.7.2)
 

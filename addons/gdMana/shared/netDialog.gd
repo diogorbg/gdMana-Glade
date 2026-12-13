@@ -1,22 +1,14 @@
-class_name NetDialog extends Node
+class_name NetDialog extends NetModule
 
-## Ponte de rede das conversas: o mesmo nó (mesmo NodePath e mesmo script)
-## no servidor e no cliente, com as RPCs dos dois sentidos. Só passam textos
-## e números.
-##
-##   servidor → cliente: begin, showLines, showNext, showClose, showOptions,
-##                       showPage, end, askLang
-##   cliente → servidor: advance, choose(index), answerPage(target),
-##                       answerLang(locale)
+## O módulo de rede das conversas: o mesmo nó (mesmo NodePath e mesmo script)
+## no servidor e no cliente, um só para todos os jogadores. Só passam textos e
+## números.
 ##
 ## No servidor, cada jogador tem um NetChannel (um DialogChannel) registrado
 ## aqui pelo id do peer: as respostas que chegam vão para o canal de quem as
 ## mandou, e o canal confere se são esperadas (advance fora de hora, índice
 ## fora das opções). No cliente, os pedidos viram sinais, que o
 ## NetDialogClient liga à DialogBox.
-##
-## Primeira versão: um nó só para todos os jogadores (o servidor separa pelo
-## remetente). O plano é virar a fila da conversa (docs/rede.md).
 
 ## Cliente: pedidos do servidor (os mesmos métodos da DialogBox).
 signal began
@@ -27,6 +19,30 @@ signal optionsReceived(options: PackedStringArray)
 signal pageReceived(text: String)
 signal ended(cancelled: bool)
 signal langRequested
+
+## O canal do ENet.
+const CHANNEL := 2
+
+# Os números vão pela rede: não reaproveite nem mude os que existem.
+enum ToClient { BEGIN = 1, LINES = 2, NEXT = 3, CLOSE = 4, OPTIONS = 5, PAGE = 6, END = 7, ASK_LANG = 8 }
+enum ToServer { ADVANCE = 1, CHOOSE = 2, PAGE = 3, LANG = 4 }
+
+const _TO_CLIENT: Dictionary[int, Array] = {
+	ToClient.BEGIN: [],
+	ToClient.LINES: [TYPE_ARRAY], # [{'name', 'text', 'style'}]
+	ToClient.NEXT: [],
+	ToClient.CLOSE: [],
+	ToClient.OPTIONS: [TYPE_PACKED_STRING_ARRAY],
+	ToClient.PAGE: [TYPE_STRING], # Markdown
+	ToClient.END: [TYPE_BOOL], # cancelada
+	ToClient.ASK_LANG: [],
+}
+const _TO_SERVER: Dictionary[int, Array] = {
+	ToServer.ADVANCE: [],
+	ToServer.CHOOSE: [TYPE_INT], # índice na lista recebida
+	ToServer.PAGE: [TYPE_STRING], # o link seguido ('' = fechou)
+	ToServer.LANG: [TYPE_STRING], # locale
+}
 
 ## Servidor: o canal de cada jogador, pelo id do peer.
 var _channels: Dictionary[int, DialogChannel] = {}
@@ -39,120 +55,75 @@ func register(peer: int, channel: DialogChannel) -> void:
 
 func unregister(peer: int) -> void:
 	_channels.erase(peer)
+	dropQueue(peer)
 
-func sendBegin(peer: int) -> void:
-	if _connected(peer): _begin.rpc_id(peer)
+func sendBegin(peer: int) -> void: post(peer, ToClient.BEGIN)
 
 ## Só os campos que o cliente usa, como textos e números.
 func sendLines(peer: int, lines: Array[Dictionary]) -> void:
-	if not _connected(peer): return
 	var out: Array = []
 	for l in lines:
 		out.append({'name': String(l.get('name', '')), 'text': String(l.get('text', '')),
 			'style': int(l.get('style', DialogChannel.Style.SPEECH))})
-	_showLines.rpc_id(peer, out)
+	post(peer, ToClient.LINES, out)
 
-func sendNext(peer: int) -> void:
-	if _connected(peer): _showNext.rpc_id(peer)
-
-func sendClose(peer: int) -> void:
-	if _connected(peer): _showClose.rpc_id(peer)
-
-func sendOptions(peer: int, options: PackedStringArray) -> void:
-	if _connected(peer): _showOptions.rpc_id(peer, options)
-
-func sendPage(peer: int, text: String) -> void:
-	if _connected(peer): _showPage.rpc_id(peer, text)
-
-func sendEnd(peer: int, cancelled: bool) -> void:
-	if _connected(peer): _end.rpc_id(peer, cancelled)
-
-func sendAskLang(peer: int) -> void:
-	if _connected(peer): _askLang.rpc_id(peer)
-
-## O peer ainda está conectado (a conversa pode acabar depois que ele saiu).
-func _connected(peer: int) -> bool:
-	return multiplayer.is_server() and peer in multiplayer.get_peers()
-
-## Canal de quem mandou a RPC (null se não é o servidor ou o peer não tem canal).
-func _senderChannel() -> DialogChannel:
-	if not multiplayer.is_server(): return null
-	return _channels.get(multiplayer.get_remote_sender_id())
+func sendNext(peer: int) -> void: post(peer, ToClient.NEXT)
+func sendClose(peer: int) -> void: post(peer, ToClient.CLOSE)
+func sendOptions(peer: int, options: PackedStringArray) -> void: post(peer, ToClient.OPTIONS, options.duplicate())
+func sendPage(peer: int, text: String) -> void: post(peer, ToClient.PAGE, text)
+func sendEnd(peer: int, cancelled: bool) -> void: post(peer, ToClient.END, cancelled)
+func sendAskLang(peer: int) -> void: post(peer, ToClient.ASK_LANG)
 
 # --- cliente --------------------------------------------------------------
 
 ## O jogador pediu para seguir (próximo ou fechar).
-func advance() -> void:
-	_advance.rpc_id(1)
+func advance() -> void: post(1, ToServer.ADVANCE)
 
 ## O jogador escolheu a opção `index` (na lista recebida).
-func choose(index: int) -> void:
-	_choose.rpc_id(1, index)
+func choose(index: int) -> void: post(1, ToServer.CHOOSE, index)
 
 ## O jogador fechou a página ('') ou seguiu o link `target` dela.
-func answerPage(target := '') -> void:
-	_answerPage.rpc_id(1, target)
+func answerPage(target := '') -> void: post(1, ToServer.PAGE, target)
 
 ## Idioma da interface deste cliente (resposta ao langRequested).
-func answerLang(locale: String) -> void:
-	_answerLang.rpc_id(1, locale)
+func answerLang(locale: String) -> void: post(1, ToServer.LANG, locale)
 
-# --- RPCs: servidor → cliente ---------------------------------------------
+# --- RPCs -----------------------------------------------------------------
 
-@rpc('authority', 'call_remote', 'reliable')
-func _begin() -> void:
-	began.emit()
+func _transmit(peer: int, messages: Array) -> void:
+	if multiplayer.is_server(): _fromServer.rpc_id(peer, messages)
+	else: _fromClient.rpc_id(peer, messages)
 
-@rpc('authority', 'call_remote', 'reliable')
-func _showLines(lines: Array) -> void:
-	var typed: Array[Dictionary] = []
-	for l: Variant in lines:
-		if l is Dictionary: typed.append(l)
-	linesReceived.emit(typed)
+@rpc('authority', 'call_remote', 'reliable', CHANNEL)
+func _fromServer(messages: Array) -> void:
+	for m: Variant in messages:
+		if not isValid(m, _TO_CLIENT): continue
+		match m[0]:
+			ToClient.BEGIN: began.emit()
+			ToClient.LINES:
+				var lines: Array[Dictionary] = []
+				for l: Variant in m[1]:
+					if l is Dictionary: lines.append(l)
+				linesReceived.emit(lines)
+			ToClient.NEXT: nextRequested.emit()
+			ToClient.CLOSE: closeRequested.emit()
+			ToClient.OPTIONS: optionsReceived.emit(m[1])
+			ToClient.PAGE: pageReceived.emit(m[1])
+			ToClient.END: ended.emit(m[1])
+			ToClient.ASK_LANG: langRequested.emit()
 
-@rpc('authority', 'call_remote', 'reliable')
-func _showNext() -> void:
-	nextRequested.emit()
-
-@rpc('authority', 'call_remote', 'reliable')
-func _showClose() -> void:
-	closeRequested.emit()
-
-@rpc('authority', 'call_remote', 'reliable')
-func _showOptions(options: PackedStringArray) -> void:
-	optionsReceived.emit(options)
-
-@rpc('authority', 'call_remote', 'reliable')
-func _showPage(text: String) -> void:
-	pageReceived.emit(text)
-
-@rpc('authority', 'call_remote', 'reliable')
-func _end(cancelled: bool) -> void:
-	ended.emit(cancelled)
-
-@rpc('authority', 'call_remote', 'reliable')
-func _askLang() -> void:
-	langRequested.emit()
-
-# --- RPCs: cliente → servidor ---------------------------------------------
-# O DialogChannel ignora respostas fora de hora e confere o índice e o link.
-
-@rpc('any_peer', 'call_remote', 'reliable')
-func _advance() -> void:
-	var channel := _senderChannel()
-	if channel: channel.advance()
-
-@rpc('any_peer', 'call_remote', 'reliable')
-func _choose(index: int) -> void:
-	var channel := _senderChannel()
-	if channel: channel.choose(index)
-
-@rpc('any_peer', 'call_remote', 'reliable')
-func _answerPage(target: String) -> void:
-	var channel := _senderChannel()
-	if channel: channel.answerPage(target)
-
-@rpc('any_peer', 'call_remote', 'reliable')
-func _answerLang(locale: String) -> void:
-	var channel := _senderChannel()
-	if channel: channel.answerLang(locale)
+@rpc('any_peer', 'call_remote', 'reliable', CHANNEL)
+func _fromClient(messages: Array) -> void:
+	if not multiplayer.is_server(): return
+	var peer := multiplayer.get_remote_sender_id()
+	for m: Variant in messages:
+		# a cada mensagem: a resposta anterior pode ter tirado o jogador
+		var channel: DialogChannel = _channels.get(peer)
+		if not channel: return
+		if not isValid(m, _TO_SERVER): continue
+		# o DialogChannel ignora respostas fora de hora e confere o índice e o link
+		match m[0]:
+			ToServer.ADVANCE: channel.advance()
+			ToServer.CHOOSE: channel.choose(m[1])
+			ToServer.PAGE: channel.answerPage(m[1])
+			ToServer.LANG: channel.answerLang(m[1])

@@ -26,6 +26,10 @@ const MAX_JOGADORES := 8
 @onready var botoes: VBoxContainer = %botoes
 
 var porta := PORTA
+## '--servidor' ou '--cliente': no lugar dos argumentos (testeRedeLocal).
+var papel := ''
+## Cliente: a versão que ele diz falar.
+var versao := NetModule.PROTOCOL_VERSION
 ## Servidor fecha quando o último jogador sai (para testes automáticos).
 var sairVazio := false
 ## Só no servidor (carregado com load(): o cliente não compila os NPCs).
@@ -36,6 +40,7 @@ func _ready() -> void:
 	for arg in args:
 		if arg.begins_with('--porta='): porta = arg.get_slice('=', 1).to_int()
 	sairVazio = '--sair-vazio' in args
+	if papel: args = [papel]
 	if '--servidor' in args: _servidor()
 	elif '--cliente' in args: _cliente()
 	elif DisplayServer.get_name() == 'headless': _servidor()
@@ -97,10 +102,14 @@ func _onSaiu(id: int) -> void:
 		get_tree().quit.call_deferred() # depois do queue_free do jogador
 
 @rpc('any_peer', 'call_remote', 'reliable')
-func _entrar(locale: String) -> void:
+func _entrar(versaoCliente: int, locale: String) -> void:
 	if not multiplayer.is_server(): return
 	var id := multiplayer.get_remote_sender_id()
 	if _jogador(id): return
+	if versaoCliente != NetModule.PROTOCOL_VERSION:
+		_status('Servidor: peer %d recusado (versão %d, e não %d).' % [id, versaoCliente, NetModule.PROTOCOL_VERSION])
+		_recusado.rpc_id(id, NetModule.PROTOCOL_VERSION)
+		return
 	var p := PlayerServer.new()
 	p.name = str(id)
 	p.playerName = 'Jogador %d' % id
@@ -156,13 +165,22 @@ func _cliente() -> void:
 
 func _onConectou() -> void:
 	_status('Cliente: conectado, entrando...')
-	_entrar.rpc_id(1, TranslationServer.get_locale())
+	_entrar.rpc_id(1, versao, TranslationServer.get_locale())
 
 func _onServidorCaiu() -> void:
 	_limparBotoes()
 	box.finish(true)
 	pagina.dismiss()
 	_status('Cliente: o servidor desconectou.')
+
+## O servidor fala outra versão. Quem sai é o cliente: se o servidor o
+## derrubasse, o aviso podia se perder.
+@rpc('authority', 'call_remote', 'reliable')
+func _recusado(versaoServidor: int) -> void:
+	_limparBotoes()
+	_status('Cliente: versão %d, e o servidor usa a %d. Atualize o cliente.' % [versao, versaoServidor])
+	multiplayer.server_disconnected.disconnect(_onServidorCaiu) # o aviso fica na tela
+	multiplayer.multiplayer_peer.close.call_deferred() # não no meio do poll
 
 ## Resposta do servidor ao _entrar: o nome do jogador e os NPCs do mapa.
 @rpc('authority', 'call_remote', 'reliable')

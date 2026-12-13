@@ -5,7 +5,7 @@
 
 cd "$(dirname "$0")/.." || exit 1
 GODOT=${GODOT:-godot}
-TODAS=(testeGodette testePagina testeSalvar testeInventario testeLoja testeMagias testeMobs testeChat testeJogadores testeSemServidor testeCliente)
+TODAS=(testeGodette testePagina testeSalvar testeInventario testeLoja testeMagias testeMobs testeChat testeJogadores testeRedeLocal testeSemServidor testeCliente)
 
 cenas=()
 if (($#)); then

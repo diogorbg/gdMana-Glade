@@ -4,7 +4,7 @@ Cada cena roda sozinha (F6 no editor; não há `run/main_scene`). Os comandos ge
 
 ## `testes/rodarTodos.sh`: as automáticas em paralelo
 
-`bash testes/rodarTodos.sh` roda no headless, ao mesmo tempo, as cenas que saem sozinhas (`testeGodette`, `testePagina`, `testeSalvar`, `testeInventario`, `testeLoja`, `testeMagias`, `testeMobs`, `testeChat`, `testeJogadores`, `testeSemServidor` e `testeCliente`) e mostra, por cena, o tempo e o resumo dela, os avisos de vazamento na saída e se o `git status` mudou (reimportação). Leva o tempo da mais lenta, a `testeCliente` (uns 30 s). Com nomes, roda só as que os contêm (`bash testes/rodarTodos.sh godette mobs`, sem diferenciar maiúsculas). `GODOT=<binário>` troca o executável. Os logs ficam numa pasta temporária, cujo caminho aparece no fim. Sai com 1 se alguma cena falhar, terminar sem o resumo ou tiver um `SCRIPT ERROR` na saída, mesmo com o resumo "ok" (o erro corta a função no meio, e as verificações seguintes não rodam); os primeiros aparecem embaixo dela. Cena nova que sai sozinha entra na lista `TODAS` do script.
+`bash testes/rodarTodos.sh` roda no headless, ao mesmo tempo, as cenas que saem sozinhas (`testeGodette`, `testePagina`, `testeSalvar`, `testeInventario`, `testeLoja`, `testeMagias`, `testeMobs`, `testeChat`, `testeJogadores`, `testeRedeLocal`, `testeSemServidor` e `testeCliente`) e mostra, por cena, o tempo e o resumo dela, os avisos de vazamento na saída e se o `git status` mudou (reimportação). Leva o tempo da mais lenta, a `testeCliente` (uns 30 s). Com nomes, roda só as que os contêm (`bash testes/rodarTodos.sh godette mobs`, sem diferenciar maiúsculas). `GODOT=<binário>` troca o executável. Os logs ficam numa pasta temporária, cujo caminho aparece no fim. Sai com 1 se alguma cena falhar, terminar sem o resumo ou tiver um `SCRIPT ERROR` na saída, mesmo com o resumo "ok" (o erro corta a função no meio, e as verificações seguintes não rodam); os primeiros aparecem embaixo dela. Cena nova que sai sozinha entra na lista `TODAS` do script.
 
 ## Erros esperados
 
@@ -34,6 +34,10 @@ Servidor e cliente ENet em `127.0.0.1:6901`, a mesma cena nos dois lados, porque
 - No editor: *Depurar > Personalizar Instâncias de Execução*, 2 instâncias.
 - No WSL: `godot --headless --path . res://testes/testeRede.tscn -- --servidor --sair-vazio &` e um cliente `--script` que instancia a cena (com `-- --cliente`), espera o `ready` e dirige a `DialogBox` como no `testeDialogo`.
 - Rode os dois no mesmo lado (Windows ou WSL): o WSL2 não repassa UDP do `localhost`.
+
+## `testes/testeRedeLocal.tscn`: a rede num processo só
+
+Instancia a `testeRede` como servidor e como cliente, cada uma com o próprio `SceneMultiplayer` (`SceneTree.set_multiplayer`), na porta 6931. Confere a fila do `NetModule` (uma RPC por quadro, na ordem), as mensagens inválidas e as desconhecidas, uma conversa e uma página pela `DialogBox`, a versão recusada e a queda do cliente. Rode com `godot --headless --path . res://testes/testeRedeLocal.tscn`: sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1).
 
 ## `testes/testeSalvar.tscn`: salvar e carregar
 
