@@ -8,8 +8,9 @@ class_name NetWorld extends NetModule
 ##   state.register(peer, LocalSession.new(p), NetWorldChannel.new(netWorld, peer), NetChannel.new(dialog, peer))
 ## Cliente: o `world` recebe os mesmos show... (a NetSession o põe).
 
-## Cliente: um mapa inteiro chegou, e o `world` já o recebeu.
-signal mapReceived
+## Cliente: o servidor pôs o jogador num tile (o mapa inteiro ou o showFixPos),
+## e o `world` já o recebeu.
+signal placed
 
 ## O canal do ENet.
 const CHANNEL := 6
@@ -19,7 +20,7 @@ enum ToClient {
 	MAP = 1, NPC = 2, NPC_TALK = 3, FLOOR_ITEM = 4, FLOOR_ITEM_GONE = 5, MOB = 6, MOB_WALK = 7, MOB_DEATH = 8,
 	PLAYER = 9, PLAYER_GONE = 10, PLAYER_MOVE = 11, PLAYER_VAR = 12, PLAYER_EQUIP = 13, PLAYER_SIT = 14,
 	PLAYER_DEATH = 15, PLAYER_RESPAWN = 16, PLAYER_FORM = 17, PLAYER_HIT = 18, MOB_HIT = 19, MOB_HIT_MOB = 20,
-	PLAYER_MOTION = 21,
+	PLAYER_MOTION = 21, FIX_POS = 22,
 }
 
 const _TO_CLIENT: Dictionary[int, Array] = {
@@ -45,6 +46,7 @@ const _TO_CLIENT: Dictionary[int, Array] = {
 	ToClient.MOB_HIT: [TYPE_INT, TYPE_STRING, TYPE_INT, TYPE_INT, TYPE_INT], # mobId, nome, dano, Hit, ms
 	ToClient.MOB_HIT_MOB: [TYPE_INT, TYPE_INT, TYPE_INT, TYPE_INT, TYPE_INT], # mobId, alvo, dano, Hit, ms
 	ToClient.PLAYER_MOTION: [TYPE_STRING, TYPE_VECTOR2, TYPE_VECTOR2, TYPE_INT], # nome, ponto, velocidade, graus
+	ToClient.FIX_POS: [TYPE_VECTOR2I],
 }
 ## Os que podem se perder: a vida e a morte de verdade vêm à parte.
 const _HITS: Array[int] = [ToClient.PLAYER_HIT, ToClient.MOB_HIT, ToClient.MOB_HIT_MOB]
@@ -100,7 +102,10 @@ func _apply(m: Array) -> void:
 	match m[0]:
 		ToClient.MAP:
 			world.showMap(m[1], m[2], unpackAll(m[3], NPC), unpackAll(m[4], MOB), unpackAll(m[5], FLOOR_ITEM), unpackAll(m[6], PLAYER))
-			mapReceived.emit()
+			placed.emit()
+		ToClient.FIX_POS:
+			world.showFixPos(m[1])
+			placed.emit()
 		ToClient.NPC: world.showNpc(m[1], m[2])
 		ToClient.NPC_TALK: world.showNpcTalk(m[1], m[2])
 		ToClient.FLOOR_ITEM:

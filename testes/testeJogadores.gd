@@ -198,9 +198,9 @@ func _andar() -> void:
 	checa(await ate(func() -> bool: return dela.avatar.body.action == 'stand'), 'e fica de pé')
 	# a rede atrasou: vários tiles de uma vez
 	var inicio := Time.get_ticks_msec()
-	for i in 10: bia.moveTo(bia.cell + Vector2i.LEFT)
+	for i in 6: bia.moveTo(bia.cell + Vector2i.LEFT)
 	checa(await ate(func() -> bool: return tileDe(dela) == bia.cell) and Time.get_ticks_msec() - inicio < 1200,
-			'atrasada, anda mais rápido (%d ms para 10 tiles)' % (Time.get_ticks_msec() - inicio))
+			'atrasada, anda mais rápido (%d ms para 6 tiles)' % (Time.get_ticks_msec() - inicio))
 	bia.warp('007', CAMPO.x + 3, CAMPO.y)
 	checa(tileDe(dela) == bia.cell and naTela() == dela, 'o warp no mesmo mapa a põe no tile, sem andar')
 	checa(dela.selected, 'e ela continua selecionada')
@@ -248,11 +248,12 @@ func _emPixels() -> void:
 	checa(bia.point == MapGrid.centerOf(bia.cell), 'e o que não é número também')
 	bia.setMotion(bia.point, passo * 100, 0)
 	checa(bia.velocity.length() <= PlayerServer.MAX_SPEED + 0.01, 'a velocidade tem limite')
-	bia.moveTo(bia.cell + Vector2i(0, 6))
+	for i in 4: bia.moveTo(bia.cell + Vector2i.DOWN)
 	checa(bia.velocity == Vector2.ZERO and tiles.back() == bia.cell, 'e quem vai longe sem avisar o movimento é visto no tile')
 	cliente.view.playerMoved.disconnect(anotar)
 	await _naParede()
 	_comAtraso()
+	await _passos()
 
 	# o cliente do Ivo
 	var avisos: Array[Dictionary] = []
@@ -301,6 +302,89 @@ func _naParede() -> void:
 	checa(tileDe(naTela()) == tile, 'a parede a segura no tile %s' % tile)
 	bia.setMotion(MapGrid.centerOf(tile + Vector2i.RIGHT), Vector2.ZERO, 0)
 	checa(bia.point == MapGrid.centerOf(tile), 'e o ponto na parede é recusado')
+
+
+## O servidor confere cada passo, e o recusado leva o jogador de volta.
+func _passos() -> void:
+	var correcoes := []
+	var anotar := func(tile: Vector2i) -> void: correcoes.append(tile)
+	vistaBia.positionFixed.connect(anotar)
+	var inicio := CAMPO + Vector2i(3, 0)
+	var tenta := func(de: Vector2i, para: Vector2i) -> bool:
+		bia.cell = de
+		correcoes.clear()
+		bia.moveTo(para)
+		return bia.cell == para and correcoes.is_empty()
+	await segundos(1.2)
+	checa(tenta.call(inicio, inicio + Vector2i.ONE), 'um passo na diagonal vale')
+	checa(not tenta.call(inicio, inicio + Vector2i(2, 0)) and correcoes == [inicio], 'dois tiles de uma vez, não, e ela volta')
+
+	# a quina: de um tile livre para outro, com uma parede ao lado
+	var grade := praia.grid
+	var quina := MapGrid.NO_CELL
+	for i in grade.cells.size():
+		@warning_ignore("integer_division")
+		var c := Vector2i(i % grade.size.x, i / grade.size.x)
+		if not grade.isWall(c) and not grade.isWall(c + Vector2i.ONE) and grade.isWall(c + Vector2i.RIGHT) and not praia.touchAt(c + Vector2i.ONE):
+			quina = c
+			break
+	checa(quina != MapGrid.NO_CELL and not tenta.call(quina, quina + Vector2i.ONE), 'cortar a quina da parede, não')
+	checa(not tenta.call(quina, quina + Vector2i.RIGHT) and correcoes == [quina], 'nem entrar nela')
+
+	# a velocidade: em linha reta, em qualquer ângulo e fora do centro dos tiles
+	for angulo: float in [0.0, 22.5, 45.0, 70.0]:
+		checa(_recusas(angulo, 1.0) == 0, 'a %.1f graus, na velocidade certa, nenhum passo é recusado' % angulo)
+		checa(_recusas(angulo, 1.3) > 0, 'e 30% mais rápido, são')
+	bia._walkCredit = 0.0
+	bia._movedAt = Time.get_ticks_msec()
+	bia.cell = inicio
+	bia._cellBefore = MapGrid.NO_CELL
+	correcoes.clear()
+	for i in 30: bia.moveTo(bia.cell + Vector2i.LEFT)
+	checa(bia.cell.x >= inicio.x - 1 and not correcoes.is_empty(), 'sem saldo, ela não corre')
+	await segundos(0.2)
+	checa(tenta.call(inicio, inicio + Vector2i.LEFT), 'e volta a andar logo depois')
+	bia._walkCredit = PlayerServer.WALK_CREDIT
+	bia._straightStep = Vector2i.ZERO
+	for i in 40: bia.moveTo(inicio + (Vector2i.LEFT if i % 2 else Vector2i.ZERO))
+	checa(bia.cell == inicio + Vector2i.LEFT and bia._walkCredit > 600, 'ir e voltar na borda do tile não gasta o saldo (%.0f)' % bia._walkCredit)
+	vistaBia.positionFixed.disconnect(anotar)
+
+	# o cliente volta ao tile do servidor
+	var jogador := cliente.player
+	ivo.warp('007', CAMPO.x, CAMPO.y)
+	await quadros(3)
+	cliente.control.walkTo(CAMPO + Vector2i(4, 0))
+	jogador.position = cliente.map.cellCenter(CAMPO + Vector2i(3, 0))
+	await quadros(3)
+	checa(ivo.cell == CAMPO and jogador.position == cliente.map.cellCenter(CAMPO) and not jogador.isFollowingPath(), 'o cliente que salta volta, e para (%s)' % [jogador.position / 32.0])
+	Input.action_press('move_right')
+	await segundos(0.5)
+	Input.action_release('move_right')
+	await quadros(3)
+	checa(ivo.cell.x >= CAMPO.x + 2 and cliente.map.cellAt(jogador.position) == ivo.cell, 'e dali anda de novo')
+
+
+## Quantos passos são recusados a quem anda 60 s em linha reta, em pixels, a
+## [param vezes] a velocidade do jogador. Sem mapa, e com o relógio adiantado.
+func _recusas(graus: float, vezes: float) -> int:
+	var p := PlayerServer.new()
+	p.playerName = 'Reta'
+	p.hp = 1
+	var recusas := 0
+	var ponto := Vector2(5, 11)
+	var passo := Vector2.from_angle(deg_to_rad(graus)) * cliente.player.speed * vezes / 60.0
+	for i in 60 * 60:
+		p._movedAt -= 16 if i % 3 else 18  # 1/60 s, em ms inteiros
+		ponto += passo
+		var tile := MapGrid.cellOf(ponto)
+		if tile == p.cell: continue
+		p.moveTo(tile)
+		if p.cell != tile:
+			recusas += 1
+			p.cell = tile
+	p.free()
+	return recusas
 
 
 ## A parada que chega atrasada (a rede oscilou) não o puxa para trás.

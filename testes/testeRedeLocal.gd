@@ -353,6 +353,7 @@ func _pedidos(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	var sl: PlayerSession = servidor.estado._players[jogador.name.to_int()].session
 	var sc: NetSession = cliente.sessao
 	var avisos := _anotar(sc)
+	jogador.cell = Vector2i(3, 3)
 	sc.moveTo(Vector2i(3, 4))
 	sc.sit()
 	checa(await ate(func() -> bool: return sc.sitting) and jogador.cell == Vector2i(3, 4), 'andar e sentar, na ordem')
@@ -507,6 +508,7 @@ func _mundo(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	checa(_diferencasDoMapa(gabarito, vista).is_empty(), 'e o mapa fica igual')
 
 	mundo.envios.clear()
+	bia.cell = Vector2i(0, 9)
 	for x in range(1, 5): bia.moveTo(Vector2i(x, 9))
 	bia.setVar('hairStyle', 3)
 	bia.equip(Item.knife)
@@ -535,22 +537,36 @@ func _mundo(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	var sc: NetSession = cliente.sessao
 	chegadas.clear()
 	jogador.warp('vila', 1, 1)
-	sc.moveTo(Vector2i(30, 30))
+	sc.moveTo(Vector2i(2, 2))
 	sc.reportMotion(MapGrid.centerOf(Vector2i(1, 2)), Vector2(100, 0), 0)
 	checa(await ate(func() -> bool: return chegadas == [['vila', Vector2i(1, 1)]]), 'a troca de mapa')
 	checa(vista.mobs.is_empty() and vista.npcs.is_empty() and vista.players.is_empty(), 'esquece o anterior')
 	await quadros(5)
 	checa(jogador.cell == Vector2i(1, 1) and not jogador.velocity and (jogador.world as NetWorldChannel).arriving == 0, 'o passo do mapa antigo não vale no novo')
 	cliente.estado.envios.clear()
-	for i in 3: sc.moveTo(Vector2i(30, 30))
-	checa(await ate(func() -> bool: return jogador.cell == Vector2i(30, 30)), 'e o seguinte, no mesmo tile, vale')
-	checa(cliente.estado.envios == [[[NetState.ToServer.MOVE, Vector2i(30, 30)]]], 'pedido uma vez só')
+	for i in 3: sc.moveTo(Vector2i(2, 2))
+	checa(await ate(func() -> bool: return jogador.cell == Vector2i(2, 2)), 'e o seguinte, no mesmo tile, vale')
+	checa(cliente.estado.envios == [[[NetState.ToServer.MOVE, Vector2i(2, 2)]]], 'pedido uma vez só')
 	bia.warp('vila', 2, 2)
 	checa(await ate(daBia), 'a Bia chega')
-	var noPonto := MapGrid.centerOf(Vector2i(30, 30)) + Vector2(3.5, -2)
+	var noPonto := MapGrid.centerOf(Vector2i(2, 2)) + Vector2(3.5, -2)
 	sc.reportMotion(noPonto, Vector2(0, 120), 90)
 	checa(await ate(func() -> bool: return gabarito.players[jogador.playerName].point == noPonto) and gabarito.players[jogador.playerName].velocity == Vector2(0, 120),
 		'e vê o jogador remoto andar em pixels')
+
+	# o passo que não vale: o cliente volta, e os que já vinham dele se perdem
+	var correcoes := []
+	vista.positionFixed.connect(func(cell: Vector2i) -> void: correcoes.append(cell))
+	cliente.estado.envios.clear()
+	for cell: Vector2i in [Vector2i(9, 9), Vector2i(3, 2), Vector2i(4, 2)]: sc.moveTo(cell)
+	checa(await ate(func() -> bool: return not correcoes.is_empty()) and correcoes == [Vector2i(2, 2)], 'o salto volta: %s' % [correcoes])
+	await quadros(5)
+	checa(jogador.cell == Vector2i(2, 2) and correcoes.size() == 1 and (jogador.world as NetWorldChannel).arriving == 0, 'uma vez só, e os passos a caminho não valem')
+	checa(gabarito.players[jogador.playerName].point == MapGrid.centerOf(Vector2i(2, 2)) and not gabarito.players[jogador.playerName].velocity, 'e a Bia o vê parado no tile')
+	sc.moveTo(Vector2i(3, 2))
+	checa(await ate(func() -> bool: return jogador.cell == Vector2i(3, 2)), 'e dali ele anda de novo')
+	jogador.warp('vila', 2, 2)
+	await quadros(5)
 	bia.queue_free()
 	checa(await ate(func() -> bool: return vista.players.is_empty()), 'e sai do jogo')
 

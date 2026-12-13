@@ -166,7 +166,8 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `map.landingCell` (no `warp` e no `_ready`) | `map/pc.c:4180` (dentro do `pc_setpos`) | parede, fora do mapa ou (0, 0) = tile livre sorteado fora da beirada | lá, sorteia sem limite; aqui, 1000 vezes |
 | `MapGrid.randomFreeCell` | `map/pc.c:4229` `pc_randomwarp` | 1000 sorteios, x de 1 a largura - 2 | — |
 | `MapGrid` | o `.gat` (`map/map.c:1676` `map_readmap`) | parede = 1 | só livre e parede (o `.gat` tem outros tipos, como o 5, que lá também não se anda) |
-| `moveTo` recusa parede | `map/pc.c:4359` `pc_walk` (o caminho do `path_search` não entra em parede) | o tile de parede não muda o `cell` | não confere se o tile é vizinho do anterior |
+| `moveTo` recusa o passo (`map.canStep`, `_payStep`) | `map/pc.c:4359` `pc_walk` (o caminho do `path_search`) | parede, canto cortado, tile não vizinho, morto e a velocidade | lá, o servidor calcula o caminho e anda; aqui, confere cada passo do cliente |
+| `showFixPos` | `map/clif.c:1585` `clif_fixpos` (0x0088), no `map/pc.c:4556` `pc_stop_walking` | o jogador volta ao tile do servidor | lá, vai também aos outros da área; aqui, eles recebem o `showPlayerMotion` |
 | `_caminhoFacil` (monstros) | `map/path.c:271` `path_search` (`tmwa/path.cpp`) | diagonal até alinhar, depois reto | — |
 | `_podeMover`, `MapGrid.findPath` (diagonal; o `TmxMap.findPath` e o `map.findPath` usam ele) | `map/path.c:196` `can_move` (`tmwa/path.cpp:227`) | diagonal só com os dois vizinhos livres | o `findPath` usa o `AStarGrid2D` |
 

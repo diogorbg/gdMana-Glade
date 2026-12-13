@@ -97,6 +97,7 @@ var _barOn := true
 func _ready() -> void:
 	camera.zoom = Vector2.ONE * ZOOM_DEFAULT
 	view.mapEntered.connect(_onMapEntered)
+	view.positionFixed.connect(_onPositionFixed)
 	inventory.canUse = control.isFree
 	shortcuts.canUse = control.isFree
 	skills.canUse = control.isFree
@@ -185,6 +186,17 @@ func _onMapEntered(mapId: String, cell: Vector2i) -> void:
 	control.changingMap = false
 	@warning_ignore("missing_await")
 	fade.open()
+
+
+## O servidor recusou o passo: o jogador para no tile em que ele o tem. Sem refazer
+## o caminho, que, com os mapas diferentes nos dois lados, nunca acabaria.
+func _onPositionFixed(cell: Vector2i) -> void:
+	_arrival = cell
+	if control.changingMap:
+		return  # o _loadMap o põe lá
+	control.cancel()
+	player.stop()
+	player.position = map.cellCenter(cell)
 
 
 ## Mostra o mapa em que o jogador está (o do view) e os seres.

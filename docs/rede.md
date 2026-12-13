@@ -68,7 +68,7 @@ O `NetWorld` leva o `WorldChannel` (`docs/gdmana.md`, "O que o cliente vê"): ca
 - **O movimento é reliable**, e não uma foto por tick: o que vai é a mudança (o movimento do jogador, `PLAYER_MOTION`, ou só o tile dele, `PLAYER_MOVE`; o caminho do monstro). Perdida a última, o ser ficaria no lugar errado até andar de novo. Foto com perda só compensa quando o servidor mandar posições o tempo todo.
 - **Os golpes podem se perder** (a vida e a morte vêm à parte), mas não chegar fora da ordem: vão no mesmo canal, e o ENet descarta o golpe que chega depois do que saiu depois dele. O quadro que tem golpes e outra coisa vai inteiro reliable, para o golpe que mata não chegar depois da morte.
 - **Os dicionários do `Map` vão só com os valores**, na ordem das tabelas `NPC`, `MOB`, `FLOOR_ITEM` e `PLAYER` do `NetWorld`. Campo novo no `npcList()` e nos outros precisa entrar no fim da tabela, senão não chega.
-- **A chegada (`ARRIVED`):** o cliente leva um tempo para saber do warp, e os tiles que manda até lá são do mapa antigo. O servidor ignora o `moveTo` e o `reportMotion` até o cliente dizer que recebeu o mapa (o `LoadEndAck` do eAthena). A resposta vai pelo `NetState`, na ordem dos `moveTo`.
+- **A chegada (`ARRIVED`):** o cliente leva um tempo para saber do warp, e os tiles que manda até lá são do mapa antigo. O servidor ignora o `moveTo` e o `reportMotion` até o cliente dizer que recebeu o mapa (o `LoadEndAck` do eAthena). Com o passo recusado (`FIX_POS`, o `showFixPos`), é igual: os tiles a caminho partem de onde o jogador não está. A resposta vai pelo `NetState`, na ordem dos `moveTo`.
 - **O `moveTo` repetido não sai:** o `TmwControl` o chama a cada quadro, e a `NetSession` só manda o tile novo.
 
 ## O chat

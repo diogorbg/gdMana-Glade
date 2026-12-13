@@ -8,8 +8,8 @@ const _To := NetWorld.ToClient
 
 var net: NetWorld
 var peerId: int
-## Quantos mapas o cliente ainda não disse que recebeu (o LoadEndAck do
-## eAthena). Até lá, os tiles que ele manda são do mapa anterior.
+## Quantos mapas e correções (showFixPos) o cliente ainda não disse que recebeu
+## (o LoadEndAck do eAthena). Até lá, os tiles que ele manda são de antes.
 var arriving := 0
 
 @warning_ignore("shadowed_variable")
@@ -25,6 +25,10 @@ func showMap(mapId: String, cell: Vector2i, npcs: Array[Dictionary], mobs: Array
 
 static func _packAll(list: Array[Dictionary], fields: Dictionary) -> Array:
 	return list.map(NetWorld.pack.bind(fields))
+
+func showFixPos(cell: Vector2i) -> void:
+	if net.isLinked(peerId): arriving += 1
+	net.post(peerId, _To.FIX_POS, cell)
 
 func showNpc(npcId: String, enabled: bool) -> void: net.postState(peerId, _To.NPC, 1, npcId, enabled)
 func showNpcTalk(npcId: String, text: String) -> void: net.post(peerId, _To.NPC_TALK, npcId, text)

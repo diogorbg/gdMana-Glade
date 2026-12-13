@@ -25,6 +25,9 @@ enum Hit {
 ## o mapa anterior.
 func showMap(_mapId: String, _cell: Vector2i, _npcs: Array[Dictionary], _mobs: Array[Dictionary],
 		_floorItems: Array[Dictionary], _players: Array[Dictionary]) -> void: pass
+## O servidor recusou o passo do jogador (PlayerServer.moveTo): ele volta ao tile
+## [param cell] deste mapa (o clif_fixpos do eAthena).
+func showFixPos(_cell: Vector2i) -> void: pass
 ## Um NPC foi ligado ou desligado.
 func showNpc(_npcId: String, _enabled: bool) -> void: pass
 ## O NPC falou [param text] sobre a cabeça (o npctalk do eAthena).

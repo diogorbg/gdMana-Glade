@@ -138,7 +138,7 @@ As ações que o projeto precisa ter (a seção `[input]` do `project.godot` daq
 
 - **Pelo código:** `walkTo(tile)`, `goTo(ser, Action.TALK/ATTACK/TAKE)`, `aimAt(centro, raio)`, `startAuto(modo, centro)`, `stopAuto()`, `select(ser)`, `castSpell(palavra)`, `toggleSit()` e `cancel()`. O `clear()` é da troca de mapa.
 - **`typing`**: com o chat aberto, as teclas não andam nem repetem comandos (o `player.readKeys`); o mouse continua valendo.
-- **`isFree()`** diz se ele pode receber um comando: num mapa, vivo, sem conversa (nem a `dialogBox` aberta) e sem trocar de mapa (`changingMap`). Só então ele avisa o servidor a cada tile (`moveTo`).
+- **`isFree()`** diz se ele pode receber um comando: num mapa, vivo, sem conversa (nem a `dialogBox` aberta) e sem trocar de mapa (`changingMap`). Só então ele avisa o servidor a cada tile (`moveTo`). Se o servidor recusa o passo (`positionFixed`), o `TmwClient` põe o jogador no tile certo e cancela o que ele ia fazer (`cancel()`), como no warp no mesmo mapa.
 - **O movimento para os outros** (`_reportMotion`, o `session.reportMotion`): sai quando ele começa a andar, muda de rumo ou se vira, com pelo menos `MOTION_INTERVAL` (100 ms) entre dois avisos, e a cada `MOTION_REFRESH` (250 ms) enquanto anda. A parada sai na hora. Vale também durante a conversa, para os outros o verem parar.
 - **Sinais:** `selectionChanged` (o `selected` ou o `auto`) e `unreachable(ser)`.
 - O clique é consumido no `_unhandled_input` (o picking de física não o recebe), e quem está embaixo do mouse vem do `world.beingUnderMouse()`.

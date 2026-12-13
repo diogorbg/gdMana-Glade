@@ -13,7 +13,8 @@ var _netDialog: NetDialog
 var _netWorld: NetWorld
 var _netChat: NetChat
 var _dialog: NetDialogClient
-## O último tile mandado neste mapa: o TmwControl repete o moveTo a cada quadro.
+## O último tile mandado desde que o servidor o pôs num: o TmwControl repete o
+## moveTo a cada quadro.
 var _sentCell := MapGrid.NO_CELL
 
 func _init(state: NetState, dialog: NetDialog, netWorld: NetWorld, netChat: NetChat) -> void:
@@ -21,7 +22,7 @@ func _init(state: NetState, dialog: NetDialog, netWorld: NetWorld, netChat: NetC
 	_netDialog = dialog
 	_netWorld = netWorld
 	_netChat = netChat
-	_netWorld.mapReceived.connect(_onMapReceived)
+	_netWorld.placed.connect(_onPlaced)
 
 func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	_dialog = NetDialogClient.new(_netDialog, dialog)
@@ -41,7 +42,7 @@ func _ask(type: NetState.ToServer, ...fields: Array) -> void:
 # um bind com `self` faria a sessão segurar a si mesma
 func _onEntered() -> void: _netChat.session = self
 
-func _onMapReceived() -> void:
+func _onPlaced() -> void:
 	_sentCell = MapGrid.NO_CELL
 	_ask(_To.ARRIVED)
 

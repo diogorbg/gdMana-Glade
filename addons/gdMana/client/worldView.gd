@@ -13,6 +13,8 @@ class_name WorldView extends WorldChannel
 ## Chegou ao tile [param cell] do mapa [param mapId] (o mesmo de antes, no warp
 ## dentro dele). Os dados (npcs, mobs, floorItems, players) já são os de lá.
 signal mapEntered(mapId: String, cell: Vector2i)
+## O servidor recusou o passo do jogador: ele volta ao tile [param cell].
+signal positionFixed(cell: Vector2i)
 signal npcChanged(npcId: String, enabled: bool)
 signal npcTalked(npcId: String, text: String)
 signal floorItemAdded(info: Dictionary)
@@ -66,6 +68,8 @@ func showMap(newMapId: String, cell: Vector2i, npcList: Array[Dictionary], mobLi
 	players.clear()
 	for info in playerList: players[info.name] = info.duplicate(true)
 	mapEntered.emit(mapId, cell)
+
+func showFixPos(cell: Vector2i) -> void: positionFixed.emit(cell)
 
 func showNpc(npcId: String, enabled: bool) -> void:
 	if npcId in npcs: npcs[npcId].enabled = enabled

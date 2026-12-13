@@ -21,8 +21,14 @@ const FLOOD_TIME := 10000
 const FLOOD_LINES := 10
 const REPEAT_COST := 2
 
-## O último tile de parede que o moveTo recusou (para avisar uma vez só).
-var _refusedCell := Vector2i(-1, -1)
+## O último tile que o moveTo recusou (para avisar uma vez só).
+var _refusedCell := MapGrid.NO_CELL
+## O tile antes deste, e o último passo reto que ainda pode ser a metade de uma
+## diagonal (ver _payStep).
+var _cellBefore := MapGrid.NO_CELL
+var _straightStep := Vector2i.ZERO
+## O saldo do andar, em ms, na hora do _movedAt (ver _payStep).
+var _walkCredit := float(WALK_CREDIT)
 ## Até quando (Time.get_ticks_msec()) o jogador não lança magia: o cast_tick do
 ## eAthena, uma recarga só para todas (Spell.castTime). Não é salva.
 var castUntil := 0
@@ -412,20 +418,19 @@ func listCopies() -> void:
 ## Conversando, não toca em nada. Chegar num tile pelo warp não conta: quem
 ## cai em cima de um warp ou de uma área só a toca depois de andar.
 ## Andar acaba a invencibilidade (como o clif_parse_WalkToXY) e levanta.
-## O tile de parede (ou fora do mapa) é recusado: o jogador continua no
-## anterior para o servidor (Map.isWall; avisa uma vez por tile recusado).
+## O servidor não confia no cliente: o morto, o tile a que não se chega num passo
+## (Map.canStep) e quem anda mais rápido que o WALK_STEP são recusados, e o
+## cliente volta ao tile daqui (_refuseStep).
 func moveTo(to: Vector2i) -> void:
 	if to == cell: return
 	var map := get_parent() as Map
-	if map and map.isWall(to):
-		if to != _refusedCell:
-			_refusedCell = to
-			debugVar('moveTo: %s é parede em %s: %s continua em %s.' % [to, map.name, playerName, cell])
-		return
+	if isDead(): return _refuseStep(to, 'está morto')
+	if map and not map.canStep(cell, to): return _refuseStep(to, 'não é um passo')
+	if not _payStep(to): return _refuseStep(to, 'rápido demais')
 	# o cliente parou de avisar o movimento, ou mente: os outros o veem no tile
 	if velocity and MapGrid.distance(MapGrid.cellOf(point), to) > MOTION_SLACK: velocity = Vector2.ZERO
+	_cellBefore = cell
 	cell = to
-	_movedAt = Time.get_ticks_msec()
 	endInvincible()
 	stand()
 	moved.emit(cell)
@@ -446,6 +451,46 @@ func moveTo(to: Vector2i) -> void:
 		_touchedNpc = node.name
 		@warning_ignore("missing_await") # quem anda não espera o script
 		touchNpc(node.name)
+
+## Quanto tempo de andar o jogador junta, em ms: o atraso da rede que o moveTo
+## aceita, com os passos chegando juntos depois (uns 6 tiles).
+const WALK_CREDIT := 1000
+## A folga da velocidade. Quem anda livre em pixels, num ângulo qualquer, entra em
+## tiles que somam até 8% a mais que a linha reta.
+const WALK_SLACK := 1.1
+
+## Cobra o passo até [param to] do saldo, que o tempo enche. Devolve false se ele
+## acabou: o jogador anda mais rápido que 1 tile a cada WALK_STEP. O passo em
+## diagonal custa 1,4, e os dois retos que fazem uma (fora do centro dos tiles, as
+## duas bordas são cruzadas uma de cada vez) também, juntos. Voltar ao tile
+## anterior não custa: quem anda em cima da borda troca de tile à toa.
+func _payStep(to: Vector2i) -> bool:
+	var now := Time.get_ticks_msec()
+	var credit := minf(_walkCredit + (now - _movedAt) * WALK_SLACK, WALK_CREDIT)
+	if credit <= 0.0: return false
+	var step := to - cell
+	var straight := step.x == 0 or step.y == 0
+	var cost := 1.0 if straight else 1.4
+	if to == _cellBefore:
+		cost = 0.0
+		straight = false
+	elif straight and _straightStep and step.x * _straightStep.x + step.y * _straightStep.y == 0:
+		cost = 0.4
+		straight = false
+	_straightStep = step if straight else Vector2i.ZERO
+	_walkCredit = credit - cost * WALK_STEP
+	_movedAt = now
+	return true
+
+## O passo até [param to] não vale (avisa uma vez por tile): o cliente volta ao
+## tile daqui, e os outros veem o jogador parado nele.
+func _refuseStep(to: Vector2i, reason: String) -> void:
+	if to != _refusedCell:
+		_refusedCell = to
+		debugVar('moveTo %s recusado (%s): %s continua em %s.' % [to, reason, playerName, cell])
+	var center := MapGrid.centerOf(cell)
+	if velocity or point != center: setMotion(center, Vector2.ZERO, angle)
+	world.showFixPos(cell)
 
 ## O mais rápido que os outros veem o jogador andar, em pixels por segundo (1
 ## tile a cada WALK_STEP, com folga).

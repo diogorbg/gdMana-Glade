@@ -73,7 +73,7 @@ const _TO_SERVER: Dictionary[int, Array] = {
 	ToServer.BUY: [TYPE_DICTIONARY], # item → quantidade
 	ToServer.SELL: [TYPE_DICTIONARY],
 	ToServer.CLOSE_SHOP: [],
-	ToServer.ARRIVED: [], # recebeu o mapa (NetWorld), e os MOVE seguintes são nele
+	ToServer.ARRIVED: [], # recebeu o mapa ou a correção (NetWorld): os MOVE seguintes são de lá
 	ToServer.MOTION: [TYPE_VECTOR2, TYPE_VECTOR2, TYPE_INT], # ponto, velocidade, graus
 }
 
@@ -166,7 +166,7 @@ func _onRequest(p: _Player, m: Array) -> void:
 		ToServer.ARRIVED:
 			if world and world.arriving: world.arriving -= 1
 		ToServer.MOVE:
-			# o tile é do mapa de antes do warp
+			# o tile é de antes do warp ou da correção
 			if not world or not world.arriving: s.moveTo(m[1])
 		ToServer.MOTION:
 			if not world or not world.arriving: s.reportMotion(m[1], m[2], m[3])

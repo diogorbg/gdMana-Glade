@@ -101,6 +101,7 @@ O cliente só conhece a `PlayerSession`, o `WorldChannel` e o `DialogChannel` (`
 | Nosso | Pacote |
 |---|---|
 | `showMap` | `0x0073`, `0x0091` ou `0x0092`, com as listas vazias: os seres chegam depois |
+| `showFixPos` | `0x0088` com o id do próprio jogador (`clif_fixpos`) |
 | `showMob` | `0x0078` (parado), `0x007c` (nasceu) |
 | `showMobWalk` | `0x007b`: só a origem e o destino. O caminho é calculado no cliente |
 | `showMobDeath` | `0x0080`, motivo 1 (0 = saiu da vista, 2 = desconectou, 3 = teleporte) |

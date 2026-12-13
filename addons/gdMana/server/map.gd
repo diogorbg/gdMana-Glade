@@ -63,7 +63,7 @@ signal playerLeft(player: PlayerServer)
 
 ## As paredes do mapa (o .gat do eAthena; no TMW-BR, salvas pelo
 ## addons/manaGlade/bakeTmx.gd). Sem ela, nada é parede: o warp vai aonde o
-## script mandar, e o moveTo aceita qualquer tile.
+## script mandar, e o moveTo aceita qualquer tile vizinho.
 @export var grid: MapGrid
 
 var npcs: Dictionary[String, ScriptRes]
@@ -464,6 +464,11 @@ static func distance(a: Vector2i, b: Vector2i) -> int:
 ## Se o tile `cell` é parede ou fica fora do mapa (sem grid, nada é).
 func isWall(cell: Vector2i) -> bool:
 	return grid != null and grid.isWall(cell)
+
+## Se dá para ir de `from` a `to` num passo: o tile vizinho, sem entrar em parede
+## nem cortar o canto dela (MapGrid.canMove). Sem grid, só o vizinho.
+func canStep(from: Vector2i, to: Vector2i) -> bool:
+	return distance(from, to) <= 1 and (grid == null or grid.canMove(from, to))
 
 ## Caminho de `from` até `to` desviando das paredes (MapGrid.findPath). Vazio
 ## sem grid.
