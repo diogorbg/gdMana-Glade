@@ -9,9 +9,16 @@ extends HBoxContainer
 ## As teclas e os botões são as ações shortcut_1...shortcut_12 do projeto. No
 ## controle, segurando a shortcut_layer (o LT), o direcional do 1 ao 4 vira o
 ## do 5 ao 8, e os botões do 9 ao 12 só valem com ela (senão, ficam com o jogo).
+## Com o controle, cada grupo vira uma cruz, como os botões nele.
 
 const SIZE := 12
 const GROUP := 4
+## Entre os espaços de um grupo, em pixels.
+const SEPARATION := 2.0
+## O lugar de cada espaço do grupo, em espaços: em fila, e na cruz do controle
+## (← ↑ → ↓, ou X Y B A).
+const ROW: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(2, 0), Vector2(3, 0)]
+const CROSS: Array[Vector2] = [Vector2(0, 0.5), Vector2(1, 0), Vector2(2, 0.5), Vector2(1, 1)]
 const ACTION := 'shortcut_%d'
 const LAYER_ACTION := 'shortcut_layer'
 ## O efeito que começa até isso (ms) depois de usar um atalho é dele.
@@ -39,7 +46,7 @@ var shortcuts: Array[Dictionary] = []
 
 var _session: PlayerSession
 var _slots: Array[TmwShortcutSlot] = []
-## O último aperto veio do controle (os nomes das teclas são os dele).
+## O último aperto veio do controle (os nomes das teclas e o desenho são os dele).
 var _joypad := false
 var _layer := false
 ## O último uso, para o efeito que vier depois (ver EFFECT_WAIT).
@@ -57,8 +64,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	for g in SIZE / GROUP:
-		var group := HBoxContainer.new()
-		group.add_theme_constant_override('separation', 2)
+		var group := Control.new()
 		group.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(group)
 		for i in GROUP:
@@ -69,6 +75,7 @@ func _ready() -> void:
 			slot.removed.connect(clearSlot.bind(index))
 			group.add_child(slot)
 			_slots.append(slot)
+	_place()
 	_showKeys()
 	_refresh()
 
@@ -154,16 +161,22 @@ func slotOf(event: InputEvent) -> int:
 	return -1
 
 
-## Só observa: os nomes das teclas seguem o último aparelho usado.
+## Só observa: os nomes das teclas e o desenho seguem o último aparelho usado.
+## O clique na própria barra não conta: o espaço sairia de baixo do mouse.
 func _input(event: InputEvent) -> void:
 	var joypad := _joypad
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
 		joypad = true
-	elif event is InputEventKey or event is InputEventMouseButton:
+	elif event is InputEventKey or (event is InputEventMouseButton and not _isOver(event)):
 		joypad = false
 	if joypad != _joypad:
 		_joypad = joypad
+		_place()
 		_showKeys()
+
+
+func _isOver(event: InputEventMouse) -> bool:
+	return is_visible_in_tree() and Rect2(Vector2.ZERO, size).has_point((make_input_local(event) as InputEventMouse).position)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -171,6 +184,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if index >= 0:
 		get_viewport().set_input_as_handled()
 		use(index)
+
+
+## Os espaços de cada grupo, em fila ou em cruz (no controle).
+func _place() -> void:
+	var places := CROSS if _joypad else ROW
+	for i in _slots.size():
+		var slot := _slots[i]
+		slot.position = places[i % GROUP] * (slot.custom_minimum_size + Vector2.ONE * SEPARATION)
+		var group := slot.get_parent() as Control
+		var end := slot.position + slot.custom_minimum_size
+		group.custom_minimum_size = end if i % GROUP == 0 else group.custom_minimum_size.max(end)
 
 
 ## O nome da tecla de cada espaço, pelas ações do projeto (no controle, com o

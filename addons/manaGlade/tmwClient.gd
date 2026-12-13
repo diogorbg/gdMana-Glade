@@ -87,6 +87,8 @@ func _ready() -> void:
 	chat.castSpell = control.castSpell
 	chat.canOpen = func() -> bool: return not dialogBox.visible and not pageBox.visible
 	chat.toggled.connect(_onChatToggled)
+	shortcuts.resized.connect(_onBarResized)
+	_onBarResized()
 	dialogBox.visibility_changed.connect(_closeChatFor.bind(dialogBox))
 	pageBox.visibility_changed.connect(_closeChatFor.bind(pageBox))
 	world.noticed.connect(chat.addNotice)
@@ -239,6 +241,11 @@ func _showBar(on: bool) -> void:
 	_barOn = on
 	shortcuts.visible = on and not chat.isOpen()
 	windowMemory.setOpen('shortcuts', on)
+
+
+## No controle, a barra é mais alta.
+func _onBarResized() -> void:
+	chat.barHeight = shortcuts.size.y
 
 
 ## O chat aberto toma o lugar da barra de atalhos e as teclas.

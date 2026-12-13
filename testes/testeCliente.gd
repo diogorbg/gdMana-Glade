@@ -927,9 +927,25 @@ func _atalhos() -> void:
 	checa(p1.hp == p1.maxHp, 'o E lança o #lum')
 	checa(cliente.session.castTimeLeft() > 0 and (espacos[8].find_child('recharge') as Control).visible, 'e o espaço mostra a recarga')
 
+	var lugares := func(g: int) -> Array:
+		return espacos.slice(g, g + 4).map(func(e: Control) -> Vector2: return e.global_position - (espacos[g] as Control).global_position)
+	var linhas := cliente.chat.find_child('lines') as Control
+	var emFila := [Vector2(0, 0), Vector2(46, 0), Vector2(92, 0), Vector2(138, 0)]
+	checa([0, 4, 8].all(func(g: int) -> bool: return lugares.call(g) == emFila) and barra.size == Vector2(570, 44), 'no teclado, cada grupo é uma fila %s' % barra.size)
 	await botaoControle(JOY_BUTTON_DPAD_LEFT)
 	checa(await ate(func() -> bool: return box.visible, 2.0), 'o direcional para a esquerda usa o croconut (1), que conversa')
 	await _terminarConversa()
+	var emCruz := [Vector2(0, 0), Vector2(46, -23), Vector2(92, 0), Vector2(46, 23)]
+	var nomes := espacos.map(func(e: Node) -> String: return (e.find_child('key') as Label).text)
+	checa([0, 4, 8].all(func(g: int) -> bool: return lugares.call(g) == emCruz)
+			and nomes == ['←', '↑', '→', '↓', 'LT←', 'LT↑', 'LT→', 'LT↓', 'LTX', 'LTY', 'LTB', 'LTA'], 'no controle, cada grupo é uma cruz, como os botões %s' % [nomes])
+	checa(tela.get_visible_rect().encloses(barra.get_global_rect()) and linhas.get_global_rect().end.y <= barra.global_position.y, 'a barra cabe na tela, e o chat passa acima dela %s' % barra.get_global_rect())
+	await clique((espacos[7] as Control).get_global_rect().get_center())
+	await quadros(2)
+	checa(lugares.call(4) == emCruz, 'o clique na barra não muda o desenho')
+	await tecla(KEY_7)
+	await quadros(2)
+	checa(lugares.call(4) == emFila and barra.size == Vector2(570, 44) and linhas.get_global_rect().end.y == barra.global_position.y - 8, 'e o teclado volta para a fila %s' % barra.get_global_rect())
 
 	espacos[4]._drop_data(Vector2.ZERO, TmwShortcutSlot.itemDrag(Item.flecha))
 	checa(barra.shortcuts[4].get('item') == Item.flecha, 'o item arrastado do inventário fica no espaço')

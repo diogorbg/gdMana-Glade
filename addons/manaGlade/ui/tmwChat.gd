@@ -23,8 +23,6 @@ const LINES_MAX := 6
 const LOG_MAX := 200
 const MARGIN := 8.0
 const WIDTH_MAX := 920.0
-## O espaço da barra de atalhos: as linhas passam acima dela.
-const LINES_BOTTOM := 60.0
 ## Arrastar o texto mais que isso (pixels) não é mais um clique.
 const DRAG := 4.0
 const COLORS := {'': Color.WHITE, DEBUG: Color('#b0b0b0'), '#': Color('#ffc46b'), WHISPER: Color('#ff9ede')}
@@ -32,6 +30,11 @@ const TIME_COLOR := Color(1, 1, 1, 0.45)
 
 ## Se o chat pode abrir agora (o TmwClient troca: sem conversa com NPC).
 var canOpen := func() -> bool: return true
+## A altura da barra de atalhos: as linhas passam acima dela (o TmwClient a diz).
+var barHeight := 0.0:
+	set(value):
+		barHeight = value
+		if is_node_ready(): _fit()
 ## Lança a magia da palavra (o TmwClient troca: o control.castSpell, que sabe o alvo).
 var castSpell := func(word: String) -> void: _session.castSpell(word)
 
@@ -392,5 +395,5 @@ func _fit() -> void:
 	var width := minf(size.x - 2 * MARGIN, WIDTH_MAX)
 	_panel.offset_right = _panel.offset_left + width
 	_lines.offset_right = _lines.offset_left + width
-	_lines.offset_bottom = -maxf(LINES_BOTTOM, _pending.size.y + 2 * MARGIN)
+	_lines.offset_bottom = -(maxf(barHeight, _pending.size.y) + 2 * MARGIN)
 	_lines.offset_top = _lines.offset_bottom
