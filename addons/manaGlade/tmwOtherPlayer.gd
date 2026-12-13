@@ -19,12 +19,13 @@ const STAND_DELAY := 0.1
 ## Sem aviso novo por este tempo, em segundos, ele para de adiantar o movimento
 ## (quem anda avisa a cada TmwControl.MOTION_REFRESH, mais a oscilação da rede).
 const MAX_AHEAD := 0.5
-## Em quantos segundos a diferença entre o ponto avisado e o da tela cai a um terço.
-const CORRECTION := 0.08
+## Andando, quantos segundos ele fica atrás do ponto previsto: a oscilação da rede
+## até aqui não o faz passar do ponto em que o outro parou, e as curvas saem suaves.
+const DELAY := 0.1
 ## Acima desta diferença, em pixels, ele vai direto ao ponto.
 const SNAP := 96.0
-## Parado a mais que isto do ponto, em pixels, vai até ele com a ação walk.
-const WALK_OFFSET := 8.0
+## Se ele passou do ponto da parada por até isto, em pixels, fica onde está.
+const OVERSHOOT := 16.0
 
 var playerName := '':
 	set(value):
@@ -39,12 +40,13 @@ var _path := PackedVector2Array()
 var _stillFor := STAND_DELAY
 ## Segue o último setMotion, e não os tiles.
 var _hasMotion := false
-## Onde ele deve estar agora (o ponto avisado, adiantado), quanto a tela ainda
-## difere disso, a velocidade e há quanto tempo veio o aviso.
+## Aonde ele vai (o ponto avisado, adiantado), a velocidade e há quanto tempo veio
+## o aviso.
 var _point := Vector2.ZERO
-var _offset := Vector2.ZERO
 var _velocity := Vector2.ZERO
 var _motionAge := 0.0
+## O ponto da parada que ele passou e deixou por isso mesmo (ver OVERSHOOT).
+var _passed := Vector2.INF
 ## Para onde se virar quando o golpe que já saiu acabar (zero = nada).
 var _pendingWay := Vector2.ZERO
 
@@ -66,6 +68,7 @@ func place(point: Vector2) -> void:
 	_path.clear()
 	_stillFor = STAND_DELAY
 	_hasMotion = false
+	_passed = Vector2.INF
 	_pendingWay = Vector2.ZERO
 
 
@@ -82,8 +85,13 @@ func setMotion(point: Vector2, velocity: Vector2, angle: int) -> void:
 		place(point)
 	_path.clear()
 	_hasMotion = true
-	_point = point
-	_offset = position - point
+	if not velocity and position.distance_to(point) <= OVERSHOOT \
+			and (point == _passed or (point - position).dot(_velocity) < 0.0):
+		_passed = point
+		_point = position
+	else:
+		_passed = Vector2.INF
+		_point = point
 	_velocity = velocity
 	_motionAge = 0.0
 	_pendingWay = Vector2.from_angle(deg_to_rad(angle))
@@ -103,20 +111,20 @@ func _process(delta: float) -> void:
 	avatar.animate((_followMotion(delta) if _hasMotion else _followPath(delta)) and not avatar.isHitting())
 
 
-## Adianta o movimento avisado e desfaz aos poucos a diferença. Devolve se anda.
+## Adianta o movimento avisado e o segue, DELAY atrás. Devolve se anda.
 func _followMotion(delta: float) -> bool:
 	_turnPending()
 	_motionAge += delta
-	var walking := _velocity != Vector2.ZERO and _motionAge < MAX_AHEAD
-	if walking:
+	if _velocity and _motionAge < MAX_AHEAD:
 		var next := _point + _velocity * delta
 		if not grid or not grid.isWall(MapGrid.cellOf(next)):
 			_point = next
-	_offset *= exp(-delta / CORRECTION)
-	if _offset.length() < 0.5:
-		_offset = Vector2.ZERO
-	position = _point + _offset
-	return walking or _offset.length() > WALK_OFFSET
+		position = position.lerp(_point, 1.0 - exp(-delta / DELAY))
+		return true
+	# parou: anda o que falta, sem frear
+	var left := position.distance_to(_point)
+	position = position.move_toward(_point, maxf(SPEED, left / DELAY) * delta)
+	return left > 0.0
 
 
 ## O golpe que já saiu acaba virado para o alvo.

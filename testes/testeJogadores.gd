@@ -219,7 +219,7 @@ func _emPixels() -> void:
 	var inicio := bia.point
 	var passo := Vector2(TmwOtherPlayer.SPEED, 0)
 	bia.setMotion(inicio, passo, 0)
-	await quadros(4)
+	await quadros(8)
 	checa(dela.position.x > inicio.x + 5 and dela.avatar.direction == 'right' and dela.avatar.body.action == 'walk', 'ela anda antes de trocar de tile (%s)' % (dela.position - inicio))
 	var fim := inicio + Vector2(40, 5)
 	bia.moveTo(MapGrid.cellOf(fim))
@@ -252,6 +252,7 @@ func _emPixels() -> void:
 	checa(bia.velocity == Vector2.ZERO and tiles.back() == bia.cell, 'e quem vai longe sem avisar o movimento é visto no tile')
 	cliente.view.playerMoved.disconnect(anotar)
 	await _naParede()
+	_comAtraso()
 
 	# o cliente do Ivo
 	var avisos: Array[Dictionary] = []
@@ -300,6 +301,37 @@ func _naParede() -> void:
 	checa(tileDe(naTela()) == tile, 'a parede a segura no tile %s' % tile)
 	bia.setMotion(MapGrid.centerOf(tile + Vector2i.RIGHT), Vector2.ZERO, 0)
 	checa(bia.point == MapGrid.centerOf(tile), 'e o ponto na parede é recusado')
+
+
+## A parada que chega atrasada (a rede oscilou) não o puxa para trás.
+func _comAtraso() -> void:
+	const QUADRO := 1.0 / 60.0
+	var passo := Vector2(TmwOtherPlayer.SPEED, 0)
+	var fim := passo * 0.5
+	for atraso: float in [0.0, 0.08, 0.15, 0.4]:
+		var outro := TmwOtherPlayer.new()
+		outro.setMotion(Vector2.ZERO, passo, 0)
+		var visto := {'recuo': 0.0, 'x': 0.0}  # a lambda copia o que não é referência
+		var andar := func(tempo: float) -> void:
+			for i in roundi(tempo / QUADRO):
+				outro._followMotion(QUADRO)
+				visto.recuo = maxf(visto.recuo, visto.x - outro.position.x)
+				visto.x = outro.position.x
+		andar.call(0.5)
+		outro.setMotion(fim, Vector2.ZERO, 0) if atraso == 0.0 else outro.setMotion(fim, passo, 0)
+		andar.call(atraso)
+		outro.setMotion(fim, Vector2.ZERO, 0)
+		andar.call(0.5)
+		var sobra := outro.position.x - fim.x
+		if atraso < TmwOtherPlayer.DELAY:
+			checa(visto.recuo == 0.0 and absf(sobra) < 0.01, 'a parada %d ms atrasada: no ponto exato, sem recuar' % (atraso * 1000))
+		elif sobra > 0.0:
+			outro.setMotion(fim, Vector2.ZERO, 90)
+			andar.call(0.2)
+			checa(visto.recuo == 0.0 and sobra <= TmwOtherPlayer.OVERSHOOT and outro.position.x - fim.x == sobra, 'a %d ms: passa %.0f pixels e fica, mesmo se virando' % [atraso * 1000, sobra])
+		else:
+			checa(visto.recuo > 0.0 and absf(sobra) < 0.01, 'a %d ms: foi longe, e volta ao ponto' % (atraso * 1000))
+		outro.free()
 
 
 func _vestir() -> void:
