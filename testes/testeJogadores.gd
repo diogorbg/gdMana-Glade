@@ -45,9 +45,9 @@ func _ready() -> void:
 	cliente.enter(LocalSession.new(ivo))
 	await quadros(3)
 
-	await _entrada()
+	_entrada()
 	await _andar()
-	await _vestir()
+	_vestir()
 	await _sentar()
 	await _lutar()
 	await _forma()
