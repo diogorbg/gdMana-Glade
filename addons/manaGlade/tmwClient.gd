@@ -289,9 +289,12 @@ func _closeChatFor(box: Control) -> void:
 func _onScaleChanged(part: TmwOptions.Part, factor: float) -> void:
 	match part:
 		TmwOptions.Part.INTERFACE:
-			for panel: Control in [buttons, statusBars, mobPanel, $Interface/AutoNotice, inventory, stats, skills,
-					shop, options, $Interface/DeathNotice]:
+			for panel: Control in [buttons, statusBars, mobPanel, $Interface/AutoNotice]:
 				ContentScale.apply(panel, factor)
+			_layout()
+		TmwOptions.Part.WINDOWS:
+			for window: Control in [inventory, stats, skills, shop, options, $Interface/DeathNotice]:
+				ContentScale.apply(window, factor)
 			TmwItemTip.contentScale = factor
 			_layout()
 		TmwOptions.Part.SHORTCUTS:
@@ -314,7 +317,7 @@ func _layout() -> void:
 	minimap.offset_bottom += top - minimap.offset_top
 	minimap.offset_top = top
 	inventory.setTop(minimap.offset_bottom + PANEL_GAP if minimap.visible else top)
-	shop.setTop(top, options.scaleOf(TmwOptions.Part.INTERFACE))
+	shop.setTop(top, options.scaleOf(TmwOptions.Part.WINDOWS))
 	mobPanel.offset_top = maxf(MOB_TOP, buttonsEnd + 2 * PANEL_GAP)
 	mobPanel.offset_bottom = mobPanel.offset_top
 	stats.offset_top = maxf(STATS_TOP, bars.y + PANEL_GAP)

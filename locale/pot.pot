@@ -1853,7 +1853,11 @@ msgid "Size of texts and icons"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwOptions.tscn
-msgid "Windows and buttons"
+msgid "Interface"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "Windows"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwOptions.tscn

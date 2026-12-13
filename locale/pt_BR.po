@@ -323,8 +323,12 @@ msgid "Size of texts and icons"
 msgstr "Tamanho das letras e dos ícones"
 
 #: addons/manaGlade/ui/tmwOptions.tscn
-msgid "Windows and buttons"
-msgstr "Janelas e botões"
+msgid "Interface"
+msgstr "Interface"
+
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "Windows"
+msgstr "Janelas"
 
 #: addons/manaGlade/ui/tmwOptions.tscn
 msgid "Shortcut bar"

@@ -134,7 +134,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| `TmwOptions` | `gui/windows/setupwindow.cpp:68` (a janela) e `gui/widgets/tabs/setup_theme.cpp:119` e `:125` (`Font size` e `Npc font size`) | o tamanho das letras, com o dos NPCs à parte; a barra de atalhos e o chat separados são nossos. Faltam as outras abas |
+| `TmwOptions` | `gui/windows/setupwindow.cpp:68` (a janela) e `gui/widgets/tabs/setup_theme.cpp:119` e `:125` (`Font size` e `Npc font size`) | o tamanho das letras, com o dos NPCs à parte; a interface, a barra de atalhos e o chat separados são nossos. Faltam as outras abas |
 
 ## Morte do jogador (`addons/manaGlade/ui/tmwDeathNotice.gd`)
 

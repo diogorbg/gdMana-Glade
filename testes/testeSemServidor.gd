@@ -602,6 +602,8 @@ func _opcoes() -> void:
 	var tela := get_viewport().get_visible_rect()
 	var lugares := func() -> Array: return janelas.map(func(j: Control) -> Rect2: return j.get_global_rect())
 	var antes: Array = lugares.call()
+	# as vizinhas, pelo índice em janelas
+	var pares := [[0, 1], [0, 2], [0, 3], [0, 6], [1, 4], [1, 5], [2, 3], [4, 5]]
 	for tamanho: float in [0.6, 1.3, 2.0]:
 		for parte: Part in Part.values(): opcoes.setScale(parte, tamanho)
 		await quadros(4)
@@ -611,7 +613,7 @@ func _opcoes() -> void:
 			if not tela.grow(0.5).encloses(agora[i]): fora.append(janelas[i].name)
 		checa(fora.is_empty(), 'em %d%%, tudo cabe na tela %s' % [tamanho * 100, fora])
 		var batidas := []
-		for par: Array in [[0, 1], [0, 2], [0, 3], [0, 6], [1, 4], [1, 5], [2, 3], [4, 5]]:
+		for par: Array in pares:
 			if agora[par[0]].intersects(agora[par[1]]): batidas.append([janelas[par[0]].name, janelas[par[1]].name])
 		checa(batidas.is_empty(), 'e nenhuma fica em cima da outra %s' % [batidas])
 		checa(cliente.inventory._list.get_theme_font_size('font_size') == roundi(16 * tamanho)
@@ -635,6 +637,24 @@ func _opcoes() -> void:
 		checa(dica.get_minimum_size().x <= roundf(TmwItemTip.WIDTH * tamanho) and dica.get_theme_default_font_size() == roundi(16 * tamanho), 'e a dica do item %s' % dica.get_minimum_size())
 		dica.free()
 		await _opcoesDaConversa(tela, tamanho)
+	# a interface e as janelas, cada uma no seu tamanho
+	opcoes.reset()
+	for tamanhos: Vector2 in [Vector2(2.0, 0.6), Vector2(0.6, 2.0)]:
+		opcoes.setScale(Part.INTERFACE, tamanhos.x)
+		opcoes.setScale(Part.WINDOWS, tamanhos.y)
+		await quadros(4)
+		var agora: Array = lugares.call()
+		var erradas := []
+		for i in janelas.size():
+			if not tela.grow(0.5).encloses(agora[i]): erradas.append(janelas[i].name)
+		for par: Array in pares:
+			if agora[par[0]].intersects(agora[par[1]]): erradas.append([janelas[par[0]].name, janelas[par[1]].name])
+		checa(erradas.is_empty(), 'com a interface em %d%% e as janelas em %d%%, tudo cabe %s' % [tamanhos.x * 100, tamanhos.y * 100, erradas])
+		var letras := func(parte: Control) -> int: return parte.get_theme_default_font_size()
+		checa([cliente.buttons, cliente.statusBars, cliente.mobPanel].all(func(p: Control) -> bool: return letras.call(p) == roundi(16 * tamanhos.x)), 'as barras, o monstro e os botões seguem a interface')
+		var dica := TmwItemTip.create(FLECHA)
+		checa([cliente.inventory, cliente.stats, cliente.skills, cliente.shop, opcoes, dica].all(func(p: Control) -> bool: return letras.call(p) == roundi(16 * tamanhos.y)), 'e as que abrem e a dica, as janelas')
+		dica.free()
 	opcoes.reset()
 	await quadros(4)
 	checa(lugares.call() == antes, 'e tudo volta ao lugar em 100%%: %s' % [lugares.call()])
@@ -644,7 +664,7 @@ func _opcoes() -> void:
 	checa(lugares.call() == antes and cliente.chat._log.get_theme_font_size('normal_font_size') == 21, 'só o chat maior não mexe no resto')
 	opcoes.show()
 	await quadros(3)
-	var barra := opcoes.get_node('%interface') as HSlider
+	var barra := opcoes.get_node('%windows') as HSlider
 	var de := barra.global_position + barra.size * Vector2(0.3, 0.5)
 	clicarEm(de, [true])
 	var movimento := InputEventMouseMotion.new()
@@ -652,13 +672,13 @@ func _opcoes() -> void:
 	movimento.position = de + Vector2(barra.size.x * 0.4, 0)
 	movimento.global_position = movimento.position
 	get_viewport().push_input(movimento, true)
-	checa(barra.value > 1.4 and opcoes.scaleOf(Part.INTERFACE) == 1.0, 'arrastando, o das janelas espera soltar (%.1f)' % barra.value)
+	checa(barra.value > 1.4 and opcoes.scaleOf(Part.WINDOWS) == 1.0, 'arrastando, o das janelas espera soltar (%.1f)' % barra.value)
 	clicarEm(movimento.position, [false])
-	checa(opcoes.scaleOf(Part.INTERFACE) == barra.value, 'e muda ao soltar')
+	checa(opcoes.scaleOf(Part.WINDOWS) == barra.value, 'e muda ao soltar')
 	var arquivo := ConfigFile.new()
-	checa(arquivo.load(OPCOES) == OK and arquivo.get_value('scale', 'chat') == 1.5 and arquivo.get_value('scale', 'interface') == barra.value, 'os tamanhos ficam salvos')
+	checa(arquivo.load(OPCOES) == OK and arquivo.get_value('scale', 'chat') == 1.5 and arquivo.get_value('scale', 'windows') == barra.value, 'os tamanhos ficam salvos')
 	await quadros(3)
-	opcoes.setScale(Part.INTERFACE, 1.0)
+	opcoes.setScale(Part.WINDOWS, 1.0)
 	await quadros(3)
 	checa(lugares.call() == antes, 'e volta')
 	opcoes.hide()

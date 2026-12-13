@@ -11,21 +11,23 @@ extends PanelContainer
 
 signal scaleChanged(part: Part, factor: float)
 
-enum Part { INTERFACE, SHORTCUTS, CHAT, DIALOG }
+## INTERFACE é o que fica sempre na tela (as barras do jogador, o monstro
+## selecionado e os botões do alto), e WINDOWS, o que abre e a dica de item.
+enum Part { INTERFACE, WINDOWS, SHORTCUTS, CHAT, DIALOG }
 
 const SCALE_MIN := 0.6
 const SCALE_MAX := 2.0
 const SCALE_STEP := 0.1
 const SECTION := 'scale'
 ## As chaves do arquivo.
-const KEYS: Dictionary[Part, String] = {Part.INTERFACE: 'interface', Part.SHORTCUTS: 'shortcuts',
-		Part.CHAT: 'chat', Part.DIALOG: 'dialog'}
+const KEYS: Dictionary[Part, String] = {Part.INTERFACE: 'interface', Part.WINDOWS: 'windows',
+		Part.SHORTCUTS: 'shortcuts', Part.CHAT: 'chat', Part.DIALOG: 'dialog'}
 
 ## Onde fica salvo ('' = não salva).
 var savePath := ''
 
-@onready var _sliders: Dictionary[Part, HSlider] = {Part.INTERFACE: %interface, Part.SHORTCUTS: %shortcuts,
-		Part.CHAT: %chat, Part.DIALOG: %dialog}
+@onready var _sliders: Dictionary[Part, HSlider] = {Part.INTERFACE: %interface, Part.WINDOWS: %windows,
+		Part.SHORTCUTS: %shortcuts, Part.CHAT: %chat, Part.DIALOG: %dialog}
 
 ## O que já foi avisado pelo scaleChanged.
 var _scales: Dictionary[Part, float] = {}
@@ -64,9 +66,9 @@ func reset() -> void:
 
 func _onValueChanged(_value: float, part: Part) -> void:
 	_showValue(part)
-	# esta janela muda junto com a interface: no meio do arrastar, a barra
+	# esta janela muda junto com as outras: no meio do arrastar, a barra
 	# sairia de baixo do mouse
-	if _dragging and part == Part.INTERFACE:
+	if _dragging and part == Part.WINDOWS:
 		return
 	_apply(part)
 	if not _dragging:
