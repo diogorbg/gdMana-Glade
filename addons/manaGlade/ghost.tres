@@ -4,4 +4,5 @@
 
 [resource]
 shader = ExtResource("1_ghost")
-shader_parameter/density = 0.6875
+shader_parameter/channels = 0
+shader_parameter/density = 0.25
