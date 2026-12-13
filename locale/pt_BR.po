@@ -314,6 +314,31 @@ msgid "Exp %d (maximum level)"
 msgstr "Exp %d (nível máximo)"
 
 #: addons/manaGlade/tmwClient.tscn
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "Options (F9)"
+msgstr "Opções (F9)"
+
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "Size of texts and icons"
+msgstr "Tamanho das letras e dos ícones"
+
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "Windows and buttons"
+msgstr "Janelas e botões"
+
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "Shortcut bar"
+msgstr "Barra de atalhos"
+
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "NPC dialog"
+msgstr "Conversa com NPC"
+
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "Reset sizes"
+msgstr "Restaurar tamanhos"
+
+#: addons/manaGlade/tmwClient.tscn
 #: addons/manaGlade/ui/tmwSkillWindow.tscn
 msgid "Skills (F5)"
 msgstr "Skills (F5)"

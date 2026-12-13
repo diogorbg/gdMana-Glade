@@ -9,8 +9,6 @@ extends PanelContainer
 ## A lista não pega o foco: as teclas continuam com o jogo.
 
 const EQUIPPED_COLOR := Color.GOLD
-## O que sobra embaixo, até a beirada da tela, em pixels.
-const BOTTOM := 8.0
 
 ## Se o jogador pode usar um item agora (o TmwClient troca; ex.: não, na
 ## troca de mapa). Equipar e largar, só o servidor decide.
@@ -37,23 +35,13 @@ func _ready() -> void:
 	_list.item_clicked.connect(_onItemClicked)
 	_list.gui_input.connect(_onListInput)
 	_list.set_drag_forwarding(_dragItem, Callable(), Callable())
-	get_viewport().size_changed.connect(_limitHeight)
-	_limitHeight()
 
 
-## Põe a janela na altura [param top] da tela.
+## Põe a janela na altura [param top] da tela. A lista que não cabe nela rola.
 func setTop(top: float) -> void:
 	offset_top = top
 	offset_bottom = top
-	_limitHeight()
-
-
-## A lista que não cabe na tela rola.
-func _limitHeight() -> void:
-	var box := _list.get_parent_control()
-	var header := get_theme_stylebox('panel').get_minimum_size().y + box.get_theme_constant('separation') \
-			+ (%title as Control).get_combined_minimum_size().y
-	_list.custom_maximum_size.y = maxf(get_viewport_rect().size.y - offset_top - BOTTOM - header, 0)
+	_list.custom_maximum_size.y = TmwItemList.roomOf(_list, self)
 
 
 func _refresh() -> void:

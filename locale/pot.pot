@@ -1590,6 +1590,7 @@ msgstr ""
 
 #: addons/gdMana/client/dialogBox.tscn
 #: addons/gdMana/client/pageBox.tscn
+#: addons/manaGlade/ui/tmwOptions.tscn
 msgid "Close"
 msgstr ""
 
@@ -1843,6 +1844,31 @@ msgid "Exp %d (maximum level)"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "Options (F9)"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "Size of texts and icons"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "Windows and buttons"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "Shortcut bar"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "NPC dialog"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwOptions.tscn
+msgid "Reset sizes"
+msgstr ""
+
+#: addons/manaGlade/tmwClient.tscn
 #: addons/manaGlade/ui/tmwSkillWindow.tscn
 msgid "Skills (F5)"
 msgstr ""
@@ -1971,6 +1997,7 @@ msgid "Esc turns it off"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwChat.tscn
+#: addons/manaGlade/ui/tmwOptions.tscn
 msgid "Chat"
 msgstr ""
 

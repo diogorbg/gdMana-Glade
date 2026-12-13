@@ -13,6 +13,8 @@ const SHIFT_STEP := 10
 ## O máximo de uma compra (o MAX_AMOUNT do TMW): quem decide de verdade é o
 ## servidor, que conhece o limite de cada item.
 const MAX_BUY := 30000
+## A altura da lista, em pixels, se a tela deixar.
+const LIST_HEIGHT := 280.0
 
 var _session: PlayerSession
 ## O NPC da loja mostrada.
@@ -54,6 +56,14 @@ func _ready() -> void:
 	_max.pressed.connect(_toMax)
 	_action.pressed.connect(_onAction)
 	(%close as Button).pressed.connect(close)
+
+
+## Põe a janela na altura [param top] da tela, com a lista no tamanho
+## [param factor] ou no que couber.
+func setTop(top: float, factor: float) -> void:
+	offset_top = top
+	offset_bottom = top
+	_list.custom_minimum_size.y = minf(LIST_HEIGHT * factor, TmwItemList.roomOf(_list, self))
 
 
 ## Pede para fechar (e esconde sem esperar a resposta).

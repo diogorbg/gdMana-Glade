@@ -13,11 +13,10 @@ visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -140.0
 offset_top = 56.0
-offset_right = 140.0
 offset_bottom = 56.0
 grow_horizontal = 2
+custom_minimum_size = Vector2(280, 0)
 tooltip_text = "~: estimated from what you have seen
 ?: not seen yet"
 script = ExtResource("1_panel")

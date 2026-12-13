@@ -11,6 +11,7 @@ const OURO := 1
 const INICIO := Vector2i(117, 84)
 const MEMORIA := 'user://teste-monstros.cfg'
 const JANELAS := 'user://teste-janelas.cfg'
+const OPCOES := 'user://teste-opcoes.cfg'
 
 @onready var cliente: TmwClient = $Cliente
 
@@ -168,8 +169,10 @@ func _ready() -> void:
 	await quadros(3)
 	DirAccess.remove_absolute(MEMORIA)
 	DirAccess.remove_absolute(JANELAS)
+	DirAccess.remove_absolute(OPCOES)
 	cliente.mobsFile = MEMORIA
 	cliente.windowsFile = JANELAS
+	cliente.optionsFile = OPCOES
 	cliente.enter(sessao)
 	var c := cliente.control
 	checa(cliente.world.mapId == '007' and cliente.map.cellAt(cliente.player.position) == INICIO, 'entra no 007')
@@ -192,8 +195,8 @@ func _ready() -> void:
 	var botoes := cliente.get_node('Interface/Buttons') as Control
 	await quadros(2)
 	var area := botoes.get_global_rect()
-	checa(area.end.x <= 1280 and area.position.x > 380 and area.end.y <= cliente.inventory.position.y,
-			'os botões cabem no alto, à direita, acima do inventário %s' % area)
+	checa(area.end.x <= 1280 and area.size.y < 40 and area.end.y <= cliente.inventory.position.y,
+			'os botões cabem numa linha no alto, à direita, acima do inventário %s' % area)
 	var barras := (cliente.get_node('Interface/StatusBars') as Control).get_global_rect()
 	checa(barras.position == Vector2(8, 8) and not barras.intersects(area), 'as barras ficam no alto, à esquerda, sem encostar nos botões %s' % barras)
 	checa(cliente.stats.position.y >= barras.end.y and cliente.skills.position.y >= barras.end.y, 'e os atributos e as skills, abaixo delas')
@@ -215,6 +218,7 @@ func _ready() -> void:
 	await _miniMapa()
 	await _chat()
 	_teclas()
+	await _opcoes()
 	await _sentar()
 
 	c.goTo(cliente.world.npcs['npc'], TmwControl.Action.TALK)
@@ -376,6 +380,7 @@ func _ready() -> void:
 	await quadros(2)
 	DirAccess.remove_absolute(MEMORIA)
 	DirAccess.remove_absolute(JANELAS)
+	DirAccess.remove_absolute(OPCOES)
 	get_tree().quit(1 if falhas else 0)
 
 
@@ -578,6 +583,129 @@ func _teclas() -> void:
 	checa(aberto and not chat.isOpen(), 'o F7 abre e fecha o chat')
 
 
+## A janela de opções: cada parte da interface com o seu tamanho.
+func _opcoes() -> void:
+	const Part = TmwOptions.Part
+	var opcoes := cliente.options
+	checa(not opcoes.visible, 'as opções começam fechadas')
+	apertar(KEY_F9)
+	checa(opcoes.visible and (cliente.buttons.get_node('OptionsButton') as Button).button_pressed, 'o F9 as abre')
+	apertar(KEY_ESCAPE)
+	checa(not opcoes.visible, 'e o Esc fecha')
+
+	var janelas: Array[Control] = [cliente.buttons, cliente.statusBars, cliente.minimap, cliente.inventory, cliente.stats,
+			cliente.skills, cliente.mobPanel, cliente.shortcuts]
+	var visiveis := janelas.map(func(j: Control) -> bool: return j.visible)
+	for janela in janelas: janela.show()
+	for i in 12: sessao.setItem(FLECHA + i, 1) # uma lista que não cabe na tela em 200%
+	await quadros(4)
+	var tela := get_viewport().get_visible_rect()
+	var lugares := func() -> Array: return janelas.map(func(j: Control) -> Rect2: return j.get_global_rect())
+	var antes: Array = lugares.call()
+	for tamanho: float in [0.6, 1.3, 2.0]:
+		for parte: Part in Part.values(): opcoes.setScale(parte, tamanho)
+		await quadros(4)
+		var agora: Array = lugares.call()
+		var fora := []
+		for i in janelas.size():
+			if not tela.grow(0.5).encloses(agora[i]): fora.append(janelas[i].name)
+		checa(fora.is_empty(), 'em %d%%, tudo cabe na tela %s' % [tamanho * 100, fora])
+		var batidas := []
+		for par: Array in [[0, 1], [0, 2], [0, 3], [0, 6], [1, 4], [1, 5], [2, 3], [4, 5]]:
+			if agora[par[0]].intersects(agora[par[1]]): batidas.append([janelas[par[0]].name, janelas[par[1]].name])
+		checa(batidas.is_empty(), 'e nenhuma fica em cima da outra %s' % [batidas])
+		checa(cliente.inventory._list.get_theme_font_size('font_size') == roundi(16 * tamanho)
+				and cliente.inventory._list.fixed_icon_size.x == roundi(32 * tamanho), 'com as letras e os ícones desse tamanho')
+		checa(cliente.shortcuts._slots[0].size == (Vector2.ONE * 44 * tamanho).round(), 'e os atalhos %s' % cliente.shortcuts._slots[0].size)
+		sessao.chatReceived.emit('', 'Ana', 'com %d%%' % (tamanho * 100))
+		await quadros(3)
+		var canto := cliente.chat._pending.get_global_rect()
+		checa(tela.encloses(canto) and not canto.intersects(agora[7]) and cliente.chat._lines.get_global_rect().end.y <= minf(canto.position.y, agora[7].position.y),
+				'os botões do chat não encostam na barra, e as linhas passam acima %s' % canto)
+		cliente.chat.open()
+		await quadros(3)
+		checa(tela.encloses(cliente.chat._panel.get_global_rect()) and cliente.chat._panel.size.y == roundf(240 * tamanho), 'e o chat aberto %s' % cliente.chat._panel.size)
+		cliente.chat.close()
+		sessao.abrirLoja()
+		await quadros(3)
+		checa(tela.encloses(cliente.shop.get_global_rect()), 'e a loja %s' % cliente.shop.get_global_rect())
+		cliente.shop.close()
+		sessao.setItem(OURO, 0)
+		var dica := TmwItemTip.create(FLECHA)
+		checa(dica.get_minimum_size().x <= roundf(TmwItemTip.WIDTH * tamanho) and dica.get_theme_default_font_size() == roundi(16 * tamanho), 'e a dica do item %s' % dica.get_minimum_size())
+		dica.free()
+		await _opcoesDaConversa(tela, tamanho)
+	opcoes.reset()
+	await quadros(4)
+	checa(lugares.call() == antes, 'e tudo volta ao lugar em 100%%: %s' % [lugares.call()])
+
+	opcoes.setScale(Part.CHAT, 1.5)
+	await quadros(3)
+	checa(lugares.call() == antes and cliente.chat._log.get_theme_font_size('normal_font_size') == 21, 'só o chat maior não mexe no resto')
+	opcoes.show()
+	await quadros(3)
+	var barra := opcoes.get_node('%interface') as HSlider
+	var de := barra.global_position + barra.size * Vector2(0.3, 0.5)
+	clicarEm(de, [true])
+	var movimento := InputEventMouseMotion.new()
+	movimento.button_mask = MOUSE_BUTTON_MASK_LEFT
+	movimento.position = de + Vector2(barra.size.x * 0.4, 0)
+	movimento.global_position = movimento.position
+	get_viewport().push_input(movimento, true)
+	checa(barra.value > 1.4 and opcoes.scaleOf(Part.INTERFACE) == 1.0, 'arrastando, o das janelas espera soltar (%.1f)' % barra.value)
+	clicarEm(movimento.position, [false])
+	checa(opcoes.scaleOf(Part.INTERFACE) == barra.value, 'e muda ao soltar')
+	var arquivo := ConfigFile.new()
+	checa(arquivo.load(OPCOES) == OK and arquivo.get_value('scale', 'chat') == 1.5 and arquivo.get_value('scale', 'interface') == barra.value, 'os tamanhos ficam salvos')
+	await quadros(3)
+	opcoes.setScale(Part.INTERFACE, 1.0)
+	await quadros(3)
+	checa(lugares.call() == antes, 'e volta')
+	opcoes.hide()
+	for i in 12: sessao.setItem(FLECHA + i, 0)
+	for i in janelas.size(): janelas[i].visible = visiveis[i]
+	for canal in cliente.chat._channels: cliente.chat._unread.erase(canal)
+	cliente.chat._refreshUnread()
+	await quadros(2)
+
+
+## A conversa com muitas opções e a página, no [param tamanho].
+func _opcoesDaConversa(tela: Rect2, tamanho: float) -> void:
+	var caixa := cliente.dialogBox
+	caixa.begin()
+	caixa.addLines([{'name': 'NPC', 'text': 'Uma fala comprida, para a caixa ter de cortar. '.repeat(12)}] as Array[Dictionary])
+	var opcoes := PackedStringArray()
+	for i in 20: opcoes.append('opção %d' % i)
+	caixa.showOptions(opcoes)
+	await quadros(4)
+	var lido := 0
+	var paginas := 0
+	while not caixa.options.visible and paginas < 20:
+		caixa._stopTyping()
+		caixa._refresh()
+		checaQuieto(caixa._pageChars.x <= lido, 'a página %d pula letras' % paginas)
+		lido = caixa.textLabel.visible_characters
+		paginas += 1
+		if not caixa.options.visible: caixa._onAdvanceInput()
+		await quadros(4)
+	checa(caixa.options.visible and tela.encloses(caixa.get_global_rect()), 'a conversa com 20 opções cabe, em %d página(s) %s' % [paginas, caixa.get_global_rect()])
+	(caixa.options.get_child(19) as Button).grab_focus()
+	await quadros(3)
+	checa(caixa.optionsScroll.get_global_rect().grow(1).encloses((caixa.options.get_child(19) as Button).get_global_rect()), 'e a última aparece com o foco')
+	cliente.options.setScale(TmwOptions.Part.DIALOG, 1.0)
+	await quadros(4)
+	checa(caixa.options.visible, 'mudar o tamanho não tira as opções')
+	cliente.options.setScale(TmwOptions.Part.DIALOG, tamanho)
+	await quadros(4)
+	checa(caixa.options.visible and tela.encloses(caixa.get_global_rect()), 'nem voltar')
+	caixa.finish(true)
+	cliente.pageBox.open('# Página\n![](item:%d) texto' % FLECHA)
+	await quadros(2)
+	checa(tela.encloses(cliente.pageBox.get_global_rect()) and cliente.pageBox.textLabel.get_theme_font_size('normal_font_size') == roundi(22 * tamanho),
+			'e a página %s' % cliente.pageBox.size)
+	cliente.pageBox.dismiss()
+
+
 func _sentar() -> void:
 	var jogador := cliente.player
 	cliente.control.walkTo(INICIO + Vector2i(3, 0))
@@ -613,6 +741,7 @@ func _janelasSalvas() -> void:
 
 	cliente = (load('res://addons/manaGlade/tmwClient.tscn') as PackedScene).instantiate()
 	cliente.windowsFile = JANELAS
+	cliente.optionsFile = OPCOES
 	cliente.mobsFile = MEMORIA
 	add_child(cliente)
 	sessao = SessaoFalsa.new()
@@ -620,8 +749,14 @@ func _janelasSalvas() -> void:
 	await quadros(2)
 	checa(cliente.skills.visible and cliente.stats.visible and not cliente.inventory.visible and not cliente.minimap.visible
 			and not cliente.shortcuts.visible, 'o cliente novo abre com as janelas como ficaram')
+	checa(cliente.options.scaleOf(TmwOptions.Part.CHAT) == 1.5 and cliente.chat.contentScale == 1.5 and cliente.shortcuts.contentScale == 1.0, 'e com os tamanhos das opções')
 	var botoes := cliente.get_node('Interface/Buttons')
 	checa((botoes.get_node('SkillsButton') as Button).button_pressed and not (botoes.get_node('InventoryButton') as Button).button_pressed, 'e os botões acompanham')
+
+
+## Só fala se der errado.
+func checaQuieto(certo: bool, oQue: String) -> void:
+	if not certo: checa(false, oQue)
 
 
 ## Digita, letra por letra.

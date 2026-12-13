@@ -1,0 +1,131 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwOptions.gd" id="1_options"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.1, 0.1, 0.1, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="options" type="PanelContainer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+script = ExtResource("1_options")
+
+[node name="box" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="header" type="HBoxContainer" parent="box"]
+layout_mode = 2
+
+[node name="title" type="Label" parent="box/header"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Options (F9)"
+
+[node name="close" type="Button" parent="box/header"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Close"
+
+[node name="sizes" type="Label" parent="box"]
+layout_mode = 2
+text = "Size of texts and icons"
+
+[node name="grid" type="GridContainer" parent="box"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+columns = 3
+
+[node name="interfaceLabel" type="Label" parent="box/grid"]
+layout_mode = 2
+text = "Windows and buttons"
+
+[node name="interface" type="HSlider" parent="box/grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+
+[node name="interfaceValue" type="Label" parent="box/grid"]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="shortcutsLabel" type="Label" parent="box/grid"]
+layout_mode = 2
+text = "Shortcut bar"
+
+[node name="shortcuts" type="HSlider" parent="box/grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+
+[node name="shortcutsValue" type="Label" parent="box/grid"]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="chatLabel" type="Label" parent="box/grid"]
+layout_mode = 2
+text = "Chat"
+
+[node name="chat" type="HSlider" parent="box/grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+
+[node name="chatValue" type="Label" parent="box/grid"]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="dialogLabel" type="Label" parent="box/grid"]
+layout_mode = 2
+text = "NPC dialog"
+
+[node name="dialog" type="HSlider" parent="box/grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+
+[node name="dialogValue" type="Label" parent="box/grid"]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="reset" type="Button" parent="box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+focus_mode = 0
+text = "Reset sizes"

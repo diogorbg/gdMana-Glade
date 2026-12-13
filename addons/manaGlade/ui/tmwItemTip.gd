@@ -16,6 +16,10 @@ const COLOR_DIM := Color(1, 1, 1, 0.6)
 ## O espaço até a janela, no [method placeBeside], em pixels.
 const GAP := 4
 
+## O tamanho das letras e do ícone (ver [ContentScale]), o mesmo em todo lugar
+## que mostra a dica: ela não segue o da barra de atalhos.
+static var contentScale := 1.0
+
 ## A janela a não cobrir e a altura da linha, na tela (vazio = junto do mouse).
 var _beside := Rect2()
 var _top := 0.0
@@ -24,6 +28,7 @@ var _top := 0.0
 ## A dica do [param item], com a [param note] embaixo ('' = nenhuma).
 static func create(item: int, note := '') -> TmwItemTip:
 	var tip := TmwItemTip.new()
+	ContentScale.apply(tip, contentScale)  # antes: as linhas são medidas ao entrar
 	tip._build(item, note)
 	return tip
 
@@ -72,7 +77,9 @@ func _build(item: int, note: String) -> void:
 	if icon:
 		var picture := TextureRect.new()
 		picture.texture = icon
-		picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.custom_minimum_size = (icon.get_size() * contentScale).round()
 		header.add_child(picture)
 	var titles := VBoxContainer.new()
 	titles.add_theme_constant_override('separation', 0)
@@ -96,12 +103,13 @@ func _addLine(box: Control, text: String, color := Color.WHITE) -> void:
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.text = text
 	label.add_theme_color_override('font_color', color)
-	if box == self and label.get_minimum_size().x > WIDTH:
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.custom_minimum_size.x = WIDTH
-		# a janela da dica mede a altura antes de o contêiner dar a largura
-		label.size.x = WIDTH
 	box.add_child(label)
+	var width := roundf(WIDTH * contentScale)
+	if box == self and label.get_minimum_size().x > width:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = width
+		# a janela da dica mede a altura antes de o contêiner dar a largura
+		label.size.x = width
 
 
 func _colorOf(type: String) -> Color:

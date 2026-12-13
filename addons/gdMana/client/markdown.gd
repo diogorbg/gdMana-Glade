@@ -22,6 +22,8 @@ var tableHeaderColor := Color(1, 1, 1, 0.18)
 var cellPadding := Rect2(8, 4, 8, 4)
 ## Espaço entre os blocos, em relação ao tamanho do texto.
 var blockGap := 0.5
+## O tamanho das imagens em relação ao delas.
+var imageScale := 1.0
 ## Dá a imagem de "![texto](alvo)": func(target: String) -> Texture2D. Sem ela,
 ## ou se ela devolver null, aparece o texto.
 var imageOf := Callable()
@@ -256,7 +258,8 @@ func _inline(text: String, bold := false, italic := false) -> void:
 func _addImage(target: String, alt: String) -> void:
 	var image: Texture2D = imageOf.call(target) if imageOf.is_valid() else null
 	if image:
-		_label.add_image(image, 0, 0, Color.WHITE, INLINE_ALIGNMENT_CENTER, Rect2(), null, false, alt,
+		var size := (image.get_size() * imageScale).round()
+		_label.add_image(image, size.x, size.y, Color.WHITE, INLINE_ALIGNMENT_CENTER, Rect2(), null, false, alt,
 			RichTextLabel.IMAGE_UNIT_PIXEL, RichTextLabel.IMAGE_UNIT_PIXEL, alt)
 		return
 	if imageOf.is_valid(): ManaLog.warning('Markdown: imagem não encontrada: %s' % target)

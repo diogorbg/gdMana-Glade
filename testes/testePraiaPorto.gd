@@ -145,6 +145,7 @@ func _ready() -> void:
 		cliente.shortcutsFile = ''
 		cliente.mobsFile = ''
 		cliente.windowsFile = ''
+		cliente.optionsFile = ''
 	cliente.enter(LocalSession.new(p1))
 	if cliente.shortcuts.isEmpty():
 		cliente.shortcuts.setItem(0, Item.croconut)

@@ -127,8 +127,14 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| as teclas F do `TmwClient._unhandled_input` | `input/inputactionmap.h:597` a `:727` (`keyWindowHelp` a `keyWindowEmoteBar`) | F2, F3, F5, F6, F7 e F8. A janela de debug (F10) é a nossa aba Depurador, no F12. Faltam F1, F4, F9 e os emoticons (F12); o F11 (social) é a nossa tela cheia |
+| as teclas F do `TmwClient._unhandled_input` | `input/inputactionmap.h:597` a `:727` (`keyWindowHelp` a `keyWindowEmoteBar`) | F2, F3, F5, F6, F7, F8 e F9. A janela de debug (F10) é a nossa aba Depurador, no F12. Faltam F1, F4 e os emoticons (F12); o F11 (social) é a nossa tela cheia |
 | `TmwWindowMemory` | `gui/widgets/window.cpp:1088` `Window::loadWindowState` e `saveWindowState` | a janela aberta ou fechada (`<nome>Visible`), para todos os personagens. Falta a posição (as nossas janelas são fixas) |
+
+## Opções (`addons/manaGlade/ui/tmwOptions.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| `TmwOptions` | `gui/windows/setupwindow.cpp:68` (a janela) e `gui/widgets/tabs/setup_theme.cpp:119` e `:125` (`Font size` e `Npc font size`) | o tamanho das letras, com o dos NPCs à parte; a barra de atalhos e o chat separados são nossos. Faltam as outras abas |
 
 ## Morte do jogador (`addons/manaGlade/ui/tmwDeathNotice.gd`)
 

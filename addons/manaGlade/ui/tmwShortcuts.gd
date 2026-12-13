@@ -38,6 +38,12 @@ const JOY_NAMES := {
 var canUse := func() -> bool: return true
 ## Lança a magia da palavra (o TmwClient troca: o control.castSpell, que sabe o alvo).
 var castSpell := func(word: String) -> void: _session.castSpell(word)
+## O tamanho dos espaços e das letras (ver [ContentScale]).
+var contentScale := 1.0:
+	set(value):
+		contentScale = value
+		ContentScale.apply(self, value)
+		_place()
 ## Onde os atalhos ficam salvos, por personagem ('' = não salva).
 var savePath := ''
 ## Cada espaço: {} (vazio), {item = id} ou {spell = palavra}, com o effect (o id
@@ -191,6 +197,7 @@ func _place() -> void:
 	var places := CROSS if _joypad else ROW
 	for i in _slots.size():
 		var slot := _slots[i]
+		slot.size = slot.custom_minimum_size  # o grupo não é um contêiner: ela não encolhe sozinha
 		slot.position = places[i % GROUP] * (slot.custom_minimum_size + Vector2.ONE * SEPARATION)
 		var group := slot.get_parent() as Control
 		var end := slot.position + slot.custom_minimum_size

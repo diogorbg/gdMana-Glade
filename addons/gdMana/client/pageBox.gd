@@ -25,8 +25,21 @@ const GLIDE_FRICTION := 4.0
 ## Abaixo disto (pixels por segundo), o embalo acaba.
 const GLIDE_MIN_SPEED := 20.0
 
+## Entre a janela e a beirada da tela, em pixels.
+const SCREEN_MARGIN := 16.0
+
+## O tamanho das letras e das imagens (ver ContentScale). A janela cresce junto,
+## até onde a tela deixa.
+@export var contentScale := 1.0:
+	set(value):
+		contentScale = value
+		if is_node_ready(): _applyScale()
+
 ## As cores, os tamanhos e o `imageOf` (as imagens do texto).
 var markdown := Markdown.new()
+## O texto na janela, sem o título, e o tamanho dela na cena.
+var _text := ''
+var _baseSize := Vector2.ZERO
 ## Seguiu um link e ainda não veio a resposta.
 var _waiting := false
 
@@ -51,6 +64,9 @@ func _ready() -> void:
 	textLabel.meta_clicked.connect(func(meta: Variant) -> void: _onLink(str(meta)))
 	textLabel.gui_input.connect(_onTextInput)
 	hidden.connect(_stopScroll)
+	_baseSize = Vector2(offset_right - offset_left, offset_bottom - offset_top)
+	get_viewport().size_changed.connect(_fit)
+	_applyScale()
 	set_process(false)
 	hide()
 
@@ -62,7 +78,8 @@ func open(text: String) -> void:
 	var firstLine := text.get_slice('\n', 0)
 	var hasTitle := firstLine.begins_with('# ')
 	titleLabel.text = Markdown.unescape(firstLine.substr(2).strip_edges()) if hasTitle else ''
-	markdown.render(text.substr(firstLine.length()) if hasTitle else text, textLabel)
+	_text = text.substr(firstLine.length()) if hasTitle else text
+	markdown.render(_text, textLabel)
 	textLabel.scroll_to_line(0)
 	show()
 	textLabel.grab_focus() # as teclas de rolagem são da RichTextLabel
@@ -83,6 +100,21 @@ func giveWayTo(box: DialogBox) -> void:
 	if box.closed.is_connected(dismiss): return
 	box.closed.connect(dismiss)
 	box.visibility_changed.connect(func() -> void: if box.visible: dismiss())
+
+func _applyScale() -> void:
+	ContentScale.apply(self, contentScale)
+	markdown.imageScale = contentScale
+	_fit()
+	if visible: markdown.render(_text, textLabel)
+
+## No meio da tela, como na cena.
+func _fit() -> void:
+	var room := get_viewport_rect().size - Vector2.ONE * 2 * SCREEN_MARGIN
+	var half := ((_baseSize * contentScale).min(room) / 2.0).floor()
+	offset_left = -half.x
+	offset_right = half.x
+	offset_top = -half.y
+	offset_bottom = half.y
 
 func _onLink(target: String) -> void:
 	if _waiting: return

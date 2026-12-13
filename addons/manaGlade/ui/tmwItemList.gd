@@ -4,8 +4,23 @@ extends ItemList
 ## id no metadata dela. A dica fica ao lado da janela (a raiz da cena da lista),
 ## na altura da linha.
 
+## O que sobra embaixo da janela, até a beirada da tela, em pixels.
+const BOTTOM := 8.0
+
 ## O último lugar do mouse na lista.
 var _mouse := Vector2.ZERO
+
+
+## A altura que a [param list], numa VBoxContainer, pode ter para a
+## [param panel], a janela dela, caber na tela.
+static func roomOf(list: ItemList, panel: PanelContainer) -> float:
+	# somando os outros: a altura da lista só se atualiza no desenho
+	var box := list.get_parent_control()
+	var others := panel.get_theme_stylebox('panel').get_minimum_size().y
+	for other: Control in box.get_children():
+		if other != list and other.visible:
+			others += other.get_combined_minimum_size().y + box.get_theme_constant('separation')
+	return maxf(panel.get_viewport_rect().size.y - panel.offset_top - BOTTOM - others, 0.0)
 
 
 func _gui_input(event: InputEvent) -> void:

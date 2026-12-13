@@ -56,10 +56,17 @@ enum _Pending { NONE, NEXT, CLOSE, OPTIONS, PAGE, END }
 @export var warnOverflow := true
 ## Segundos segurando o avançar até terminar a máquina de escrever (0 = desliga).
 @export var holdDelay := 0.6
+## O tamanho das letras (ver ContentScale). A caixa cresce junto, e a fala na
+## tela é paginada de novo.
+@export var contentScale := 1.0:
+	set(value):
+		contentScale = value
+		if is_node_ready(): _applyScale()
 
 @onready var nameLabel: Label = %nameLabel
 @onready var textLabel: RichTextLabel = %textLabel
 @onready var options: VBoxContainer = %options
+@onready var optionsScroll: ScrollContainer = %optionsScroll
 @onready var nextButton: Button = %nextButton
 @onready var closeButton: Button = %closeButton
 
@@ -88,8 +95,10 @@ var _pageChars := Vector2i.ZERO
 ## Quadro em que a página foi mostrada: o layout da caixa (containers, que
 ## são deferred) só assenta depois, e até lá a página pode ser refeita.
 var _pageFrame := -10
-## custom_minimum_size.y do textLabel na cena (ver _refresh).
+## custom_minimum_size.y do textLabel, sem as opções na tela (ver _refresh).
 var _textMinHeight := 0.0
+## A altura da caixa na cena.
+var _baseHeight := 0.0
 ## Segundos segurando o avançar (-1 = solto, ou o aperto começou com a caixa
 ## fechada) e se o aperto é do mouse (senão, do ui_accept).
 var _holdTime := -1.0
@@ -113,14 +122,10 @@ func _ready() -> void:
 	textLabel.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	# deferred: o resized chega antes de a RichTextLabel invalidar as linhas
 	textLabel.resized.connect(_onTextResized, CONNECT_DEFERRED)
-	# a linha dos botões não encolhe quando eles somem (máquina de escrever),
-	# senão o texto ganha altura e, quando o botão volta, a página não cabe
-	var buttons := nextButton.get_parent() as Control
-	buttons.custom_minimum_size.y = maxf(nextButton.get_combined_minimum_size().y,
-		closeButton.get_combined_minimum_size().y)
-	_textMinHeight = textLabel.custom_minimum_size.y
+	_baseHeight = offset_bottom - offset_top
+	get_viewport().size_changed.connect(_fitOptions)
 	hide()
-	_refresh()
+	_applyScale()
 
 # --- pedidos (UiChannel ou rede) ------------------------------------------
 
@@ -267,6 +272,29 @@ func _onOptionPressed(index: int) -> void:
 	chose.emit(index)
 
 # --- interno --------------------------------------------------------------
+
+func _applyScale() -> void:
+	ContentScale.apply(self, contentScale)
+	_textMinHeight = textLabel.custom_minimum_size.y
+	# a linha dos botões não encolhe quando eles somem (máquina de escrever),
+	# senão o texto ganha altura e, quando o botão volta, a página não cabe
+	var buttons := nextButton.get_parent() as Control
+	buttons.custom_minimum_size.y = maxf(nextButton.get_combined_minimum_size().y,
+		closeButton.get_combined_minimum_size().y)
+	if anchor_top == anchor_bottom: # senão, quem manda na altura é a tela
+		var gaps := _gapsHeight()
+		offset_top = offset_bottom - roundf(gaps + (_baseHeight - gaps) * contentScale)
+	# com outra letra, a página na tela é refeita a partir da mesma letra
+	_pageFrame = Engine.get_process_frames()
+	_onTextResized.call_deferred()
+	_refresh()
+	if optionsScroll.visible and _lineCount > 0: # a página inteira continua acima delas
+		_countLines()
+		var first := textLabel.get_character_line(_pageChars.x)
+		var height := textLabel.get_line_offset(_lineCount - 1) + textLabel.get_line_height(_lineCount - 1) \
+			- textLabel.get_line_offset(first)
+		textLabel.custom_minimum_size.y = maxf(_textMinHeight, ceilf(height))
+		_fitOptions()
 
 func _givePlaceToPage() -> void:
 	_pending = _Pending.NONE
@@ -467,14 +495,33 @@ func _refresh() -> void:
 	closeButton.visible = drained and _pending in [_Pending.CLOSE, _Pending.END]
 	var wantOptions := drained and _pending == _Pending.OPTIONS
 	if wantOptions and options.get_child_count() == 0: _buildOptions()
+	optionsScroll.visible = wantOptions
 	options.visible = wantOptions
 	# as opções não tiram altura do texto (a caixa cresce para cima): senão a
 	# pergunta seria cortada, e refazer a página tiraria as opções de novo
 	textLabel.custom_minimum_size.y = maxf(_textMinHeight, textLabel.size.y) if wantOptions else _textMinHeight
 	nameLabel.visible = nameLabel.text != ''
+	_fitOptions()
 	# foco para o direcional escolher a opção (o próximo e o fechar não
 	# precisam: o ui_accept vai para a caixa)
 	if visible and wantOptions: (options.get_child(0) as Button).grab_focus.call_deferred()
+
+## O que, na altura da caixa, não é conteúdo: as bordas e os espaços.
+func _gapsHeight() -> float:
+	var vbox := textLabel.get_parent() as Control
+	var margins := vbox.get_parent() as Control
+	return get_theme_stylebox('panel').get_minimum_size().y + margins.get_theme_constant('margin_top') \
+		+ margins.get_theme_constant('margin_bottom') + 2 * vbox.get_theme_constant('separation') \
+		+ nextButton.get_theme_stylebox('normal').get_minimum_size().y
+
+## As opções que não cabem na tela rolam.
+func _fitOptions() -> void:
+	if not optionsScroll.visible: return
+	optionsScroll.custom_minimum_size.y = 0.0
+	var others := get_combined_minimum_size().y - optionsScroll.get_combined_minimum_size().y
+	# a mesma folga em cima e embaixo
+	var room := get_viewport_rect().size.y + 2.0 * minf(offset_bottom, 0.0) - others
+	optionsScroll.custom_minimum_size.y = clampf(options.get_combined_minimum_size().y, 0.0, maxf(room, 0.0))
 
 func _buildOptions() -> void:
 	for i in _optionTexts.size():

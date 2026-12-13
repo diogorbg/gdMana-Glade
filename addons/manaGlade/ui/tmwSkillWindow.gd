@@ -39,6 +39,15 @@ func _ready() -> void:
 	_list.set_drag_forwarding(_dragSpell, Callable(), Callable())
 
 
+## Põe o canto da janela em [param at]. A lista que não cabe na tela rola.
+func place(at: Vector2) -> void:
+	offset_left = at.x
+	offset_right = at.x
+	offset_top = at.y
+	offset_bottom = at.y
+	_list.custom_maximum_size.y = TmwItemList.roomOf(_list, self)
+
+
 func _refresh() -> void:
 	_list.clear()
 	var ids := _session.skills.keys()

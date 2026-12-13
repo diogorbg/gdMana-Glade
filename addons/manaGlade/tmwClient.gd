@@ -8,10 +8,10 @@ extends Node2D
 ##
 ## Teclas: as janelas ficam nas do ManaVerse (F2 atributos, F3 inventário, F5
 ## skills, F6 mini mapa, e segurado o mapa inteiro, F7 chat, F8 barra de atalhos,
-## F12 depurador), e o Tab segurado também mostra o mapa inteiro. + e - dão zoom,
-## 0 volta ao zoom padrão, Enter abre o chat, F11 liga e desliga a tela cheia e o
-## Esc fecha a loja, ou tira a seleção e desliga o automático. Os atalhos são da
-## TmwShortcuts, e o resto, do TmwControl.
+## F9 opções, F12 depurador), e o Tab segurado também mostra o mapa inteiro. + e -
+## dão zoom, 0 volta ao zoom padrão, Enter abre o chat, F11 liga e desliga a tela
+## cheia e o Esc fecha as opções ou a loja, ou tira a seleção e desliga o
+## automático. Os atalhos são da TmwShortcuts, e o resto, do TmwControl.
 ## Os botões no alto, à direita (Interface/Buttons), fazem o mesmo que as teclas.
 
 ## O mapa em que o jogador está foi carregado, com os seres.
@@ -25,8 +25,16 @@ const ZOOM_MIN := 1.0
 const ZOOM_MAX := 8.0
 ## O zoom ao abrir, ao entrar na tela cheia e na tecla 0.
 const ZOOM_DEFAULT := 2.0
-## Entre o mini mapa e o inventário, que fica embaixo dele, em pixels.
+## Entre uma janela e a outra, em pixels.
 const PANEL_GAP := 8.0
+## Entre as barras do jogador e os botões do alto, em pixels.
+const BUTTONS_GAP := 4.0
+## O lugar das janelas, em pixels: elas saem dele só se o que está acima (ou ao
+## lado) cresce. Ver _layout.
+const TOP := 48.0
+const MOB_TOP := 56.0
+const STATS_TOP := 100.0
+const SKILLS_LEFT := 214.0
 
 ## Carrega o mapa pela cena montada (SCENE), se ela existe; desligado, monta na
 ## hora pelo .tmx. Para comparar o tempo da troca de mapa.
@@ -37,6 +45,8 @@ const PANEL_GAP := 8.0
 @export var mobsFile := 'user://mobs.cfg'
 ## Onde ficam as janelas deixadas abertas ('' = não guarda).
 @export var windowsFile := 'user://windows.cfg'
+## Onde ficam as opções do jogador ('' = não guarda).
+@export var optionsFile := 'user://options.cfg'
 
 @onready var map: TmxMap = $Map
 @onready var player: TmwPlayer = $Player
@@ -56,6 +66,10 @@ const PANEL_GAP := 8.0
 @onready var chat: TmwChat = $Interface/Chat
 @onready var minimap: TmwMinimap = $Interface/Minimap
 @onready var wholeMap: TmwWholeMap = $Interface/WholeMap
+@onready var options: TmwOptions = $Interface/Options
+@onready var buttons: HFlowContainer = $Interface/Buttons
+@onready var statusBars: TmwStatusBars = $Interface/StatusBars
+@onready var mobPanel: TmwMobPanel = $Interface/MobPanel
 @onready var fullscreenButton: CheckButton = $Interface/Buttons/Fullscreen
 
 ## O jogador como o cliente o vê (null = ainda não entrou).
@@ -87,16 +101,20 @@ func _ready() -> void:
 	chat.castSpell = control.castSpell
 	chat.canOpen = func() -> bool: return not dialogBox.visible and not pageBox.visible
 	chat.toggled.connect(_onChatToggled)
-	shortcuts.resized.connect(_onBarResized)
-	_onBarResized()
+	shortcuts.item_rect_changed.connect(_onBarMoved)
+	_onBarMoved()
 	dialogBox.visibility_changed.connect(_closeChatFor.bind(dialogBox))
 	pageBox.visibility_changed.connect(_closeChatFor.bind(pageBox))
 	world.noticed.connect(chat.addNotice)
 	pageBox.markdown.imageOf = pageImage
 	_setupButtons()
 	wholeMap.tapped.connect(func() -> void: minimap.visible = not minimap.visible)
-	minimap.visibility_changed.connect(_placeInventory)
-	_placeInventory()
+	options.scaleChanged.connect(_onScaleChanged)
+	minimap.visibility_changed.connect(_layout)
+	for panel: Control in [buttons, statusBars, stats]:
+		panel.resized.connect(_layout)
+	get_viewport().size_changed.connect(_layout)
+	_layout()
 
 
 ## As imagens das páginas: o ícone do item ("item:<id>") ou da skill
@@ -110,6 +128,8 @@ static func pageImage(target: String) -> Texture2D:
 func enter(newSession: PlayerSession) -> void:
 	session = newSession
 	_restoreWindows()
+	options.savePath = optionsFile
+	options.restore()
 	world.setup(session, view)
 	mobMemory.savePath = mobsFile
 	mobMemory.setup(session, view, world)
@@ -123,9 +143,9 @@ func enter(newSession: PlayerSession) -> void:
 	shortcuts.savePath = shortcutsFile
 	shortcuts.setup(session)
 	chat.setup(session)
-	($Interface/MobPanel as TmwMobPanel).setup(control, mobMemory)
-	($Interface/AutoNotice as TmwAutoNotice).setup(control, $Interface/MobPanel as TmwMobPanel)
-	($Interface/StatusBars as TmwStatusBars).setup(session)
+	mobPanel.setup(control, mobMemory)
+	($Interface/AutoNotice as TmwAutoNotice).setup(control, mobPanel)
+	statusBars.setup(session)
 	($Interface/DeathNotice as TmwDeathNotice).setup(session)
 	session.enter(view, UiChannel.new(dialogBox, pageBox), TranslationServer.get_locale())
 
@@ -200,6 +220,7 @@ func _setupButtons() -> void:
 	_toggleWindow($Interface/Buttons/StatsButton, stats)
 	_toggleWindow($Interface/Buttons/SkillsButton, skills)
 	_toggleWindow($Interface/Buttons/MapButton, minimap)
+	_toggleWindow($Interface/Buttons/OptionsButton, options)
 	($Interface/Buttons/ZoomOut as Button).pressed.connect(_zoomBy.bind(-1))
 	($Interface/Buttons/ZoomDefault as Button).pressed.connect(_zoomDefault)
 	($Interface/Buttons/ZoomIn as Button).pressed.connect(_zoomBy.bind(1))
@@ -225,7 +246,8 @@ func _toggleWindow(button: Button, window: Control) -> void:
 	window.visibility_changed.connect(func() -> void: button.set_pressed_no_signal(window.visible))
 
 
-## As janelas voltam como ficaram da última vez. O chat começa sempre fechado.
+## As janelas voltam como ficaram da última vez. O chat e as opções começam
+## sempre fechados.
 func _restoreWindows() -> void:
 	windowMemory.savePath = windowsFile
 	windowMemory.restore()
@@ -244,8 +266,9 @@ func _showBar(on: bool) -> void:
 
 
 ## No controle, a barra é mais alta.
-func _onBarResized() -> void:
+func _onBarMoved() -> void:
 	chat.barHeight = shortcuts.size.y
+	chat.barLeft = shortcuts.position.x
 
 
 ## O chat aberto toma o lugar da barra de atalhos e as teclas.
@@ -260,9 +283,44 @@ func _closeChatFor(box: Control) -> void:
 		chat.close()
 
 
-## O inventário sobe para o lugar do mini mapa quando ele não está na tela.
-func _placeInventory() -> void:
-	inventory.setTop(minimap.offset_bottom + PANEL_GAP if minimap.visible else minimap.offset_top)
+# --- O tamanho e o lugar das janelas ------------------------------------------
+
+## O jogador mudou o tamanho de uma parte da interface (a janela de opções).
+func _onScaleChanged(part: TmwOptions.Part, factor: float) -> void:
+	match part:
+		TmwOptions.Part.INTERFACE:
+			for panel: Control in [buttons, statusBars, mobPanel, $Interface/AutoNotice, inventory, stats, skills,
+					shop, options, $Interface/DeathNotice]:
+				ContentScale.apply(panel, factor)
+			TmwItemTip.contentScale = factor
+			_layout()
+		TmwOptions.Part.SHORTCUTS:
+			shortcuts.contentScale = factor
+		TmwOptions.Part.CHAT:
+			chat.contentScale = factor
+		TmwOptions.Part.DIALOG:
+			dialogBox.contentScale = factor
+			pageBox.contentScale = factor
+
+
+## Os botões, ao lado das barras, quebram em linhas quando não cabem, e as
+## janelas ficam abaixo deles ou das barras. O inventário sobe para o lugar do mini
+## mapa quando ele não está na tela.
+func _layout() -> void:
+	var bars := statusBars.position + statusBars.get_combined_minimum_size()
+	buttons.offset_left = bars.x + BUTTONS_GAP
+	var buttonsEnd := buttons.position.y + buttons.size.y
+	var top := maxf(TOP, buttonsEnd + PANEL_GAP)
+	minimap.offset_bottom += top - minimap.offset_top
+	minimap.offset_top = top
+	inventory.setTop(minimap.offset_bottom + PANEL_GAP if minimap.visible else top)
+	shop.setTop(top, options.scaleOf(TmwOptions.Part.INTERFACE))
+	mobPanel.offset_top = maxf(MOB_TOP, buttonsEnd + 2 * PANEL_GAP)
+	mobPanel.offset_bottom = mobPanel.offset_top
+	stats.offset_top = maxf(STATS_TOP, bars.y + PANEL_GAP)
+	stats.offset_bottom = stats.offset_top
+	var statsEnd := stats.offset_left + stats.get_combined_minimum_size().x
+	skills.place(Vector2(maxf(SKILLS_LEFT, statsEnd + PANEL_GAP), stats.offset_top))
 
 
 # A interface e o controle recebem antes (são filhos).
@@ -292,10 +350,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				chat.toggle()
 			KEY_F8:
 				_showBar(not _barOn)
+			KEY_F9:
+				options.visible = not options.visible
 			KEY_F12:
 				chat.toggle(TmwChat.DEBUG)
 			KEY_F11:
 				setFullscreen(not isFullscreen())
+			KEY_ESCAPE when options.visible:
+				options.hide()
 			KEY_ESCAPE when shop.visible:
 				shop.close()
 			KEY_ESCAPE:

@@ -23,6 +23,9 @@ const LINES_MAX := 6
 const LOG_MAX := 200
 const MARGIN := 8.0
 const WIDTH_MAX := 920.0
+## A altura do chat aberto e a largura dos botões do canto, em pixels.
+const HEIGHT := 240.0
+const PENDING_WIDTH := 320.0
 ## Arrastar o texto mais que isso (pixels) não é mais um clique.
 const DRAG := 4.0
 const COLORS := {'': Color.WHITE, DEBUG: Color('#b0b0b0'), '#': Color('#ffc46b'), WHISPER: Color('#ff9ede')}
@@ -30,11 +33,23 @@ const TIME_COLOR := Color(1, 1, 1, 0.45)
 
 ## Se o chat pode abrir agora (o TmwClient troca: sem conversa com NPC).
 var canOpen := func() -> bool: return true
-## A altura da barra de atalhos: as linhas passam acima dela (o TmwClient a diz).
+## A altura da barra de atalhos, e onde ela começa: as linhas passam acima dela, e
+## os botões do canto, ao lado ou, sem espaço, acima (o TmwClient as diz).
 var barHeight := 0.0:
 	set(value):
 		barHeight = value
 		if is_node_ready(): _fit()
+var barLeft := INF:
+	set(value):
+		barLeft = value
+		if is_node_ready(): _fit()
+## O tamanho das letras e do chat aberto (ver [ContentScale]).
+var contentScale := 1.0:
+	set(value):
+		contentScale = value
+		ContentScale.apply(self, value)
+		_fit()
+		if isOpen(): _rewrite()  # volta ao fim do texto
 ## Lança a magia da palavra (o TmwClient troca: o control.castSpell, que sabe o alvo).
 var castSpell := func(word: String) -> void: _session.castSpell(word)
 
@@ -207,6 +222,7 @@ func _showLine(channel: String, message: Dictionary) -> void:
 	line.add_theme_color_override('font_color', _colorOf(channel))
 	line.add_theme_color_override('font_outline_color', Color.BLACK)
 	line.add_theme_constant_override('outline_size', 4)
+	ContentScale.applyNode(line, contentScale)
 	_lines.add_child(line)
 	if _lines.get_child_count() > LINES_MAX:
 		var oldest := _lines.get_child(0)
@@ -392,8 +408,14 @@ func _onNameClicked(sender: Variant) -> void:
 
 ## A largura da tela, e as linhas acima dos botões e da barra de atalhos.
 func _fit() -> void:
-	var width := minf(size.x - 2 * MARGIN, WIDTH_MAX)
+	var width := minf(size.x - 2 * MARGIN, WIDTH_MAX * contentScale)
 	_panel.offset_right = _panel.offset_left + width
+	_panel.offset_top = _panel.offset_bottom - minf(size.y - 2 * MARGIN, HEIGHT * contentScale)
+	var room := barLeft - 2 * MARGIN
+	var beside := room >= (%open as Button).get_combined_minimum_size().x
+	_pending.offset_right = _pending.offset_left + minf(room if beside else width, PENDING_WIDTH * contentScale)
+	_pending.offset_bottom = -MARGIN if beside else -(barHeight + 2 * MARGIN)
+	_pending.offset_top = _pending.offset_bottom
 	_lines.offset_right = _lines.offset_left + width
-	_lines.offset_bottom = -(maxf(barHeight, _pending.size.y) + 2 * MARGIN)
+	_lines.offset_bottom = -(maxf(barHeight + MARGIN, _pending.size.y - _pending.offset_bottom) + MARGIN)
 	_lines.offset_top = _lines.offset_bottom
