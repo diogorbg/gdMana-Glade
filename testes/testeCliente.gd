@@ -610,6 +610,8 @@ func _itens() -> void:
 	var id := servidor().makeItem(Item.flecha, 2, CAMPO.x + 4, CAMPO.y)
 	await quadros(2)
 	checa(itemDe(id) != null, 'o item aparece no chão')
+	var fantasma := itemDe(id).get_node_or_null('ghost') as CanvasItem
+	checa(fantasma != null and fantasma.z_index > 0 and fantasma.material == TmwFloorItem.GHOST, 'com o fantasma por cima do cenário')
 	await cliqueNo(itemDe(id))
 	checa(await ate(func() -> bool: return p1.items.get(Item.flecha, 0) == antes + 2), 'o clique vai até ele e pega')
 	checa(await ate(func() -> bool: return itemDe(id) == null), 'e ele sai do chão')

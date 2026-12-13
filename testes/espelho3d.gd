@@ -120,6 +120,8 @@ func pontoNoSer(camera: Camera3D, posTela: Vector2) -> Vector2:
 
 ## Põe em [param lista] o nó e os descendentes que se espelham, na ordem da árvore.
 func _desenhaveis(no: Node, lista: Array[CanvasItem]) -> void:
+	if no is CanvasItem and no.material == TmwFloorItem.GHOST:
+		return  # o fantasma do item encoberto é só do 2D
 	if no is TmwSprite or no is Sprite2D or no is ColorRect or no is Label:
 		lista.append(no)
 	for filho in no.get_children():

@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://4n5e7hgln442"]
+
+[ext_resource type="Shader" uid="uid://dv85xyojsq7to" path="res://addons/manaGlade/ghost.gdshader" id="1_ghost"]
+
+[resource]
+shader = ExtResource("1_ghost")
+shader_parameter/density = 0.6875
