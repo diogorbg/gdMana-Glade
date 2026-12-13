@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://addons/gdMana/client/pageBox.tscn" id="4_page"]
 [ext_resource type="Script" path="res://addons/gdMana/shared/netSystem.gd" id="5_sistema"]
 [ext_resource type="Script" path="res://addons/gdMana/shared/netState.gd" id="6_estado"]
+[ext_resource type="Script" path="res://addons/gdMana/shared/netWorld.gd" id="9_mundo"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwStatusBars.tscn" id="7_barras"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwInventory.tscn" id="8_inventario"]
 
@@ -20,6 +21,9 @@ script = ExtResource("2_net")
 
 [node name="estado" type="Node" parent="."]
 script = ExtResource("6_estado")
+
+[node name="mundo" type="Node" parent="."]
+script = ExtResource("9_mundo")
 
 [node name="ui" type="CanvasLayer" parent="." unique_id=1386438037]
 

@@ -50,6 +50,8 @@ const ARG_DADOS := '--dados='
 const ARG_NOVO := '--novo'
 ## O argumento que escolhe o personagem: --personagem=noob, 25 ou 50.
 const ARG_PERSONAGEM := '--personagem='
+## O argumento que liga o cliente ao p1 pela rede (RedeNoProcesso).
+const ARG_REDE := '--rede'
 
 ## Cada personagem tem o seu save (pelo nome). Os atributos partem de 1 com os
 ## pontos do nível no statpoint.txt (o resetStatus): os de [code]atributos[/code]
@@ -146,7 +148,12 @@ func _ready() -> void:
 		cliente.mobsFile = ''
 		cliente.windowsFile = ''
 		cliente.optionsFile = ''
-	cliente.enter(LocalSession.new(p1))
+	if ARG_REDE in OS.get_cmdline_user_args():
+		var rede := RedeNoProcesso.new()
+		add_child(rede)
+		cliente.enter(await rede.ligar(p1))
+	else:
+		cliente.enter(LocalSession.new(p1))
 	if cliente.shortcuts.isEmpty():
 		cliente.shortcuts.setItem(0, Item.croconut)
 		cliente.shortcuts.setSpell(8, '#lum')

@@ -4,7 +4,7 @@ Cada cena roda sozinha (F6 no editor; não há `run/main_scene`). Os comandos ge
 
 ## `testes/rodarTodos.sh`: as automáticas em paralelo
 
-`bash testes/rodarTodos.sh` roda no headless, ao mesmo tempo, as cenas que saem sozinhas (`testeGodette`, `testePagina`, `testeSalvar`, `testeInventario`, `testeLoja`, `testeMagias`, `testeMobs`, `testeChat`, `testeJogadores`, `testeRedeLocal`, `testeSemServidor` e `testeCliente`) e mostra, por cena, o tempo e o resumo dela, os avisos de vazamento na saída e se o `git status` mudou (reimportação). Leva o tempo da mais lenta, a `testeCliente` (uns 30 s). Com nomes, roda só as que os contêm (`bash testes/rodarTodos.sh godette mobs`, sem diferenciar maiúsculas). `GODOT=<binário>` troca o executável. Os logs ficam numa pasta temporária, cujo caminho aparece no fim. Sai com 1 se alguma cena falhar, terminar sem o resumo ou tiver um `SCRIPT ERROR` na saída, mesmo com o resumo "ok" (o erro corta a função no meio, e as verificações seguintes não rodam); os primeiros aparecem embaixo dela. Cena nova que sai sozinha entra na lista `TODAS` do script.
+`bash testes/rodarTodos.sh` roda no headless, ao mesmo tempo, as cenas que saem sozinhas (`testeGodette`, `testePagina`, `testeSalvar`, `testeInventario`, `testeLoja`, `testeMagias`, `testeMobs`, `testeChat`, `testeJogadores`, `testeRedeLocal`, `testeSemServidor` e `testeCliente`, esta também com `--rede`) e mostra, por cena, o tempo e o resumo dela, os avisos de vazamento na saída e se o `git status` mudou (reimportação). Leva o tempo da mais lenta, a `testeCliente` (uns 30 s). Com nomes, roda só as que os contêm (`bash testes/rodarTodos.sh godette mobs`, sem diferenciar maiúsculas). `GODOT=<binário>` troca o executável. Os logs ficam numa pasta temporária, cujo caminho aparece no fim. Sai com 1 se alguma cena falhar, terminar sem o resumo ou tiver um `SCRIPT ERROR` na saída, mesmo com o resumo "ok" (o erro corta a função no meio, e as verificações seguintes não rodam); os primeiros aparecem embaixo dela. Cena nova que sai sozinha entra na lista `TODAS` do script (`cena--argumento` roda a cena com o argumento).
 
 ## Erros esperados
 
@@ -36,9 +36,17 @@ Servidor e cliente ENet em `127.0.0.1:6901`, a mesma cena nos dois lados, porque
 - No WSL: `godot --headless --path . res://testes/testeRede.tscn -- --servidor --sair-vazio &` e um cliente `--script` que instancia a cena (com `-- --cliente`), espera o `ready` e dirige a `DialogBox` como no `testeDialogo`.
 - Rode os dois no mesmo lado (Windows ou WSL): o WSL2 não repassa UDP do `localhost`.
 
+## `testes/testeRedePraia.tscn`: jogar pela rede
+
+O servidor tem os mapas 007 e 007-4, e cada cliente é um `TmwClient` completo: dá para andar, conversar, lutar, comprar e ver os outros jogadores. Cada um que entra é um personagem novo de nível 25, na frente do hospital, e nada é salvo.
+
+- Os papéis e as instâncias são como na `testeRede`, na porta 6902. `--endereco=IP` conecta num servidor de outro computador da rede local.
+- Para ver os outros, abra 3 instâncias: uma `--servidor` e duas `--cliente`.
+- O chat ainda não vai pela rede (`docs/rede.md`).
+
 ## `testes/testeRedeLocal.tscn`: a rede num processo só
 
-Instancia a `testeRede` como servidor e como cliente, cada uma com o próprio `SceneMultiplayer` (`SceneTree.set_multiplayer`), na porta 6931. Confere a fila do `NetModule` (uma RPC por quadro, na ordem), as mensagens inválidas e as desconhecidas, uma conversa e uma página pela `DialogBox`, o `NetSystem` (a entrada, o ping, os avisos, as recusas por versão, pelo jogo e por prazo) e a queda do cliente. Do `NetState`, confere que a sessão do cliente fica igual à do servidor depois de cada mudança, a ordem dos avisos, cada pedido, os pedidos sem sentido e a troca de sessão. Rode com `godot --headless --path . res://testes/testeRedeLocal.tscn`: sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1).
+Instancia a `testeRede` como servidor e como cliente, cada uma com o próprio `SceneMultiplayer` (`SceneTree.set_multiplayer`), na porta 6931. Confere a fila do `NetModule` (uma RPC por quadro, na ordem), as mensagens inválidas e as desconhecidas, uma conversa e uma página pela `DialogBox`, o `NetSystem` (a entrada, o ping, os avisos, as recusas por versão, pelo jogo e por prazo) e a queda do cliente. Do `NetState`, confere que a sessão do cliente fica igual à do servidor depois de cada mudança, a ordem dos avisos, cada pedido, os pedidos sem sentido e a troca de sessão. Do `NetWorld`, confere que o cliente vê o mesmo que outro jogador sem rede no mesmo mapa (o mapa inteiro, a ordem dos avisos e os outros jogadores), a troca de mapa com o cliente ainda andando no antigo, as mensagens malformadas e o mapa que chega antes do estado. Rode com `godot --headless --path . res://testes/testeRedeLocal.tscn`: sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1).
 
 ## `testes/testeSalvar.tscn`: salvar e carregar
 
@@ -62,7 +70,7 @@ Carrega o 007 (`praiaPorto.tscn`) com dois jogadores sem cliente e confere, sem 
 
 ## `testes/testeCliente.tscn`: o cliente jogado por um roteiro
 
-Abre a `testePraiaPorto` num `SubViewport` e joga com eventos de mouse e de teclado (`push_input`): andar, conversar, mira, ataque, automático, itens no chão, inventário, a loja do Nestor, avisos, atributos, as magias (pelos atalhos, com a forma de monstro na tela e os avisos de quando não saem), a janela de skills (a lista, os números na dica, o clique, arrastar até a barra, o `#versi` no monstro selecionado), a barra de atalhos (as teclas, o direcional e o LT do controle, arrastar, a recarga e o efeito), morte, reviver e warp. Rode com `godot --headless --path . res://testes/testeCliente.tscn`: leva uns 50 s e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Rode depois de mexer no cliente ou no que ele recebe do servidor.
+Abre a `testePraiaPorto` num `SubViewport` e joga com eventos de mouse e de teclado (`push_input`): andar, conversar, mira, ataque, automático, itens no chão, inventário, a loja do Nestor, avisos, atributos, as magias (pelos atalhos, com a forma de monstro na tela e os avisos de quando não saem), a janela de skills (a lista, os números na dica, o clique, arrastar até a barra, o `#versi` no monstro selecionado), a barra de atalhos (as teclas, o direcional e o LT do controle, arrastar, a recarga e o efeito), morte, reviver e warp. Rode com `godot --headless --path . res://testes/testeCliente.tscn`: leva uns 50 s e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1). Rode depois de mexer no cliente ou no que ele recebe do servidor. Com `-- --rede`, o mesmo roteiro joga pela rede.
 
 - **Não chama as funções da cena:** confere o `p1` e o que está na tela. Os textos são conferidos em português (ela troca o idioma para `pt_BR`). Do cliente, só usa o `map`, o `player` e os nós pelo nome (`StatusBars`, `Inventory`, `Shop`, `Stats`, `DeathNotice`, `MobPanel` e `AutoNotice`). Assim, ela continua valendo quando o código muda de lugar.
 - **Por que o `SubViewport`:** nele, a posição do mouse é a do último evento empurrado, então o clique e o picking funcionam no headless (com `notify_mouse_entered()`). Para o botão segurado, o evento vai também para o `Input` (`parse_input_event` e `flush_buffered_events`).
@@ -86,7 +94,7 @@ O `TmwClient` com uma `SessaoFalsa`, que faz de servidor: mexe no mini mapa, and
 
 O cliente do Mana GlaDe (o nó `Cliente`; os controles, o mapa e a troca estão em `docs/cliente-tmwBr.md`, "O controle" e "O cliente") com o servidor no mesmo processo. O combate e os monstros estão em `docs/combate.md`.
 
-- **Servidor:** o nó `Servidor`, com os mapas `007` (`praiaPorto.tscn` do `server-data/npcsTmwBr`, com o `p1`) e `007-4` (`vilaPescadores.tscn`), ligados pelos warps. O cliente só recebe a `LocalSession` do `p1` (`docs/gdmana.md`, "A sessão do jogador"). O ponto de retorno do `p1` é o hospital (`saveMap` `007-4`).
+- **Servidor:** o nó `Servidor`, com os mapas `007` (`praiaPorto.tscn` do `server-data/npcsTmwBr`, com o `p1`) e `007-4` (`vilaPescadores.tscn`), ligados pelos warps. O cliente só recebe a `LocalSession` do `p1` (`docs/gdmana.md`, "A sessão do jogador"). Com `-- --rede`, recebe uma `NetSession`, ligada ao `p1` pela rede dentro do mesmo processo (`testes/redeNoProcesso.gd`). O ponto de retorno do `p1` é o hospital (`saveMap` `007-4`).
 - **Personagens:** o `p1` é um dos `PERSONAGENS`, escolhido pelo `personagem` (export) ou por `-- --personagem=noob`, `25` ou `50` (tem a preferência):
   - **Noob** (nível 1): os atributos em 1 e os 48 pontos do nível 1 para gastar (o que leva todos a 5, a soma 30 do personagem novo do TMW-BR), com roupa, adaga e 50 gp.
   - **Aventureiro** (nível 25): força 20, agilidade 20, vitalidade 15 e destreza 15, com 46 pontos sobrando, roupas de algodão e a adaga.

@@ -6,7 +6,7 @@ O que falta fazer, uma linha por tarefa. O feito fica nos outros docs e no git; 
 
 Hoje o gdMana roda um mundo inteiro **num processo só**: o jogador do mesmo processo anda, conversa, luta, ganha nível e salva. Para virar um servidor onde várias pessoas jogam juntas, falta, nesta ordem:
 
-1. [ ] **A sessão e o mundo pela rede.** A entrada (`NetSystem`), a conversa (`NetDialog`) e a sessão (`NetState` e `NetSession`) já vão pela rede. Falta o `WorldChannel`, no molde do `NetModule` (`docs/rede.md`): sem ele, o `TmwClient` ainda não joga pela rede.
+1. [ ] **A sessão e o mundo pela rede** (`docs/rede.md`). O `TmwClient` já joga pela rede (`testes/testeRedePraia.tscn`). Faltam o chat (item 4) e a invencibilidade, que não aparece nas barras.
 2. [ ] **Um servidor de verdade.** O `Server` (`addons/gdMana/server/server.gd`) está vazio. Falta: conta e senha (PBKDF2 no formato do ML; `docs/SEGURANCA.local.md`), criar e escolher personagem, entrar no mapa salvo (`player.loadedMap`), a queda e o logout (`cancelTalk`), salvar no `SqlitePlayerStore` no login, no logout e de tempos em tempos, AFK e servidor headless.
 3. [ ] **Não confiar no cliente.** O `moveTo` conferir se o tile é vizinho do anterior e a velocidade (hoje um cliente alterado se teleporta), um intervalo mínimo por pedido e um tamanho máximo por mensagem, e desligar o `SceneMultiplayer.server_relay` (ligado, cada cliente sabe o id dos outros e manda pacotes a eles pelo servidor).
 4. [ ] **Chat** (`docs/gdmana.md`, "Chat"): funciona no mesmo processo. Faltam ir pela rede, calar e ignorar um jogador, e a fala sobre a cabeça.
@@ -87,7 +87,7 @@ O jogador conecta no gdMana com o ManaVerse sem perceber a diferença (`docs/tmw
 
 ## Testes
 
-- [ ] `testeCliente`: duas falhas que vão e vêm (passou inteira uma vez em 8/dez/2026, e falhou também no commit de antes das mudanças nas skills): "o item de outro não vem, e avisa" (`testes/testeCliente.gd:669`) e "o nível novo aparece" (`:796`). Descobrir se é tempo de espera ou bug.
+- [ ] `testeCliente`: falhas que vão e vêm (passou inteira uma vez em 8/dez/2026, e falhou também no commit de antes das mudanças nas skills): "o item de outro não vem, e avisa" (`testes/testeCliente.gd:669`) e "o nível novo aparece" (`:796`). Uma terceira, mais rara (1 em 11 rodadas em 13/dez/2026): "fala de longe com o NPC aonde não dá para chegar". Descobrir se é tempo de espera ou bug.
 
 ## Depois
 

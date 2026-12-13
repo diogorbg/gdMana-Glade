@@ -6,7 +6,7 @@ class_name NetState extends NetModule
 ##
 ## Servidor: register() dá a sessão de cada peer (a LocalSession), e tudo o que
 ## ela avisa vai para ele. Quem confere os pedidos é ela.
-##   state.register(peer, LocalSession.new(p), WorldChannel.new(), NetChannel.new(dialog, peer))
+##   state.register(peer, LocalSession.new(p), NetWorldChannel.new(netWorld, peer), NetChannel.new(dialog, peer))
 ## Cliente: `session` é a cópia (a NetSession), que se atualiza com o que chega.
 
 ## O canal do ENet.
@@ -21,7 +21,7 @@ enum ToClient {
 enum ToServer {
 	ENTER = 1, MOVE = 2, TALK = 3, ATTACK = 4, STOP_ATTACK = 5, SIT = 6, STAND = 7, TAKE_ITEM = 8, DROP_ITEM = 9,
 	EQUIP = 10, UNEQUIP = 11, USE_ITEM = 12, CAST_SPELL = 13, STATUS_UP = 14, RESPAWN = 15, BUY = 16, SELL = 17,
-	CLOSE_SHOP = 18,
+	CLOSE_SHOP = 18, ARRIVED = 19,
 }
 
 const _TO_CLIENT: Dictionary[int, Array] = {
@@ -70,6 +70,7 @@ const _TO_SERVER: Dictionary[int, Array] = {
 	ToServer.BUY: [TYPE_DICTIONARY], # item → quantidade
 	ToServer.SELL: [TYPE_DICTIONARY],
 	ToServer.CLOSE_SHOP: [],
+	ToServer.ARRIVED: [], # recebeu o mapa (NetWorld), e os MOVE seguintes são nele
 }
 
 ## Cliente: a sessão que recebe o estado.
@@ -154,8 +155,13 @@ func _onRequest(p: _Player, m: Array) -> void:
 		s.enter(p.world, p.dialog, m[1])
 		return
 	if not p.entered: return
+	var world := p.world as NetWorldChannel
 	match m[0]:
-		ToServer.MOVE: s.moveTo(m[1])
+		ToServer.ARRIVED:
+			if world and world.arriving: world.arriving -= 1
+		ToServer.MOVE:
+			# o tile é do mapa de antes do warp
+			if not world or not world.arriving: s.moveTo(m[1])
 		ToServer.TALK: s.talk(m[1])
 		ToServer.ATTACK: s.attack(m[1])
 		ToServer.STOP_ATTACK: s.stopAttack()

@@ -44,6 +44,7 @@ Start with `testes/testePraiaPorto.tscn`, the one in the picture. Talk to Fred, 
 | `testes/testePraiaPorto3d.tscn` | The same scene shown in 3D. |
 | `testes/testeGodette.tscn` | The NPC system. It runs simulated conversations: a simulated player answers on its own, and the path of each conversation appears in the **Output** panel, with a summary at the end. |
 | `testes/testeRede.tscn` | Conversations, player state and inventory over the network (ENet, local only): a server with the NPCs, and clients that only show the interface. Run two instances (*Debug > Customize Run Instances*, arguments `--servidor` for the server and `--cliente` for the client) or pick the role with the buttons. |
+| `testes/testeRedePraia.tscn` | The `testePraiaPorto` game over the network, with several players: one server and one client per person, with the same arguments. |
 | `testes/testeCliente.tscn` | Plays `testePraiaPorto` on its own, following a script of clicks and keys, and checks the result. |
 | `testes/testeSemServidor.tscn` | The client with a fake session, without the gdMana server. |
 

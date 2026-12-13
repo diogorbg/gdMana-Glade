@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://testes/testeRedePraia.gd" id="1_teste"]
+[ext_resource type="Script" path="res://addons/gdMana/shared/netSystem.gd" id="2_sistema"]
+[ext_resource type="Script" path="res://addons/gdMana/shared/netDialog.gd" id="3_dialogo"]
+[ext_resource type="Script" path="res://addons/gdMana/shared/netState.gd" id="4_estado"]
+[ext_resource type="Script" path="res://addons/gdMana/shared/netWorld.gd" id="5_mundo"]
+
+[node name="testeRedePraia" type="Node"]
+script = ExtResource("1_teste")
+
+[node name="sistema" type="Node" parent="."]
+script = ExtResource("2_sistema")
+
+[node name="dialogo" type="Node" parent="."]
+script = ExtResource("3_dialogo")
+
+[node name="estado" type="Node" parent="."]
+script = ExtResource("4_estado")
+
+[node name="mundo" type="Node" parent="."]
+script = ExtResource("5_mundo")
+
+[node name="ui" type="CanvasLayer" parent="."]
+
+[node name="menu" type="VBoxContainer" parent="ui"]
+offset_left = 16.0
+offset_top = 16.0
+
+[node name="status" type="Label" parent="ui/menu"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="botoes" type="VBoxContainer" parent="ui/menu"]
+unique_name_in_owner = true
+layout_mode = 2

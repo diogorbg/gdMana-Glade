@@ -3,7 +3,7 @@ extends Node
 ## com a própria conexão (um SceneMultiplayer por ramo da árvore). Confere a
 ## fila e as mensagens do NetModule/NetDialog, uma conversa e uma página pela
 ## DialogBox, a entrada, os avisos e o ping do NetSystem, o estado e os pedidos
-## do NetState e a saída do jogador. Termina com "N verificação(ões) ok"
+## do NetState, o mapa do NetWorld e a saída do jogador. Termina com "N verificação(ões) ok"
 ## ou as falhas, e sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeRedeLocal.tscn
 
@@ -30,6 +30,13 @@ class EstadoAnotado extends NetState:
 	var envios: Array[Array] = []
 	func _transmit(peer: int, messages: Array) -> void:
 		envios.append(messages)
+		super(peer, messages)
+
+## O NetWorld que anota cada RPC que manda, e em qual delas.
+class MundoAnotado extends NetWorld:
+	var envios: Array[Array] = []
+	func _transmit(peer: int, messages: Array) -> void:
+		envios.append(messages.map(func(m: Array) -> int: return m[0]))
 		super(peer, messages)
 
 ## A sessão do servidor que anota os ataques (o mapa do teste não tem monstros).
@@ -60,6 +67,7 @@ func _ready() -> void:
 	await _conversas(servidor, cliente, jogador)
 	await _estado(servidor, cliente, jogador)
 	await _pedidos(servidor, cliente, jogador)
+	await _mundo(servidor, cliente, jogador)
 	await _outraSessao(servidor, cliente, jogador)
 
 	await _recusas(servidor)
@@ -298,7 +306,7 @@ func _estado(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	await _iguais(sl, sc, 'o efeito acaba')
 
 	# do zero, com o estado cheio
-	var nova := NetSession.new(cliente.estado, cliente.net)
+	var nova := NetSession.new(cliente.estado, cliente.net, cliente.mundo)
 	cliente.estado.session = nova
 	es._sendEntered(id)
 	await _iguais(sl, nova, 'e quem entrasse agora receberia tudo isso')
@@ -395,6 +403,142 @@ func _pedidos(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	await _iguais(sl, sc, 'e os dois lados continuam iguais')
 
 
+## O que a vista `b` tem de diferente da `a` (os jogadores, à parte: cada um não vê a si mesmo).
+func _diferencasDoMapa(a: WorldView, b: WorldView) -> PackedStringArray:
+	var out := PackedStringArray()
+	for campo: String in ['mapId', 'npcs', 'mobs', 'floorItems']:
+		if a.get(campo) != b.get(campo): out.append('%s: %s e %s' % [campo, a.get(campo), b.get(campo)])
+	return out
+
+
+## O que a vista avisa, na ordem.
+func _anotarMapa(v: WorldView) -> Array:
+	var lista := []
+	for nome: String in ['floorItemAdded', 'floorItemRemoved', 'mobSpawned', 'mobDied']:
+		v.connect(nome, func(a: Variant) -> void: lista.append([nome, a]))
+	for nome: String in ['npcChanged', 'npcTalked', 'mobWalked']:
+		v.connect(nome, func(a: Variant, b: Variant) -> void: lista.append([nome, a, b]))
+	for nome: String in ['playerHitMob', 'mobHitPlayer', 'mobHitMob']:
+		v.connect(nome, func(a: Variant, b: Variant, c: int, d: int, e: int) -> void: lista.append([nome, a, b, c, d, e]))
+	return lista
+
+
+## O mapa: a Bia, no mesmo mapa e sem rede, vê o que o cliente tem que ver.
+func _mundo(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
+	print('o mapa')
+	const To := NetWorld.ToClient
+	var mapa: Map = servidor.mapa
+	var mundo := servidor.mundo as MundoAnotado
+	var id := jogador.name.to_int()
+	var vista: WorldView = cliente.vista
+	checa(vista.mapId == 'mapa' and vista.npcs.is_empty(), 'quem entra recebe o mapa')
+
+	(mapa.get_node('npcGodette') as ScriptNode).sprite = 142
+	var vermes := mapa.monster(5, 5, VERME, 3)
+	for verme in vermes: verme.set_process(false)
+	mapa.makeItem(Item.croconut, 2, 7, 7)
+	var vila := Map.new()
+	vila.name = 'vila'
+	servidor.add_child(vila)
+	var bia := PlayerServer.new()
+	bia.name = 'bia'
+	bia.playerName = 'Bia'
+	bia.sex = PlayerServer.Sex.FEMALE
+	mapa.add_child(bia)
+	bia.addItem(Item.knife)
+	bia.setVar('hairStyle', 7)
+	var gabarito := WorldView.new()
+	bia.world = gabarito
+	checa(await ate(func() -> bool: return vista.players.has('Bia')), 'outro jogador aparece')
+	var chegadas := []
+	vista.mapEntered.connect(func(mapId: String, cell: Vector2i) -> void: chegadas.append([mapId, cell]))
+	jogador.warp('mapa', 4, 6)
+	checa(await ate(func() -> bool: return chegadas == [['mapa', Vector2i(4, 6)]]), 'o warp no mesmo mapa: %s' % [chegadas])
+	checa(_diferencasDoMapa(gabarito, vista).is_empty() and vista.npcs.size() == 1 and vista.mobs.size() == 3 and not vista.floorItems.is_empty(),
+		'com os NPCs, os monstros e os itens: %s' % ['; '.join(_diferencasDoMapa(gabarito, vista))])
+	var daBia := func() -> bool: return vista.players == {'Bia': bia.info()}
+	checa(daBia.call() and vista.players.Bia.vars.hairStyle == 7, 'e a Bia como ela está')
+
+	# tudo no mesmo quadro
+	var avisosDaBia := _anotarMapa(gabarito)
+	var avisos := _anotarMapa(vista)
+	var caminho: Array[Vector2i] = [Vector2i(5, 6), Vector2i(5, 7)]
+	var a := vermes[0].id
+	var b := vermes[1].id
+	await quadros(2)
+	mundo.envios.clear()
+	mapa.disableNpc('npcGodette')
+	mapa.npcTalk('npcGodette', 'Olá!')
+	mapa.mobWalked.emit(a, caminho)
+	mapa.playerHitMob.emit(bia, b, 12, WorldChannel.Hit.CRITICAL, 900)
+	mapa.mobHitPlayer.emit(b, jogador, 0, WorldChannel.Hit.DODGE, 800)
+	mapa.mobHitMob.emit(a, b, 3, WorldChannel.Hit.NORMAL, 700)
+	vermes[1].remove()
+	mapa.makeItem(Item.croconut, 1, 8, 8)
+	mapa.clearFloorItem(mapa.floorItems.keys()[0])
+	mapa.monster(9, 9, VERME)[0].set_process(false)
+	checa(await ate(func() -> bool: return avisos.size() == avisosDaBia.size()) and avisos == avisosDaBia and avisos.size() == 10,
+		'os avisos chegam na ordem: %s' % [avisos])
+	checa(mundo.envios.size() == 1, 'numa RPC só: %s' % [mundo.envios])
+	checa(_diferencasDoMapa(gabarito, vista).is_empty(), 'e o mapa fica igual')
+
+	mundo.envios.clear()
+	for x in range(1, 5): bia.moveTo(Vector2i(x, 9))
+	bia.setVar('hairStyle', 3)
+	bia.equip(Item.knife)
+	bia.sit()
+	bia.monTransform(VERME, 60000)
+	checa(await ate(daBia) and vista.players.Bia.cell == Vector2i(4, 9) and vista.players.Bia.equipment.size() > 0, 'a Bia anda, se veste, senta e vira monstro')
+	checa(mundo.envios.size() == 1 and mundo.envios[0].count(To.PLAYER_MOVE) == 1, 'os passos do mesmo quadro viram um: %s' % [mundo.envios])
+	bia.takeDamage(99999)
+	checa(await ate(daBia) and vista.players.Bia.dead, 'morre')
+	bia.saveMap = 'mapa'
+	bia.respawn()
+	checa(await ate(daBia) and not vista.players.Bia.dead, 'e volta')
+
+	# os golpes sozinhos vão na RPC que pode perder
+	mundo.envios.clear()
+	avisos.clear()
+	mapa.playerHitMob.emit(bia, a, 5, WorldChannel.Hit.NORMAL, 900)
+	checa(await ate(func() -> bool: return avisos == [['playerHitMob', 'Bia', a, 5, WorldChannel.Hit.NORMAL, 900]]), 'um golpe sozinho chega')
+
+	# o cliente ainda anda no mapa antigo quando o servidor já o levou
+	var sc: NetSession = cliente.sessao
+	chegadas.clear()
+	jogador.warp('vila', 1, 1)
+	sc.moveTo(Vector2i(30, 30))
+	checa(await ate(func() -> bool: return chegadas == [['vila', Vector2i(1, 1)]]), 'a troca de mapa')
+	checa(vista.mobs.is_empty() and vista.npcs.is_empty() and vista.players.is_empty(), 'esquece o anterior')
+	await quadros(5)
+	checa(jogador.cell == Vector2i(1, 1) and (jogador.world as NetWorldChannel).arriving == 0, 'o passo do mapa antigo não vale no novo')
+	cliente.estado.envios.clear()
+	for i in 3: sc.moveTo(Vector2i(30, 30))
+	checa(await ate(func() -> bool: return jogador.cell == Vector2i(30, 30)), 'e o seguinte, no mesmo tile, vale')
+	checa(cliente.estado.envios == [[[NetState.ToServer.MOVE, Vector2i(30, 30)]]], 'pedido uma vez só')
+	bia.warp('vila', 2, 2)
+	checa(await ate(daBia), 'a Bia chega')
+	bia.queue_free()
+	checa(await ate(func() -> bool: return vista.players.is_empty()), 'e sai do jogo')
+
+	# mensagens malformadas não perdem as outras do lote
+	avisos.clear()
+	mundo._fromServer.rpc_id(id, [null, [999], [To.MOB, [1, 2]], [To.MOB, ['x', 0, Vector2i.ZERO, 0, [], false, '']], [To.PLAYER, []],
+		[To.MOB_WALK, 1, ['x']], [To.FLOOR_ITEM, [1, 2, 3, Vector2i.ONE, Vector2i.ONE, 'campo novo']]])
+	checa(await ate(func() -> bool: return not avisos.is_empty()) and avisos.size() == 1 and vista.floorItems[1].item == 2, 'as mensagens malformadas são ignoradas')
+
+	# o mapa que chega antes do estado
+	var outra := WorldView.new()
+	cliente.mundo.world = null
+	vila.sendMap(jogador)
+	await quadros(5)
+	checa(outra.mapId == '', 'sem ninguém para receber, o mapa espera')
+	cliente.mundo.world = outra
+	checa(outra.mapId == 'vila', 'e é entregue depois')
+	cliente.mundo.world = vista
+	jogador.warp('mapa', 3, 3)
+	checa(await ate(func() -> bool: return vista.mapId == 'mapa'), 'de volta')
+
+
 ## Trocar a sessão do jogador: a velha é liberada, e a nova só atende depois de entrar.
 func _outraSessao(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	print('outra sessão')
@@ -403,23 +547,25 @@ func _outraSessao(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	var estado: NetState = servidor.estado
 	var velha: WeakRef = weakref(estado._players[id].session)
 	var nova := SessaoAnotada.new(jogador)
-	estado.register(id, nova, WorldChannel.new(), jogador.channel)
+	estado.register(id, nova, NetWorldChannel.new(servidor.mundo, id), jogador.channel)
 	checa(velha.get_ref() == null, 'a sessão trocada é liberada')
 	var velhaNoCliente: WeakRef = weakref(cliente.sessao)
 	cliente.sessao.sit()
 	await quadros(10)
 	checa(not jogador.sitting, 'antes de entrar, os pedidos não valem')
-	var sc := NetSession.new(cliente.estado, cliente.net)
+	var sc := NetSession.new(cliente.estado, cliente.net, cliente.mundo)
 	cliente.sessao = sc
 	cliente.barras.setup(sc)
 	cliente.inventario.setup(sc)
-	sc.enter(WorldChannel.new(), UiChannel.new(cliente.box, cliente.pagina), 'pt_BR')
+	var vista := WorldView.new()
+	sc.enter(vista, UiChannel.new(cliente.box, cliente.pagina), 'pt_BR')
 	checa(velhaNoCliente.get_ref() == null, 'a velha do cliente também')
 	checa(await ate(func() -> bool: return jogador.lang == 'pt_BR'), 'o idioma vem na entrada')
 	sc.attack(7)
 	sc.stopAttack()
 	checa(await ate(func() -> bool: return nova.ataques == [7, 0]), 'atacar e parar')
 	await _iguais(nova, sc, 'e o estado é o dela')
+	checa(vista.mapId == 'mapa' and not vista.mobs.is_empty(), 'e o mapa vai para a vista nova')
 
 
 ## Sem esperar: a resposta fica em `resposta[0]`.
@@ -436,6 +582,7 @@ func _lado(nome: String, papel: String, versao := NetModule.PROTOCOL_VERSION) ->
 	var cena := CENA.instantiate()
 	cena.get_node('net').set_script(NetAnotado)
 	cena.get_node('estado').set_script(EstadoAnotado)
+	cena.get_node('mundo').set_script(MundoAnotado)
 	cena.papel = papel
 	cena.porta = PORTA
 	cena.get_node('sistema').version = versao

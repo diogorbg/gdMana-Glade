@@ -5,7 +5,8 @@
 
 cd "$(dirname "$0")/.." || exit 1
 GODOT=${GODOT:-godot}
-TODAS=(testeGodette testePagina testeSalvar testeInventario testeLoja testeMagias testeMobs testeChat testeJogadores testeRedeLocal testeSemServidor testeCliente)
+# o que vem depois de -- vai como argumento da cena
+TODAS=(testeGodette testePagina testeSalvar testeInventario testeLoja testeMagias testeMobs testeChat testeJogadores testeRedeLocal testeSemServidor testeCliente testeCliente--rede)
 
 cenas=()
 if (($#)); then
@@ -24,7 +25,7 @@ inicio=$(date +%s.%N)
 for c in "${cenas[@]}"; do
 	(
 		s=$(date +%s.%N)
-		"$GODOT" --headless --path . "res://testes/$c.tscn" >"$logs/$c.log" 2>&1
+		"$GODOT" --headless --path . "res://testes/${c%%--*}.tscn" $([[ $c == *--* ]] && echo "-- --${c#*--}") >"$logs/$c.log" 2>&1
 		echo "$? $(echo "$(date +%s.%N) - $s" | bc)" >"$logs/$c.fim"
 	) &
 done

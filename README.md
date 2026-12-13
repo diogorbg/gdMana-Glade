@@ -26,6 +26,7 @@ Abra o `project.godot` na Godot. Não há cena principal: abra a cena desejada e
 | `testes/testePraiaPorto3d.tscn` | A mesma cena mostrada em 3D. |
 | `testes/testeGodette.tscn` | O sistema de NPCs: um jogador simulado responde sozinho, e o caminho de cada conversa aparece no painel **Saída**. |
 | `testes/testeRede.tscn` | A conversa, o estado e o inventário do jogador pela rede (ENet, só local): rode duas instâncias (*Depurar > Personalizar Instâncias de Execução*, argumentos `--servidor` e `--cliente`) ou escolha o papel pelos botões. |
+| `testes/testeRedePraia.tscn` | O jogo da `testePraiaPorto` pela rede, com vários jogadores: um servidor e um cliente por pessoa, com os mesmos argumentos. |
 
 As outras cenas de teste estão em [docs/cenas-de-teste.md](docs/cenas-de-teste.md).
 

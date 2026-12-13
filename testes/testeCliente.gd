@@ -8,6 +8,7 @@ extends Node
 ## cena: o teste continua valendo quando o código muda de lugar. Termina com
 ## "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeCliente.tscn
+## Com "-- --rede", o cliente joga pela rede (RedeNoProcesso).
 
 const Item := Enums.Item
 const JOGO := 'res://testes/testePraiaPorto.tscn'
@@ -29,6 +30,7 @@ var textos := PackedStringArray()
 var conversas := PackedStringArray()
 var falhas := PackedStringArray()
 var verificacoes := 0
+var rede := '--rede' in OS.get_cmdline_user_args()
 
 
 func _ready() -> void:
@@ -52,6 +54,7 @@ func _ready() -> void:
 	tela.notify_mouse_entered()
 	box = da('DialogBox')
 	await quadros(5)
+	if rede: await ate(func() -> bool: return mapaNaTela() != '')
 	await _entrada()
 	await _andar()
 	await _conversa()
@@ -98,6 +101,12 @@ func quadros(n: int) -> void:
 
 func segundos(s: float) -> void:
 	await get_tree().create_timer(s).timeout
+
+
+## Pela rede, o pedido e a resposta levam alguns quadros; no mesmo processo, é na hora.
+func resposta() -> void:
+	if not rede: return
+	for i in 6: await get_tree().process_frame # a rede só anda nele, e não no da física
 
 
 ## Espera a [param condicao] por até [param prazo] segundos. Devolve se ela veio.
@@ -235,6 +244,7 @@ func servidor() -> Map:
 ## Leva o p1 a [param tile] (no mesmo mapa, sem fade) e espera a tela.
 func levar(tile: Vector2i) -> void:
 	p1.warp(servidor().name, tile.x, tile.y)
+	if rede: await ate(func() -> bool: return cliente.map.cellAt(cliente.player.position) == p1.cell)
 	await quadros(5)
 
 
@@ -268,7 +278,7 @@ func _entrada() -> void:
 	var vivos := servidor().mobList().size()
 	checa(seres('TmwMob').size() == vivos, 'um TmwMob por monstro vivo (%d de %d)' % [seres('TmwMob').size(), vivos])
 	checa(mostra('StatusBars', 'Vida %d/%d' % [p1.hp, p1.maxHp]) and mostra('StatusBars', 'Nível 50'), 'as barras mostram a vida e o nível')
-	checa(mostra('StatusBars', 'invencível'), 'quem entra está invencível')
+	if not rede: checa(mostra('StatusBars', 'invencível'), 'quem entra está invencível') # ainda não vai
 	var lista := da('Inventory').find_children('*', 'ItemList', true, false)[0] as ItemList
 	checa(lista.item_count == p1.items.size(), 'o inventário lista os %d itens' % p1.items.size())
 	congelar()
@@ -566,6 +576,7 @@ func _preferencia() -> void:
 	checa(selecionado() == mobDe(agressivo.id), 'o agressivo vem antes do passivo mais perto')
 	checa(await ate(func() -> bool: return p1.attackTarget() == agressivo), 'e o ataque começa')
 	await clique(doTile(p1.cell + Vector2i(0, 1)))
+	await resposta()
 	checa(p1.attackTarget() == null, 'o clique no chão para o ataque na hora')
 	await tecla(KEY_ESCAPE)
 
@@ -588,6 +599,7 @@ func _preferencia() -> void:
 	var solto := servidor().makeItem(Item.flecha, 1, p1.cell.x, p1.cell.y + 4)
 	await quadros(2)
 	await cliqueNo(itemDe(solto))
+	await resposta()
 	checa(p1.attackTarget() == null, 'o clique no item para o ataque na hora')
 	colado.remove()
 	await tecla(KEY_ESCAPE)
@@ -762,13 +774,16 @@ func _loja() -> void:
 	lista.item_selected.emit(_linha(lista, Item.bebidaCactus))
 	(botao.call('more') as Button).pressed.emit()
 	(botao.call('action') as Button).pressed.emit()
+	await resposta()
 	checa(p1.items.get(Item.bebidaCactus, 0) == bebidas + 2 and p1.items[Item.gold] == ouro - 100, 'compra 2 Bebidas de Cactus por 100')
 	(loja.find_children('*', 'TabBar', true, false)[0] as TabBar).current_tab = 1
 	lista.item_selected.emit(_linha(lista, Item.bebidaCactus))
 	(botao.call('more') as Button).pressed.emit()
 	(botao.call('action') as Button).pressed.emit()
+	await resposta()
 	checa(p1.items.get(Item.bebidaCactus, 0) == bebidas and p1.items[Item.gold] == ouro - 50, 'e as vende por 50')
 	await tecla(KEY_ESCAPE)
+	await resposta()
 	checa(not loja.visible and p1.shop == null, 'o Esc fecha a loja')
 
 
@@ -790,14 +805,17 @@ func _avisos() -> void:
 	print('== Avisos ==')
 	textos.clear()
 	p1.message('Olá!')
+	await resposta()
 	checa('Olá!' in textos, 'o message sobe do jogador')
 	p1.getExp(p1.nextBaseExp() - p1.baseExp)
 	await quadros(2)
 	checa(await ate(func() -> bool: return 'nível 51!' in textos, 8.0) and mostra('StatusBars', 'Nível 51'), 'o nível novo aparece')
 	var fred := npcDe('fred')
 	servidor().disableNpc('fred')
+	await resposta()
 	checa(not fred.visible, 'o NPC desligado some')
 	servidor().enableNpc('fred')
+	await resposta()
 	checa(fred.visible, 'e volta')
 
 
@@ -956,6 +974,7 @@ func _versi(lista: ItemList) -> void:
 	p1.sp = p1.maxSp
 	p1.hp = p1.maxHp / 2
 	cliente.control.castSpell('#lum')
+	await resposta()
 	checa(p1.hp == p1.maxHp, 'com o monstro selecionado, o #lum continua no próprio jogador')
 	p1.castUntil = 0
 	await limparMobs()

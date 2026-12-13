@@ -1,6 +1,6 @@
 extends Node
 
-## Teste da rede (NetSystem, NetState e NetDialog): servidor e cliente locais (ENet em
+## Teste da rede (NetSystem, NetState, NetWorld e NetDialog): servidor e cliente locais (ENet em
 ## 127.0.0.1), na mesma cena (as RPCs precisam do mesmo NodePath nos dois lados).
 ##
 ## Servidor: abre a porta e instancia o mapa com os NPCs (testeRedeMapa.tscn).
@@ -23,6 +23,7 @@ const Item = Enums.Item
 @onready var sistema: NetSystem = $sistema
 @onready var net: NetDialog = $net
 @onready var estado: NetState = $estado
+@onready var mundo: NetWorld = $mundo
 @onready var box: DialogBox = %dialogBox
 @onready var pagina: PageBox = %pageBox
 @onready var barras: TmwStatusBars = %barras
@@ -40,6 +41,7 @@ var sairVazio := false
 var mapa: Map
 ## Só no cliente.
 var sessao: NetSession
+var vista := WorldView.new()
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args() + OS.get_cmdline_args()
@@ -120,7 +122,7 @@ func _onEntrar(id: int, locale: String) -> void:
 	p.changeItems({}, {Item.gold: 500, Item.croconut: 5, Item.knife: 1, Item.boneGm: 1})
 	# para o narrador contar tudo de novo
 	p.talkEnded.connect(func(_npc: ScriptRes, _cancelado: bool) -> void: p.quests.erase('generalNarrator'))
-	estado.register(id, LocalSession.new(p), WorldChannel.new(), NetChannel.new(net, id))
+	estado.register(id, LocalSession.new(p), NetWorldChannel.new(mundo, id), NetChannel.new(net, id))
 	var ids := PackedStringArray()
 	var nomes := PackedStringArray()
 	for npcId in mapa.npcs:
@@ -166,12 +168,12 @@ func _onServidorCaiu() -> void:
 
 func _onEntrou(nome: String) -> void:
 	_status('Cliente: conectado como %s.' % nome)
-	sessao = NetSession.new(estado, net)
+	sessao = NetSession.new(estado, net, mundo)
 	barras.setup(sessao)
 	inventario.setup(sessao)
 	sessao.entered.connect(barras.show)
 	sessao.entered.connect(inventario.show)
-	sessao.enter(WorldChannel.new(), UiChannel.new(box, pagina), TranslationServer.get_locale())
+	sessao.enter(vista, UiChannel.new(box, pagina), TranslationServer.get_locale())
 
 func _onRecusado(motivo: NetSystem.Refusal, detalhe: String) -> void:
 	multiplayer.server_disconnected.disconnect(_onServidorCaiu) # o aviso fica na tela
