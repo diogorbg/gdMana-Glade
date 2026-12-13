@@ -20,6 +20,9 @@ const MALE := 'male'
 ## Idioma em que os textos estão escritos nos scripts (o msgid): não precisa
 ## de .po. Um jogador neste idioma (ou com lang vazio) vê o texto como está.
 static var sourceLang := 'en'
+## O maior código de idioma que se procura. Ele vem do cliente, e cada um pedido
+## fica no _resolved.
+const LANG_MAX := 32
 
 ## Traduções carregadas, por idioma (o "Language" do cabeçalho do .po). Com
 ## mais de um arquivo no mesmo idioma, vale o primeiro que tem o texto.
@@ -81,7 +84,7 @@ static func langs() -> PackedStringArray:
 ## cliente em "pt_PT" recebe o "pt_BR", se só ele existe; "en_US" recebe o
 ## sourceLang. É o que o requestLang() devolve.
 static func findLang(lang: String) -> String:
-	if not lang: return ''
+	if not lang or lang.length() > LANG_MAX: return ''
 	if lang in _resolved: return _resolved[lang]
 	var best := ''
 	var bestScore := 0

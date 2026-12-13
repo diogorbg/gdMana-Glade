@@ -120,11 +120,9 @@ func _fromServer(messages: Array) -> void:
 
 @rpc('any_peer', 'call_remote', 'reliable', CHANNEL)
 func _fromClient(messages: Array) -> void:
-	if not multiplayer.is_server(): return
 	var peer := multiplayer.get_remote_sender_id()
-	for m: Variant in messages:
+	for m in received(messages, _TO_SERVER):
 		var p: _Player = _players.get(peer)
 		if not p or not p.entered: return
-		if not isValid(m, _TO_SERVER): continue
 		# o canal volta na resposta: um nome maior que uma mensagem não é de ninguém
 		if m[1].length() <= PlayerSession.CHAT_MAX + 1: p.session.chat(m[1], m[2])

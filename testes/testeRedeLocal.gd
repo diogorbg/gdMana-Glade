@@ -77,6 +77,7 @@ func _ready() -> void:
 	await _mundo(servidor, cliente, jogador)
 	await _chat(servidor, cliente, jogador)
 	await _outraSessao(servidor, cliente, jogador)
+	await _limites(servidor, cliente, jogador)
 
 	await _recusas(servidor)
 
@@ -85,6 +86,7 @@ func _ready() -> void:
 	checa(await ate(func() -> bool: return jogador.currentNpc != null), 'começa outra conversa')
 	cliente.multiplayer.multiplayer_peer.close()
 	checa(await ate(func() -> bool: return servidor.multiplayer.get_peers().is_empty()), 'o servidor vê a queda')
+	checa(servidor.sistema._senders.is_empty() and servidor.estado._senders.is_empty(), 'e esquece os limites de quem saiu')
 	checa(servidor.sistema._entries.is_empty() and not servidor.sistema.accept(id, 'x'), 'e quem caiu não entra mais')
 	ns.envios.clear()
 	ns.sendNext(id)
@@ -718,6 +720,53 @@ func _outraSessao(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	checa(vista.mapId == 'mapa' and not vista.mobs.is_empty(), 'e o mapa vai para a vista nova')
 	sc.chat('', 'agora')
 	checa(await ate(func() -> bool: return ditas == ['agora']), 'e o chat volta a valer')
+
+
+## O que passa dos limites do NetModule (docs/rede.md, "O que o cliente pode mandar").
+func _limites(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
+	print('os limites')
+	const To := NetState.ToServer
+	@warning_ignore("integer_division")
+	const DE_UMA_VEZ := NetModule.REQUEST_CREDIT / NetModule.REQUEST_INTERVAL
+	var id := jogador.name.to_int()
+	var estado: NetState = cliente.estado
+	var ataques: Array = (servidor.estado._players[id].session as SessaoAnotada).ataques
+	await get_tree().create_timer(NetModule.REQUEST_CREDIT / 1000.0).timeout # o saldo cheio
+	ataques.clear()
+	for i in 100: estado.post(1, To.ATTACK, i)
+	estado.post(1, To.STOP_ATTACK)
+	checa(await ate(func() -> bool: return ataques.has(0) and ataques.back() == 0), 'os outros tipos não esperam o que passou do limite')
+	checa(ataques == range(DE_UMA_VEZ) + [0], 'de uma vez, só o saldo do tipo: %s' % [ataques])
+	await get_tree().create_timer(3.5 * NetModule.REQUEST_INTERVAL / 1000.0).timeout
+	ataques.clear()
+	for i in 100: estado.post(1, To.ATTACK, i)
+	await quadros(10)
+	checa(ataques.size() >= 3 and ataques.size() <= 10, 'depois, um a cada intervalo: %d' % ataques.size())
+	var mundo := jogador.world as NetWorldChannel
+	mundo.arriving = 100
+	for i in 100: estado.post(1, To.ARRIVED)
+	checa(await ate(func() -> bool: return mundo.arriving == 0), 'a chegada ao mapa não tem limite')
+	checa(servidor.multiplayer.get_peers().size() == 1, 'e ninguém é desconectado por isso')
+
+	# quem manda dados demais, de uma vez (antes de entrar também) ou aos poucos
+	servidor.sistema.entryRequested.disconnect(servidor._onEntrar)
+	for caso: String in ['grande', 'muitos']:
+		var mau := _lado(caso, '--cliente')
+		checa(await ate(func() -> bool: return servidor.multiplayer.get_peers().size() == 2), 'outro cliente conecta')
+		checa(cliente.multiplayer.get_peers() == PackedInt32Array([1]) and mau.multiplayer.get_peers() == PackedInt32Array([1]),
+				'e um não sabe do outro (server_relay)')
+		ErrosEsperados.inicio()
+		if caso == 'grande':
+			mau.chat._fromClient.rpc_id(1, [[NetChat.ToServer.SAY, '', 'x'.repeat(NetModule.BYTES_MAX)]])
+		else:
+			for i in 1000: mau.estado._fromClient.rpc_id(1, [[To.SIT]])
+		checa(await ate(func() -> bool: return 'desconectou' in mau.status.text), '%s: é desconectado' % caso)
+		checa(await ate(func() -> bool: return servidor.multiplayer.get_peers().size() == 1), '%s: e sai do servidor' % caso)
+		checa(ErrosEsperados.fim(['dados demais']), '%s: com um aviso só' % caso)
+		checa(NetModule._kicked.is_empty() and servidor.estado._senders.keys() == [id] and servidor.chat._senders.keys() == [id],
+				'%s: e nada dele fica guardado' % caso)
+	servidor.sistema.entryRequested.connect(servidor._onEntrar)
+	checa(servidor.sistema.isEntered(id), 'e quem já jogava continua')
 
 
 ## Sem esperar: a resposta fica em `resposta[0]`.

@@ -4,14 +4,13 @@ O que falta fazer, uma linha por tarefa. O feito fica nos outros docs e no git; 
 
 ## Para o gdMana ser funcional
 
-Hoje várias pessoas já jogam juntas pela rede (`docs/rede.md`; `testes/testeRedePraia.tscn`): andam, conversam, lutam e ganham nível, mas sem conta, sem save e com o servidor ainda sem limites para os pedidos do cliente. Para abrir o servidor a qualquer um, falta, nesta ordem:
+Hoje várias pessoas já jogam juntas pela rede (`docs/rede.md`; `testes/testeRedePraia.tscn`): andam, conversam, lutam e ganham nível, mas sem conta e sem save. Para abrir o servidor a qualquer um, falta, nesta ordem:
 
 1. [ ] **Um servidor de verdade.** O `Server` (`addons/gdMana/server/server.gd`) está vazio. Em três etapas:
    - [ ] **Entrar e salvar:** carregar os mapas, pôr o jogador no mapa salvo (`player.loadedMap`), a queda e o logout (`cancelTalk`), salvar no `SqlitePlayerStore` no login, no logout e de tempos em tempos, AFK e servidor headless. O personagem ainda é escolhido só pelo nome.
    - [ ] **Conta e senha:** cadastro e login, com PBKDF2 no formato do ML (`docs/SEGURANCA.local.md`).
    - [ ] **Personagens:** as telas de criar e de escolher.
-2. [ ] **Não confiar no cliente.** O passo já é conferido (`docs/gdmana.md`, "O servidor confere cada passo"). Faltam um intervalo mínimo por pedido e um tamanho máximo por mensagem e desligar o `SceneMultiplayer.server_relay` (ligado, cada cliente sabe o id dos outros e manda pacotes a eles pelo servidor).
-   - [ ] **Andar no servidor do TMW:** o `0x0085` pede aonde ir, e o `moveTo` diz o tile em que o jogador já entrou. A sessão do TMW pode tirar o destino do `reportMotion` (o ponto e a velocidade), no máximo um por tile.
+2. [ ] **Andar no servidor do TMW:** o `0x0085` pede aonde ir, e o `moveTo` diz o tile em que o jogador já entrou. A sessão do TMW pode tirar o destino do `reportMotion` (o ponto e a velocidade), no máximo um por tile.
 3. [ ] **Lojas** (`docs/gdmana.md`, "Lojas"): as do 007 e do 007-4 já vendem; faltam os 4 itens do Nestor que o `items.tsv` não tem (1201, 3223, 656 e 603).
 4. [ ] **Troca entre jogadores**, salvando os dois lados juntos (`saveMany`), como toda passagem de item entre jogadores (o item largado por um e pego por outro também): com cada um salvo numa hora, uma queda entre os dois saves duplica.
 5. [ ] **Separar cliente e servidor na exportação**: os autoloads `db` e `server` (hoje quebram o preset do cliente), a cena do mapa em duas camadas (`<mapa>.tscn` compartilhada e `<mapa>_npcs.tscn` só do servidor), os itens em público (nome, ícone) e privado (scripts, drops), e os presets conferidos em `.zip` (o do servidor com o filtro `server-data/pages/*.md`). Manter o modo "tudo junto" (listen server).

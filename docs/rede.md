@@ -31,8 +31,23 @@ A via é por onde a fila sai: um canal do ENet, uma conexão WebSocket própria 
 ## Mensagens e versão
 
 - Uma RPC por sentido e por módulo: `_fromServer(messages)` e `_fromClient(messages)`, com `messages = [[tipo, dados...], ...]`. Com as RPCs fixas, o MD5 não muda, e a conferência passa a ser nossa.
-- **Tabela de tipos nossa**, como os números de pacote do tmwa: cada módulo tem um enum por sentido (`NetDialog.ToClient` e `ToServer`) e os tipos dos campos de cada mensagem. O `NetModule.isValid()` confere a mensagem antes de ela ser lida. Tipo desconhecido e mensagem malformada são ignorados sem perder o resto do lote, e os campos a mais no fim também.
+- **Tabela de tipos nossa**, como os números de pacote do tmwa: cada módulo tem um enum por sentido (`NetDialog.ToClient` e `ToServer`) e os tipos dos campos de cada mensagem. O `NetModule.isValid()` (no servidor, pelo `received()`) confere a mensagem antes de ela ser lida. Tipo desconhecido e mensagem malformada são ignorados sem perder o resto do lote, e os campos a mais no fim também.
 - **`NetModule.PROTOCOL_VERSION`** (como o `0x7530`/`0x7531` do tmwa): o cliente a manda ao entrar, e o servidor recusa a diferente. Só sobe numa mudança incompatível: tipo novo e campo novo no fim não pedem.
+
+## O que o cliente pode mandar
+
+Um cliente alterado manda o que quiser, quantas vezes quiser. O `NetModule.received()`, por onde passa toda RPC do cliente, limita cada peer em cada módulo. São saldos de tempo, como o do passo (`docs/gdmana.md`, "O servidor confere cada passo"): depois de uma conexão engasgada, os pedidos de alguns segundos chegam juntos, e um intervalo seco perderia os de quem joga direito.
+
+| Limite | Quanto | Quem passa |
+|---|---|---|
+| Pedidos de cada tipo | um a cada `REQUEST_INTERVAL` (100 ms), com até `REQUEST_CREDIT` (3 s) deles de uma vez | o pedido é ignorado, sem aviso |
+| Dados (o tamanho da RPC decodificada, mais `RPC_BYTES`) | `BYTES_PER_SECOND` (8 KB/s), com até `BYTES_MAX` (32 KB) de uma vez | é desconectado, com um aviso no servidor |
+
+- **Outro intervalo** para um tipo: a tabela `_INTERVALS` do módulo. Falar com o NPC é a cada 500 ms, o movimento e as respostas da conversa, a cada 50 ms, e o `ARRIVED` não tem limite (0), porque sem ele o jogador não anda mais.
+- **Os dados limitam também a quantidade**, e o maior lote: nenhum cliente de verdade chega perto, então quem passa não é um.
+- **Do desconectado**, o que ainda chega é ignorado, e nada mais vai para ele. Se ele não confirma a saída, o jogador só sai do mapa quando o ENet desiste (até 30 s), como numa queda.
+- **O `SceneMultiplayer.server_relay` fica desligado** (o `_ready` do `NetSystem`, nos dois lados): ligado, o padrão da Godot, cada cliente sabe o id dos outros e manda pacotes a eles pelo servidor. O nó precisa estar na cena antes da conexão.
+- **O que fica de fora:** a Godot remonta e decodifica o pacote (o ENet aceita até 32 MB, e o GDScript não muda isso) antes de o `NetModule` ver o tamanho. O que ela mesma recusa (RPC inexistente, argumentos errados) e as `@rpc` do jogo fora dos módulos também não contam.
 
 ## A entrada
 
@@ -83,9 +98,9 @@ O `NetChat` leva o `chat()` da `PlayerSession` e traz o `chatReceived` e o `chat
 
 ## Um módulo novo
 
-Uma classe que estende o `NetModule`, em `shared/`, com o mesmo nó nos dois lados. Ela tem o `CHANNEL`, os dois enums com as tabelas de campos, as duas RPCs e o `_transmit()`, que escolhe uma delas. Quem manda chama `post(peer, tipo, campos...)`, ou `postState` se só importa o último valor. O molde é o `NetDialog`. Isso substitui a ideia de RPCs no nó de cada jogador, que fica só se o `MultiplayerSpawner` pedir.
+Uma classe que estende o `NetModule`, em `shared/`, com o mesmo nó nos dois lados. Ela tem o `CHANNEL`, os dois enums com as tabelas de campos, as duas RPCs e o `_transmit()`, que escolhe uma delas. Quem manda chama `post(peer, tipo, campos...)`, ou `postState` se só importa o último valor. O `_fromClient` lê as mensagens pelo `received()` ("O que o cliente pode mandar"), nunca direto. O molde é o `NetDialog`. Isso substitui a ideia de RPCs no nó de cada jogador, que fica só se o `MultiplayerSpawner` pedir.
 
-Falta o módulo dos Efeitos, quando houver emotes. Falta também o limite de tamanho e de pedidos por jogador, que vale para todos e vai no `NetModule`.
+Falta o módulo dos Efeitos, quando houver emotes.
 
 ## Protocolos (conferido na 4.7.2)
 

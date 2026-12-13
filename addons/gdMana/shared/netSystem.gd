@@ -58,6 +58,9 @@ var _entries: Dictionary[int, _Entry] = {}
 var _pingTimer: Timer
 
 func _ready() -> void:
+	# ligado, cada cliente sabe o id dos outros e manda pacotes a eles pelo servidor
+	var api := multiplayer as SceneMultiplayer
+	if api: api.server_relay = false
 	multiplayer.peer_connected.connect(_onPeerConnected)
 	multiplayer.peer_disconnected.connect(_onPeerDisconnected)
 
@@ -135,10 +138,8 @@ func _fromServer(messages: Array) -> void:
 
 @rpc('any_peer', 'call_remote', 'reliable', CHANNEL)
 func _fromClient(messages: Array) -> void:
-	if not multiplayer.is_server(): return
 	var peer := multiplayer.get_remote_sender_id()
-	for m: Variant in messages:
-		if not isValid(m, _TO_SERVER): continue
+	for m in received(messages, _TO_SERVER):
 		match m[0]:
 			ToServer.ENTER: _onEnter(peer, m[1], m[2])
 			ToServer.PING:

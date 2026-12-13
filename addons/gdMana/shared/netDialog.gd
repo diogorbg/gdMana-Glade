@@ -43,6 +43,7 @@ const _TO_SERVER: Dictionary[int, Array] = {
 	ToServer.PAGE: [TYPE_STRING], # o link seguido ('' = fechou)
 	ToServer.LANG: [TYPE_STRING], # locale
 }
+const _INTERVALS: Dictionary[int, int] = {ToServer.ADVANCE: 50, ToServer.CHOOSE: 50}
 
 ## Servidor: o canal de cada jogador, pelo id do peer.
 var _channels: Dictionary[int, DialogChannel] = {}
@@ -114,13 +115,11 @@ func _fromServer(messages: Array) -> void:
 
 @rpc('any_peer', 'call_remote', 'reliable', CHANNEL)
 func _fromClient(messages: Array) -> void:
-	if not multiplayer.is_server(): return
 	var peer := multiplayer.get_remote_sender_id()
-	for m: Variant in messages:
+	for m in received(messages, _TO_SERVER, _INTERVALS):
 		# a cada mensagem: a resposta anterior pode ter tirado o jogador
 		var channel: DialogChannel = _channels.get(peer)
 		if not channel: return
-		if not isValid(m, _TO_SERVER): continue
 		# o DialogChannel ignora respostas fora de hora e confere o índice e o link
 		match m[0]:
 			ToServer.ADVANCE: channel.advance()

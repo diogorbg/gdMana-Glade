@@ -76,6 +76,11 @@ const _TO_SERVER: Dictionary[int, Array] = {
 	ToServer.ARRIVED: [], # recebeu o mapa ou a correção (NetWorld): os MOVE seguintes são de lá
 	ToServer.MOTION: [TYPE_VECTOR2, TYPE_VECTOR2, TYPE_INT], # ponto, velocidade, graus
 }
+const _INTERVALS: Dictionary[int, int] = {
+	ToServer.TALK: 500,
+	ToServer.MOTION: 50, # a parada não espera o TmwControl.MOTION_INTERVAL
+	ToServer.ARRIVED: 0, # sem ele, o jogador não anda mais
+}
 
 ## Cliente: a sessão que recebe o estado.
 var session: PlayerSession
@@ -264,10 +269,9 @@ func _fromServer(messages: Array) -> void:
 
 @rpc('any_peer', 'call_remote', 'reliable', CHANNEL)
 func _fromClient(messages: Array) -> void:
-	if not multiplayer.is_server(): return
 	var peer := multiplayer.get_remote_sender_id()
-	for m: Variant in messages:
+	for m in received(messages, _TO_SERVER, _INTERVALS):
 		# a cada mensagem: o pedido anterior pode ter tirado o jogador
 		var p: _Player = _players.get(peer)
 		if not p: return
-		if isValid(m, _TO_SERVER): _onRequest(p, m)
+		_onRequest(p, m)
