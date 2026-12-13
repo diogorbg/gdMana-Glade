@@ -36,12 +36,15 @@ for c in "${cenas[@]}"; do
 	read -r rc tempo <"$logs/$c.fim"
 	resumo=$(sed 's/\x1b\[[0-9;]*m//g' "$logs/$c.log" | grep -E 'cenário\(s\)|verificação\(ões\) ok|falha\(s\)' | tail -1)
 	vazou=$(grep -cE 'leaked|still in use at exit' "$logs/$c.log")
-	if ((rc != 0)) || [[ -z $resumo ]]; then
+	# o erro corta a função no meio: as verificações dali em diante somem, e o resumo sai "ok"
+	erros=$(sed 's/\x1b\[[0-9;]*m//g' "$logs/$c.log" | grep -A1 'SCRIPT ERROR')
+	if ((rc != 0)) || [[ -z $resumo || -n $erros ]]; then
 		falhou=1; marca='FALHOU'
 	else
 		marca='ok'
 	fi
 	printf '%-7s %-18s %5.1fs  %s\n' "$marca" "$c" "$tempo" "${resumo:-(sem resumo, saída $rc)}"
+	[[ -n $erros ]] && head -10 <<<"$erros" | sed 's/^/        /'
 	((vazou)) && printf '        %s: %d aviso(s) de vazamento na saída\n' "$c" "$vazou"
 done
 printf 'total: %.1fs  (logs em %s)\n' "$(echo "$(date +%s.%N) - $inicio" | bc)" "$logs"
