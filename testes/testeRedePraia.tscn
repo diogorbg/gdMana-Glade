@@ -1,40 +1,40 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://jobnldl2j5ra"]
 
-[ext_resource type="Script" path="res://testes/testeRedePraia.gd" id="1_teste"]
-[ext_resource type="Script" path="res://addons/gdMana/shared/netSystem.gd" id="2_sistema"]
-[ext_resource type="Script" path="res://addons/gdMana/shared/netDialog.gd" id="3_dialogo"]
-[ext_resource type="Script" path="res://addons/gdMana/shared/netState.gd" id="4_estado"]
-[ext_resource type="Script" path="res://addons/gdMana/shared/netWorld.gd" id="5_mundo"]
-[ext_resource type="Script" path="res://addons/gdMana/shared/netChat.gd" id="6_chat"]
+[ext_resource type="Script" uid="uid://b0630qse6f5v5" path="res://testes/testeRedePraia.gd" id="1_teste"]
+[ext_resource type="Script" uid="uid://in1rpjgaa80o" path="res://addons/gdMana/shared/netSystem.gd" id="2_sistema"]
+[ext_resource type="Script" uid="uid://dtdriiysrt2md" path="res://addons/gdMana/shared/netDialog.gd" id="3_dialogo"]
+[ext_resource type="Script" uid="uid://blijudx11twfk" path="res://addons/gdMana/shared/netState.gd" id="4_estado"]
+[ext_resource type="Script" uid="uid://8w80by51t2k2" path="res://addons/gdMana/shared/netWorld.gd" id="5_mundo"]
+[ext_resource type="Script" uid="uid://dj2pkdc3jtvyr" path="res://addons/gdMana/shared/netChat.gd" id="6_chat"]
 
-[node name="testeRedePraia" type="Node"]
+[node name="testeRedePraia" type="Node" unique_id=764320522]
 script = ExtResource("1_teste")
 
-[node name="sistema" type="Node" parent="."]
+[node name="sistema" type="Node" parent="." unique_id=2088883676]
 script = ExtResource("2_sistema")
 
-[node name="dialogo" type="Node" parent="."]
+[node name="dialogo" type="Node" parent="." unique_id=24844039]
 script = ExtResource("3_dialogo")
 
-[node name="estado" type="Node" parent="."]
+[node name="estado" type="Node" parent="." unique_id=1055687304]
 script = ExtResource("4_estado")
 
-[node name="mundo" type="Node" parent="."]
+[node name="mundo" type="Node" parent="." unique_id=317725095]
 script = ExtResource("5_mundo")
 
-[node name="chat" type="Node" parent="."]
+[node name="chat" type="Node" parent="." unique_id=1649467073]
 script = ExtResource("6_chat")
 
-[node name="ui" type="CanvasLayer" parent="."]
+[node name="ui" type="CanvasLayer" parent="." unique_id=1353459134]
 
-[node name="menu" type="VBoxContainer" parent="ui"]
+[node name="menu" type="VBoxContainer" parent="ui" unique_id=1216341194]
 offset_left = 16.0
 offset_top = 16.0
 
-[node name="status" type="Label" parent="ui/menu"]
+[node name="status" type="Label" parent="ui/menu" unique_id=1402474052]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="botoes" type="VBoxContainer" parent="ui/menu"]
+[node name="botoes" type="VBoxContainer" parent="ui/menu" unique_id=717611775]
 unique_name_in_owner = true
 layout_mode = 2
