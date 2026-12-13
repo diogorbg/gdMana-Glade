@@ -48,6 +48,12 @@ const RECENT_HIT := 5000
 ## O clique num ser que se arrasta mais que isso (pixels da tela) vira um clique
 ## no chão segurado (senão, a câmera andando mudaria o tile do mouse).
 const DRAG := 8.0
+## O aviso do movimento aos outros (ver _reportMotion), em ms: o intervalo mínimo
+## entre dois, e de quanto em quanto tempo ele se repete enquanto o jogador anda.
+const MOTION_INTERVAL := 100
+const MOTION_REFRESH := 250
+## A velocidade só conta como outra se muda mais que isso (pixels por segundo).
+const MOTION_CHANGE := 16.0
 const NO_CELL := MapGrid.NO_CELL
 const SELECT_COLOR := Color(1, 1, 1, 0.8)
 const ATTACK_COLOR := Color(1, 0.3, 0.2, 0.9)
@@ -118,6 +124,10 @@ var _autoHoldAt := 0
 ## chegar, e o item já pedido (o servidor pode não dar). Senão, tentariam a cada
 ## quadro. Esvazia a cada comando novo.
 var _skipped: Array[TmwBeing] = []
+## O último movimento avisado, e quando (Time.get_ticks_msec).
+var _sentVelocity := Vector2.ZERO
+var _sentAngle := 90
+var _sentMotionAt := -MOTION_INTERVAL
 ## O centro do círculo da mira, para depurar (INF = escondido).
 var _circle := Vector2.INF
 
@@ -142,6 +152,7 @@ func _physics_process(_delta: float) -> void:
 	player.canWalk = free or (changingMap and not _isTalking())
 	_highlight(_npcInReach() if free else null)
 	if not free:
+		_reportMotion()
 		return
 	var walking := player.isWalkingByInput()
 	if walking:
@@ -150,6 +161,7 @@ func _physics_process(_delta: float) -> void:
 		_session.stand()
 	# o servidor decide se o tile é de um warp (e aí a troca de mapa já começou)
 	_session.moveTo(map.cellAt(player.position))
+	_reportMotion()
 	if isFree():
 		_dragDestination()
 		_followTarget()
@@ -161,6 +173,31 @@ func _physics_process(_delta: float) -> void:
 			_repeatAttack()
 		_repeatPickup()
 		_followAuto()
+
+
+## Avisa como os outros devem ver o jogador (PlayerSession.reportMotion), quando
+## ele começa a andar, muda de rumo, para ou se vira. A parada sai na hora: o
+## atraso dela o faria passar do ponto e voltar na tela dos outros.
+func _reportMotion() -> void:
+	if not _session or world.mapId == '' or changingMap:
+		return
+	var velocity := player.walkingVelocity()
+	var way := velocity if velocity else player.avatar.facing()
+	var angle := posmod(roundi(rad_to_deg(way.angle())), 360)
+	var elapsed := Time.get_ticks_msec() - _sentMotionAt
+	var due := false
+	if not velocity:
+		due = _sentVelocity != Vector2.ZERO or (angle != _sentAngle and elapsed >= MOTION_INTERVAL)
+	elif velocity.distance_to(_sentVelocity) > MOTION_CHANGE:
+		due = elapsed >= MOTION_INTERVAL
+	else:
+		due = elapsed >= MOTION_REFRESH
+	if not due:
+		return
+	_sentVelocity = velocity
+	_sentAngle = angle
+	_sentMotionAt = Time.get_ticks_msec()
+	_session.reportMotion(player.position, velocity, angle)
 
 
 ## Se o jogador pode receber um comando agora: está num mapa, vivo e sem conversa.

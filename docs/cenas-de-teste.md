@@ -81,7 +81,7 @@ Quatro jogadores em dois mapas: quem lê cada canal, a magia pela palavra, o ant
 
 ## `testes/testeJogadores.tscn`: os outros jogadores
 
-O Ivo, com um `TmwClient`, vê a Bia, que só existe no servidor: entrar, a janela dela (conversar, calar e ignorar, salvo em `user://teste-ignorados.cfg`, apagado no fim), a fala sobre a cabeça, andar, se vestir, sentar, lutar (com a adaga e com o arco), a forma de monstro, morrer, o warp e sair do jogo. Confere também o que a Bia recebe do Ivo. No headless, sai sozinha, em uns 20 s. No editor (F6), depois do roteiro a Bia fica passeando, sentando e trocando de cabelo, e dá para andar com o Ivo ao lado dela.
+O Ivo, com um `TmwClient`, vê a Bia, que só existe no servidor: entrar, a janela dela (conversar, calar e ignorar, salvo em `user://teste-ignorados.cfg`, apagado no fim), a fala sobre a cabeça, andar (por tiles e em pixels, com o que o servidor recusa), se vestir, sentar, lutar (com a adaga e com o arco), a forma de monstro, morrer, o warp e sair do jogo. Confere também o que a Bia recebe do Ivo (os avisos do movimento, entre outros). No headless, sai sozinha, em uns 25 s. No editor (F6), depois do roteiro a Bia fica passeando, sentando e trocando de cabelo, e dá para andar com o Ivo ao lado dela.
 
 ## `testes/testeSemServidor.tscn`: o cliente sem o servidor
 

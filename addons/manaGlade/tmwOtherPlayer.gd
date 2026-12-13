@@ -1,8 +1,10 @@
 class_name TmwOtherPlayer
 extends TmwBeing
 ## Outro jogador no mapa: o visual ([TmwAvatar]) do que o servidor contou dele. O
-## servidor só diz o tile em que ele entrou ([method stepTo]), e ele desliza até
-## o centro, na velocidade do jogador. Para a ordem por Y, ponha-o no mapa com
+## do gdMana diz o ponto, a velocidade e para onde está virado ([method
+## setMotion]), e ele segue andando assim até o próximo aviso. O que só conhece
+## tiles diz aquele em que ele entrou ([method stepTo]), e ele desliza até o
+## centro, na velocidade do jogador. Para a ordem por Y, ponha-o no mapa com
 ## [method TmxMap.addBeing].
 
 ## Pixels por segundo (a do [TmwPlayer]).
@@ -14,16 +16,37 @@ const SHORTCUT := 48.0
 ## Parado há menos que isto, em segundos, continua na ação walk: o próximo tile
 ## pode chegar um pouco depois de ele alcançar o anterior.
 const STAND_DELAY := 0.1
+## Sem aviso novo por este tempo, em segundos, ele para de adiantar o movimento
+## (quem anda avisa a cada TmwControl.MOTION_REFRESH, mais a oscilação da rede).
+const MAX_AHEAD := 0.5
+## Em quantos segundos a diferença entre o ponto avisado e o da tela cai a um terço.
+const CORRECTION := 0.08
+## Acima desta diferença, em pixels, ele vai direto ao ponto.
+const SNAP := 96.0
+## Parado a mais que isto do ponto, em pixels, vai até ele com a ação walk.
+const WALK_OFFSET := 8.0
 
 var playerName := '':
 	set(value):
 		playerName = value
 		displayName = value
 var avatar := TmwAvatar.new()
+## As paredes do mapa, que o movimento adiantado não atravessa (null = nenhuma).
+var grid: MapGrid
 
 ## Os centros dos tiles por onde ele ainda vai passar.
 var _path := PackedVector2Array()
 var _stillFor := STAND_DELAY
+## Segue o último setMotion, e não os tiles.
+var _hasMotion := false
+## Onde ele deve estar agora (o ponto avisado, adiantado), quanto a tela ainda
+## difere disso, a velocidade e há quanto tempo veio o aviso.
+var _point := Vector2.ZERO
+var _offset := Vector2.ZERO
+var _velocity := Vector2.ZERO
+var _motionAge := 0.0
+## Para onde se virar quando o golpe que já saiu acabar (zero = nada).
+var _pendingWay := Vector2.ZERO
 
 
 func _init() -> void:
@@ -42,22 +65,69 @@ func place(point: Vector2) -> void:
 	position = point
 	_path.clear()
 	_stillFor = STAND_DELAY
+	_hasMotion = false
+	_pendingWay = Vector2.ZERO
 
 
 ## Entrou andando no tile de centro [param point].
 func stepTo(point: Vector2) -> void:
+	_hasMotion = false
 	_path.append(point)
+
+
+## Está em [param point], anda a [param velocity] (pixels por segundo; zero =
+## parado) e está virado para [param angle] (graus).
+func setMotion(point: Vector2, velocity: Vector2, angle: int) -> void:
+	if avatar.dead or position.distance_to(point) > SNAP:
+		place(point)
+	_path.clear()
+	_hasMotion = true
+	_point = point
+	_offset = position - point
+	_velocity = velocity
+	_motionAge = 0.0
+	_pendingWay = Vector2.from_angle(deg_to_rad(angle))
+	_turnPending()
 
 
 func die() -> void:
 	if _path:
 		place(_path[-1])
+	_velocity = Vector2.ZERO
 	avatar.die()
 
 
 func _process(delta: float) -> void:
 	if avatar.dead:
 		return
+	avatar.animate((_followMotion(delta) if _hasMotion else _followPath(delta)) and not avatar.isHitting())
+
+
+## Adianta o movimento avisado e desfaz aos poucos a diferença. Devolve se anda.
+func _followMotion(delta: float) -> bool:
+	_turnPending()
+	_motionAge += delta
+	var walking := _velocity != Vector2.ZERO and _motionAge < MAX_AHEAD
+	if walking:
+		var next := _point + _velocity * delta
+		if not grid or not grid.isWall(MapGrid.cellOf(next)):
+			_point = next
+	_offset *= exp(-delta / CORRECTION)
+	if _offset.length() < 0.5:
+		_offset = Vector2.ZERO
+	position = _point + _offset
+	return walking or _offset.length() > WALK_OFFSET
+
+
+## O golpe que já saiu acaba virado para o alvo.
+func _turnPending() -> void:
+	if _pendingWay and not avatar.isHitting():
+		avatar.turn(_pendingWay)
+		_pendingWay = Vector2.ZERO
+
+
+## Desliza pelos tiles do stepTo. Devolve se anda.
+func _followPath(delta: float) -> bool:
 	while _path.size() > 1 and position.distance_to(_path[1]) <= SHORTCUT:
 		_path.remove_at(0)
 	_stillFor = 0.0 if _path else _stillFor + delta
@@ -74,7 +144,7 @@ func _process(delta: float) -> void:
 		else:
 			position += d.normalized() * step
 			step = 0.0
-	avatar.animate(_stillFor < STAND_DELAY and not avatar.isHitting())
+	return _stillFor < STAND_DELAY
 
 
 ## Quanto falta do caminho, em pixels.

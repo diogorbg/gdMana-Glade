@@ -50,6 +50,8 @@ func moveTo(cell: Vector2i) -> void:
 	_sentCell = cell
 	_ask(_To.MOVE, cell)
 
+func reportMotion(point: Vector2, velocity: Vector2, angle: int) -> void: _ask(_To.MOTION, point, velocity, angle)
+
 func talk(npcId: String) -> void: _ask(_To.TALK, npcId)
 func attack(mobId: int) -> void: _ask(_To.ATTACK, mobId)
 func stopAttack() -> void: _ask(_To.STOP_ATTACK)

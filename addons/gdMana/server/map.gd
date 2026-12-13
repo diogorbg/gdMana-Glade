@@ -8,7 +8,7 @@ class_name Map
 
 ## Tamanho do tile, em pixels: a posição dos ScriptNode e WarpNode é o canto
 ## do tile (x * TILE_SIZE, y * TILE_SIZE).
-const TILE_SIZE := 32
+const TILE_SIZE := MapGrid.TILE_SIZE
 ## Raio, em tiles, da área que o jogador "vê" em volta dele (o area_size do
 ## battle_athena.conf do TMW-BR). Conversar pede o NPC a até AREA_SIZE + 1
 ## (ver isNpcNear).
@@ -382,7 +382,7 @@ func _onChildExiting(node: Node) -> void:
 ## Liga (ou desliga) o que os outros do mapa veem do jogador aos sinais dele.
 func _watchPlayer(p: PlayerServer, on: bool) -> void:
 	for link: Array in [
-		[p.moved, _sendPlayerMove], [p.varChanged, _sendPlayerVar], [p.equipChanged, _sendPlayerEquip],
+		[p.moved, _sendPlayerMove], [p.motionChanged, _sendPlayerMotion], [p.varChanged, _sendPlayerVar], [p.equipChanged, _sendPlayerEquip],
 		[p.sitChanged, _sendPlayerSit], [p.died, _sendPlayerDeath], [p.respawned, _sendPlayerRespawn],
 		[p.transformChanged, _sendPlayerForm],
 	]:
@@ -619,8 +619,13 @@ func _sendPlayer(player: PlayerServer) -> void:
 func _sendPlayerLeft(player: PlayerServer) -> void:
 	for p in _others(player): p.world.hidePlayer(player.playerName)
 
+# Quem anda pelo setMotion já é visto em pixels: o tile seria um aviso a mais.
 func _sendPlayerMove(cell: Vector2i, player: PlayerServer) -> void:
+	if player.velocity: return
 	for p in _others(player): p.world.showPlayerMove(player.playerName, cell)
+
+func _sendPlayerMotion(point: Vector2, velocity: Vector2, angle: int, player: PlayerServer) -> void:
+	for p in _others(player): p.world.showPlayerMotion(player.playerName, point, velocity, angle)
 
 func _sendPlayerVar(varName: String, value: Variant, player: PlayerServer) -> void:
 	if Registry.varDef(varName).scope != Registry.VarScope.PUBLIC: return

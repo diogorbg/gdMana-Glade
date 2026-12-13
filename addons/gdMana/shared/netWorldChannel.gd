@@ -38,6 +38,8 @@ func showMobDeath(mobId: int) -> void: net.post(peerId, _To.MOB_DEATH, mobId)
 func showPlayer(info: Dictionary) -> void: net.post(peerId, _To.PLAYER, NetWorld.pack(info, NetWorld.PLAYER))
 func hidePlayer(playerName: String) -> void: net.post(peerId, _To.PLAYER_GONE, playerName)
 func showPlayerMove(playerName: String, cell: Vector2i) -> void: net.postState(peerId, _To.PLAYER_MOVE, 1, playerName, cell)
+func showPlayerMotion(playerName: String, point: Vector2, velocity: Vector2, angle: int) -> void:
+	net.postState(peerId, _To.PLAYER_MOTION, 1, playerName, point, velocity, angle)
 func showPlayerVar(playerName: String, varName: String, value: Variant) -> void:
 	net.postState(peerId, _To.PLAYER_VAR, 2, playerName, varName, value)
 func showPlayerEquip(playerName: String, item: int, pos: int, equipped: bool) -> void:

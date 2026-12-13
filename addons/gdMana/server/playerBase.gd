@@ -24,6 +24,9 @@ signal equipChanged(item: int, pos: int, equipped: bool)
 signal warped(map: Map, cell: Vector2i)
 ## O jogador entrou andando no tile [param cell] (moveTo).
 signal moved(cell: Vector2i)
+## O jogador começou a andar, mudou de rumo, parou ou se virou (setMotion). Só
+## para o desenho: onde ele está, para o jogo, é o cell.
+signal motionChanged(point: Vector2, velocity: Vector2, angle: int)
 ## O jogador morreu (takeDamage, ou heal até 0): a deixa do cliente para a
 ## ação dead e o aviso de morte, que pede o respawn().
 signal died

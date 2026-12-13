@@ -422,6 +422,8 @@ func moveTo(to: Vector2i) -> void:
 			_refusedCell = to
 			debugVar('moveTo: %s é parede em %s: %s continua em %s.' % [to, map.name, playerName, cell])
 		return
+	# o cliente parou de avisar o movimento, ou mente: os outros o veem no tile
+	if velocity and MapGrid.distance(MapGrid.cellOf(point), to) > MOTION_SLACK: velocity = Vector2.ZERO
 	cell = to
 	_movedAt = Time.get_ticks_msec()
 	endInvincible()
@@ -444,6 +446,35 @@ func moveTo(to: Vector2i) -> void:
 		_touchedNpc = node.name
 		@warning_ignore("missing_await") # quem anda não espera o script
 		touchNpc(node.name)
+
+## O mais rápido que os outros veem o jogador andar, em pixels por segundo (1
+## tile a cada WALK_STEP, com folga).
+const MAX_SPEED := Map.TILE_SIZE * 1000.0 / WALK_STEP + 1.0
+## Quantos tiles o jogador que anda pode se afastar do último ponto avisado: o
+## que ele anda entre dois avisos (no máximo uns 250 ms).
+const MOTION_SLACK := 2
+
+## Como os outros devem ver o jogador: no ponto `at` (pixels do mapa), com a
+## velocidade `speed` e virado para `facing` (graus). Só o desenho: o warp, o
+## toque e o alcance são do moveTo. O ponto a mais de 1 tile do cell, ou em
+## parede, é recusado, e quem andava aparece parado no centro do tile: senão,
+## alguém apareceria num lugar e lutaria em outro.
+func setMotion(at: Vector2, speed: Vector2, facing: int) -> void:
+	if not _isPointValid(at) or not speed.is_finite():
+		if not velocity: return
+		at = MapGrid.centerOf(cell)
+		speed = Vector2.ZERO
+		facing = angle
+	point = at
+	velocity = Vector2.ZERO if isDead() else speed.limit_length(MAX_SPEED)
+	angle = posmod(facing, 360)
+	motionChanged.emit(point, velocity, angle)
+
+func _isPointValid(at: Vector2) -> bool:
+	if not at.is_finite(): return false
+	var to := MapGrid.cellOf(at)
+	var map := get_parent() as Map
+	return MapGrid.distance(to, cell) <= 1 and not (map and map.isWall(to))
 
 ## Roda o _onTouch() do NPC `npcId` do mapa e espera terminar, como se o
 ## jogador tivesse entrado na área dele (o moveTo chama sozinho; útil em teste).

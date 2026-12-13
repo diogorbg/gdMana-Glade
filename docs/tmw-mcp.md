@@ -74,6 +74,7 @@ O cliente só conhece a `PlayerSession`, o `WorldChannel` e o `DialogChannel` (`
 | Nosso | Pacote | Observação |
 |---|---|---|
 | `moveTo(cell)` | `0x0085` | resposta em `0x0087` |
+| `reportMotion(...)` | não há | o protocolo só conhece tiles; o ponto e a velocidade servem para achar o destino do `0x0085` |
 | `talk(npcId)` | `0x0090` | |
 | `attack(mobId)` | `0x0089`, ação 7 (contínuo; 0 = um golpe) | |
 | `sit()`, `stand()` | `0x0089`, ação 2 e 3 | resposta em `0x008a`, com o mesmo número no tipo |

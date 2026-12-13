@@ -196,6 +196,11 @@ func shopMoneyAmount() -> int: return items.get(shopMoney, 0) if shopMoney else 
 @abstract func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void
 ## O jogador chegou andando ao tile [param cell].
 @abstract func moveTo(cell: Vector2i) -> void
+## Como os outros devem ver o jogador: o ponto (pixels do mapa), a velocidade
+## (pixels por segundo) e para onde está virado (graus; 0 = direita, 90 = baixo).
+## Só para o desenho, e depois do moveTo do mesmo quadro. O servidor que só
+## conhece tiles o ignora.
+func reportMotion(_point: Vector2, _velocity: Vector2, _angle: int) -> void: pass
 @abstract func talk(npcId: String) -> void
 ## Golpeia o monstro até o stopAttack, ou até ele sair do alcance.
 @abstract func attack(mobId: int) -> void

@@ -19,6 +19,7 @@ enum ToClient {
 	MAP = 1, NPC = 2, NPC_TALK = 3, FLOOR_ITEM = 4, FLOOR_ITEM_GONE = 5, MOB = 6, MOB_WALK = 7, MOB_DEATH = 8,
 	PLAYER = 9, PLAYER_GONE = 10, PLAYER_MOVE = 11, PLAYER_VAR = 12, PLAYER_EQUIP = 13, PLAYER_SIT = 14,
 	PLAYER_DEATH = 15, PLAYER_RESPAWN = 16, PLAYER_FORM = 17, PLAYER_HIT = 18, MOB_HIT = 19, MOB_HIT_MOB = 20,
+	PLAYER_MOTION = 21,
 }
 
 const _TO_CLIENT: Dictionary[int, Array] = {
@@ -43,6 +44,7 @@ const _TO_CLIENT: Dictionary[int, Array] = {
 	ToClient.PLAYER_HIT: [TYPE_STRING, TYPE_INT, TYPE_INT, TYPE_INT, TYPE_INT], # nome, mobId, dano, Hit, ms
 	ToClient.MOB_HIT: [TYPE_INT, TYPE_STRING, TYPE_INT, TYPE_INT, TYPE_INT], # mobId, nome, dano, Hit, ms
 	ToClient.MOB_HIT_MOB: [TYPE_INT, TYPE_INT, TYPE_INT, TYPE_INT, TYPE_INT], # mobId, alvo, dano, Hit, ms
+	ToClient.PLAYER_MOTION: [TYPE_STRING, TYPE_VECTOR2, TYPE_VECTOR2, TYPE_INT], # nome, ponto, velocidade, graus
 }
 ## Os que podem se perder: a vida e a morte de verdade vêm à parte.
 const _HITS: Array[int] = [ToClient.PLAYER_HIT, ToClient.MOB_HIT, ToClient.MOB_HIT_MOB]
@@ -56,7 +58,7 @@ const NPC := {'id': '', 'name': '', 'sprite': 0, 'cell': Vector2i.ZERO, 'enabled
 const MOB := {'id': 0, 'mobClass': 0, 'cell': Vector2i.ZERO, 'speed': 0, 'path': _CELLS, 'aggressive': false, 'master': ''}
 const FLOOR_ITEM := {'id': 0, 'item': 0, 'amount': 0, 'cell': Vector2i.ZERO, 'sub': Vector2i.ZERO}
 const PLAYER := {'name': '', 'cell': Vector2i.ZERO, 'female': false, 'vars': _VARS, 'equipment': _EQUIPMENT,
-	'sitting': false, 'dead': false, 'transformMob': 0}
+	'sitting': false, 'dead': false, 'transformMob': 0, 'point': Vector2.ZERO, 'velocity': Vector2.ZERO, 'angle': 0}
 
 ## Cliente: quem recebe o mapa. Com null, o que chega fica guardado para ele: o
 ## canal é outro, e o mapa pode chegar antes do estado do jogador.
@@ -116,6 +118,7 @@ func _apply(m: Array) -> void:
 			if info: world.showPlayer(info)
 		ToClient.PLAYER_GONE: world.hidePlayer(m[1])
 		ToClient.PLAYER_MOVE: world.showPlayerMove(m[1], m[2])
+		ToClient.PLAYER_MOTION: world.showPlayerMotion(m[1], m[2], m[3], m[4])
 		ToClient.PLAYER_VAR: world.showPlayerVar(m[1], m[2], m[3])
 		ToClient.PLAYER_EQUIP: world.showPlayerEquip(m[1], m[2], m[3], m[4])
 		ToClient.PLAYER_SIT: world.showPlayerSit(m[1], m[2])

@@ -4,7 +4,16 @@ class_name PlayerLife extends PlayerItems
 
 ## Tile onde o jogador está no mapa (o x, y do eAthena). Quem anda é o
 ## cliente: ele avisa cada tile novo com moveTo(). O warp muda direto.
-@export var cell := Vector2i.ZERO
+@export var cell := Vector2i.ZERO:
+	set(value):
+		cell = value
+		if not velocity: point = MapGrid.centerOf(value)
+## Onde os outros o veem (setMotion): o ponto, em pixels do mapa, a velocidade,
+## em pixels por segundo (zero = parado), e para onde está virado, em graus (0 =
+## direita, 90 = baixo). Só para o desenho: as regras usam o cell. Não se salva.
+var point := MapGrid.centerOf(Vector2i.ZERO)
+var velocity := Vector2.ZERO
+var angle := 90
 ## O ponto de retorno (o save_point do eAthena): o mapa (o nome do nó Map) e
 ## o tile para onde o jogador volta no respawn() e no warp('SavePoint'). Muda
 ## pelo savePoint(). Vazio = o respawn deixa o jogador onde está.
@@ -148,7 +157,7 @@ func fromData(data: Dictionary) -> bool:
 ## {name, cell, female, vars (as públicas, com a aparência), equipment, sitting,
 ## dead, transformMob}, com os nomes da PlayerSession.
 func info() -> Dictionary:
-	return {'name': playerName, 'cell': cell, 'female': isFemale(), 'vars': publicVars(),
+	return {'name': playerName, 'cell': cell, 'point': point, 'velocity': velocity, 'angle': angle, 'female': isFemale(), 'vars': publicVars(),
 		'equipment': equipment.duplicate(), 'sitting': sitting, 'dead': isDead(), 'transformMob': transformMob}
 
 ## Se os monstros ignoram o jogador agora (ver invincibleUntil).
@@ -311,6 +320,7 @@ func warp(mapId: String, x: int, y: int) -> bool:
 	var servants: Array[Mob] = []
 	if from and to != from: servants = from.servantsOf(self)
 	# antes do reparent, que já mostra o jogador aos outros do mapa novo
+	velocity = Vector2.ZERO
 	cell = to.landingCell(Vector2i(x, y))
 	if to != from:
 		_forgetOtherCopies()

@@ -28,6 +28,8 @@ signal mobHitMob(mobId: int, targetId: int, damage: int, hit: Hit, delay: int)
 signal playerAppeared(info: Dictionary)
 signal playerLeft(playerName: String)
 signal playerMoved(playerName: String, cell: Vector2i)
+## O movimento em pixels (WorldChannel.showPlayerMotion), só para o desenho.
+signal playerMotionChanged(playerName: String, point: Vector2, velocity: Vector2, angle: int)
 signal playerVarChanged(playerName: String, varName: String, value: Variant)
 signal playerEquipChanged(playerName: String, item: int, pos: int, equipped: bool)
 signal playerSitChanged(playerName: String, sitting: bool)
@@ -47,7 +49,9 @@ var mobs: Dictionary[int, Dictionary] = {}
 ## Os itens no chão, pelo id: {id, item, amount, cell, sub}.
 var floorItems: Dictionary[int, Dictionary] = {}
 ## Os outros jogadores, pelo nome: {name, cell, female, vars, equipment, sitting,
-## dead, transformMob}, sempre como estão agora (o cell é o último tile).
+## dead, transformMob, point, velocity, angle}, sempre como estão agora. O cell é
+## o último tile; o point, a velocity e o angle, os do último aviso do movimento
+## (opcionais: o servidor que só conhece tiles não os põe).
 var players: Dictionary[String, Dictionary] = {}
 
 func showMap(newMapId: String, cell: Vector2i, npcList: Array[Dictionary], mobList: Array[Dictionary],
@@ -98,7 +102,14 @@ func hidePlayer(playerName: String) -> void:
 	if players.erase(playerName): playerLeft.emit(playerName)
 
 func showPlayerMove(playerName: String, cell: Vector2i) -> void:
-	if _setPlayer(playerName, 'cell', cell): playerMoved.emit(playerName, cell)
+	if playerName not in players: return
+	players[playerName].merge({'cell': cell, 'point': MapGrid.centerOf(cell), 'velocity': Vector2.ZERO}, true)
+	playerMoved.emit(playerName, cell)
+
+func showPlayerMotion(playerName: String, point: Vector2, velocity: Vector2, angle: int) -> void:
+	if playerName not in players: return
+	players[playerName].merge({'cell': MapGrid.cellOf(point), 'point': point, 'velocity': velocity, 'angle': angle}, true)
+	playerMotionChanged.emit(playerName, point, velocity, angle)
 
 func showPlayerVar(playerName: String, varName: String, value: Variant) -> void:
 	if playerName not in players: return

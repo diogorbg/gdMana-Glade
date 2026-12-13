@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if velocity and not onGrid:
 		avatar.turn(velocity.normalized())
-	var walked := get_real_velocity().length() > 1.0
+	var walked := walkingVelocity() != Vector2.ZERO
 	if _stepping and canWalk and not walked:
 		_stepping = false  # algo no caminho (a parede foi conferida antes)
 	if _path:
@@ -108,6 +108,12 @@ func die() -> void:
 	stop()
 	velocity = Vector2.ZERO
 	avatar.die()
+
+
+## A velocidade com que ele anda de fato, descontadas as paredes (zero = parado).
+func walkingVelocity() -> Vector2:
+	var real := Vector2.ZERO if avatar.dead else get_real_velocity()
+	return real if real.length() > 1.0 else Vector2.ZERO
 
 
 ## Fala [param text] sobre a cabeça (o que ele disse no chat).

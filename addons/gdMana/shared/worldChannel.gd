@@ -44,8 +44,14 @@ func showMobDeath(_mobId: int) -> void: pass
 func showPlayer(_info: Dictionary) -> void: pass
 ## Um jogador saiu do mapa ou do jogo.
 func hidePlayer(_playerName: String) -> void: pass
-## O jogador entrou andando no tile [param cell].
+## O jogador entrou andando no tile [param cell]. Só o de quem não avisa o
+## movimento em pixels (showPlayerMotion).
 func showPlayerMove(_playerName: String, _cell: Vector2i) -> void: pass
+## O jogador está em [param point] (pixels do mapa), anda a [param velocity]
+## (pixels por segundo; zero = parado) e está virado para [param angle] (graus;
+## 0 = direita, 90 = baixo). Vem quando algo disso muda, e de tempos em tempos
+## enquanto ele anda. Só para o desenho.
+func showPlayerMotion(_playerName: String, _point: Vector2, _velocity: Vector2, _angle: int) -> void: pass
 ## Uma variável pública dele mudou (Registry.VarScope; a aparência, entre elas).
 func showPlayerVar(_playerName: String, _varName: String, _value: Variant) -> void: pass
 ## [param pos] são as posições do item (a soma dos bits de ItemRes.Loc).

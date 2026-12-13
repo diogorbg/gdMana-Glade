@@ -51,6 +51,7 @@ func _ready() -> void:
 	_entrada()
 	await _conversar()
 	await _andar()
+	await _emPixels()
 	_vestir()
 	await _sentar()
 	await _lutar()
@@ -205,6 +206,100 @@ func _andar() -> void:
 	checa(dela.selected, 'e ela continua selecionada')
 	ivo.moveTo(CAMPO + Vector2i.UP)
 	checa(vistaBia.players.Ivo.cell == ivo.cell, 'o Ivo também anda para ela')
+
+
+## O movimento em pixels (setMotion): a Bia anda fora do centro dos tiles, e o
+## cliente do Ivo avisa o dele.
+func _emPixels() -> void:
+	print('== Em pixels ==')
+	var dela := naTela()
+	var tiles := []
+	var anotar := func(_quem: String, tile: Vector2i) -> void: tiles.append(tile)
+	cliente.view.playerMoved.connect(anotar)
+	var inicio := bia.point
+	var passo := Vector2(TmwOtherPlayer.SPEED, 0)
+	bia.setMotion(inicio, passo, 0)
+	await quadros(4)
+	checa(dela.position.x > inicio.x + 5 and dela.avatar.direction == 'right' and dela.avatar.body.action == 'walk', 'ela anda antes de trocar de tile (%s)' % (dela.position - inicio))
+	var fim := inicio + Vector2(40, 5)
+	bia.moveTo(MapGrid.cellOf(fim))
+	checa(tiles.is_empty() and bia.cell == MapGrid.cellOf(fim), 'e o tile novo não é avisado à parte')
+	bia.setMotion(fim, Vector2.ZERO, 270)
+	await segundos(0.6)
+	checa(dela.position.is_equal_approx(fim) and dela.avatar.body.action == 'stand', 'para no ponto exato, e não no centro do tile (%s)' % (dela.position - fim))
+	checa(dela.avatar.direction == 'up', 'virada para onde ele disse')
+	bia.setMotion(fim, Vector2.ZERO, 180)
+	checa(dela.avatar.direction == 'left' and cliente.view.players.Bia.angle == 180, 'e se vira parada')
+	ivo.warp('007-4', 100, 29)
+	await naTelaDoMapa('007-4')
+	ivo.warp('007', CAMPO.x, CAMPO.y)
+	await naTelaDoMapa('007')
+	dela = naTela()
+	checa(dela.position.is_equal_approx(fim) and dela.avatar.direction == 'left', 'quem chega depois a vê no ponto e virada')
+
+	# sem avisos novos, ela não anda para sempre
+	bia.setMotion(fim, passo, 0)
+	await segundos(TmwOtherPlayer.MAX_AHEAD + 0.3)
+	var longe := dela.position.x - fim.x
+	checa(longe > 60 and longe < 160 and dela.avatar.body.action == 'stand', 'sem avisos, para sozinha (%.0f pixels)' % longe)
+	bia.setMotion(fim + Vector2(500, 0), passo, 0)
+	checa(bia.velocity == Vector2.ZERO and bia.point == MapGrid.centerOf(bia.cell) and cliente.view.players.Bia.point == bia.point, 'o ponto longe do tile é recusado')
+	bia.setMotion(Vector2(NAN, INF), passo, 0)
+	checa(bia.point == MapGrid.centerOf(bia.cell), 'e o que não é número também')
+	bia.setMotion(bia.point, passo * 100, 0)
+	checa(bia.velocity.length() <= PlayerServer.MAX_SPEED + 0.01, 'a velocidade tem limite')
+	bia.moveTo(bia.cell + Vector2i(0, 6))
+	checa(bia.velocity == Vector2.ZERO and tiles.back() == bia.cell, 'e quem vai longe sem avisar o movimento é visto no tile')
+	cliente.view.playerMoved.disconnect(anotar)
+	await _naParede()
+
+	# o cliente do Ivo
+	var avisos: Array[Dictionary] = []
+	var ouvir := func(_quem: String, ponto: Vector2, velocidade: Vector2, graus: int) -> void:
+		avisos.append({'ponto': ponto, 'velocidade': velocidade, 'graus': graus, 'ms': Time.get_ticks_msec()})
+	vistaBia.playerMotionChanged.connect(ouvir)
+	var jogador := cliente.player
+	await segundos(0.2)
+	avisos.clear()
+	Input.action_press('move_right')
+	await quadros(4)
+	checa(avisos.size() == 1 and avisos[0].velocidade.x > 200 and avisos[0].graus == 0, 'o cliente avisa ao começar a andar (%s)' % [avisos])
+	await segundos(1.0)
+	checa(avisos.size() in [4, 5, 6], 'em linha reta, uns 4 avisos por segundo (%d)' % avisos.size())
+	checa(ivo.velocity != Vector2.ZERO and vistaBia.players.Ivo.cell == MapGrid.cellOf(ivo.point), 'e o servidor sabe que ele anda')
+	Input.action_release('move_right')
+	await quadros(4)
+	checa(avisos.back().velocidade == Vector2.ZERO and vistaBia.players.Ivo.point == jogador.position, 'a parada sai na hora, no ponto exato')
+	checa(vistaBia.players.Ivo.cell == ivo.cell, 'no tile do servidor')
+	await segundos(0.2)
+	jogador.avatar.turn(Vector2.UP)
+	await quadros(3)
+	checa(avisos.back().graus == 270 and ivo.angle == 270, 'e virar parado também é avisado')
+	avisos.clear()
+	await segundos(0.5)
+	checa(avisos.is_empty(), 'parado, não avisa nada')
+	vistaBia.playerMotionChanged.disconnect(ouvir)
+	bia.warp('007', CAMPO.x + 3, CAMPO.y)
+	ivo.warp('007', CAMPO.x, CAMPO.y)
+	await quadros(3)
+
+
+## O movimento adiantado não entra na parede.
+func _naParede() -> void:
+	var grade := praia.grid
+	var tile := MapGrid.NO_CELL
+	for i in grade.cells.size():
+		@warning_ignore("integer_division")
+		var c := Vector2i(i % grade.size.x, i / grade.size.x)
+		if grade.isWall(c) and not grade.isWall(c + Vector2i.LEFT) and not praia.touchAt(c + Vector2i.LEFT) and c.x > 2:
+			tile = c + Vector2i.LEFT
+			break
+	bia.warp('007', tile.x, tile.y)
+	bia.setMotion(bia.point, Vector2(TmwOtherPlayer.SPEED, 0), 0)
+	await segundos(0.4)
+	checa(tileDe(naTela()) == tile, 'a parede a segura no tile %s' % tile)
+	bia.setMotion(MapGrid.centerOf(tile + Vector2i.RIGHT), Vector2.ZERO, 0)
+	checa(bia.point == MapGrid.centerOf(tile), 'e o ponto na parede é recusado')
 
 
 func _vestir() -> void:

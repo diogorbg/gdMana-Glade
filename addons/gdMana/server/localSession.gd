@@ -74,6 +74,7 @@ func _onVarChanged(varName: String, value: Variant) -> void:
 	if def and def.scope != Registry.VarScope.SERVER: setVar(varName, value)
 
 func moveTo(cell: Vector2i) -> void: player.moveTo(cell)
+func reportMotion(point: Vector2, velocity: Vector2, angle: int) -> void: player.setMotion(point, velocity, angle)
 func attack(mobId: int) -> void: player.attack(mobId)
 func stopAttack() -> void: player.stopAttack()
 func sit() -> void: player.sit()

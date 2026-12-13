@@ -83,6 +83,7 @@ func setup(session: PlayerSession, view: WorldView) -> void:
 	view.playerAppeared.connect(_onPlayerAppeared)
 	view.playerLeft.connect(_onPlayerLeft)
 	view.playerMoved.connect(_onPlayerMoved)
+	view.playerMotionChanged.connect(_onPlayerMotionChanged)
 	view.playerVarChanged.connect(_onPlayerVarChanged)
 	view.playerEquipChanged.connect(_onPlayerEquipChanged)
 	view.playerSitChanged.connect(_onPlayerSitChanged)
@@ -406,13 +407,16 @@ func _onPlayerAppeared(info: Dictionary) -> void:
 	if not other:
 		other = TmwOtherPlayer.new()
 		other.playerName = info.name
+		other.grid = map.grid()
 		other.name = 'player_%s' % info.name
 		map.addBeing(other)
 		players[info.name] = other
 	other.avatar.wear(info.female, info.vars, info.equipment)
 	other.avatar.setForm(info.transformMob)
 	other.avatar.setSitting(info.sitting)
-	other.place(map.cellCenter(info.cell))
+	other.place(info.get('point', map.cellCenter(info.cell)))
+	if info.has('angle'):
+		other.setMotion(info.point, info.velocity, info.angle)
 	if info.dead:
 		other.die()
 	elif other.avatar.dead:
@@ -434,6 +438,12 @@ func _onPlayerMoved(playerName: String, cell: Vector2i) -> void:
 	var other := _otherOf(playerName)
 	if other:
 		other.stepTo(map.cellCenter(cell))
+
+
+func _onPlayerMotionChanged(playerName: String, point: Vector2, velocity: Vector2, angle: int) -> void:
+	var other := _otherOf(playerName)
+	if other:
+		other.setMotion(point, velocity, angle)
 
 
 func _onPlayerVarChanged(playerName: String, varName: String, value: Variant) -> void:
