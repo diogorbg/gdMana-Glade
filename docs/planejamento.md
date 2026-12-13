@@ -6,7 +6,10 @@ O que falta fazer, uma linha por tarefa. O feito fica nos outros docs e no git; 
 
 Hoje várias pessoas já jogam juntas pela rede (`docs/rede.md`; `testes/testeRedePraia.tscn`): andam, conversam, lutam e ganham nível, mas sem conta, sem save e com o servidor confiando no cliente. Para abrir o servidor a qualquer um, falta, nesta ordem:
 
-1. [ ] **Um servidor de verdade.** O `Server` (`addons/gdMana/server/server.gd`) está vazio. Falta: conta e senha (PBKDF2 no formato do ML; `docs/SEGURANCA.local.md`), criar e escolher personagem, entrar no mapa salvo (`player.loadedMap`), a queda e o logout (`cancelTalk`), salvar no `SqlitePlayerStore` no login, no logout e de tempos em tempos, AFK e servidor headless.
+1. [ ] **Um servidor de verdade.** O `Server` (`addons/gdMana/server/server.gd`) está vazio. Em três etapas:
+   - [ ] **Entrar e salvar:** carregar os mapas, pôr o jogador no mapa salvo (`player.loadedMap`), a queda e o logout (`cancelTalk`), salvar no `SqlitePlayerStore` no login, no logout e de tempos em tempos, AFK e servidor headless. O personagem ainda é escolhido só pelo nome.
+   - [ ] **Conta e senha:** cadastro e login, com PBKDF2 no formato do ML (`docs/SEGURANCA.local.md`).
+   - [ ] **Personagens:** as telas de criar e de escolher.
 2. [ ] **Não confiar no cliente.** O `moveTo` conferir se o tile é vizinho do anterior e a velocidade (hoje um cliente alterado se teleporta), um intervalo mínimo por pedido e um tamanho máximo por mensagem, e desligar o `SceneMultiplayer.server_relay` (ligado, cada cliente sabe o id dos outros e manda pacotes a eles pelo servidor).
 3. [ ] **Chat** (`docs/gdmana.md`, "Chat"): funciona, também pela rede. Faltam calar e ignorar um jogador, e a fala sobre a cabeça.
 4. [ ] **Lojas** (`docs/gdmana.md`, "Lojas"): as do 007 e do 007-4 já vendem; faltam os 4 itens do Nestor que o `items.tsv` não tem (1201, 3223, 656 e 603).
