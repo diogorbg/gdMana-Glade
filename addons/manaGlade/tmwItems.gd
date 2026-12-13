@@ -7,6 +7,9 @@ extends RefCounted
 ## quem mostra passa pelo tr().
 
 const ITEMS_XML := 'items.xml'
+## Os atributos do items.xml que viram texto na dica (o itemfields.xml do
+## ManaVerse). Sem ele, só o effect aparece.
+const FIELDS_XML := 'itemfields.xml'
 
 ## Um item do items.xml.
 class Info:
@@ -14,7 +17,11 @@ class Info:
 	## O nome que o jogador vê (às vezes outro que o name do servidor).
 	var name := ''
 	var description := ''
-	## O texto do efeito (ex.: "lvl 1, +15 Dano, 1 Alcance"; '' = nenhum).
+	## Os números do item (o ataque, a vida que cura...), na ordem do
+	## itemfields.xml: [[descrição com o %s, valor], ...]. Prontos para mostrar:
+	## [method TmwItems.effectLines].
+	var stats: Array[PackedStringArray] = []
+	## O efeito que não é um número do itemfields.xml ('' = nenhum).
 	var effect := ''
 	## O type do XML: generic, usable, equip-1hand, equip-head, hairsprite...
 	var type := ''
@@ -89,6 +96,34 @@ static func descriptionOf(id: int) -> String:
 	return info.description if info else ''
 
 
+## O que o item pede e dá, uma linha por efeito, já traduzido: os números do
+## itemfields.xml ('Ataque: +15') e o effect.
+static func effectLines(id: int) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var info := infoOf(id)
+	if info:
+		for stat in info.stats:
+			lines.append(TranslationServer.translate(stat[0]).replace('%s', stat[1]).replace('%%', '%'))
+		if info.effect:
+			lines.append(TranslationServer.translate(info.effect))
+	return lines
+
+
+## A descrição e os efeitos num texto só (o tooltip_text de quem mostra a
+## [TmwItemTip]).
+static func summaryOf(id: int) -> String:
+	var lines := effectLines(id)
+	var description := descriptionOf(id)
+	if description:
+		lines.insert(0, TranslationServer.translate(description))
+	return '\n'.join(lines)
+
+
+## O peso como no units.xml do TMW: '150 g', '1.2 kg'.
+static func weightText(weight: int) -> String:
+	return '%d g' % weight if weight < 1000 else '%s kg' % String.num(weight / 1000.0, 2)
+
+
 ## Se o item se equipa (o type equip-* do items.xml).
 static func isEquipment(id: int) -> bool:
 	var info := infoOf(id)
@@ -125,6 +160,7 @@ static func _loadDb() -> void:
 		push_error('TmwItems: items.xml não encontrado: %s' % TmwData.path(ITEMS_XML))
 		return
 	var graphics := TmwData.path('graphics')
+	var fields := _loadFields()
 	for node in root.children:
 		if node.name != 'item':
 			continue
@@ -132,6 +168,7 @@ static func _loadDb() -> void:
 		info.id = node.attrInt('id')
 		info.name = node.attr('name')
 		info.description = node.attr('description')
+		info.stats = _statsOf(node, fields)
 		info.effect = node.attr('effect').strip_edges()
 		info.type = node.attr('type')
 		info.weight = node.attrInt('weight')
@@ -158,3 +195,29 @@ static func _loadDb() -> void:
 			push_warning('TmwItems: item %d repetido no items.xml (vale o primeiro)' % info.id)
 			continue
 		_db[info.id] = info
+
+
+## Os campos do itemfields.xml, na ordem: [[nome, descrição, signed], ...].
+static func _loadFields() -> Array[Array]:
+	var fields: Array[Array] = []
+	var path := TmwData.path(FIELDS_XML)
+	var root := TmxMap.readXml(path) if FileAccess.file_exists(path) else null
+	if root:
+		for group in root.children:
+			for node in group.children:
+				fields.append([node.attr('name'), node.attr('description'), node.attr('signed', 'true') == 'true'])
+	return fields
+
+
+## O readItemStatsString do ManaVerse: os campos que o item tem, nele mesmo ou
+## no <requireStats>/<addStats>.
+static func _statsOf(item: TmxMap.XmlNode, fields: Array[Array]) -> Array[PackedStringArray]:
+	var nodes: Array = [item]
+	nodes.append_array(item.children.filter(func(n: TmxMap.XmlNode) -> bool: return n.name in ['requireStats', 'addStats']))
+	var stats: Array[PackedStringArray] = []
+	for field in fields:
+		for node: TmxMap.XmlNode in nodes:
+			var value := node.attr(field[0])
+			if value:
+				stats.append(PackedStringArray([field[1], '+' + value if field[2] and not value.begins_with('-') else value]))
+	return stats

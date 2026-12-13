@@ -2017,3 +2017,59 @@ msgstr ""
 #: addons/manaGlade/ui/tmwChat.tscn
 msgid "Close (Esc)"
 msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Weight: %s"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Usable"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "One-handed weapon"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Two-handed weapon"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Ammunition"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Shield"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Head"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Torso"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Hands"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Legs"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Feet"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Ring"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Necklace"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Charm"
+msgstr ""

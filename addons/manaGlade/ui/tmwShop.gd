@@ -142,9 +142,7 @@ func _refresh() -> void:
 		var icon := TmwItems.iconOf(item)
 		var i := _list.add_item('%s — %d' % [text, rows[item]], icon if icon else _noIcon)
 		_list.set_item_metadata(i, item)
-		var info := TmwItems.infoOf(item)
-		if info:
-			_list.set_item_tooltip(i, tr(info.description) + ('\n' + info.effect if info.effect else ''))
+		_list.set_item_tooltip(i, TmwItems.summaryOf(item))
 		if item == _item:
 			_list.select(i)
 	var most := _maxAmount()

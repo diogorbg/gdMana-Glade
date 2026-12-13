@@ -9,7 +9,7 @@ São TSV editados na aba **TSV** do editor (`docs/ferramentas.md`). As fontes da
 - As colunas ficam descritas e tipadas no topo como `# @coluna(tipo):`, com as linhas "Servidor:" conferidas no `itemdb.c`/`pc.c`.
 - O `type` e o `loc` são os números do item_db (`ItemRes.Type` tem os mesmos valores; o importador aceita o número ou o nome).
 - **Exceções:** o `key` é o nome no enum (o `Name` de lá em camelCase, porque alguns nem são identificadores), e o `useScript`/`equipScript` são comandos no formato da GDScript no lugar do script do eAthena (`itemHeal(15, 0)` no lugar do `{ itemheal 15,0; }`; ver `docs/gdmana.md`, "Uso de item"). O `equipScript` ainda não roda nem é conferido.
-- O `client-data/items.xml` segue o `items.tsv` nos números: `weight`, `defense`, `hp` (o `itemHeal`) e os do `effect`. Ao mudar um lado, acerte o outro. O nome pode ser outro: o do XML é o que o jogador vê.
+- O `client-data/items.xml` segue o `items.tsv` nos números, que aparecem na dica do item: `weight`, `level` (o `lvl`, se passa de 1), `attack` (o `atk`), `attack-range` (o `range`, só nas armas), `defense` (o `def`), `mattack` (o `mbonus`), e `hp` e `mp` (o `itemHeal`). Ao mudar um lado, acerte o outro (a `testeLoja` confere todos). O `effect` é só para o que não é número (ex.: o que o script de uso faz, "Só para personagens femininas."). O nome e a ordem de cada número na dica ficam no `client-data/itemfields.xml`, no formato do ManaVerse: atributo novo no `items.xml` só aparece com uma linha lá. O nome pode ser outro: o do XML é o que o jogador vê.
 - Os ids ≤ 25 são experimentos do jogo, fora do TMW-BR.
 - Gerados pela importação: `itemIds.gd` (enum `Item`; não edite) e `ItemTable` (a tabela importada).
 

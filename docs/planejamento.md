@@ -2,6 +2,8 @@
 
 O que falta fazer, uma linha por tarefa. O feito fica nos outros docs e no git; a versão longa deste arquivo está no histórico (commit `662624a`).
 
+escala da interface. alguns textos podem ser maiores... criar janela de opções [F9] (como é no manaVerse) para isso.
+
 ## Para o gdMana ser funcional
 
 Hoje o gdMana roda um mundo inteiro **num processo só**: o jogador do mesmo processo anda, conversa, luta, ganha nível e salva. Para virar um servidor onde várias pessoas jogam juntas, falta, nesta ordem:

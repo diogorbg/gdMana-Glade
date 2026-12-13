@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	Os atributos do items.xml que aparecem na dica do item, nesta ordem, como no
+	ManaVerse: o %s é o valor (com signed, leva o + na frente) e o %% é um %.
+	Primeiro o que o item pede (required), depois o que ele dá (add).
+-->
+<itemfields>
+	<required>
+		<field name="level" description="Nível mínimo: %s" signed="false"/>
+	</required>
+	<add>
+		<field name="attack" description="Ataque: %s" signed="true"/>
+		<field name="attack-range" description="Alcance: %s" signed="false"/>
+		<field name="defense" description="Defesa: %s" signed="true"/>
+		<field name="mattack" description="Magia: %s" signed="true"/>
+		<field name="hp" description="Vida: %s" signed="true"/>
+		<field name="mp" description="Mana: %s" signed="true"/>
+	</add>
+</itemfields>

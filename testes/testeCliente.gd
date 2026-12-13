@@ -670,6 +670,7 @@ func _inventario() -> void:
 	checa(not painel.visible, 'a tecla F3 esconde')
 	await tecla(KEY_F3)
 	checa(painel.visible, 'e mostra')
+	await _dica(lista)
 	_clicarItem(lista, Item.adaga)
 	await quadros(2)
 	checa(p1.isEquipped(Item.adaga), 'o clique equipa a adaga')
@@ -690,6 +691,18 @@ func _inventario() -> void:
 	_clicarItem(lista, Item.croconut)
 	checa(await ate(func() -> bool: return box.visible, 1.0), 'o clique usa o croconut, que conversa')
 	await _terminarConversa()
+
+
+## A dica flutuante do item embaixo do mouse.
+func _dica(lista: ItemList) -> void:
+	var achar := func() -> Array[Node]: return lista.find_children('*', 'TmwItemTip', true, false)
+	await mouse(lista.get_global_transform() * lista.get_item_rect(_linha(lista, Item.adaga)).get_center())
+	checa(await ate(func() -> bool: return not achar.call().is_empty(), 2.0), 'o mouse na adaga abre a dica dela')
+	if achar.call().is_empty(): return
+	var textos: Array = achar.call()[0].find_children('*', 'Label', true, false).map(func(l: Label) -> String: return l.text)
+	checa(textos[0] == TmwItems.displayNameOf(Item.adaga) and 'Arma de uma mão' in textos
+		and 'Ataque: +15\nAlcance: 1' in textos and 'Peso: 100 g' in textos, 'com o nome, o tipo, os efeitos e o peso: %s' % [textos])
+	await mouse(Vector2.ZERO)
 
 
 func _loja() -> void:
@@ -914,6 +927,9 @@ func _atalhos() -> void:
 	var teclaE := espacos[8].find_child('key') as Label
 	checa(espacos.size() == 12 and tecla1.text == '1' and teclaE.text == 'E', 'a barra tem 12 espaços, do 1 ao 8 e do E ao Y')
 	checa(barra.shortcuts[0].get('item') == Item.croconut and barra.shortcuts[8].get('spell') == '#lum', 'quem não tinha atalhos começa com o croconut e o #lum')
+	await mouse((espacos[0] as Control).get_global_rect().get_center())
+	checa(await ate(func() -> bool: return not espacos[0].find_children('*', 'TmwItemTip', true, false).is_empty(), 2.0), 'o mouse no croconut abre a dica do item')
+	await mouse(Vector2.ZERO)
 
 	checa(espacos[8].icon == TmwSkills.iconOf(Enums.Skill.lum) and espacos[8].text == '', 'o #lum aparece com o ícone da skill')
 	p1.sp = 0

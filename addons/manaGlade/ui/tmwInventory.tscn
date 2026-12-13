@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://addons/manaGlade/ui/tmwInventory.gd" id="1_inv"]
+[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwItemList.gd" id="2_list"]
 
 [node name="inventory" type="PanelContainer"]
 anchors_preset = 1
@@ -29,3 +30,4 @@ focus_mode = 0
 allow_rmb_select = true
 auto_height = true
 fixed_icon_size = Vector2i(32, 32)
+script = ExtResource("2_list")

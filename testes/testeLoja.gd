@@ -41,6 +41,7 @@ func _ready() -> void:
 	await _fechar()
 	var originais := TsvTable.rowsOf('res://server-data/db/shops.tsv')
 	_tabela(originais)
+	_numerosDoCliente()
 	await _vilaPescadores()
 	Shop.clear()
 	Shop.addTable(originais)
@@ -315,6 +316,33 @@ func _tabela(originais: Array[Dictionary]) -> void:
 	checa(s.buy(p1, {I.adaga: 2}) == Fail.OKAY and p1.items[I.maca] == macas - 6 and p1.items[I.adaga] == adagas + 2,
 		'e a adaga custa 3 maçãs')
 	checa(s.sell(p1, {I.adaga: 1}) == Fail.REFUSED, 'vender a ela é recusado')
+
+## Os números da dica (os atributos do items.xml) são os do items.tsv.
+func _numerosDoCliente() -> void:
+	print('--- os números do items.xml')
+	var cura := RegEx.create_from_string('itemHeal\\((-?\\d+), *(-?\\d+)\\)')
+	var xml := {}
+	for node in TmxMap.readXml(TmwData.path(TmwItems.ITEMS_XML)).children:
+		if node.name == 'item': xml[node.attrInt('id')] = node
+	var erros := PackedStringArray()
+	for id: int in Registry.items.values():
+		var res := Registry.getItem(id)
+		if not res: continue
+		if id not in xml:
+			erros.append('%s não está no items.xml' % res.key)
+			continue
+		var curas := cura.search(res.useScript)
+		var certos := {
+			'weight': res.weight, 'attack': res.atk, 'defense': res.def, 'mattack': res.mbonus,
+			'level': res.lvl if res.lvl > 1 else 0, # o nível 1 é de todos
+			'attack-range': res.range if res.type == ItemRes.Type.WEAPON else 0,
+			'hp': int(curas.get_string(1)) if curas else 0, 'mp': int(curas.get_string(2)) if curas else 0,
+		}
+		for campo: String in certos:
+			var valor: int = xml[id].attrInt(campo)
+			if valor != certos[campo]: erros.append('%s: %s = %d, e não %d' % [res.key, campo, valor, certos[campo]])
+	checa(erros.is_empty(), 'são os do items.tsv, em todos os itens %s' % [erros])
+	checa('\n'.join(TmwItems.effectLines(I.arcoFloresta)) == 'Nível mínimo: 30\nAtaque: +70\nAlcance: 5', 'o itemfields.xml dá o texto de cada um')
 
 ## O que o cliente precisa para mostrar o item: a entrada no items.xml, o ícone e,
 ## no equipamento, os sprites (o .xml e as imagens dele).

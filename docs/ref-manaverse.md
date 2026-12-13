@@ -63,6 +63,13 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `TmwHpBar` (as barras de vida e de mana no pé) | `being/being.cpp:3993` `Being::drawPlayerSpriteAt` (o `showOwnHP`) e `:4318` `Being::drawHpBar`; as cores em `gui/userpalette.cpp:260` | as cores, a altura (4) e a mana 1 pixel abaixo da vida. Lá, 100 de largura, 6 acima da borda de baixo do tile (9 com a mana, que só aparece com `PLAYER_MATK` > 0), sempre e na ordem do sprite; aqui, 80, 2 acima, com 80% de opacidade, só em batalha e por cima dos seres. Faltam os ícones de status e o `hpBarOffsetX/Y` |
 | `move_grid` (Alt) vira (`_gridVelocity`) | `progs/manaverse/actions/move.cpp:67` `moveUp` (e os outros: com o `EMOTE`, o `directUp` em `:200`); a tecla em `input/inputactionmap.h:868` (`keySmilie`, Alt esquerdo); `game.cpp:992` (com o `EMOTE`, não anda) | lá, Alt + direção só vira. Aqui, vira e, segurando, anda de tile em tile (o passo do ManaVerse); o Alt não abre os emotes |
 
+## Dica do item (`addons/manaGlade/ui/tmwItemTip.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| `TmwItemTip` | `gui/popups/itempopup.cpp:189` `ItemPopup::setItem` (as cores em `:421` `setLabelColor`, do tema `jewelry`) | o ícone, o nome na cor do tipo, a descrição, o efeito e o peso. Aqui, também o tipo, e sem o id; faltam o refino, as cartas e as opções |
+| `TmwItems._loadFields`, `_statsOf` e `effectLines` | `resources/db/itemfielddb.cpp:55` `loadFields`; `resources/db/itemdb.cpp:499` (`readItemStatsString`) e `:620` (`addStats`/`requireStats`) | os atributos do item viram texto pelo `itemfields.xml`, com o `signed`. Lá, separados por " / "; aqui, um por linha, na ordem do arquivo |
+
 ## Projétil (`addons/manaGlade/tmwMissile.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |

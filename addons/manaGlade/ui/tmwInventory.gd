@@ -1,7 +1,7 @@
 class_name TmwInventory
 extends PanelContainer
-## O inventário: um item por linha, com o ícone e o nome do [TmwItems] (a
-## descrição e o efeito na dica), e os equipados marcados. Segue a sessão dada
+## O inventário: um item por linha, com o ícone e o nome do [TmwItems] (o
+## resto na dica, a [TmwItemTip]), e os equipados marcados. Segue a sessão dada
 ## no [method setup] e faz os pedidos a ela: o clique equipa, tira ou usa (ao
 ## soltar, porque arrastar leva o item à [TmwShortcuts]), e o botão direito
 ## larga um no chão (com o Shift, todos). O servidor recusa o que não pode.
@@ -71,9 +71,7 @@ func _refresh() -> void:
 		_list.set_item_metadata(i, id)
 		if equipped:
 			_list.set_item_custom_fg_color(i, EQUIPPED_COLOR)
-		var info := TmwItems.infoOf(id)
-		if info:
-			_list.set_item_tooltip(i, tr(info.description) + ('\n' + info.effect if info.effect else ''))
+		_list.set_item_tooltip(i, TmwItems.summaryOf(id))
 
 
 func _onItemClicked(index: int, _at: Vector2, button: int) -> void:

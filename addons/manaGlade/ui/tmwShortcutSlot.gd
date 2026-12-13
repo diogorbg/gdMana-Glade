@@ -83,6 +83,12 @@ func _gui_input(event: InputEvent) -> void:
 		removed.emit()
 
 
+## No espaço com um item, a dica dele.
+func _make_custom_tooltip(_text: String) -> Object:
+	var item: int = dragData.get(DRAG, {}).get('item', 0)
+	return TmwItemTip.create(item, tr('Right-click or drag out: remove')) if item else null
+
+
 func _get_drag_data(_at: Vector2) -> Variant:
 	if dragData.is_empty():
 		return null

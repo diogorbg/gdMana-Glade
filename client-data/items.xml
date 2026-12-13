@@ -112,6 +112,7 @@
 	<item id="13"
 		name="Croconut"
 		description="The shell is very hard, but it can be opened."
+		effect="Can be cut in half with a blade."
 		type="usable"
 		weight="8"/>
 	<item id="14"
@@ -122,30 +123,40 @@
 	<item id="21"
 		name="Knife"
 		description="A small blade. Better for cutting fruits than monsters."
+		attack="3"
+		attack-range="1"
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="20"/>
 	<item id="22"
 		name="Training Gladius"
 		description="A short sword made for training. Sharp enough for a clean cut."
+		attack="6"
+		attack-range="1"
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="60"/>
 	<item id="23"
 		name="Piou Slayer"
 		description="A light blade, perfect for chasing pious away."
+		attack="4"
+		attack-range="1"
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="30"/>
 	<item id="24"
 		name="Wooden Sword"
 		description="Carved from solid wood. It bruises more than it cuts."
+		attack="5"
+		attack-range="1"
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="50"/>
 	<item id="25"
 		name="Artis Backsword"
 		description="A single-edged sword forged in Artis. Heavy and reliable."
+		attack="10"
+		attack-range="1"
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="90"/>
@@ -154,17 +165,15 @@
 		image="use-potion-a.png|G:#22ff22"
 		name="Bebida de Cactus"
 		description="Uma bebida muito refrescante."
-	        effect=""
-		type="usable"
 		hp="15"
+		type="usable"
 		weight="4"/>
 	<item id="502"
 		image="use-potion-a.png|G:#ff2222"
 		name="Poção de Cactus"
 		description="Uma poção muito refrescante."
-	        effect=""
-		type="usable"
 		hp="25"
+		type="usable"
 		weight="7"/>
 	<item id="503"
 		image="generic-casinocoins.png"
@@ -188,9 +197,8 @@
 		image="use-food-candycane.png"
 		name="Doce Bengala"
 		description="Um doce em formato de bengala."
-		effect=""
-		type="usable"
 		hp="5"
+		type="usable"
 		weight="1"/>
 	<item id="507"
 		image="generic-scorpionstinger.png|W:#a08040,e0e0e0"
@@ -202,49 +210,43 @@
 		image="use-food-xmascake.png"
 		name="Bolo de Natal"
 		description="Um bolo com o doce sabor do natal."
-		effect=""
-		type="usable"
 		hp="10"
+		type="usable"
 		weight="1"/>
 	<item id="509"
 		image="use-food-chocolatebar.png|W:#441e00,b36e36"
 		name="Barra de Chocolate"
 		description="Uma barra de chocolate feita do mais fino chocolate"
-		effect=""
-		type="usable"
 		hp="20"
+		type="usable"
 		weight="1"/>
 	<item id="510"
 		image="use-food-candy.png"
 		name="Balinha"
 		description="Uma balinha de açúcar."
-		effect=""
-		type="usable"
 		hp="5"
+		type="usable"
 		weight="1"/>
 	<item id="512"
 		image="use-food-gingerbreadman.png"
 		name="Biscoito de Gengibre"
 		description="Um saboroso biscoito de gengibre em forma de um bonequinho."
-		effect=""
-		type="usable"
 		hp="25"
+		type="usable"
 		weight="1"/>
 	<item id="513"
 		image="use-food-cake.png"
 		name="Bolo"
 		description="Uma fatia de bolo."
-		effect=""
-		type="usable"
 		hp="15"
+		type="usable"
 		weight="1"/>
 	<item id="514"
 		image="use-food-xmascandycane.png"
 		name="Doce Bengala Natalino"
 		description="Um doce em formato de bengala especial de natal."
-		effect=""
-		type="usable"
 		hp="10"
+		type="usable"
 		weight="1"/>
 	<item id="515"
 		image="generic-purplepresentbox.png"
@@ -274,22 +276,22 @@
 		image="use-food-cherrycake.png"
 		name="Bolo de Cereja"
 		description="Um belo bolo de cereja."
-		effect="+35 HP"
+		hp="35"
 		type="usable"
 		weight="1"/>
 	<item id="520"
 		image="use-food-easteregg.png"
 		name="Ovo de Páscoa"
 		description="Um simples ovo de pascoa."
-		effect=""
-		type="usable"
 		hp="100"
+		type="usable"
 		weight="1"/>
 	<item id="521"
 		image="weapon-dagger-dagger.png"
 		name="Adaga"
 		description="Uma simples adaga."
-		effect="lvl 1, +15 Dano, 1 Alcance"
+		attack="15"
+		attack-range="1"
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="100">
@@ -299,7 +301,8 @@
 		image="weapon-dagger-sharpknife.png"
 		name="Faca Afiada"
 		description="Uma faca realmente afiada. Cuidado para não se ferir!"
-		effect="lvl 1, +10 Dano, 1 Alcance"
+		attack="10"
+		attack-range="1"
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="150">
@@ -309,10 +312,10 @@
 		image="armor-chest-leathershirt.png"
 		name="Camisa de Couro"
 		description="Uma camisa feita de couro endurecido."
-		effect="lvl 20"
+		level="20"
+		defense="4"
 		type="equip-torso"
-		weight="20"
-		defense="4">
+		weight="20">
 		<sprite gender="male">equipment/chest/chest-leather-male.xml|#573a26,9e7654,d3b79e,ffffff;#b96b3d,fbf5f1</sprite>
 		<sprite gender="female">equipment/chest/chest-leather-female.xml|#412300,603100,8d4900;#ffff00</sprite>
 	</item>
@@ -320,10 +323,9 @@
 		image="armor-head-minershat.png"
 		name="Capacete de Mineiro"
 		description="Um capacete usado por mineiros."
-		effect=""
+		defense="4"
 		type="equip-head"
-		weight="40"
-		defense="4">
+		weight="40">
 		<sprite>equipment/head/head-minershat.xml</sprite>
 	</item>
 	<item id="526"
@@ -336,18 +338,16 @@
 		image="use-food-milk.png"
 		name="Leite"
 		description="Um refrescante litro de leite fresco."
-		effect=""
-		type="usable"
 		hp="150"
+		type="usable"
 		weight="5"/>
 	<item id="528"
 		image="armor-feet-boots.png|W:#4f2d29,c89078"
 		name="Botas"
 		description="Um par de botas. Ideais para viajar."
-		effect=""
+		defense="2"
 		type="equip-feet"
-		weight="80"
-		defense="2">
+		weight="80">
 		<sprite gender="male">equipment/feet/feet-boots-male.xml|#623a34,f0c2b4</sprite>
 		<sprite gender="female">equipment/feet/feet-boots-female.xml|#623a34,f0c2b4</sprite>
 	</item>
@@ -355,14 +355,16 @@
 		image="weapon-arrow-iron.png"
 		name="Flecha de Ferro"
 		description="Uma resistente flecha feita de ferro."
-		effect="+50 Dano"
+		attack="50"
 		type="equip-ammo"
 		weight="1"/>
 	<item id="530"
 		image="weapon-bow-shortbow.png"
 		name="Arco de curto alcançe"
 		description="Um arco para pequenas distâncias."
-		effect="lvl 20, +50 Dano, 4 Alcance"
+		level="20"
+		attack="50"
+		attack-range="4"
 		type="equip-2hand"
 		weight="600"
 		weapon-type="bow"
@@ -374,10 +376,9 @@
 		image="armor-hands-minergloves.png"
 		name="Luvas de Mineiro"
 		description="Luvas usadas por mineiros. Muito úteis."
-		effect=""
+		defense="2"
 		type="equip-arms"
-		weight="30"
-		defense="2">
+		weight="30">
 		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#202020,505050</sprite>
 		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#202020,505050</sprite>
 	</item>
@@ -385,25 +386,23 @@
 		image="use-food-roastedmaggot.png"
 		name="Verme Torrado"
 		description="Um verme torrado no fogo."
-		effect=""
-		type="usable"
 		hp="150"
+		type="usable"
 		weight="5"/>
 	<item id="534"
 		image="use-food-orangecupcake.png"
 		name="Bolo de Laranja"
 		description="Uma fatia de bolo de laranja."
-		effect=""
-		type="usable"
 		hp="100"
+		mp="10"
+		type="usable"
 		weight="5"/>
 	<item id="535"
 		image="use-food-apple.png"
 		name="Maçã"
 		description="Uma saldável Maçã."
-		effect=""
-		type="usable"
 		hp="50"
+		type="usable"
 		weight="5"/>
 	<item id="537"
 		image="generic-treasurekey.png"
@@ -415,9 +414,9 @@
 		image="use-food-beer.png"
 		name="Cerveja"
 		description="Um copo de cerveja."
-		effect=""
-		type="usable"
 		hp="200"
+		mp="5"
+		type="usable"
 		weight="10"/>
 	<item id="540"
 		image="generic-emptybottle.png"
@@ -429,7 +428,9 @@
 		image="weapon-bow-forestbow.png"
 		name="Arco da Floresta"
 		description="Um arco geralmente utilizado para a caça."
-		effect="lvl 30, +70 Dano, 5 Range"
+		level="30"
+		attack="70"
+		attack-range="5"
 		type="equip-2hand"
 		weight="1200"
 		weapon-type="bow"
@@ -441,18 +442,16 @@
 		image="use-food-chickenleg.png"
 		name="Coxa de Frango"
 		description="Uma coxa de frango bem cozida."
-		effect=""
-		type="usable"
 		hp="500"
+		type="usable"
 		weight="10"/>
 	<item id="564"
 		image="armor-chest-tnecksweater.png|W:#A4B2B2,FFFFFF"
 		name="Suéter de Gola Alta"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="30"
-		defense="2">
+		weight="30">
 		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#A4B2B2,FFFFFF</sprite>
 		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
@@ -472,9 +471,8 @@
 		image="use-potion-b.png|G:#c05000,f0a000,f0f09f"
 		name="Poção Energética"
 		description="Uma poção para revigorar suas energias."
-		effect="Aumenta força de ataque (temporário)"
+		effect="Aumenta a força de ataque por um tempo."
 		type="usable"
-		hp=""
 		weight="10"/>
 	<item id="569"
 		image="generic-rawlog.png"
@@ -486,7 +484,9 @@
 		image="weapon-dagger-setzer.png"
 		name="Setzer"
 		description="Uma faca afiada que leva o nome de um famoso apostador."
-		effect="lvl 50, +110 Dano, 1 Alcance"
+		level="50"
+		attack="110"
+		attack-range="1"
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="900">
@@ -497,7 +497,9 @@
 		image="weapon-bow-desertbow.png"
 		name="Arco do deserto"
 		description="Um arco curto, típico do lendário povo do deserto."
-		effect="lvl 45, +100 Dano, 7 Alcance"
+		level="45"
+		attack="100"
+		attack-range="7"
 		type="equip-2hand"
 		weight="1150"
 		weapon-type="bow"
@@ -509,7 +511,9 @@
 		image="weapon-dagger-rockknive.png"
 		name="Rock Knife"
 		description="Uma faca forjada com uma resistente pedra."
-		effect="lvl 90, +300 Dano, 1 Alcance, Bidestra"
+		level="90"
+		attack="300"
+		attack-range="1"
 		type="equip-2hand"
 		weapon-type="knife"
 		weight="3000">
@@ -519,10 +523,9 @@
 		image="armor-legs-shorts.png|W:#A4B2B2,FFFFFF"
 		name="Short de Algodão"
 		description="Um short feito de 100% algodão."
-		effect="lvl 1"
+		defense="2"
 		type="equip-legs"
-		weight="15"
-		defense="2">
+		weight="15">
 		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#A4B2B2,FFFFFF</sprite>
 		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
@@ -530,10 +533,10 @@
 		image="armor-shield-steelshield.png"
 		name="Escudo de Aço"
 		description="Um escudo feito de aço."
-		effect="lvl 50"
+		level="50"
+		defense="20"
 		type="equip-shield"
 		weight="2500"
-		defense="20"
 	>
 		<sprite>equipment/shield/steel.xml</sprite>
 	</item>
@@ -559,10 +562,9 @@
 		image="armor-chest-vnecksweater.png|W:#A4B2B2,FFFFFF"
 		name="Suéter com Decote em V"
 		description="Um suéter quente e macio."
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#A4B2B2,FFFFFF</sprite>
 		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
@@ -570,10 +572,10 @@
 		image="armor-legs-skirt.png|W:#A4B2B2,FFFFFF"
 		name="Saia de Algodão ♀"
 		description="Uma saia feita de algodão."
-		effect="lvl 1"
+		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
-		weight="10"
-		defense="2">
+		weight="10">
 		<sprite>equipment/leg/leg-skirt.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="661"
@@ -628,19 +630,17 @@
 		image="armor-head-gradcap.png"
 		name="Chapéu de Graduação"
 		description="Um chapéu tradicional, que um estudante universitário pode usar depois de se graduar."
-		effect=""
+		defense="2"
 		type="equip-head"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite>equipment/head/head-gradcap.xml</sprite>
 	</item>
 	<item id="676"
 		image="use-food-steak.png"
 		name="Filé"
 		description="Uma fatia de filé cru."
-		effect=""
-		type="usable"
 		hp="250"
+		type="usable"
 		weight="10"/>
 	<item id="680"
 		image="generic-herb.png|W:#e0b0ff"
@@ -670,10 +670,9 @@
 		image="armor-chest-tanktop.png|W:#A4B2B2,FFFFFF"
 		name="Camiseta"
 		description="Uma camisa sem manga para os dias quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="10"
-		defense="2">
+		weight="10">
 		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#A4B2B2,FFFFFF</sprite>
 		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
@@ -681,10 +680,9 @@
 		image="armor-chest-tanktop-short.png|W:#A4B2B2,FFFFFF"
 		name="Camiseta Curta"
 		description="Uma camisa sem manga e bem curta para os dias MUITO quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="8"
-		defense="2">
+		weight="8">
 		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#A4B2B2,FFFFFF</sprite>
 		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
@@ -764,10 +762,10 @@
 		image="armor-chest-robe.png|W:#ffffff"
 		name="Túnica de Seda"
 		description="Uma brilhante túnica de seda."
-		effect="lvl 30"
+		level="30"
+		defense="2"
 		type="equip-torso"
-		weight="5"
-		defense="2">
+		weight="5">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#ffffff</sprite>
 	</item>
@@ -775,19 +773,17 @@
 		image="armor-head-deserthat.png|R:#FFFFFF"
 		name="Chapéu do Deserto"
 		description="Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada.."
-		effect=""
+		defense="3"
 		type="equip-head"
-		weight="20"
-		defense="3">
+		weight="20">
 		<sprite>equipment/head/head-deserthat.xml|#FFFFFF</sprite>
 	</item>
 	<item id="724"
 		image="armor-head-standardheadband.png|W:#A4B2B2,FFFFFF"
 		name="Faixa de Algodão"
 		description="Apenas uma faixa de por na cabeça feita de algodão."
-		effect=""
-		type="equip-head"
 		defense="2"
+		type="equip-head"
 		weight="5">
 		<sprite>equipment/head/head-standardheadband.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
@@ -795,9 +791,10 @@
 		image="armor-head-gmcap.png|R:#BF0E08"
 		name="Boné GM"
 		description="Um boné que te identifica como GM. (proibido o uso para jogadores)"
+		defense="5"
+		mattack="5"
 		effect="Magias de GM / Imunidade total."
 		type="equip-head"
-		defense="5"
 		weight="20">
 		<sprite>equipment/head/head-gmcap.xml|#BF0E08</sprite>
 	</item>
@@ -805,10 +802,10 @@
 		image="armor-feet-boots.png|W:#A4B2B2,FFFFFF"
 		name="Botas de Algodão"
 		description="Um par de botas de algodão de alta qualidade."
-		effect=""
+		defense="1"
+		mattack="1"
 		type="equip-feet"
-		weight="10"
-		defense="1">
+		weight="10">
 		<sprite gender="male">equipment/feet/feet-boots-male.xml|#A4B2B2,FFFFFF</sprite>
 		<sprite gender="female">equipment/feet/feet-boots-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
@@ -823,10 +820,9 @@
 		image="armor-hands-gloves.png|W:#A4B2B2,FFFFFF"
 		name="Luvas de Algodão"
 		description="Um confortável par de luvas de algodão."
-		effect=""
+		defense="1"
 		type="equip-arms"
-		weight="10"
-		defense="1">
+		weight="10">
 		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#A4B2B2,FFFFFF</sprite>
 		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
@@ -834,34 +830,33 @@
 		image="armor-head-pinkiehat.png|W:#f737b8,ffffff"
 		name="Haste Rosa"
 		description="Uns dizem ser uma homenagem, outros um troféu."
-		effect=""
+		defense="1"
+		mattack="1"
 		type="equip-head"
-		weight="5"
-		defense="1">
+		weight="5">
 		<sprite>equipment/head/head-pinkiehat.xml|#f737b8,ffffff</sprite>
 	</item>
 	<item id="752"
 		image="armor-head-fluffyhat.png"
 		name="Chapéu Fofinho"
 		description="Agora você pode usar a pele branca do Tufo em sua cabeça."
-		effect=""
+		defense="2"
 		type="equip-head"
-		weight="10"
-		defense="2">
+		weight="10">
 		<sprite>equipment/head/head-fluffyhat.xml</sprite>
 	</item>
 	<item id="762"
 		image="weapon-arrow-arrow.png|W:#8B4513"
 		name="Flecha de Terranite"
 		description="Uma flecha de terranite."
-		effect=""
+		attack="25"
 		type="equip-ammo"
 		weight="1"/>
 	<item id="771"
 		image="use-potion-e.png|R:#a06000,ffc020,fff0a0;G:#9e8e5e"
 		name="Elixir da Sabedoria"
 		description="Um líquido dourado com a sabedoria de antigos aventureiros."
-		effect="Dobra a experiência dos monstros, até 1000 pontos"
+		effect="Dobra a experiência dos monstros, até 1000 pontos."
 		type="usable"
 		weight="10"/>
 	<item id="775"
@@ -880,14 +875,15 @@
 		image="weapon-arrow-arrow.png"
 		name="Flecha"
 		description="Uma flecha simples."
-		effect="+25 Dano"
+		attack="25"
 		type="equip-ammo"
 		weight="1"/>
 	<item id="1200"
 		image="weapon-bow-bow.png"
 		name="Arco"
 		description="Uma arma de distância."
-		effect="lvl 1, +20 Dano, 5 Range"
+		attack="20"
+		attack-range="5"
 		type="equip-2hand"
 		weapon-type="bow"
 		attack-action="attack_bow"
@@ -899,10 +895,9 @@
 		image="armor-chest-cottonshirt.png|W:#A4B2B2,FFFFFF"
 		name="Camisa de Algodão"
 		description="Uma camisa feita de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="13"
-		defense="2">
+		weight="13">
 		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#A4B2B2,FFFFFF</sprite>
 		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
@@ -911,6 +906,7 @@
 		name="Orelhas de Lebre"
 		description="Um belo par de orelhas de lebre."
 		defense="1"
+		mattack="4"
 		type="equip-head"
 		weight="20">
 		<sprite>equipment/head/rabbit-ears.xml|#FFFFFF</sprite>
@@ -919,10 +915,9 @@
 		image="armor-chest-cottonshirt.png|W:#580000,A40000,C02020,ff6060"
 		name="Camisa Vermelha de Algodão"
 		description="Uma camisa feita de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#580000,A40000,C02020,ff6060</sprite>
 		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
@@ -930,10 +925,9 @@
 		image="armor-chest-cottonshirt.png|W:#115511,22aa22,99dd99"
 		name="Camisa Verde de Algodão"
 		description="Uma camisa feita de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#115511,22aa22,99dd99</sprite>
 		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
@@ -941,10 +935,9 @@
 		image="armor-chest-cottonshirt.png|W:#222255,6666ff"
 		name="Camisa Azul Escura de Algodão"
 		description="Uma camisa feita de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#222255,6666ff</sprite>
 		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#222255,6666ff</sprite>
 	</item>
@@ -952,10 +945,9 @@
 		image="armor-chest-cottonshirt.png|W:#846211,dab333,fffb93,ffffff"
 		name="Camisa Amarela de Algodão"
 		description="Uma camisa feita de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#846211,dab333,fffb93,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
@@ -963,10 +955,9 @@
 		image="armor-chest-cottonshirt.png|W:#16486e,498ec5,e4f2fc"
 		name="Camisa Azul Clara de Algodão"
 		description="Uma camisa feita de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#16486e,498ec5,e4f2fc</sprite>
 		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
@@ -974,10 +965,9 @@
 		image="armor-chest-cottonshirt.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Camisa Rosa de Algodão"
 		description="Uma camisa feita de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
@@ -985,10 +975,9 @@
 		image="armor-chest-cottonshirt.png|W:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Camisa Preta de Algodão"
 		description="Uma camisa feita de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
@@ -996,10 +985,9 @@
 		image="armor-chest-cottonshirt.png|W:#80280f,b04810,ef681f,ffb830"
 		name="Camisa Laranja de Algodão"
 		description="Uma camisa feita de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
 		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
@@ -1007,10 +995,9 @@
 		image="armor-chest-cottonshirt.png|W:#4f0a76,8010c0,d699f7"
 		name="Camisa Roxa de Algodão"
 		description="Uma camisa feita de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#4f0a76,8010c0,d699f7</sprite>
 		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
@@ -1018,10 +1005,9 @@
 		image="armor-chest-cottonshirt.png|W:#104010,208020,30c030"
 		name="Camisa Verde Escura de Algodão"
 		description="Uma camisa feita de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/chest/chest-cotton-male.xml|#104010,208020,30c030</sprite>
 		<sprite gender="female">equipment/chest/chest-cotton-female.xml|#104010,208020,30c030</sprite>
 	</item>
@@ -1029,10 +1015,9 @@
 		image="armor-chest-vnecksweater.png|W:#580000,A40000,C02020,ff6060"
 		name="Suéter Vermelho com Decote em V"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#580000,A40000,C02020,ff6060</sprite>
 		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
@@ -1040,10 +1025,9 @@
 		image="armor-chest-vnecksweater.png|W:#115511,22aa22,99dd99"
 		name="Suéter Verde com Decote em V"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#115511,22aa22,99dd99</sprite>
 		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
@@ -1051,10 +1035,9 @@
 		image="armor-chest-vnecksweater.png|W:#222255,6666ff"
 		name="Suéter Azul Escuro com Decote em V"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#222255,6666ff</sprite>
 		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#222255,6666ff</sprite>
 	</item>
@@ -1062,10 +1045,9 @@
 		image="armor-chest-vnecksweater.png|W:#846211,dab333,fffb93,ffffff"
 		name="Suéter Amarelo com Decote em V"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#846211,dab333,fffb93,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
@@ -1073,10 +1055,9 @@
 		image="armor-chest-vnecksweater.png|W:#16486e,498ec5,e4f2fc"
 		name="Suéter Azul Claro com Decote em V"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#16486e,498ec5,e4f2fc</sprite>
 		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
@@ -1084,10 +1065,9 @@
 		image="armor-chest-vnecksweater.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Suéter Rosa com Decote em V"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
@@ -1095,10 +1075,9 @@
 		image="armor-chest-vnecksweater.png|W:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Suéter Preto com Decote em V"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
@@ -1106,10 +1085,9 @@
 		image="armor-chest-vnecksweater.png|W:#80280f,b04810,ef681f,ffb830"
 		name="Suéter Laranja com Decote em V"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
 		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
@@ -1117,10 +1095,9 @@
 		image="armor-chest-vnecksweater.png|W:#4f0a76,8010c0,d699f7"
 		name="Suéter Roxo com Decote em V"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#4f0a76,8010c0,d699f7</sprite>
 		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
@@ -1128,10 +1105,9 @@
 		image="armor-chest-vnecksweater.png|W:#104010,208020,30c030"
 		name="Suéter Verde Escuro com Decote em V"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-vnecksweater-male.xml|#104010,208020,30c030</sprite>
 		<sprite gender="female">equipment/chest/chest-vnecksweater-female.xml|#104010,208020,30c030</sprite>
 	</item>
@@ -1139,10 +1115,9 @@
 		image="armor-chest-tnecksweater.png|W:#580000,A40000,C02020,ff6060"
 		name="Suéter Vermelho de Gola Alta"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#580000,A40000,C02020,ff6060</sprite>
 		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
@@ -1150,10 +1125,9 @@
 		image="armor-chest-tnecksweater.png|W:#115511,22aa22,99dd99"
 		name="Suéter Verde de Gola Alta"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#115511,22aa22,99dd99</sprite>
 		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
@@ -1161,10 +1135,9 @@
 		image="armor-chest-tnecksweater.png|W:#222255,6666ff"
 		name="Suéter Azul Escuro de Gola Alta"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#222255,6666ff</sprite>
 		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#222255,6666ff</sprite>
 	</item>
@@ -1172,10 +1145,9 @@
 		image="armor-chest-tnecksweater.png|W:#846211,dab333,fffb93,ffffff"
 		name="Suéter Amarelo de Gola Alta"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#846211,dab333,fffb93,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
@@ -1183,10 +1155,9 @@
 		image="armor-chest-tnecksweater.png|W:#16486e,498ec5,e4f2fc"
 		name="Suéter Azul Claro de Gola Alta"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#16486e,498ec5,e4f2fc</sprite>
 		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
@@ -1194,10 +1165,9 @@
 		image="armor-chest-tnecksweater.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Suéter Rosa de Gola Alta"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
@@ -1205,10 +1175,9 @@
 		image="armor-chest-tnecksweater.png|W:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Suéter Preto de Gola Alta"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
@@ -1216,10 +1185,9 @@
 		image="armor-chest-tnecksweater.png|W:#80280f,b04810,ef681f,ffb830"
 		name="Suéter Laranja de Gola Alta"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
 		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
@@ -1227,10 +1195,9 @@
 		image="armor-chest-tnecksweater.png|W:#4f0a76,8010c0,d699f7"
 		name="Suéter Roxo de Gola Alta"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#4f0a76,8010c0,d699f7</sprite>
 		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
@@ -1238,10 +1205,9 @@
 		image="armor-chest-tnecksweater.png|W:#104010,208020,30c030"
 		name="Suéter Verde Escuro de Gola Alta"
 		description="Um suéter macio e confortável"
-		effect="lvl 1"
+		defense="2"
 		type="equip-torso"
-		weight="35"
-		defense="2">
+		weight="35">
 		<sprite gender="male">equipment/chest/chest-tnecksweater-male.xml|#104010,208020,30c030</sprite>
 		<sprite gender="female">equipment/chest/chest-tnecksweater-female.xml|#104010,208020,30c030</sprite>
 	</item>
@@ -1249,10 +1215,10 @@
 		image="armor-chest-robe.png|W:#580000,A40000,C02020,ff6060"
 		name="Túnica Vermelha de Seda"
 		description="Uma brilhante túnica de seda."
-		effect="lvl 30"
+		level="30"
+		defense="2"
 		type="equip-torso"
-		weight="30"
-		defense="2">
+		weight="30">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#580000,A40000,C02020,ff6060</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
@@ -1260,10 +1226,10 @@
 		image="armor-chest-robe.png|W:#115511,22aa22,99dd99"
 		name="Túnica Verde de Seda"
 		description="Uma brilhante túnica de seda."
-		effect="lvl 30"
+		level="30"
+		defense="2"
 		type="equip-torso"
-		weight="30"
-		defense="2">
+		weight="30">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#115511,22aa22,99dd99</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
@@ -1271,10 +1237,10 @@
 		image="armor-chest-robe.png|W:#222255,6666ff"
 		name="Túnica Azul Escura de Seda"
 		description="Uma brilhante túnica de seda."
-		effect="lvl 30"
+		level="30"
+		defense="2"
 		type="equip-torso"
-		weight="30"
-		defense="2">
+		weight="30">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#222255,6666ff</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#222255,6666ff</sprite>
 	</item>
@@ -1282,10 +1248,10 @@
 		image="armor-chest-robe.png|W:#846211,dab333,fffb93,ffffff"
 		name="Túnica Amarela de Seda"
 		description="Uma brilhante túnica de seda."
-		effect="lvl 30"
+		level="30"
+		defense="2"
 		type="equip-torso"
-		weight="30"
-		defense="2">
+		weight="30">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#846211,dab333,fffb93,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
@@ -1293,10 +1259,10 @@
 		image="armor-chest-robe.png|W:#16486e,498ec5,e4f2fc"
 		name="Túnica Azul Clara de Seda"
 		description="Uma brilhante túnica de seda."
-		effect="lvl 30"
+		level="30"
+		defense="2"
 		type="equip-torso"
-		weight="30"
-		defense="2">
+		weight="30">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#16486e,498ec5,e4f2fc</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
@@ -1304,10 +1270,10 @@
 		image="armor-chest-robe.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Túnica Rosa de Seda"
 		description="Uma brilhante túnica de seda."
-		effect="lvl 30"
+		level="30"
+		defense="2"
 		type="equip-torso"
-		weight="30"
-		defense="2">
+		weight="30">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
@@ -1315,10 +1281,10 @@
 		image="armor-chest-robe.png|W:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Túnica Preta de Seda"
 		description="Uma brilhante túnica de seda."
-		effect="lvl 30"
+		level="30"
+		defense="2"
 		type="equip-torso"
-		weight="30"
-		defense="2">
+		weight="30">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
@@ -1326,10 +1292,10 @@
 		image="armor-chest-robe.png|W:#80280f,b04810,ef681f,ffb830"
 		name="Túnica Laranja de Seda"
 		description="Uma brilhante túnica de seda."
-		effect="lvl 30"
+		level="30"
+		defense="2"
 		type="equip-torso"
-		weight="30"
-		defense="2">
+		weight="30">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
@@ -1337,10 +1303,10 @@
 		image="armor-chest-robe.png|W:#4f0a76,8010c0,d699f7"
 		name="Túnica Roxa de Seda"
 		description="Uma brilhante túnica de seda."
-		effect="lvl 30"
+		level="30"
+		defense="2"
 		type="equip-torso"
-		weight="30"
-		defense="2">
+		weight="30">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#4f0a76,8010c0,d699f7</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
@@ -1348,10 +1314,10 @@
 		image="armor-chest-robe.png|W:#104010,208020,30c030"
 		name="Túnica Verde Escura de Seda"
 		description="Uma brilhante túnica de seda."
-		effect="lvl 30"
+		level="30"
+		defense="2"
 		type="equip-torso"
-		weight="30"
-		defense="2">
+		weight="30">
 		<sprite gender="male">equipment/chest/chest-robe-male.xml|#104010,208020,30c030</sprite>
 		<sprite gender="female">equipment/chest/chest-robe-female.xml|#104010,208020,30c030</sprite>
 	</item>
@@ -1359,10 +1325,9 @@
 		image="armor-chest-tanktop.png|W:#580000,A40000,C02020,ff6060"
 		name="Camiseta Vermelha"
 		description="Uma camisa sem manga para os dias quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="12"
-		defense="2">
+		weight="12">
 		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#580000,A40000,C02020,ff6060</sprite>
 		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
@@ -1370,10 +1335,9 @@
 		image="armor-chest-tanktop.png|W:#115511,22aa22,99dd99"
 		name="Camiseta Verde"
 		description="Uma camisa sem manga para os dias quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="12"
-		defense="2">
+		weight="12">
 		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#115511,22aa22,99dd99</sprite>
 		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
@@ -1381,10 +1345,9 @@
 		image="armor-chest-tanktop.png|W:#222255,6666ff"
 		name="Camiseta Azul Escura"
 		description="Uma camisa sem manga para os dias quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="12"
-		defense="2">
+		weight="12">
 		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#222255,6666ff</sprite>
 		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#222255,6666ff</sprite>
 	</item>
@@ -1392,30 +1355,27 @@
 		image="armor-chest-tanktop.png|W:#846211,dab333,fffb93,ffffff"
 		name="Camiseta Amarela"
 		description="Uma camisa sem manga para os dias quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="12"
-		defense="2">
+		weight="12">
 		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#846211,dab333,fffb93,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2094" image="armor-chest-tanktop.png|W:#16486e,498ec5,e4f2fc"
 		name="Camiseta Azul Clara"
 		description="Uma camisa sem manga para os dias quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="12"
-		defense="2">
+		weight="12">
 		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#16486e,498ec5,e4f2fc</sprite>
 		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2095" image="armor-chest-tanktop.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Camiseta Rosa"
 		description="Uma camisa sem manga para os dias quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="12"
-		defense="2">
+		weight="12">
 		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
@@ -1423,10 +1383,9 @@
 		image="armor-chest-tanktop.png|W:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Camiseta Preta"
 		description="Uma camisa sem manga para os dias quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="12"
-		defense="2">
+		weight="12">
 		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
@@ -1434,20 +1393,18 @@
 		image="armor-chest-tanktop.png|W:#80280f,b04810,ef681f,ffb830"
 		name="Camiseta Laranja"
 		description="Uma camisa sem manga para os dias quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="12"
-		defense="2">
+		weight="12">
 		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
 		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2098" image="armor-chest-tanktop.png|W:#4f0a76,8010c0,d699f7"
 		name="Camiseta Roxa"
 		description="Uma camisa sem manga para os dias quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="12"
-		defense="2">
+		weight="12">
 		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#4f0a76,8010c0,d699f7</sprite>
 		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
@@ -1455,10 +1412,9 @@
 		image="armor-chest-tanktop.png|W:#104010,208020,30c030"
 		name="Camiseta Verde Escura"
 		description="Uma camisa sem manga para os dias quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="12"
-		defense="2">
+		weight="12">
 		<sprite gender="male">equipment/chest/chest-tanktop-male.xml|#104010,208020,30c030</sprite>
 		<sprite gender="female">equipment/chest/chest-tanktop-female.xml|#104010,208020,30c030</sprite>
 	</item>
@@ -1466,110 +1422,109 @@
 		image="armor-legs-skirt.png|W:#580000,A40000,C02020,ff6060"
 		name="Saia Vermelha de Algodão ♀"
 		description="Uma saia feita de algodão."
-		effect=""
+		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite>equipment/leg/leg-skirt.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2101"
 		image="armor-legs-skirt.png|W:#115511,22aa22,99dd99"
 		name="Saia Verde de Algodão ♀"
 		description="Uma saia feita de algodão."
-		effect=""
+		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 	  <sprite>equipment/leg/leg-skirt.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2102"
 		image="armor-legs-skirt.png|W:#222255,6666ff"
 		name="Saia Azul Escura de Algodão ♀"
 		description="Uma saia feita de algodão."
-		effect=""
+		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite>equipment/leg/leg-skirt.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2103"
 		image="armor-legs-skirt.png|W:#846211,dab333,fffb93,ffffff"
 		name="Saia Amarela de Algodão ♀"
 		description="Uma saia feita de algodão."
-		effect=""
+		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite>equipment/leg/leg-skirt.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2104"
 		image="armor-legs-skirt.png|W:#16486e,498ec5,e4f2fc"
 		name="Saia Azul Clara de Algodão ♀"
 		description="Uma saia feita de algodão."
-		effect=""
+		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite>equipment/leg/leg-skirt.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2105"
 		image="armor-legs-skirt.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Saia Rosa de Algodão ♀"
 		description="Uma saia feita de algodão."
-		effect=""
+		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite>equipment/leg/leg-skirt.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2106"
 		image="armor-legs-skirt.png|W:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Saia Preta de Algodão ♀"
 		description="Uma saia feita de algodão."
-		effect=""
+		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite>equipment/leg/leg-skirt.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2107"
 		image="armor-legs-skirt.png|W:#80280f,b04810,ef681f,ffb830"
 		name="Saia Laranja de Algodão ♀"
 		description="Uma saia feita de algodão."
-		effect=""
+		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite>equipment/leg/leg-skirt.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2108"
 		image="armor-legs-skirt.png|W:#4f0a76,8010c0,d699f7"
 		name="Saia Roxa de Algodão ♀"
 		description="Uma saia feita de algodão."
-		effect=""
+		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite>equipment/leg/leg-skirt.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2109"
 		image="armor-legs-skirt.png|W:#104010,208020,30c030"
 		name="Saia Verde Escura de Algodão ♀"
 		description="Uma saia feita de algodão."
-		effect=""
+		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite>equipment/leg/leg-skirt.xml|#104010,208020,30c030</sprite>
 	</item>
 	<item id="2110"
 		image="armor-legs-shorts.png|W:#580000,A40000,C02020,ff6060"
 		name="Short Vermelho de Algodão"
 		description="Um short feito de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#580000,A40000,C02020,ff6060</sprite>
 		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
@@ -1577,10 +1532,9 @@
 		image="armor-legs-shorts.png|W:#115511,22aa22,99dd99"
 		name="Short Verde de Algodão"
 		description="Um short feito de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#115511,22aa22,99dd99</sprite>
 		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
@@ -1588,10 +1542,9 @@
 		image="armor-legs-shorts.png|W:#222255,6666ff"
 		name="Short Azul Escuro de Algodão"
 		description="Um short feito de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#222255,6666ff</sprite>
 		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#222255,6666ff</sprite>
 	</item>
@@ -1599,10 +1552,9 @@
 		image="armor-legs-shorts.png|W:#846211,dab333,fffb93,ffffff"
 		name="Short Amarelo de Algodão"
 		description="Um short feito de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#846211,dab333,fffb93,ffffff</sprite>
 		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
@@ -1610,10 +1562,9 @@
 		image="armor-legs-shorts.png|W:#16486e,498ec5,e4f2fc"
 		name="Short Azul Claro de Algodão"
 		description="Um short feito de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#16486e,498ec5,e4f2fc</sprite>
 		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
@@ -1621,10 +1572,9 @@
 		image="armor-legs-shorts.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Short Rosa de Algodão"
 		description="Um short feito de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
@@ -1632,10 +1582,9 @@
 		image="armor-legs-shorts.png|W:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Short Preto de Algodão"
 		description="Um short feito de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
@@ -1643,10 +1592,9 @@
 		image="armor-legs-shorts.png|W:#80280f,b04810,ef681f,ffb830"
 		name="Short Laranja de Algodão"
 		description="Um short feito de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
 		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
@@ -1654,10 +1602,9 @@
 		image="armor-legs-shorts.png|W:#4f0a76,8010c0,d699f7"
 		name="Short Roxo de Algodão"
 		description="Um short feito de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#520a7b,8c23c7,ca87ef</sprite>
 		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#520a7b,8c23c7,ca87ef</sprite>
 	</item>
@@ -1665,10 +1612,9 @@
 		image="armor-legs-shorts.png|W:#104010,208020,30c030"
 		name="Short Verde Escuro de Algodão"
 		description="Um short feito de 100% algodão."
-		effect=""
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/leg-shorts-male.xml|#104010,208020,30c030</sprite>
 		<sprite gender="female">equipment/leg/leg-shorts-female.xml|#104010,208020,30c030</sprite>
 	</item>
@@ -1676,10 +1622,9 @@
 		image="armor-chest-tanktop-short.png|W:#580000,A40000,C02020,ff6060"
 		name="Camiseta Curta Vermelha"
 		description="Uma camisa sem manga e bem curta para os dias MUITO quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="8"
-		defense="2">
+		weight="8">
 		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#580000,A40000,C02020,ff6060</sprite>
 		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
@@ -1687,11 +1632,10 @@
 		image="armor-chest-tanktop-short.png|W:#115511,22aa22,99dd99"
 		name="Camiseta Curta Verde"
 		description="Uma camisa sem manga e bem curta para os dias MUITO quentes do verão."
-		effect=""
 
+		defense="2"
 		type="equip-torso"
-		weight="8"
-		defense="2">
+		weight="8">
 		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#115511,22aa22,99dd99</sprite>
 		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
@@ -1699,10 +1643,9 @@
 		image="armor-chest-tanktop-short.png|W:#222255,6666ff"
 		name="Camiseta Curta Azul Escura"
 		description="Uma camisa sem manga e bem curta para os dias MUITO quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="8"
-		defense="2">
+		weight="8">
 		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#222255,6666ff</sprite>
 		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#222255,6666ff</sprite>
 	</item>
@@ -1710,10 +1653,9 @@
 		image="armor-chest-tanktop-short.png|W:#846211,dab333,fffb93,ffffff"
 		name="Camiseta Curta Amarela"
 		description="Uma camisa sem manga e bem curta para os dias MUITO quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="8"
-		defense="2">
+		weight="8">
 		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#846211,dab333,fffb93,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
@@ -1721,10 +1663,9 @@
 		image="armor-chest-tanktop-short.png|W:#16486e,498ec5,e4f2fc"
 		name="Camiseta Curta Azul Clara"
 		description="Uma camisa sem manga e bem curta para os dias MUITO quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="8"
-		defense="2">
+		weight="8">
 		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#16486e,498ec5,e4f2fc</sprite>
 		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
@@ -1732,10 +1673,9 @@
 		image="armor-chest-tanktop-short.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Camiseta Curta Rosa"
 		description="Uma camisa sem manga e bem curta para os dias MUITO quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="8"
-		defense="2">
+		weight="8">
 		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
@@ -1743,10 +1683,9 @@
 		image="armor-chest-tanktop-short.png|W:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Camiseta Curta Preta"
 		description="Uma camisa sem manga e bem curta para os dias MUITO quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="8"
-		defense="2">
+		weight="8">
 		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
@@ -1754,20 +1693,18 @@
 		image="armor-chest-tanktop-short.png|W:#80280f,b04810,ef681f,ffb830"
 		name="Camiseta Curta Laranja"
 		description="Uma camisa sem manga e bem curta para os dias MUITO quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="8"
-		defense="2">
+		weight="8">
 		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
 		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2128" image="armor-chest-tanktop-short.png|W:#4f0a76,8010c0,d699f7"
 		name="Camiseta Curta Roxa"
 		description="Uma camisa sem manga e bem curta para os dias MUITO quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="8"
-		defense="2">
+		weight="8">
 		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#4f0a76,8010c0,d699f7</sprite>
 		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
@@ -1775,10 +1712,9 @@
 		image="armor-chest-tanktop-short.png|W:#104010,208020,30c030"
 		name="Camiseta Curta Verde Escura"
 		description="Uma camisa sem manga e bem curta para os dias MUITO quentes do verão."
-		effect=""
+		defense="2"
 		type="equip-torso"
-		weight="8"
-		defense="2">
+		weight="8">
 		<sprite gender="male">equipment/chest/chest-shorttanktop-male.xml|#104010,208020,30c030</sprite>
 		<sprite gender="female">equipment/chest/chest-shorttanktop-female.xml|#104010,208020,30c030</sprite>
 	</item>
@@ -1786,210 +1722,190 @@
 		image="armor-head-deserthat.png|R:#580000,A40000,C02020,ff6060"
 		name="Chapéu do Deserto Vermelho"
 		description="Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada."
-		effect=""
+		defense="3"
 		type="equip-head"
-		weight="20"
-		defense="3">
+		weight="20">
 		<sprite>equipment/head/head-deserthat.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2131"
 		image="armor-head-deserthat.png|R:#115511,22aa22,99dd99"
 		name="Chapéu do Deserto Verde"
 		description="Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada."
-		effect=""
+		defense="3"
 		type="equip-head"
-		weight="20"
-		defense="3">
+		weight="20">
 		<sprite>equipment/head/head-deserthat.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2132"
 		image="armor-head-deserthat.png|R:#222255,6666ff"
 		name="Chapéu do Deserto Azul Escuro"
 		description="Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada."
-		effect=""
+		defense="3"
 		type="equip-head"
-		weight="20"
-		defense="3">
+		weight="20">
 		<sprite>equipment/head/head-deserthat.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2133"
 		image="armor-head-deserthat.png|R:#846211,dab333,fffb93,ffffff"
 		name="Chapéu do Deserto Amarelo"
 		description="Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada."
-		effect=""
+		defense="3"
 		type="equip-head"
-		weight="20"
-		defense="3">
+		weight="20">
 		<sprite>equipment/head/head-deserthat.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2134"
 		image="armor-head-deserthat.png|R:#16486e,498ec5,e4f2fc"
 		name="Chapéu do Deserto Azul Claro"
 		description="Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada."
-		effect=""
+		defense="3"
 		type="equip-head"
-		weight="20"
-		defense="3">
+		weight="20">
 		<sprite>equipment/head/head-deserthat.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2135"
 		image="armor-head-deserthat.png|R:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Chapéu do Deserto Rosa"
 		description="Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada."
-		effect=""
+		defense="3"
 		type="equip-head"
-		weight="20"
-		defense="3">
+		weight="20">
 		<sprite>equipment/head/head-deserthat.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2136"
 		image="armor-head-deserthat.png|R:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Chapéu do Deserto Preto"
 		description="Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada."
-		effect=""
+		defense="3"
 		type="equip-head"
-		weight="20"
-		defense="3">
+		weight="20">
 		<sprite>equipment/head/head-deserthat.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2137"
 		image="armor-head-deserthat.png|R:#80280f,b04810,ef681f,ffb830"
 		name="Chapéu do Deserto Laranja"
 		description="Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada."
-		effect=""
+		defense="3"
 		type="equip-head"
-		weight="20"
-		defense="3">
+		weight="20">
 		<sprite>equipment/head/head-deserthat.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2138"
 		image="armor-head-deserthat.png|R:#4f0a76,8010c0,d699f7"
 		name="Chapéu do Deserto Roxo"
 		description="Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada."
-		effect=""
+		defense="3"
 		type="equip-head"
-		weight="20"
-		defense="3">
+		weight="20">
 		<sprite>equipment/head/head-deserthat.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2139"
 		image="armor-head-deserthat.png|R:#104010,208020,30c030"
 		name="Chapéu do Deserto Verde Escuro"
 		description="Embora este chapéu seja útil em tempestades de areia, ele não te ajudará muito contra uma pancada."
-		effect=""
+		defense="3"
 		type="equip-head"
-		weight="20"
-		defense="3">
+		weight="20">
 		<sprite>equipment/head/head-deserthat.xml|#104010,208020,30c030</sprite>
 	</item>
 	<item id="2140"
 		image="armor-head-standardheadband.png|W:#580000,A40000,C02020,ff6060"
 		name="Faixa Tradicional Vermelha"
 		description="Uma faixa tradicional, para usar na testa."
-		effect=""
+		defense="2"
 		type="equip-head"
-		weight="5"
-		defense="2">
+		weight="5">
 		<sprite>equipment/head/head-standardheadband.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
 	<item id="2141"
 		image="armor-head-standardheadband.png|W:#115511,22aa22,99dd99"
 		name="Faixa Tradicional Verde"
 		description="Uma faixa tradicional, para usar na testa."
-		effect=""
+		defense="2"
 		type="equip-head"
-		weight="5"
-		defense="2">
+		weight="5">
 		<sprite>equipment/head/head-standardheadband.xml|#115511,22aa22,99dd99</sprite>
 	</item>
 	<item id="2142"
 		image="armor-head-standardheadband.png|W:#222255,6666ff"
 		name="Faixa Tradicional Azul Escura"
 		description="Uma faixa tradicional, para usar na testa."
-		effect=""
+		defense="2"
 		type="equip-head"
-		weight="5"
-		defense="2">
+		weight="5">
 		<sprite>equipment/head/head-standardheadband.xml|#222255,6666ff</sprite>
 	</item>
 	<item id="2143"
 		image="armor-head-standardheadband.png|W:#846211,dab333,fffb93,ffffff"
 		name="Faixa Tradicional Amarela"
 		description="Uma faixa tradicional, para usar na testa."
-		effect=""
+		defense="2"
 		type="equip-head"
-		weight="5"
-		defense="2">
+		weight="5">
 		<sprite>equipment/head/head-standardheadband.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
 	<item id="2144"
 		image="armor-head-standardheadband.png|W:#16486e,498ec5,e4f2fc"
 		name="Faixa Tradicional Azul Clara"
 		description="Uma faixa tradicional, para usar na testa."
-		effect=""
+		defense="2"
 		type="equip-head"
-		weight="5"
-		defense="2">
+		weight="5">
 		<sprite>equipment/head/head-standardheadband.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
 	<item id="2145"
 		image="armor-head-standardheadband.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Faixa Tradicional Rosa"
 		description="Uma faixa tradicional, para usar na testa."
-		effect=""
+		defense="2"
 		type="equip-head"
-		weight="5"
-		defense="2">
+		weight="5">
 		<sprite>equipment/head/head-standardheadband.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
 	<item id="2146"
 		image="armor-head-standardheadband.png|W:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Faixa Tradicional Preta"
 		description="Uma faixa tradicional, para usar na testa."
-		effect=""
+		defense="2"
 		type="equip-head"
-		weight="5"
-		defense="2">
+		weight="5">
 		<sprite>equipment/head/head-standardheadband.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
 	<item id="2147"
 		image="armor-head-standardheadband.png|W:#80280f,b04810,ef681f,ffb830"
 		name="Faixa Tradicional Laranja"
 		description="Uma faixa tradicional, para usar na testa."
-		effect=""
+		defense="2"
 		type="equip-head"
-		weight="5"
-		defense="2">
+		weight="5">
 		<sprite>equipment/head/head-standardheadband.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
 	<item id="2148"
 		image="armor-head-standardheadband.png|W:#4f0a76,8010c0,d699f7"
 		name="Faixa Tradicional Roxa"
 		description="Uma faixa tradicional, para usar na testa."
-		effect=""
+		defense="2"
 		type="equip-head"
-		weight="5"
-		defense="2">
+		weight="5">
 		<sprite>equipment/head/head-standardheadband.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
 	<item id="2149"
 		image="armor-head-standardheadband.png|W:#104010,208020,30c030"
 		name="Faixa Tradicional Verde Escura"
 		description="Uma faixa tradicional, para usar na testa."
-		effect=""
+		defense="2"
 		type="equip-head"
-		weight="5"
-		defense="2">
+		weight="5">
 		<sprite>equipment/head/head-standardheadband.xml|#104010,208020,30c030</sprite>
 	</item>
 	<item id="2150"
 		image="armor-feet-boots.png|W:#580000,A40000,C02020,ff6060"
 		name="Botas Vermelhas de Algodão"
 		description="Um par de botas de algodão de alta qualidade."
-		effect=""
+		defense="1"
+		mattack="1"
 		type="equip-feet"
-		weight="30"
-		defense="1">
+		weight="30">
 		<sprite gender="male">equipment/feet/feet-boots-male.xml|#580000,A40000,C02020,ff6060</sprite>
 		<sprite gender="female">equipment/feet/feet-boots-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
@@ -1997,10 +1913,10 @@
 		image="armor-feet-boots.png|W:#115511,22aa22,99dd99"
 		name="Botas Verdes de Algodão"
 		description="Um par de botas de algodão de alta qualidade."
-		effect=""
+		defense="1"
+		mattack="1"
 		type="equip-feet"
-		weight="30"
-		defense="1">
+		weight="30">
 		<sprite gender="male">equipment/feet/feet-boots-male.xml|#115511,22aa22,99dd99</sprite>
 		<sprite gender="female">equipment/feet/feet-boots-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
@@ -2008,10 +1924,10 @@
 		image="armor-feet-boots.png|W:#222255,6666ff"
 		name="Botas Azul Escuras de Algodão"
 		description="Um par de botas de algodão de alta qualidade."
-		effect=""
+		defense="1"
+		mattack="1"
 		type="equip-feet"
-		weight="30"
-		defense="1">
+		weight="30">
 		<sprite gender="male">equipment/feet/feet-boots-male.xml|#222255,6666ff</sprite>
 		<sprite gender="female">equipment/feet/feet-boots-female.xml|#222255,6666ff</sprite>
 	</item>
@@ -2019,10 +1935,10 @@
 		image="armor-feet-boots.png|W:#846211,dab333,fffb93,ffffff"
 		name="Botas Amarelas de Algodão"
 		description="Um par de botas de algodão de alta qualidade."
-		effect=""
+		defense="1"
+		mattack="1"
 		type="equip-feet"
-		weight="30"
-		defense="1">
+		weight="30">
 		<sprite gender="male">equipment/feet/feet-boots-male.xml|#846211,dab333,fffb93,ffffff</sprite>
 		<sprite gender="female">equipment/feet/feet-boots-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
@@ -2030,10 +1946,10 @@
 		image="armor-feet-boots.png|W:#16486e,498ec5,e4f2fc"
 		name="Botas Azul Claras de Algodão"
 		description="Um par de botas de algodão de alta qualidade."
-		effect=""
+		defense="1"
+		mattack="1"
 		type="equip-feet"
-		weight="30"
-		defense="1">
+		weight="30">
 		<sprite gender="male">equipment/feet/feet-boots-male.xml|#16486e,498ec5,e4f2fc</sprite>
 		<sprite gender="female">equipment/feet/feet-boots-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
@@ -2041,10 +1957,10 @@
 		image="armor-feet-boots.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Botas Rosas de Algodão"
 		description="Um par de botas de algodão de alta qualidade."
-		effect=""
+		defense="1"
+		mattack="1"
 		type="equip-feet"
-		weight="30"
-		defense="1">
+		weight="30">
 		<sprite gender="male">equipment/feet/feet-boots-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 		<sprite gender="female">equipment/feet/feet-boots-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
@@ -2052,10 +1968,10 @@
 		image="armor-feet-boots.png|W:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Botas Pretas de Algodão"
 		description="Um par de botas de algodão de alta qualidade."
-		effect=""
+		defense="1"
+		mattack="1"
 		type="equip-feet"
-		weight="30"
-		defense="1">
+		weight="30">
 		<sprite gender="male">equipment/feet/feet-boots-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 		<sprite gender="female">equipment/feet/feet-boots-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
@@ -2063,10 +1979,10 @@
 		image="armor-feet-boots.png|W:#80280f,b04810,ef681f,ffb830"
 		name="Botas Laranjas de Algodão"
 		description="Um par de botas de algodão de alta qualidade."
-		effect=""
+		defense="1"
+		mattack="1"
 		type="equip-feet"
-		weight="30"
-		defense="1">
+		weight="30">
 		<sprite gender="male">equipment/feet/feet-boots-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
 		<sprite gender="female">equipment/feet/feet-boots-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
@@ -2074,10 +1990,10 @@
 		image="armor-feet-boots.png|W:#4f0a76,8010c0,d699f7"
 		name="Botas Roxas de Algodão"
 		description="Um par de botas de algodão de alta qualidade."
-		effect=""
+		defense="1"
+		mattack="1"
 		type="equip-feet"
-		weight="30"
-		defense="1">
+		weight="30">
 		<sprite gender="male">equipment/feet/feet-boots-male.xml|#4f0a76,8010c0,d699f7</sprite>
 		<sprite gender="female">equipment/feet/feet-boots-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
@@ -2085,10 +2001,10 @@
 		image="armor-feet-boots.png|W:#104010,208020,30c030"
 		name="Botas Verde Escuras de Algodão"
 		description="Um par de botas de algodão de alta qualidade."
-		effect=""
+		defense="1"
+		mattack="1"
 		type="equip-feet"
-		weight="30"
-		defense="1">
+		weight="30">
 		<sprite gender="male">equipment/feet/feet-boots-male.xml|#104010,208020,30c030</sprite>
 		<sprite gender="female">equipment/feet/feet-boots-female.xml|#104010,208020,30c030</sprite>
 	</item>
@@ -2096,10 +2012,9 @@
 		image="armor-hands-gloves.png|W:#580000,A40000,C02020,ff6060"
 		name="Luvas Vermelhas de Algodão"
 		description="Um confortável par de luvas de algodão."
-		effect=""
+		defense="1"
 		type="equip-arms"
-		weight="20"
-		defense="1">
+		weight="20">
 		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#580000,A40000,C02020,ff6060</sprite>
 		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
@@ -2107,10 +2022,9 @@
 		image="armor-hands-gloves.png|W:#115511,22aa22,99dd99"
 		name="Luvas Verdes de Algodão"
 		description="Um confortável par de luvas de algodão."
-		effect=""
+		defense="1"
 		type="equip-arms"
-		weight="20"
-		defense="1">
+		weight="20">
 		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#115511,22aa22,99dd99</sprite>
 		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
@@ -2118,10 +2032,9 @@
 		image="armor-hands-gloves.png|W:#222255,6666ff"
 		name="Luvas Azul Escuras de Algodão"
 		description="Um confortável par de luvas de algodão."
-		effect=""
+		defense="1"
 		type="equip-arms"
-		weight="20"
-		defense="1">
+		weight="20">
 		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#222255,6666ff</sprite>
 		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#222255,6666ff</sprite>
 	</item>
@@ -2129,10 +2042,9 @@
 		image="armor-hands-gloves.png|W:#846211,dab333,fffb93,ffffff"
 		name="Luvas Amarelas de Algodão"
 		description="Um confortável par de luvas de algodão."
-		effect=""
+		defense="1"
 		type="equip-arms"
-		weight="20"
-		defense="1">
+		weight="20">
 		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#846211,dab333,fffb93,ffffff</sprite>
 		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
@@ -2140,10 +2052,9 @@
 		image="armor-hands-gloves.png|W:#16486e,498ec5,e4f2fc"
 		name="Luvas Azul Claras de Algodão"
 		description="Um confortável par de luvas de algodão."
-		effect=""
+		defense="1"
 		type="equip-arms"
-		weight="20"
-		defense="1">
+		weight="20">
 		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#16486e,498ec5,e4f2fc</sprite>
 		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
@@ -2151,10 +2062,9 @@
 		image="armor-hands-gloves.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Luvas Rosas de Algodão"
 		description="Um confortável par de luvas de algodão."
-		effect=""
+		defense="1"
 		type="equip-arms"
-		weight="20"
-		defense="1">
+		weight="20">
 		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
@@ -2162,10 +2072,9 @@
 		image="armor-hands-gloves.png|W:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Luvas Pretas de Algodão"
 		description="Um confortável par de luvas de algodão."
-		effect=""
+		defense="1"
 		type="equip-arms"
-		weight="20"
-		defense="1">
+		weight="20">
 		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
@@ -2173,10 +2082,9 @@
 		image="armor-hands-gloves.png|W:#80280f,b04810,ef681f,ffb830"
 		name="Luvas Laranjas de Algodão"
 		description="Um confortável par de luvas de algodão."
-		effect=""
+		defense="1"
 		type="equip-arms"
-		weight="20"
-		defense="1">
+		weight="20">
 		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
 		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
@@ -2184,10 +2092,9 @@
 		image="armor-hands-gloves.png|W:#4f0a76,8010c0,d699f7"
 		name="Luvas Roxas de Algodão"
 		description="Um confortável par de luvas de algodão."
-		effect=""
+		defense="1"
 		type="equip-arms"
-		weight="20"
-		defense="1">
+		weight="20">
 		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#4f0a76,8010c0,d699f7</sprite>
 		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#4f0a76,8010c0,d699f7</sprite>
 	</item>
@@ -2195,10 +2102,9 @@
 		image="armor-hands-gloves.png|W:#104010,208020,30c030"
 		name="Luvas Verde Escuras de Algodão"
 		description="Um confortável par de luvas de algodão."
-		effect=""
+		defense="1"
 		type="equip-arms"
-		weight="20"
-		defense="1">
+		weight="20">
 		<sprite gender="male">equipment/hands/hands-gloves-generic-male.xml|#104010,208020,30c030</sprite>
 		<sprite gender="female">equipment/hands/hands-gloves-generic-female.xml|#104010,208020,30c030</sprite>
 	</item>
@@ -2206,8 +2112,8 @@
 		image="armor-legs-skirt-mini.png|W:#580000,a40000,c02020,ff6060"
 		name="Mini Saia Vermelha de Algodão ♀"
 		description="Uma saia curta para dias quentes de verão."
-		effect=""
 		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
@@ -2217,8 +2123,8 @@
 		image="armor-legs-skirt-mini.png|W:#115511,22aa22,99dd99"
 		name="Mini Saia Verde de Algodão ♀"
 		description="Uma saia curta para dias quentes de verão."
-		effect=""
 		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
@@ -2228,8 +2134,8 @@
 		image="armor-legs-skirt-mini.png|W:#222255,6666ff"
 		name="Mini Saia Azul Escura de Algodão ♀"
 		description="Uma saia curta para dias quentes de verão."
-		effect=""
 		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
@@ -2239,8 +2145,8 @@
 		image="armor-legs-skirt-mini.png|W:#846211,dab333,fffb93,ffffff"
 		name="Mini Saia Amarela de Algodão ♀"
 		description="Uma saia curta para dias quentes de verão."
-		effect=""
 		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
@@ -2250,8 +2156,8 @@
 		image="armor-legs-skirt-mini.png|W:#16486e,498ec5,e4f2fc"
 		name="Mini Saia Azul Clara de Algodão ♀"
 		description="Uma saia curta para dias quentes de verão."
-		effect=""
 		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
@@ -2261,8 +2167,8 @@
 		image="armor-legs-skirt-mini.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 	   name="Mini Saia Rosa de Algodão ♀"
 		description="Uma saia curta para dias quentes de verão."
-		effect=""
 		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
@@ -2272,8 +2178,8 @@
 		image="armor-legs-skirt-mini.png|W:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Mini Saia Preta de Algodão ♀"
 		description="Uma saia curta para dias quentes de verão."
-		effect=""
 		defense="2"
+		effect="Só para personagens femininas."
 	   type="equip-legs"
 		weight="8"
 		max-per-slot="1">
@@ -2283,8 +2189,8 @@
 		image="armor-legs-skirt-mini.png|W:#80280f,b04810,ef681f,ffb830"
 		name="Mini Saia Laranja de Algodão ♀"
 		description="Uma saia curta para dias quentes de verão."
-		effect=""
 		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
@@ -2294,8 +2200,8 @@
 		image="armor-legs-skirt-mini.png|W:#4f0a76,8010c0,d699f7"
 		name="Mini Saia Roxa de Algodão ♀"
 		description="Uma saia curta para dias quentes de verão."
-		effect=""
 		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
@@ -2305,8 +2211,8 @@
 		image="armor-legs-skirt-mini.png|W:#104010,208020,30c030"
 		name="Mini Saia Verde Escura de Algodão ♀"
 		description="Uma saia curta para dias quentes de verão."
-		effect=""
 		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
 		weight="8"
 		max-per-slot="1">
@@ -2317,6 +2223,7 @@
 		name="Orelhas Vermelhas de Lebre"
 		description="Um belo par de orelhas de lebre."
 		defense="1"
+		mattack="4"
 		type="equip-head"
 		weight="15"
 		max-per-slot="1">
@@ -2327,6 +2234,7 @@
 		name="Orelhas Verdes de Lebre"
 		description="Um belo par de orelhas de lebre."
 		defense="1"
+		mattack="4"
 		type="equip-head"
 		weight="15"
 		max-per-slot="1">
@@ -2337,6 +2245,7 @@
 		name="Orelhas Azul Escuras de Lebre"
 		description="Um belo par de orelhas de lebre."
 		defense="1"
+		mattack="4"
 		type="equip-head"
 		weight="15"
 		max-per-slot="1">
@@ -2347,6 +2256,7 @@
 		name="Orelhas Amarelas de Lebre"
 		description="Um belo par de orelhas de lebre."
 		defense="1"
+		mattack="4"
 		type="equip-head"
 		weight="15"
 		max-per-slot="1">
@@ -2357,6 +2267,7 @@
 		name="Orelhas Azul Claras de Lebre"
 		description="Um belo par de orelhas de lebre."
 		defense="1"
+		mattack="4"
 		type="equip-head"
 		weight="15"
 		max-per-slot="1">
@@ -2367,6 +2278,7 @@
 		name="Orelhas Rosas de Lebre"
 		description="Um belo par de orelhas de lebre."
 		defense="1"
+		mattack="4"
 		type="equip-head"
 		weight="15"
 		max-per-slot="1">
@@ -2377,6 +2289,7 @@
 		name="Orelhas Pretas de Lebre"
 		description="Um belo par de orelhas de lebre."
 		defense="1"
+		mattack="4"
 		type="equip-head"
 		weight="15"
 		max-per-slot="1">
@@ -2387,6 +2300,7 @@
 		name="Orelhas Laranjas de Lebre"
 		description="Um belo par de orelhas de lebre."
 		defense="1"
+		mattack="4"
 		type="equip-head"
 		weight="15"
 		max-per-slot="1">
@@ -2397,6 +2311,7 @@
 		name="Orelhas Roxas de Lebre"
 		description="Um belo par de orelhas de lebre."
 		defense="1"
+		mattack="4"
 		type="equip-head"
 		weight="15"
 		max-per-slot="1">
@@ -2407,6 +2322,7 @@
 		name="Orelhas Verde Escuras de Lebre"
 		description="Um belo par de orelhas de lebre."
 		defense="1"
+		mattack="4"
 		type="equip-head"
 		weight="15"
 		max-per-slot="1">
@@ -2416,10 +2332,9 @@
 		image="armor-legs-long-pants.png|W:#580000,A40000,C02020,ff6060"
 		name="Calça Vermelha de Algodão"
 		description="Uma calça comprida feita de 100% algodão."
-		effect="lvl 1"
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#580000,A40000,C02020,ff6060</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#580000,A40000,C02020,ff6060</sprite>
 	</item>
@@ -2427,10 +2342,9 @@
 		image="armor-legs-long-pants.png|W:#115511,22aa22,99dd99"
 		name="Calça Verde de Algodão"
 		description="Uma calça comprida feita de 100% algodão."
-		effect="lvl 1"
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#115511,22aa22,99dd99</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#115511,22aa22,99dd99</sprite>
 	</item>
@@ -2438,10 +2352,9 @@
 		image="armor-legs-long-pants.png|W:#222255,6666ff"
 		name="Calça Azul Escura de Algodão"
 		description="Uma calça comprida feita de 100% algodão."
-		effect="lvl 1"
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#222255,6666ff</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#222255,6666ff</sprite>
 	</item>
@@ -2449,10 +2362,9 @@
 		image="armor-legs-long-pants.png|W:#846211,dab333,fffb93,ffffff"
 		name="Calça Amarela de Algodão"
 		description="Uma calça comprida feita de 100% algodão."
-		effect="lvl 1"
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#846211,dab333,fffb93,ffffff</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#846211,dab333,fffb93,ffffff</sprite>
 	</item>
@@ -2460,10 +2372,9 @@
 		image="armor-legs-long-pants.png|W:#16486e,498ec5,e4f2fc"
 		name="Calça Azul Clara de Algodão"
 		description="Uma calça comprida feita de 100% algodão."
-		effect="lvl 1"
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#16486e,498ec5,e4f2fc</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#16486e,498ec5,e4f2fc</sprite>
 	</item>
@@ -2471,10 +2382,9 @@
 		image="armor-legs-long-pants.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
 		name="Calça Rosa de Algodão"
 		description="Uma calça comprida feita de 100% algodão."
-		effect="lvl 1"
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#56002f,930050,fe70bd,feb7de,ffffff</sprite>
 	</item>
@@ -2482,10 +2392,9 @@
 		image="armor-legs-long-pants.png|W:#111111,222222,333333,444444,555555,aaaaaa"
 		name="Calça Preta de Algodão"
 		description="Uma calça comprida feita de 100% algodão."
-		effect="lvl 1"
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#111111,222222,333333,444444,555555,aaaaaa</sprite>
 	</item>
@@ -2493,10 +2402,9 @@
 		image="armor-legs-long-pants.png|W:#80280f,b04810,ef681f,ffb830"
 		name="Calça Laranja de Algodão"
 		description="Uma calça comprida feita de 100% algodão."
-		effect="lvl 1"
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#80280f,b04810,ef681f,ffb830</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#80280f,b04810,ef681f,ffb830</sprite>
 	</item>
@@ -2504,10 +2412,9 @@
 		image="armor-legs-long-pants.png|W:#520a7b,8c23c7,ca87ef"
 		name="Calça Roxa de Algodão"
 		description="Uma calça comprida feita de 100% algodão."
-		effect="lvl 1"
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#520a7b,8c23c7,ca87ef</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#520a7b,8c23c7,ca87ef</sprite>
 	</item>
@@ -2515,10 +2422,9 @@
 		image="armor-legs-long-pants.png|W:#104010,208020,30c030"
 		name="Calça Verde Escura de Algodão"
 		description="Uma calça comprida feita de 100% algodão."
-		effect="lvl 1"
+		defense="2"
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#104010,208020,30c030</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#104010,208020,30c030</sprite>
 	</item>
@@ -2538,9 +2444,9 @@
 		image="use-potion-rocha.png"
 		name="Veneno de Ninfas"
 		description="Frasco com veneno letal feito por fadas."
-		effect=""
+		hp="-9999"
+		mp="-9999"
 		type="usable"
-		hp=""
 		weight="20"/>
 	<item id="3027"
 		image="generic-cesta-macas.png"
@@ -2552,15 +2458,15 @@
 		image="use-food-xmascake.png"
 		name="Torta de Maçã"
 		description="Uma fatia de uma deliciosa torta de maçã."
-		effect=""
-		type="usable"
 		hp="75"
+		type="usable"
 		weight="10"/>
 	<item id="3029"
 		image="weapon-dagger-rolo-macarrao.png"
 		name="Rolo de Macarrão"
 		description="Não chega a ser uma arma, mas é muito útil."
-		effect="lvl 1, Dano +30, 1 Alcance"
+		attack="30"
+		attack-range="1"
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="300"/>
@@ -2568,7 +2474,9 @@
 		image="weapon-dagger-facao.png"
 		name="Facão"
 		description="Um baita de um facão. Esta sim é uma boa arma."
-		effect="Lvl:15, Dano:+28, Alcance:1"
+		level="15"
+		attack="28"
+		attack-range="1"
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="350">
@@ -2578,7 +2486,9 @@
 		image="weapon-dagger-cutelo.png"
 		name="Cutelo Afiado"
 		description="Cutelo de cortar osso. Após afiado se tornou uma arma perigosa."
-		effect="lvl:25, Dano:+46, 1 Alcance"
+		level="25"
+		attack="46"
+		attack-range="1"
 		type="equip-1hand"
 		weapon-type="knife"
 		weight="500">
@@ -2588,27 +2498,29 @@
 		image="armor-head-cartola-cetim.png"
 		name="Cartola de Cetim"
 		description="Cartola de cetim para ocasiões especiais."
-		effect=""
+		defense="1"
+		mattack="2"
 		type="equip-head"
-		weight="10"
-		defense="1">
+		weight="10">
 		<sprite>equipment/head/cartola-cetim.xml</sprite>
 	</item>
 	<item id="3048"
 		image="armor-legs-skirt-mini.png|W:#A4B2B2,FFFFFF"
 		name="Mini Saia de Algodão ♀"
 		description="Uma mini saia feita de linhas de algodao."
-		effect=""
+		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-legs"
-		weight="20"
-		defense="2">
+		weight="20">
 		<sprite>equipment/leg/leg-skirt-mini.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
 	<item id="3051"
 		image="espada-aprendiz.png"
 		name="Espada de Aprendizes"
 		description="Espada de madeira usada para treinos."
-		effect="lvl:5, Dano:+20, Alcance:1"
+		level="5"
+		attack="20"
+		attack-range="1"
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="150">
@@ -2618,7 +2530,9 @@
 		image="espada-lider.png"
 		name="Espada Cavaleiro Lider"
 		description="Espada para Cavaleiros Lideres de Recrutas."
-		effect="lvl:30, Dano:+55 , Alcance:1"
+		level="30"
+		attack="55"
+		attack-range="1"
 		type="equip-1hand"
 		weapon-type="sword"
 		weight="350">
@@ -2628,25 +2542,22 @@
 		image="use-food-castanha-para.png"
 		name="Castanha do Pará"
 		description="Uma porção de Castanhas do Pará."
-		effect=""
-		type="usable"
 		hp="15"
+		type="usable"
 		weight="1"/>
 	<item id="3076"
 		image="use-food-amendoim.png"
 		name="Amendoim"
 		description="Uma porção de amendoim."
-		effect=""
-		type="usable"
 		hp="15"
+		type="usable"
 		weight="1"/>
 	<item id="3077"
 		image="use-food-castanha-caju.png"
 		name="Castanha de Caju"
 		description="Uma porção de Castanhas de Caju."
-		effect=""
-		type="usable"
 		hp="15"
+		type="usable"
 		weight="1"/>
 	<item id="3090"
 		image="generic-pedra.png"
@@ -2658,7 +2569,9 @@
 		image="weapon-staff-woodstaff.png"
 		name="Bastão de Madeira"
 		description="Bastão usado por ninjas."
-		effect="lvl:20(Bidestra), Dano:+37, Alcance:1"
+		level="20"
+		attack="37"
+		attack-range="1"
 		type="equip-2hand"
 		weapon-type="staff"
 		weight="100">
@@ -2668,10 +2581,10 @@
 		image="armor-chest-valentine-dress.png|R:#888888,aaaaaa,dddddd"
 		name="Vestido Branco ♀"
 		description="Vestido Branco muito usado em Casamentos."
-		effect=""
+		defense="2"
+		effect="Só para personagens femininas."
 		type="equip-torso"
-		weight="10"
-		defense="2">
+		weight="10">
 		<sprite>chest-dress-valentine.xml|#888888,aaaaaa,dddddd</sprite>
 	</item>
 	<item id="3143"
@@ -2684,8 +2597,8 @@
 		image="generic-honey.png"
 		name="Favo de Mel"
 		description="Um pequeno pedaço de colmeia cheio de mel."
-		type="usable"
 		hp="75"
+		type="usable"
 		weight="1"
 	/>
 	<item id="3150"
@@ -2699,8 +2612,8 @@
 		image="generic-queijo.png"
 		name="Queijo"
 		description="um pedaço de queijo velho"
-		type="usable"
 		hp="40"
+		type="usable"
 		weight="10"
 	/>
 	<item id="3162"
@@ -2756,7 +2669,8 @@
 		image="generic-grimorium-druida.png"
 		name="Grimorium Verde"
 		description="Contem habilidades exclusivas para Druidas e Druidezas."
-		type="generic"
+		effect="Use para ler as magias e aprender as skills. Não se gasta."
+		type="usable"
 		weight="1"
 	/>
 	<item id="3211"
@@ -2784,20 +2698,20 @@
 		image="armor-head-veu-noiva.png"
 		name="Véu de Noiva ♀"
 		description="Véu composto de um tecido muito leve e delicado, e uma coroa de belas rosas. Muito usado por noivas no dia do casamento."
-		effect=""
+		defense="5"
+		mattack="5"
+		effect="Só para personagens femininas."
 		type="equip-head"
-		weight="200"
-		defense="5">
+		weight="200">
 		<sprite>equipment/head/head-veu-noiva.xml</sprite>
 	</item>
 	<item id="3267"
 		image="armor-legs-long-pants.png|W:#A4B2B2,FFFFFF"
 		name="Calça de Algodão"
 		description="Uma calça comprida feita de 100% algodão."
-		effect="lvl 1"
+		defense="2"
 		type="equip-legs"
-		weight="15"
-		defense="2">
+		weight="15">
 		<sprite gender="male">equipment/leg/long-pants-male.xml|#A4B2B2,FFFFFF</sprite>
 		<sprite gender="female">equipment/leg/long-pants-female.xml|#A4B2B2,FFFFFF</sprite>
 	</item>
@@ -2805,7 +2719,7 @@
 		image="weapon-arrow-poison.png"
 		name="Flecha (Envenenada)"
 		description="Uma flecha simples que foi envenenada."
-		effect="Dano +75"
+		attack="75"
 		type="equip-ammo"
 		weight="1"
 	/>
@@ -2813,7 +2727,7 @@
 		image="weapon-arrow-poison.png"
 		name="Flecha de Ferro (Envenenada)"
 		description="Uma resistente flecha feita de ferro que foi envenenada."
-		effect="Dano +100"
+		attack="100"
 		type="equip-ammo"
 		weight="1"
 	/>
@@ -2828,21 +2742,24 @@
 		image="use-food-snake-egg.png|W:#f0d8c0;R:#4a1808;G:#c04020"
 		name="Ovo de Escorpião"
 		description="Um ovo de casca dura e áspera. Algo arranha por dentro."
-		type="generic"
+		effect="Use para chamar um companheiro, que luta ao seu lado. Não se gasta."
+		type="usable"
 		weight="1"
 	/>
 	<item id="9017"
 		image="use-food-snake-egg.png|W:#d8d0e0;R:#201828;G:#6a4a8a"
 		name="Ovo de Morcego"
 		description="Um ovo escuro e frio, que parece fugir da luz."
-		type="generic"
+		effect="Use para chamar um companheiro, que luta ao seu lado. Não se gasta."
+		type="usable"
 		weight="1"
 	/>
 	<item id="9049"
 		image="use-food-snake-egg.png|W:#f8e8a0;R:#3a2810;G:#e0b020"
 		name="Ovo de Abelha"
 		description="Um ovo pequeno e morno. Lá dentro, algo zumbe."
-		type="generic"
+		effect="Use para chamar um companheiro, que luta ao seu lado. Não se gasta."
+		type="usable"
 		weight="1"
 	/>
 </items>
