@@ -58,6 +58,8 @@ func _init() -> void:
 		Registry.declareVar(ITEM_OvoMonstro.varExp(ITEM_OvoMonstro.classeDo(ovo)), Registry.VarScope.OWNER, 0, 0)
 	ItemUse.setup(useScripts)
 	Registry.declareVar(ITEM_ElixirSabedoria.EXP_VAR, Registry.VarScope.OWNER, 0, 0)
+	Registry.declareVar(Revanche.VAR, Registry.VarScope.SERVER, '')
+	PlayerServer.setupDeathPenalty(Revanche.perder)
 	Mob.setupReward(_recompensa)
 	Mob.setupServant(ITEM_OvoMonstro.preparar)
 	Mob.setupServantReward(_recompensaServo)
@@ -73,7 +75,7 @@ func _init() -> void:
 ## O que cada jogador ganha pela morte de um monstro (docs/combate.md,
 ## "Recompensa"): a exp do nível, dobrada enquanto dura o Elixir da Sabedoria,
 ## os Pontos de Monstro, as contagens do mobsQuest.tsv, a parte dos
-## companheiros dos ovos (docs/combate.md, "Servos") e a fúria.
+## companheiros dos ovos (docs/combate.md, "Servos"), a revanche e a fúria.
 func _recompensa(p: PlayerServer, mob: Mob, share: float) -> void:
 	var ganho := mob.expFor(share)
 	if p.getVar(ITEM_ElixirSabedoria.EXP_VAR) > 0:
@@ -89,10 +91,12 @@ func _recompensa(p: PlayerServer, mob: Mob, share: float) -> void:
 	for c in ITEM_OvoMonstro.companheiros(p): especies[c.mobClass] = true
 	@warning_ignore("integer_division")
 	for classe: int in especies: _expDoOvo(p, classe, ganho * ITEM_OvoMonstro.EXP_DO_DONO / 100)
+	Revanche.recuperar(p, mob)
 	_contarFuria(p, mob)
 
 ## Conta a morte para a fúria e, na sorte, chama o furioso. A contagem é de cada
 ## jogador, uma por espécie, e não é salva. O furioso não conta, nem quem não pode ficar em fúria.
+## A espécie furiosa que deve uma revanche não espera as FURIA_MORTES.
 func _contarFuria(p: PlayerServer, mob: Mob) -> void:
 	if mob.furious or not Mob.canBeFurious(mob.mobClass): return
 	var agora := Time.get_ticks_msec()
@@ -100,7 +104,8 @@ func _contarFuria(p: PlayerServer, mob: Mob) -> void:
 	var furia: Dictionary = especies.get_or_add(mob.mobClass, {'mortes': 0, 'ate': 0})
 	furia.mortes = 1 if agora > furia.ate else furia.mortes + 1
 	furia.ate = agora + FURIA_PAUSA
-	if furia.mortes < FURIA_MORTES or randi() % 100 >= FURIA_CHANCE: return
+	var lembra := -mob.mobClass in Revanche.pendentes(p)
+	if (furia.mortes < FURIA_MORTES and not lembra) or randi() % 100 >= FURIA_CHANCE: return
 	if not mob.map().furious(p, mob.mobClass): return
 	especies.erase(mob.mobClass)
 	p.message('Cuidado! %s em fúria!' % Registry.getMob(mob.mobClass).name)

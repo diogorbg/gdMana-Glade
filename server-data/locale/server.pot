@@ -4,10 +4,34 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: gdMana - Mana GlaDe\n"
+"Project-Id-Version: gdMana - Mana Glade\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
+
+#: server-data/npcs/cacador.gd:19
+msgid "Breno: No monster is holding anything of yours. Keep it up!"
+msgstr ""
+
+#: server-data/npcs/cacador.gd:21
+msgid "Breno: If one of them ever takes you down, come and see me. I can tell who is carrying other people's things."
+msgstr ""
+
+#: server-data/npcs/cacador.gd:25
+msgid "Breno: I have been following tracks out there. See who has what is yours."
+msgstr ""
+
+#: server-data/npcs/cacador.gd:27 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+msgid "Monster"
+msgstr ""
+
+#: server-data/npcs/cacador.gd:27 server-data/npcs/larneSimples.gd:83
+msgid "Exp"
+msgstr ""
+
+#: server-data/npcs/cacador.gd:37
+msgid "Furious %s"
+msgstr ""
 
 #: server-data/npcs/elmoSailors.gd:19
 msgid "Elmo"
@@ -167,10 +191,6 @@ msgstr ""
 
 #: server-data/npcs/larneSimples.gd:83
 msgid "Defense"
-msgstr ""
-
-#: server-data/npcs/larneSimples.gd:83
-msgid "Exp"
 msgstr ""
 
 #: server-data/npcs/larneSimples.gd:113
@@ -491,11 +511,11 @@ msgstr ""
 msgid "Cooldown (s)"
 msgstr ""
 
-#: server-data/npcs/items/ovoMonstro.gd:127
+#: server-data/npcs/items/ovoMonstro.gd:189
 msgid "%s reached level %d!"
 msgstr ""
 
-#: server-data/npcs/items/ovoMonstro.gd:133
+#: server-data/npcs/items/ovoMonstro.gd:195
 msgid "Only those who know Vinculum can call what is inside the egg."
 msgstr ""
 
@@ -656,10 +676,6 @@ msgid "Level and intelligence"
 msgstr ""
 
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
-msgid "Monster"
-msgstr ""
-
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
 msgid "Behavior"
 msgstr ""
 
@@ -699,30 +715,30 @@ msgstr ""
 msgid "Fred the Guide: Hey, you've been doing good, let me give you this."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:493
+#: addons/gdMana/server/scriptRes.gd:496
 msgid "Yes."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:493
+#: addons/gdMana/server/scriptRes.gd:496
 msgid "No."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:643
+#: addons/gdMana/server/scriptRes.gd:691
 msgid "ERROR - %s.'%s': %s state %s in %s"
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:644
+#: addons/gdMana/server/scriptRes.gd:692
 msgid "Please contact the staff for technical support."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:756
+#: addons/gdMana/server/scriptRes.gd:804
 msgid "Item"
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:756
+#: addons/gdMana/server/scriptRes.gd:804
 msgid "Amount"
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:757
+#: addons/gdMana/server/scriptRes.gd:805
 msgid "You have"
 msgstr ""

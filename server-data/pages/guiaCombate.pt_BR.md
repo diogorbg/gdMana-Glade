@@ -43,8 +43,10 @@ A sua chance contra cada monstro daqui está em [Monstros](page:guiaMonstros).
   contagem. Sentado (`X`), a vida e a mana voltam duas vezes mais rápido.
 - Comidas e bebidas curam na hora. Veja a [tabela](page:itens).
 - Quem morre volta com metade da vida.
-- Do nível 20 em diante, morrer também custa experiência: metade do que o nível
-  inteiro pede.
+- Do nível 20 em diante, o monstro que derruba você fica com 10% do seu GP e com
+  experiência: até 10% do que o nível inteiro pede. Vença um da mesma espécie, com pelo
+  menos metade do dano, e tudo volta. Se ele estava **em fúria**, vença um em fúria.
+- Não há prazo. O **Caçador Breno**, no hospital da vila, diz quem está com o quê.
 
 ---
 

@@ -14,6 +14,31 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Generator: Poedit 3.6\n"
 
+#: server-data/npcs/cacador.gd:19
+msgid "Breno: No monster is holding anything of yours. Keep it up!"
+msgstr "Breno: Nenhum monstro guarda nada seu. Continue assim!"
+
+#: server-data/npcs/cacador.gd:21
+msgid "Breno: If one of them ever takes you down, come and see me. I can tell who is carrying other people's things."
+msgstr "Breno: Se um dia um deles derrubar você, venha me ver. Eu sei reconhecer quem anda com as coisas dos outros."
+
+#: server-data/npcs/cacador.gd:25
+msgid "Breno: I have been following tracks out there. See who has what is yours."
+msgstr "Breno: Andei seguindo rastros por aí. Veja quem está com o que é seu."
+
+#: server-data/npcs/cacador.gd:27
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+msgid "Monster"
+msgstr "Monstro"
+
+#: server-data/npcs/cacador.gd:27 server-data/npcs/larneSimples.gd:83
+msgid "Exp"
+msgstr "Exp"
+
+#: server-data/npcs/cacador.gd:37
+msgid "Furious %s"
+msgstr "%s em fúria"
+
 #: server-data/npcs/elmoSailors.gd:19
 msgid "Elmo"
 msgstr "Elmo"
@@ -176,10 +201,6 @@ msgstr "Dano"
 #: server-data/npcs/larneSimples.gd:83
 msgid "Defense"
 msgstr "Defesa"
-
-#: server-data/npcs/larneSimples.gd:83
-msgid "Exp"
-msgstr "Exp"
 
 #: server-data/npcs/larneSimples.gd:113
 msgid "Put away"
@@ -507,11 +528,11 @@ msgstr "Alcance (tiles)"
 msgid "Cooldown (s)"
 msgstr "Recarga (s)"
 
-#: server-data/npcs/items/ovoMonstro.gd:127
+#: server-data/npcs/items/ovoMonstro.gd:189
 msgid "%s reached level %d!"
 msgstr "%s chegou ao nível %d!"
 
-#: server-data/npcs/items/ovoMonstro.gd:133
+#: server-data/npcs/items/ovoMonstro.gd:195
 msgid "Only those who know Vinculum can call what is inside the egg."
 msgstr "Só quem conhece o Vinculum consegue chamar o que há no ovo."
 
@@ -676,10 +697,6 @@ msgid "Level and intelligence"
 msgstr "Nível e inteligência"
 
 #: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
-msgid "Monster"
-msgstr "Monstro"
-
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
 msgid "Behavior"
 msgstr "Jeito"
 
@@ -719,31 +736,31 @@ msgstr "Fred o Guia: Eu queria lhe dar uma coisa, mas você não tem espaço par
 msgid "Fred the Guide: Hey, you've been doing good, let me give you this."
 msgstr "Fred o Guia: Hey, você está indo muito bem, deixe-me lhe dar isto."
 
-#: addons/gdMana/server/scriptRes.gd:493
+#: addons/gdMana/server/scriptRes.gd:496
 msgid "Yes."
 msgstr "Sim."
 
-#: addons/gdMana/server/scriptRes.gd:493
+#: addons/gdMana/server/scriptRes.gd:496
 msgid "No."
 msgstr "Não."
 
-#: addons/gdMana/server/scriptRes.gd:643
+#: addons/gdMana/server/scriptRes.gd:691
 msgid "ERROR - %s.'%s': %s state %s in %s"
 msgstr "ERRO - %s.'%s': %s estado %s em %s"
 
-#: addons/gdMana/server/scriptRes.gd:644
+#: addons/gdMana/server/scriptRes.gd:692
 msgid "Please contact the staff for technical support."
 msgstr "Entre em contato com a equipe para obter suporte técnico."
 
-#: addons/gdMana/server/scriptRes.gd:756
+#: addons/gdMana/server/scriptRes.gd:804
 msgid "Item"
 msgstr "Item"
 
-#: addons/gdMana/server/scriptRes.gd:756
+#: addons/gdMana/server/scriptRes.gd:804
 msgid "Amount"
 msgstr "Quantidade"
 
-#: addons/gdMana/server/scriptRes.gd:757
+#: addons/gdMana/server/scriptRes.gd:805
 msgid "You have"
 msgstr "Você tem"
 

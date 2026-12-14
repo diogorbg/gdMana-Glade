@@ -42,7 +42,12 @@ Your chance against each monster around here is in [Monsters](page:guiaMonstros)
   count. While sitting (`X`), HP and mana come back twice as fast.
 - Food and drinks heal instantly. See the [table](page:itens).
 - If you die, you come back with half your HP.
-- From level 20 on, dying also costs experience: half of what the whole level requires.
+- From level 20 on, the monster that takes you down keeps 10% of your GP and some
+  experience: up to 10% of what the whole level requires. Defeat one of the same species,
+  dealing at least half of the damage, and it all comes back. If it was **furious**, defeat
+  a furious one.
+- There is no time limit. **Caçador Breno**, the hunter at the village hospital, tells you
+  who has what.
 
 ---
 

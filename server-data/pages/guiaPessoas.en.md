@@ -16,6 +16,8 @@ come back from time to time, because the conversation may change.
 
 - **Camélia**, the nurse, heals the wounded and looks for what they have lost. It is free
   up to level 10, and costs 500 GP after that.
+- **Caçador Breno**, the hunter at the hospital, tells you which monsters have the
+  experience and GP you lost when you fell.
 - **Oráculo**, the oracle, gives hints about the village quests you haven't finished yet,
   for 300 GP.
 

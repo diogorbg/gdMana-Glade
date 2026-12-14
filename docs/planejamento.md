@@ -29,13 +29,7 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 ## Itens e personagem
 
 - [ ] **Peso:** o máximo (base + STR × 300; a base, 20000 no TMW-BR, como dado do jogo), a vida que não volta com metade dele, o item do chão que não cabe.
-- [ ] **Sacola da morte**, no lugar dos 50% da exp do nível (injustos quando o lag mata):
-	- O gdMana dá o mecanismo (a sacola no `toData` do `PlayerLife`, criada junto com a saída dos itens, para não duplicar), e o jogo decide o que cai num evento de morte (o `OnPCDieEvent`, pelo `runEvent`).
-	- Só o dono a vê e a pega (nem quem o matou no PvP); não é um `FloorItem`, que some em 120 s.
-	- Não cai o equipado nem os itens de quest (marcar no `items.tsv`); a moeda, numa porcentagem ou não; nada abaixo de um nível.
-	- Depois de 30 min (relógio real, `Time.get_unix_time_from_system()`), um NPC a resgata pelo preço de venda (ou uma fração), escolhendo os itens; sem dinheiro, nada se perde. Ele diz onde ela caiu, em vez de uma seta no minimapa.
-	- Uma sacola por vez: morrer de novo, ou num mapa sem volta (flag do mapa), manda a antiga ao NPC. Com o inventário cheio, pega o que cabe.
-	- Depois, a exp: diminuir para perto do ML (3,21%) ou trocar por uma fraqueza de alguns minutos (`scStart`).
+- [ ] **A revanche** (feita no lugar da sacola da morte: `docs/combate.md`, "A revanche"): o monstro raro, de evento ou de quest pode nunca dar a revanche. Se fizer falta, um NPC com uma arena: o monstro sem contagens, ovo, drops nem exp, a partir do dia seguinte à morte. Nada se perde sem o jogador aceitar.
 - [ ] Abas no cliente: as moedas (`ItemRes.Type.COIN`) e os itens de quest à parte, e o gold na interface. As Moedas de Cassino (503) já são moeda; falta escolher o que mais do TMW-BR vira moeda. Os itens só de quest já têm a coluna `trade` (`docs/dados.md`); falta decidir o Chapéu de Graduação (prêmio do Fred) e o Grimório Verde (o item de classe do druida).
 - [ ] Loja que cobra em outra moeda, como as do Hercules.
 - [ ] Equipamento: flechas, sprite da arma no ataque.

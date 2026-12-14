@@ -77,11 +77,21 @@ const DEATH_PENALTY_LEVEL := 20
 const DEATH_PENALTY_BASE := 5000
 const INVINCIBLE_TIME := 5000
 
+## O que o jogador perde ao morrer (regra do jogo, ver setupDeathPenalty).
+static var _deathPenalty := Callable()
+
+## Troca o que o jogador perde ao morrer: [param penalty] recebe (player, mob),
+## com o Mob que deu o golpe (null = um script, um efeito), antes do sinal died.
+## Sem ele (ou com Callable()), a exp do DEATH_PENALTY_BASE.
+##   PlayerServer.setupDeathPenalty(func(p, mob): if mob: p.baseExp = 0)
+static func setupDeathPenalty(penalty: Callable) -> void:
+	_deathPenalty = penalty
+
 ## O pc_damage do eAthena: o golpe de um monstro (ou de outro jogador) tira
-## `amount` da vida. Sem vida, o jogador morre (sinal died), e quem tem o nível
-## DEATH_PENALTY_LEVEL ou mais perde exp. O morto não leva dano.
+## `amount` da vida. Sem vida, o jogador morre (sinal died) e paga a penalidade
+## (setupDeathPenalty), que recebe o [param mob] do golpe. O morto não leva dano.
 ## Diferente de lá, não para o jogador: quem anda é o cliente.
-func takeDamage(amount: int) -> void:
+func takeDamage(amount: int, mob: Mob = null) -> void:
 	if isDead() or amount <= 0: return
 	stand()
 	# para no 0: o cliente não vê a vida negativa (statusChanged)
@@ -89,13 +99,14 @@ func takeDamage(amount: int) -> void:
 	if transformHpLeft > 0:
 		transformHpLeft -= amount
 		if transformHpLeft <= 0: monTransformEnd()
-	if hp <= 0: _die()
+	if hp <= 0: _die(mob)
 
 ## A parte da morte do pc_damage.
-func _die() -> void:
+func _die(mob: Mob = null) -> void:
 	hp = 0
 	stand()
-	if baseLevel >= DEATH_PENALTY_LEVEL:
+	if _deathPenalty.is_valid(): _deathPenalty.call(self, mob)
+	elif baseLevel >= DEATH_PENALTY_LEVEL:
 		var before := baseExp
 		# como no C, a conta é em double e corta para inteiro
 		baseExp = maxi(int(baseExp - nextBaseExp() * DEATH_PENALTY_BASE / 10000.0), 0)

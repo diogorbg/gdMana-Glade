@@ -471,7 +471,7 @@ func _attack() -> void:
 	var r := Battle.mobAttack(status, p, _othersOnPlayer(p))
 	lastHit = r['hit']
 	map().mobHitPlayer.emit(id, p, r['damage'], r['hit'], status.adelay)
-	p.takeDamage(r['damage'])
+	p.takeDamage(r['damage'], self)
 
 ## O golpe do servo: o dano conta para o dono (a exp, os drops, o evento), e o
 ## monstro revida no dono, e não no servo (o mob_damage do eAthena).

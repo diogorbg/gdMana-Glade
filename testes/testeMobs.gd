@@ -5,7 +5,7 @@ extends Node
 ## do db (os Pontos de Monstro, o mobsQuest.tsv e o Elixir da Sabedoria), a
 ## Verônica (que
 ## troca os pontos dos monstros), as cartolas do Miraj (o npcTalk) e a forma
-## de monstro (monTransform), os servos (summon), os ovos de monstro e a fúria. Termina com "N verificação(ões) ok" ou as falhas, e
+## de monstro (monTransform), os servos (summon), os ovos de monstro, a fúria e a revanche. Termina com "N verificação(ões) ok" ou as falhas, e
 ## sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeMobs.tscn
 
@@ -33,6 +33,12 @@ func _ready() -> void:
 	larne.npc = NPC_LarneSimples.new()
 	larne.position = Vector2(Vector2i(59, 77) * Map.TILE_SIZE)
 	map.add_child(larne)
+	# o Breno, que diz as revanches (fica na 007-4)
+	var breno := ScriptNode.new()
+	breno.name = 'cacador'
+	breno.npc = NPC_Cacador.new()
+	breno.position = Vector2(Vector2i(60, 77) * Map.TILE_SIZE)
+	map.add_child(breno)
 	add_child(map)
 	var mundo := WorldView.new()
 	mundo.npcTalked.connect(_npcFalou)
@@ -45,6 +51,7 @@ func _ready() -> void:
 	await _formaDeMonstro()
 	await _servos()
 	await _furia()
+	await _revanche()
 	print()
 	if falhas.is_empty():
 		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
@@ -859,6 +866,129 @@ func _furia() -> void:
 	_matar(bravo)
 	checa(TUFO not in p1.temp.furia, 'e ele não conta')
 	classe.mutationCount = mutacoes
+	await get_tree().process_frame
+
+# --- A revanche ----------------------------------------------------------------
+
+func _revanche() -> void:
+	print('\n== A revanche ==')
+	const GOLD := Enums.Item.gold
+	for p: PlayerServer in [p1, p2]:
+		if p.isDead(): p.respawn()
+		p.endInvincible()
+		p.percentHeal(100)
+		p.stopAttack()
+		p.items.erase(GOLD)
+	for m in map.servantsOf(p1): m.remove()
+	map.killMonster()
+	await get_tree().process_frame
+	var novo := func(classe: int) -> Mob: return map.monster(p1.cell.x, p1.cell.y, classe)[0]
+	var morrer := func(mob: Mob) -> void:
+		p1.takeDamage(p1.hp, mob)
+		p1.respawn()
+	var nivelAntes := p1.baseLevel
+	var tufo: Mob = novo.call(TUFO)
+
+	# abaixo do nível 20, e sem um monstro, não custa nada
+	p1.addItem(GOLD, 1005)
+	p1.baseLevel = Revanche.NIVEL - 1
+	p1.baseExp = 100
+	morrer.call(tufo)
+	checa(p1.baseExp == 100 and p1.countItem(GOLD) == 1005 and not Revanche.pendentes(p1), 'abaixo do nível 20, a morte não custa')
+	p1.baseLevel = 30
+	var pede := p1.nextBaseExp()
+	@warning_ignore("integer_division")
+	var parte := pede / 10
+	p1.baseExp = parte * 5
+	morrer.call(null)
+	p1.percentHeal(100)
+	p1.heal(-p1.hp)
+	p1.respawn()
+	checa(p1.baseExp == parte * 5 and p1.countItem(GOLD) == 1005 and not Revanche.pendentes(p1), 'sem um monstro, também não')
+
+	# as mortes se somam, só com o que havia
+	mensagens.p1.clear()
+	morrer.call(tufo)
+	checa(p1.baseExp == parte * 4 and p1.countItem(GOLD) == 905 and Revanche.pendentes(p1) == {TUFO: [parte, 100]}, 'o Tufo fica com 10%% da exp e do gold (%s)' % Revanche.pendentes(p1))
+	checa(mensagens.p1 == PackedStringArray(['Tufo ficou com %d de exp e 100 GP. Vença-o para recuperar!' % parte]), 'e avisa: %s' % mensagens.p1)
+	p1.baseExp = 7
+	morrer.call(tufo)
+	checa(p1.baseExp == 0 and p1.baseLevel == 30 and Revanche.pendentes(p1) == {TUFO: [parte + 7, 190]}, 'a segunda soma, e só o que havia de exp')
+	p1.percentHeal(100)
+	var verme: Mob = novo.call(VERME)
+	morrer.call(verme)
+	checa(Revanche.pendentes(p1).size() == 2 and VERME in Revanche.pendentes(p1), 'cada espécie guarda a sua parte')
+
+	# salva
+	var lido := PlayerServer.new()
+	checa(lido.fromData(str_to_var(var_to_str(p1.toData()))) and Revanche.pendentes(lido) == Revanche.pendentes(p1), 'e vai no save')
+	lido.free()
+
+	# o golpe do monstro diz quem é
+	var bravo := map.furious(p1, TUFO)
+	p1.hp = 1
+	p1.addItem(GOLD, 1000)
+	for i in 200:
+		if p1.isDead(): break
+		p1.endInvincible()
+		bravo.cell = p1.cell
+		bravo.target = p1
+		bravo._attack()
+	checa(p1.isDead() and -TUFO in Revanche.pendentes(p1) and Revanche.pendentes(p1)[TUFO] == [parte + 7, 190], 'o golpe do furioso conta à parte (%s)' % Revanche.pendentes(p1))
+	checa(mensagens.p1[-1].begins_with('Tufo em fúria ficou com '), 'com o nome dele: %s' % mensagens.p1[-1])
+	p1.respawn()
+	p1.percentHeal(100)
+
+	# o Breno só informa
+	var antes := p1.getVar(Revanche.VAR) as String
+	var sim := await p1.simulate('cacador')
+	checa(sim.ok and _pagina(sim).contains('Furious Tufo') and _pagina(sim).contains('| %d | 190 |' % (parte + 7)) and p1.getVar(Revanche.VAR) == antes, 'o Breno diz quem está com o quê')
+	sim = await p2.simulate('cacador')
+	checa(sim.ok and not _pagina(sim), 'sem revanche, ele não abre a página')
+
+	# a vitória
+	p1.baseExp = 0
+	var gold := p1.countItem(GOLD)
+	tufo.takeDamage(p2, ceili(tufo.status.hp * 0.6))
+	_matar(tufo)
+	checa(TUFO in Revanche.pendentes(p1) and mensagens.p1[-1].begins_with('A revanche não valeu'), 'com menos de metade do dano, não vale')
+	tufo = novo.call(TUFO)
+	var ganho := tufo.expFor(1.0)
+	_matar(tufo)
+	checa(TUFO not in Revanche.pendentes(p1) and -TUFO in Revanche.pendentes(p1) and VERME in Revanche.pendentes(p1), 'vencer o comum acerta só a revanche dele')
+	checa(p1.countItem(GOLD) == gold + 190 and p1.baseExp >= parte + 7 + ganho, 'e devolve a exp e o gold')
+	checa('Revanche! Você recuperou %d de exp e 190 GP.' % (parte + 7) in mensagens.p1, 'com o aviso')
+	gold = p1.countItem(GOLD)
+	_matar(novo.call(TUFO))
+	checa(p1.countItem(GOLD) == gold, 'uma vez só')
+
+	# o furioso lembra: vem antes das FURIA_MORTES
+	var vezes := 0
+	for i in 20:
+		p1.temp.erase('furia')
+		for n in GameDb.FURIA_MORTES - 1: _matar(novo.call(TUFO))
+		if _emFuria():
+			vezes += 1
+			if vezes == 1: _matar(_emFuria())
+			break
+	checa(vezes == 1 and -TUFO not in Revanche.pendentes(p1), 'o furioso que deve a revanche vem antes, e vencê-lo a acerta')
+
+	# a exp de vários níveis volta inteira, e o gold que não cabe fica
+	p1.baseLevel = 30
+	p1.baseExp = 0
+	var tudo := p1.nextBaseExp() + PlayerServer.expTable[30] + PlayerServer.expTable[31] + 5
+	p1.items[GOLD] = Registry.getItem(GOLD).maxStack() - 10
+	p1.setVar(Revanche.VAR, var_to_str({VERME: [tudo, 25]}))
+	verme = novo.call(VERME)
+	ganho = verme.expFor(1.0)
+	_matar(verme)
+	checa(p1.baseLevel == 33 and p1.baseExp == 5 + ganho, 'a exp de três níveis volta inteira (nível %d, %d)' % [p1.baseLevel, p1.baseExp])
+	checa(p1.countItem(GOLD) == Registry.getItem(GOLD).maxStack() and Revanche.pendentes(p1) == {VERME: [0, 15]}, 'o gold que não cabe continua com ele')
+	p1.setVar(Revanche.VAR, '')
+	p1.items.erase(GOLD)
+	p1.baseLevel = nivelAntes
+	p1.baseExp = 0
+	map.killMonster()
 	await get_tree().process_frame
 
 func _emFuria() -> Mob:
