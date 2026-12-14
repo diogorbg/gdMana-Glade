@@ -20,8 +20,9 @@ const EMIT_EVERY := 2
 const MAX_PARTICLES := 400
 ## Os passos que um quadro lento recupera; o resto do atraso se perde.
 const MAX_STEPS := 10
-## Até quantos pixels fora da tela o efeito continua andando.
-const MARGIN := 320.0
+## Até quantos pixels fora da tela o efeito continua andando: o alcance do maior
+## (a aura do soulmenhir, uns 170) e uma folga. Maior, só gasta processador.
+const MARGIN := 192.0
 
 ## As propriedades do <emitter>: o nome no XML → [a variável do Emitter, o valor
 ## de quem não a tem]. "randomnes" é erro antigo do TMW, que os XML usam.
