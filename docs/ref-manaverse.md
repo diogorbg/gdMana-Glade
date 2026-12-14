@@ -39,6 +39,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | o corpo é do cliente | idem | o servidor tira o monstro na hora; o cliente o mostra até o tempo acabar |
 | o `TmwMob` morto sai da cena (`TmwWorld._showDeath`) | `actormanager.cpp:957` `ActorManager::logic` (o `delete actor` do `mDeleteActors`, `:1008`) | o ser morto é apagado; ao renascer, o servidor o manda de novo e o cliente cria outro |
 | `TmwSpeech` (o `npcTalk` e o chat de perto) | `being/being.cpp:575` `Being::setSpeech`, as constantes em `:155` | 2 s + 30 ms por letra (o texto de 200 letras ou mais, 2 s), o texto sobre a cabeça (`TEXT_OVERHEAD`, `:2465`) | o balão (`NAME_IN_BUBBLE`), o corte em `mConfLineLim` e os links `[@@...]` |
+| `TmwEmote` | `resources/db/emotedb.cpp:78` `EmoteDB::loadXmlFile`; `being/being.cpp:4892` `Being::setEmote`, `:2401` `drawEmotion` | o `emotes.xml` (`id`, `sprite`, `variant`, `time` em ticks de 10 ms, 500 sem ele) | o `effect` e o `particlefx`; lá, a altura é fixa (aqui, o alto dos sprites) |
 
 ## Item no chão (`addons/manaGlade/tmwFloorItem.gd`, `tmwControl.gd`)
 

@@ -108,13 +108,23 @@ O monstro que luta por um jogador: o `summon` do Hercules (também no `useScript
 	- **Status:** a vida, o ataque, a defesa (`def`) e a destreza vão em linha reta do da classe, no nível dela, até o do `mobsDruida.tsv`, no `nivelMax`; o `atk1` segue a proporção do `atk2`. Esses ficam sem as mutações, que valem nos outros atributos e nos de coluna vazia, que não evoluem. O `LV` é o do companheiro, e o acerto é a destreza mais o nível. Hoje, a vida 2,5x e o ataque 4x, a defesa igual e a destreza no nível máximo: a abelha 35 tem vida 125, ataque 20-40 e acerto 70. Ao crescer, a vida ganha o que o máximo ganhou. `ITEM_OvoMonstro.atributo(classe, lv, stat)` dá o valor sem um monstro, e `progresso(classe, exp)`, a % do próximo nível.
 	- **O Larne** (`server-data/npcs/larneSimples.gd`), para quem tem o Grimorium Verde, mostra numa página (`companheiros.*.md`) cada ovo do jogador: o nível (e o máximo), a vida, o dano, a defesa, a % do próximo nível e, com o Vinculum, o link que o chama ou guarda (o mesmo que usar o ovo; a página volta atualizada), além do nível do Vinculum.
 
+## O monstro em fúria
+
+O desafio para quem fica muito tempo no mesmo monstro (sobretudo no automático). É um estado do `Mob`, e não outra classe: o Tufo em fúria continua sendo o 1020, com os drops, as contagens de caça e a forma de monstro dele.
+
+- **`map.furious(prey, classe, ms := FURIOUS_TIME)`** (gdMana): um monstro temporário (`Mob.furious`) que só persegue o jogador `prey`, por 2 minutos. Nasce de 5 a 7 tiles dele, num tile de onde o alcança sem uma volta grande (`Map.FURIOUS_RADIUS`). Devolve `null` sem um tile assim, ou se o jogador já tem um atrás dele. A classe que não anda ou não ataca é erro (`Mob.canBeFurious`).
+- **IA** (`_thinkFurious`): não troca de alvo, nem por quem bate nele, e não desiste pela distância. Sem caminho, tenta de novo em 3 a 6 s. Não dorme. Some (`remove`, sem exp nem drops) quando o tempo acaba ou o `prey` morre ou sai do mapa. Qualquer jogador pode matá-lo.
+- **Ajuste do jogo:** `Mob.setupFurious(func(mob))` muda o `mob.status` ao nascer, antes do `mobSpawned`, como o `setupServant`. Sem gancho, o status da classe.
+- **No jogo** (`GameDb`, as constantes `FURIA_*`): cada jogador conta as mortes seguidas da mesma espécie (na recompensa, então também as que ele só ajudou a matar); outra espécie, ou 2 minutos sem matar, recomeça. O furioso e quem não pode ficar em fúria (a Colmeia) não contam nem interrompem. A partir da 30ª, cada morte tem 5% de chance de chamar o furioso, com um aviso, e a contagem recomeça. A contagem fica no `player.temp` e não é salva. Ele tem 3x a vida, 2,5x o ataque e 4x a exp, 30 a mais de destreza, e anda a 200 ms por tile (ou no passo da classe, se for mais rápido). O nível do jogador não conta: num mapa fraco, ele continua fraco.
+- **No cliente:** o nome com "em fúria", o tom avermelhado e o emote de raiva ao aparecer (`docs/cliente-tmwBr.md`, "Seres").
+
 ## Status do monstro (`MobStatus`)
 
 O `mob_init`: os atributos da classe com as mutações sorteadas ao nascer (`mutationCount`/`mutationStrength`, o `mob_mutate`, que também mexe no `xpBonus`), a vida (nasce cheia) e os `battle_get_*` de monstro (`hit`, `flee`, `flee2`, `critical`, `baseAtk`, `def2`, `adelay`...), com os nomes do `PlayerServer`. Como no original (`unsigned short`), o atributo acima de 65535 dá a volta. `baseStat(s)`: o atributo da classe, sem as mutações (`MobStatus.baseOf(mobRes, s)`, sem um monstro). `recalc()`: refaz os `battle_get_*` depois de mudar os `stats` (a vida fica).
 
 ## O que o cliente sabe
 
-O cliente não lê os `Mob`. O `map.mobList()` dá os vivos (com um jogador, só os que ele vê), cada um como `{'id', 'mobClass', 'cell', 'speed', 'path', 'aggressive', 'master'}` (`path`: os tiles que faltam do caminho atual; `aggressive`: ataca quem chega perto; `master`: o nome do dono do servo, `''` no selvagem; os dois são extras do gdMana, que o servidor do TMW não manda). Depois, os sinais do `Map`, que chegam ao cliente pelo `player.world` (`docs/gdmana.md`, "O que o cliente vê"; lá o jogador vai pelo nome):
+O cliente não lê os `Mob`. O `map.mobList()` dá os vivos (com um jogador, só os que ele vê), cada um como `{'id', 'mobClass', 'cell', 'speed', 'path', 'aggressive', 'master', 'furious'}` (`path`: os tiles que faltam do caminho atual; `aggressive`: ataca quem chega perto; `master`: o nome do dono do servo, `''` no selvagem; `furious`: "O monstro em fúria"; os três são extras do gdMana, que o servidor do TMW não manda). Depois, os sinais do `Map`, que chegam ao cliente pelo `player.world` (`docs/gdmana.md`, "O que o cliente vê"; lá o jogador vai pelo nome):
 
 - `mobSpawned(info)`: nasceu ou renasceu (o mesmo dicionário). O cliente recebe também o `showMob` de quem chega perto e o `hideMob` de quem se afasta, que não são sinais do `Map`.
 - `mobWalked(mobId, path)`: o caminho novo, a partir do próximo tile (com um tile só, ele para nele).

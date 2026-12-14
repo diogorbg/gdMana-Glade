@@ -48,6 +48,8 @@ var hovered := false:
 var _label: Label
 ## A fala sobre a cabeça (ver [method say]).
 var _speech: TmwSpeech
+## O emote sobre a cabeça (ver [method emote]).
+var _emote: TmwEmote
 var _area: Area2D
 var _hovered := false
 ## Os efeitos de partículas do ser (o particlefx dos XML; ver _addEffects).
@@ -137,6 +139,15 @@ func say(text: String) -> void:
 		add_child(_speech)
 		_speech.place(_rect.position.y)
 	_speech.say(text)
+
+
+## Mostra o emote [param id] (do emotes.xml) sobre a cabeça.
+func emote(id: int) -> void:
+	if not _emote:
+		_emote = TmwEmote.new()
+		add_child(_emote)
+		_emote.place(_rect.position.y)
+	_emote.showEmote(id)
 
 
 ## A marca de seleção, atrás dos sprites (o _draw do nó vem antes dos filhos).

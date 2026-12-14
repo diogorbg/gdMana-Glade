@@ -18,10 +18,15 @@ var mobId := 0
 ## Velocidade em pixels por segundo (no mob_db, a velocidade é em ms por tile).
 @export var speed := 32.0 / 0.15
 
+## Em fúria: os sprites ficam avermelhados. Antes de entrar na cena.
+var furious := false
+
 ## Direção do sprite: down, left, up ou right.
 var direction := 'down'
 
 const MONSTERS_XML := 'monsters.xml'
+## O tom dos sprites de quem está em fúria.
+const FURIOUS_COLOR := Color(1.0, 0.55, 0.5)
 
 ## classe → {name, sprites: [[xml, tinta, variante], ...], effects: [xml, ...]} (lido uma vez)
 static var _db: Dictionary[int, Dictionary] = {}
@@ -129,6 +134,7 @@ func corpse() -> Node2D:
 		copy.xmlPath = s.xmlPath
 		copy.action = 'dead'
 		copy.direction = direction
+		copy.modulate = s.modulate
 		node.add_child(copy)
 	return node
 
@@ -155,6 +161,8 @@ func _ready() -> void:
 		s.variant = entry[2]
 		s.dye = entry[1]
 		s.xmlPath = entry[0]
+		if furious:
+			s.modulate = FURIOUS_COLOR
 		add_child(s)
 		_sprites.append(s)
 		rect = rect.merge(s.frameRect()) if rect.has_area() else s.frameRect()

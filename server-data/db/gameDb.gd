@@ -17,6 +17,20 @@ var useScripts: Dictionary[Enums.Item, Script] = {
 const EXP_POR_PONTO := 7
 const PONTOS_MAX := 100
 
+## A fúria (docs/combate.md, "O monstro em fúria"): a partir de FURIA_MORTES
+## mortes seguidas da mesma espécie, com até FURIA_PAUSA ms entre elas, cada uma
+## tem FURIA_CHANCE % de chamar o furioso.
+const FURIA_MORTES := 30
+const FURIA_CHANCE := 5
+const FURIA_PAUSA := 120000
+## O status dele: a vida, o ataque e a exp vezes isto, a destreza mais isto e,
+## no máximo, estes ms por tile (o jogador anda a 150).
+const FURIA_VIDA := 3
+const FURIA_ATAQUE := 2.5
+const FURIA_EXP := 4
+const FURIA_DESTREZA := 30
+const FURIA_PASSO := 200
+
 ## As linhas do mobsQuest.tsv pela classe do monstro: {quest, states, counter,
 ## count, aviso, map}.
 var _mobsQuest: Dictionary[int, Array] = {}
@@ -47,6 +61,7 @@ func _init() -> void:
 	Mob.setupReward(_recompensa)
 	Mob.setupServant(ITEM_OvoMonstro.preparar)
 	Mob.setupServantReward(_recompensaServo)
+	Mob.setupFurious(_prepararFuria)
 	# a exp de cada nível e os pontos de atributo, os do TMW-BR (db/ do eAthena)
 	PlayerServer.setupLevels('res://server-data/db/exp.txt', 'res://server-data/db/statpoint.txt')
 	# As falas dos NPCs (server-data/locale) e, para o getItemName(), os nomes dos
@@ -57,8 +72,8 @@ func _init() -> void:
 
 ## O que cada jogador ganha pela morte de um monstro (docs/combate.md,
 ## "Recompensa"): a exp do nível, dobrada enquanto dura o Elixir da Sabedoria,
-## os Pontos de Monstro, as contagens do mobsQuest.tsv e a parte dos
-## companheiros dos ovos (docs/combate.md, "Servos").
+## os Pontos de Monstro, as contagens do mobsQuest.tsv, a parte dos
+## companheiros dos ovos (docs/combate.md, "Servos") e a fúria.
 func _recompensa(p: PlayerServer, mob: Mob, share: float) -> void:
 	var ganho := mob.expFor(share)
 	if p.getVar(ITEM_ElixirSabedoria.EXP_VAR) > 0:
@@ -74,6 +89,33 @@ func _recompensa(p: PlayerServer, mob: Mob, share: float) -> void:
 	for c in ITEM_OvoMonstro.companheiros(p): especies[c.mobClass] = true
 	@warning_ignore("integer_division")
 	for classe: int in especies: _expDoOvo(p, classe, ganho * ITEM_OvoMonstro.EXP_DO_DONO / 100)
+	_contarFuria(p, mob)
+
+## Conta a morte para a fúria e, na sorte, chama o furioso. A contagem é de cada
+## jogador e não é salva. O furioso não conta, nem quem não pode ficar em fúria.
+func _contarFuria(p: PlayerServer, mob: Mob) -> void:
+	if mob.furious or not Mob.canBeFurious(mob.mobClass): return
+	var agora := Time.get_ticks_msec()
+	var furia: Dictionary = p.temp.get('furia', {})
+	if furia.get('classe') != mob.mobClass or agora > furia.ate: furia = {'classe': mob.mobClass, 'mortes': 0}
+	furia.mortes += 1
+	furia.ate = agora + FURIA_PAUSA
+	p.temp['furia'] = furia
+	if furia.mortes < FURIA_MORTES or randi() % 100 >= FURIA_CHANCE: return
+	if not mob.map().furious(p, mob.mobClass): return
+	p.temp.erase('furia')
+	p.message('Cuidado! %s em fúria!' % Registry.getMob(mob.mobClass).name)
+
+func _prepararFuria(mob: Mob) -> void:
+	var st := mob.status
+	st.stats[MobStatus.Stat.MAX_HP] *= FURIA_VIDA
+	st.stats[MobStatus.Stat.ATK1] = roundi(st.atk1 * FURIA_ATAQUE)
+	st.stats[MobStatus.Stat.ATK2] = roundi(st.atk2 * FURIA_ATAQUE)
+	st.stats[MobStatus.Stat.DEX] += FURIA_DESTREZA
+	st.stats[MobStatus.Stat.SPEED] = mini(st.speed, FURIA_PASSO)
+	st.xpBonus *= FURIA_EXP
+	st.recalc()
+	st.hp = st.maxHp
 
 ## O companheiro dos ovos ganha a exp da parte dele no dano (o dono ganha a
 ## dele também, no _recompensa).

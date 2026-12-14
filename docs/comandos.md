@@ -106,6 +106,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `changeItems(take, give)` | Troca: tira `take` e dá `give`, ou nada, se falta algo de `take` (o que não cabe cai no chão, como no `addItem`). Ex.: `changeItems({Item.croconut: 1}, {Item.halfCroconut: 2})`. |
 | `checkItems(take, give)` | Os mesmos argumentos do `changeItems`, só confere se a troca é possível (e se `give` cabe). |
 | `player.getVar(nome)` / `player.setVar(nome, valor)` / `Registry.declareVar(nome, escopo, padrão, mín, máx)` | Variável do jogador declarada (int ou String, com limites), salva e mandada ao cliente conforme o escopo (`SERVER`, `OWNER`, `PUBLIC`); avisa pelo `varChanged` (`docs/gdmana.md`, "Personagem"). |
+| `map.furious(player, classe, ms)` | Um monstro em fúria, que só persegue esse jogador (`docs/combate.md`, "O monstro em fúria"). |
 | `player.fitItems(give, take)` | Se os itens cabem no inventário (espaços e máximo da pilha): `OKAY`, `INV_FULL` ou `STACK_FULL`. |
 | `questStateError(Quest.x)` | Estado de quest inesperado: avisa o jogador e registra o erro com a linha do NPC. |
 | `warning(msg)` | Aviso com arquivo e linha do script do NPC. |

@@ -42,6 +42,8 @@ const DROP_DELAY := 500
 ## mais (ou sem caminho), reaparece ao lado dele.
 const FOLLOW_RANGE := 2
 const TELEPORT_RANGE := MapGrid.AREA_SIZE
+## O chase de quem está em fúria: a distância não o faz desistir.
+const FURIOUS_CHASE := 1 << 16
 
 static var _nextId := 1
 ## O que cada jogador ganha pela morte (regra do jogo, ver setupReward).
@@ -50,6 +52,8 @@ static var _reward := Callable()
 static var _servant := Callable()
 ## O que cada servo ganha pela morte (regra do jogo, ver setupServantReward).
 static var _servantReward := Callable()
+## Ajusta o status de quem nasce em fúria (regra do jogo, ver setupFurious).
+static var _furious := Callable()
 
 var id := 0
 var spawn: MobSpawnNode
@@ -66,6 +70,10 @@ var event: Array = []
 ## (Time.get_ticks_msec; 0 = nunca). Ver Map.summon.
 var master: PlayerServer
 var endsAt := 0
+## Em fúria: só persegue o prey, e some quando ele morre ou sai do mapa, ou no
+## endsAt. Ver Map.furious.
+var furious := false
+var prey: PlayerServer
 ## Os jogadores que o veem (só a MapArea muda).
 var viewers: Array[PlayerServer] = []
 
@@ -133,7 +141,13 @@ static func eventOf(e: Callable) -> Array:
 ## O que o cliente recebe (ver Map.mobList).
 func info() -> Dictionary:
 	return {'id': id, 'mobClass': spawn.mobClass, 'cell': cell, 'speed': status.speed, 'path': _path.duplicate(),
-		'aggressive': status.mode & MobRes.Mode.AGGRESSIVE != 0, 'master': master.playerName if master else ''}
+		'aggressive': furious or status.mode & MobRes.Mode.AGGRESSIVE != 0, 'master': master.playerName if master else '',
+		'furious': furious}
+
+## Se a classe pode ficar em fúria: só quem anda e ataca.
+static func canBeFurious(mobClass: int) -> bool:
+	var res := Registry.getMob(mobClass)
+	return res != null and res.mode & MobRes.Mode.CAN_MOVE != 0 and res.mode & MobRes.Mode.CAN_ATTACK != 0
 
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_msec()
@@ -157,9 +171,10 @@ func _process(_delta: float) -> void:
 func isAsleep() -> bool: return _asleep
 
 ## Antes, ele acaba o que começou: o caminho, a perseguição, o revide, o
-## renascimento. O servo não dorme: é ele quem vê que o dono saiu.
+## renascimento. O servo e o furioso não dormem: são eles que veem que o dono
+## (ou o alvo) saiu.
 func _canSleep() -> bool:
-	return viewers.is_empty() and not master and not target and not isWalking() \
+	return viewers.is_empty() and not master and not furious and not target and not isWalking() \
 		and not (attackedBy and status.mode)
 
 func _sleep() -> void:
@@ -196,6 +211,10 @@ func _spawn(firstWalk: int) -> void:
 	_thinkAt = now + randi() % THINK_INTERVAL
 	_nextWalkAt = now + firstWalk if status.mode & MobRes.Mode.CAN_MOVE else -1
 	if master and _servant.is_valid(): _servant.call(self)
+	if furious:
+		target = prey
+		chase = FURIOUS_CHASE
+		if _furious.is_valid(): _furious.call(self)
 	map().mobSpawned.emit(info())
 
 ## Como o mob_spawn do tmwa: x - xs / 2 mais um sorteio de 0 a xs (até 50
@@ -270,6 +289,9 @@ func _think(now: int) -> void:
 	if master:
 		_thinkServant(now)
 		return
+	if furious:
+		_thinkFurious(now)
+		return
 	if not status.mode & MobRes.Mode.CAN_ATTACK: target = null
 	_retaliate()
 	if not target and status.mode & MobRes.Mode.AGGRESSIVE: _search()
@@ -319,6 +341,15 @@ func _thinkServant(now: int) -> void:
 		_followTarget(now)
 	elif status.mode & MobRes.Mode.CAN_MOVE and now >= canMoveAt:
 		_followMaster(now)
+
+## O furioso (docs/combate.md, "O monstro em fúria"): só vê o prey, quem quer que
+## bata nele. Sem caminho, tenta de novo depois da espera do _unlockTarget.
+func _thinkFurious(now: int) -> void:
+	if now >= endsAt or not _onMap(prey) or prey.isDead():
+		remove()
+		return
+	if not target and now >= _nextWalkAt: target = prey
+	if target: _followTarget(now)
 
 ## O alvo do servo: o do dono, senão o atual, senão o mais perto dos que
 ## atacam o dono, a menos de VIEW_RANGE tiles.
@@ -555,6 +586,12 @@ static func setupReward(reward: Callable) -> void:
 ##   Mob.setupServant(func(mob): mob.status.stats[MobStatus.Stat.SPEED] = 150)
 static func setupServant(prepare: Callable) -> void:
 	_servant = prepare
+
+## Troca o ajuste do status de cada monstro em fúria, ao nascer e antes do cliente
+## o ver (docs/combate.md, "O monstro em fúria"): [param prepare] recebe o Mob.
+## Sem ele, o status da classe.
+static func setupFurious(prepare: Callable) -> void:
+	_furious = prepare
 
 ## Troca o que cada servo ganha pela morte de um monstro, além do que o dono
 ## ganha pelo dano dele (docs/combate.md, "Servos"): [param reward] recebe

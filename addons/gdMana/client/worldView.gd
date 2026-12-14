@@ -47,8 +47,8 @@ var mapId := ''
 var npcs: Dictionary[String, Dictionary] = {}
 # Dos monstros, dos itens e dos jogadores, só os que estão perto.
 ## Os monstros vivos, pelo id: {id, mobClass, cell, speed, path, aggressive,
-## master}. O cell é o do último aviso de nascer; o path, o do último caminho.
-## O aggressive e o master (o dono do servo; '' = selvagem) são do gdMana: o
+## master, furious}. O cell é o do último aviso de nascer; o path, o do último caminho.
+## O aggressive, o master (o dono do servo; '' = selvagem) e o furious são do gdMana: o
 ## servidor do TMW não manda. Já o hp, o maxHp e o attackRange, que ele manda,
 ## são opcionais: o gdMana não os põe.
 var mobs: Dictionary[int, Dictionary] = {}

@@ -5,7 +5,7 @@ extends Node
 ## do db (os Pontos de Monstro, o mobsQuest.tsv e o Elixir da Sabedoria), a
 ## Verônica (que
 ## troca os pontos dos monstros), as cartolas do Miraj (o npcTalk) e a forma
-## de monstro (monTransform), os servos (summon) e os ovos de monstro. Termina com "N verificação(ões) ok" ou as falhas, e
+## de monstro (monTransform), os servos (summon), os ovos de monstro e a fúria. Termina com "N verificação(ões) ok" ou as falhas, e
 ## sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeMobs.tscn
 
@@ -44,6 +44,7 @@ func _ready() -> void:
 	await _cartolas()
 	await _formaDeMonstro()
 	await _servos()
+	await _furia()
 	print()
 	if falhas.is_empty():
 		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
@@ -770,6 +771,93 @@ func _larne() -> void:
 	p1.setSkill(Enums.Skill.druida, 0)
 
 ## O companheiro (servo sem tempo) do p1 da classe [param classe], ou null.
+# --- O monstro em fúria -------------------------------------------------------
+
+const TUFO := 1020
+const COLMEIA := 1337
+
+func _furia() -> void:
+	print('\n== O monstro em fúria ==')
+	for p: PlayerServer in [p1, p2]:
+		if p.isDead(): p.respawn()
+		p.endInvincible()
+		p.percentHeal(100)
+		p.stopAttack()
+	for m in map.servantsOf(p1): m.remove()
+	map.killMonster()
+	await get_tree().process_frame
+
+	var bravo := map.furious(p1, TUFO)
+	checa(bravo != null and bravo.furious and bravo.target == p1 and Map.distance(bravo.cell, p1.cell) in [5, 6, 7], 'nasce perto do p1, atrás dele')
+	var info := _infoDe(bravo.id)
+	checa(info.furious and info.aggressive and info.mobClass == TUFO, 'o cliente sabe, e a classe é a mesma')
+	var st := bravo.status
+	checa(st.maxHp > 1000 and st.hp == st.maxHp and st.atk2 > 15 and st.dexterity > 35 and st.hit == st.dexterity + st.level,
+		'mais vida (%d), ataque (%d) e destreza (%d)' % [st.maxHp, st.atk2, st.dexterity])
+	checa(st.speed <= GameDb.FURIA_PASSO, 'e mais rápido (%d ms por tile)' % st.speed)
+	checa(map.furious(p1, TUFO) == null, 'um por jogador')
+	ErrosEsperados.inicio()
+	checa(map.furious(p1, COLMEIA) == null and map.furious(null, TUFO) == null, 'quem não anda não fica em fúria, e sem alvo também não')
+	checa(ErrosEsperados.fim(['não anda ou não ataca', 'o alvo precisa estar neste mapa']), 'e avisa')
+
+	# ele alcança e golpeia o p1, mesmo com o p2 batendo nele
+	bravo.takeDamage(p2, 1)
+	var golpeados := {}
+	var golpe := func(id: int, p: PlayerServer, _d: int, _h: Battle.Hit, _ms: int) -> void:
+		if id == bravo.id: golpeados[p] = true
+	map.mobHitPlayer.connect(golpe)
+	for i in 100:
+		await get_tree().create_timer(0.1).timeout
+		if golpeados: break
+	map.mobHitPlayer.disconnect(golpe)
+	checa(golpeados.keys() == [p1] and bravo.target == p1, 'alcança e golpeia o p1, e não quem bateu nele')
+
+	# longe, o comum desistiria
+	var aqui := p1.cell
+	for i in 200:
+		p1.cell = map.randomFreeCell()
+		if Map.distance(p1.cell, bravo.cell) > Mob.CHASE_MAX and map.findPath(bravo.cell, p1.cell)[-1] == p1.cell: break
+	bravo._think(Time.get_ticks_msec())
+	checa(bravo.target == p1 and Map.distance(p1.cell, bravo.cell) > Mob.CHASE_MAX, 'a distância não o faz desistir (%d tiles)' % Map.distance(p1.cell, bravo.cell))
+	p1.cell = aqui
+	p1.takeDamage(p1.hp)
+	await get_tree().create_timer(0.3).timeout
+	checa(not is_instance_valid(bravo), 'a morte do p1 acaba com ele')
+	p1.respawn()
+	map.furious(p1, TUFO, 50)
+	await get_tree().create_timer(0.3).timeout
+	checa(_emFuria() == null, 'e o tempo também')
+
+	# a contagem (GameDb)
+	p1.temp.erase('furia')
+	for i in 10: _matar(map.monster(p1.cell.x, p1.cell.y, TUFO)[0])
+	checa(p1.temp.furia.mortes == 10, '10 mortes seguidas contam')
+	_matar(map.monster(p1.cell.x, p1.cell.y, COLMEIA)[0])
+	checa(p1.temp.furia.mortes == 10, 'quem não pode ficar em fúria não interrompe')
+	_matar(map.monster(p1.cell.x, p1.cell.y, VERME)[0])
+	checa(p1.temp.furia.mortes == 1 and p1.temp.furia.classe == VERME, 'outra espécie recomeça')
+	p1.temp.furia.ate = 0
+	_matar(map.monster(p1.cell.x, p1.cell.y, VERME)[0])
+	checa(p1.temp.furia.mortes == 1, 'a pausa longa também')
+	mensagens.p1.clear()
+	var mortes := 0
+	while mortes < 1000 and not _emFuria():
+		_matar(map.monster(p1.cell.x, p1.cell.y, TUFO)[0])
+		mortes += 1
+	bravo = _emFuria()
+	checa(bravo != null and bravo.prey == p1 and mortes >= GameDb.FURIA_MORTES, 'o furioso vem depois de %d mortes' % mortes)
+	checa('Cuidado! Tufo em fúria!' in mensagens.p1 and not p1.temp.has('furia'), 'com o aviso, e a contagem recomeça')
+	var comum: Mob = map.monster(p1.cell.x, p1.cell.y, TUFO)[0]
+	checa(bravo.expFor(1.0) > comum.expFor(1.0) * 2, 'a exp dele é maior (%d, e a do comum, %d)' % [bravo.expFor(1.0), comum.expFor(1.0)])
+	_matar(bravo)
+	checa(not p1.temp.has('furia'), 'e ele não conta')
+	await get_tree().process_frame
+
+func _emFuria() -> Mob:
+	for mob: Mob in map.mobs.values():
+		if mob.furious and not mob.isDead(): return mob
+	return null
+
 func _companheiro(classe: int) -> Mob:
 	for m in map.servantsOf(p1):
 		if m.mobClass == classe and not m.endsAt: return m

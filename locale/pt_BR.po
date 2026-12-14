@@ -194,6 +194,10 @@ msgid "Hold Tab or F6 to see the whole map"
 msgstr "Segure o Tab ou o F6 para ver o mapa inteiro"
 
 #: addons/manaGlade/tmwWorld.gd
+msgid "%s in a fury"
+msgstr "%s em fúria"
+
+#: addons/manaGlade/tmwWorld.gd
 msgid "+%d exp"
 msgstr "+%d exp"
 

@@ -1647,6 +1647,10 @@ msgid "miss"
 msgstr ""
 
 #: addons/manaGlade/tmwWorld.gd
+msgid "%s in a fury"
+msgstr ""
+
+#: addons/manaGlade/tmwWorld.gd
 msgid "+%d exp"
 msgstr ""
 

@@ -58,7 +58,8 @@ const _CELLS: Array[Vector2i] = []
 const _VARS: Dictionary[String, Variant] = {}
 const _EQUIPMENT: Dictionary[int, int] = {}
 const NPC := {'id': '', 'name': '', 'sprite': 0, 'cell': Vector2i.ZERO, 'enabled': true}
-const MOB := {'id': 0, 'mobClass': 0, 'cell': Vector2i.ZERO, 'speed': 0, 'path': _CELLS, 'aggressive': false, 'master': ''}
+const MOB := {'id': 0, 'mobClass': 0, 'cell': Vector2i.ZERO, 'speed': 0, 'path': _CELLS, 'aggressive': false, 'master': '',
+	'furious': false}
 const FLOOR_ITEM := {'id': 0, 'item': 0, 'amount': 0, 'cell': Vector2i.ZERO, 'sub': Vector2i.ZERO}
 const PLAYER := {'name': '', 'cell': Vector2i.ZERO, 'female': false, 'vars': _VARS, 'equipment': _EQUIPMENT,
 	'sitting': false, 'dead': false, 'transformMob': 0, 'point': Vector2.ZERO, 'velocity': Vector2.ZERO, 'angle': 0}

@@ -29,6 +29,10 @@ const SUMMON_RADIUS := 2
 const SUMMON_TIME := 60000
 ## O ms do summon para o servo que não some com o tempo (o companheiro).
 const FOREVER := -1
+## O furious: nasce a até FURIOUS_RADIUS tiles do alvo (e a no mínimo 2 a menos)
+## e dura FURIOUS_TIME ms.
+const FURIOUS_RADIUS := 7
+const FURIOUS_TIME := 120000
 
 # Os sinais são para o servidor. Cada um também vai aos jogadores que estão perto
 # pelo WorldChannel deles (ver _init), que é por onde o cliente fica sabendo.
@@ -208,6 +212,34 @@ func summon(master: PlayerServer, mobClass: int, ms := 0, amount := 1) -> Array[
 	return _spawnTemporary(freeCells(master.cell, SUMMON_RADIUS, amount), mobClass, Callable(), 'summon',
 		master, SUMMON_TIME if ms == 0 else ms)
 
+## Um monstro da classe [param mobClass] em fúria, que só persegue [param prey]
+## por [param ms] ms (docs/combate.md, "O monstro em fúria"). Nasce perto dele,
+## num tile de onde o alcança, e não renasce. Devolve null sem um tile assim, ou
+## se o jogador já tem um atrás dele.
+##   map.furious(player, 1020)
+func furious(prey: PlayerServer, mobClass: int, ms := FURIOUS_TIME) -> Mob:
+	if not prey or prey.get_parent() != self:
+		_scriptError('furious: o alvo precisa estar neste mapa')
+		return null
+	if not Mob.canBeFurious(mobClass):
+		_scriptError('furious: a classe %d não existe, não anda ou não ataca' % mobClass)
+		return null
+	for mob: Mob in mobs.values():
+		if mob.furious and mob.prey == prey and not mob.isDead(): return null
+	var cell := _furiousCell(prey.cell)
+	if cell == MapGrid.NO_CELL: return null
+	return _spawnTemporary([cell], mobClass, Callable(), 'furious', null, ms, prey)[0]
+
+func _furiousCell(center: Vector2i) -> Vector2i:
+	for i in 30:
+		for cell in freeCells(center, FURIOUS_RADIUS, 1):
+			if distance(cell, center) < FURIOUS_RADIUS - 2: continue
+			if not grid: return cell
+			# perto em linha reta, mas sem uma volta grande
+			var path := findPath(cell, center)
+			if path and path[-1] == center and path.size() <= FURIOUS_RADIUS * 2: return cell
+	return MapGrid.NO_CELL
+
 ## Os servos vivos de [param master] neste mapa, do mais antigo ao mais novo.
 func servantsOf(master: PlayerServer) -> Array[Mob]:
 	var out: Array[Mob] = []
@@ -238,9 +270,9 @@ func _freeCellsIn(x0: int, y0: int, x1: int, y1: int, amount: int) -> Array[Vect
 	return cells
 
 ## O mob_once_spawn: um monstro temporário em cada tile de [param cells] (com
-## [param master], servos por [param ms] ms).
+## [param master], servos por [param ms] ms; com [param prey], em fúria).
 func _spawnTemporary(cells: Array[Vector2i], mobClass: int, event: Callable, caller: String,
-		master: PlayerServer = null, ms := 0) -> Array[Mob]:
+		master: PlayerServer = null, ms := 0, prey: PlayerServer = null) -> Array[Mob]:
 	var out: Array[Mob] = []
 	if not Registry.getMob(mobClass):
 		_scriptError("%s: a classe %d não está no Registry.setupMobs" % [caller, mobClass])
@@ -257,6 +289,8 @@ func _spawnTemporary(cells: Array[Vector2i], mobClass: int, event: Callable, cal
 		mob.spawn = spawn
 		mob.event = e
 		mob.master = master
+		mob.furious = prey != null
+		mob.prey = prey
 		mob.endsAt = Time.get_ticks_msec() + ms if ms > 0 else 0
 		mob.add_child(spawn)
 		mob.name = '%s_%d' % [caller, mobClass]
@@ -312,7 +346,7 @@ func getMob(mobId: int) -> Mob:
 
 ## Os monstros vivos, como o cliente os recebe ao entrar no mapa:
 ## {id, mobClass, cell, speed (ms por tile), path (os tiles que faltam),
-## aggressive, master (o nome do dono do servo; '' = selvagem)}.
+## aggressive, master (o nome do dono do servo; '' = selvagem), furious}.
 ## Com [param viewer], só os que ele vê. Depois, os sinais mob*.
 func mobList(viewer: PlayerServer = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

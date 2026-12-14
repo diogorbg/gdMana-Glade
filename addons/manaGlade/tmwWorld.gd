@@ -296,7 +296,12 @@ func _onMobSpawned(info: Dictionary) -> void:
 			return
 		mob.mobId = info.id
 		mob.name = 'mob_%d' % info.id
+		if info.get('furious', false):
+			mob.furious = true
+			mob.displayName = tr('%s in a fury') % TmwMob.infoOf(info.mobClass).name
 		map.addBeing(mob)
+		if mob.furious:
+			mob.emote(TmwEmote.ANGRY)
 		mobs[info.id] = mob
 	_dying.erase(mob)
 	_pendingHits.erase(mob)

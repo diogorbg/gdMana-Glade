@@ -43,7 +43,8 @@ class Info:
 	var master := ''
 
 
-## O que se estima de uma classe (só os três primeiros são salvos).
+## O que se estima de uma classe (só os três primeiros são salvos). O monstro em
+## fúria tem a dele, à parte (ver _keyOf).
 class Estimate:
 	const SAVED: Array[String] = ['maxHp', 'attackRange', 'temper']
 	var maxHp := 0
@@ -61,9 +62,10 @@ var _view: WorldView
 var _world: TmwWorld
 var _mapId := ''
 var _ignored: Array[int] = []
+## Pelo _keyOf.
 var _estimates: Dictionary[int, Estimate] = {}
 ## Os monstros vivos que já levaram um golpe (até o que errou), pelo id:
-## {mobClass, damage, partial}. O partial saiu de perto com vida: não se sabe o
+## {key (o _keyOf), damage, partial}. O partial saiu de perto com vida: não se sabe o
 ## que lhe aconteceu longe, e a morte dele não diz a vida da classe.
 var _hurt: Dictionary[int, Dictionary] = {}
 ## Há estimativa nova para salvar.
@@ -98,7 +100,7 @@ func infoOf(mobId: int) -> Info:
 	var sent: Dictionary = _view.mobs.get(mobId, {}) if _view else {}
 	if sent.is_empty():
 		return null
-	var estimate := _estimateOf(sent.mobClass)
+	var estimate := _estimateOf(_keyOf(sent))
 	var info := Info.new()
 	info.damageTaken = _hurt[mobId].damage if _hurt.has(mobId) else 0
 	info.hpSent = sent.get('hp', 0) > 0 and sent.get('maxHp', 0) > 0
@@ -135,10 +137,15 @@ func setIgnored(mobClass: int, on: bool) -> void:
 	ignoredChanged.emit(mobClass)
 
 
-func _estimateOf(mobClass: int) -> Estimate:
-	if not _estimates.has(mobClass):
-		_estimates[mobClass] = Estimate.new()
-	return _estimates[mobClass]
+## A classe ou, em fúria, o negativo dela: a vida e o dano são outros.
+static func _keyOf(sent: Dictionary) -> int:
+	return -sent.mobClass if sent.get('furious', false) else sent.mobClass
+
+
+func _estimateOf(key: int) -> Estimate:
+	if not _estimates.has(key):
+		_estimates[key] = Estimate.new()
+	return _estimates[key]
 
 
 # --- Aprender ---------------------------------------------------------------
@@ -169,8 +176,8 @@ func _onMobHurt(mobId: int, damage: int) -> void:
 	var sent: Dictionary = _view.mobs.get(mobId, {})
 	if sent.is_empty():
 		return
-	var hurt: Dictionary = _hurt.get_or_add(mobId, {mobClass = sent.mobClass, damage = 0, partial = false})
-	var estimate := _estimateOf(sent.mobClass)
+	var hurt: Dictionary = _hurt.get_or_add(mobId, {key = _keyOf(sent), damage = 0, partial = false})
+	var estimate := _estimateOf(hurt.key)
 	if estimate.maxHp and hurt.damage >= estimate.maxHp:
 		# sobreviveu ao golpe anterior: tem mais vida do que se pensava
 		estimate.maxHp = 0
@@ -186,11 +193,11 @@ func _onMobDied(mobId: int) -> void:
 		return
 	var hurt := _hurt[mobId]
 	_hurt.erase(mobId)
-	var estimate := _estimateOf(hurt.mobClass)
+	var estimate := _estimateOf(hurt.key)
 	if not hurt.partial and hurt.damage > 0 and (estimate.maxHp == 0 or hurt.damage < estimate.maxHp):
 		estimate.maxHp = hurt.damage
 		_dirty = true
-		changed.emit(hurt.mobClass)
+		changed.emit(absi(hurt.key))
 	if _dirty:
 		_save()
 
@@ -199,7 +206,7 @@ func _onMobHitPlayer(mobId: int, playerName: String, damage: int, _hit: WorldCha
 	var sent: Dictionary = _view.mobs.get(mobId, {})
 	if sent.is_empty() or playerName != _session.playerName:
 		return
-	var estimate := _estimateOf(sent.mobClass)
+	var estimate := _estimateOf(_keyOf(sent))
 	if damage > 0:
 		estimate.minDamage = mini(estimate.minDamage, damage) if estimate.minDamage else damage
 		estimate.maxDamage = maxi(estimate.maxDamage, damage)
@@ -258,13 +265,13 @@ func _save() -> void:
 	if FileAccess.file_exists(savePath):
 		file.load(savePath)
 	file.set_value(IGNORED, _session.playerName, _ignored)
-	for mobClass in _estimates:
+	for key in _estimates:
 		var saved := {}
 		for field in Estimate.SAVED:
-			if _estimates[mobClass].get(field):
-				saved[field] = int(_estimates[mobClass].get(field))
+			if _estimates[key].get(field):
+				saved[field] = int(_estimates[key].get(field))
 		# sem nada, tira a chave (a estimativa descartada)
-		file.set_value(ESTIMATES, str(mobClass), saved if saved else null)
+		file.set_value(ESTIMATES, str(key), saved if saved else null)
 	var err := file.save(savePath)
 	if err:
 		push_warning('TmwMobMemory: não consegui salvar %s (%s).' % [savePath, error_string(err)])

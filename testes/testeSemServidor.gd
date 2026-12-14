@@ -928,6 +928,18 @@ func _estimativas() -> void:
 	golpe.call(51, 3)
 	mundo.showMobDeath(51)
 	checa(memoria.infoOf(52).maxHp == 26, 'e o que voltou não estraga a estimativa (%d)' % memoria.infoOf(52).maxHp)
+	# o furioso: outra aparência e uma estimativa à parte
+	nasce.call(54, {'furious': true})
+	var bravo := cliente.world.mobs[54]
+	checa(bravo.displayName == 'Verme em fúria' and bravo._sprites[0].modulate == TmwMob.FURIOUS_COLOR
+			and not cliente.world.mobs[52].furious, 'o furioso tem o nome e o tom dele')
+	checa(bravo._emote.visible and bravo._emote.frameTexture() != null and bravo._emote.frameRegion().position == Vector2(30, 96), 'e o emote de raiva sobre a cabeça')
+	golpe.call(54, 90)
+	mundo.showMobHit(54, sessao.playerName, 70, WorldChannel.Hit.NORMAL, 1000)
+	mundo.showMobDeath(54)
+	nasce.call(55, {'furious': true})
+	checa(memoria.infoOf(55).maxHp == 90 and memoria.infoOf(52).maxHp == 26 and memoria.infoOf(52).maxDamage < 70, 'e não muda a estimativa do comum')
+	mundo.showMobDeath(55)
 	mundo.showMobDeath(52)
 
 
