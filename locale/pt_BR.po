@@ -198,8 +198,8 @@ msgid "%s in a fury"
 msgstr "%s em fúria"
 
 #: addons/manaGlade/tmwWorld.gd
-msgid "+%d exp"
-msgstr "+%d exp"
+msgid "+%s exp"
+msgstr "+%s exp"
 
 #: addons/manaGlade/tmwWorld.gd
 msgid "level %d!"
@@ -358,20 +358,20 @@ msgid "invincible"
 msgstr "invencível"
 
 #: addons/manaGlade/ui/tmwStatusBars.gd
-msgid "HP %d/%d"
-msgstr "Vida %d/%d"
+msgid "HP %s/%s"
+msgstr "Vida %s/%s"
 
 #: addons/manaGlade/ui/tmwStatusBars.gd
-msgid "MP %d/%d"
-msgstr "Mana %d/%d"
+msgid "MP %s/%s"
+msgstr "Mana %s/%s"
 
 #: addons/manaGlade/ui/tmwStatusBars.gd
-msgid "Exp %d/%d (%.1f%%)"
-msgstr "Exp %d/%d (%.1f%%)"
+msgid "Exp %s/%s (%.1f%%)"
+msgstr "Exp %s/%s (%.1f%%)"
 
 #: addons/manaGlade/ui/tmwStatusBars.gd
-msgid "Exp %d (maximum level)"
-msgstr "Exp %d (nível máximo)"
+msgid "Exp %s (maximum level)"
+msgstr "Exp %s (nível máximo)"
 
 #: addons/manaGlade/tmwClient.tscn
 #: addons/manaGlade/ui/tmwOptions.tscn
@@ -516,8 +516,8 @@ msgid "Max"
 msgstr "Máx."
 
 #: addons/manaGlade/ui/tmwShop.gd
-msgid "Total: %d"
-msgstr "Total: %d"
+msgid "Total: %s"
+msgstr "Total: %s"
 
 #: addons/manaGlade/ui/tmwShop.gd
 msgid "Sold."
@@ -600,12 +600,12 @@ msgid "Ignore"
 msgstr "Ignorar"
 
 #: addons/manaGlade/ui/tmwMobPanel.gd
-msgid "HP ~%d/~%d"
-msgstr "Vida ~%d/~%d"
+msgid "HP ~%s/~%s"
+msgstr "Vida ~%s/~%s"
 
 #: addons/manaGlade/ui/tmwMobPanel.gd
-msgid "HP ? (damage taken: %d)"
-msgstr "Vida ? (dano levado: %d)"
+msgid "HP ? (damage taken: %s)"
+msgstr "Vida ? (dano levado: %s)"
 
 #: addons/manaGlade/ui/tmwMobPanel.gd
 msgid "HP ?"

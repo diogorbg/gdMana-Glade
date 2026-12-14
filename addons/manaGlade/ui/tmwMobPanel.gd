@@ -62,8 +62,8 @@ func _refresh() -> void:
 
 func _textOfHp(info: TmwMobMemory.Info) -> String:
 	if info.maxHp:
-		return (tr('HP %d/%d') if info.hpSent else tr('HP ~%d/~%d')) % [info.hp, info.maxHp]
-	return tr('HP ? (damage taken: %d)') % info.damageTaken if info.damageTaken else tr('HP ?')
+		return (tr('HP %s/%s') if info.hpSent else tr('HP ~%s/~%s')) % [TmwNumber.text(info.hp), TmwNumber.text(info.maxHp)]
+	return tr('HP ? (damage taken: %s)') % TmwNumber.text(info.damageTaken) if info.damageTaken else tr('HP ?')
 
 
 func _textOfDetails(info: TmwMobMemory.Info) -> String:

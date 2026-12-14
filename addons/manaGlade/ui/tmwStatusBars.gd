@@ -33,18 +33,18 @@ func _refresh() -> void:
 	_invincible = _session.isInvincible()
 	_level.text = tr('Level %d · %d status points (F2)') % [_session.getStat(Stat.BASE_LEVEL), _session.getStat(Stat.STATUS_POINT)]
 	var hp := [_session.getStat(Stat.HP), _session.getStat(Stat.MAX_HP)]
-	var hpText := tr('HP %d/%d') % hp
+	var hpText := tr('HP %s/%s') % hp.map(TmwNumber.text)
 	if _invincible:
 		hpText += ' · ' + tr('invincible')
 	_show(_hp, hp[0], hp[1], hpText)
 	var sp := [_session.getStat(Stat.SP), _session.getStat(Stat.MAX_SP)]
-	_show(_sp, sp[0], sp[1], tr('MP %d/%d') % sp)
+	_show(_sp, sp[0], sp[1], tr('MP %s/%s') % sp.map(TmwNumber.text))
 	var baseExp := _session.getStat(Stat.BASE_EXP)
 	var next := _session.getStat(Stat.NEXT_BASE_EXP)
 	if next > 0:
-		_show(_exp, baseExp, next, tr('Exp %d/%d (%.1f%%)') % [baseExp, next, 100.0 * baseExp / next])
+		_show(_exp, baseExp, next, tr('Exp %s/%s (%.1f%%)') % [TmwNumber.text(baseExp), TmwNumber.text(next), 100.0 * baseExp / next])
 	else:
-		_show(_exp, 1, 1, tr('Exp %d (maximum level)') % baseExp)
+		_show(_exp, 1, 1, tr('Exp %s (maximum level)') % TmwNumber.text(baseExp))
 
 
 func _show(bar: ProgressBar, value: int, maximum: int, text: String) -> void:

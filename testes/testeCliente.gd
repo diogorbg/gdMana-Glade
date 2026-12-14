@@ -278,7 +278,7 @@ func _entrada() -> void:
 	checa(seres('TmwNpc').size() > 20, 'os NPCs estão no mapa (%d)' % seres('TmwNpc').size())
 	var perto := servidor().mobList(p1).size()
 	checa(perto > 0 and perto < servidor().mobList().size() and seres('TmwMob').size() == perto, 'um TmwMob por monstro perto dele (%d de %d)' % [seres('TmwMob').size(), perto])
-	checa(mostra('StatusBars', 'Vida %d/%d' % [p1.hp, p1.maxHp]) and mostra('StatusBars', 'Nível 50'), 'as barras mostram a vida e o nível')
+	checa(mostra('StatusBars', 'Vida %s/%s' % [TmwNumber.text(p1.hp), TmwNumber.text(p1.maxHp)]) and mostra('StatusBars', 'Nível 50'), 'as barras mostram a vida e o nível')
 	checa(mostra('StatusBars', 'invencível'), 'quem entra está invencível')
 	var lista := da('Inventory').find_children('*', 'ItemList', true, false)[0] as ItemList
 	checa(lista.item_count == p1.items.size(), 'o inventário lista os %d itens' % p1.items.size())
@@ -616,7 +616,7 @@ func _preferencia() -> void:
 	checa(await ate(func() -> bool: return Array(textos).any(func(t: String) -> bool: return t.is_valid_int() or t in ['errou', 'desviou']), 15.0),
 			'o golpe do monstro mostra o número %s' % [textos])
 	revida.set_process(false)
-	checa(p1.hp == vida or mostra('StatusBars', 'Vida %d/' % p1.hp), 'a barra acompanha a vida (%d)' % p1.hp)
+	checa(p1.hp == vida or mostra('StatusBars', 'Vida %s/' % TmwNumber.text(p1.hp)), 'a barra acompanha a vida (%d)' % p1.hp)
 	await acao('attack')
 	checa(selecionado() == mobDe(revida.id), 'quem golpeou o p1 vem antes do agressivo')
 	perto.set_process(false)
@@ -859,7 +859,7 @@ func _magia() -> void:
 	await tecla(KEY_E)
 	checa(p1.hp == p1.maxHp and p1.sp == p1.maxSp - p1.maxSp / 3,
 		'o E cura com o #lum (vida %d/%d, mana %d/%d)' % [p1.hp, p1.maxHp, p1.sp, p1.maxSp])
-	checa(mostra('StatusBars', 'Vida %d/%d' % [p1.hp, p1.maxHp]), 'as barras mostram a cura')
+	checa(mostra('StatusBars', 'Vida %s/%s' % [TmwNumber.text(p1.hp), TmwNumber.text(p1.maxHp)]), 'as barras mostram a cura')
 	p1.hp = 1
 	textos.clear()
 	await tecla(KEY_E)
@@ -1114,7 +1114,7 @@ func _morte() -> void:
 	checa(p1.cell == onde, 'morto, não anda')
 	await acao('ui_accept')
 	checa(not p1.isDead() and not aviso.visible and not cliente.player.avatar.dead, 'o botão Reviver (pelo ui_accept) revive')
-	checa(p1.hp < p1.maxHp and mostra('StatusBars', 'Vida %d/' % p1.hp), 'com metade da vida')
+	checa(p1.hp < p1.maxHp and mostra('StatusBars', 'Vida %s/' % TmwNumber.text(p1.hp)), 'com metade da vida')
 	checa(await ate(func() -> bool: return mapaNaTela() == '007-4'), 'e leva ao hospital (%s)' % mapaNaTela())
 	await segundos(0.5)
 	checa(cliente.map.cellAt(cliente.player.position) == p1.cell, 'no tile do ponto de retorno %s' % p1.cell)

@@ -590,7 +590,7 @@ func _onMessaged(text: String) -> void:
 
 
 func _onExpGained(amount: int) -> void:
-	_notice(tr('+%d exp') % amount, TmwSplashText.COLOR_EXP, true)
+	_notice(tr('+%s exp') % TmwNumber.text(amount), TmwSplashText.COLOR_EXP, true)
 
 
 func _onLeveledUp(level: int) -> void:
@@ -598,7 +598,7 @@ func _onLeveledUp(level: int) -> void:
 
 
 func _onPickedUp(item: int, amount: int) -> void:
-	_notice(TmwItems.displayNameOf(item) + (' x%d' % amount if amount > 1 else ''), TmwSplashText.COLOR_PICKUP)
+	_notice(TmwItems.displayNameOf(item) + (' x' + TmwNumber.text(amount) if amount > 1 else ''), TmwSplashText.COLOR_PICKUP)
 
 
 func _onPickupFailed(_floorId: int, reason: PlayerSession.PickupFail) -> void:

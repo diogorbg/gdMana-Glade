@@ -330,7 +330,7 @@ func _ready() -> void:
 	sessao.abrirLoja()
 	checa(loja.visible and loja._title.text == 'Loja falsa' and loja._list.item_count == 1, 'a loja abre, com o que ela vende')
 	loja.choose(FLECHA, 5)
-	checa(loja._amount == 3 and loja._total.text == tr('Total: %d') % 9, 'a quantidade para no que o dinheiro paga')
+	checa(loja._amount == 3 and loja._total.text == tr('Total: %s') % 9, 'a quantidade para no que o dinheiro paga')
 	loja.confirm()
 	checa(sessao.items.get(FLECHA) == 5 and sessao.shopMoneyAmount() == 1 and loja._result.text == tr('Bought.'), 'e compra')
 	loja.showSelling(true)
@@ -341,6 +341,7 @@ func _ready() -> void:
 	apertar(KEY_ESCAPE)
 	checa(not loja.visible and not sessao.isShopOpen(), 'o Esc fecha a loja')
 	_abasDaLoja()
+	_milhar()
 
 	var atributos := cliente.stats
 	var mais := atributos.find_child('AGI', true, false) as Button
@@ -507,6 +508,27 @@ func _abasDoInventario() -> void:
 	_ordemDoInventario()
 	for item: int in [OURO, MACA, OSSO, FLECHA]:
 		sessao.setItem(item, antes.get(item, 0))
+
+
+## A separação de milhar: o TmwNumber nos dois idiomas, e o preço e o dinheiro da loja.
+func _milhar() -> void:
+	var numeros := [0, 999, 1000, 123456, 1000000, -999, -123456]
+	var textos := numeros.map(TmwNumber.text)
+	checa(textos == ['0', '999', '1.000', '123.456', '1.000.000', '-999', '-123.456'], 'os números grandes têm o ponto de milhar %s' % [textos])
+	TranslationServer.set_locale('en_US')
+	checa(TmwNumber.text(1000000) == '1,000,000', 'e a vírgula, em inglês')
+	TranslationServer.set_locale('pt_BR')
+	var loja := cliente.shop
+	var antes: int = sessao.items.get(OURO, 0)
+	sessao.setItem(OURO, 2500000)
+	var vende: Dictionary[int, int] = {FLECHA: 1000000}
+	var paga: Dictionary[int, int] = {}
+	sessao.setShop('npc', 'Loja falsa', OURO, vende, paga)
+	loja.choose(FLECHA, 2)
+	checa(loja._list.get_item_text(0).ends_with(' — 1.000.000') and loja._total.text == 'Total: 2.000.000' and loja._money.text == 'Ouro: 2.500.000',
+			'na loja, o preço, o total e o dinheiro %s' % [[loja._list.get_item_text(0), loja._total.text, loja._money.text]])
+	loja.close()
+	sessao.setItem(OURO, antes)
 
 
 ## As abas de categoria da loja, ao comprar e ao vender.

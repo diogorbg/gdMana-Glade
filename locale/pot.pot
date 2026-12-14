@@ -1651,7 +1651,7 @@ msgid "%s in a fury"
 msgstr ""
 
 #: addons/manaGlade/tmwWorld.gd
-msgid "+%d exp"
+msgid "+%s exp"
 msgstr ""
 
 #: addons/manaGlade/tmwWorld.gd:383
@@ -1851,7 +1851,7 @@ msgid "Max"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwShop.gd
-msgid "Total: %d"
+msgid "Total: %s"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwShop.gd
@@ -1888,19 +1888,19 @@ msgid "invincible"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwStatusBars.gd:38
-msgid "HP %d/%d"
+msgid "HP %s/%s"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwStatusBars.gd:40
-msgid "MP %d/%d"
+msgid "MP %s/%s"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwStatusBars.gd:44
-msgid "Exp %d/%d (%.1f%%)"
+msgid "Exp %s/%s (%.1f%%)"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwStatusBars.gd:46
-msgid "Exp %d (maximum level)"
+msgid "Exp %s (maximum level)"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
@@ -2003,11 +2003,11 @@ msgid "Ignore"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwMobPanel.gd
-msgid "HP ~%d/~%d"
+msgid "HP ~%s/~%s"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwMobPanel.gd
-msgid "HP ? (damage taken: %d)"
+msgid "HP ? (damage taken: %s)"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwMobPanel.gd

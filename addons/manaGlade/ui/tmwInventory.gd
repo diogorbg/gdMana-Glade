@@ -129,7 +129,7 @@ func _refresh() -> void:
 		var equipped := _session.isEquipped(id)
 		var text := TmwItems.displayNameOf(id)
 		if amount > 1:
-			text += ' x%d' % amount
+			text += ' x' + TmwNumber.text(amount)
 		if equipped:
 			text = '[E] ' + text
 		var icon := TmwItems.iconOf(id)
@@ -148,7 +148,7 @@ func _onStatusChanged(type: PlayerSession.Stat, _value: int) -> void:
 
 func _refreshFooter() -> void:
 	var money := _session.money
-	_money.text = '%s: %d' % [TmwItems.displayNameOf(money), _session.items.get(money, 0)] if money else ''
+	_money.text = '%s: %s' % [TmwItems.displayNameOf(money), TmwNumber.text(_session.items.get(money, 0))] if money else ''
 	_slots.text = tr('Slots: %d/%d') % [_session.getStat(PlayerSession.Stat.USED_SLOTS), _session.getStat(PlayerSession.Stat.MAX_SLOTS)]
 	_refreshWeight(_session.getStat(PlayerSession.Stat.WEIGHT), _session.getStat(PlayerSession.Stat.MAX_WEIGHT))
 
