@@ -1,7 +1,7 @@
 class_name TmwMob
 extends TmwBeing
 ## Monstro do TMW no cliente: desenha os sprites que o monsters.xml dá para a
-## classe [member monster] (com a tinta) e anda pelo caminho que recebe em
+## classe [member monster] (com a tinta e os efeitos de partículas) e anda pelo caminho que recebe em
 ## [method walk], de ponto em ponto, como o cliente que recebe o caminho do
 ## servidor. Não decide para onde ir: quem decide é quem chama o walk. O nome,
 ## o destaque, a seleção e a área do mouse vêm do [TmwBeing]. Para a ordem por
@@ -23,7 +23,7 @@ var direction := 'down'
 
 const MONSTERS_XML := 'monsters.xml'
 
-## classe → {name, sprites: [[xml, tinta, variante], ...]} (lido uma vez)
+## classe → {name, sprites: [[xml, tinta, variante], ...], effects: [xml, ...]} (lido uma vez)
 static var _db: Dictionary[int, Dictionary] = {}
 
 var _sprites: Array[TmwSprite] = []
@@ -32,7 +32,7 @@ var _path := PackedVector2Array()
 var _attackUntil := 0
 
 
-## Dados de uma classe: {name, sprites: [[xml, tinta, variante], ...]}
+## Dados de uma classe: {name, sprites: [[xml, tinta, variante], ...], effects: [xml, ...]}
 ## (vazio = o monsters.xml não tem).
 static func infoOf(id: int) -> Dictionary:
 	if _db.is_empty():
@@ -56,7 +56,8 @@ static func _loadDb() -> void:
 				var text := s.text.strip_edges()
 				sprites.append([spritesDir.path_join(text.get_slice('|', 0)),
 						text.get_slice('|', 1) if text.contains('|') else '', s.attrInt('variant')])
-		_db[node.attrInt('id') + offset] = {'name': node.attr('name'), 'sprites': sprites}
+		_db[node.attrInt('id') + offset] = {'name': node.attr('name'), 'sprites': sprites,
+				'effects': _readEffects(node)}
 
 
 ## Se a classe tem sprite no monsters.xml.
@@ -113,7 +114,7 @@ func attack(point: Vector2, interval: float) -> void:
 
 
 ## O corpo do monstro morto: um nó só com os sprites dele na ação dead, na
-## mesma posição e direção, sem nome nem área do mouse (não é mais um ser). É
+## mesma posição e direção, sem nome, área do mouse (não é mais um ser) nem efeitos. É
 ## o cliente quem o mostra e tira, como no ManaVerse: o servidor tira o monstro
 ## na hora, e ele pode renascer com o corpo ainda no chão. Quanto tempo ele fica
 ## é o corpseTime().
@@ -157,6 +158,7 @@ func _ready() -> void:
 		add_child(s)
 		_sprites.append(s)
 		rect = rect.merge(s.frameRect()) if rect.has_area() else s.frameRect()
+	_addEffects(info.get('effects', []))
 	_setupBeing(rect)
 	_play('stand')
 

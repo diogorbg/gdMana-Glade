@@ -85,6 +85,19 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `TmwMissile._draw` | `particle/imageparticle.cpp:55` `ImageParticle::draw` | centrada no ponto, `z` pixels acima (do pé: lá, o `fireMissile` sai do `mPixelX/Y` do ser, a borda de baixo do tile) |
 | `TmwMissile._readEffect` | `particle/particle.cpp:411` `Particle::addEffect` | só o `<particle>` com `<rotation>` (o `position-x/y/z` e o `<sequence>`); sem `<animation>`, `<image>` e emissores |
 
+## Partículas (`addons/manaGlade/tmwParticles.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| `TmwParticles._step`, `_move` | `particle/particle.cpp:130` `Particle::updateSelf` e `:254` `Particle::update` | as contas do passo de 10 ms, a ordem delas e as mortes (tempo, chão, céu a 800, perto do centro). Falta o `deatheffect` |
+| `TmwParticles._animate` | `resources/animation/simpleanimation.cpp` `SimpleAnimation::update` e o `Rotational` do `Particle::update` | o tempo de cada quadro (o sem `delay` para) e o quadro pela direção |
+| `TmwParticles._emit`, `EMIT_EVERY` | `particle/particleemitter.cpp` `ParticleEmitter::createParticles`; `particleEmitterSkip` em `defaults.cpp:133` | quantas saem, a posição, a velocidade pelos dois ângulos, a cada 2 passos. O limite é nosso: 400 por efeito (lá, 3000 no total e 200 por imagem) |
+| `TmwParticles.Prop`, `_readProp` | `particle/particleemitterprop.h` e `ParticleEmitter::readParticleEmitterProp` | o sorteio entre `min` e `max` e as ondas do `change-func` |
+| `TmwParticles._read`, `_readEmitter` | `particle/particleengine.cpp` `ParticleEngine::addEffect` e o construtor do `ParticleEmitter` | o `SIN45` no y e no z, o +1 no `lifetime` e no `output`, o `randomnes`. Faltam o `subimage`, o `adjustEmitterSize` e a tinta do efeito |
+| `TmwParticles._paint`, `eachVisible` | `particle/imageparticle.cpp:55` `ImageParticle::draw` | centrada no ponto, subindo com a altura, e o fade |
+| `TmwWorld._addMapEffects` | `resources/mapreader.cpp:458` e `resources/map/map.cpp:1108` `Map::initializeParticleEffects` | o efeito no `x`, `y` do objeto |
+| `TmwBeing._addEffects` | `being/actorsprite.cpp:418` (o `display.particles`) | o `particlefx` segue o ser |
+
 ## Textos no mapa (`addons/manaGlade/tmwSplashText.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |

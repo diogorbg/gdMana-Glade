@@ -1,7 +1,7 @@
 class_name TmwNpc
 extends TmwBeing
 ## NPC do TMW no cliente: desenha os sprites que o npcs.xml dá para a
-## aparência [member sprite], com o nome, o destaque e a área do mouse do
+## aparência [member sprite] (com os efeitos de partículas), com o nome, o destaque e a área do mouse do
 ## [TmwBeing]. Não sabe nada do servidor: quem liga o clique à conversa é a
 ## cena. Para a ordem por Y, ponha o NPC no mapa com [method TmxMap.addBeing].
 
@@ -16,6 +16,8 @@ const NPCS_XML := 'npcs.xml'
 
 ## id da aparência → [[xml do sprite, variante], ...] (lido do npcs.xml uma vez)
 static var _db: Dictionary[int, Array] = {}
+## id da aparência → os XML dos efeitos dela
+static var _effectsDb: Dictionary[int, Array] = {}
 
 
 ## Sprites de uma aparência: [[xml, variante], ...] (vazio = sem sprite, como
@@ -40,6 +42,7 @@ static func _loadDb() -> void:
 			if s.name == 'sprite':
 				sprites.append([spritesDir.path_join(s.text.strip_edges()), s.attrInt('variant')])
 		_db[npc.attrInt('id')] = sprites
+		_effectsDb[npc.attrInt('id')] = _readEffects(npc)
 
 
 ## Se a aparência tem sprite (só esses NPCs aparecem e são clicáveis).
@@ -53,6 +56,8 @@ func appear() -> void:
 	visible = true
 	for s in _sprites:
 		s.play(s.action, s.direction, true)
+	for effect in _effects:
+		effect.restart()
 
 
 func _ready() -> void:
@@ -64,4 +69,5 @@ func _ready() -> void:
 		add_child(s)
 		_sprites.append(s)
 		rect = rect.merge(s.frameRect()) if rect.has_area() else s.frameRect()
+	_addEffects(_effectsDb.get(sprite, []))
 	_setupBeing(rect)

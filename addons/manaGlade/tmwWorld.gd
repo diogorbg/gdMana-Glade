@@ -46,6 +46,8 @@ var mobs: Dictionary[int, TmwMob] = {}
 var floorItems: Dictionary[int, TmwFloorItem] = {}
 ## Os outros jogadores, pelo nome.
 var players: Dictionary[String, TmwOtherPlayer] = {}
+## Os efeitos de partículas do mapa (os objetos PARTICLE_EFFECT do .tmx).
+var effects: Array[TmwParticles] = []
 
 var _session: PlayerSession
 var _view: WorldView
@@ -122,6 +124,9 @@ func clear() -> void:
 		for being: TmwBeing in list.values():
 			being.queue_free()
 		list.clear()
+	for effect in effects:
+		effect.queue_free()
+	effects.clear()
 	_dying.clear()
 	_pendingHits.clear()
 	_hitPlayerAt.clear()
@@ -132,6 +137,7 @@ func clear() -> void:
 ## [member map]. Daí em diante, eles seguem os avisos do servidor.
 func build() -> void:
 	mapId = _view.mapId
+	_addMapEffects()
 	for info: Dictionary in _view.npcs.values():
 		_addNpc(info)
 	for info: Dictionary in _view.floorItems.values():
@@ -140,6 +146,18 @@ func build() -> void:
 		_onMobSpawned(info)
 	for info: Dictionary in _view.players.values():
 		_onPlayerAppeared(info)
+
+
+func _addMapEffects() -> void:
+	for object in map.objects:
+		if object.type != 'PARTICLE_EFFECT':
+			continue
+		var effect := TmwParticles.create(TmwData.path(object.name))
+		if effect:
+			# o ponto do objeto é o do chão, e a origem do efeito fica acima do pé
+			effect.position = (object.rect as Rect2).position - Vector2(0, TmwSprite.FOOT_Y)
+			map.addBeing(effect)
+			effects.append(effect)
 
 
 func _onScreen() -> bool:

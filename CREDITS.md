@@ -31,11 +31,11 @@ Tudo em `client-data/` vem do `tmwdata` do **TMW-BR**, que o distribui sob a GPL
 
 **O que mudamos:** as imagens são as originais, mas só as usadas aqui, em pastas reorganizadas. Quase todos os XML foram adaptados, e as cenas de `client-data/maps/` foram geradas a partir dos mapas `.tmx` do TMW-BR.
 
-Os 185 PNGs foram comparados, pelo conteúdo exato do arquivo, com o histórico do [cliente oficial do TMW](https://github.com/themanaworld/tmwa-client-data) (commit `fe76a0c`), cujo `license.md` dá o crédito por arquivo. O próprio `license.md` avisa que pode estar incompleto: nos primeiros anos, os artistas não eram anotados.
+Os 192 PNGs foram comparados, pelo conteúdo exato do arquivo, com o histórico do [cliente oficial do TMW](https://github.com/themanaworld/tmwa-client-data) (commit `fe76a0c`), cujo `license.md` dá o crédito por arquivo (os de `particles/` com crédito foram comparados pelos pixels: lá, o arquivo foi recomprimido). O próprio `license.md` avisa que pode estar incompleto: nos primeiros anos, os artistas não eram anotados.
 
 Os caminhos abaixo são relativos a `client-data/graphics/`.
 
-### Com crédito no TMW (86)
+### Com crédito no TMW (91)
 
 "GPL 2, CC BY-SA 3.0" é como o `license.md` escreve: [GPL 2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) e [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). "desconhecido" é um autor que o TMW não identificou.
 
@@ -88,6 +88,11 @@ Os caminhos abaixo são relativos a `client-data/graphics/`.
 | `items/weapon-bow-desertbow.png` | `items/equipment/weapon/bow-desertbow.png` | Adarias | GPL 2 |
 | `items/weapon-dagger-setzer.png` | `items/equipment/weapon/dagger-setzer.png` | Adarias | GPL 2 |
 | `items/weapon-dagger-sharpknife.png` | `items/equipment/weapon/dagger-sharpknife.png` | EJlol | GPL 2, CC BY-SA 3.0 |
+| `particles/fog-medium-a.png` | `particles/fog-medium-a.png` | Crush | GPL 2, CC BY-SA 3.0 |
+| `particles/fog-medium-b.png` | `particles/fog-medium-b.png` | Crush | GPL 2, CC BY-SA 3.0 |
+| `particles/gloworb-medium.png` | `particles/gloworb-medium.png` | Crush | GPL 2, CC BY-SA 3.0 |
+| `particles/orb-small.png` | `particles/orb-small.png` | Crush | GPL 2, CC BY-SA 3.0 |
+| `particles/waterfall-a.png` | `particles/waterfall-a.png` | Modanung | GPL 2, CC BY-SA 3.0 |
 | `sprites/acessorios/slime-seajelly.png` | `sprites/monsters/accessories/slime-seajelly.png` | FotherJ | GPL 2, CC BY-SA 3.0 |
 | `sprites/equipment/chest/chest-leather-female.png` | `sprites/equipment/chest/leather-female.png` | Modanung | GPL 2, CC BY-SA 3.0 |
 | `sprites/equipment/chest/chest-leather-male.png` | `sprites/equipment/chest/leather-male.png` | Modanung | GPL 2, CC BY-SA 3.0 |
@@ -143,12 +148,12 @@ O arquivo existe no histórico do TMW, mas não achamos a linha dele no `license
 - `sprites/`: `player_female_base.png`, `player_male_base.png`
 - `tiles/`: `Pots_x2.png`
 
-### Sem arquivo idêntico no TMW (76)
+### Sem arquivo idêntico no TMW (77)
 
 São do TMW-BR ou versões alteradas de arquivos do TMW, sem autor identificado. Vale a licença geral do TMW-BR, a GPL 2.
 
 - `items/`: `armor-chest-tnecksweater.png`, `armor-feet-boots.png`, `armor-head-pinkiehat.png`, `armor-head-standardheadband.png`, `armor-legs-long-pants.png`, `armor-legs-shorts.png`, `armor-legs-skirt-mini.png`, `armor-legs-skirt.png`, `generic-bilhete.png`, `generic-carta-necromante.png`, `generic-cesta-macas.png`, `generic-corda.png`, `generic-honey.png`, `generic-mouse-tail.png`, `generic-mouse-tooth.png`, `generic-pedra.png`, `generic-petal.png`, `generic-pinkantennae.png`, `generic-queijo.png`, `weapon-arrow-poison.png`, `weapon-dagger-facao.png`, `weapon-dagger-rolo-macarrao.png`
-- `particles/`: `beehive.png`
+- `particles/`: `bee.png`, `beehive.png`
 - `sprites/equipment/chest/`: `chest-cotton-female.png`, `chest-cotton-male.png`, `chest-tnecksweater-female.png`, `chest-tnecksweater-male.png`, `chest-vnecksweater-male.png`
 - `sprites/equipment/feet/`: `feet-boots-female.png`, `feet-boots-male.png`
 - `sprites/equipment/hands/`: `hands-gloves-generic-female.png`, `hands-gloves-generic-male.png`

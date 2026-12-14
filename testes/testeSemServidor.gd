@@ -408,8 +408,12 @@ func _animacoes() -> void:
 	var colmeia := TmwMob.new()
 	colmeia.monster = COLMEIA
 	add_child(colmeia)
-	checa(colmeia._sprites.size() == 2 and colmeia._sprites.all(func(s: TmwSprite) -> bool: return s.frameTexture() != null),
-		'a colmeia tem a sombra e o ninho')
+	checa(colmeia._sprites.size() == 1 and colmeia._effects.size() == 1, 'a colmeia é a sombra e o efeito do ninho')
+	var corpoColmeia := colmeia.corpse()
+	checa(corpoColmeia.find_children('*', 'Node2D', true, false).all(func(n: Node) -> bool: return not n is TmwParticles),
+		'o ninho some com a colmeia morta')
+	corpoColmeia.free()
+	_particulas(colmeia._effects[0])
 	colmeia.queue_free()
 
 	var puft := TmwNpc.new()
@@ -423,6 +427,40 @@ func _animacoes() -> void:
 	checa(puft.visible and fumaca._index == 0, 'e recomeça quando o NPC aparece')
 	puft.queue_free()
 	await quadros(1)
+
+
+## As partículas do ninho (as abelhas) e as do mapa (as cachoeiras).
+func _particulas(ninho: TmwParticles) -> void:
+	ninho.restart()
+	var daVista := func(efeito: TmwParticles) -> Array[Rect2]:
+		var lista: Array[Rect2] = []
+		efeito.eachVisible(func(_t: Texture2D, rect: Rect2, _r: Rect2, _a: float) -> void: lista.append(rect))
+		return lista
+	var vistas: Array[Rect2] = daVista.call(ninho)
+	# o ninho (10 x 12) fica 40 acima do pé e meio tile para o lado
+	checa(vistas.size() == 1 and vistas[0] == Rect2(11, -30, 10, 12), 'o ninho começa sozinho, no lugar dele (%s)' % [vistas])
+	ninho.advance(1000)
+	vistas = daVista.call(ninho)
+	checa(vistas[0] == Rect2(11, -30, 10, 12), 'e não sai dele')
+	checa(vistas.size() > 5 and vistas.slice(1).all(func(r: Rect2) -> bool: return r.size == Vector2(4, 4)),
+		'as abelhas voam em volta (%d)' % (vistas.size() - 1))
+	var emVolta := vistas.filter(func(r: Rect2) -> bool: return r.get_center().distance_to(Vector2(16, -24)) < 100.0)
+	checa(emVolta.size() > vistas.size() / 2.0, 'e a maioria fica por perto (%d)' % emVolta.size())
+
+	# o ser andou: o que já voava fica onde estava no mapa
+	var abelha := ninho._particles[-1].pos
+	ninho.position.x += 10.0
+	ninho._leaveBehind()
+	checa(ninho._particles[-1].pos.is_equal_approx(abelha - Vector3(10, 0, 0)) and ninho._particles[0].pos.x == 16.0,
+		'o ninho anda com o monstro, e as abelhas ficam')
+
+	checa(cliente.world.effects.size() == 4, 'as 4 cachoeiras do 007 (%d)' % cliente.world.effects.size())
+	var agua := cliente.world.effects[0]
+	checa(agua.position == Vector2(5917, 2827 - TmwSprite.FOOT_Y), 'no ponto do .tmx')
+	agua.advance(300)
+	var n := agua._particles.size()
+	agua.advance(1000)
+	checa(n > 50 and absi(agua._particles.size() - n) < 40, 'a água cai sem parar nem se acumular (%d, %d)' % [n, agua._particles.size()])
 
 
 func _miniMapa() -> void:

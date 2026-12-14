@@ -1,7 +1,7 @@
 extends Node3D
 ## Espelha em 3D o que o jogo 2D desenha no mapa (os seres da fringe, os
 ## números de dano...), para o testePraiaPorto3d: a cada quadro, cada
-## TmwSprite, Sprite2D, ColorRect e Label vira um Sprite3D ou Label3D de pé no
+## TmwSprite, Sprite2D, ColorRect, Label e partícula vira um Sprite3D ou Label3D de pé no
 ## lugar do pé do ser (_peDe), com o mesmo quadro, a mesma tinta e o
 ## mesmo modulate. A marca de seleção (TmwBeing.selected) vira uma elipse no
 ## chão. O 2D continua mandando em tudo: aqui só se copia.
@@ -122,7 +122,7 @@ func pontoNoSer(camera: Camera3D, posTela: Vector2) -> Vector2:
 func _desenhaveis(no: Node, lista: Array[CanvasItem]) -> void:
 	if no is CanvasItem and no.material == TmwGhost.MATERIAL:
 		return  # o fantasma do item encoberto é só do 2D
-	if no is TmwSprite or no is Sprite2D or no is ColorRect or no is Label:
+	if no is TmwSprite or no is Sprite2D or no is ColorRect or no is Label or no is TmwParticles:
 		lista.append(no)
 	for filho in no.get_children():
 		if filho is CanvasItem:
@@ -144,12 +144,12 @@ static func _modulate(d: CanvasItem, item: Node2D) -> Color:
 
 ## Onde o [param item] toca o chão, em relação à origem dele: o
 ## [method TmwBeing.foot] dos seres; nos outros com TmwSprite (o jogador, o
-## corpo do monstro), o pé dos sprites; no resto (os números de dano), a origem.
+## corpo do monstro) ou partículas (os efeitos do mapa), o pé dos sprites; no resto (os números de dano), a origem.
 static func _peDe(item: Node2D, desenhaveis: Array[CanvasItem]) -> Vector2:
 	if item is TmwBeing:
 		return (item as TmwBeing).foot()
 	for d in desenhaveis:
-		if d is TmwSprite:
+		if d is TmwSprite or d is TmwParticles:
 			return Vector2(0, TmwSprite.FOOT_Y)
 	return Vector2.ZERO
 
@@ -161,6 +161,9 @@ func _espelhar(d: CanvasItem, item: Node2D, deslocPe: Vector2, base: Vector3, or
 	var desloc := d.get_global_transform().origin - item.global_position - deslocPe
 	if d is Label:
 		_texto(d, item, base, desloc, visivel and d.is_visible_in_tree())
+		return Rect2()
+	if d is TmwParticles:
+		_particulas(d, item, base + Vector3(0, 0, NA_FRENTE + ordem * ENTRE_CAMADAS), desloc, visivel and d.is_visible_in_tree())
 		return Rect2()
 	var sprite := _nos.get(d.get_instance_id()) as Sprite3D
 	if sprite == null:
@@ -209,7 +212,36 @@ func _espelhar(d: CanvasItem, item: Node2D, deslocPe: Vector2, base: Vector3, or
 	return rect
 
 
-func _novoSprite() -> Sprite3D:
+## Cada partícula do efeito vira um Sprite3D do grupo dele (os que sobram se
+## escondem), um fio à frente da anterior.
+func _particulas(d: TmwParticles, item: Node2D, base: Vector3, desloc: Vector2, visivel: bool) -> void:
+	var grupo: Node3D = _nos.get(d.get_instance_id())
+	if grupo == null:
+		grupo = Node3D.new()
+		add_child(grupo)
+		_nos[d.get_instance_id()] = grupo
+	grupo.visible = visivel
+	if not visivel:
+		return
+	var cor := _modulate(d, item)
+	var usados: Array[int] = [0] # numa lista, para a lambda mudar
+	d.eachVisible(func(textura: Texture2D, rect: Rect2, regiao: Rect2, alfa: float) -> void:
+		var i := usados[0]
+		usados[0] += 1
+		var sprite := grupo.get_child(i) as Sprite3D if i < grupo.get_child_count() else _novoSprite(grupo)
+		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+		sprite.visible = true
+		sprite.texture = textura
+		sprite.region_rect = regiao
+		sprite.offset = Vector2(rect.position.x + desloc.x, -rect.end.y - desloc.y)
+		sprite.position = base + Vector3(0, 0, i * ENTRE_CAMADAS / TmwParticles.MAX_PARTICLES)
+		sprite.render_priority = 1
+		sprite.modulate = Color(cor, cor.a * alfa))
+	for i in range(usados[0], grupo.get_child_count()):
+		(grupo.get_child(i) as Sprite3D).visible = false
+
+
+func _novoSprite(pai: Node3D = self) -> Sprite3D:
 	var sprite := Sprite3D.new()
 	sprite.centered = false
 	sprite.region_enabled = true
@@ -218,7 +250,7 @@ func _novoSprite() -> Sprite3D:
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(sprite)
+	pai.add_child(sprite)
 	return sprite
 
 

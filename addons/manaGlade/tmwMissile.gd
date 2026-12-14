@@ -6,7 +6,7 @@ extends Node2D
 ## Do XML do efeito (graphics/particles/*.particle.xml), só a partícula com
 ## <rotation>: o quadro do imageset é escolhido pela direção do voo (8 quadros
 ## = 8 direções, o primeiro para baixo, girando para a direita). As outras
-## (<animation>, <image>, emissores) ainda não.
+## (<animation>, <image>, emissores) ainda não: elas são do [TmwParticles].
 ##
 ## Anda em passos de 10 ms (o do motor de partículas de lá) e persegue o alvo,
 ## que pode andar. A origem do nó é o chão embaixo da flecha (para a ordem por

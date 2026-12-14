@@ -50,6 +50,8 @@ var _label: Label
 var _speech: TmwSpeech
 var _area: Area2D
 var _hovered := false
+## Os efeitos de partículas do ser (o particlefx dos XML; ver _addEffects).
+var _effects: Array[TmwParticles] = []
 ## O retângulo dos sprites (ver _setupBeing).
 var _rect := Rect2()
 ## Nunca usada: sem ela, a Godot vaza os scripts ao sair (docs/cenas-de-teste.md,
@@ -108,6 +110,24 @@ func _setupBeing(rect: Rect2) -> void:
 	get_viewport().physics_object_picking_first_only = true
 	get_viewport().physics_object_picking_sort = true  # o z_index da área desempata
 	_updatePickable()
+
+
+## Os arquivos dos <particlefx> de um <monster> ou <npc>.
+static func _readEffects(node: TmxMap.XmlNode) -> Array[String]:
+	var files: Array[String] = []
+	for child in node.children:
+		if child.name == 'particlefx':
+			files.append(TmwData.path(child.text.strip_edges()))
+	return files
+
+
+## Cria os efeitos de [param files], por cima dos sprites.
+func _addEffects(files: Array) -> void:
+	for file: String in files:
+		var effect := TmwParticles.create(file)
+		if effect:
+			add_child(effect)
+			_effects.append(effect)
 
 
 ## Fala [param text] sobre a cabeça (o npctalk, ou o chat do outro jogador).
