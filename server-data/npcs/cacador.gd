@@ -2,11 +2,11 @@ class_name NPC_Cacador extends NpcBase
 
 # Mana GlaDe, sem original.
 # Description:
-#    Breno, an old hunter who rests at the hospital. He tells the player which
+#    Breno, an old hunter who rests on the beach. He tells the player which
 #    monsters hold the experience and gold taken at each death (Revanche). He
 #    only informs: to get it back, the player must defeat the monster.
 # Descrição:
-#    Breno, um velho caçador que descansa no hospital. Diz ao jogador que
+#    Breno, um velho caçador que descansa na praia. Diz ao jogador que
 #    monstros guardam a exp e o gold de cada morte (Revanche, docs/combate.md,
 #    "A revanche"). Ele só informa: para recuperar, é preciso vencer o monstro.
 #    O texto: server-data/pages/revanches.*.md.

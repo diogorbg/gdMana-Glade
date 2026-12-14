@@ -46,7 +46,7 @@ A sua chance contra cada monstro daqui está em [Monstros](page:guiaMonstros).
 - Do nível 20 em diante, o monstro que derruba você fica com 10% do seu GP e com
   experiência: até 10% do que o nível inteiro pede. Vença um da mesma espécie, com pelo
   menos metade do dano, e tudo volta. Se ele estava **em fúria**, vença um em fúria.
-- Não há prazo. O **Caçador Breno**, no hospital da vila, diz quem está com o quê.
+- Não há prazo. O **Caçador Breno**, aqui na praia, diz quem está com o quê.
 
 ---
 

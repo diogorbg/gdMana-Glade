@@ -120,14 +120,14 @@ O desafio para quem fica muito tempo no mesmo monstro (sobretudo no automático)
 
 ## A revanche
 
-A penalidade da morte do jogo (`Revanche`, em `server-data/db/revanche.gd`), no lugar da exp que o TMW-BR tira: o monstro que mata o jogador fica com uma parte do que é dele, até o jogador vencer a mesma espécie.
+O que a morte custa no jogo (`Revanche`, em `server-data/db/revanche.gd`): o monstro que mata o jogador fica com uma parte do que é dele, até o jogador vencer a mesma espécie.
 
-- **O gancho** (gdMana): `PlayerServer.setupDeathPenalty(func(player, mob))` troca o que a morte custa. Roda antes do sinal `died`, com o `Mob` do golpe que matou (o `takeDamage(dano, mob)`), ou `null` (um script, o `heal` negativo). Sem gancho, a do TMW-BR: metade da exp do nível, do 20 em diante.
+- **O gancho** (gdMana): `PlayerServer.setupDeathPenalty(func(player, mob))` diz o que a morte custa. Roda antes do sinal `died`, com o `Mob` do golpe que matou (o `takeDamage(dano, mob)`), ou `null` (um script, o `heal` negativo). Sem gancho, nada.
 - **A morte** (`Revanche.perder`): do nível 20 (`NIVEL`) em diante, e só por um monstro, 10% da exp que o nível pede (`EXP_POR_CENTO`, no máximo a que ele tem: não se desce de nível) e 10% do gold que ele leva (`GOLD_POR_CENTO`). Um aviso diz quem ficou com quanto.
 - **O que cada espécie guarda** se soma a cada morte e não tem prazo: nada se perde sem o jogador aceitar. O comum e o em fúria são espécies à parte (a chave é a classe, negativa em fúria). Fica na variável `revanche` (`SERVER`, um `var_to_str`), salva com o jogador (`Revanche.pendentes(player)`).
 - **A vitória** (`Revanche.recuperar`, na recompensa): vencer a mesma espécie devolve tudo a quem causou pelo menos metade do dano (o dos servos conta para o dono); com menos, só um aviso. O furioso só se acerta vencendo um furioso, mesmo o que persegue outro jogador. A exp volta inteira, sem o corte do `getExp` nem o dobro do Elixir da Sabedoria, e o gold que passaria do máximo continua com a espécie.
 - **O furioso lembra:** com uma revanche pendente dele, a chance de ele vir vale desde a primeira morte da espécie.
-- **O Caçador Breno** (`server-data/npcs/cacador.gd`, no hospital da 007-4) só informa: a página `revanches.*.md`, com a exp e o GP que cada espécie guarda.
+- **O Caçador Breno** (`server-data/npcs/cacador.gd`, no 007, em (101,72)) só informa: a página `revanches.*.md`, com a exp e o GP que cada espécie guarda.
 
 ## Status do monstro (`MobStatus`)
 

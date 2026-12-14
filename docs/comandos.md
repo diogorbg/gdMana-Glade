@@ -144,8 +144,8 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `map.isNpcNear(id, cell)` | Do tile `cell` dá para conversar com o NPC? (a até `Map.AREA_SIZE + 1` = 15 tiles; o sem aparência, de qualquer lugar). O `talkNpc` confere e recusa quem está longe (o `npc_checknear` do eAthena). |
 | `Map.distance(a, b)` | A distância em tiles como o eAthena conta: o maior dos dois eixos (a diagonal vale 1). |
 | `player.isFemale()` / `player.isMale()` | Atalhos para `player.sex == PlayerServer.Sex.FEMALE` / `MALE` (no eAthena, `Sex == 0` / `Sex == 1`). |
-| `player.takeDamage(dano, mob := null)` / `player.died` | O golpe recebido (o `pc_damage` do eAthena), com o monstro que o deu: tira da vida e, sem ela, mata (sinal `died`) e cobra a penalidade da morte. |
-| `PlayerServer.setupDeathPenalty(func(player, mob))` | O que o jogador perde ao morrer (padrão: do nível 20 em diante, metade da exp do nível; `docs/combate.md`, "A revanche"). |
+| `player.takeDamage(dano, mob := null)` / `player.died` | O golpe recebido (o `pc_damage` do eAthena), com o monstro que o deu: tira da vida e, sem ela, mata (sinal `died`). |
+| `PlayerServer.setupDeathPenalty(func(player, mob))` | O que o jogador perde ao morrer (padrão: nada; `docs/combate.md`, "A revanche"). |
 | `player.respawn()` / `player.respawned` | O "reviver" do cliente: o morto volta com metade da vida, no ponto de retorno (sinal `respawned` antes do warp). |
 | `player.leveledUp(nivel)` | Sinal da subida de nível, para o efeito do cliente. |
 | `player.expGained(quantidade)` | Sinal da exp do nível que o `getExp` deu, para o aviso do cliente. |

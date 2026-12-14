@@ -11,13 +11,13 @@ come back from time to time, because the conversation may change.
 - **Verônica** trades those points for random items.
 - **Selim** dyes clothes for free: bring the undyed garment and the dye.
 - **Miraj** is a magician, and gives a prize to whoever finds the rabbit in the hat.
+- **Caçador Breno**, the hunter, tells you which monsters have the experience and GP you
+  lost when you fell.
 
 ## In the Fishermen's Village
 
 - **Camélia**, the nurse, heals the wounded and looks for what they have lost. It is free
   up to level 10, and costs 500 GP after that.
-- **Caçador Breno**, the hunter at the hospital, tells you which monsters have the
-  experience and GP you lost when you fell.
 - **Oráculo**, the oracle, gives hints about the village quests you haven't finished yet,
   for 300 GP.
 

@@ -16,7 +16,6 @@
 [ext_resource type="Script" uid="uid://eqg2j0pr5t2q" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/lady.gd" id="13_gaba"]
 [ext_resource type="Script" uid="uid://c7dql4fvp7r6p" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/mina.gd" id="14_mina"]
 [ext_resource type="Script" uid="uid://dc47gpcc7iywd" path="res://server-data/npcsTmwBr/007-4_VilaPescadores/ravino.gd" id="15_ravino"]
-[ext_resource type="Script" uid="uid://c1xn5l1ij8cth" path="res://server-data/npcs/cacador.gd" id="16_cacador"]
 
 [sub_resource type="Resource" id="Resource_jonas"]
 script = ExtResource("3_jonas")
@@ -53,9 +52,6 @@ script = ExtResource("14_mina")
 
 [sub_resource type="Resource" id="Resource_ravino"]
 script = ExtResource("15_ravino")
-
-[sub_resource type="Resource" id="Resource_cacador"]
-script = ExtResource("16_cacador")
 
 [node name="007-4" type="Node" unique_id=761060085]
 script = ExtResource("1_map")
@@ -144,13 +140,6 @@ script = ExtResource("2_node")
 npc = SubResource("Resource_ravino")
 displayName = "Ravino"
 sprite = 147
-
-[node name="cacador" type="Node2D" parent="."]
-position = Vector2(3296, 768)
-script = ExtResource("2_node")
-npc = SubResource("Resource_cacador")
-displayName = "Caçador Breno"
-sprite = 115
 
 [node name="sairHospital" type="Node2D" parent="." unique_id=980487964]
 position = Vector2(3200, 1024)

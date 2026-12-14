@@ -70,26 +70,23 @@ func heal(hpAmount: int, spAmount := 0) -> void:
 func percentHeal(hpPercent: int, spPercent := 0) -> void:
 	heal(int(maxHp * hpPercent / 100.0), int(maxSp * spPercent / 100.0))
 
-## Do battle_athena.conf do TMW-BR: o death_penalty_type 1 tira, de quem morre
-## do nível 20 em diante, death_penalty_base / 10000 da exp do próximo nível
-## (50%). E o player_invincible_time, em ms.
-const DEATH_PENALTY_LEVEL := 20
-const DEATH_PENALTY_BASE := 5000
+## O player_invincible_time do battle_athena.conf do TMW-BR, em ms.
 const INVINCIBLE_TIME := 5000
 
 ## O que o jogador perde ao morrer (regra do jogo, ver setupDeathPenalty).
 static var _deathPenalty := Callable()
 
-## Troca o que o jogador perde ao morrer: [param penalty] recebe (player, mob),
+## Diz o que o jogador perde ao morrer: [param penalty] recebe (player, mob),
 ## com o Mob que deu o golpe (null = um script, um efeito), antes do sinal died.
-## Sem ele (ou com Callable()), a exp do DEATH_PENALTY_BASE.
+## Sem ele (ou com Callable()), nada.
 ##   PlayerServer.setupDeathPenalty(func(p, mob): if mob: p.baseExp = 0)
 static func setupDeathPenalty(penalty: Callable) -> void:
 	_deathPenalty = penalty
 
 ## O pc_damage do eAthena: o golpe de um monstro (ou de outro jogador) tira
-## `amount` da vida. Sem vida, o jogador morre (sinal died) e paga a penalidade
-## (setupDeathPenalty), que recebe o [param mob] do golpe. O morto não leva dano.
+## `amount` da vida. Sem vida, o jogador morre (sinal died), e o
+## jogo decide o que ele perde (setupDeathPenalty), pelo [param mob] do golpe. O
+## morto não leva dano.
 ## Diferente de lá, não para o jogador: quem anda é o cliente.
 func takeDamage(amount: int, mob: Mob = null) -> void:
 	if isDead() or amount <= 0: return
@@ -106,11 +103,6 @@ func _die(mob: Mob = null) -> void:
 	hp = 0
 	stand()
 	if _deathPenalty.is_valid(): _deathPenalty.call(self, mob)
-	elif baseLevel >= DEATH_PENALTY_LEVEL:
-		var before := baseExp
-		# como no C, a conta é em double e corta para inteiro
-		baseExp = maxi(int(baseExp - nextBaseExp() * DEATH_PENALTY_BASE / 10000.0), 0)
-		debugVar('%s: exp %d -> %d (penalidade da morte)' % [playerName, before, baseExp])
 	endAllEffects()
 	monTransformEnd()
 	debugVar('%s morreu.' % playerName)

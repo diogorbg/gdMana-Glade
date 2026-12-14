@@ -36,7 +36,7 @@ static func _quanto(xp: int, gold: int) -> String:
 	if gold: partes.append('%d GP' % gold)
 	return ' e '.join(partes)
 
-## A penalidade da morte (PlayerServer.setupDeathPenalty): só a de um monstro
+## O que a morte custa (PlayerServer.setupDeathPenalty): só a de um monstro
 ## custa, e só o que o jogador tem (a exp não desce o nível).
 static func perder(p: PlayerServer, mob: Mob) -> void:
 	if not mob or p.baseLevel < NIVEL: return

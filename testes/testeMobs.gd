@@ -33,12 +33,6 @@ func _ready() -> void:
 	larne.npc = NPC_LarneSimples.new()
 	larne.position = Vector2(Vector2i(59, 77) * Map.TILE_SIZE)
 	map.add_child(larne)
-	# o Breno, que diz as revanches (fica na 007-4)
-	var breno := ScriptNode.new()
-	breno.name = 'cacador'
-	breno.npc = NPC_Cacador.new()
-	breno.position = Vector2(Vector2i(60, 77) * Map.TILE_SIZE)
-	map.add_child(breno)
 	add_child(map)
 	var mundo := WorldView.new()
 	mundo.npcTalked.connect(_npcFalou)
@@ -941,10 +935,17 @@ func _revanche() -> void:
 
 	# o Breno só informa
 	var antes := p1.getVar(Revanche.VAR) as String
+	var breno := (map.get_node('cacador') as ScriptNode).cell()
+	checa(breno == Vector2i(101, 72), 'o Breno está em %s' % breno)
+	var aqui := p1.cell
+	p1.cell = breno + Vector2i.DOWN
+	p2.cell = p1.cell
 	var sim := await p1.simulate('cacador')
 	checa(sim.ok and _pagina(sim).contains('Furious Tufo') and _pagina(sim).contains('| %d | 190 |' % (parte + 7)) and p1.getVar(Revanche.VAR) == antes, 'o Breno diz quem está com o quê')
 	sim = await p2.simulate('cacador')
 	checa(sim.ok and not _pagina(sim), 'sem revanche, ele não abre a página')
+	p1.cell = aqui
+	p2.cell = aqui
 
 	# a vitória
 	p1.baseExp = 0
