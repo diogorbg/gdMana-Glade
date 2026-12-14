@@ -33,7 +33,7 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 - [ ] Loja que cobra em outra moeda, como as do Hercules.
 - [ ] Equipamento: flechas, sprite da arma no ataque.
 - [ ] Grupo (o `party.conf` do 007-4) e armazém.
-- [ ] Os itens que os drops do `mobs.tsv` citam e o `items.tsv` não tem (136, do `item_db.txt` do TMW-BR, como o 1198, a Alma de JackO): cada morte avisa (`Mob: o drop ... não está na tabela de itens`) e o drop não cai.
+- [ ] Os itens que os drops do `mobs.tsv` citam e o `items.tsv` não tem (132, todos no `item_db.txt` do TMW-BR, como o 617 do JackO): cada drop sorteado avisa (`Mob: o drop ... não está na tabela de itens`) e não cai. Nenhum é dos monstros dos mapas já portados.
 - [ ] Variáveis do jogador (`docs/gdmana.md`, "Variáveis do jogador"):
 	- Ver se as quests (escopo servidor) e as skills (dono) viram variáveis, com os atalhos tipados (`getq`, `getSkillLv`) como fachadas que validam o id, ou ficam à parte. Skill e item mantêm as tabelas, porque o motor os lê.
 
