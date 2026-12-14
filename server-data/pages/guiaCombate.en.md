@@ -46,6 +46,8 @@ Your chance against each monster around here is in [Monsters](page:guiaMonstros)
   experience: up to 10% of what the whole level requires. Defeat one of the same species,
   dealing at least half of the damage, and it all comes back. If it was **furious**, defeat
   a furious one.
+- If you fall again to the same species before that, 10% of what it was already holding is
+  lost forever.
 - There is no time limit. **Caçador Breno**, the hunter here on the beach, tells you who has
   what.
 

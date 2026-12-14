@@ -1,7 +1,8 @@
 class_name Revanche
 ## A revanche (docs/combate.md, "A revanche"): o monstro que mata o jogador fica
 ## com uma parte da exp e do gold dele, até o jogador vencer a mesma espécie. O
-## comum e o em fúria são espécies à parte. Nada se perde com o tempo.
+## comum e o em fúria são espécies à parte. Nada se perde com o tempo, só ao cair de
+## novo para a mesma espécie.
 
 ## A variável do jogador com o que cada espécie guarda: o var_to_str de
 ## {chave: [exp, gold]} ('' = nada).
@@ -11,6 +12,8 @@ const VAR := 'revanche'
 const NIVEL := 20
 const EXP_POR_CENTO := 10
 const GOLD_POR_CENTO := 10
+## Do que a espécie já guardava, a % que se perde de vez quando ela mata de novo.
+const PERDA_POR_CENTO := 10
 
 ## A espécie na VAR: a classe, negativa em fúria.
 static func chaveDe(mob: Mob) -> int:
@@ -44,15 +47,24 @@ static func perder(p: PlayerServer, mob: Mob) -> void:
 	var xp := mini(p.nextBaseExp() * EXP_POR_CENTO / 100, p.baseExp)
 	@warning_ignore("integer_division")
 	var gold := p.countItem(Enums.Item.gold) * GOLD_POR_CENTO / 100
-	if not xp and not gold: return
-	p.baseExp -= xp
-	if gold: p.delItem(Enums.Item.gold, gold)
 	var tudo := pendentes(p)
 	var chave := chaveDe(mob)
 	var antes: Array = tudo.get(chave, [0, 0])
-	tudo[chave] = [antes[0] + xp, antes[1] + gold]
+	# quem insiste perde mesmo sem ter mais nada para deixar
+	@warning_ignore("integer_division")
+	var xpPerdida: int = antes[0] * PERDA_POR_CENTO / 100
+	@warning_ignore("integer_division")
+	var goldPerdido: int = antes[1] * PERDA_POR_CENTO / 100
+	if not (xp or gold or xpPerdida or goldPerdido): return
+	p.baseExp -= xp
+	if gold: p.delItem(Enums.Item.gold, gold)
+	tudo[chave] = [antes[0] - xpPerdida + xp, antes[1] - goldPerdido + gold]
 	_guardar(p, tudo)
-	p.message('%s ficou com %s. Vença-o para recuperar!' % [nomeDe(chave), _quanto(xp, gold)])
+	var nome := nomeDe(chave)
+	if xpPerdida or goldPerdido:
+		p.message('Você caiu de novo para %s: perdeu de vez %s.' % [nome, _quanto(xpPerdida, goldPerdido)])
+	if xp or gold:
+		p.message('%s ficou com %s. Vença-o para recuperar! Se cair de novo para ele, %d%% do que ele guarda se perde.' % [nome, _quanto(xp, gold), PERDA_POR_CENTO])
 
 ## Na recompensa da morte do monstro: devolve o que a espécie guarda a quem
 ## causou pelo menos metade do dano (o dos servos conta para o dono).

@@ -904,10 +904,24 @@ func _revanche() -> void:
 	mensagens.p1.clear()
 	morrer.call(tufo)
 	checa(p1.baseExp == parte * 4 and p1.countItem(GOLD) == 905 and Revanche.pendentes(p1) == {TUFO: [parte, 100]}, 'o Tufo fica com 10%% da exp e do gold (%s)' % Revanche.pendentes(p1))
-	checa(mensagens.p1 == PackedStringArray(['Tufo ficou com %d de exp e 100 GP. Vença-o para recuperar!' % parte]), 'e avisa: %s' % mensagens.p1)
+	checa(mensagens.p1 == PackedStringArray(['Tufo ficou com %d de exp e 100 GP. Vença-o para recuperar! Se cair de novo para ele, 10%% do que ele guarda se perde.' % parte]), 'e avisa: %s' % mensagens.p1)
+	# a segunda tira 10% do que já estava guardado, e só então soma
 	p1.baseExp = 7
+	mensagens.p1.clear()
 	morrer.call(tufo)
-	checa(p1.baseExp == 0 and p1.baseLevel == 30 and Revanche.pendentes(p1) == {TUFO: [parte + 7, 190]}, 'a segunda soma, e só o que havia de exp')
+	@warning_ignore("integer_division")
+	var guarda := parte - parte / 10 + 7
+	@warning_ignore("integer_division")
+	checa(mensagens.p1[0] == 'Você caiu de novo para Tufo: perdeu de vez %d de exp e 10 GP.' % (parte / 10), 'cair de novo avisa a perda: %s' % mensagens.p1[0])
+	checa(p1.baseExp == 0 and p1.baseLevel == 30 and Revanche.pendentes(p1) == {TUFO: [guarda, 180]}, 'desconta 10%% do guardado e soma só o que havia de exp (%s)' % Revanche.pendentes(p1))
+	var bolso := p1.countItem(GOLD)
+	p1.items.erase(GOLD)
+	var salva := p1.getVar(Revanche.VAR) as String
+	morrer.call(tufo)
+	@warning_ignore("integer_division")
+	checa(Revanche.pendentes(p1) == {TUFO: [guarda - guarda / 10, 162]}, 'sem nada no bolso, a perda vale igual (%s)' % Revanche.pendentes(p1))
+	p1.setVar(Revanche.VAR, salva)
+	p1.addItem(GOLD, bolso)
 	p1.percentHeal(100)
 	var verme: Mob = novo.call(VERME)
 	morrer.call(verme)
@@ -928,7 +942,7 @@ func _revanche() -> void:
 		bravo.cell = p1.cell
 		bravo.target = p1
 		bravo._attack()
-	checa(p1.isDead() and -TUFO in Revanche.pendentes(p1) and Revanche.pendentes(p1)[TUFO] == [parte + 7, 190], 'o golpe do furioso conta à parte (%s)' % Revanche.pendentes(p1))
+	checa(p1.isDead() and -TUFO in Revanche.pendentes(p1) and Revanche.pendentes(p1)[TUFO] == [guarda, 180], 'o golpe do furioso conta à parte (%s)' % Revanche.pendentes(p1))
 	checa(mensagens.p1[-1].begins_with('Tufo em fúria ficou com '), 'com o nome dele: %s' % mensagens.p1[-1])
 	p1.respawn()
 	p1.percentHeal(100)
@@ -941,7 +955,7 @@ func _revanche() -> void:
 	p1.cell = breno + Vector2i.DOWN
 	p2.cell = p1.cell
 	var sim := await p1.simulate('cacador')
-	checa(sim.ok and _pagina(sim).contains('Furious Tufo') and _pagina(sim).contains('| %d | 190 |' % (parte + 7)) and p1.getVar(Revanche.VAR) == antes, 'o Breno diz quem está com o quê')
+	checa(sim.ok and _pagina(sim).contains('Furious Tufo') and _pagina(sim).contains('| %d | 180 |' % guarda) and p1.getVar(Revanche.VAR) == antes, 'o Breno diz quem está com o quê')
 	sim = await p2.simulate('cacador')
 	checa(sim.ok and not _pagina(sim), 'sem revanche, ele não abre a página')
 	p1.cell = aqui
@@ -957,8 +971,8 @@ func _revanche() -> void:
 	var ganho := tufo.expFor(1.0)
 	_matar(tufo)
 	checa(TUFO not in Revanche.pendentes(p1) and -TUFO in Revanche.pendentes(p1) and VERME in Revanche.pendentes(p1), 'vencer o comum acerta só a revanche dele')
-	checa(p1.countItem(GOLD) == gold + 190 and p1.baseExp >= parte + 7 + ganho, 'e devolve a exp e o gold')
-	checa('Revanche! Você recuperou %d de exp e 190 GP.' % (parte + 7) in mensagens.p1, 'com o aviso')
+	checa(p1.countItem(GOLD) == gold + 180 and p1.baseExp >= guarda + ganho, 'e devolve a exp e o gold')
+	checa('Revanche! Você recuperou %d de exp e 180 GP.' % guarda in mensagens.p1, 'com o aviso')
 	gold = p1.countItem(GOLD)
 	_matar(novo.call(TUFO))
 	checa(p1.countItem(GOLD) == gold, 'uma vez só')
