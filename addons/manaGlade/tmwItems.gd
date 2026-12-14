@@ -11,6 +11,10 @@ const ITEMS_XML := 'items.xml'
 ## ManaVerse). Sem ele, só o effect aparece.
 const FIELDS_XML := 'itemfields.xml'
 
+## As categorias em que o jogador vê os itens, pelo type do XML. O type do
+## [ItemRes] é outra coisa: a função do item no servidor.
+enum Category { GENERIC, USABLE, EQUIPMENT, COIN }
+
 ## Um item do items.xml.
 class Info:
 	var id := 0
@@ -23,7 +27,8 @@ class Info:
 	var stats: Array[PackedStringArray] = []
 	## O efeito que não é um número do itemfields.xml ('' = nenhum).
 	var effect := ''
-	## O type do XML: generic, usable, equip-1hand, equip-head, hairsprite...
+	## O type do XML: generic, usable, coin, equip-1hand, equip-head, hairsprite...
+	## Ver [method TmwItems.categoryOf].
 	var type := ''
 	var weight := 0
 	## O weapon-type das armas (knife, sword, bow...; '' = não é arma).
@@ -124,10 +129,22 @@ static func weightText(weight: int) -> String:
 	return '%d g' % weight if weight < 1000 else '%s kg' % String.num(weight / 1000.0, 2)
 
 
+## A categoria do item (GENERIC, se o items.xml não o tem).
+static func categoryOf(id: int) -> Category:
+	var info := infoOf(id)
+	if not info:
+		return Category.GENERIC
+	if info.type.begins_with('equip-'):
+		return Category.EQUIPMENT
+	match info.type:
+		'usable': return Category.USABLE
+		'coin': return Category.COIN
+	return Category.GENERIC
+
+
 ## Se o item se equipa (o type equip-* do items.xml).
 static func isEquipment(id: int) -> bool:
-	var info := infoOf(id)
-	return info != null and info.type.begins_with('equip-')
+	return categoryOf(id) == Category.EQUIPMENT
 
 
 ## O ícone do item, já com a tinta (null se ele não tem ícone ou a imagem não

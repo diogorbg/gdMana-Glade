@@ -122,6 +122,7 @@ func _colorOf(type: String) -> Color:
 func _kindOf(type: String) -> String:
 	match type:
 		'usable': return tr('Usable')
+		'coin': return tr('Coin')
 		'equip-1hand': return tr('One-handed weapon')
 		'equip-2hand': return tr('Two-handed weapon')
 		'equip-ammo': return tr('Ammunition')

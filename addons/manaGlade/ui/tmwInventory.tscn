@@ -23,6 +23,19 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Inventory (right-click: drop 1, Shift: all)"
 
+[node name="tabs" type="TabBar" parent="box"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+current_tab = 0
+clip_tabs = false
+tab_count = 5
+tab_0/title = "All"
+tab_1/title = "Use"
+tab_2/title = "Equip"
+tab_3/title = "Misc"
+tab_4/title = "Coins"
+
 [node name="list" type="ItemList" parent="box"]
 unique_name_in_owner = true
 auto_translate_mode = 2

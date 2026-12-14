@@ -293,6 +293,26 @@ msgstr "Reviver"
 msgid "Inventory (right-click: drop 1, Shift: all)"
 msgstr "Inventário (direito: largar 1, Shift: todos)"
 
+#: addons/manaGlade/ui/tmwInventory.tscn
+msgid "All"
+msgstr "Todos"
+
+#: addons/manaGlade/ui/tmwInventory.tscn
+msgid "Use"
+msgstr "Uso"
+
+#: addons/manaGlade/ui/tmwInventory.tscn
+msgid "Equip"
+msgstr "Equipar"
+
+#: addons/manaGlade/ui/tmwInventory.tscn
+msgid "Misc"
+msgstr "Diversos"
+
+#: addons/manaGlade/ui/tmwInventory.tscn
+msgid "Coins"
+msgstr "Moedas"
+
 #: addons/manaGlade/ui/tmwStatusBars.gd
 msgid "Level %d · %d status points (F2)"
 msgstr "Nível %d · %d pontos de atributo (F2)"
@@ -658,6 +678,10 @@ msgstr "Peso: %s"
 #: addons/manaGlade/ui/tmwItemTip.gd
 msgid "Usable"
 msgstr "Usável"
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Coin"
+msgstr "Moeda"
 
 #: addons/manaGlade/ui/tmwItemTip.gd
 msgid "One-handed weapon"

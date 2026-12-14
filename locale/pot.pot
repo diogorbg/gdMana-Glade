@@ -1746,6 +1746,26 @@ msgstr ""
 msgid "Inventory (right-click: drop 1, Shift: all)"
 msgstr ""
 
+#: addons/manaGlade/ui/tmwInventory.tscn
+msgid "All"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwInventory.tscn
+msgid "Use"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwInventory.tscn
+msgid "Equip"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwInventory.tscn
+msgid "Misc"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwInventory.tscn
+msgid "Coins"
+msgstr ""
+
 #: addons/manaGlade/ui/tmwStats.gd:55
 msgid "%d points to spend"
 msgstr ""
@@ -2061,6 +2081,10 @@ msgstr ""
 
 #: addons/manaGlade/ui/tmwItemTip.gd
 msgid "Usable"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwItemTip.gd
+msgid "Coin"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwItemTip.gd

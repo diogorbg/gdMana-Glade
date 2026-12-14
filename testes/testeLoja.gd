@@ -345,6 +345,10 @@ func _numerosDoCliente() -> void:
 			var valor: int = xml[id].attrInt(campo)
 			if valor != certos[campo]: erros.append('%s: %s = %d, e não %d' % [res.key, campo, valor, certos[campo]])
 	checa(erros.is_empty(), 'são os do items.tsv, em todos os itens %s' % [erros])
+	var moedas := Registry.items.values().filter(func(id: int) -> bool:
+		var res := Registry.getItem(id)
+		return res and (res.type == ItemRes.Type.COIN) != (TmwItems.categoryOf(id) == TmwItems.Category.COIN))
+	checa(moedas.is_empty(), 'a moeda é moeda nos dois %s' % [moedas])
 	checa('\n'.join(TmwItems.effectLines(I.arcoFloresta)) == 'Nível mínimo: 30\nAtaque: +70\nAlcance: 5', 'o itemfields.xml dá o texto de cada um')
 
 ## O que o cliente precisa para mostrar o item: a entrada no items.xml, o ícone e,

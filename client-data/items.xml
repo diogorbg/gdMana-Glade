@@ -8,6 +8,10 @@
 
 	The 'weapon_type' attribute is kept for 0.0 client compatibility. Not to be
 	confused with 'weapon-type'.
+
+	O 'type' é a categoria do item, para o jogador (a aba do inventário): usable,
+	equip-* (a posição), coin (moeda, só do Mana GlaDe) e generic (o resto). Não
+	é o type do items.tsv, que é a função do item no servidor.
 -->
 <items>
 	<version revision="$Revision$" />
@@ -92,12 +96,12 @@
 	<item id="1"
 		name="Gold"
 		description="Accepted in all stores... or almost all! Don't spend it all on sweets!"
-		type="generic"
+		type="coin"
 		weight="0"/>
 	<item id="2"
 		name="Crystallized Nectar"
 		description="So solid and crystalline that it looks more like a drop of glass."
-		type="generic"
+		type="coin"
 		weight="0"/>
 	<item id="11"
 		name="Slime Soap"
@@ -179,7 +183,7 @@
 		image="generic-casinocoins.png"
 		name="Moedas de Cassino"
 		description="Apenas algumas moedas de cassino."
-		type="generic"
+		type="coin"
 		weight="1"/>
 	<item id="504"
 		image="use-food-decorcandy.png"

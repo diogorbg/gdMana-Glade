@@ -5,10 +5,14 @@ extends PanelContainer
 ## no [method setup] e faz os pedidos a ela: o clique equipa, tira ou usa (ao
 ## soltar, porque arrastar leva o item à [TmwShortcuts]), e o botão direito
 ## larga um no chão (com o Shift, todos). O servidor recusa o que não pode.
+## As abas filtram pela categoria do item ([method TmwItems.categoryOf]).
 ##
 ## A lista não pega o foco: as teclas continuam com o jogo.
 
 const EQUIPPED_COLOR := Color.GOLD
+## A categoria de cada aba, depois da primeira (a de todos os itens).
+const TABS: Array[TmwItems.Category] = [TmwItems.Category.USABLE, TmwItems.Category.EQUIPMENT,
+		TmwItems.Category.GENERIC, TmwItems.Category.COIN]
 
 ## Se o jogador pode usar um item agora (o TmwClient troca; ex.: não, na
 ## troca de mapa). Equipar e largar, só o servidor decide.
@@ -20,6 +24,7 @@ var _noIcon := ImageTexture.create_from_image(Image.create_empty(1, 1, false, Im
 ## O item do clique esquerdo, que age ao soltar (0 = nenhum, ou virou arrastar).
 var _pressed := 0
 
+@onready var _tabs: TabBar = %tabs
 @onready var _list: ItemList = %list
 
 
@@ -32,6 +37,7 @@ func setup(session: PlayerSession) -> void:
 
 
 func _ready() -> void:
+	_tabs.tab_changed.connect(_refresh.unbind(1))
 	_list.item_clicked.connect(_onItemClicked)
 	_list.gui_input.connect(_onListInput)
 	_list.set_drag_forwarding(_dragItem, Callable(), Callable())
@@ -44,9 +50,19 @@ func setTop(top: float) -> void:
 	_list.custom_maximum_size.y = TmwItemList.roomOf(_list, self)
 
 
+## Se a aba escolhida mostra o item [param id].
+func _inTab(id: int) -> bool:
+	var tab := _tabs.current_tab
+	return tab <= 0 or TmwItems.categoryOf(id) == TABS[tab - 1]
+
+
 func _refresh() -> void:
 	_list.clear()
+	if not _session:
+		return
 	for id in _session.items:
+		if not _inTab(id):
+			continue
 		var amount := _session.items[id]
 		var equipped := _session.isEquipped(id)
 		var text := TmwItems.displayNameOf(id)

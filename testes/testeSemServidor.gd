@@ -8,6 +8,8 @@ extends Node
 const VERME := 1002
 const FLECHA := 1199
 const OURO := 1
+const MACA := 535
+const OSSO := 775
 const INICIO := Vector2i(117, 84)
 const MEMORIA := 'user://teste-monstros.cfg'
 const JANELAS := 'user://teste-janelas.cfg'
@@ -218,6 +220,7 @@ func _ready() -> void:
 
 	await _animacoes()
 	await _miniMapa()
+	await _abasDoInventario()
 	await _chat()
 	_teclas()
 	await _opcoes()
@@ -461,6 +464,29 @@ func _particulas(ninho: TmwParticles) -> void:
 	var n := agua._particles.size()
 	agua.advance(1000)
 	checa(n > 50 and absi(agua._particles.size() - n) < 40, 'a água cai sem parar nem se acumular (%d, %d)' % [n, agua._particles.size()])
+
+
+## As abas do inventário, pela categoria do item no items.xml.
+func _abasDoInventario() -> void:
+	var inventario := cliente.inventory
+	var abas := inventario._tabs
+	var antes := sessao.items.duplicate()
+	for item: int in [OURO, MACA, OSSO, FLECHA]:
+		sessao.setItem(item, 2)
+	var naLista := func() -> Array:
+		var ids := range(inventario._list.item_count).map(func(i: int) -> int: return inventario._list.get_item_metadata(i))
+		ids.sort()
+		return ids
+	checa(abas.tab_count == inventario.TABS.size() + 1 and naLista.call() == [OURO, MACA, OSSO, FLECHA], 'o inventário abre com todos os itens %s' % [naLista.call()])
+	var esperados := [[MACA], [FLECHA], [OSSO], [OURO]]
+	for i in esperados.size():
+		abas.current_tab = i + 1
+		checa(naLista.call() == esperados[i], 'a aba %s só tem os dela %s' % [tr(abas.get_tab_title(i + 1)), naLista.call()])
+	sessao.setItem(MACA, 5)
+	checa(naLista.call() == [OURO], 'o item que muda não troca a aba')
+	abas.current_tab = 0
+	for item: int in [OURO, MACA, OSSO, FLECHA]:
+		sessao.setItem(item, antes.get(item, 0))
 
 
 func _miniMapa() -> void:
