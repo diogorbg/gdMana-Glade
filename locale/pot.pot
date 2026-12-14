@@ -1766,6 +1766,10 @@ msgstr ""
 msgid "Coins"
 msgstr ""
 
+#: addons/manaGlade/ui/tmwInventory.gd
+msgid "Slots: %d/%d"
+msgstr ""
+
 #: addons/manaGlade/ui/tmwStats.gd:55
 msgid "%d points to spend"
 msgstr ""

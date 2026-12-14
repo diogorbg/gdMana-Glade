@@ -83,7 +83,7 @@ func _hasItems(take: Dictionary, give: Dictionary, caller: String) -> bool:
 # Como o pc_checkadditem do eAthena, com o maxStack por item (o Stack do
 # Hercules). O inventário tem inventorySlots() espaços: cada item empilhável
 # ocupa um, cada equipamento, um por unidade, e a moeda (ItemRes.Type.COIN),
-# nenhum. Ainda não há o peso.
+# nenhum. O peso (weight) só é somado: ainda não há o máximo.
 
 ## Quantos espaços o inventário tem (o MAX_INVENTORY do TMW).
 const SETTING_SLOTS := 'gdmana/items/inventory_slots'
@@ -99,6 +99,21 @@ func usedSlots() -> int:
 		var res := Registry.getItem(item)
 		if res: n += res.slotsFor(items[item])
 	return n
+
+## O peso de tudo no inventário (o sd->weight do eAthena), com o equipado.
+func weight() -> int:
+	var total := 0
+	for item in items:
+		var res := Registry.getItem(item)
+		if res: total += res.weight * items[item]
+	return total
+
+func statList() -> Dictionary[int, int]:
+	var out := super()
+	out[Stat.WEIGHT] = weight()
+	out[Stat.USED_SLOTS] = usedSlots()
+	out[Stat.MAX_SLOTS] = inventorySlots()
+	return out
 
 ## Se os itens de [param give] ({Item.x: quantidade}, já conferidos) cabem
 ## depois de tirar os de [param take]: OKAY, STACK_FULL (passaria do maxStack do
@@ -169,6 +184,10 @@ func _changeItem(item: int, delta: int) -> void:
 		if isEquipped(item): _unequip(item)
 	debugVar('%s %s= %d -> %d' % [_itemKey(item), '+' if delta > 0 else '-', absi(delta), after])
 	itemChanged.emit(item, before, after)
+	var res := Registry.getItem(item)
+	if not res: return
+	if res.weight: statusChanged.emit(Stat.WEIGHT, weight())
+	if res.slotsFor(before) != res.slotsFor(after): statusChanged.emit(Stat.USED_SLOTS, usedSlots())
 
 ## O jogador pode usar `item` agora? Não ter o item ou estar conversando não
 ## é erro do script (o cliente pode pedir qualquer coisa a qualquer hora).

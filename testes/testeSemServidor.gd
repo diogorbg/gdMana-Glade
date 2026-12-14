@@ -57,6 +57,7 @@ class SessaoFalsa extends PlayerSession:
 		lum.mana = 8
 		spells = {'#lum': lum}
 		chatChannels = ['#world']
+		money = OURO
 		entered.emit()
 		ir('007', INICIO)
 
@@ -481,10 +482,18 @@ func _abasDoInventario() -> void:
 	var esperados := [[MACA], [FLECHA], [OSSO], [OURO]]
 	for i in esperados.size():
 		abas.current_tab = i + 1
-		checa(naLista.call() == esperados[i], 'a aba %s só tem os dela %s' % [tr(abas.get_tab_title(i + 1)), naLista.call()])
+		checa(naLista.call() == esperados[i], 'a aba %s só tem os dela %s' % [tr(abas.get_tab_tooltip(i + 1)), naLista.call()])
+		checa(abas.get_tab_icon(i + 1) and not abas.get_tab_title(i + 1), 'e mostra só o ícone')
 	sessao.setItem(MACA, 5)
 	checa(naLista.call() == [OURO], 'o item que muda não troca a aba')
 	abas.current_tab = 0
+	checa(abas.get_tab_title(0) == 'All' and not abas.get_tab_icon(0), 'a de todos, só a palavra')
+	sessao.setStat(PlayerSession.Stat.MAX_SLOTS, 100)
+	sessao.setStat(PlayerSession.Stat.USED_SLOTS, 3)
+	sessao.setStat(PlayerSession.Stat.WEIGHT, 1250)
+	checa([inventario._money.text, inventario._slots.text, inventario._weight.text] == ['Ouro: 2', 'Espaços: 3/100', 'Peso: 1.25 kg'],
+			'embaixo, o dinheiro, os espaços e o peso %s' % [[inventario._money.text, inventario._slots.text, inventario._weight.text]])
+	checa(inventario.size.x <= 360, 'e tudo cabe na largura da janela (%d)' % inventario.size.x)
 	for item: int in [OURO, MACA, OSSO, FLECHA]:
 		sessao.setItem(item, antes.get(item, 0))
 
@@ -722,7 +731,8 @@ func _opcoes() -> void:
 			if agora[par[0]].intersects(agora[par[1]]): batidas.append([janelas[par[0]].name, janelas[par[1]].name])
 		checa(batidas.is_empty(), 'e nenhuma fica em cima da outra %s' % [batidas])
 		checa(cliente.inventory._list.get_theme_font_size('font_size') == roundi(16 * tamanho)
-				and cliente.inventory._list.fixed_icon_size.x == roundi(32 * tamanho), 'com as letras e os ícones desse tamanho')
+				and cliente.inventory._list.fixed_icon_size.x == roundi(32 * tamanho)
+				and cliente.inventory._tabs.get_tab_icon(1).get_width() == roundi(32 * tamanho), 'com as letras e os ícones desse tamanho')
 		checa(cliente.shortcuts._slots[0].size == (Vector2.ONE * 44 * tamanho).round(), 'e os atalhos %s' % cliente.shortcuts._slots[0].size)
 		sessao.chatReceived.emit('', 'Ana', 'com %d%%' % (tamanho * 100))
 		await quadros(3)

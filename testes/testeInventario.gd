@@ -78,6 +78,20 @@ func _espacos() -> void:
 	checa(not p1.checkItems({}, {I.knife: 1}), 'mais uma faca não')
 	checa(p1.addItem(I.gold, 500), 'o gold não ocupa espaço')
 	checa(p1.usedSlots() == 3, 'continuam 3 espaços')
+	var pesoFacas := 2 * Registry.getItem(I.knife).weight
+	var pesoCroconut := Registry.getItem(I.croconut).weight
+	checa(p1.weight() == pesoFacas + pesoCroconut, 'o peso é a soma dos itens (%d)' % p1.weight())
+	var avisos := []
+	var anota := func(tipo: PlayerSession.Stat, valor: int) -> void: avisos.append([tipo, valor])
+	p1.statusChanged.connect(anota)
+	p1.addItem(I.croconut)
+	checa(avisos == [[PlayerSession.Stat.WEIGHT, pesoFacas + 2 * pesoCroconut]], 'mais um na pilha só avisa o peso %s' % [avisos])
+	avisos.clear()
+	p1.delItem(I.knife)
+	checa(avisos == [[PlayerSession.Stat.WEIGHT, p1.weight()], [PlayerSession.Stat.USED_SLOTS, 2]], 'uma faca a menos, também os espaços %s' % [avisos])
+	p1.statusChanged.disconnect(anota)
+	var lista := p1.statList()
+	checa(lista[PlayerSession.Stat.WEIGHT] == p1.weight() and lista[PlayerSession.Stat.USED_SLOTS] == 2 and lista[PlayerSession.Stat.MAX_SLOTS] == 3, 'e quem entra recebe os três')
 
 func _troca() -> void:
 	print('--- changeItems e checkItems')

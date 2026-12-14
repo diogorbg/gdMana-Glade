@@ -313,6 +313,10 @@ msgstr "Diversos"
 msgid "Coins"
 msgstr "Moedas"
 
+#: addons/manaGlade/ui/tmwInventory.gd
+msgid "Slots: %d/%d"
+msgstr "Espaços: %d/%d"
+
 #: addons/manaGlade/ui/tmwStatusBars.gd
 msgid "Level %d · %d status points (F2)"
 msgstr "Nível %d · %d pontos de atributo (F2)"

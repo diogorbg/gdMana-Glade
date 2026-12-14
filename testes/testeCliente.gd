@@ -701,8 +701,7 @@ func _inventario() -> void:
 	checa('[E]' in lista.get_item_text(_linha(lista, Item.adaga)), 'ela fica marcada na lista')
 	checa(cliente.player.avatar._items.values().has(Item.adaga), 'e vai para a camada do jogador')
 	_clicarItem(lista, Item.adaga)
-	await quadros(2)
-	checa(not p1.isEquipped(Item.adaga), 'o clique de novo tira')
+	checa(await ate(func() -> bool: return not p1.isEquipped(Item.adaga), 1.0), 'o clique de novo tira')
 	_clicarItem(lista, Item.saiaAlgodao)
 	await quadros(2)
 	checa(not p1.isEquipped(Item.saiaAlgodao), 'o servidor recusa a saia (feminina)')
@@ -720,7 +719,11 @@ func _inventario() -> void:
 ## A dica flutuante do item embaixo do mouse.
 func _dica(lista: ItemList) -> void:
 	var achar := func() -> Array[Node]: return lista.find_children('*', 'TmwItemTip', true, false)
-	await mouse(lista.get_global_transform() * lista.get_item_rect(_linha(lista, Item.adaga)).get_center())
+	var meioDaAdaga := lista.get_item_rect(_linha(lista, Item.adaga)).get_center()
+	var rolagem := lista.get_v_scroll_bar()
+	# a linha pode estar abaixo do que a lista mostra
+	rolagem.value = maxf(meioDaAdaga.y - lista.size.y / 2, 0)
+	await mouse(lista.get_global_transform() * (meioDaAdaga - Vector2(0, rolagem.value)))
 	checa(await ate(func() -> bool: return not achar.call().is_empty(), 2.0), 'o mouse na adaga abre a dica dela')
 	if achar.call().is_empty(): return
 	var textos: Array = achar.call()[0].find_children('*', 'Label', true, false).map(func(l: Label) -> String: return l.text)

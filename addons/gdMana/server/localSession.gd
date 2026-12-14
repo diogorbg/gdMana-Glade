@@ -21,6 +21,7 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	female = player.isFemale()
 	stats = player.statList()
 	items = player.items.duplicate()
+	money = Shop.money()
 	equipment = player.equipment.duplicate()
 	skills = player.skills.duplicate()
 	spells = player.spellList()

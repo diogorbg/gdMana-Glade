@@ -239,7 +239,7 @@ func _conversas(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 
 const Item := Enums.Item
 const Stat := PlayerSession.Stat
-const CAMPOS: Array[String] = ['playerName', 'female', 'stats', 'items', 'equipment', 'skills', 'vars', 'effects',
+const CAMPOS: Array[String] = ['playerName', 'female', 'stats', 'items', 'money', 'equipment', 'skills', 'vars', 'effects',
 	'transformMob', 'sitting', 'castDelay', 'shopNpc', 'shopName', 'shopMoney', 'shopBuy', 'shopSell', 'chatChannels']
 const VERME := 1002
 

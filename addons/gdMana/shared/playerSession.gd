@@ -73,10 +73,12 @@ signal chatFailed(channel: String, reason: ChatFail)
 
 ## Os valores do status que o servidor manda (os SP_* do eAthena). Os atributos
 ## são os valores base, e os *_COST, os pontos que o próximo +1 em cada um custa
-## (os SP_USTR..., 0 = no máximo), na mesma ordem.
+## (os SP_USTR..., 0 = no máximo), na mesma ordem. O WEIGHT é o peso do
+## inventário, e os *_SLOTS, os espaços dele. Pela rede vai o número: novo, só no fim.
 enum Stat { HP, MAX_HP, SP, MAX_SP, BASE_LEVEL, BASE_EXP, NEXT_BASE_EXP, STATUS_POINT,
 	STR, AGI, VIT, INT, DEX, LUK, ATTACK_RANGE,
-	STR_COST, AGI_COST, VIT_COST, INT_COST, DEX_COST, LUK_COST }
+	STR_COST, AGI_COST, VIT_COST, INT_COST, DEX_COST, LUK_COST,
+	WEIGHT, USED_SLOTS, MAX_SLOTS }
 
 ## Os atributos que o statusUp sobe.
 const PARAMS: Array[Stat] = [Stat.STR, Stat.AGI, Stat.VIT, Stat.INT, Stat.DEX, Stat.LUK]
@@ -125,6 +127,8 @@ var sitting := false
 var stats: Dictionary[int, int] = {}
 ## O inventário: a quantidade de cada item, pelo id (só > 0).
 var items: Dictionary[int, int] = {}
+## O item que é o dinheiro padrão (0 = nenhum; o da loja aberta é o shopMoney).
+var money := 0
 ## O item de cada posição, por um bit de ItemRes.Loc (a arma de duas mãos
 ## aparece nas duas).
 var equipment: Dictionary[int, int] = {}

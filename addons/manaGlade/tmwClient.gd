@@ -338,7 +338,7 @@ func _layout() -> void:
 	var top := maxf(TOP, buttonsEnd + PANEL_GAP)
 	minimap.offset_bottom += top - minimap.offset_top
 	minimap.offset_top = top
-	inventory.setTop(minimap.offset_bottom + PANEL_GAP if minimap.visible else top)
+	inventory.setTop(minimap.offset_bottom + PANEL_GAP if minimap.visible else top, options.scaleOf(TmwOptions.Part.WINDOWS))
 	shop.setTop(top, options.scaleOf(TmwOptions.Part.WINDOWS))
 	for panel: Control in [mobPanel, playerPanel]:
 		panel.offset_top = maxf(MOB_TOP, buttonsEnd + 2 * PANEL_GAP)
