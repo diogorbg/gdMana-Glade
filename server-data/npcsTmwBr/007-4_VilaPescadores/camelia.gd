@@ -205,16 +205,14 @@ func _chave3():
 		'{camelia}: A notícia boa é que eles foram solidários e te mandaram um presente.',
 		'{camelia}: Pegue a chave do meu baú e descubra o que tem lá.',
 	)
-	if _darChave(10): setQuestTime(Quest.bauCamelia, 0)
+	_darChave(10)
+	setQuestTime(Quest.bauCamelia, 0)
 
-## Dá a chave do baú e passa a quest para `estado`. Devolve se deu.
-func _darChave(estado: int) -> bool:
-	if not checkItems({}, {Item.chaveBau: 1}):
-		dialog('{camelia}: Você não tem espaço para a minha chave. Volte mais tarde.') # _lotado
-		return false
+## Dá a chave do baú e passa a quest para `estado`.
+func _darChave(estado: int):
+	# sem o _lotado do original: o item de quest sempre cabe
 	addItem(Item.chaveBau)
 	setQuest(Quest.bauCamelia, estado)
-	return true
 
 ## Se `espera` ainda não passou desde a hora da quest, avisa quantos minutos
 ## faltam (arredondado para cima, como no original) e devolve true.
