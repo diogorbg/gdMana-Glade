@@ -83,7 +83,7 @@ func _hasItems(take: Dictionary, give: Dictionary, caller: String) -> bool:
 # Como o pc_checkadditem do eAthena, com o maxStack por item (o Stack do
 # Hercules). O inventário tem inventorySlots() espaços: cada item empilhável
 # ocupa um, cada equipamento, um por unidade, e a moeda (ItemRes.Type.COIN),
-# nenhum. O peso (weight) só é somado: ainda não há o máximo.
+# nenhum. O peso (weight) vai até o maxWeight do PlayerStatus.
 
 ## Quantos espaços o inventário tem (o MAX_INVENTORY do TMW).
 const SETTING_SLOTS := 'gdmana/items/inventory_slots'
@@ -108,6 +108,14 @@ func weight() -> int:
 		if res: total += res.weight * items[item]
 	return total
 
+## Com metade do peso máximo, a vida e a mana não voltam sozinhas (o
+## natural_heal_weight_rate do battle_athena.conf do TMW-BR, em %).
+const NATURAL_HEAL_WEIGHT_RATE := 50
+
+## O jogador carrega peso demais para se recuperar (ver _naturalHeal).
+func isOverweight() -> bool:
+	return weight() * 100 >= maxWeight * NATURAL_HEAL_WEIGHT_RATE
+
 func statList() -> Dictionary[int, int]:
 	var out := super()
 	out[Stat.WEIGHT] = weight()
@@ -116,10 +124,17 @@ func statList() -> Dictionary[int, int]:
 	return out
 
 ## Se os itens de [param give] ({Item.x: quantidade}, já conferidos) cabem
-## depois de tirar os de [param take]: OKAY, STACK_FULL (passaria do maxStack do
-## item) ou INV_FULL (faltam espaços). O inventário que já passou do limite (o
-## jogador carregado depois de uma mudança na configuração) só não pode crescer.
+## depois de tirar os de [param take]: OKAY, TOO_HEAVY (passaria do maxWeight),
+## STACK_FULL (passaria do maxStack do item) ou INV_FULL (faltam espaços). O
+## inventário que já passou do limite (a configuração mudou, a força baixou) só
+## não pode crescer.
 func fitItems(give: Dictionary, take := {}) -> PlayerSession.PickupFail:
+	var delta := 0
+	for item in give: delta += Registry.getItem(item).weight * give[item]
+	for item in take: delta -= Registry.getItem(item).weight * take[item]
+	if delta > 0 and weight() + delta > maxWeight:
+		debugVar('pesado demais: %d de %d' % [weight() + delta, maxWeight])
+		return PlayerSession.PickupFail.TOO_HEAVY
 	var before := usedSlots()
 	var after := before
 	for item in take:

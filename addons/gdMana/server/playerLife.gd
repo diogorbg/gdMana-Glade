@@ -234,10 +234,10 @@ const WALK_STEP := 150
 ## e cada NATURAL_HEAL_HP_INTERVAL dele devolve nhealHp de vida. Andar zera a
 ## conta da vida (o walktimer), mas não a da mana, que devolve nhealSp a cada
 ## NATURAL_HEAL_SP_INTERVAL. Com a vida (ou a mana) cheia, a conta dela zera.
-## Sentado, o tempo conta em dobro. Morto, nada volta. Ainda não há o peso (o natural_heal_weight_rate: lá, com
-## metade do peso máximo, nada volta) nem os estados.
+## Sentado, o tempo conta em dobro. Morto ou com metade do peso máximo
+## (isOverweight), nada volta. Ainda não há os estados.
 func _naturalHeal(diff: int) -> void:
-	if isDead():
+	if isDead() or isOverweight():
 		_hpSub = 0
 		_spSub = 0
 		return
@@ -364,8 +364,7 @@ func _forgetOtherCopies() -> void:
 ## vez dele (Map.FloorItem.canBeTakenBy) e se cabe no inventário (fitItems);
 ## senão, o sinal pickupFailed, com o motivo, e o item fica no chão. O item
 ## vai para o inventário (pickedUp) e sai do chão (Map.floorItemRemoved, com o
-## jogador). O PlayerCombat também para o ataque. Devolve se pegou. Ainda não
-## há o peso.
+## jogador). O PlayerCombat também para o ataque. Devolve se pegou.
 func takeItem(floorId: int) -> bool:
 	var map := get_parent() as Map
 	if not map or not _canAct('takeItem'): return false

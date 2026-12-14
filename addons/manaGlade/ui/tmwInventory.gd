@@ -6,7 +6,7 @@ extends PanelContainer
 ## soltar, porque arrastar leva o item à [TmwShortcuts]), e o botão direito
 ## larga um no chão (com o Shift, todos). O servidor recusa o que não pode.
 ## As abas filtram pela categoria do item ([method TmwItems.categoryOf]). Embaixo,
-## o dinheiro, os espaços ocupados e o peso, que são os do servidor.
+## o dinheiro, os espaços ocupados e a barra do peso, que são os do servidor.
 ##
 ## A lista não pega o foco: as teclas continuam com o jogo.
 
@@ -14,6 +14,9 @@ const EQUIPPED_COLOR := Color.GOLD
 ## A categoria de cada aba, depois da primeira (a de todos os itens).
 const TABS: Array[TmwItems.Category] = [TmwItems.Category.USABLE, TmwItems.Category.EQUIPMENT,
 		TmwItems.Category.GENERIC, TmwItems.Category.COIN]
+## A cor da barra do peso: vazia, na metade (dali em diante, a vida e a mana não
+## voltam sozinhas) e cheia, como no tema do ManaVerse.
+const WEIGHT_COLORS: Array[Color] = [Color(0.196, 0.392, 0.863), Color(0.824, 0.706, 0.196), Color(0.784, 0.196, 0.196)]
 ## A largura dos ícones das abas no tamanho 1.
 const TAB_ICON_WIDTH := 24
 
@@ -31,7 +34,8 @@ var _pressed := 0
 @onready var _list: ItemList = %list
 @onready var _money: Label = %money
 @onready var _slots: Label = %slots
-@onready var _weight: Label = %weight
+@onready var _weight: ProgressBar = %weight
+@onready var _weightText: Label = %weightText
 
 
 ## Uma vez, antes do [method PlayerSession.enter].
@@ -100,7 +104,8 @@ func _refresh() -> void:
 
 
 func _onStatusChanged(type: PlayerSession.Stat, _value: int) -> void:
-	if type in [PlayerSession.Stat.WEIGHT, PlayerSession.Stat.USED_SLOTS, PlayerSession.Stat.MAX_SLOTS]:
+	if type in [PlayerSession.Stat.WEIGHT, PlayerSession.Stat.MAX_WEIGHT,
+			PlayerSession.Stat.USED_SLOTS, PlayerSession.Stat.MAX_SLOTS]:
 		_refreshFooter()
 
 
@@ -108,7 +113,20 @@ func _refreshFooter() -> void:
 	var money := _session.money
 	_money.text = '%s: %d' % [TmwItems.displayNameOf(money), _session.items.get(money, 0)] if money else ''
 	_slots.text = tr('Slots: %d/%d') % [_session.getStat(PlayerSession.Stat.USED_SLOTS), _session.getStat(PlayerSession.Stat.MAX_SLOTS)]
-	_weight.text = tr('Weight: %s') % TmwItems.weightText(_session.getStat(PlayerSession.Stat.WEIGHT))
+	_refreshWeight(_session.getStat(PlayerSession.Stat.WEIGHT), _session.getStat(PlayerSession.Stat.MAX_WEIGHT))
+
+
+func _refreshWeight(weight: int, maximum: int) -> void:
+	# sem o máximo, o servidor ainda não o mandou
+	var rate := clampf(float(weight) / maximum, 0.0, 1.0) if maximum > 0 else 0.0
+	_weight.value = rate
+	var fill: StyleBoxFlat = _weight.get_theme_stylebox('fill')
+	fill.bg_color = WEIGHT_COLORS[0].lerp(WEIGHT_COLORS[1], rate * 2) if rate < 0.5 \
+			else WEIGHT_COLORS[1].lerp(WEIGHT_COLORS[2], rate * 2 - 1)
+	var text := TmwItems.weightText(weight)
+	if maximum > 0:
+		text += ' / ' + TmwItems.weightText(maximum)
+	_weightText.text = tr('Weight: %s') % text
 
 
 func _onItemClicked(index: int, _at: Vector2, button: int) -> void:

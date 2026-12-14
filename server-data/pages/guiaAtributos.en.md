@@ -7,6 +7,7 @@ What each point really changes. Yours are in [Your numbers](page:guiaNumeros).
 - Each point gives **+1 attack**.
 - Each full ten gives a bonus: +1 at 10, +4 at 20, +9 at 30, +25 at 50.
 - With a bow, it barely counts: only +1 attack for every 5 points.
+- Each point lets you carry **300 g more** [weight](page:guiaItens).
 
 **Example:** going from 28 to 29 gives you 1 attack. Going from 29 to 30 gives you 6.
 

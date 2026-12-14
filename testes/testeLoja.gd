@@ -109,6 +109,11 @@ func _comprar() -> void:
 	ProjectSettings.set_setting(PlayerItems.SETTING_SLOTS, p1.usedSlots())
 	sessao.buyItems({I.adaga: 1})
 	checa(ultima() == Fail.INV_FULL and sessao.shopMoneyAmount() == antes, 'sem espaço: INV_FULL, e o dinheiro fica')
+	var maximo := p1.maxWeight
+	p1.maxWeight = p1.weight()
+	sessao.buyItems({I.bebidaCactus: 1})
+	checa(ultima() == Fail.TOO_HEAVY and sessao.shopMoneyAmount() == antes, 'pesado demais: TOO_HEAVY, e o dinheiro fica')
+	p1.maxWeight = maximo
 	sessao.buyItems({I.bebidaCactus: 1})
 	checa(ultima() == Fail.OKAY, 'mas o que empilha entra')
 	ProjectSettings.set_setting(PlayerItems.SETTING_SLOTS, PlayerItems.DEFAULT_SLOTS)

@@ -121,6 +121,23 @@ var arrowAtk := 0
 var nhealHp := 1
 var nhealSp := 1
 
+## O peso máximo do inventário (o max_weight): a base do jogo + força × 300.
+## Mudar avisa o cliente (statusChanged).
+var maxWeight := _calcMaxWeight():
+	set(value):
+		if value == maxWeight: return
+		maxWeight = value
+		statusChanged.emit(Stat.MAX_WEIGHT, value)
+
+## O peso que se carrega sem contar a força. No TMW-BR, os 20000 do
+## job_db1.txt e mais 1000 fixos no pc_calcstatus.
+const SETTING_BASE_WEIGHT := 'gdmana/items/base_weight'
+const DEFAULT_BASE_WEIGHT := 21000
+const WEIGHT_PER_STRENGTH := 300
+
+func _calcMaxWeight() -> int:
+	return int(ProjectSettings.get_setting(SETTING_BASE_WEIGHT, DEFAULT_BASE_WEIGHT)) + strength * WEIGHT_PER_STRENGTH
+
 ## Os dados da classe do personagem, do job_db1.txt do TMW-BR: a classe 0
 ## (Novice), a única do TMW. O hp_coefficient (0) entra no _hpSigma().
 const JOB_HP_COEFFICIENT := 0
@@ -332,6 +349,7 @@ func _recalcStatus() -> void:
 ## Ainda faltam os bônus do equipScript (os atributos são só os base, e a
 ## flecha só tem o ataque) e a magia (matk, mdef).
 func calcStatus() -> void:
+	maxWeight = _calcMaxWeight()
 	# o equipamento: cada item conta uma vez (a arma de duas mãos ocupa duas
 	# posições), e a flecha fica de fora (ela soma ao arrowAtk)
 	watk = 0
@@ -421,7 +439,7 @@ func statList() -> Dictionary[int, int]:
 		Stat.BASE_LEVEL: baseLevel, Stat.BASE_EXP: baseExp, Stat.NEXT_BASE_EXP: nextBaseExp(),
 		Stat.STATUS_POINT: statusPoint, Stat.STR: strength, Stat.AGI: agility,
 		Stat.VIT: vitality, Stat.INT: intelligence, Stat.DEX: dexterity, Stat.LUK: luck,
-		Stat.ATTACK_RANGE: attackRange,
+		Stat.ATTACK_RANGE: attackRange, Stat.MAX_WEIGHT: maxWeight,
 		Stat.STR_COST: _costToSend(Stat.STR), Stat.AGI_COST: _costToSend(Stat.AGI),
 		Stat.VIT_COST: _costToSend(Stat.VIT), Stat.INT_COST: _costToSend(Stat.INT),
 		Stat.DEX_COST: _costToSend(Stat.DEX), Stat.LUK_COST: _costToSend(Stat.LUK)}

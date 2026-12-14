@@ -30,6 +30,14 @@ Não se usam nem se equipam, mas sempre há quem precise deles: servem para troc
 para fazer outros itens. Guarde o que os monstros deixam, como a ![](item:505) Gosma de
 Verme e a ![](item:518) Pata de Inseto.
 
+## Peso
+
+Cada item pesa, e a barra no pé do inventário mostra quanto você carrega e o máximo, que
+cresce com a [força](page:guiaAtributos).
+
+- Da **metade** em diante (a barra fica amarela), a vida e a mana não voltam sozinhas.
+- O que passaria do máximo não entra: fica no chão, ou a loja não vende.
+
 ---
 
 [Monstros](page:guiaMonstros) · [Teclas](page:guiaTeclas)

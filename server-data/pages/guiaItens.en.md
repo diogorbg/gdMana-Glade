@@ -31,6 +31,15 @@ You can't use or equip them, but there is always someone who needs them: they ar
 trades, quests and making other items. Keep what the monsters drop, such as
 ![](item:505) Maggot Slime and the ![](item:518) Bug Leg.
 
+## Weight
+
+Every item weighs something, and the bar at the bottom of the inventory shows how much you
+carry and your maximum, which grows with [strength](page:guiaAtributos).
+
+- From **half** of it on (the bar turns yellow), HP and MP don't come back on their own.
+- Whatever would go over the maximum doesn't go in: it stays on the ground, or the shop
+  won't sell it.
+
 ---
 
 [Monsters](page:guiaMonstros) · [Controls](page:guiaTeclas)

@@ -7,6 +7,13 @@
 [ext_resource type="Texture2D" path="res://addons/manaGlade/ui/icons/puzzle.png" id="5_misc"]
 [ext_resource type="Texture2D" path="res://addons/manaGlade/ui/icons/tokens.png" id="6_coins"]
 
+[sub_resource type="StyleBoxFlat" id="weightBackground"]
+bg_color = Color(0, 0, 0, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="weightFill"]
+resource_local_to_scene = true
+bg_color = Color(0.196, 0.392, 0.863, 1)
+
 [node name="inventory" type="PanelContainer"]
 anchors_preset = 1
 anchor_left = 1.0
@@ -71,7 +78,28 @@ unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
 
-[node name="weight" type="Label" parent="box/footer"]
+[node name="weight" type="ProgressBar" parent="box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("weightBackground")
+theme_override_styles/fill = SubResource("weightFill")
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="weightText" type="Label" parent="box/weight"]
 unique_name_in_owner = true
 auto_translate_mode = 2
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -12,7 +12,6 @@ class_name NPC_Fred extends NpcBase
 # existe aqui; ao fazer, ponha na página:
 #   - Comandos (/who, /whisper...): o chat;
 #   - Estilos (cortar o cabelo): a função global "Barber";
-#   - a força aumentar o peso que se carrega: o peso;
 #   - os monstros colaborativos, que ajudam a espécie: o bit 8 do mode.
 #
 # Os textos estão em inglês, com l(), porque as páginas têm os dois idiomas. Os

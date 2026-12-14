@@ -491,8 +491,17 @@ func _abasDoInventario() -> void:
 	sessao.setStat(PlayerSession.Stat.MAX_SLOTS, 100)
 	sessao.setStat(PlayerSession.Stat.USED_SLOTS, 3)
 	sessao.setStat(PlayerSession.Stat.WEIGHT, 1250)
-	checa([inventario._money.text, inventario._slots.text, inventario._weight.text] == ['Ouro: 2', 'Espaços: 3/100', 'Peso: 1.25 kg'],
-			'embaixo, o dinheiro, os espaços e o peso %s' % [[inventario._money.text, inventario._slots.text, inventario._weight.text]])
+	checa([inventario._money.text, inventario._slots.text, inventario._weightText.text] == ['Ouro: 2', 'Espaços: 3/100', 'Peso: 1.25 kg'],
+			'embaixo, o dinheiro, os espaços e o peso %s' % [[inventario._money.text, inventario._slots.text, inventario._weightText.text]])
+	checa(inventario._weight.value == 0.0, 'sem o peso máximo, a barra fica vazia')
+	var cor := func() -> Color: return (inventario._weight.get_theme_stylebox('fill') as StyleBoxFlat).bg_color
+	sessao.setStat(PlayerSession.Stat.MAX_WEIGHT, 5000)
+	checa(inventario._weightText.text == 'Peso: 1.25 kg / 5.0 kg' and is_equal_approx(inventario._weight.value, 0.25),
+			'com ele, a barra mostra a porcentagem (%s, %s)' % [inventario._weightText.text, inventario._weight.value])
+	sessao.setStat(PlayerSession.Stat.WEIGHT, 2500)
+	checa(cor.call().is_equal_approx(inventario.WEIGHT_COLORS[1]), 'na metade, amarela')
+	sessao.setStat(PlayerSession.Stat.WEIGHT, 6000)
+	checa(inventario._weight.value == 1.0 and cor.call().is_equal_approx(inventario.WEIGHT_COLORS[2]), 'cheia (ou além), vermelha')
 	checa(inventario.size.x <= 360, 'e tudo cabe na largura da janela (%d)' % inventario.size.x)
 	for item: int in [OURO, MACA, OSSO, FLECHA]:
 		sessao.setItem(item, antes.get(item, 0))

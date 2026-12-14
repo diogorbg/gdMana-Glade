@@ -7,6 +7,7 @@ O que cada ponto muda de verdade. Os seus estão em [Os seus números](page:guia
 - Cada ponto dá **+1 de ataque**.
 - Cada dezena completa dá um extra: +1 no 10, +4 no 20, +9 no 30, +25 no 50.
 - Com arco, quase não conta: só +1 de ataque a cada 5 pontos.
+- Cada ponto deixa você carregar **300 g a mais** de [peso](page:guiaItens).
 
 **Exemplo:** do 28 para o 29 você ganha 1 de ataque. Do 29 para o 30, ganha 6.
 

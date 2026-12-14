@@ -1,6 +1,6 @@
 extends Node
 
-## O limite do inventário: o maxStack de cada item, os espaços (com poucos, pela
+## O limite do inventário: o peso, o maxStack de cada item, os espaços (com poucos, pela
 ## configuração), as bolsas que não contam (o gold), o changeItems, o item dado
 ## que não cabe e cai no chão, e o pegar do chão. Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha. Ver
 ## docs/cenas-de-teste.md.
@@ -30,6 +30,7 @@ func _ready() -> void:
 	_alemDoLimite()
 	_queda()
 	_chao()
+	_peso()
 	print()
 	if falhas.is_empty():
 		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
@@ -55,8 +56,14 @@ func checa(ok: bool, oQue: String) -> void:
 func _espacosDe(n: int) -> void:
 	ProjectSettings.set_setting(PlayerItems.SETTING_SLOTS, n)
 
+## Muda o peso máximo do p1: a base da configuração, descontando a força dele.
+func _pesoMaximo(n: int) -> void:
+	ProjectSettings.set_setting(PlayerItems.SETTING_BASE_WEIGHT, n - p1.strength * PlayerItems.WEIGHT_PER_STRENGTH)
+	p1.calcStatus()
+
 func _pilha() -> void:
 	print('--- o máximo da pilha')
+	_pesoMaximo(100000000) # até o _peso, ele não atrapalha
 	_espacosDe(100)
 	p1.items.clear()
 	checa(p1.addItem(I.croconut, 30000), 'cabem 30000 croconuts (o padrão)')
@@ -158,6 +165,56 @@ func _noChao(id: int, item: int, amount: int) -> bool:
 	var fi: Map.FloorItem = map.floorItems[id]
 	var d := (fi.cell - p1.cell).abs()
 	return fi.item == item and fi.amount == amount and d.x <= 1 and d.y <= 1 and fi.canBeTakenBy(p2)
+
+func _peso() -> void:
+	print('--- o peso')
+	const Stat := PlayerSession.Stat
+	_espacosDe(100)
+	p1.items.clear()
+	ProjectSettings.set_setting(PlayerItems.SETTING_BASE_WEIGHT, null) # apaga: vale o padrão
+	p1.calcStatus()
+	checa(p1.strength == 5 and p1.maxWeight == 22500, 'com 5 de força, carrega 22500 (%d)' % p1.maxWeight)
+	checa(p1.statList()[Stat.MAX_WEIGHT] == 22500, 'e quem entra recebe o máximo')
+	var avisos := []
+	var anota := func(tipo: Stat, valor: int) -> void: if tipo == Stat.MAX_WEIGHT: avisos.append(valor)
+	p1.statusChanged.connect(anota)
+	p1.strength = 6
+	p1.strength = 5
+	p1.statusChanged.disconnect(anota)
+	checa(avisos == [22800, 22500], 'cada ponto de força vale 300, e o cliente sabe %s' % [avisos])
+
+	# a faca pesa o bastante para o limite cair entre duas
+	var peso := Registry.getItem(I.knife).weight
+	_pesoMaximo(4 * peso)
+	checa(p1.checkItems({}, {I.knife: 4}) and p1.fitItems({I.knife: 5}) == Fail.TOO_HEAVY, 'até o máximo cabe, e passando dele, TOO_HEAVY')
+	checa(p1.fitItems({I.gold: 1000}) == Fail.OKAY, 'o gold não pesa')
+
+	# a vida e a mana param na metade
+	var cura := func() -> Array:
+		p1.hp = 1
+		p1.sp = 1
+		p1._naturalHeal(PlayerServer.NATURAL_HEAL_SP_INTERVAL)
+		return [p1.hp - 1, p1.sp - 1]
+	p1._movedAt = -100000 # parado
+	p1.addItem(I.knife)
+	checa(not p1.isOverweight() and cura.call() == [p1.nhealHp, p1.nhealSp], 'abaixo da metade, a vida e a mana voltam')
+	p1.addItem(I.knife)
+	checa(p1.isOverweight() and cura.call() == [0, 0], 'com a metade, nada volta')
+
+	p1.addItem(I.knife, 2)
+	recusas.clear()
+	var id := map.addFloorItem(I.knife, 1, p1.cell)
+	checa(not p1.takeItem(id) and id in map.floorItems and recusas == [Fail.TOO_HEAVY], 'cheio, o pegar falha com TOO_HEAVY, e o item fica no chão')
+	checa(p1.checkItems({I.knife: 1}, {I.knife: 1}), 'a troca que não pesa mais passa')
+	_pesoMaximo(peso)
+	checa(p1.weight() > p1.maxWeight and not p1.checkItems({}, {I.knife: 1}), 'além do limite, não cresce')
+	checa(p1.checkItems({I.knife: 2}, {I.knife: 1}), 'mas troca por menos peso')
+	_pesoMaximo(4 * peso)
+	p1.delItem(I.knife)
+	checa(p1.takeItem(id), 'com menos peso, pega')
+	recusas.clear()
+	p1.addItem(I.knife)
+	checa(p1.countItem(I.knife) == 4 and recusas == [Fail.TOO_HEAVY], 'o item dado pesado demais cai no chão')
 
 func _chao() -> void:
 	print('--- pegar do chão')

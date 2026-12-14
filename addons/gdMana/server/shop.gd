@@ -192,9 +192,9 @@ func buy(p: PlayerItems, amounts: Dictionary[int, int]) -> Fail:
 		total += prices[item] * amounts[item]
 	var take := {coin: total} if total > 0 else {}
 	if p.items.get(coin, 0) < total: return Fail.NO_MONEY
-	if p.fitItems(amounts, take) != PlayerSession.PickupFail.OKAY: return Fail.INV_FULL
-	p.changeItems(take, amounts)
-	return Fail.OKAY
+	var fail := _failOf(p.fitItems(amounts, take))
+	if fail == Fail.OKAY: p.changeItems(take, amounts)
+	return fail
 
 ## O npc_selllist do eAthena: [param p] vende [param amounts], tudo ou nada.
 ## O item equipado não se vende, e o resto da pilha dele sim (sellable). O
@@ -207,9 +207,16 @@ func sell(p: PlayerItems, amounts: Dictionary[int, int]) -> Fail:
 		if price <= 0 or sellable(p, item) < amounts[item]: return Fail.REFUSED
 		total += price * amounts[item]
 	var give := {coin: total}
-	if p.fitItems(give, amounts) != PlayerSession.PickupFail.OKAY: return Fail.INV_FULL
-	p.changeItems(amounts, give)
-	return Fail.OKAY
+	var fail := _failOf(p.fitItems(give, amounts))
+	if fail == Fail.OKAY: p.changeItems(amounts, give)
+	return fail
+
+## A resposta da loja para o que o fitItems disse.
+static func _failOf(reason: PlayerSession.PickupFail) -> Fail:
+	match reason:
+		PlayerSession.PickupFail.OKAY: return Fail.OKAY
+		PlayerSession.PickupFail.TOO_HEAVY: return Fail.TOO_HEAVY
+	return Fail.INV_FULL
 
 ## Quantos [param item] o jogador pode vender: a pilha, menos o equipado.
 static func sellable(p: PlayerItems, item: int) -> int:

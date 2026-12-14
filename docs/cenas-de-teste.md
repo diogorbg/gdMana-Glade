@@ -53,7 +53,7 @@ Salva um jogador pelo `TextPlayerStore` em `user://teste-salvar/`, mostra o arqu
 
 ## `testes/testeInventario.tscn`: limite do inventário
 
-Carrega o 007 (`praiaPorto.tscn`) com dois jogadores sem cliente e confere o limite do inventário (`docs/gdmana.md`, "Limite do inventário"): o máximo da pilha (o padrão e o do gold), os espaços (poucos, mudando a configuração na hora), o gold (moeda) que não ocupa espaço, o `checkItems`/`changeItems`, o inventário além do limite, o item dado que não cabe e cai no chão, o pegar do chão (`INV_FULL` e `DROP_STEAL`) e o que não se larga (a moeda e o `NO_DROP`). Rode com `godot --headless --path . res://testes/testeInventario.tscn`: sai sozinha em menos de 1 s, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1).
+Carrega o 007 (`praiaPorto.tscn`) com dois jogadores sem cliente e confere o limite do inventário (`docs/gdmana.md`, "Limite do inventário"): o máximo da pilha (o padrão e o do gold), os espaços (poucos, mudando a configuração na hora), o gold (moeda) que não ocupa espaço, o `checkItems`/`changeItems`, o inventário além do limite, o item dado que não cabe e cai no chão, o peso (o máximo pela força, `TOO_HEAVY` e a cura que para na metade), o pegar do chão (`INV_FULL` e `DROP_STEAL`) e o que não se larga (a moeda e o `NO_DROP`). Rode com `godot --headless --path . res://testes/testeInventario.tscn`: sai sozinha em menos de 1 s, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1).
 
 ## `testes/testeLoja.tscn`: loja de NPC
 

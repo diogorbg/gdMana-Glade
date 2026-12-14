@@ -200,7 +200,7 @@ OnTouch:                         // jogador pisou na área 2x2
 | `countitem(id)` | quantidade | ✅ (`countItem`, `hasItem`) |
 | `getitemname(id)` | nome traduzido | ✅ (`getItemName`) |
 | `getiteminfo(id, tipo)` | campo da item_db | ✅ (`Registry.getItem(id).campo`) |
-| `checkweight(id, n)` | cabe no inventário? | ✅ (`checkItems`, `player.fitItems`; o peso 📝) |
+| `checkweight(id, n)` | cabe no inventário? | ✅ (`checkItems`, `player.fitItems`) |
 | `getitem2`, `delitem2`, `countitem2` | item com refino e cartas | ➖ Ragnarok |
 | `getinventorylist` | preenche arrays `@inventorylist_*` | ✅ (`listItems`) |
 | `rentitem id, segundos` | item que expira | ⭐ talvez |

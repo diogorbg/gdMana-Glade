@@ -107,7 +107,8 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `checkItems(take, give)` | Os mesmos argumentos do `changeItems`, só confere se a troca é possível (e se `give` cabe). |
 | `player.getVar(nome)` / `player.setVar(nome, valor)` / `Registry.declareVar(nome, escopo, padrão, mín, máx)` | Variável do jogador declarada (int ou String, com limites), salva e mandada ao cliente conforme o escopo (`SERVER`, `OWNER`, `PUBLIC`); avisa pelo `varChanged` (`docs/gdmana.md`, "Personagem"). |
 | `map.furious(player, classe, ms)` | Um monstro em fúria, que só persegue esse jogador (`docs/combate.md`, "O monstro em fúria"). |
-| `player.fitItems(give, take)` | Se os itens cabem no inventário (espaços e máximo da pilha): `OKAY`, `INV_FULL` ou `STACK_FULL`. |
+| `player.fitItems(give, take)` | Se os itens cabem no inventário (peso, espaços e máximo da pilha): `OKAY`, `TOO_HEAVY`, `INV_FULL` ou `STACK_FULL`. |
+| `player.weight()` / `player.maxWeight` / `player.isOverweight()` | O peso do inventário / o máximo que o jogador carrega / se ele chegou à metade do máximo, em que a vida e a mana não voltam sozinhas (`docs/gdmana.md`, "Peso"). |
 | `questStateError(Quest.x)` | Estado de quest inesperado: avisa o jogador e registra o erro com a linha do NPC. |
 | `warning(msg)` | Aviso com arquivo e linha do script do NPC. |
 | `hasUnread()` | Há fala nova desde a última pausa? Ex.: `if hasUnread(): await close()`. |
@@ -150,7 +151,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `player.leveledUp(nivel)` | Sinal da subida de nível, para o efeito do cliente. |
 | `player.expGained(quantidade)` | Sinal da exp do nível que o `getExp` deu, para o aviso do cliente. |
 | `player.sit()` / `player.stand()` / `player.sitting`, `sitChanged(sentado)` | O sentar do cliente: a vida e a mana voltam no dobro da velocidade (`docs/gdmana.md`, "Sentar"). |
-| `player.statusChanged(tipo, valor)` | Sinal de um valor do status que mudou (`PlayerServer.Stat`: vida, mana, os máximos, nível, exp, pontos, atributos, alcance, peso e espaços do inventário), para as barras do cliente (o `clif_updatestatus` do eAthena). |
+| `player.statusChanged(tipo, valor)` | Sinal de um valor do status que mudou (`PlayerServer.Stat`: vida, mana, os máximos, nível, exp, pontos, atributos, alcance, peso (e o máximo) e espaços do inventário), para as barras do cliente (o `clif_updatestatus` do eAthena). |
 | `player.isInvincible()` / `player.endInvincible()`; sinal `invincibleChanged(ms)` | Os monstros ignoram o jogador 5 s depois de entrar no jogo, do warp e do respawn; andar, usar um item ou atacar acaba antes. |
 | `PlayerStore` / `TextPlayerStore.new(pasta)` / `SqlitePlayerStore.new(banco)` / `player.toData()` / `fromData(dados)` | Onde o servidor guarda os jogadores (interface) / a versão em texto, um arquivo por jogador, para conferir o que se salva / a de produção, em SQLite, com o `saveMany` numa transação / os dados do jogador que duram entre sessões / pôr os dados no jogador antes de ele entrar no mapa (`docs/gdmana.md`, "Salvar e carregar"). |
 | `PlayerServer.setupLevels(exp.txt, statpoint.txt)` | Lê as tabelas de nível do jogo, um número por linha (no `db`: as do TMW-BR, em `server-data/db/`). |
