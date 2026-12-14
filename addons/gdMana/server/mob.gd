@@ -66,6 +66,8 @@ var event: Array = []
 ## (Time.get_ticks_msec; 0 = nunca). Ver Map.summon.
 var master: PlayerServer
 var endsAt := 0
+## Os jogadores que o veem (só a MapArea muda).
+var viewers: Array[PlayerServer] = []
 
 # A IA (os campos do mob_data que o mob_ai_sub_hard usa); as horas são do
 # Time.get_ticks_msec.
@@ -86,6 +88,7 @@ var canMoveAt := 0
 ## penalidade de quem apanha de muitos.
 var lastHit := -1
 
+var _asleep := false
 var _thinkAt := 0
 ## O next_walktime (-1 = não anda).
 var _nextWalkAt := -1
@@ -104,7 +107,9 @@ func _ready() -> void:
 	_spawn(randi_range(0, 6000))
 
 func _exit_tree() -> void:
-	if map(): map().mobs.erase(id)
+	if not map(): return
+	map().area.remove(self)
+	map().mobs.erase(id)
 
 func map() -> Map: return get_parent() as Map
 
@@ -138,10 +143,38 @@ func _process(_delta: float) -> void:
 	while isWalking() and now >= _stepAt:
 		cell = _path.pop_front()
 		if isWalking(): _stepAt += _stepTime(cell, _path[0])
+		map().area.moved(self)
 	if attacking and now >= nextAttackAt: _attack()
 	if now >= _thinkAt:
 		_thinkAt = now + THINK_INTERVAL
-		_think(now)
+		if _canSleep(): _sleep()
+		else: _think(now)
+
+# --- Dormir --------------------------------------------------------------------
+# Quem ninguém vê para de pensar e de andar (o papel do mob_ai_lazy do eAthena).
+# Dorme pelo process_mode, e não pelo set_process, que é de quem o usa.
+
+func isAsleep() -> bool: return _asleep
+
+## Antes, ele acaba o que começou: o caminho, a perseguição, o revide, o
+## renascimento. O servo não dorme: é ele quem vê que o dono saiu.
+func _canSleep() -> bool:
+	return viewers.is_empty() and not master and not target and not isWalking() \
+		and not (attackedBy and status.mode)
+
+func _sleep() -> void:
+	_asleep = true
+	process_mode = PROCESS_MODE_DISABLED
+
+## Alguém o vê, ou algo aconteceu com ele.
+func wake() -> void:
+	if not _asleep: return
+	_asleep = false
+	process_mode = PROCESS_MODE_INHERIT
+	var now := Time.get_ticks_msec()
+	_thinkAt = now + randi() % THINK_INTERVAL
+	# sorteado, para não saírem todos juntos quando o jogador chega
+	if _nextWalkAt >= 0 and _nextWalkAt < now: _nextWalkAt = now + randi() % (WALK_WAIT + WALK_WAIT_RANDOM)
 
 # --- Nascer e andar ------------------------------------------------------------
 
@@ -261,7 +294,7 @@ func _retaliate() -> void:
 ## O mob_ai_sub_hard_activesearch: um dos jogadores que ele vê, com chances iguais.
 func _search() -> void:
 	var seen := 0
-	for p in map().players():
+	for p in viewers:
 		# na forma da mesma espécie, só o revide o acha
 		if p.transformMob == spawn.mobClass: continue
 		if not _canTarget(p) or Map.distance(cell, p.cell) >= VIEW_RANGE or not _canReach(p.cell, SEARCH_REACH): continue
@@ -322,8 +355,8 @@ func _followMaster(now: int) -> void:
 		if _walkBeside(master.cell) == Vector2i.ZERO: return
 	var cells := map().freeCells(master.cell, FOLLOW_RANGE, 1)
 	if cells.is_empty(): return
-	cell = cells[0]
 	_path.clear()
+	cell = cells[0]
 	map().mobSpawned.emit(info())
 
 ## Com alvo: longe demais, esquece; fora do alcance, persegue (ou esquece, se
@@ -461,6 +494,7 @@ func _othersOnPlayer(p: PlayerServer) -> Array[int]:
 ## da vida não conta para a exp.
 func takeDamage(p: PlayerServer, damage: int, servant: Mob = null) -> void:
 	if isDead(): return
+	wake()
 	stopAtNextTile()
 	var now := Time.get_ticks_msec()
 	if canMoveAt < now: canMoveAt = now + status.dmotion
@@ -489,6 +523,7 @@ func remove() -> void:
 ## Quem o atacava para. O de spawn renasce depois; o de script sai do mapa no
 ## fim do quadro.
 func _vanish() -> void:
+	wake() # quem dorme não renasce
 	for p in map().players():
 		if p.attackTarget() == self: p.stopAttack()
 	for other: Mob in map().mobs.values():
@@ -500,12 +535,12 @@ func _vanish() -> void:
 	if spawn.temporary:
 		_respawnAt = now
 		set_process(false)
-		map().mobs.erase(id)
 		queue_free()
 	else:
 		# o mob_setdelayspawn: o mais tarde entre o nascimento + delay1, a morte + delay2 e RESPAWN_MIN
 		_respawnAt = maxi(maxi(_bornAt + spawn.delay1, now + spawn.delay2), now + RESPAWN_MIN)
 	map().mobDied.emit(id)
+	if spawn.temporary: map().mobs.erase(id)
 
 ## Troca o que cada jogador ganha pela morte de um monstro (docs/combate.md,
 ## "Recompensa"): [param reward] recebe (player, mob, share), a parte dele de

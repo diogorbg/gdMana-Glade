@@ -168,6 +168,10 @@ var world := WorldChannel.new():
 		world = value
 		var map := get_parent() as Map
 		if map: map.sendMap(self)
+## A área de interesse (só a MapArea muda): quem vê este jogador, e o que ele vê
+## do mapa (PlayerServer, Mob e Map.FloorItem).
+var viewers: Array[PlayerServer] = []
+var seen: Dictionary[Object, bool] = {}
 ## NPC (recurso do mapa) com quem está conversando. null = livre.
 var currentNpc: ScriptRes
 ## A cópia de cada NPC deste jogador, pelo recurso original. É o jogador (um

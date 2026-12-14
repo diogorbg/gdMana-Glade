@@ -30,8 +30,8 @@ const SUMMON_TIME := 60000
 ## O ms do summon para o servo que não some com o tempo (o companheiro).
 const FOREVER := -1
 
-# Os sinais são para o servidor. Cada um também vai aos jogadores do mapa pelo
-# WorldChannel deles (ver _init), que é por onde o cliente fica sabendo.
+# Os sinais são para o servidor. Cada um também vai aos jogadores que estão perto
+# pelo WorldChannel deles (ver _init), que é por onde o cliente fica sabendo.
 
 ## Um NPC do mapa foi ligado ou desligado (disableNpc/enableNpc, ou o visible
 ## do ScriptNode mudado direto; no eAthena, o clif_spawnnpc e o clif_clearchar).
@@ -84,6 +84,8 @@ class FloorItem extends RefCounted:
 	## quando (Time.get_ticks_msec) é a vez de cada um.
 	var owners: Array[PlayerServer] = [null, null, null]
 	var ownerUntil: Array[int] = [0, 0, 0]
+	## Os jogadores que o veem (só a MapArea muda).
+	var viewers: Array[PlayerServer] = []
 
 	## O que o cliente recebe (ver Map.floorItemList).
 	func info() -> Dictionary:
@@ -118,12 +120,14 @@ var floorItems: Dictionary[int, FloorItem] = {}
 static var _nextFloorId := 1
 ## Os monstros do mapa, pelo id (Mob.id).
 var mobs: Dictionary[int, Mob] = {}
+## Quem vê quem.
+var area := MapArea.new()
+## Os filhos PlayerServer (ver players).
+var _players: Array[PlayerServer] = []
 
 func _init() -> void:
 	npcChanged.connect(_sendNpc)
 	npcTalked.connect(_sendNpcTalk)
-	floorItemAdded.connect(_sendFloorItem)
-	floorItemRemoved.connect(_sendFloorItemRemoved)
 	mobSpawned.connect(_sendMob)
 	mobWalked.connect(_sendMobWalk)
 	mobDied.connect(_sendMobDeath)
@@ -131,7 +135,6 @@ func _init() -> void:
 	mobHitPlayer.connect(_sendMobHit)
 	mobHitMob.connect(_sendMobHitMob)
 	playerEntered.connect(_sendPlayer)
-	playerLeft.connect(_sendPlayerLeft)
 	child_entered_tree.connect(_onChildEntered)
 	child_exiting_tree.connect(_onChildExiting)
 
@@ -310,11 +313,11 @@ func getMob(mobId: int) -> Mob:
 ## Os monstros vivos, como o cliente os recebe ao entrar no mapa:
 ## {id, mobClass, cell, speed (ms por tile), path (os tiles que faltam),
 ## aggressive, master (o nome do dono do servo; '' = selvagem)}.
-## Depois, os sinais mob*.
-func mobList() -> Array[Dictionary]:
+## Com [param viewer], só os que ele vê. Depois, os sinais mob*.
+func mobList(viewer: PlayerServer = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for mob in mobs.values():
-		if not mob.isDead(): out.append(mob.info())
+	for mob: Mob in mobs.values():
+		if not mob.isDead() and (not viewer or mob in viewer.seen): out.append(mob.info())
 	return out
 
 ## O battle_check_range do eAthena: `to` a até `maxRange` tiles de `from` e, a
@@ -345,38 +348,37 @@ func getNpc(npcId: String) -> ScriptRes:
 ## Jogadores no mapa (os filhos PlayerServer). Quantos são: players().size()
 ## (o getmapusers do eAthena).
 func players() -> Array[PlayerServer]:
-	var out: Array[PlayerServer] = []
-	for node in get_children():
-		if node is PlayerServer: out.append(node)
-	return out
+	return _players.duplicate()
 
-## Os jogadores do mapa, menos [param except], como o cliente dele os recebe ao
-## entrar (PlayerServer.info). Depois, os showPlayer... do WorldChannel.
-func playerList(except: PlayerServer = null) -> Array[Dictionary]:
+## Os jogadores do mapa, como o cliente os recebe ao entrar (PlayerServer.info).
+## Com [param viewer], só os que ele vê (ele mesmo, não). Depois, os
+## showPlayer... do WorldChannel.
+func playerList(viewer: PlayerServer = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for p in _others(except): out.append(p.info())
-	return out
-
-func _others(player: PlayerServer) -> Array[PlayerServer]:
-	var out := players()
-	out.erase(player)
+	for p in _players:
+		if not viewer or p in viewer.seen: out.append(p.info())
 	return out
 
 func _onChildEntered(node: Node) -> void:
 	var p := node as PlayerServer
 	if not p: return
+	_players.append(p)
 	_watchPlayer(p, true)
 	# quem acaba de entrar no jogo ainda não tem o tile certo (o _ready dele)
 	if p.is_node_ready(): playerEntered.emit(p)
 	else: p.ready.connect(_onPlayerReady.bind(p), CONNECT_ONE_SHOT)
 
 func _onPlayerReady(p: PlayerServer) -> void:
-	if p.get_parent() == self: playerEntered.emit(p)
+	if p.get_parent() != self: return
+	playerEntered.emit(p)
+	sendMap(p) # no warp, quem manda é ele
 
 func _onChildExiting(node: Node) -> void:
 	var p := node as PlayerServer
 	if not p: return
+	_players.erase(p)
 	_watchPlayer(p, false)
+	area.remove(p)
 	playerLeft.emit(p)
 
 ## Liga (ou desliga) o que os outros do mapa veem do jogador aos sinais dele.
@@ -415,7 +417,7 @@ func enableNpc(npcId: String) -> void:
 	if npcId not in _initialized: _initNpc(npcId)
 
 ## O npctalk do eAthena: o NPC [param npcId] fala [param text] sobre a cabeça,
-## para todos do mapa. O texto vai como está: com as {vars}, o ScriptRes.npcTalk.
+## para quem está perto. O texto vai como está: com as {vars}, o ScriptRes.npcTalk.
 func npcTalk(npcId: String, text: String) -> void:
 	if _npcNode(npcId, 'npcTalk'): npcTalked.emit(npcId, text)
 
@@ -558,6 +560,7 @@ func addFloorItem(item: int, amount: int, cell: Vector2i, owners: Array[PlayerSe
 	floorItems[fi.id] = fi
 	if is_inside_tree():
 		createTimer(FLOOR_ITEM_LIFETIME / 1000.0).timeout.connect(clearFloorItem.bind(fi.id))
+	area.place(fi)
 	floorItemAdded.emit(fi.info())
 	return fi.id
 
@@ -565,91 +568,94 @@ func addFloorItem(item: int, amount: int, cell: Vector2i, owners: Array[PlayerSe
 ## por [param taker] (o PlayerServer.takeItem passa) ou, com null, sumido.
 ## Avisa o cliente (floorItemRemoved). O que já saiu é ignorado.
 func clearFloorItem(floorId: int, taker: PlayerServer = null) -> void:
-	if floorItems.erase(floorId):
-		floorItemRemoved.emit(floorId, taker)
+	if floorId not in floorItems: return
+	area.remove(floorItems[floorId])
+	floorItems.erase(floorId)
+	floorItemRemoved.emit(floorId, taker)
 
 ## Os itens no chão, como o cliente os recebe ao entrar no mapa (o que o
 ## clif_getareachar_item manda): {id, item, amount, cell, sub} (chaves String).
-## Depois, o floorItemAdded e o floorItemRemoved avisam o que muda.
-func floorItemList() -> Array[Dictionary]:
+## Com [param viewer], só os que ele vê. Depois, o floorItemAdded e o
+## floorItemRemoved avisam o que muda.
+func floorItemList(viewer: PlayerServer = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for fi in floorItems.values():
-		out.append(fi.info())
+	for fi: FloorItem in floorItems.values():
+		if not viewer or fi in viewer.seen: out.append(fi.info())
 	return out
 
 # --- O que os jogadores veem (WorldChannel) ----------------------------------
-# Por enquanto vai a todos do mapa, e não só a quem está perto (o AREA do
-# clif_send do eAthena).
+# Só a quem vê o ser (a MapArea, que também manda quem aparece e quem some). Os
+# NPCs, que não andam, vão todos na chegada.
 
-## Manda ao jogador [param p] tudo o que há no mapa (WorldChannel.showMap): o
-## warp chama, e trocar o PlayerServer.world também.
+## Manda ao jogador [param p] tudo o que ele vê do mapa (WorldChannel.showMap): o
+## warp chama, e entrar no jogo e trocar o PlayerServer.world também.
 func sendMap(p: PlayerServer) -> void:
-	p.world.showMap(name, p.cell, npcList(), mobList(), floorItemList(), playerList(p))
+	p.world.showMap(name, p.cell, npcList(), mobList(p), floorItemList(p), playerList(p))
+
+## Os que veem o monstro. Uma cópia, aqui e abaixo: o cliente no mesmo processo
+## responde na hora, e a lista pode mudar no meio.
+func _mobViewers(mobId: int) -> Array[PlayerServer]:
+	var out: Array[PlayerServer] = []
+	if mobId in mobs: out.assign(mobs[mobId].viewers)
+	return out
 
 func _sendNpc(npcId: String, enabled: bool) -> void:
 	for p in players(): p.world.showNpc(npcId, enabled)
 
 func _sendNpcTalk(npcId: String, text: String) -> void:
-	for p in players(): p.world.showNpcTalk(npcId, text)
-
-func _sendFloorItem(info: Dictionary) -> void:
-	for p in players(): p.world.showFloorItem(info)
-
-func _sendFloorItemRemoved(floorId: int, _taker: PlayerServer) -> void:
-	for p in players(): p.world.hideFloorItem(floorId)
+	for p in area.playersNear(_npcNode(npcId, 'npcTalk').cell()): p.world.showNpcTalk(npcId, text)
 
 func _sendMob(info: Dictionary) -> void:
-	for p in players(): p.world.showMob(info)
+	area.place(mobs[info.id])
 
 func _sendMobWalk(mobId: int, path: Array[Vector2i]) -> void:
-	for p in players(): p.world.showMobWalk(mobId, path)
+	for p in _mobViewers(mobId): p.world.showMobWalk(mobId, path)
 
 func _sendMobDeath(mobId: int) -> void:
-	for p in players(): p.world.showMobDeath(mobId)
+	for p in _mobViewers(mobId): p.world.showMobDeath(mobId)
+	area.remove(mobs[mobId], false)
 
 func _sendPlayerHit(player: PlayerServer, mobId: int, damage: int, hit: Battle.Hit, delay: int) -> void:
-	for p in players(): p.world.showPlayerHit(player.playerName, mobId, damage, hit, delay)
+	for p in _mobViewers(mobId): p.world.showPlayerHit(player.playerName, mobId, damage, hit, delay)
 
 func _sendMobHit(mobId: int, player: PlayerServer, damage: int, hit: Battle.Hit, delay: int) -> void:
-	for p in players(): p.world.showMobHit(mobId, player.playerName, damage, hit, delay)
+	for p in _mobViewers(mobId): p.world.showMobHit(mobId, player.playerName, damage, hit, delay)
 
 func _sendMobHitMob(mobId: int, targetId: int, damage: int, hit: Battle.Hit, delay: int) -> void:
-	for p in players(): p.world.showMobHitMob(mobId, targetId, damage, hit, delay)
+	for p in _mobViewers(mobId): p.world.showMobHitMob(mobId, targetId, damage, hit, delay)
 
-# Só aos outros: o próprio jogador sabe de si pela PlayerSession.
+# Ninguém está na lista dele mesmo: o jogador sabe de si pela PlayerSession.
 
 func _sendPlayer(player: PlayerServer) -> void:
-	for p in _others(player): p.world.showPlayer(player.info())
-
-func _sendPlayerLeft(player: PlayerServer) -> void:
-	for p in _others(player): p.world.hidePlayer(player.playerName)
+	area.place(player)
 
 # Quem anda pelo setMotion já é visto em pixels: o tile seria um aviso a mais.
 func _sendPlayerMove(cell: Vector2i, player: PlayerServer) -> void:
+	area.moved(player)
 	if player.velocity: return
-	for p in _others(player): p.world.showPlayerMove(player.playerName, cell)
+	for p: PlayerServer in player.viewers.duplicate(): p.world.showPlayerMove(player.playerName, cell)
 
 func _sendPlayerMotion(point: Vector2, velocity: Vector2, angle: int, player: PlayerServer) -> void:
-	for p in _others(player): p.world.showPlayerMotion(player.playerName, point, velocity, angle)
+	for p: PlayerServer in player.viewers.duplicate(): p.world.showPlayerMotion(player.playerName, point, velocity, angle)
 
 func _sendPlayerVar(varName: String, value: Variant, player: PlayerServer) -> void:
 	if Registry.varDef(varName).scope != Registry.VarScope.PUBLIC: return
-	for p in _others(player): p.world.showPlayerVar(player.playerName, varName, value)
+	for p: PlayerServer in player.viewers.duplicate(): p.world.showPlayerVar(player.playerName, varName, value)
 
 func _sendPlayerEquip(item: int, pos: int, equipped: bool, player: PlayerServer) -> void:
-	for p in _others(player): p.world.showPlayerEquip(player.playerName, item, pos, equipped)
+	for p: PlayerServer in player.viewers.duplicate(): p.world.showPlayerEquip(player.playerName, item, pos, equipped)
 
 func _sendPlayerSit(sitting: bool, player: PlayerServer) -> void:
-	for p in _others(player): p.world.showPlayerSit(player.playerName, sitting)
+	for p: PlayerServer in player.viewers.duplicate(): p.world.showPlayerSit(player.playerName, sitting)
 
 func _sendPlayerDeath(player: PlayerServer) -> void:
-	for p in _others(player): p.world.showPlayerDeath(player.playerName)
+	for p: PlayerServer in player.viewers.duplicate(): p.world.showPlayerDeath(player.playerName)
 
 func _sendPlayerRespawn(player: PlayerServer) -> void:
-	for p in _others(player): p.world.showPlayerRespawn(player.playerName)
+	for p: PlayerServer in player.viewers.duplicate(): p.world.showPlayerRespawn(player.playerName)
 
 func _sendPlayerForm(mobClass: int, player: PlayerServer) -> void:
-	for p in _others(player): p.world.showPlayerForm(player.playerName, mobClass)
+	for p: PlayerServer in player.viewers.duplicate(): p.world.showPlayerForm(player.playerName, mobClass)
 
 func _debug(s: String) -> void: print_rich('[color=#a1ffe0]%s[/color]' % s)
 

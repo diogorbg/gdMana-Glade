@@ -9,9 +9,9 @@ extends Node
 ##   world.clear()                  # na troca de mapa, antes do map.loadTmx(...)
 ##   world.build()                  # depois: os seres do mapa novo
 
-## O [param being] saiu do jogo: o monstro morreu (na tela, ele pode cair um
-## pouco depois), o item saiu do chão ou o outro jogador saiu do mapa. Quem o
-## tinha como alvo o esquece.
+## O [param being] saiu do jogo ou de perto: o monstro morreu (na tela, ele pode
+## cair um pouco depois), o item saiu do chão, o outro jogador saiu do mapa, ou um
+## deles ficou longe. Quem o tinha como alvo o esquece.
 signal beingGone(being: TmwBeing)
 ## Um aviso apareceu em cima do jogador (o TmwClient o guarda no chat). O
 ## [param quiet] é o que se repete muito (a exp): só fica guardado.
@@ -77,6 +77,7 @@ func setup(session: PlayerSession, view: WorldView) -> void:
 	view.mobSpawned.connect(_onMobSpawned)
 	view.mobWalked.connect(_onMobWalked)
 	view.mobDied.connect(_onMobDied)
+	view.mobLeft.connect(_onMobLeft)
 	view.playerHitMob.connect(_onPlayerHitMob)
 	view.mobHitPlayer.connect(_onMobHitPlayer)
 	view.mobHitMob.connect(_onMobHitMob)
@@ -307,6 +308,21 @@ func _onMobDied(mobId: int) -> void:
 		get_tree().create_timer(DEATH_WAIT).timeout.connect(_showDeath.bind(mob))
 	else:
 		_showDeath(mob)
+
+
+## O monstro saiu de perto: some sem cair.
+func _onMobLeft(mobId: int) -> void:
+	var mob := _mobOf(mobId)
+	if not mob:
+		return
+	mobs.erase(mobId)
+	_pendingHits.erase(mob)
+	_hitPlayerAt.erase(mobId)
+	mob.visible = false
+	beingGone.emit(mob)
+	for other: TmwOtherPlayer in players.values():
+		other.avatar.stopAttack(mob)
+	mob.queue_free()
 
 
 ## O monstro morto vira o corpo no chão (ao renascer, é outro nó, como no

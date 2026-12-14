@@ -21,8 +21,8 @@ enum Hit {
 # Map.playerList.
 
 ## O jogador chegou ao tile [param cell] do mapa [param mapId] (ao trocar o
-## canal, ou no warp, também no mesmo mapa): tudo o que há nele agora. Esquece
-## o mapa anterior.
+## canal, ou no warp, também no mesmo mapa): os NPCs do mapa e o que há perto dele
+## agora. Esquece o mapa anterior. O que ele passa a ver andando vem nos show...
 func showMap(_mapId: String, _cell: Vector2i, _npcs: Array[Dictionary], _mobs: Array[Dictionary],
 		_floorItems: Array[Dictionary], _players: Array[Dictionary]) -> void: pass
 ## O servidor recusou o passo do jogador (PlayerServer.moveTo): ele volta ao tile
@@ -32,20 +32,22 @@ func showFixPos(_cell: Vector2i) -> void: pass
 func showNpc(_npcId: String, _enabled: bool) -> void: pass
 ## O NPC falou [param text] sobre a cabeça (o npctalk do eAthena).
 func showNpcTalk(_npcId: String, _text: String) -> void: pass
-## Um item caiu no chão.
+## Um item caiu no chão, ou o jogador chegou perto dele.
 func showFloorItem(_info: Dictionary) -> void: pass
-## Um item saiu do chão (alguém pegou, ou sumiu).
+## Um item saiu do chão (alguém pegou, ou sumiu), ou ficou longe.
 func hideFloorItem(_floorId: int) -> void: pass
-## Um monstro nasceu ou renasceu.
+## Um monstro nasceu, renasceu ou chegou perto.
 func showMob(_info: Dictionary) -> void: pass
 ## O caminho novo do monstro, a partir do próximo tile (com um só, ele para nele).
 func showMobWalk(_mobId: int, _path: Array[Vector2i]) -> void: pass
 func showMobDeath(_mobId: int) -> void: pass
+## O monstro saiu de perto, vivo. Se voltar, vem outro showMob.
+func hideMob(_mobId: int) -> void: pass
 # Os outros jogadores vão pelo nome. O próprio só aparece nos golpes: o resto
 # dele vem pela PlayerSession.
-## Um jogador entrou no mapa, ou foi levado (warp) a outro tile dele.
+## Um jogador entrou no mapa, chegou perto ou foi levado (warp) a outro tile dele.
 func showPlayer(_info: Dictionary) -> void: pass
-## Um jogador saiu do mapa ou do jogo.
+## Um jogador saiu de perto, do mapa ou do jogo.
 func hidePlayer(_playerName: String) -> void: pass
 ## O jogador entrou andando no tile [param cell]. Só o de quem não avisa o
 ## movimento em pixels (showPlayerMotion).

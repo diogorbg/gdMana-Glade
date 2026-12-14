@@ -841,8 +841,16 @@ func _estimativas() -> void:
 	cliente.control.select(cliente.world.mobs[53])
 	var painel := cliente.get_node('Interface/MobPanel') as TmwMobPanel
 	checa(painel._hpText.text == 'Vida 50/100' and 'Alcance: 2' in painel._details.text, 'e aparece sem o ~')
-	for id in [51, 52, 53]:
-		mundo.showMobDeath(id)
+	# o que sai de perto some sem cair, e a morte dele, depois, não ensina a vida
+	mundo.hideMob(53)
+	checa(not cliente.world.mobs.has(53) and memoria.infoOf(53) == null and cliente.control.selected == null, 'o monstro que sai de perto sai da tela e da seleção')
+	golpe.call(51, 5)
+	mundo.hideMob(51)
+	nasce.call(51, {})
+	golpe.call(51, 3)
+	mundo.showMobDeath(51)
+	checa(memoria.infoOf(52).maxHp == 26, 'e o que voltou não estraga a estimativa (%d)' % memoria.infoOf(52).maxHp)
+	mundo.showMobDeath(52)
 
 
 func _physics_process(_delta: float) -> void:

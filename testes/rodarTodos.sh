@@ -6,7 +6,7 @@
 cd "$(dirname "$0")/.." || exit 1
 GODOT=${GODOT:-godot}
 # o que vem depois de -- vai como argumento da cena
-TODAS=(testeGodette testePagina testeSalvar testeInventario testeLoja testeMagias testeMobs testeChat testeJogadores testeRedeLocal testeSemServidor testeCliente testeCliente--rede)
+TODAS=(testeGodette testePagina testeSalvar testeInventario testeLoja testeMagias testeMobs testeArea testeChat testeJogadores testeRedeLocal testeSemServidor testeCliente testeCliente--rede)
 
 cenas=()
 if (($#)); then

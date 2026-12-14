@@ -19,15 +19,18 @@ signal npcChanged(npcId: String, enabled: bool)
 signal npcTalked(npcId: String, text: String)
 signal floorItemAdded(info: Dictionary)
 signal floorItemRemoved(floorId: int)
-## Nasceu ou renasceu.
+## Nasceu, renasceu ou chegou perto.
 signal mobSpawned(info: Dictionary)
 signal mobWalked(mobId: int, path: Array[Vector2i])
 signal mobDied(mobId: int)
+## O monstro saiu de perto, vivo. Se voltar, vem outro mobSpawned.
+signal mobLeft(mobId: int)
 signal playerHitMob(playerName: String, mobId: int, damage: int, hit: Hit, delay: int)
 signal mobHitPlayer(mobId: int, playerName: String, damage: int, hit: Hit, delay: int)
 signal mobHitMob(mobId: int, targetId: int, damage: int, hit: Hit, delay: int)
-## Outro jogador entrou no mapa, ou foi levado a outro tile dele.
+## Outro jogador entrou no mapa, chegou perto ou foi levado a outro tile.
 signal playerAppeared(info: Dictionary)
+## Saiu de perto, do mapa ou do jogo.
 signal playerLeft(playerName: String)
 signal playerMoved(playerName: String, cell: Vector2i)
 ## O movimento em pixels (WorldChannel.showPlayerMotion), só para o desenho.
@@ -42,6 +45,7 @@ signal playerTransformChanged(playerName: String, mobClass: int)
 var mapId := ''
 ## Os NPCs com aparência, pelo id: {id, name, sprite, cell, enabled}.
 var npcs: Dictionary[String, Dictionary] = {}
+# Dos monstros, dos itens e dos jogadores, só os que estão perto.
 ## Os monstros vivos, pelo id: {id, mobClass, cell, speed, path, aggressive,
 ## master}. O cell é o do último aviso de nascer; o path, o do último caminho.
 ## O aggressive e o master (o dono do servo; '' = selvagem) são do gdMana: o
@@ -97,6 +101,9 @@ func showMobWalk(mobId: int, path: Array[Vector2i]) -> void:
 func showMobDeath(mobId: int) -> void:
 	mobs.erase(mobId)
 	mobDied.emit(mobId)
+
+func hideMob(mobId: int) -> void:
+	if mobs.erase(mobId): mobLeft.emit(mobId)
 
 func showPlayer(info: Dictionary) -> void:
 	players[info.name] = info.duplicate(true)

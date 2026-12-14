@@ -382,7 +382,7 @@ func narratorArray(texts: Array) -> void:
 	_showLines(lines)
 
 ## O npctalk do eAthena: este NPC (ou o [param npcId] do mesmo mapa) fala
-## [param text] sobre a cabeça, para todos do mapa. Não abre a caixa nem
+## [param text] sobre a cabeça, para quem está perto. Não abre a caixa nem
 ## precisa de conversa. Aceita {vars} (texto puro, sem BBCode).
 func npcTalk(text: String, npcId := '') -> void:
 	if not map:

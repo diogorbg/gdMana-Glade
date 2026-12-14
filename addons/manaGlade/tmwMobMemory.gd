@@ -63,7 +63,8 @@ var _mapId := ''
 var _ignored: Array[int] = []
 var _estimates: Dictionary[int, Estimate] = {}
 ## Os monstros vivos que já levaram um golpe (até o que errou), pelo id:
-## {mobClass, damage}.
+## {mobClass, damage, partial}. O partial saiu de perto com vida: não se sabe o
+## que lhe aconteceu longe, e a morte dele não diz a vida da classe.
 var _hurt: Dictionary[int, Dictionary] = {}
 ## Há estimativa nova para salvar.
 var _dirty := false
@@ -77,6 +78,7 @@ func setup(session: PlayerSession, view: WorldView, world: TmwWorld) -> void:
 	view.mapEntered.connect(_onMapEntered.unbind(1))
 	view.mobSpawned.connect(_onMobSpawned)
 	view.mobDied.connect(_onMobDied)
+	view.mobLeft.connect(_onMobLeft)
 	view.playerHitMob.connect(func(_player: String, mobId: int, damage: int, _hit: int, _delay: int) -> void:
 		_onMobHurt(mobId, damage))
 	view.mobHitMob.connect(func(_mobId: int, targetId: int, damage: int, _hit: int, _delay: int) -> void:
@@ -152,15 +154,22 @@ func _onMapEntered(mapId: String) -> void:
 
 
 func _onMobSpawned(info: Dictionary) -> void:
-	_hurt.erase(info.id)
+	if _hurt.has(info.id) and not _hurt[info.id].partial:
+		_hurt.erase(info.id)
 	changed.emit(info.mobClass)
+
+
+func _onMobLeft(mobId: int) -> void:
+	if _hurt.has(mobId):
+		_hurt[mobId].damage = 0
+		_hurt[mobId].partial = true
 
 
 func _onMobHurt(mobId: int, damage: int) -> void:
 	var sent: Dictionary = _view.mobs.get(mobId, {})
 	if sent.is_empty():
 		return
-	var hurt: Dictionary = _hurt.get_or_add(mobId, {mobClass = sent.mobClass, damage = 0})
+	var hurt: Dictionary = _hurt.get_or_add(mobId, {mobClass = sent.mobClass, damage = 0, partial = false})
 	var estimate := _estimateOf(sent.mobClass)
 	if estimate.maxHp and hurt.damage >= estimate.maxHp:
 		# sobreviveu ao golpe anterior: tem mais vida do que se pensava
@@ -178,7 +187,7 @@ func _onMobDied(mobId: int) -> void:
 	var hurt := _hurt[mobId]
 	_hurt.erase(mobId)
 	var estimate := _estimateOf(hurt.mobClass)
-	if hurt.damage > 0 and (estimate.maxHp == 0 or hurt.damage < estimate.maxHp):
+	if not hurt.partial and hurt.damage > 0 and (estimate.maxHp == 0 or hurt.damage < estimate.maxHp):
 		estimate.maxHp = hurt.damage
 		_dirty = true
 		changed.emit(hurt.mobClass)

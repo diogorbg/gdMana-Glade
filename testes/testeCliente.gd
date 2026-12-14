@@ -276,8 +276,8 @@ func _entrada() -> void:
 	checa(mapaNaTela() == '007', 'abre no 007 (%s)' % mapaNaTela())
 	checa(cliente.map.cellAt(cliente.player.position) == p1.cell, 'o jogador está no tile do p1 %s' % p1.cell)
 	checa(seres('TmwNpc').size() > 20, 'os NPCs estão no mapa (%d)' % seres('TmwNpc').size())
-	var vivos := servidor().mobList().size()
-	checa(seres('TmwMob').size() == vivos, 'um TmwMob por monstro vivo (%d de %d)' % [seres('TmwMob').size(), vivos])
+	var perto := servidor().mobList(p1).size()
+	checa(perto > 0 and perto < servidor().mobList().size() and seres('TmwMob').size() == perto, 'um TmwMob por monstro perto dele (%d de %d)' % [seres('TmwMob').size(), perto])
 	checa(mostra('StatusBars', 'Vida %d/%d' % [p1.hp, p1.maxHp]) and mostra('StatusBars', 'Nível 50'), 'as barras mostram a vida e o nível')
 	checa(mostra('StatusBars', 'invencível'), 'quem entra está invencível')
 	var lista := da('Inventory').find_children('*', 'ItemList', true, false)[0] as ItemList

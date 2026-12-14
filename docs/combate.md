@@ -28,6 +28,15 @@ O `mob_ai_sub_hard`, sem habilidades, lacaios, saque nem a ligação (o bit 8). 
 - **Ataque:** no alcance, para e golpeia: o primeiro golpe do revide espera o `amotion`; o do agressivo é na hora; depois, um a cada `adelay`. Cada golpe (o `mob_attack`, com o `mob_check_attack`: alcance + 1 para quem anda; alvo morto, invencível ou a 13 tiles é esquecido) sai no `Map.mobHitPlayer` e vai para o `PlayerServer.takeDamage`.
 - **Dano** (`Battle.mobAttack`): o `battle_calc_mob_weapon_attack` com o `battle_athena.conf` do TMW-BR: a força conta, há crítico (que ignora a defesa), o acerto fica entre 5% e 95%, e o jogador tem a esquiva perfeita (o `flee2`, `Battle.Hit.DODGE`), até contra o crítico. O elemento não muda nada.
 
+## O sono
+
+O monstro que nenhum jogador vê (`docs/gdmana.md`, "A área de interesse") não pensa nem anda: num mapa vazio, todos; num mapa grande, os que estão longe de todo mundo.
+
+- **Antes de dormir**, ele acaba o que começou: o caminho, a perseguição, o revide e o renascimento (`Mob._canSleep`). O morto não dorme, então renasce na hora certa mesmo num mapa vazio. O servo também não: é ele quem vê que o dono saiu.
+- **Acorda** (`Mob.wake()`) quando um jogador chega perto, e com um golpe. O passeio que já passou da hora é sorteado nos próximos 6 s, para não saírem todos juntos.
+- **No código**, `mob.isAsleep()`. O sono é o `process_mode` do nó, e não o `set_process`, que fica livre para quem quiser parar um monstro (os testes).
+- **Difere do eAthena:** lá, a IA completa vale para quem está a até 28 tiles de um jogador, e os outros andam raramente (o `mob_ai_lazy`: 5% de chance, a cada 5 a 10 s).
+
 ## Parede no meio
 
 `Map.checkRange(de, para, alcance)` é o `battle_check_range` (golpe dos dois lados e perseguição): a 2 tiles ou mais, passa o caminho fácil ou, sem ele, o de um tile ao lado de cada um (`Map.isPathClear`), que deixa golpear em volta da quina. Como no eAthena do TMW-BR, esse passo sai da distância sem o sinal: vai sempre para +x e +y, e só ajuda quem golpeia para baixo e para a direita (o tmwa corrigiu).
@@ -105,9 +114,9 @@ O `mob_init`: os atributos da classe com as mutações sorteadas ao nascer (`mut
 
 ## O que o cliente sabe
 
-O cliente não lê os `Mob`. O `map.mobList()` dá os vivos, cada um como `{'id', 'mobClass', 'cell', 'speed', 'path', 'aggressive', 'master'}` (`path`: os tiles que faltam do caminho atual; `aggressive`: ataca quem chega perto; `master`: o nome do dono do servo, `''` no selvagem; os dois são extras do gdMana, que o servidor do TMW não manda). Depois, os sinais do `Map`, que chegam ao cliente pelo `player.world` (`docs/gdmana.md`, "O que o cliente vê"; lá o jogador vai pelo nome):
+O cliente não lê os `Mob`. O `map.mobList()` dá os vivos (com um jogador, só os que ele vê), cada um como `{'id', 'mobClass', 'cell', 'speed', 'path', 'aggressive', 'master'}` (`path`: os tiles que faltam do caminho atual; `aggressive`: ataca quem chega perto; `master`: o nome do dono do servo, `''` no selvagem; os dois são extras do gdMana, que o servidor do TMW não manda). Depois, os sinais do `Map`, que chegam ao cliente pelo `player.world` (`docs/gdmana.md`, "O que o cliente vê"; lá o jogador vai pelo nome):
 
-- `mobSpawned(info)`: nasceu ou renasceu (o mesmo dicionário).
+- `mobSpawned(info)`: nasceu ou renasceu (o mesmo dicionário). O cliente recebe também o `showMob` de quem chega perto e o `hideMob` de quem se afasta, que não são sinais do `Map`.
 - `mobWalked(mobId, path)`: o caminho novo, a partir do próximo tile (com um tile só, ele para nele).
 - `mobDied(mobId)`.
 - `playerHitMob(player, mobId, damage, hit, delay)`, `mobHitPlayer(mobId, player, damage, hit, delay)` e `mobHitMob(mobId, targetId, damage, hit, delay)` (o do servo): os golpes (até os que erraram, com dano 0). O `delay` é o `adelay` de quem golpeou.

@@ -38,6 +38,7 @@ func hideFloorItem(floorId: int) -> void: net.post(peerId, _To.FLOOR_ITEM_GONE, 
 func showMob(info: Dictionary) -> void: net.post(peerId, _To.MOB, NetWorld.pack(info, NetWorld.MOB))
 func showMobWalk(mobId: int, path: Array[Vector2i]) -> void: net.postState(peerId, _To.MOB_WALK, 1, mobId, path)
 func showMobDeath(mobId: int) -> void: net.post(peerId, _To.MOB_DEATH, mobId)
+func hideMob(mobId: int) -> void: net.post(peerId, _To.MOB_GONE, mobId)
 
 func showPlayer(info: Dictionary) -> void: net.post(peerId, _To.PLAYER, NetWorld.pack(info, NetWorld.PLAYER))
 func hidePlayer(playerName: String) -> void: net.post(peerId, _To.PLAYER_GONE, playerName)

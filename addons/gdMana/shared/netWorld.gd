@@ -20,7 +20,7 @@ enum ToClient {
 	MAP = 1, NPC = 2, NPC_TALK = 3, FLOOR_ITEM = 4, FLOOR_ITEM_GONE = 5, MOB = 6, MOB_WALK = 7, MOB_DEATH = 8,
 	PLAYER = 9, PLAYER_GONE = 10, PLAYER_MOVE = 11, PLAYER_VAR = 12, PLAYER_EQUIP = 13, PLAYER_SIT = 14,
 	PLAYER_DEATH = 15, PLAYER_RESPAWN = 16, PLAYER_FORM = 17, PLAYER_HIT = 18, MOB_HIT = 19, MOB_HIT_MOB = 20,
-	PLAYER_MOTION = 21, FIX_POS = 22,
+	PLAYER_MOTION = 21, FIX_POS = 22, MOB_GONE = 23,
 }
 
 const _TO_CLIENT: Dictionary[int, Array] = {
@@ -33,6 +33,7 @@ const _TO_CLIENT: Dictionary[int, Array] = {
 	ToClient.MOB: [TYPE_ARRAY], # pack
 	ToClient.MOB_WALK: [TYPE_INT, TYPE_ARRAY], # mobId, tiles
 	ToClient.MOB_DEATH: [TYPE_INT], # mobId
+	ToClient.MOB_GONE: [TYPE_INT], # mobId
 	ToClient.PLAYER: [TYPE_ARRAY], # pack
 	ToClient.PLAYER_GONE: [TYPE_STRING], # daqui em diante, o jogador vai pelo nome
 	ToClient.PLAYER_MOVE: [TYPE_STRING, TYPE_VECTOR2I],
@@ -118,6 +119,7 @@ func _apply(m: Array) -> void:
 		ToClient.MOB_WALK:
 			if _sameType(m[2], _CELLS): world.showMobWalk(m[1], m[2])
 		ToClient.MOB_DEATH: world.showMobDeath(m[1])
+		ToClient.MOB_GONE: world.hideMob(m[1])
 		ToClient.PLAYER:
 			var info := unpack(m[1], PLAYER)
 			if info: world.showPlayer(info)

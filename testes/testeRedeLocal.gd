@@ -529,6 +529,17 @@ func _mundo(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	bia.respawn()
 	checa(await ate(daBia) and not vista.players.Bia.dead, 'e volta')
 
+	# o monstro que vai para longe some, vivo, e volta
+	var longe := []
+	vista.mobLeft.connect(func(mobId: int) -> void: longe.append(mobId))
+	var fujao := vermes[2]
+	fujao.cell = Vector2i(100, 100)
+	mapa.area.moved(fujao)
+	checa(await ate(func() -> bool: return longe == [fujao.id]) and fujao.id not in vista.mobs, 'o monstro que sai de perto some')
+	fujao.cell = Vector2i(6, 6)
+	mapa.area.moved(fujao)
+	checa(await ate(func() -> bool: return fujao.id in vista.mobs) and vista.mobs[fujao.id] == fujao.info(), 'e volta, como está')
+
 	# os golpes sozinhos vão na RPC que pode perder
 	mundo.envios.clear()
 	avisos.clear()

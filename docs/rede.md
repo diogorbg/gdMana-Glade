@@ -25,7 +25,7 @@ A via é por onde a fila sai: um canal do ENet, uma conexão WebSocket própria 
 | Estado (itens, vida, exp, loja) e os pedidos do jogador (`NetState`) | reliable | 3 | junta as mudanças do mesmo quadro |
 | Chat (`NetChat`) | reliable | 4 | tamanho máximo, anti-flood, limite e descarte do `#world` |
 | Efeitos (emotes e o que for só enfeite; ainda não há) | unreliable | 5 | perder não importa |
-| Movimento (o mapa, os seres, por onde andam e os golpes; `NetWorld`) | reliable; os golpes, unreliable_ordered | 6 | junta os passos do mesmo quadro; falta mandar só a quem está perto (área de interesse) |
+| Movimento (o mapa, os seres, por onde andam e os golpes; `NetWorld`) | reliable; os golpes, unreliable_ordered | 6 | junta os passos do mesmo quadro e só vai a quem está perto (`docs/gdmana.md`, "A área de interesse") |
 | Arquivos grandes (mapas, sprites, atualizações) | HTTP | fora do jogo | como a URL de updates do `0x0063` do tmwa |
 
 ## Mensagens e versão

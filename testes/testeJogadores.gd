@@ -286,14 +286,14 @@ func _emPixels() -> void:
 	await quadros(3)
 
 
-## O movimento adiantado não entra na parede.
+## O movimento adiantado não entra na parede (uma perto do Ivo, que precisa vê-la).
 func _naParede() -> void:
 	var grade := praia.grid
 	var tile := MapGrid.NO_CELL
 	for i in grade.cells.size():
 		@warning_ignore("integer_division")
 		var c := Vector2i(i % grade.size.x, i / grade.size.x)
-		if grade.isWall(c) and not grade.isWall(c + Vector2i.LEFT) and not praia.touchAt(c + Vector2i.LEFT) and c.x > 2:
+		if grade.isWall(c) and not grade.isWall(c + Vector2i.LEFT) and not praia.touchAt(c + Vector2i.LEFT) and Map.distance(c, CAMPO) <= Map.AREA_SIZE:
 			tile = c + Vector2i.LEFT
 			break
 	bia.warp('007', tile.x, tile.y)

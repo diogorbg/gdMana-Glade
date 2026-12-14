@@ -14,7 +14,6 @@ Hoje várias pessoas já jogam juntas pela rede (`docs/rede.md`; `testes/testeRe
 3. [ ] **Lojas** (`docs/gdmana.md`, "Lojas"): as do 007 e do 007-4 já vendem; faltam os 4 itens do Nestor que o `items.tsv` não tem (1201, 3223, 656 e 603).
 4. [ ] **Troca entre jogadores**, salvando os dois lados juntos (`saveMany`), como toda passagem de item entre jogadores (o item largado por um e pego por outro também): com cada um salvo numa hora, uma queda entre os dois saves duplica.
 5. [ ] **Separar cliente e servidor na exportação**: os autoloads `db` e `server` (hoje quebram o preset do cliente), a cena do mapa em duas camadas (`<mapa>.tscn` compartilhada e `<mapa>_npcs.tscn` só do servidor), os itens em público (nome, ícone) e privado (scripts, drops), e os presets conferidos em `.zip` (o do servidor com o filtro `server-data/pages/*.md`). Manter o modo "tudo junto" (listen server).
-6. [ ] **Mapa sem jogador dorme** (o `mob_ai_lazy`; hoje pensa a cada 100 ms) e **área de interesse** (mandar só o que está perto): com todos os mapas carregados, o custo cresce com o tamanho do mundo, e não com os jogadores.
 
 Depois disso o servidor funciona, e o resto abaixo é o jogo ficar completo.
 
