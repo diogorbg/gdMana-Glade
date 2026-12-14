@@ -831,14 +831,16 @@ func _furia() -> void:
 	# a contagem (GameDb)
 	p1.temp.erase('furia')
 	for i in 10: _matar(map.monster(p1.cell.x, p1.cell.y, TUFO)[0])
-	checa(p1.temp.furia.mortes == 10, '10 mortes seguidas contam')
+	checa(p1.temp.furia[TUFO].mortes == 10, '10 mortes contam')
 	_matar(map.monster(p1.cell.x, p1.cell.y, COLMEIA)[0])
-	checa(p1.temp.furia.mortes == 10, 'quem não pode ficar em fúria não interrompe')
+	checa(COLMEIA not in p1.temp.furia, 'as de quem não pode ficar em fúria, não')
 	_matar(map.monster(p1.cell.x, p1.cell.y, VERME)[0])
-	checa(p1.temp.furia.mortes == 1 and p1.temp.furia.classe == VERME, 'outra espécie recomeça')
-	p1.temp.furia.ate = 0
-	_matar(map.monster(p1.cell.x, p1.cell.y, VERME)[0])
-	checa(p1.temp.furia.mortes == 1, 'a pausa longa também')
+	_matar(map.monster(p1.cell.x, p1.cell.y, TUFO)[0])
+	checa(p1.temp.furia[VERME].mortes == 1 and p1.temp.furia[TUFO].mortes == 11, 'cada espécie conta à parte')
+	p1.temp.furia[TUFO].ate = 0
+	_matar(map.monster(p1.cell.x, p1.cell.y, TUFO)[0])
+	checa(p1.temp.furia[TUFO].mortes == 1 and p1.temp.furia[VERME].mortes == 1, 'a pausa longa recomeça só a da espécie')
+	p1.temp.furia.erase(TUFO)
 	mensagens.p1.clear()
 	var mortes := 0
 	while mortes < 1000 and not _emFuria():
@@ -846,11 +848,11 @@ func _furia() -> void:
 		mortes += 1
 	bravo = _emFuria()
 	checa(bravo != null and bravo.prey == p1 and mortes >= GameDb.FURIA_MORTES, 'o furioso vem depois de %d mortes' % mortes)
-	checa('Cuidado! Tufo em fúria!' in mensagens.p1 and not p1.temp.has('furia'), 'com o aviso, e a contagem recomeça')
+	checa('Cuidado! Tufo em fúria!' in mensagens.p1 and TUFO not in p1.temp.furia and VERME in p1.temp.furia, 'com o aviso, e só a contagem dele recomeça')
 	var comum: Mob = map.monster(p1.cell.x, p1.cell.y, TUFO)[0]
 	checa(bravo.expFor(1.0) > comum.expFor(1.0) * 2, 'a exp dele é maior (%d, e a do comum, %d)' % [bravo.expFor(1.0), comum.expFor(1.0)])
 	_matar(bravo)
-	checa(not p1.temp.has('furia'), 'e ele não conta')
+	checa(TUFO not in p1.temp.furia, 'e ele não conta')
 	await get_tree().process_frame
 
 func _emFuria() -> Mob:

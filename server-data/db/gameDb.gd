@@ -18,8 +18,8 @@ const EXP_POR_PONTO := 7
 const PONTOS_MAX := 100
 
 ## A fúria (docs/combate.md, "O monstro em fúria"): a partir de FURIA_MORTES
-## mortes seguidas da mesma espécie, com até FURIA_PAUSA ms entre elas, cada uma
-## tem FURIA_CHANCE % de chamar o furioso.
+## mortes da mesma espécie, com até FURIA_PAUSA ms entre elas, cada uma tem
+## FURIA_CHANCE % de chamar o furioso.
 const FURIA_MORTES := 30
 const FURIA_CHANCE := 5
 const FURIA_PAUSA := 120000
@@ -92,18 +92,17 @@ func _recompensa(p: PlayerServer, mob: Mob, share: float) -> void:
 	_contarFuria(p, mob)
 
 ## Conta a morte para a fúria e, na sorte, chama o furioso. A contagem é de cada
-## jogador e não é salva. O furioso não conta, nem quem não pode ficar em fúria.
+## jogador, uma por espécie, e não é salva. O furioso não conta, nem quem não pode ficar em fúria.
 func _contarFuria(p: PlayerServer, mob: Mob) -> void:
 	if mob.furious or not Mob.canBeFurious(mob.mobClass): return
 	var agora := Time.get_ticks_msec()
-	var furia: Dictionary = p.temp.get('furia', {})
-	if furia.get('classe') != mob.mobClass or agora > furia.ate: furia = {'classe': mob.mobClass, 'mortes': 0}
-	furia.mortes += 1
+	var especies: Dictionary = p.temp.get_or_add('furia', {})
+	var furia: Dictionary = especies.get_or_add(mob.mobClass, {'mortes': 0, 'ate': 0})
+	furia.mortes = 1 if agora > furia.ate else furia.mortes + 1
 	furia.ate = agora + FURIA_PAUSA
-	p.temp['furia'] = furia
 	if furia.mortes < FURIA_MORTES or randi() % 100 >= FURIA_CHANCE: return
 	if not mob.map().furious(p, mob.mobClass): return
-	p.temp.erase('furia')
+	especies.erase(mob.mobClass)
 	p.message('Cuidado! %s em fúria!' % Registry.getMob(mob.mobClass).name)
 
 func _prepararFuria(mob: Mob) -> void:
