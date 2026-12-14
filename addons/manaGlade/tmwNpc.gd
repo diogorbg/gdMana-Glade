@@ -10,6 +10,8 @@ extends TmwBeing
 ## Identificador livre para a cena (ex.: o npcId do servidor).
 var npcId := ''
 
+var _sprites: Array[TmwSprite] = []
+
 const NPCS_XML := 'npcs.xml'
 
 ## id da aparência → [[xml do sprite, variante], ...] (lido do npcs.xml uma vez)
@@ -45,6 +47,14 @@ func hasSprite() -> bool:
 	return not spritesOf(sprite).is_empty()
 
 
+## Aparece com a animação do começo, como o NPC que acabou de entrar na tela
+## (ex.: a fumaça da cartola, que passa uma vez só).
+func appear() -> void:
+	visible = true
+	for s in _sprites:
+		s.play(s.action, s.direction, true)
+
+
 func _ready() -> void:
 	var rect := Rect2()
 	for entry in spritesOf(sprite):
@@ -52,5 +62,6 @@ func _ready() -> void:
 		s.variant = entry[1]
 		s.xmlPath = entry[0]
 		add_child(s)
+		_sprites.append(s)
 		rect = rect.merge(s.frameRect()) if rect.has_area() else s.frameRect()
 	_setupBeing(rect)

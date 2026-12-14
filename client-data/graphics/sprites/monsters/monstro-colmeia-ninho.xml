@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!-- O ninho, pendurado na árvore: no TMW-BR, ele vinha do efeito
+	beehive.particle.xml do mapa, e o monstro era só a sombra. -->
+<sprite>
+
+	<imageset name="base" src="graphics/particles/beehive.png" width="10" height="12" />
+
+	<action name="stand" imageset="base">
+		<animation>
+			<frame index="0" offsetX="16" offsetY="-34"/>
+		</animation>
+	</action>
+
+</sprite>

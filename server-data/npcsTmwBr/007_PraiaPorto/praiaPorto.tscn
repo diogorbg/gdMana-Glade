@@ -131,6 +131,20 @@ numero = 2
 script = ExtResource("28_cartola")
 numero = 3
 
+[sub_resource type="Resource" id="Resource_cartola1Puft"]
+script = ExtResource("28_cartola")
+puft = true
+
+[sub_resource type="Resource" id="Resource_cartola2Puft"]
+script = ExtResource("28_cartola")
+numero = 2
+puft = true
+
+[sub_resource type="Resource" id="Resource_cartola3Puft"]
+script = ExtResource("28_cartola")
+numero = 3
+puft = true
+
 [sub_resource type="Resource" id="Resource_mobs"]
 script = ExtResource("31_mobs")
 
@@ -358,6 +372,30 @@ script = ExtResource("2_node")
 npc = SubResource("Resource_cartola3")
 displayName = "Nº 3"
 sprite = 333
+
+[node name="cartola1Puft" type="Node2D" parent="." unique_id=731046201]
+visible = false
+position = Vector2(1792, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola1Puft")
+displayName = "Nº 1#puft"
+sprite = 334
+
+[node name="cartola2Puft" type="Node2D" parent="." unique_id=731046202]
+visible = false
+position = Vector2(1856, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola2Puft")
+displayName = "Nº 2#puft"
+sprite = 334
+
+[node name="cartola3Puft" type="Node2D" parent="." unique_id=731046203]
+visible = false
+position = Vector2(1920, 2496)
+script = ExtResource("2_node")
+npc = SubResource("Resource_cartola3Puft")
+displayName = "Nº 3#puft"
+sprite = 334
 
 [node name="paraDir" type="Node2D" parent="." unique_id=292947106]
 position = Vector2(5760, 3008)

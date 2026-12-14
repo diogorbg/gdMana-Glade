@@ -143,11 +143,12 @@ O arquivo existe no histórico do TMW, mas não achamos a linha dele no `license
 - `sprites/`: `player_female_base.png`, `player_male_base.png`
 - `tiles/`: `Pots_x2.png`
 
-### Sem arquivo idêntico no TMW (75)
+### Sem arquivo idêntico no TMW (76)
 
 São do TMW-BR ou versões alteradas de arquivos do TMW, sem autor identificado. Vale a licença geral do TMW-BR, a GPL 2.
 
 - `items/`: `armor-chest-tnecksweater.png`, `armor-feet-boots.png`, `armor-head-pinkiehat.png`, `armor-head-standardheadband.png`, `armor-legs-long-pants.png`, `armor-legs-shorts.png`, `armor-legs-skirt-mini.png`, `armor-legs-skirt.png`, `generic-bilhete.png`, `generic-carta-necromante.png`, `generic-cesta-macas.png`, `generic-corda.png`, `generic-honey.png`, `generic-mouse-tail.png`, `generic-mouse-tooth.png`, `generic-pedra.png`, `generic-petal.png`, `generic-pinkantennae.png`, `generic-queijo.png`, `weapon-arrow-poison.png`, `weapon-dagger-facao.png`, `weapon-dagger-rolo-macarrao.png`
+- `particles/`: `beehive.png`
 - `sprites/equipment/chest/`: `chest-cotton-female.png`, `chest-cotton-male.png`, `chest-tnecksweater-female.png`, `chest-tnecksweater-male.png`, `chest-vnecksweater-male.png`
 - `sprites/equipment/feet/`: `feet-boots-female.png`, `feet-boots-male.png`
 - `sprites/equipment/hands/`: `hands-gloves-generic-female.png`, `hands-gloves-generic-male.png`

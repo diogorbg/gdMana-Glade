@@ -218,8 +218,12 @@ func _addNpc(info: Dictionary) -> void:
 
 
 func _onNpcChanged(npcId: String, enabled: bool) -> void:
-	if _onScreen() and npcs.has(npcId):
-		npcs[npcId].visible = enabled
+	if not _onScreen() or not npcs.has(npcId):
+		return
+	if enabled:
+		npcs[npcId].appear()
+	else:
+		npcs[npcId].visible = false
 
 
 func _onNpcTalked(npcId: String, text: String) -> void:

@@ -19,6 +19,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
 | leitura do XML do sprite | `resources/sprite/spritedef.cpp:328` `SpriteDef::loadAnimation` | ações, direções, quadros e `delay` |
+| onde a animação para (`TmwSprite._process`, `_parse`) | `resources/sprite/animatedsprite.cpp` `AnimatedSprite::updateCurrentAnimation` (o quadro com `delay` 0 não passa) e `resources/sprite/spritedef.cpp:137` `SpriteDef::fixDeadAction` | o quadro sem tempo, e o último da `dead`. Falta o `<end>` voltar à `stand`: aqui, para no último quadro |
 | `TmwSprite.frameRect` e o `FOOT_Y` | `resources/sprite/spritedef.cpp:372` (o deslocamento do quadro: `offsetX/Y` do quadro e do imageset, `- largura / 2 + 16` e `- altura + 32`), `being/being.cpp:3727` `Being::drawPlayer` (desenha em `mPixelX - 16`, `mPixelY - 32`) e `:1977` (`mPixelY` = `(mY + 1) * 32`, a borda de baixo do tile) | o quadro centrado em x, com a base na borda de baixo do tile (aqui, `FOOT_Y` abaixo da origem, que é o centro) |
 | `<include>` | `resources/sprite/spritedef.cpp:488` `SpriteDef::includeSprite` | o caminho relativo à `graphics/sprites/`; o primeiro imageset e a primeira ação com um nome valem |
 | tinta do `src` do imageset (`png|R`) | `resources/sprite/spritedef.cpp:252` e `resources/dye/dye.cpp:97` `Dye::instantiate` | as paletas vão, na ordem, para os canais pedidos |

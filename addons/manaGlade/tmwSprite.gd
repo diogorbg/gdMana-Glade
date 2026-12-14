@@ -199,7 +199,8 @@ func _process(delta: float) -> void:
 	if _frames.size() < 2 or _frames[_index].delay <= 0.0:
 		return
 	_time += delta * speedScale
-	while _time >= _frames[_index].delay:
+	# o quadro sem tempo não passa: é nele que a animação para
+	while _frames[_index].delay > 0.0 and _time >= _frames[_index].delay:
 		_time -= _frames[_index].delay
 		if _index + 1 < _frames.size():
 			_index += 1
@@ -361,6 +362,10 @@ static func _parse(path: String, variantNumber: int) -> Parsed:
 		var parsed := Parsed.new()
 		var imagesets: Dictionary[String, Imageset] = {}
 		_readFile(path, variantNumber, imagesets, parsed)
+		# o morto para no último quadro (o fixDeadAction do ManaVerse)
+		for anim: Dictionary in parsed.actions.get('dead', {}).values():
+			if anim.frames:
+				(anim.frames[-1] as Frame).delay = 0.0
 		_parsed[key] = parsed
 	return _parsed[key]
 

@@ -340,7 +340,7 @@ func _cartolas() -> void:
 	checa(falasMiraj.size() == 1 and falasMiraj[0].begins_with('Ei! Não mexa'), 'cartola sem jogo: o Miraj fala %s' % falasMiraj)
 
 	# p1 acha o coelho na 2; p2 tira a 1 (o coelho dele está na 3) e, com um
-	# jogo novo, a 1 de novo antes do rato pular (o coelho dele agora é a 1)
+	# jogo novo (o coelho dele agora é a 1), só a tira de novo depois da fumaça
 	falasMiraj.clear()
 	p1.temp['CARTOLA'] = 2
 	p2.temp['CARTOLA'] = 3
@@ -351,16 +351,24 @@ func _cartolas() -> void:
 	checa(p1.temp.get('CARTOLA_premio', false) and p1.temp.get('CARTOLA', -1) == 0, 'p1 achou o coelho (prêmio marcado)')
 	await p2.simulate('cartola1')
 	p2.temp['CARTOLA'] = 1
-	await p2.simulate('cartola1')
+	checa(not map.isNpcEnabled('cartola1') and map.isNpcEnabled('cartola1Puft'), 'a fumaça fica no lugar da cartola 1')
+	checa(map.isNpcEnabled('cartola3') and not map.isNpcEnabled('cartola3Puft'), 'e a 3 continua na mesa')
 	checa(_bichosDa('cartola2').is_empty(), 'nada pula antes do tempo')
 	await get_tree().create_timer(NPC_Cartola.ESPERA_MS / 1000.0 + 0.2).timeout
 
 	var bichos2 := _bichosDa('cartola2')
 	checa(bichos2.size() == 1 and bichos2[0].spawn.mobClass == NPC_Cartola.COELHO and bichos2[0].cell == Vector2i(58, 78), 'da cartola 2 pula um coelho no tile dela')
 	var bichos1 := _bichosDa('cartola1')
-	checa(bichos1.size() == 1 and bichos1[0].spawn.mobClass == NPC_Cartola.COELHO, 'cartola 1 tirada 2 vezes: o rato sumiu e ficou o coelho (%d)' % bichos1.size())
+	checa(bichos1.size() == 1 and bichos1[0].spawn.mobClass == NPC_Cartola.RATO, 'da cartola 1 pula um rato (%d)' % bichos1.size())
 	checa('Parabéns, p1! Venha falar comigo para receber o grande prêmio. \\o/' in falasMiraj, 'o Miraj dá os parabéns ao p1')
 	checa('Que pena, p2! Era só um rato. O coelho estava na cartola Nº 3.' in falasMiraj, 'o Miraj avisa o p2 do rato')
+
+	await get_tree().create_timer((NPC_Cartola.FUMACA_MS - NPC_Cartola.ESPERA_MS) / 1000.0).timeout
+	checa(map.isNpcEnabled('cartola1') and not map.isNpcEnabled('cartola1Puft'), 'a fumaça some e a cartola volta')
+	await p2.simulate('cartola1')
+	await get_tree().create_timer(NPC_Cartola.ESPERA_MS / 1000.0 + 0.2).timeout
+	bichos1 = _bichosDa('cartola1')
+	checa(bichos1.size() == 1 and bichos1[0].spawn.mobClass == NPC_Cartola.COELHO, 'cartola 1 tirada 2 vezes: o rato sumiu e ficou o coelho (%d)' % bichos1.size())
 
 	# o bicho é para a batalha: morre e sai do mapa
 	var coelho := bichos2[0]

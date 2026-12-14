@@ -216,6 +216,7 @@ func _ready() -> void:
 		janelas[nome].visible = aberta # como pela tecla
 		checa(botao.button_pressed == aberta, '%s: e o botão acompanha a janela' % nome)
 
+	await _animacoes()
 	await _miniMapa()
 	await _chat()
 	_teclas()
@@ -383,6 +384,45 @@ func _ready() -> void:
 	DirAccess.remove_absolute(JANELAS)
 	DirAccess.remove_absolute(OPCOES)
 	get_tree().quit(1 if falhas else 0)
+
+
+## As animações que passam uma vez só: a morte da abelha e a fumaça da cartola.
+func _animacoes() -> void:
+	const ABELHA := 1049
+	const COLMEIA := 1337
+	const PUFT := 334
+	var abelha := TmwMob.new()
+	abelha.monster = ABELHA
+	add_child(abelha)
+	var corpo := abelha.corpse()
+	add_child(corpo)
+	var morta := corpo.get_child(0) as TmwSprite
+	var ultimo := morta.frameCountOf('dead') - 1
+	morta._process(0.1)
+	checa(morta._index == 1, 'a abelha morta gira')
+	for i in 100: morta._process(0.1)
+	checa(morta._index == ultimo, 'e para no último quadro (%d de %d)' % [morta._index, ultimo])
+	corpo.queue_free()
+	abelha.queue_free()
+
+	var colmeia := TmwMob.new()
+	colmeia.monster = COLMEIA
+	add_child(colmeia)
+	checa(colmeia._sprites.size() == 2 and colmeia._sprites.all(func(s: TmwSprite) -> bool: return s.frameTexture() != null),
+		'a colmeia tem a sombra e o ninho')
+	colmeia.queue_free()
+
+	var puft := TmwNpc.new()
+	puft.sprite = PUFT
+	puft.visible = false
+	add_child(puft)
+	var fumaca := puft._sprites[0]
+	for i in 100: fumaca._process(0.1)
+	checa(fumaca._index == fumaca.frameCountOf('stand') - 1, 'a fumaça da cartola para no quadro vazio')
+	puft.appear()
+	checa(puft.visible and fumaca._index == 0, 'e recomeça quando o NPC aparece')
+	puft.queue_free()
+	await quadros(1)
 
 
 func _miniMapa() -> void:

@@ -44,6 +44,7 @@
 	<npc id="323"><sprite variant="23">npcs/npcs-br.xml</sprite></npc> <!-- Mágico com Capa Longa -->
 	<npc id="324"><sprite variant="24">npcs/npcs-br.xml</sprite></npc> <!-- Bella: Ciagana -->
 	<npc id="333"><sprite variant="0">npcs/npc-cartola.xml</sprite></npc> <!-- cartola -->
+	<npc id="334"><sprite>npcs/npc-cartola-puft.xml</sprite></npc> <!-- cartola puft -->
 
 	<npc id="402"><sprite variant="0">npcs/npcs-br.xml</sprite><particlefx>graphics/particles/espada.particle.xml</particlefx></npc> <!-- NPC Invisivel com Partícula de Espada -->
 </npcs>

@@ -105,6 +105,7 @@ Ou um comentário de alguem.
 </monster>
 <monster id="335" name="Colméia" summon="colmeia" targetCursor="small">
 <sprite>monsters/monstro-colmeia.xml</sprite>
+<sprite>monsters/monstro-colmeia-ninho.xml</sprite>
 </monster>
 <monster id="371" name="Anjo">
 	<sprite>player_female_base.xml</sprite>
