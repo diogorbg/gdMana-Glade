@@ -11,9 +11,8 @@ Hoje várias pessoas já jogam juntas pela rede (`docs/rede.md`; `testes/testeRe
    - [ ] **Conta e senha:** cadastro e login, com PBKDF2 no formato do ML (`docs/SEGURANCA.local.md`).
    - [ ] **Personagens:** as telas de criar e de escolher.
 2. [ ] **Andar no servidor do TMW:** o `0x0085` pede aonde ir, e o `moveTo` diz o tile em que o jogador já entrou. A sessão do TMW pode tirar o destino do `reportMotion` (o ponto e a velocidade), no máximo um por tile.
-3. [ ] **Lojas** (`docs/gdmana.md`, "Lojas"): as do 007 e do 007-4 já vendem; faltam os 4 itens do Nestor que o `items.tsv` não tem (1201, 3223, 656 e 603).
-4. [ ] **Troca entre jogadores**, salvando os dois lados juntos (`saveMany`), como toda passagem de item entre jogadores (o item largado por um e pego por outro também): com cada um salvo numa hora, uma queda entre os dois saves duplica.
-5. [ ] **Separar cliente e servidor na exportação**: os autoloads `db` e `server` (hoje quebram o preset do cliente), a cena do mapa em duas camadas (`<mapa>.tscn` compartilhada e `<mapa>_npcs.tscn` só do servidor), os itens em público (nome, ícone) e privado (scripts, drops), e os presets conferidos em `.zip` (o do servidor com o filtro `server-data/pages/*.md`). Manter o modo "tudo junto" (listen server).
+3. [ ] **Troca entre jogadores**, salvando os dois lados juntos (`saveMany`), como toda passagem de item entre jogadores (o item largado por um e pego por outro também): com cada um salvo numa hora, uma queda entre os dois saves duplica.
+4. [ ] **Separar cliente e servidor na exportação**: os autoloads `db` e `server` (hoje quebram o preset do cliente), a cena do mapa em duas camadas (`<mapa>.tscn` compartilhada e `<mapa>_npcs.tscn` só do servidor), os itens em público (nome, ícone) e privado (scripts, drops), e os presets conferidos em `.zip` (o do servidor com o filtro `server-data/pages/*.md`). Manter o modo "tudo junto" (listen server).
 
 Depois disso o servidor funciona, e o resto abaixo é o jogo ficar completo.
 

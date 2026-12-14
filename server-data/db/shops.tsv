@@ -13,10 +13,14 @@
 shop	item	price	sell	condition
 nestor	bebidaCactus	50
 nestor	pocaoCactus	60
+nestor	faca	100
 nestor	facaAfiada	300
 nestor	adaga	1000
+nestor	gorroSono	500
+nestor	chapeuServo	250
 nestor	camisaAlgodao	1000
 nestor	camisaCouro	8000
+nestor	escudoCouro	-1
 nestor	faixaAlgodao	3000
 nestor	botasAlgodao	-1
 nestor	elixirSabedoria	-1

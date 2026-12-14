@@ -155,11 +155,13 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 579	rockKnife	Rock Knife	4	15000	7500	3000			300		1		2	34	1	90	1		
 586	shortAlgodao	Short de Algodão	5	1000	500	15				2			2	1		1	0		
 601	escudoAco	Escudo de Aço	5	40000	3000	2500				20			2	32		50	0		
+603	escudoCouro	Escudo de Couro	5	2000	1000	1300				7			2	32		30	0		
 611	peloBranco	Pelo Branco	3	8	4	8													
 613	espinho	Espinho	3	8	4	10													
 614	antenaRosa	Antena Rosa	3	10	5	10													
 624	sueterDecoteV	Suéter com Decote em V	5	6000	3000	35				2			2	512		1	0		
 632	saiaAlgodao	Saia de Algodão	5	1000	500	10				2			0	1		1	0		
+656	chapeuServo	Chapéu de Servo	5	500	100	20				2		0	2	256		0	0		
 661	rosaVermelha	Rosa Vermelha	3	40	20	1													
 662	rosaBranca	Rosa Branca	3	40	20	1													
 663	rosaVermelhaEscura	Rosa Vermelha Escura	3	40	20	1													
@@ -203,6 +205,7 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 1198	almaDeJackO	Alma de JackO	3	100000	1	1													
 1199	flecha	Flecha	10	3	1	1			25	0	0		2	32768					
 1200	arco	Arco	4	1000	500	20			20		5		2	34	1	1	11		
+1201	faca	Faca	4	50	25	120			5		1		2	2	1	1	1		
 1202	camisaAlgodao	Camisa de Algodão	5	10	5	13				2			2	512		0	0		
 1255	orelhasLebre	Orelhas de Lebre	5	7000	5000	20				1		4	2	256		1	0		
 2050	camisaVermelhaAlgodao	Camisa Vermelha de Algodão	5	10	5	20				2			2	512		0	0		
@@ -389,6 +392,7 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 3212	grimoriumBranco	Grimorium Branco	0	50000	10	1							2			0			
 3217	corda	Corda	3	500	250	20		10											
 3222	veuNoiva	Veu de Noiva	5	50000	20000	200				5		5	0	256		0	0		
+3223	gorroSono	gorroSono	5	500	250	20				1		2	2	256		0	0		
 3267	calcaAlgodao	Calça de Algodão	5	1000	500	15				2			2	1		1	0		
 3418	flechaEnvenenada	Flecha (Envenenada)	10	10	3	1			75	0	0		2	32768					
 3419	flechaFerroEnvenenada	Flecha de Ferro (Envenenada)	10	15	5	1			100	0	0		2	32768					

@@ -77,8 +77,10 @@ func _abrir() -> void:
 	await _conversar()
 	checa(sessao.isShopOpen() and sessao.shopNpc == 'nestor' and sessao.shopName == 'Nestor', 'falar com o Nestor abre a loja dele')
 	checa(not sessao.isTalking(), 'e a conversa acaba')
+	for item: int in sessao.shopBuy:
+		_confereCliente(item)
 	checa(sessao.shopMoney == I.gold, 'a moeda é o gold (gdmana/items/money)')
-	checa(sessao.shopBuy.size() == 9 and sessao.shopBuy[I.bebidaCactus] == 50, 'vende 9 itens, a Bebida de Cactus por 50')
+	checa(sessao.shopBuy.size() == 13 and sessao.shopBuy[I.bebidaCactus] == 50, 'vende 13 itens, a Bebida de Cactus por 50')
 	checa(sessao.shopBuy[I.elixirSabedoria] == 3000 and sessao.shopBuy[I.botasAlgodao] == 2000,
 		'o preço -1 é o do items.tsv (Elixir 3000, Botas 2000)')
 	checa(sessao.shopBuy.keys()[0] == I.bebidaCactus and sessao.shopBuy.keys()[-1] == I.elixirSabedoria, 'na ordem do script')

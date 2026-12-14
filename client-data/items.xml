@@ -540,6 +540,16 @@
 	>
 		<sprite>equipment/shield/steel.xml</sprite>
 	</item>
+	<item id="603"
+		image="armor-shield-leathershield.png"
+		name="Escudo de Couro"
+		description="Um escudo feito de couro sobre uma armação de madeira."
+		level="30"
+		defense="7"
+		type="equip-shield"
+		weight="1300">
+		<sprite>equipment/shield/leather.xml</sprite>
+	</item>
 	<item id="611"
 		image="generic-whitefur.png"
 		name="Pêlo Branco"
@@ -577,6 +587,15 @@
 		type="equip-legs"
 		weight="10">
 		<sprite>equipment/leg/leg-skirt.xml|#A4B2B2,FFFFFF</sprite>
+	</item>
+	<item id="656"
+		image="armor-head-serf.png"
+		name="Chapéu de Servo"
+		description="Um simples chapéu feito de tecido."
+		defense="2"
+		type="equip-head"
+		weight="20">
+		<sprite>equipment/head/head-serf.xml</sprite>
 	</item>
 	<item id="661"
 		image="generic-rose.png|W:#bb2222,ff8888"
@@ -890,6 +909,17 @@
 		missile-particle="graphics/particles/arrow.particle.xml"
 		weight="20">
 		<sprite>equipment/weapon/weapon-bow.xml</sprite>
+	</item>
+	<item id="1201"
+		image="weapon-dagger-knive.png"
+		name="Faca"
+		description="Uma pequena faca. A arma perfeita para um iniciante."
+		attack="5"
+		attack-range="1"
+		type="equip-1hand"
+		weapon-type="knife"
+		weight="120">
+		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
 	<item id="1202"
 		image="armor-chest-cottonshirt.png|W:#A4B2B2,FFFFFF"
@@ -2704,6 +2734,16 @@
 		type="equip-head"
 		weight="200">
 		<sprite>equipment/head/head-veu-noiva.xml</sprite>
+	</item>
+	<item id="3223"
+		image="armor-head-funkyhat.png"
+		name="Gorro do Sono"
+		description="Um gorro que te faz dormir. Que sono!"
+		defense="1"
+		mattack="2"
+		type="equip-head"
+		weight="20">
+		<sprite>equipment/head/gorro-sono.xml</sprite>
 	</item>
 	<item id="3267"
 		image="armor-legs-long-pants.png|W:#A4B2B2,FFFFFF"
