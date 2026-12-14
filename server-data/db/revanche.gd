@@ -27,17 +27,20 @@ static func pendentes(p: PlayerServer) -> Dictionary:
 static func _guardar(p: PlayerServer, tudo: Dictionary) -> void:
 	p.setVar(VAR, var_to_str(tudo) if tudo else '')
 
-## "Verme" ou "Verme em fúria".
-static func nomeDe(chave: int) -> String:
+## "Verme" ou "Verme em fúria", no idioma do jogador.
+static func nomeDe(p: PlayerServer, chave: int) -> String:
 	var nome := Registry.getMob(absi(chave)).name
-	return nome + ' em fúria' if chave < 0 else nome
+	# %s em fúria
+	return p.l("Furious %s") % nome if chave < 0 else nome
 
-## "120 de exp e 30 GP", sem a parte que é 0.
-static func _quanto(xp: int, gold: int) -> String:
-	var partes := PackedStringArray()
-	if xp: partes.append('%d de exp' % xp)
-	if gold: partes.append('%d GP' % gold)
-	return ' e '.join(partes)
+## "1.200 de exp e 30 GP", sem a parte que é 0.
+static func _quanto(p: PlayerServer, xp: int, gold: int) -> String:
+	# %s de exp
+	var textoXp := p.l("%s exp") % ScriptLang.formatNumber(xp, p.lang)
+	var textoGold := '%s GP' % ScriptLang.formatNumber(gold, p.lang)
+	# %s e %s
+	if xp and gold: return p.l("%s and %s") % [textoXp, textoGold]
+	return textoXp if xp else textoGold
 
 ## O que a morte custa (PlayerServer.setupDeathPenalty): só a de um monstro
 ## custa, e só o que o jogador tem (a exp não desce o nível).
@@ -60,11 +63,13 @@ static func perder(p: PlayerServer, mob: Mob) -> void:
 	if gold: p.delItem(Enums.Item.gold, gold)
 	tudo[chave] = [antes[0] - xpPerdida + xp, antes[1] - goldPerdido + gold]
 	_guardar(p, tudo)
-	var nome := nomeDe(chave)
+	var nome := nomeDe(p, chave)
 	if xpPerdida or goldPerdido:
-		p.message('Você caiu de novo para %s: perdeu de vez %s.' % [nome, _quanto(xpPerdida, goldPerdido)])
+		# Você caiu de novo para %s: perdeu de vez %s.
+		p.message(p.l("You fell to %s again: you lost %s for good.") % [nome, _quanto(p, xpPerdida, goldPerdido)])
 	if xp or gold:
-		p.message('%s ficou com %s. Vença-o para recuperar! Se cair de novo para ele, %d%% do que ele guarda se perde.' % [nome, _quanto(xp, gold), PERDA_POR_CENTO])
+		# %s ficou com %s. Vença-o para recuperar! Se cair de novo para ele, %d%% do que ele guarda se perde.
+		p.message(p.l("%s took %s. Defeat it to get it back! If you fall to it again, %d%% of what it holds is lost.") % [nome, _quanto(p, xp, gold), PERDA_POR_CENTO])
 
 ## Na recompensa da morte do monstro: devolve o que a espécie guarda a quem
 ## causou pelo menos metade do dano (o dos servos conta para o dono).
@@ -75,7 +80,8 @@ static func recuperar(p: PlayerServer, mob: Mob) -> void:
 	var total := 0
 	for dano: int in mob.status.damageLog.values(): total += dano
 	if mob.status.damageLog.get(p.get_instance_id(), 0) * 2 < total:
-		p.message('A revanche não valeu: menos de metade do dano foi seu.')
+		# A revanche não valeu: menos de metade do dano foi seu.
+		p.message(p.l("The rematch did not count: less than half of the damage was yours."))
 		return
 	var xp: int = tudo[chave][0]
 	var gold: int = tudo[chave][1]
@@ -85,7 +91,8 @@ static func recuperar(p: PlayerServer, mob: Mob) -> void:
 	else: tudo.erase(chave)
 	_guardar(p, tudo)
 	if cabe: p.addItem(Enums.Item.gold, cabe)
-	if xp or cabe: p.message('Revanche! Você recuperou %s.' % _quanto(xp, cabe))
+	# Revanche! Você recuperou %s.
+	if xp or cabe: p.message(p.l("Rematch! You got back %s.") % _quanto(p, xp, cabe))
 	# um nível por vez: o getExp corta a exp que passaria de dois
 	while xp > 0:
 		var parte := clampi(p.nextBaseExp() - p.baseExp, 0, xp) if p.nextBaseExp() else xp

@@ -12,6 +12,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `narrator("texto", ...)` | Narração sem falante (legenda). **Não pausa.** | `narrator(S_LAST_NEXT, ...)` |
 | `setTextVars({'Npc': name})`, `{player}` | Variáveis `{chave}` nos textos (o valor é escapado). | `sprintf`, `strcharinfo(0)` |
 | `l("texto em inglês")` | Texto traduzido para o idioma do jogador (`player.lang`), pelo `server-data/locale/*.po`. Argumentos com `%` depois: `l("%d coins") % n`. | `l("...")` |
+| `player.l("texto em inglês")` | O `l()` fora de um script de NPC (ex.: os avisos da revanche, no `db`). O número vai com `ScriptLang.formatNumber(n, player.lang)`. | `l("...")` |
 | `lg("texto")` / `lg("fem", "masc")` | Como o `l()`, pelo gênero do jogador: a tradução usa o contexto `female`/`male`. Com dois textos, o feminino vem primeiro. | `lg` (Evol) |
 | `formatNumber(n)` | O número com a separação de milhar do idioma do jogador: `1.000.000` em português, `1,000,000` em inglês. É um texto: no `l()`, o lugar dele é `%s`. | `format_number` (ML) |
 | `await requestLang()` | Pergunta ao cliente o idioma dele e devolve o mais parecido entre os traduzidos (`''` se nenhum). O script decide se muda o `player.lang`. | `requestlang` (Evol) |

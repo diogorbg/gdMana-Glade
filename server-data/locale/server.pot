@@ -9,6 +9,34 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
 
+#: server-data/db/revanche.gd:34
+msgid "Furious %s"
+msgstr ""
+
+#: server-data/db/revanche.gd:39
+msgid "%s exp"
+msgstr ""
+
+#: server-data/db/revanche.gd:42
+msgid "%s and %s"
+msgstr ""
+
+#: server-data/db/revanche.gd:69
+msgid "You fell to %s again: you lost %s for good."
+msgstr ""
+
+#: server-data/db/revanche.gd:72
+msgid "%s took %s. Defeat it to get it back! If you fall to it again, %d%% of what it holds is lost."
+msgstr ""
+
+#: server-data/db/revanche.gd:84
+msgid "The rematch did not count: less than half of the damage was yours."
+msgstr ""
+
+#: server-data/db/revanche.gd:95
+msgid "Rematch! You got back %s."
+msgstr ""
+
 #: server-data/npcs/cacador.gd:19
 msgid "Breno: No monster is holding anything of yours. Keep it up!"
 msgstr ""
@@ -27,10 +55,6 @@ msgstr ""
 
 #: server-data/npcs/cacador.gd:27 server-data/npcs/larneSimples.gd:83
 msgid "Exp"
-msgstr ""
-
-#: server-data/npcs/cacador.gd:37
-msgid "Furious %s"
 msgstr ""
 
 #: server-data/npcs/elmoSailors.gd:19

@@ -274,6 +274,11 @@ func _updateSpells() -> void:
 func message(text: String) -> void:
 	messaged.emit(text)
 
+## O l() do ScriptRes, para o código do servidor fora de um script de NPC:
+##   p.message(p.l("You lost %s GP.") % ScriptLang.formatNumber(gold, p.lang))
+func l(text: String) -> String:
+	return ScriptLang.translate(text, lang)
+
 # --- Chat -------------------------------------------------------------------
 
 ## O jogador fala no [param channel] (PlayerSession.chatReceived): '' é quem está

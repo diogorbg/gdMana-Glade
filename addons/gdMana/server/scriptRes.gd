@@ -105,7 +105,7 @@ func lg(female: String, male := '') -> String:
 ## (do que ele lê: sem tradução para o dele, a do inglês). É um texto: %s.
 ##   dialog(l("{Elmo}: It costs %s GP.") % formatNumber(1000000))
 func formatNumber(value: int) -> String:
-	return NumberText.format(value, ScriptLang.findLang(player.lang if player else ''))
+	return ScriptLang.formatNumber(value, player.lang if player else '')
 
 ## requestlang do Evol: pergunta ao cliente o idioma dele e devolve o mais
 ## parecido entre os do ScriptLang ('' se nenhum serve; no Evol, -1). Não

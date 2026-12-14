@@ -32,7 +32,5 @@ func _linhas(pendentes: Dictionary) -> Array:
 	chaves.sort_custom(func(a: int, b: int) -> bool: return pendentes[a] > pendentes[b])
 	var linhas := []
 	for chave: int in chaves:
-		var nome := Registry.getMob(absi(chave)).name
-		# %s em fúria
-		linhas.append([l("Furious %s") % nome if chave < 0 else nome, formatNumber(pendentes[chave][0]), formatNumber(pendentes[chave][1])])
+		linhas.append([Revanche.nomeDe(player, chave), formatNumber(pendentes[chave][0]), formatNumber(pendentes[chave][1])])
 	return linhas

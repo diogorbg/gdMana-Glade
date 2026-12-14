@@ -113,6 +113,11 @@ static func translate(text: String, lang: String, context := '') -> String:
 			if msg: return msg
 	return text
 
+## O formatNumber() do ScriptRes: com a separação de milhar do idioma em que se
+## lê `lang` (sem tradução para ele, a do inglês).
+static func formatNumber(value: int, lang: String) -> String:
+	return NumberText.format(value, findLang(lang))
+
 # --- Exportar o .pot ----------------------------------------------------------
 
 ## Funções cujos textos vão para o .pot. Os argumentos que são texto literal

@@ -887,6 +887,7 @@ func _revanche() -> void:
 		p1.respawn()
 	var nivelAntes := p1.baseLevel
 	var tufo: Mob = novo.call(TUFO)
+	p1.lang = 'pt_BR'
 
 	# abaixo do nível 20, e sem um monstro, não custa nada
 	p1.addItem(GOLD, 1005)
@@ -909,7 +910,7 @@ func _revanche() -> void:
 	mensagens.p1.clear()
 	morrer.call(tufo)
 	checa(p1.baseExp == parte * 4 and p1.countItem(GOLD) == 905 and Revanche.pendentes(p1) == {TUFO: [parte, 100]}, 'o Tufo fica com 10%% da exp e do gold (%s)' % Revanche.pendentes(p1))
-	checa(mensagens.p1 == PackedStringArray(['Tufo ficou com %d de exp e 100 GP. Vença-o para recuperar! Se cair de novo para ele, 10%% do que ele guarda se perde.' % parte]), 'e avisa: %s' % mensagens.p1)
+	checa(mensagens.p1 == PackedStringArray(['Tufo ficou com %s de exp e 100 GP. Vença-o para recuperar! Se cair de novo para ele, 10%% do que ele guarda se perde.' % NumberText.format(parte, 'pt')]), 'e avisa: %s' % mensagens.p1)
 	# a segunda tira 10% do que já estava guardado, e só então soma
 	p1.baseExp = 7
 	mensagens.p1.clear()
@@ -917,7 +918,7 @@ func _revanche() -> void:
 	@warning_ignore("integer_division")
 	var guarda := parte - parte / 10 + 7
 	@warning_ignore("integer_division")
-	checa(mensagens.p1[0] == 'Você caiu de novo para Tufo: perdeu de vez %d de exp e 10 GP.' % (parte / 10), 'cair de novo avisa a perda: %s' % mensagens.p1[0])
+	checa(mensagens.p1[0] == 'Você caiu de novo para Tufo: perdeu de vez %s de exp e 10 GP.' % NumberText.format(parte / 10, 'pt'), 'cair de novo avisa a perda: %s' % mensagens.p1[0])
 	checa(p1.baseExp == 0 and p1.baseLevel == 30 and Revanche.pendentes(p1) == {TUFO: [guarda, 180]}, 'desconta 10%% do guardado e soma só o que havia de exp (%s)' % Revanche.pendentes(p1))
 	var bolso := p1.countItem(GOLD)
 	p1.items.erase(GOLD)
@@ -959,6 +960,7 @@ func _revanche() -> void:
 	var aqui := p1.cell
 	p1.cell = breno + Vector2i.DOWN
 	p2.cell = p1.cell
+	p1.lang = ''
 	var sim := await p1.simulate('cacador')
 	checa(sim.ok and _pagina(sim).contains('Furious Tufo') and _pagina(sim).contains('| %s | 180 |' % DialogChannel.escapeMarkdown(NumberText.format(guarda, 'en'))) and p1.getVar(Revanche.VAR) == antes, 'o Breno diz quem está com o quê')
 	checa(_pagina(sim).contains('| --- | --: | --: |'), 'com os números à direita')
@@ -966,7 +968,6 @@ func _revanche() -> void:
 	p1.lang = 'pt_BR'
 	sim = await p1.simulate('cacador')
 	checa(_pagina(sim).contains('| 1\\.234\\.567 | 180 |'), 'e, em português, com o ponto de milhar: %s' % _pagina(sim))
-	p1.lang = ''
 	p1.setVar(Revanche.VAR, antes)
 	sim = await p2.simulate('cacador')
 	checa(sim.ok and not _pagina(sim), 'sem revanche, ele não abre a página')
@@ -984,7 +985,7 @@ func _revanche() -> void:
 	_matar(tufo)
 	checa(TUFO not in Revanche.pendentes(p1) and -TUFO in Revanche.pendentes(p1) and VERME in Revanche.pendentes(p1), 'vencer o comum acerta só a revanche dele')
 	checa(p1.countItem(GOLD) == gold + 180 and p1.baseExp >= guarda + ganho, 'e devolve a exp e o gold')
-	checa('Revanche! Você recuperou %d de exp e 180 GP.' % guarda in mensagens.p1, 'com o aviso')
+	checa('Revanche! Você recuperou %s de exp e 180 GP.' % NumberText.format(guarda, 'pt') in mensagens.p1, 'com o aviso')
 	gold = p1.countItem(GOLD)
 	_matar(novo.call(TUFO))
 	checa(p1.countItem(GOLD) == gold, 'uma vez só')
@@ -1011,6 +1012,31 @@ func _revanche() -> void:
 	_matar(verme)
 	checa(p1.baseLevel == 33 and p1.baseExp == 5 + ganho, 'a exp de três níveis volta inteira (nível %d, %d)' % [p1.baseLevel, p1.baseExp])
 	checa(p1.countItem(GOLD) == Registry.getItem(GOLD).maxStack() and Revanche.pendentes(p1) == {VERME: [0, 15]}, 'o gold que não cabe continua com ele')
+	mensagens.p1.clear()
+	p1.items.erase(GOLD)
+	p1.setVar(Revanche.VAR, var_to_str({VERME: [1234, 1000000]}))
+	_matar(novo.call(VERME))
+	checa('Revanche! Você recuperou 1.234 de exp e 1.000.000 GP.' in mensagens.p1, 'os números grandes têm o ponto de milhar: %s' % mensagens.p1)
+
+	# em inglês
+	p1.lang = ''
+	mensagens.p1.clear()
+	p1.baseLevel = 30
+	p1.baseExp = 0
+	p1.items[GOLD] = 20000
+	p1.setVar(Revanche.VAR, var_to_str({-TUFO: [20000, 0]}))
+	bravo = map.furious(p1, TUFO)
+	morrer.call(bravo)
+	checa(mensagens.p1 == PackedStringArray(['You fell to Furious Tufo again: you lost 2,000 exp for good.',
+		'Furious Tufo took 2,000 GP. Defeat it to get it back! If you fall to it again, 10% of what it holds is lost.']), 'os avisos da morte em inglês: %s' % mensagens.p1)
+	p1.percentHeal(100)
+	p1.setVar(Revanche.VAR, var_to_str({VERME: [1234, 1000000]}))
+	verme = novo.call(VERME)
+	verme.takeDamage(p2, ceili(verme.status.hp * 0.6))
+	_matar(verme)
+	checa(mensagens.p1[-1] == 'The rematch did not count: less than half of the damage was yours.', 'o da revanche que não vale: %s' % mensagens.p1[-1])
+	_matar(novo.call(VERME))
+	checa('Rematch! You got back 1,234 exp and 1,000,000 GP.' in mensagens.p1, 'e o da vitória: %s' % mensagens.p1)
 	p1.setVar(Revanche.VAR, '')
 	p1.items.erase(GOLD)
 	p1.baseLevel = nivelAntes
