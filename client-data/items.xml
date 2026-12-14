@@ -112,8 +112,8 @@
 	<item id="12"
 		name="La Johanne's Key"
 		description="An iron key to open La Johanne's entrance door."
-		type="generic"
-		weight="1"/>
+		type="quest"
+		weight="0"/>
 	<item id="13"
 		name="Croconut"
 		description="The shell is very hard, but it can be opened."
@@ -2467,8 +2467,8 @@
 		image="generic-treasurekey.png"
 		name="Chave do Baú de Achados e Perdidos"
 		description="Camélia lhe deu esta chave para pegar algo em seu baú."
-		type="generic"
-		weight="5"/>
+		type="quest"
+		weight="0"/>
 	<item id="3023"
 		image="generic-frasco-vazio.png"
 		name="Frasco de Poção Vazio"
@@ -2487,8 +2487,8 @@
 		image="generic-cesta-macas.png"
 		name="Cesta de Maçãs"
 		description="Joana lhe pediu para entregar esta cesta de maçãs a sua prima Cornélia."
-		type="generic"
-		weight="100"/>
+		type="quest"
+		weight="0"/>
 	<item id="3028"
 		image="use-food-xmascake.png"
 		name="Torta de Maçã"
@@ -2598,8 +2598,8 @@
 		image="generic-pedra.png"
 		name="Lasca de rocha"
 		description="Um pequeno pedaço de rocha que emana uma estranha energia."
-		type="generic"
-		weight="100"/>
+		type="quest"
+		weight="0"/>
 	<item id="3091"
 		image="weapon-staff-woodstaff.png"
 		name="Bastão de Madeira"
@@ -2726,8 +2726,8 @@
 		image="generic-corda.png"
 		name="Corda"
 		description="Uma corda fina e resistente muito usada pelos pescadores da ilha de fortaleza."
-		type="generic"
-		weight="20"
+		type="quest"
+		weight="0"
 	/>
 	<item id="3222"
 		image="armor-head-veu-noiva.png"

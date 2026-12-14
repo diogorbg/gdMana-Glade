@@ -10,6 +10,7 @@ const FLECHA := 1199
 const OURO := 1
 const MACA := 535
 const OSSO := 775
+const CESTA := 3027 # de quest
 const INICIO := Vector2i(117, 84)
 const MEMORIA := 'user://teste-monstros.cfg'
 const JANELAS := 'user://teste-janelas.cfg'
@@ -474,20 +475,21 @@ func _abasDoInventario() -> void:
 	var inventario := cliente.inventory
 	var abas := inventario._tabs
 	var antes := sessao.items.duplicate()
-	for item: int in [OURO, MACA, OSSO, FLECHA]:
+	for item: int in [OURO, MACA, OSSO, FLECHA, CESTA]:
 		sessao.setItem(item, 2)
 	var naLista := func() -> Array:
 		var ids := range(inventario._list.item_count).map(func(i: int) -> int: return inventario._list.get_item_metadata(i))
 		ids.sort()
 		return ids
-	checa(abas.tab_count == TmwCategoryTabs.CATEGORIES.size() + 1 and naLista.call() == [OURO, MACA, OSSO, FLECHA], 'o inventário abre com todos os itens %s' % [naLista.call()])
-	var esperados := [[MACA], [FLECHA], [OSSO], [OURO]]
+	checa(abas.tab_count == TmwCategoryTabs.CATEGORIES.size() + 1 and naLista.call() == [OURO, MACA, OSSO, FLECHA, CESTA], 'o inventário abre com todos os itens %s' % [naLista.call()])
+	var esperados := [[MACA], [FLECHA], [OSSO], [CESTA], [OURO]]
 	for i in esperados.size():
 		abas.current_tab = i + 1
 		checa(naLista.call() == esperados[i], 'a aba %s só tem os dela %s' % [tr(abas.get_tab_tooltip(i + 1)), naLista.call()])
 		checa(abas.get_tab_icon(i + 1) and not abas.get_tab_title(i + 1), 'e mostra só o ícone')
 	sessao.setItem(MACA, 5)
 	checa(naLista.call() == [OURO], 'o item que muda não troca a aba')
+	sessao.setItem(CESTA, antes.get(CESTA, 0))
 	abas.current_tab = 0
 	checa(abas.get_tab_title(0) == 'All' and not abas.get_tab_icon(0), 'a de todos, só a palavra')
 	sessao.setStat(PlayerSession.Stat.MAX_SLOTS, 100)
@@ -547,6 +549,7 @@ func _abasDaLoja() -> void:
 	var paga: Dictionary[int, int] = {FLECHA: 1, MACA: 2, OSSO: 4}
 	sessao.setShop('npc', 'Loja falsa', OURO, vende, paga)
 	checa(naLista.call() == [FLECHA, MACA] and ligadas.call() == [0, 1, 2], 'a loja abre com tudo, e só as abas do que ela vende ligadas %s' % [ligadas.call()])
+	checa(abas.is_tab_hidden(TmwCategoryTabs.CATEGORIES.find(TmwItems.Category.QUEST) + 1) and not abas.is_tab_hidden(3), 'sem a dos itens de quest')
 	loja.choose(FLECHA, 2)
 	abas.current_tab = 1
 	checa(naLista.call() == [MACA] and loja._item == 0 and loja._action.disabled, 'a aba de uso só tem a maçã, e o item de outra aba deixa de estar escolhido')

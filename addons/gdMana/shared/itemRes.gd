@@ -7,8 +7,8 @@ class_name ItemRes
 # Os campos e os valores são os do item_db.txt do eAthena (a descrição de cada
 # um está no topo do items.tsv). Célula vazia vale 0, como o atoi do eAthena.
 # A descrição do item não é do servidor: fica no items.xml do cliente.
-# O stack, o trade e o tipo COIN não são do item_db: são do gdMana (o stack e o
-# trade, do Hercules). O resto que o combate ainda não usa fica guardado.
+# O stack, o trade e os tipos COIN e QUEST não são do item_db: são do gdMana (o
+# stack e o trade, do Hercules). O resto que o combate ainda não usa fica guardado.
 
 ## Os tipos do item_db (Type), com os mesmos números.
 enum Type {
@@ -23,6 +23,7 @@ enum Type {
 	ARROW = 10,
 	DELAYED_USE = 11, ## uso demorado
 	COIN = 20, ## moeda (do gdMana, fora dos números do eAthena e do Hercules): não ocupa espaço no inventário nem se larga
+	QUEST = 21, ## item de quest (do gdMana): não ocupa espaço nem sai da posse do jogador; só os scripts o tiram
 }
 
 ## As posições de equipamento (os bits do Loc do item_db), com os nomes do
@@ -107,18 +108,21 @@ const DEFAULT_MAX_STACK := 30000
 func maxStack() -> int:
 	return stack if stack > 0 else int(ProjectSettings.get_setting(SETTING_MAX_STACK, DEFAULT_MAX_STACK))
 
-## Se o item tem a restrição [param flag] (um bit de Trade).
+## Se o item tem a restrição [param flag] (um bit de Trade). O de quest tem
+## todas, sem precisar do trade (e nem o cônjuge o recebe).
 func hasTrade(flag: Trade) -> bool:
+	if type == Type.QUEST: return flag != Trade.PARTNER_OVERRIDE
 	return trade & flag != 0
 
 ## Se o item se empilha (o contrário do itemdb_isequip2 do tmwa): o equipamento
 ## não, e cada um ocupa um espaço.
 func isStackable() -> bool:
-	return type in [Type.HEALING, Type.USABLE, Type.ETC, Type.CARD, Type.ARROW, Type.COIN]
+	return type in [Type.HEALING, Type.USABLE, Type.ETC, Type.CARD, Type.ARROW, Type.COIN, Type.QUEST]
 
-## Quantos espaços do inventário [param amount] do item ocupam (a moeda, nenhum).
+## Quantos espaços do inventário [param amount] do item ocupam (a moeda e o item
+## de quest, nenhum).
 func slotsFor(amount: int) -> int:
-	if amount <= 0 or type == Type.COIN: return 0
+	if amount <= 0 or type in [Type.COIN, Type.QUEST]: return 0
 	return 1 if isStackable() else amount
 
 ## o preço de venda (o sell, ou metade do price se ele é 0)

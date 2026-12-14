@@ -7,7 +7,7 @@ extends TabBar
 
 ## A categoria de cada aba, depois da primeira.
 const CATEGORIES: Array[TmwItems.Category] = [TmwItems.Category.USABLE, TmwItems.Category.EQUIPMENT,
-		TmwItems.Category.GENERIC, TmwItems.Category.COIN]
+		TmwItems.Category.GENERIC, TmwItems.Category.QUEST, TmwItems.Category.COIN]
 ## A largura dos ícones no tamanho 1.
 const ICON_WIDTH := 24
 
@@ -32,7 +32,8 @@ func shows(id: int) -> bool:
 
 
 ## Desliga as abas das categorias que nenhum dos [param ids] tem. Se a escolhida
-## for uma delas, volta para a de todos.
+## for uma delas, volta para a de todos. A dos itens de quest some: as lojas não
+## os compram.
 func disableEmpty(ids: Array[int]) -> void:
 	var present := ids.map(TmwItems.categoryOf)
 	for i in CATEGORIES.size():
@@ -40,3 +41,5 @@ func disableEmpty(ids: Array[int]) -> void:
 		if empty and current_tab == i + 1:
 			current_tab = 0
 		set_tab_disabled(i + 1, empty)
+		if CATEGORIES[i] == TmwItems.Category.QUEST:
+			set_tab_hidden(i + 1, empty)

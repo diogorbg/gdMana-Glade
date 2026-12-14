@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://addons/manaGlade/ui/icons/shield.png" id="3_equip"]
 [ext_resource type="Texture2D" path="res://addons/manaGlade/ui/icons/puzzle.png" id="4_misc"]
 [ext_resource type="Texture2D" path="res://addons/manaGlade/ui/icons/tokens.png" id="5_coins"]
+[ext_resource type="Texture2D" path="res://addons/manaGlade/ui/icons/notepad.png" id="6_quest"]
 
 [node name="categoryTabs" type="TabBar"]
 texture_filter = 2
@@ -13,7 +14,7 @@ theme_override_colors/icon_unselected_color = Color(0.7, 0.7, 0.7, 1)
 theme_override_colors/icon_disabled_color = Color(0.7, 0.7, 0.7, 0.25)
 current_tab = 0
 clip_tabs = false
-tab_count = 5
+tab_count = 6
 tab_0/title = "All"
 tab_1/title = "Use"
 tab_1/icon = ExtResource("2_use")
@@ -21,6 +22,8 @@ tab_2/title = "Equip"
 tab_2/icon = ExtResource("3_equip")
 tab_3/title = "Misc"
 tab_3/icon = ExtResource("4_misc")
-tab_4/title = "Coins"
-tab_4/icon = ExtResource("5_coins")
+tab_4/title = "Quest"
+tab_4/icon = ExtResource("6_quest")
+tab_5/title = "Coins"
+tab_5/icon = ExtResource("5_coins")
 script = ExtResource("1_tabs")

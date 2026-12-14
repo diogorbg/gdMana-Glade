@@ -71,6 +71,12 @@ func convert(data: TsvData, sourcePath: String) -> ItemTableRes:
 			errors.append("%s:%d: key '%s' repetida (já está na linha %d)" % [file, line, item.key, keyLine[item.key]])
 		if item.name.is_empty():
 			errors.append("%s:%d: item sem name" % [file, line])
+		# o de quest não pesa (senão um NPC não o daria a quem está carregado), e o
+		# useScript o gastaria: para usá-lo, só por um script (ItemUse.setup)
+		if item.type == ItemRes.Type.QUEST:
+			for prop in ["weight", "loc", "useScript"]:
+				if item.get(prop):
+					errors.append("%s:%d: item de quest com %s (veio %s): deixe vazio" % [file, line, prop, item.get(prop)])
 		idLine[item.id] = line
 		keyLine[item.key] = line
 		items[item.id] = item

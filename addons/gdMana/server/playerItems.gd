@@ -82,8 +82,8 @@ func _hasItems(take: Dictionary, give: Dictionary, caller: String) -> bool:
 # --- Limite do inventário -------------------------------------------------
 # Como o pc_checkadditem do eAthena, com o maxStack por item (o Stack do
 # Hercules). O inventário tem inventorySlots() espaços: cada item empilhável
-# ocupa um, cada equipamento, um por unidade, e a moeda (ItemRes.Type.COIN),
-# nenhum. O peso (weight) vai até o maxWeight do PlayerStatus.
+# ocupa um, cada equipamento, um por unidade, e a moeda (ItemRes.Type.COIN) e o
+# item de quest (QUEST), nenhum. O peso (weight) vai até o maxWeight do PlayerStatus.
 
 ## Quantos espaços o inventário tem (o MAX_INVENTORY do TMW).
 const SETTING_SLOTS := 'gdmana/items/inventory_slots'
@@ -168,10 +168,12 @@ func changeItems(take: Dictionary, give := {}) -> bool:
 	return true
 
 ## Dá o item (já conferido): no inventário, se cabe; senão, no chão. Sem chão
-## (fora de um mapa, sem tile livre), entra mesmo assim, passando do limite.
+## (fora de um mapa, sem tile livre), entra mesmo assim, passando do limite. O de
+## quest também: no chão, outro o pegaria.
 func _giveItem(item: int, amount: int) -> void:
 	var fail := fitItems({item: amount})
-	if fail != PlayerSession.PickupFail.OKAY and _dropGiven(item, amount, fail): return
+	if fail != PlayerSession.PickupFail.OKAY and Registry.getItem(item).type != ItemRes.Type.QUEST \
+			and _dropGiven(item, amount, fail): return
 	_changeItem(item, amount)
 
 ## O item dado que não coube vai para o chão: o PlayerLife (que sabe onde o

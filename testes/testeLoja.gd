@@ -354,6 +354,10 @@ func _numerosDoCliente() -> void:
 		var res := Registry.getItem(id)
 		return res and (res.type == ItemRes.Type.COIN) != (TmwItems.categoryOf(id) == TmwItems.Category.COIN))
 	checa(moedas.is_empty(), 'a moeda é moeda nos dois %s' % [moedas])
+	var deQuest := Registry.items.values().filter(func(id: int) -> bool:
+		var res := Registry.getItem(id)
+		return res and (res.type == ItemRes.Type.QUEST) != (TmwItems.categoryOf(id) == TmwItems.Category.QUEST))
+	checa(deQuest.is_empty(), 'e o item de quest é de quest nos dois %s' % [deQuest])
 	checa('\n'.join(TmwItems.effectLines(I.arcoFloresta)) == 'Nível mínimo: 30\nAtaque: +70\nAlcance: 5', 'o itemfields.xml dá o texto de cada um')
 
 ## O que o cliente precisa para mostrar o item: a entrada no items.xml, o ícone e,

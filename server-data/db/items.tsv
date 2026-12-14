@@ -43,6 +43,9 @@
 # - type 20 (moeda): também é do gdMana. O dinheiro é um item (o gold), e não o
 #   Zeny do eAthena. As Moedas de Cassino (503) também são moeda: no item_db, são
 #   do tipo 3.
+# - type 21 (quest): também é do gdMana. A Chave do Baú (3022), a Cesta de Maçãs
+#   (3027), a Lasca de Rocha (3090) e a Corda (3217) são do tipo 3 no item_db, e lá
+#   pesam 5, 100, 100 e 20: aqui, o item de quest não pesa.
 #
 # O item_db tem dois cabeçalhos: vale o segundo (#ID,Name,Label,...,Mbonus,
 # Slot,...), que é o que o itemdb.c lê. O primeiro ainda tem a coluna Job, e o
@@ -54,9 +57,10 @@
 # @key: No item_db, o Name é o nome sem espaço (ex.: bebidadecactus). Servidor: até 23 letras. Os scripts acham o item por ele, sem diferenciar maiúscula (ex.: getitem "adaga", 1).
 # @name(string): Label. O nome do item no servidor (o getItemName). O cliente mostra o name do items.xml, que às vezes é outro (ex.: chaveBau = "Chave do Baú de Achados e Perdidos").
 # @name: Servidor: até 24 bytes (no UTF-8, letra com acento ocupa 2). Aparece em algumas mensagens dele (ex.: "%s has broken.").
-# @type(enum 0=cura, 2=usável, 3=diversos, 4=arma, 5=armadura, 6=carta, 7=ovo de pet, 8=equipamento de pet, 10=flecha, 11=uso demorado, 20=moeda): Type.
+# @type(enum 0=cura, 2=usável, 3=diversos, 4=arma, 5=armadura, 6=carta, 7=ovo de pet, 8=equipamento de pet, 10=flecha, 11=uso demorado, 20=moeda, 21=quest): Type.
 # @type: O TMW-BR só usa 0, 3, 4, 5 e 10. No ItemRes, é o enum ItemRes.Type, com os mesmos números.
 # @type: O 20 (moeda) é do gdMana: o item não ocupa espaço no inventário (o cliente pode mostrá-lo à parte) e não se larga, como o Zeny. Ex.: o gold.
+# @type: O 21 (quest) também é do gdMana: o item não ocupa espaço nem sai da posse do jogador (não se larga, não se vende nem se troca, sem precisar do trade), e só um script o tira (docs/dados.md, "Itens de quest"). Deixe vazios o weight, o loc e o useScript. Ex.: a Cesta de Maçãs.
 # @type: Servidor: só o tipo 0 se usa (roda o UseScript e gasta um). O 2 nem roda o script. As armas (4) e as armaduras (5) se equipam, e as flechas (10) vão na posição de munição.
 # @price(int): Price. O preço de compra, na loja.
 # @price: Servidor: se só um dos dois (price e sell) é 0, ele sai do outro: price = sell × 2 ou sell = price / 2.
@@ -100,7 +104,7 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 1	gold	Gold	20	1		0	1000000000												
 2	crystallizedNectar	Crystallized Nectar	20	100		0	1000000												
 11	slimeSoap	Slime Soap	3	15		2													
-12	johanneKey	La Johanne's Key	3	0		1		10											
+12	johanneKey	La Johanne's Key	21	0		0													
 13	croconut	Croconut	2	30		8							2			0			
 14	halfCroconut	Half Croconut	0	12		4							2			0			
 21	knife	Knife	4	50		20			3		1		2	2	1	1	1		
@@ -358,10 +362,10 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 2507	calcaLaranjaAlgodao	Calça Laranja de Algodão	5	1000	500	20				2			2	1		1	0		
 2508	calcaRoxaAlgodao	Calça Roxa de Algodão	5	1000	500	20				2			2	1		1	0		
 2509	calcaVerdeEscuraAlgodao	Calça Verde Escura de Algodão	5	1000	500	20				2			2	1		1	0		
-3022	chaveBau	Chave do Baú de Achados e Perdidos	3	100	50	5		10											
+3022	chaveBau	Chave do Baú de Achados e Perdidos	21	100	50	0													
 3023	frascoVazio	Frasco Vazio	3	20	10	10													
 3024	venenoDeNinfas	Veneno de Ninfas	0	1000	500	20		10					2			0		addItem(Item.frascoVazio, 1); itemHeal(-9999, -9999)	
-3027	cestaMacas	Cesta de Maçãs	3	20	10	100		10											
+3027	cestaMacas	Cesta de Maçãs	21	20	10	0													
 3028	tortaMaca	Torta de Maçã	0	50	10	10		10					2			0		itemHeal(75, 0)	
 3029	roloMacarrao	Rolo de Macarrão	4	50	25	300		10	30		1		2	2	1	1	1		
 3030	facao	Facão	4	100	50	350			28		1		2	2	1	15	1		
@@ -373,7 +377,7 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 3075	castanhaPara	castanhaPara	0	60	30	1							2			0		itemHeal(15, 0)	
 3076	amendoim	amendoim	0	60	30	1							2			0		itemHeal(15, 0)	
 3077	castanhaCaju	castanhaCaju	0	60	30	1							2			0		itemHeal(15, 0)	
-3090	lascaRocha	Lasca de Rocha	3	1	1	100		10					2			0			
+3090	lascaRocha	Lasca de Rocha	21	1	1	0							2			0			
 3091	bastaoMadeira	Bastão de Madeira	4	6000	3000	100			37	0	1	0	2	34	0	20	10		
 3101	vestidoBranco	Vestido Branco	5	8000	4000	10			0	2	0	0	0	512	0	0	0		
 3143	bilheteMagico	Bilhete Mágico	3	500	10	1													
@@ -390,7 +394,7 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 3210	grimoriumVerde	Grimorium Verde	0	50000	10	1							2			0			
 3211	grimoriumRubro	Grimorium Rubro	0	50000	10	1							2			0			
 3212	grimoriumBranco	Grimorium Branco	0	50000	10	1							2			0			
-3217	corda	Corda	3	500	250	20		10											
+3217	corda	Corda	21	500	250	0													
 3222	veuNoiva	Veu de Noiva	5	50000	20000	200				5		5	0	256		0	0		
 3223	gorroSono	gorroSono	5	500	250	20				1		2	2	256		0	0		
 3267	calcaAlgodao	Calça de Algodão	5	1000	500	15				2			2	1		1	0		

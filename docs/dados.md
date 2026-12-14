@@ -10,7 +10,7 @@ São TSV editados na aba **TSV** do editor (`docs/ferramentas.md`). As fontes da
 - O `type` e o `loc` são os números do item_db (`ItemRes.Type` tem os mesmos valores; o importador aceita o número ou o nome).
 - **Exceções:** o `key` é o nome no enum (o `Name` de lá em camelCase, porque alguns nem são identificadores), e o `useScript`/`equipScript` são comandos no formato da GDScript no lugar do script do eAthena (`itemHeal(15, 0)` no lugar do `{ itemheal 15,0; }`; ver `docs/gdmana.md`, "Uso de item"). O `equipScript` ainda não roda nem é conferido.
 - O `client-data/items.xml` segue o `items.tsv` nos números, que aparecem na dica do item: `weight`, `level` (o `lvl`, se passa de 1), `attack` (o `atk`), `attack-range` (o `range`, só nas armas), `defense` (o `def`), `mattack` (o `mbonus`), e `hp` e `mp` (o `itemHeal`). Ao mudar um lado, acerte o outro (a `testeLoja` confere todos). O `effect` é só para o que não é número (ex.: o que o script de uso faz, "Só para personagens femininas."). O nome e a ordem de cada número na dica ficam no `client-data/itemfields.xml`, no formato do ManaVerse: atributo novo no `items.xml` só aparece com uma linha lá. O nome pode ser outro: o do XML é o que o jogador vê.
-- **O `type` dos dois lados é diferente:** no `items.tsv`, é a função (o que o servidor faz com o item); no `items.xml`, a categoria em que o jogador o vê, e a aba do inventário dele: `usable`, `equip-*` (a posição no corpo), `coin` (do Mana GlaDe; o ManaVerse não o conhece e o trata como `generic`) e `generic` (o resto). Não precisam combinar (a Pétala é de cura no servidor e `generic` no cliente), menos na moeda, que é `20` num e `coin` no outro (a `testeLoja` confere).
+- **O `type` dos dois lados é diferente:** no `items.tsv`, é a função (o que o servidor faz com o item); no `items.xml`, a categoria em que o jogador o vê, e a aba do inventário dele: `usable`, `equip-*` (a posição no corpo), `coin` e `quest` (do Mana GlaDe; o ManaVerse não os conhece e os trata como `generic`) e `generic` (o resto). Não precisam combinar (a Pétala é de cura no servidor e `generic` no cliente), menos na moeda, que é `20` num e `coin` no outro, e no item de quest, `21` e `quest` (a `testeLoja` confere).
 - Os ids ≤ 25 são experimentos do jogo, fora do TMW-BR.
 - Gerados pela importação: `itemIds.gd` (enum `Item`; não edite) e `ItemTable` (a tabela importada).
 
@@ -26,7 +26,21 @@ Adicionar uma linha em `server-data/db/items.tsv` (no editor, aba TSV → **Linh
 
 ### Restrições (`trade`)
 
-A coluna `trade` (depois do `stack`) é o `Trade` do `item_db.conf` do Hercules: a soma dos bits do `ItemRes.Trade`, com os números do `ITR_*` (1 não se larga, 2 não se troca, 4 o cônjuge troca, 8 não se vende a NPC, 16 sem carrinho, 32 sem armazém, 64 sem armazém da guilda, 128 sem correio, 256 sem leilão). Hoje valem o 1 (`dropItem`, `docs/gdmana.md`, "Largar") e o 8 (as lojas, "Lojas"); os outros esperam a troca, o armazém e o correio. Ao portar um item do Moubootaur Legends, some os do bloco `Trade` dele. Não há o `override` (o grupo de GM que ignora as restrições). O TMW não tem a coluna: lá, o item fica sem venda com `price` e `sell` vazios, ou com um `sell` simbólico (1 a 10) diante de um `price` alto (os Grimórios, a Alma de JackO, o Bilhete Mágico). Hoje têm o `10` (`NO_SELL` + `NO_TRADE`) os itens só de quest, que um NPC dá e só a quest usa: `johanneKey`, `chaveBau`, `cestaMacas`, `tortaMaca`, `roloMacarrao`, `lascaRocha`, `venenoDeNinfas` e `corda`; e o `11` (também `NO_DROP`) o `boneGm`. O material de drop que as quests pedem fica sem restrição.
+A coluna `trade` (depois do `stack`) é o `Trade` do `item_db.conf` do Hercules: a soma dos bits do `ItemRes.Trade`, com os números do `ITR_*` (1 não se larga, 2 não se troca, 4 o cônjuge troca, 8 não se vende a NPC, 16 sem carrinho, 32 sem armazém, 64 sem armazém da guilda, 128 sem correio, 256 sem leilão). Hoje valem o 1 (`dropItem`, `docs/gdmana.md`, "Largar") e o 8 (as lojas, "Lojas"); os outros esperam a troca, o armazém e o correio. Ao portar um item do Moubootaur Legends, some os do bloco `Trade` dele. Não há o `override` (o grupo de GM que ignora as restrições). O TMW não tem a coluna: lá, o item fica sem venda com `price` e `sell` vazios, ou com um `sell` simbólico (1 a 10) diante de um `price` alto (os Grimórios, a Alma de JackO, o Bilhete Mágico). O item de quest (tipo 21, abaixo) tem todas sem precisar da coluna. Hoje têm o `10` (`NO_SELL` + `NO_TRADE`) os itens que vêm de uma quest mas se usam ou se equipam: `tortaMaca`, `roloMacarrao` e `venenoDeNinfas`; e o `11` (também `NO_DROP`) o `boneGm`. O material de drop que as quests pedem fica sem restrição.
+
+### Itens de quest (`type` 21)
+
+O item que o jogador só carrega para a quest: "leve isto para fulano", uma chave, uma lista de ingredientes. É o `ItemRes.Type.QUEST`, do gdMana (o item_db não tem).
+
+- **Não ocupa espaço** no inventário, e se empilha.
+- **Não sai da posse do jogador:** o `ItemRes.hasTrade()` responde sim a todas as restrições (menos à do cônjuge, que abriria uma exceção). Só um script o tira: `delItem`, `delItemAll` ou `changeItems`.
+- **Sempre entra:** não pesa, e o que passaria do máximo da pilha entra mesmo assim, em vez de cair no chão, onde outro o pegaria.
+- **Na tabela:** `weight`, `loc` e `useScript` vazios (a importação recusa; o `useScript` gastaria o item). No `items.xml`, `type="quest"` e `weight="0"`: ele aparece na aba Quest do inventário.
+- **O que se lê** (a lista de ingredientes) usa um script `ITEM_*` no `useScripts` do `gameDb.gd`, que abre uma `page()` e não tira o item.
+- **A quest que se abandona** limpa o item com o `delItemAll`.
+- **Não serve para o drop de monstro:** ele cai no chão, e qualquer um o pegaria. O ingrediente que se coleta fica no tipo 3.
+
+Hoje: `johanneKey`, `chaveBau`, `cestaMacas`, `lascaRocha` e `corda` (estes dois ainda sem um NPC que os recolha).
 
 ### Novo campo de item
 

@@ -1763,6 +1763,10 @@ msgid "Misc"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwCategoryTabs.tscn
+msgid "Quest"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwCategoryTabs.tscn
 msgid "Coins"
 msgstr ""
 

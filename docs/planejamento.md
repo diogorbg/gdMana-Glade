@@ -29,7 +29,7 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 ## Itens e personagem
 
 - [ ] **A revanche** (feita: `docs/combate.md`, "A revanche"): o monstro raro, de evento ou de quest pode nunca dar a revanche. Se fizer falta, um NPC com uma arena: o monstro sem contagens, ovo, drops nem exp, a partir do dia seguinte à morte.
-- [ ] Abas no cliente (feitas: `docs/cliente-tmwBr.md`, "`TmwInventory`"): falta a dos itens de quest. As Moedas de Cassino (503) já são moeda; falta escolher o que mais do TMW-BR vira moeda. Os itens só de quest já têm a coluna `trade` (`docs/dados.md`); falta decidir o Chapéu de Graduação (prêmio do Fred) e o Grimório Verde (o item de classe do druida).
+- [ ] Tipos de item: as Moedas de Cassino (503) já são moeda; falta escolher o que mais do TMW-BR vira moeda. Os itens só de quest já têm o tipo deles (`docs/dados.md`, "Itens de quest"); falta o NPC que recolhe a Corda e a Lasca de Rocha, e decidir o Chapéu de Graduação (prêmio do Fred) e o Grimório Verde (o item de classe do druida).
 - [ ] Loja que cobra em outra moeda, como as do Hercules.
 - [ ] Equipamento: flechas, sprite da arma no ataque.
 - [ ] Grupo (o `party.conf` do 007-4) e armazém.

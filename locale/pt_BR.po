@@ -310,6 +310,10 @@ msgid "Misc"
 msgstr "Diversos"
 
 #: addons/manaGlade/ui/tmwCategoryTabs.tscn
+msgid "Quest"
+msgstr "Quest"
+
+#: addons/manaGlade/ui/tmwCategoryTabs.tscn
 msgid "Coins"
 msgstr "Moedas"
 

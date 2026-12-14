@@ -13,7 +13,7 @@ const FIELDS_XML := 'itemfields.xml'
 
 ## As categorias em que o jogador vê os itens, pelo type do XML. O type do
 ## [ItemRes] é outra coisa: a função do item no servidor.
-enum Category { GENERIC, USABLE, EQUIPMENT, COIN }
+enum Category { GENERIC, USABLE, EQUIPMENT, COIN, QUEST }
 
 ## Um item do items.xml.
 class Info:
@@ -27,7 +27,7 @@ class Info:
 	var stats: Array[PackedStringArray] = []
 	## O efeito que não é um número do itemfields.xml ('' = nenhum).
 	var effect := ''
-	## O type do XML: generic, usable, coin, equip-1hand, equip-head, hairsprite...
+	## O type do XML: generic, usable, coin, quest, equip-1hand, equip-head, hairsprite...
 	## Ver [method TmwItems.categoryOf].
 	var type := ''
 	var weight := 0
@@ -139,6 +139,7 @@ static func categoryOf(id: int) -> Category:
 	match info.type:
 		'usable': return Category.USABLE
 		'coin': return Category.COIN
+		'quest': return Category.QUEST
 	return Category.GENERIC
 
 

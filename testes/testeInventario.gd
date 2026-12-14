@@ -30,6 +30,7 @@ func _ready() -> void:
 	_alemDoLimite()
 	_queda()
 	_chao()
+	_quest()
 	_peso()
 	print()
 	if falhas.is_empty():
@@ -243,3 +244,44 @@ func _chao() -> void:
 	bebida.trade = ItemRes.Trade.NO_DROP
 	checa(not p1.dropItem(I.bebidaCactus) and p1.countItem(I.bebidaCactus) == 1, 'o item com o NO_DROP (trade) não se larga')
 	bebida.trade = 0
+
+## O item de quest (tipo 21): não ocupa espaço, entra sempre e só um script o tira.
+func _quest() -> void:
+	print('--- o item de quest')
+	var cesta := Registry.getItem(I.cestaMacas)
+	_espacosDe(1)
+	p1.items.clear()
+	recusas.clear()
+	p1.addItem(I.knife)
+	_pesoMaximo(1)
+	checa(p1.checkItems({}, {I.cestaMacas: 2}) and p1.addItem(I.cestaMacas, 2), 'cabe com o inventário cheio e pesado demais')
+	checa(p1.countItem(I.cestaMacas) == 2 and p1.usedSlots() == 1, 'e não ocupa espaço')
+	_pesoMaximo(100000000)
+	checa(not p1.dropItem(I.cestaMacas) and p1.countItem(I.cestaMacas) == 2, 'não se larga')
+	var loja := Shop.new('npc', 'Loja')
+	loja.coin = I.gold
+	loja.sells[I.cestaMacas] = 10
+	checa(loja.sellPriceOf(I.cestaMacas) == 0, 'não se vende, nem com o sell na tabela da loja')
+	checa(cesta.hasTrade(ItemRes.Trade.NO_TRADE) and cesta.hasTrade(ItemRes.Trade.NO_STORAGE) and not cesta.hasTrade(ItemRes.Trade.PARTNER_OVERRIDE),
+		'tem todas as restrições, e nem o cônjuge o recebe')
+	cesta.stack = 2
+	var antes := map.floorItems.keys()
+	p1.addItem(I.cestaMacas)
+	checa(p1.countItem(I.cestaMacas) == 3 and _novosNoChao(antes).is_empty() and recusas.is_empty(), 'além da pilha, entra e não cai no chão')
+	cesta.stack = 0
+	checa(p1.delItem(I.cestaMacas, 3) and not p1.hasItem(I.cestaMacas), 'o script o tira')
+	_importacao()
+
+## O que a importação recusa no item de quest.
+func _importacao() -> void:
+	var itens := Registry.items.duplicate()
+	var itemTsv: RefCounted = load('res://addons/gdManaTools/itemTsv.gd').new()
+	var importa := func(peso: String, loc: String, uso: String) -> PackedStringArray:
+		var dados: RefCounted = load('res://addons/tsvEditor/tsvData.gd').new()
+		dados.fromText('id\tkey\tname\ttype\tweight\tloc\tuseScript\n1\tcarta\tCarta\t21\t%s\t%s\t%s\n' % [peso, loc, uso])
+		itemTsv.convert(dados, 'teste.tsv')
+		return itemTsv.errors
+	checa(importa.call('', '', '').is_empty(), 'a importação aceita o tipo 21 %s' % [importa.call('', '', '')])
+	var erros: PackedStringArray = importa.call('5', '2', 'itemHeal(1, 0)')
+	checa(erros.size() == 3, 'e recusa peso, loc e useScript nele %s' % [erros])
+	checa(Registry.items == itens, 'sem mexer no Registry')
