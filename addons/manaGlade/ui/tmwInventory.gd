@@ -14,10 +14,8 @@ const EQUIPPED_COLOR := Color.GOLD
 ## A categoria de cada aba, depois da primeira (a de todos os itens).
 const TABS: Array[TmwItems.Category] = [TmwItems.Category.USABLE, TmwItems.Category.EQUIPMENT,
 		TmwItems.Category.GENERIC, TmwItems.Category.COIN]
-## O ícone de cada uma, nos dados do cliente. Sem o arquivo, a aba fica com o nome.
-const TAB_ICONS: Array[String] = ['use-potion-b.png', 'armor-shield-steelshield.png',
-		'generic-bone.png', 'generic-casinocoins.png']
-const ICONS_DIR := 'graphics/items'
+## A largura dos ícones das abas no tamanho 1.
+const TAB_ICON_WIDTH := 24
 
 ## Se o jogador pode usar um item agora (o TmwClient troca; ex.: não, na
 ## troca de mapa). Equipar e largar, só o servidor decide.
@@ -46,23 +44,21 @@ func setup(session: PlayerSession) -> void:
 
 
 func _ready() -> void:
-	_setTabIcons()
+	_hideTabNames()
+	_tabs.add_theme_constant_override('icon_max_width', TAB_ICON_WIDTH)
 	_tabs.tab_changed.connect(_refresh.unbind(1))
 	_list.item_clicked.connect(_onItemClicked)
 	_list.gui_input.connect(_onListInput)
 	_list.set_drag_forwarding(_dragItem, Callable(), Callable())
 
 
-## Troca o nome das abas pelo ícone, e o nome vai para a dica.
-func _setTabIcons() -> void:
-	for i in TAB_ICONS.size():
-		var texture := TmwData.texture(TmwData.path(ICONS_DIR.path_join(TAB_ICONS[i])))
-		if not texture:
-			continue
-		# uma cópia: o setTop muda o tamanho dela
-		_tabs.set_tab_icon(i + 1, ImageTexture.create_from_image(texture.get_image()))
-		_tabs.set_tab_tooltip(i + 1, _tabs.get_tab_title(i + 1))
-		_tabs.set_tab_title(i + 1, '')
+## Nas abas com ícone, o nome vai para a dica. Na cena ele fica no título, que é
+## o que entra no .pot.
+func _hideTabNames() -> void:
+	for i in _tabs.tab_count:
+		if _tabs.get_tab_icon(i):
+			_tabs.set_tab_tooltip(i, _tabs.get_tab_title(i))
+			_tabs.set_tab_title(i, '')
 
 
 ## Põe a janela na altura [param top] da tela, com os ícones das abas no tamanho
@@ -70,13 +66,7 @@ func _setTabIcons() -> void:
 func setTop(top: float, factor := 1.0) -> void:
 	offset_top = top
 	offset_bottom = top
-	for i in _tabs.tab_count:
-		var icon := _tabs.get_tab_icon(i) as ImageTexture
-		if icon:
-			icon.set_size_override(Vector2i((Vector2(icon.get_image().get_size()) * factor).round()))
-			# a aba só se mede de novo com outro ícone
-			_tabs.set_tab_icon(i, null)
-			_tabs.set_tab_icon(i, icon)
+	_tabs.add_theme_constant_override('icon_max_width', roundi(TAB_ICON_WIDTH * factor))
 	_list.custom_maximum_size.y = TmwItemList.roomOf(_list, self)
 
 

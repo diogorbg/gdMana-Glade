@@ -104,7 +104,7 @@ The full list of commands, side by side with their eAthena equivalents, is in [d
 
 ## Credits
 
-The project uses code, scripts and art from **The Mana World**, **The Mana World Brasil (TMW-BR)**, **eAthena**, **tmwAthena**, **ManaVerse** and **Evol Online**. The authors, origins and licenses of each part are in [CREDITS.md](CREDITS.md) (in Portuguese).
+The project uses code, scripts and art from **The Mana World**, **The Mana World Brasil (TMW-BR)**, **eAthena**, **tmwAthena**, **ManaVerse**, **Evol Online** and **Kenney**. The authors, origins and licenses of each part are in [CREDITS.md](CREDITS.md) (in Portuguese).
 
 ## License
 

@@ -164,6 +164,14 @@ São do TMW-BR ou versões alteradas de arquivos do TMW, sem autor identificado.
 - `sprites/npcs/`: `npc-cartola.png`, `npcs-br.png`, `npcs.png`
 - `tiles/`: `Tulimshar_Docks.png`, `Woodland_ground.png`, `Woodland_village.png`, `Woodland_x3.png`, `blockWalls.png`, `blockWalls_x2.png`, `cabana_in.png`, `cabana_in_x3.png`, `collision.png`, `desert3.png`, `desert_x3.png`, `navio-br-mastro1.png`, `navio-br-mastro2.png`, `navio-br.png`, `navio-br2.png`, `outdoor_x6_donate.png`, `placas_x2.png`, `praia_vila.png`, `trans_woodland-desert.png`, `water-anime.png`, `woodland_indoor.png`, `woodland_indoor_x3.png`
 
+## Ícones da interface
+
+| Arquivos | Origem | Autor | Licença |
+|---|---|---|---|
+| `addons/manaGlade/ui/icons/` | [Board Game Icons 1.1](https://kenney.nl/assets/board-game-icons) | [Kenney](https://kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+Só os ícones usados, sem mudanças.
+
 ## Ícone
 
 O `icon.svg` é o ícone padrão de projeto da [Godot Engine](https://godotengine.org/), com o logotipo da Godot, de Andrea Calabró, sob a [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

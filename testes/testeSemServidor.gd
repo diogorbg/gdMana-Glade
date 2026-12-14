@@ -732,7 +732,7 @@ func _opcoes() -> void:
 		checa(batidas.is_empty(), 'e nenhuma fica em cima da outra %s' % [batidas])
 		checa(cliente.inventory._list.get_theme_font_size('font_size') == roundi(16 * tamanho)
 				and cliente.inventory._list.fixed_icon_size.x == roundi(32 * tamanho)
-				and cliente.inventory._tabs.get_tab_icon(1).get_width() == roundi(32 * tamanho), 'com as letras e os ícones desse tamanho')
+				and cliente.inventory._tabs.get_theme_constant('icon_max_width') == roundi(24 * tamanho), 'com as letras e os ícones desse tamanho')
 		checa(cliente.shortcuts._slots[0].size == (Vector2.ONE * 44 * tamanho).round(), 'e os atalhos %s' % cliente.shortcuts._slots[0].size)
 		sessao.chatReceived.emit('', 'Ana', 'com %d%%' % (tamanho * 100))
 		await quadros(3)

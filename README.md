@@ -95,7 +95,7 @@ Para quem vem do eAthena ou do Hercules:
 
 ## Créditos
 
-O projeto usa código, scripts e arte do **The Mana World**, do **The Mana World Brasil (TMW-BR)**, do **eAthena**, do **tmwAthena**, do **ManaVerse** e do **Evol Online**. Os autores, as origens e as licenças de cada parte estão em [CREDITS.md](CREDITS.md).
+O projeto usa código, scripts e arte do **The Mana World**, do **The Mana World Brasil (TMW-BR)**, do **eAthena**, do **tmwAthena**, do **ManaVerse**, do **Evol Online** e do **Kenney**. Os autores, as origens e as licenças de cada parte estão em [CREDITS.md](CREDITS.md).
 
 ## Licença
 
