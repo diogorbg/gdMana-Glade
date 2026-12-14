@@ -340,6 +340,7 @@ func _ready() -> void:
 	checa(not sessao.items.has(FLECHA) and sessao.shopMoneyAmount() == 6, 'e vende tudo o que tem')
 	apertar(KEY_ESCAPE)
 	checa(not loja.visible and not sessao.isShopOpen(), 'o Esc fecha a loja')
+	_abasDaLoja()
 
 	var atributos := cliente.stats
 	var mais := atributos.find_child('AGI', true, false) as Button
@@ -478,7 +479,7 @@ func _abasDoInventario() -> void:
 		var ids := range(inventario._list.item_count).map(func(i: int) -> int: return inventario._list.get_item_metadata(i))
 		ids.sort()
 		return ids
-	checa(abas.tab_count == inventario.TABS.size() + 1 and naLista.call() == [OURO, MACA, OSSO, FLECHA], 'o inventário abre com todos os itens %s' % [naLista.call()])
+	checa(abas.tab_count == TmwCategoryTabs.CATEGORIES.size() + 1 and naLista.call() == [OURO, MACA, OSSO, FLECHA], 'o inventário abre com todos os itens %s' % [naLista.call()])
 	var esperados := [[MACA], [FLECHA], [OSSO], [OURO]]
 	for i in esperados.size():
 		abas.current_tab = i + 1
@@ -503,8 +504,90 @@ func _abasDoInventario() -> void:
 	sessao.setStat(PlayerSession.Stat.WEIGHT, 6000)
 	checa(inventario._weight.value == 1.0 and cor.call().is_equal_approx(inventario.WEIGHT_COLORS[2]), 'cheia (ou além), vermelha')
 	checa(inventario.size.x <= 360, 'e tudo cabe na largura da janela (%d)' % inventario.size.x)
+	_ordemDoInventario()
 	for item: int in [OURO, MACA, OSSO, FLECHA]:
 		sessao.setItem(item, antes.get(item, 0))
+
+
+## As abas de categoria da loja, ao comprar e ao vender.
+func _abasDaLoja() -> void:
+	var loja := cliente.shop
+	var abas := loja._categories
+	var naLista := func() -> Array:
+		return range(loja._list.item_count).map(func(i: int) -> int: return loja._list.get_item_metadata(i))
+	var ligadas := func() -> Array:
+		return range(abas.tab_count).filter(func(i: int) -> bool: return not abas.is_tab_disabled(i))
+	var antes := sessao.items.duplicate()
+	sessao.setItem(OURO, 50)
+	sessao.setItem(OSSO, 2)
+	sessao.setItem(MACA, 1)
+	var vende: Dictionary[int, int] = {FLECHA: 3, MACA: 5}
+	var paga: Dictionary[int, int] = {FLECHA: 1, MACA: 2, OSSO: 4}
+	sessao.setShop('npc', 'Loja falsa', OURO, vende, paga)
+	checa(naLista.call() == [FLECHA, MACA] and ligadas.call() == [0, 1, 2], 'a loja abre com tudo, e só as abas do que ela vende ligadas %s' % [ligadas.call()])
+	loja.choose(FLECHA, 2)
+	abas.current_tab = 1
+	checa(naLista.call() == [MACA] and loja._item == 0 and loja._action.disabled, 'a aba de uso só tem a maçã, e o item de outra aba deixa de estar escolhido')
+	loja.choose(MACA)
+	loja.confirm()
+	checa(sessao.items.get(MACA) == 2 and abas.current_tab == 1 and loja._item == MACA, 'comprar não troca a aba')
+	loja.showSelling(true)
+	checa(naLista.call() == [MACA] and ligadas.call() == [0, 1, 3], 'ao vender, continua na mesma, e as ligadas são as do que o jogador tem %s' % [ligadas.call()])
+	loja.choose(MACA, 2)
+	loja.confirm()
+	checa(abas.current_tab == 0 and naLista.call() == [OSSO] and ligadas.call() == [0, 3], 'vender o último da aba volta para a de todos %s' % [naLista.call()])
+	abas.current_tab = 3
+	loja.close()
+	sessao.setShop('npc', 'Loja falsa', OURO, vende, paga)
+	checa(abas.current_tab == 0 and naLista.call() == [FLECHA, MACA], 'e a loja aberta de novo começa na de todos')
+	loja.close()
+	for item: int in [OURO, MACA, OSSO]:
+		sessao.setItem(item, antes.get(item, 0))
+
+
+## O menu "..." do inventário.
+func _ordemDoInventario() -> void:
+	var inventario := cliente.inventory
+	var menu := inventario._menu.get_popup()
+	var Sort := TmwInventory.Sort
+	var naLista := func() -> Array:
+		return range(inventario._list.item_count).map(func(i: int) -> int: return inventario._list.get_item_metadata(i))
+	var quantos: Dictionary[int, int] = {OURO: 9, MACA: 1, OSSO: 3, FLECHA: 200}
+	for item in quantos: sessao.setItem(item, quantos[item])
+	var padrao: Array = sessao.items.keys()
+	var peso := func(item: int) -> int: return TmwItems.infoOf(item).weight
+	var total := func(item: int) -> int: return peso.call(item) * quantos[item]
+	checa(naLista.call() == padrao, 'o inventário começa na ordem do servidor %s' % [naLista.call()])
+	inventario._menu.show_popup()
+	checa(menu.item_count == Sort.size() + 1 and menu.get_item_text(0) == 'Ordenar por' and menu.is_item_checked(menu.get_item_index(Sort.DEFAULT)),
+			'o menu tem todas as ordens, com a atual marcada')
+	menu.hide()
+	menu.id_pressed.emit(Sort.TYPE)
+	checa(naLista.call() == [MACA, FLECHA, OSSO, OURO], 'por tipo, na ordem das abas %s' % [naLista.call()])
+	menu.id_pressed.emit(Sort.AMOUNT)
+	checa(naLista.call() == [FLECHA, OURO, OSSO, MACA], 'por quantidade, a maior antes %s' % [naLista.call()])
+	for caso: Array in [[Sort.WEIGHT, peso], [Sort.TOTAL_WEIGHT, total]]:
+		menu.id_pressed.emit(caso[0])
+		var pesos: Array = naLista.call().map(caso[1])
+		var certos := pesos.duplicate()
+		certos.sort()
+		certos.reverse()
+		checa(pesos == certos and pesos[0] > pesos[-1], '%s: o mais pesado antes %s' % [Sort.find_key(caso[0]), pesos])
+	menu.id_pressed.emit(Sort.NAME)
+	var nomes: Array = naLista.call().map(TmwItems.displayNameOf)
+	var alfabeto := nomes.duplicate()
+	alfabeto.sort()
+	checa(nomes == alfabeto, 'por nome, no idioma do jogador %s' % [nomes])
+	sessao.setItem(MACA, 300)
+	checa(naLista.call().map(TmwItems.displayNameOf) == alfabeto, 'a ordem continua quando um item muda')
+	inventario._tabs.current_tab = 1
+	checa(naLista.call() == [MACA], 'e vale junto com as abas')
+	inventario._tabs.current_tab = 0
+	inventario._menu.show_popup()
+	checa(menu.is_item_checked(menu.get_item_index(Sort.NAME)) and not menu.is_item_checked(menu.get_item_index(Sort.DEFAULT)), 'e o menu marca a escolhida')
+	menu.hide()
+	inventario.setSort(99)
+	checa(naLista.call() == padrao, 'a ordem que não existe vira a padrão')
 
 
 func _miniMapa() -> void:
@@ -754,7 +837,7 @@ func _opcoes() -> void:
 		cliente.chat.close()
 		sessao.abrirLoja()
 		await quadros(3)
-		checa(tela.encloses(cliente.shop.get_global_rect()), 'e a loja %s' % cliente.shop.get_global_rect())
+		checa(tela.encloses(cliente.shop.get_global_rect()) and cliente.shop._list.size.y >= 60, 'e a loja %s, com a lista à vista (%d)' % [cliente.shop.get_global_rect(), cliente.shop._list.size.y])
 		cliente.shop.close()
 		sessao.setItem(OURO, 0)
 		var dica := TmwItemTip.create(FLECHA)
@@ -870,6 +953,7 @@ func _sentar() -> void:
 ## As janelas como ficaram, num cliente aberto depois.
 func _janelasSalvas() -> void:
 	cliente.inventory.hide()
+	cliente.inventory.setSort(TmwInventory.Sort.WEIGHT)
 	cliente.minimap.hide()
 	cliente.stats.hide()
 	cliente.skills.show()
@@ -894,6 +978,7 @@ func _janelasSalvas() -> void:
 	await quadros(2)
 	checa(cliente.skills.visible and cliente.stats.visible and not cliente.inventory.visible and not cliente.minimap.visible
 			and not cliente.shortcuts.visible, 'o cliente novo abre com as janelas como ficaram')
+	checa(cliente.inventory._sort == TmwInventory.Sort.WEIGHT, 'e o inventário na ordem escolhida')
 	checa(cliente.options.scaleOf(TmwOptions.Part.CHAT) == 1.5 and cliente.chat.contentScale == 1.5 and cliente.shortcuts.contentScale == 1.0, 'e com os tamanhos das opções')
 	var botoes := cliente.get_node('Interface/Buttons')
 	checa((botoes.get_node('SkillsButton') as Button).button_pressed and not (botoes.get_node('InventoryButton') as Button).button_pressed, 'e os botões acompanham')

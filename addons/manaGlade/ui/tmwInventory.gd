@@ -5,20 +5,23 @@ extends PanelContainer
 ## no [method setup] e faz os pedidos a ela: o clique equipa, tira ou usa (ao
 ## soltar, porque arrastar leva o item à [TmwShortcuts]), e o botão direito
 ## larga um no chão (com o Shift, todos). O servidor recusa o que não pode.
-## As abas filtram pela categoria do item ([method TmwItems.categoryOf]). Embaixo,
-## o dinheiro, os espaços ocupados e a barra do peso, que são os do servidor.
+## As abas filtram pela categoria do item (a [TmwCategoryTabs]), e o botão "..."
+## abre o menu com a ordem da lista. Embaixo, o dinheiro, os espaços
+## ocupados e a barra do peso, que são os do servidor.
 ##
 ## A lista não pega o foco: as teclas continuam com o jogo.
 
+## O jogador escolheu outra ordem no menu (ou pelo [method setSort]).
+signal sortChanged(sort: Sort)
+
+## A ordem da lista. DEFAULT é a que vem do servidor. O número fica salvo: uma
+## nova entra no fim.
+enum Sort { DEFAULT, NAME, TYPE, AMOUNT, WEIGHT, TOTAL_WEIGHT }
+
 const EQUIPPED_COLOR := Color.GOLD
-## A categoria de cada aba, depois da primeira (a de todos os itens).
-const TABS: Array[TmwItems.Category] = [TmwItems.Category.USABLE, TmwItems.Category.EQUIPMENT,
-		TmwItems.Category.GENERIC, TmwItems.Category.COIN]
 ## A cor da barra do peso: vazia, na metade (dali em diante, a vida e a mana não
 ## voltam sozinhas) e cheia, como no tema do ManaVerse.
 const WEIGHT_COLORS: Array[Color] = [Color(0.196, 0.392, 0.863), Color(0.824, 0.706, 0.196), Color(0.784, 0.196, 0.196)]
-## A largura dos ícones das abas no tamanho 1.
-const TAB_ICON_WIDTH := 24
 
 ## Se o jogador pode usar um item agora (o TmwClient troca; ex.: não, na
 ## troca de mapa). Equipar e largar, só o servidor decide.
@@ -29,8 +32,10 @@ var _session: PlayerSession
 var _noIcon := ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8))
 ## O item do clique esquerdo, que age ao soltar (0 = nenhum, ou virou arrastar).
 var _pressed := 0
+var _sort := Sort.DEFAULT
 
-@onready var _tabs: TabBar = %tabs
+@onready var _tabs: TmwCategoryTabs = %tabs
+@onready var _menu: MenuButton = %menu
 @onready var _list: ItemList = %list
 @onready var _money: Label = %money
 @onready var _slots: Label = %slots
@@ -48,21 +53,12 @@ func setup(session: PlayerSession) -> void:
 
 
 func _ready() -> void:
-	_hideTabNames()
-	_tabs.add_theme_constant_override('icon_max_width', TAB_ICON_WIDTH)
 	_tabs.tab_changed.connect(_refresh.unbind(1))
+	_menu.about_to_popup.connect(_fillMenu)
+	_menu.get_popup().id_pressed.connect(setSort)
 	_list.item_clicked.connect(_onItemClicked)
 	_list.gui_input.connect(_onListInput)
 	_list.set_drag_forwarding(_dragItem, Callable(), Callable())
-
-
-## Nas abas com ícone, o nome vai para a dica. Na cena ele fica no título, que é
-## o que entra no .pot.
-func _hideTabNames() -> void:
-	for i in _tabs.tab_count:
-		if _tabs.get_tab_icon(i):
-			_tabs.set_tab_tooltip(i, _tabs.get_tab_title(i))
-			_tabs.set_tab_title(i, '')
 
 
 ## Põe a janela na altura [param top] da tela, com os ícones das abas no tamanho
@@ -70,14 +66,57 @@ func _hideTabNames() -> void:
 func setTop(top: float, factor := 1.0) -> void:
 	offset_top = top
 	offset_bottom = top
-	_tabs.add_theme_constant_override('icon_max_width', roundi(TAB_ICON_WIDTH * factor))
+	_tabs.setContentScale(factor)
 	_list.custom_maximum_size.y = TmwItemList.roomOf(_list, self)
 
 
-## Se a aba escolhida mostra o item [param id].
-func _inTab(id: int) -> bool:
-	var tab := _tabs.current_tab
-	return tab <= 0 or TmwItems.categoryOf(id) == TABS[tab - 1]
+func _fillMenu() -> void:
+	var popup := _menu.get_popup()
+	popup.clear()
+	popup.add_separator(tr('Sort by'))
+	popup.add_radio_check_item(tr('Default order'), Sort.DEFAULT)
+	popup.add_radio_check_item(tr('Name'), Sort.NAME)
+	popup.add_radio_check_item(tr('Type'), Sort.TYPE)
+	popup.add_radio_check_item(tr('Amount'), Sort.AMOUNT)
+	popup.add_radio_check_item(tr('Weight'), Sort.WEIGHT)
+	popup.add_radio_check_item(tr('Total weight'), Sort.TOTAL_WEIGHT)
+	popup.set_item_checked(popup.get_item_index(_sort), true)
+
+
+## Troca a ordem da lista (um [enum Sort]; o que não existe vira o DEFAULT).
+func setSort(sort: int) -> void:
+	var valid := (sort if sort in Sort.values() else Sort.DEFAULT) as Sort
+	if valid == _sort:
+		return
+	_sort = valid
+	_refresh()
+	sortChanged.emit(_sort)
+
+
+## Os itens da aba escolhida, na ordem escolhida. O empate fica pelo nome.
+func _sortedIds() -> Array[int]:
+	var ids: Array[int] = _session.items.keys().filter(_tabs.shows)
+	if _sort == Sort.DEFAULT:
+		return ids
+	var keys: Dictionary[int, Array] = {}
+	for id in ids:
+		keys[id] = _sortKey(id)
+	ids.sort_custom(func(a: int, b: int) -> bool: return keys[a] < keys[b])
+	return ids
+
+
+func _sortKey(id: int) -> Array:
+	var info := TmwItems.infoOf(id)
+	var weight := info.weight if info else 0
+	var amount := _session.items[id]
+	# sem os acentos, que iriam para depois do Z
+	var itemName := TextServerManager.get_primary_interface().strip_diacritics(TmwItems.displayNameOf(id)).to_lower()
+	match _sort:
+		Sort.TYPE: return [TmwCategoryTabs.CATEGORIES.find(TmwItems.categoryOf(id)), info.type if info else '', itemName, id]
+		Sort.AMOUNT: return [-amount, itemName, id]
+		Sort.WEIGHT: return [-weight, itemName, id]
+		Sort.TOTAL_WEIGHT: return [-weight * amount, itemName, id]
+	return [itemName, id]
 
 
 func _refresh() -> void:
@@ -85,9 +124,7 @@ func _refresh() -> void:
 	if not _session:
 		return
 	_refreshFooter()
-	for id in _session.items:
-		if not _inTab(id):
-			continue
+	for id in _sortedIds():
 		var amount := _session.items[id]
 		var equipped := _session.isEquipped(id)
 		var text := TmwItems.displayNameOf(id)

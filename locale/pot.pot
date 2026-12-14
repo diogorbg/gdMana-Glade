@@ -1746,24 +1746,56 @@ msgstr ""
 msgid "Inventory (right-click: drop 1, Shift: all)"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwInventory.tscn
+#: addons/manaGlade/ui/tmwCategoryTabs.tscn
 msgid "All"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwInventory.tscn
+#: addons/manaGlade/ui/tmwCategoryTabs.tscn
 msgid "Use"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwInventory.tscn
+#: addons/manaGlade/ui/tmwCategoryTabs.tscn
 msgid "Equip"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwInventory.tscn
+#: addons/manaGlade/ui/tmwCategoryTabs.tscn
 msgid "Misc"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwInventory.tscn
+#: addons/manaGlade/ui/tmwCategoryTabs.tscn
 msgid "Coins"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwInventory.tscn
+msgid "Inventory options"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwInventory.gd
+msgid "Sort by"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwInventory.gd
+msgid "Default order"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwInventory.gd
+msgid "Name"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwInventory.gd
+msgid "Type"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwInventory.gd
+msgid "Amount"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwInventory.gd
+msgid "Weight"
+msgstr ""
+
+#: addons/manaGlade/ui/tmwInventory.gd
+msgid "Total weight"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwInventory.gd

@@ -2,10 +2,7 @@
 
 [ext_resource type="Script" path="res://addons/manaGlade/ui/tmwInventory.gd" id="1_inv"]
 [ext_resource type="Script" path="res://addons/manaGlade/ui/tmwItemList.gd" id="2_list"]
-[ext_resource type="Texture2D" path="res://addons/manaGlade/ui/icons/flask_full.png" id="3_use"]
-[ext_resource type="Texture2D" path="res://addons/manaGlade/ui/icons/shield.png" id="4_equip"]
-[ext_resource type="Texture2D" path="res://addons/manaGlade/ui/icons/puzzle.png" id="5_misc"]
-[ext_resource type="Texture2D" path="res://addons/manaGlade/ui/icons/tokens.png" id="6_coins"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwCategoryTabs.tscn" id="3_tabs"]
 
 [sub_resource type="StyleBoxFlat" id="weightBackground"]
 bg_color = Color(0, 0, 0, 0.6)
@@ -34,24 +31,22 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Inventory (right-click: drop 1, Shift: all)"
 
-[node name="tabs" type="TabBar" parent="box"]
-unique_name_in_owner = true
-texture_filter = 2
+[node name="filters" type="HBoxContainer" parent="box"]
 layout_mode = 2
-focus_mode = 0
-theme_override_colors/icon_unselected_color = Color(0.7, 0.7, 0.7, 1)
-current_tab = 0
-clip_tabs = false
-tab_count = 5
-tab_0/title = "All"
-tab_1/title = "Use"
-tab_1/icon = ExtResource("3_use")
-tab_2/title = "Equip"
-tab_2/icon = ExtResource("4_equip")
-tab_3/title = "Misc"
-tab_3/icon = ExtResource("5_misc")
-tab_4/title = "Coins"
-tab_4/icon = ExtResource("6_coins")
+
+[node name="tabs" parent="box/filters" instance=ExtResource("3_tabs")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="menu" type="MenuButton" parent="box/filters"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+tooltip_auto_translate_mode = 1
+tooltip_text = "Inventory options"
+text = "..."
+flat = false
 
 [node name="list" type="ItemList" parent="box"]
 unique_name_in_owner = true

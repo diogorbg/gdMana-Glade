@@ -2,10 +2,11 @@ class_name TmwShop
 extends PanelContainer
 ## A loja de NPC (as janelas de compra e venda do ManaVerse, numa só). Abre no
 ## shopOpened da sessão dada no [method setup], com duas abas: comprar (o que o
-## NPC vende) e vender (o que o jogador tem e o NPC compra). O clique escolhe o
-## item, o - e o + mudam a quantidade (com o Shift, de 10 em 10), o Máx. vai ao
-## máximo, e o botão faz o pedido. A resposta (shopDone) aparece embaixo. Fecha
-## no shopClosed: o Fechar e o Esc (no TmwClient) pedem.
+## NPC vende) e vender (o que o jogador tem e o NPC compra), e as da
+## [TmwCategoryTabs], que filtram a lista. O clique escolhe o item, o - e o +
+## mudam a quantidade (com o Shift, de 10 em 10), o Máx. vai ao máximo, e o botão
+## faz o pedido. A resposta (shopDone) aparece embaixo. Fecha no shopClosed: o
+## Fechar e o Esc (no TmwClient) pedem.
 ##
 ## Nada pega o foco: as teclas continuam com o jogo.
 
@@ -27,6 +28,7 @@ var _noIcon := ImageTexture.create_from_image(Image.create_empty(1, 1, false, Im
 
 @onready var _title: Label = %title
 @onready var _tabs: TabBar = %tabs
+@onready var _categories: TmwCategoryTabs = %categories
 @onready var _list: ItemList = %list
 @onready var _less: Button = %less
 @onready var _amountLabel: Label = %amount
@@ -50,6 +52,7 @@ func setup(session: PlayerSession) -> void:
 
 func _ready() -> void:
 	_tabs.tab_changed.connect(_onTab)
+	_categories.tab_changed.connect(_refresh.unbind(1))
 	_list.item_selected.connect(_onSelected)
 	_less.pressed.connect(_step.bind(-1))
 	_more.pressed.connect(_step.bind(1))
@@ -63,6 +66,7 @@ func _ready() -> void:
 func setTop(top: float, factor: float) -> void:
 	offset_top = top
 	offset_bottom = top
+	_categories.setContentScale(factor)
 	_list.custom_minimum_size.y = minf(LIST_HEIGHT * factor, TmwItemList.roomOf(_list, self))
 
 
@@ -99,6 +103,7 @@ func _onOpened() -> void:
 	if again:
 		_refresh()
 	else:
+		_categories.current_tab = 0
 		showSelling(false)
 	show()
 
@@ -111,7 +116,7 @@ func _onTab(tab: int) -> void:
 	_refresh()
 
 
-## O preço de cada item da aba: na de comprar, o que o NPC vende; na de vender,
+## O preço de cada item da aba, de todas as categorias: na de comprar, o que o NPC vende; na de vender,
 ## o que o jogador tem e ele compra (sem o equipado).
 func _rows() -> Dictionary[int, int]:
 	if not _selling:
@@ -142,10 +147,13 @@ func _refresh() -> void:
 	if not _session or not _session.isShopOpen():
 		return
 	var rows := _rows()
-	if _item not in rows:
+	_categories.disableEmpty(rows.keys())
+	if _item not in rows or not _categories.shows(_item):
 		_item = 0
 	_list.clear()
 	for item in rows:
+		if not _categories.shows(item):
+			continue
 		var text := TmwItems.displayNameOf(item)
 		if _selling:
 			text += ' x%d' % _sellable(item)

@@ -274,6 +274,8 @@ func _restoreWindows() -> void:
 	windowMemory.savePath = windowsFile
 	windowMemory.restore()
 	windowMemory.track('inventory', inventory)
+	inventory.setSort(windowMemory.choiceOf('inventorySort'))
+	inventory.sortChanged.connect(func(sort: TmwInventory.Sort) -> void: windowMemory.setChoice('inventorySort', sort))
 	windowMemory.track('stats', stats)
 	windowMemory.track('skills', skills)
 	windowMemory.track('minimap', minimap)
