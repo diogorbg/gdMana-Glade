@@ -26,7 +26,7 @@ var _dialogVars: Dictionary[String, String] = {}
 var _dialogVarsPlain: Dictionary[String, String] = {}
 static var _varPattern := RegEx.create_from_string('\\{([^{}]*)\\}')
 
-## Recurso original, compartilhado por todos os jogadores (as .vars do eAthena).
+## Recurso original, compartilhado pelos jogadores do mapa (as .vars do eAthena).
 ## Na cópia aponta para o original; no original é ele mesmo. Não guarda `self`
 ## numa variável: um Resource que aponta para si mesmo nunca é liberado.
 var original: ScriptRes:

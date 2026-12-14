@@ -146,8 +146,7 @@ func _ready() -> void:
 	var spawns: Array[MobSpawnNode] = []
 	for node in get_children(true):
 		if node is ScriptNode:
-			var _npc: ScriptRes = (node as ScriptNode).npc
-			_npc.map = self
+			var _npc := _ownNpc(node as ScriptNode)
 			if node.displayName: _npc.name = node.displayName
 			elif not _npc.name: _npc.name = String(node.name)
 			npcs.get_or_add(node.name, _npc)
@@ -156,6 +155,15 @@ func _ready() -> void:
 		elif node is MobSpawnNode:
 			spawns.append(node)
 	for spawn in spawns: _spawnMobs(spawn)
+
+## Troca o NPC do nó por um só deste mapa: a Godot divide o recurso embutido
+## entre as cópias da mesma cena.
+func _ownNpc(node: ScriptNode) -> ScriptRes:
+	var npc := node.npc.duplicate(true) as ScriptRes
+	npc.name = node.npc.name # o duplicate() só copia os @export
+	npc.map = self
+	node.npc = npc
+	return npc
 
 ## O npc_parse_mob do eAthena: os monstros do spawn, cada um um Mob filho.
 func _spawnMobs(spawn: MobSpawnNode) -> void:

@@ -59,7 +59,10 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 
 ## Mapas e scripts no ar
 
-- [ ] Instâncias (`instance_create`): uma cópia do mapa por jogador ou grupo. Hoje duas cópias da mesma cena dividem os NPCs e o `MapGrid`, e o id do mapa é o nome do nó.
+- [ ] Instâncias (`instance_create`): uma cópia do mapa por jogador ou grupo. Cada cópia da cena já tem os próprios NPCs (`docs/gdmana.md`, "Instância e ciclo de vida"). Faltam, nesta ordem:
+	- Separar o id da cópia (o nome do nó, ex.: `007-4@12`) do id do mapa (`007-4`, o que o cliente recebe para achar os arquivos). O `getMap`, os warps e o save dependem do nome do nó.
+	- Criar e destruir a instância, com um jogador como dono: quando ela acaba, para onde vai quem está dentro e a volta de quem caiu. O dono grupo fica para quando houver grupos.
+	- O `MapGrid`, que as cópias dividem: duplicar só na que mudar uma parede (item abaixo).
 - [ ] Paredes que mudam (`setcells`/`delcells`): o `MapGrid.setWall` já vale no servidor; faltam o comando, o aviso ao cliente e o caminho de quem já está andando.
 - [ ] Recarregar scripts e tabelas com o servidor ligado (`@reloadnpc`): o `GDScript.reload(true)` cancela os `await`, então encerrar as conversas do NPC antes e descartar as cópias depois.
 

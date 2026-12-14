@@ -46,6 +46,7 @@ func _ready() -> void:
 	await _servos()
 	await _furia()
 	await _revanche()
+	await _copiasDoMapa()
 	print()
 	if falhas.is_empty():
 		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
@@ -1043,6 +1044,40 @@ func _revanche() -> void:
 	p1.baseExp = 0
 	map.killMonster()
 	await get_tree().process_frame
+
+# --- Duas cópias do mapa -----------------------------------------------------
+
+func _copiasDoMapa() -> void:
+	print('== Duas cópias do mapa ==')
+	var cena: PackedScene = load('res://server-data/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn')
+	var outro: Map = cena.instantiate()
+	outro.name = '007b'
+	add_child(outro)
+	var trocados := PackedStringArray()
+	for m: Map in [map, outro]:
+		for npcId in m.npcs:
+			if m.npcs[npcId].map != m or (m.get_node(npcId) as ScriptNode).npc != m.npcs[npcId]:
+				trocados.append('%s/%s' % [m.name, npcId])
+	checa(trocados.is_empty(), 'cada NPC é do mapa em que está %s' % trocados)
+	var iguais := PackedStringArray()
+	for npcId in outro.npcs:
+		var a := map.getNpc(npcId)
+		var b := outro.getNpc(npcId)
+		if a == b or a.name != b.name or a.get_script() != b.get_script(): iguais.append(npcId)
+	checa(iguais.is_empty(), 'os NPCs não são os mesmos, mas têm o nome e o script %s' % iguais)
+	var numeros := []
+	for npcId in outro.npcs:
+		var cartola := outro.npcs[npcId] as NPC_Cartola
+		if cartola: numeros.append([cartola.numero, (map.npcs[npcId] as NPC_Cartola).numero])
+	checa(numeros.size() > 1 and numeros.all(func(n: Array) -> bool: return n[0] == n[1]), 'e os @export da cena %s' % [numeros])
+	var comEvento := 0
+	for mob: Mob in outro.mobs.values():
+		if mob.event and mob.event[0] == outro.getNpc('Mob007'): comEvento += 1
+	checa(comEvento == 8, 'o evento de morte é do NPC do mapa (%d)' % comEvento)
+	checa(p1.copyOf(map.getNpc('miraj')).map == map, 'a cópia do jogador também é do mapa dele')
+	outro.queue_free()
+	await get_tree().process_frame
+	checa(map.getNpc('Mob007').map == map, 'e continua, depois que a outra cópia do mapa sai')
 
 func _emFuria() -> Mob:
 	for mob: Mob in map.mobs.values():
