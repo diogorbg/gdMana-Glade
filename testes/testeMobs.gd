@@ -787,12 +787,17 @@ func _furia() -> void:
 	map.killMonster()
 	await get_tree().process_frame
 
+	# sem as mutações, que podem baixar a vida e o ataque
+	var classe := Registry.getMob(TUFO)
+	var mutacoes := classe.mutationCount
+	classe.mutationCount = 0
 	var bravo := map.furious(p1, TUFO)
 	checa(bravo != null and bravo.furious and bravo.target == p1 and Map.distance(bravo.cell, p1.cell) in [5, 6, 7], 'nasce perto do p1, atrás dele')
 	var info := _infoDe(bravo.id)
 	checa(info.furious and info.aggressive and info.mobClass == TUFO, 'o cliente sabe, e a classe é a mesma')
 	var st := bravo.status
-	checa(st.maxHp > 1000 and st.hp == st.maxHp and st.atk2 > 15 and st.dexterity > 35 and st.hit == st.dexterity + st.level,
+	checa(st.maxHp == classe.hp * GameDb.FURIA_VIDA and st.hp == st.maxHp and st.atk2 == roundi(classe.atk2 * GameDb.FURIA_ATAQUE)
+		and st.dexterity == classe.dexterity + GameDb.FURIA_DESTREZA and st.hit == st.dexterity + st.level,
 		'mais vida (%d), ataque (%d) e destreza (%d)' % [st.maxHp, st.atk2, st.dexterity])
 	checa(st.speed <= GameDb.FURIA_PASSO, 'e mais rápido (%d ms por tile)' % st.speed)
 	checa(map.furious(p1, TUFO) == null, 'um por jogador')
@@ -853,6 +858,7 @@ func _furia() -> void:
 	checa(bravo.expFor(1.0) > comum.expFor(1.0) * 2, 'a exp dele é maior (%d, e a do comum, %d)' % [bravo.expFor(1.0), comum.expFor(1.0)])
 	_matar(bravo)
 	checa(TUFO not in p1.temp.furia, 'e ele não conta')
+	classe.mutationCount = mutacoes
 	await get_tree().process_frame
 
 func _emFuria() -> Mob:

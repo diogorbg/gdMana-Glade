@@ -51,6 +51,7 @@ Só se ele existe no `item_db.txt`, ou se é uma regra do gdMana que o TMW deixa
 - O `mob_db.txt` do TMW-BR em TSV: uma linha por monstro, as colunas na ordem do eAthena em camelCase, com `key` no lugar do `Name`.
 - Os comentários originais estão no topo, como `# @coluna:`, completados pelo código do eAthena do TMW-BR (`~/.local/src/tmw-br-dev/eathena/src/map/mob.c`, linhas "Servidor:"). Os monstros desativados no original estão lá como `#1311...`.
 - As colunas depois do `drop8Per` seguem o que o `mob.c` lê (o `mob_readdb`), e não o cabeçalho original (`mexp` onde ele dizia `Item1`). As 5 que o servidor não usa foram tiradas (`range2`, `range3`, `expPer` e as duas antes das mutações), e todas as colunas têm tipo. O `jobExp` também saiu: a exp da profissão, num jogo que a tenha, sai da exp na recompensa (`docs/combate.md`, "Recompensa").
+- **Valores que não são os do TMW-BR:** o ataque do Tufo (16–22; era 6–10), do Trasgo Rosa (18–25; era 7–15) e do Cogumelo (14–19; era 10–13), e a vida do Trasgo Rosa (400; era 500). Com os de lá, a defesa do jogador anulava quase todo golpe deles, e o Trasgo de Fogo, de nível 20, era mais perigoso.
 - É importado como "Tabela TSV" (`TsvTable`, do tsvEditor). O autoload `db` entrega as linhas (`TsvTable.rowsOf`, fora do editor) ao `MobRes.readRows` (`docs/combate.md`).
 
 ## `server-data/db/mobsQuest.tsv`
