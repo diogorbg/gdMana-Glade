@@ -84,6 +84,7 @@ func _verificar() -> void:
 	var montada := MarkdownText.table(['Nº', 'Nome'], [[1, mau], [2, MarkdownText.new('**d|e**')]]).text
 	_confere(montada.begins_with('| Nº | Nome |\n| --: | --- |\n'), 'só a coluna de números à direita: ' + montada)
 	var tela := _render(montada)
+	_confere(_render(MarkdownText.table(['GP'], [['1.234.567'], ['999']]).text).contains('1.234.567'), 'o número do formatNumber sai sem os escapes')
 	_confere(tela.contains(mau) and tela.contains('d|e') and not tela.contains('**d'), 'as células: ' + tela.c_escape())
 	_confere(not montada.contains('](page:x)'), 'um nome não cria link')
 	tela = _render(MarkdownText.list(['- um', MarkdownText.new('*dois*')]).text)

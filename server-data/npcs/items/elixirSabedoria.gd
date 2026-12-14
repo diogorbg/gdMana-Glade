@@ -17,13 +17,13 @@ const EXP_POR_ELIXIR := 1000
 func _onUse():
 	var guardada: int = player.getVar(EXP_VAR)
 	if guardada > 0:
-		# O elixir ainda guarda %d de exp. Quer tomar mais um?
-		narrator(l("The elixir still holds %d experience. Do you want to drink another one?") % guardada)
+		# O elixir ainda guarda %s de exp. Quer tomar mais um?
+		narrator(l("The elixir still holds %s experience. Do you want to drink another one?") % formatNumber(guardada))
 		if not await askYesNo(): return
 	if not delItem(Item.elixirSabedoria): return
 	player.setVar(EXP_VAR, guardada + EXP_POR_ELIXIR)
-	# Você se sente mais sábia/sábio: a experiência dos monstros dobra por mais %d pontos.
-	narrator(lg("You feel wiser: the experience from monsters is doubled for %d more points.") % (guardada + EXP_POR_ELIXIR))
+	# Você se sente mais sábia/sábio: a experiência dos monstros dobra por mais %s pontos.
+	narrator(lg("You feel wiser: the experience from monsters is doubled for %s more points.") % formatNumber(guardada + EXP_POR_ELIXIR))
 
 ## A exp [param ganho] de um monstro morto, mais a guardada que couber.
 func _onExp(ganho: int):

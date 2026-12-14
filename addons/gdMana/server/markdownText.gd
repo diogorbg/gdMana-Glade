@@ -27,7 +27,7 @@ static func table(header: Array, rows: Array) -> MarkdownText:
 	for c in header.size():
 		var numeric := not rows.is_empty()
 		for row: Array in rows:
-			if c >= row.size() or typeof(row[c]) not in [TYPE_INT, TYPE_FLOAT]: numeric = false
+			if c >= row.size() or not _isNumber(row[c]): numeric = false
 		rules.append('--:' if numeric else '---')
 	var lines := PackedStringArray([_row(header), '| %s |' % ' | '.join(rules)])
 	for row: Array in rows: lines.append(_row(row))
@@ -39,6 +39,11 @@ static func list(items: Array, numbered := false) -> MarkdownText:
 	for i in items.size():
 		lines.append(('%d. ' % (i + 1) if numbered else '- ') + from(items[i]).replace('\n', ' '))
 	return MarkdownText.new('\n'.join(lines))
+
+## Um número, ou o texto de um (o do formatNumber).
+static func _isNumber(value: Variant) -> bool:
+	if value is String: return (value as String).replace('.', '').replace(',', '').is_valid_int()
+	return typeof(value) in [TYPE_INT, TYPE_FLOAT]
 
 static func _row(cells: Array) -> String:
 	var out := PackedStringArray()

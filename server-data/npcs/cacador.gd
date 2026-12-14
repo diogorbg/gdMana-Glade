@@ -34,5 +34,5 @@ func _linhas(pendentes: Dictionary) -> Array:
 	for chave: int in chaves:
 		var nome := Registry.getMob(absi(chave)).name
 		# %s em fúria
-		linhas.append([l("Furious %s") % nome if chave < 0 else nome, pendentes[chave][0], pendentes[chave][1]])
+		linhas.append([l("Furious %s") % nome if chave < 0 else nome, formatNumber(pendentes[chave][0]), formatNumber(pendentes[chave][1])])
 	return linhas

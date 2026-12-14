@@ -249,7 +249,7 @@ Cenas para pôr num `CanvasLayer` do cliente. Cada uma só conhece a `PlayerSess
   - **Pelo código:** `setScale(TmwOptions.Part.CHAT, 1.5)`, `scaleOf(parte)` e `reset()`.
 - **`TmwDeathNotice`**: aparece no `died`, com uma frase sorteada e o botão Reviver com o foco (o Enter e o A do controle apertam), e some no `respawned`.
 
-**Números:** os que podem ficar grandes (preço, dinheiro, quantidade, exp, vida e mana) passam pelo `TmwNumber.text(n)` (`tmwNumber.gd`), que separa o milhar pelo idioma do jogador: `1.000.000` em português, `1,000,000` em inglês. No texto traduzido, o lugar deles é `%s`, e não `%d`. Ficam sem a separação o dano que pula no mapa e a quantidade no canto do espaço de atalho, que é estreito.
+**Números:** os que podem ficar grandes (preço, dinheiro, quantidade, exp, vida e mana) passam pelo `TmwNumber.text(n)` (`tmwNumber.gd`), que separa o milhar pelo idioma do jogador (o `NumberText` do gdMana; nas falas do servidor, o `formatNumber`, `docs/gdmana.md`, "Tradução por jogador"). No texto traduzido, o lugar deles é `%s`, e não `%d`. Ficam sem a separação o dano que pula no mapa e a quantidade no canto do espaço de atalho, que é estreito.
 
 **Textos:** em inglês no código, pelo `tr()` (as cenas, pela tradução automática), com o português no `locale/pt_BR.po`. O arquivo novo com textos entra no `translations_pot_files` do `project.godot`.
 

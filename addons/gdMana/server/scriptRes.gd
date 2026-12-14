@@ -101,6 +101,12 @@ func lg(female: String, male := '') -> String:
 	var text := female if isFemale or not male else male
 	return ScriptLang.translate(text, player.lang, ScriptLang.FEMALE if isFemale else ScriptLang.MALE)
 
+## format_number do ML: o número com a separação de milhar do idioma do jogador
+## (do que ele lê: sem tradução para o dele, a do inglês). É um texto: %s.
+##   dialog(l("{Elmo}: It costs %s GP.") % formatNumber(1000000))
+func formatNumber(value: int) -> String:
+	return NumberText.format(value, ScriptLang.findLang(player.lang if player else ''))
+
 ## requestlang do Evol: pergunta ao cliente o idioma dele e devolve o mais
 ## parecido entre os do ScriptLang ('' se nenhum serve; no Evol, -1). Não
 ## muda o idioma do jogador: quem decide é o script.

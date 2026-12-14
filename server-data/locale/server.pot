@@ -21,7 +21,7 @@ msgstr ""
 msgid "Breno: I have been following tracks out there. See who has what is yours."
 msgstr ""
 
-#: server-data/npcs/cacador.gd:27 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+#: server-data/npcs/cacador.gd:27 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:91
 msgid "Monster"
 msgstr ""
 
@@ -177,7 +177,7 @@ msgstr ""
 msgid "Egg"
 msgstr ""
 
-#: server-data/npcs/larneSimples.gd:83 server-data/npcs/items/grimoriumVerde.gd:45 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:109
+#: server-data/npcs/larneSimples.gd:83 server-data/npcs/items/grimoriumVerde.gd:45 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:91 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:108
 msgid "Level"
 msgstr ""
 
@@ -446,17 +446,17 @@ msgid "You perfectly cut your {croconut} into two edible parts."
 msgstr ""
 
 #: server-data/npcs/items/elixirSabedoria.gd:21
-msgid "The elixir still holds %d experience. Do you want to drink another one?"
+msgid "The elixir still holds %s experience. Do you want to drink another one?"
 msgstr ""
 
 #: server-data/npcs/items/elixirSabedoria.gd:26
 msgctxt "female"
-msgid "You feel wiser: the experience from monsters is doubled for %d more points."
+msgid "You feel wiser: the experience from monsters is doubled for %s more points."
 msgstr ""
 
 #: server-data/npcs/items/elixirSabedoria.gd:26
 msgctxt "male"
-msgid "You feel wiser: the experience from monsters is doubled for %d more points."
+msgid "You feel wiser: the experience from monsters is doubled for %s more points."
 msgstr ""
 
 #: server-data/npcs/items/elixirSabedoria.gd:36
@@ -471,7 +471,7 @@ msgstr ""
 msgid "Activate"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:45 server-data/npcs/items/grimoriumVerde.gd:76 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:109 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
+#: server-data/npcs/items/grimoriumVerde.gd:45 server-data/npcs/items/grimoriumVerde.gd:76 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:108 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:120
 msgid "Skill"
 msgstr ""
 
@@ -479,7 +479,7 @@ msgstr ""
 msgid "Requires"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:45 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:30
+#: server-data/npcs/items/grimoriumVerde.gd:45 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:29
 msgid "Attributes"
 msgstr ""
 
@@ -491,7 +491,7 @@ msgstr ""
 msgid "You take the monster's shape for a while, and those of its kind won't come after you. Taking too much damage breaks the shape. Say the word with the monster's name."
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:76 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
+#: server-data/npcs/items/grimoriumVerde.gd:76 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:120
 msgid "Word"
 msgstr ""
 
@@ -499,15 +499,15 @@ msgstr ""
 msgid "Effect"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:76 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
+#: server-data/npcs/items/grimoriumVerde.gd:76 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:120
 msgid "Mana"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:76 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
+#: server-data/npcs/items/grimoriumVerde.gd:76 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:120
 msgid "Range (tiles)"
 msgstr ""
 
-#: server-data/npcs/items/grimoriumVerde.gd:76 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:121
+#: server-data/npcs/items/grimoriumVerde.gd:76 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:120
 msgid "Cooldown (s)"
 msgstr ""
 
@@ -519,226 +519,226 @@ msgstr ""
 msgid "Only those who know Vinculum can call what is inside the egg."
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:27
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:26
 msgid "Fred the Guide: What would you like to know more about?"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:29
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:28
 msgid "Combat"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:31
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:30
 msgid "Monsters"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:32
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:31
 msgid "Items"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:33
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:32
 msgid "Controls"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:34
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:33
 msgid "People and quests"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:35
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:34
 msgid "Skills"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:36
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:35
 msgid "Laws"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:36
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:35
 msgid "Fred the Guide: Jaime can help you with them."
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:37
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:36
 msgid "I already know everything!"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:37
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:36
 msgid "Fred the Guide: Have fun!"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:54
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:53
 msgid "Strength"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:54
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:53
 msgid "Agility"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:54
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:53
 msgid "Vitality"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:55
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:54
 msgid "Intelligence"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:55
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:54
 msgid "Dexterity"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:55 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:74
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:54 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:73
 msgid "Luck"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:60
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:59
 msgid "Attribute"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:60 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:67
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:59 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:66
 msgid "You"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:60
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:59
 msgid "Points to raise by 1"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:67
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:66
 msgid "Comes from"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:68
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:67
 msgid "Attack"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:68
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:67
 msgid "Attributes + equipment"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:69
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:68
 msgid "One hit every"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:69
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:68
 msgid "Weapon, agility and dexterity"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:70 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:69 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:91
 msgid "Accuracy"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:70
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:69
 msgid "Level and dexterity"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:72
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:71
 msgid "Critical"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:72
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:71
 msgid "Luck and dexterity"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:73
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:72
 msgid "Dodge"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:73
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:72
 msgid "Level and agility"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:74
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:73
 msgid "Perfect dodge"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:75
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:74
 msgid "Damage reduction"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:75
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:74
 msgid "%d%% and %d"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:75
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:74
 msgid "Clothes and vitality"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:76 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:75 server-data/npcsTmwBr/007_PraiaPorto/fred.gd:91
 msgid "HP"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:76
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:75
 msgid "Level and vitality"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:77
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:76
 msgid "MP"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:77
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:76
 msgid "Level and intelligence"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:92
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:91
 msgid "Behavior"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:95
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:94
 msgid "Plant"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:96
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:95
 msgid "Aggressive"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:97
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:96
 msgid "Calm"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:97
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:96
 msgid "Still"
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:108
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:107
 msgid "You don't have any yet."
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:120
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:119
 msgid "None yet."
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:124
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:123
 msgid "."
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:130
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:129
 msgid "Fred the Guide: I wanted to give you something, but you don't have room for it."
 msgstr ""
 
-#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:133
+#: server-data/npcsTmwBr/007_PraiaPorto/fred.gd:132
 msgid "Fred the Guide: Hey, you've been doing good, let me give you this."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:496
+#: addons/gdMana/server/scriptRes.gd:502
 msgid "Yes."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:496
+#: addons/gdMana/server/scriptRes.gd:502
 msgid "No."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:691
+#: addons/gdMana/server/scriptRes.gd:697
 msgid "ERROR - %s.'%s': %s state %s in %s"
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:692
+#: addons/gdMana/server/scriptRes.gd:698
 msgid "Please contact the staff for technical support."
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:804
+#: addons/gdMana/server/scriptRes.gd:810
 msgid "Item"
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:804
+#: addons/gdMana/server/scriptRes.gd:810
 msgid "Amount"
 msgstr ""
 
-#: addons/gdMana/server/scriptRes.gd:805
+#: addons/gdMana/server/scriptRes.gd:811
 msgid "You have"
 msgstr ""

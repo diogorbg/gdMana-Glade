@@ -233,14 +233,19 @@ func _elixir() -> void:
 	var sim := await p1.simulateItem(ELIXIR)
 	checa(sim.ok and p1.countItem(ELIXIR) == 0, 'o elixir se usa e é gasto')
 	checa(p1.getVar(VAR) == GUARDA, 'guarda %d de exp (%d)' % [GUARDA, p1.getVar(VAR)])
-	checa(_narrou(sim, str(GUARDA)), 'narra ao usar: %s' % sim.transcript)
+	checa(_narrou(sim, ' 1,000 '), 'narra ao usar: %s' % sim.transcript)
 	# com exp guardada, pergunta antes: "não" guarda o item, "sim" soma
 	p1.addItem(ELIXIR)
 	sim = await p1.simulateItem(ELIXIR, [1])
 	checa(sim.ok and p1.countItem(ELIXIR) == 1 and p1.getVar(VAR) == GUARDA, 'recusar outro elixir não gasta')
 	sim = await p1.simulateItem(ELIXIR, [0])
 	checa(sim.ok and p1.countItem(ELIXIR) == 0 and p1.getVar(VAR) == 2 * GUARDA
-		and _narrou(sim, str(2 * GUARDA)), 'outro elixir soma: %d' % p1.getVar(VAR))
+		and _narrou(sim, ' 2,000 '), 'outro elixir soma: %d' % p1.getVar(VAR))
+	p1.addItem(ELIXIR)
+	p1.lang = 'pt_BR'
+	sim = await p1.simulateItem(ELIXIR, [0])
+	checa(_narrou(sim, 'guarda 2.000 de exp') and _narrou(sim, ' 3.000 pontos'), 'em português, com o ponto de milhar: %s' % sim.transcript)
+	p1.lang = ''
 	p1.setVar(VAR, GUARDA)
 	checa(mensagens.p1.is_empty(), 'usar não manda message: %s' % mensagens.p1)
 
@@ -955,7 +960,14 @@ func _revanche() -> void:
 	p1.cell = breno + Vector2i.DOWN
 	p2.cell = p1.cell
 	var sim := await p1.simulate('cacador')
-	checa(sim.ok and _pagina(sim).contains('Furious Tufo') and _pagina(sim).contains('| %d | 180 |' % guarda) and p1.getVar(Revanche.VAR) == antes, 'o Breno diz quem está com o quê')
+	checa(sim.ok and _pagina(sim).contains('Furious Tufo') and _pagina(sim).contains('| %s | 180 |' % DialogChannel.escapeMarkdown(NumberText.format(guarda, 'en'))) and p1.getVar(Revanche.VAR) == antes, 'o Breno diz quem está com o quê')
+	checa(_pagina(sim).contains('| --- | --: | --: |'), 'com os números à direita')
+	p1.setVar(Revanche.VAR, antes.replace(str(guarda), '1234567'))
+	p1.lang = 'pt_BR'
+	sim = await p1.simulate('cacador')
+	checa(_pagina(sim).contains('| 1\\.234\\.567 | 180 |'), 'e, em português, com o ponto de milhar: %s' % _pagina(sim))
+	p1.lang = ''
+	p1.setVar(Revanche.VAR, antes)
 	sim = await p2.simulate('cacador')
 	checa(sim.ok and not _pagina(sim), 'sem revanche, ele não abre a página')
 	p1.cell = aqui
