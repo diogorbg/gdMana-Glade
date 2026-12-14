@@ -92,8 +92,9 @@
 		<sprite gender="female">player_female_base.xml</sprite>
 	</item>
 
-	<!-- Itens de teste do gdMana (ids <= 25, fora do TMW-BR), ainda sem ícone -->
+	<!-- Itens de teste do gdMana (ids <= 25, fora do TMW-BR); os sem image ainda não têm ícone -->
 	<item id="1"
+		image="generic-coinbag.png"
 		name="Gold"
 		description="Accepted in all stores... or almost all! Don't spend it all on sweets!"
 		type="coin"
