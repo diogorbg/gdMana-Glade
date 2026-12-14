@@ -511,7 +511,7 @@ displayName = "Mob007"
 position = Vector2(5216, 1376)
 script = ExtResource("30_spawn")
 mobClass = 1337
-delay1 = 60000
+delay2 = 60000
 npc = NodePath("../Mob007")
 event = &"_onColmeia"
 
@@ -519,7 +519,7 @@ event = &"_onColmeia"
 position = Vector2(3872, 800)
 script = ExtResource("30_spawn")
 mobClass = 1337
-delay1 = 60000
+delay2 = 60000
 npc = NodePath("../Mob007")
 event = &"_onColmeia"
 
@@ -527,7 +527,7 @@ event = &"_onColmeia"
 position = Vector2(5600, 1088)
 script = ExtResource("30_spawn")
 mobClass = 1337
-delay1 = 60000
+delay2 = 60000
 npc = NodePath("../Mob007")
 event = &"_onColmeia"
 
@@ -535,7 +535,7 @@ event = &"_onColmeia"
 position = Vector2(4544, 832)
 script = ExtResource("30_spawn")
 mobClass = 1337
-delay1 = 60000
+delay2 = 60000
 npc = NodePath("../Mob007")
 event = &"_onColmeia"
 
@@ -543,7 +543,7 @@ event = &"_onColmeia"
 position = Vector2(4576, 1792)
 script = ExtResource("30_spawn")
 mobClass = 1337
-delay1 = 60000
+delay2 = 60000
 npc = NodePath("../Mob007")
 event = &"_onColmeia"
 
@@ -551,7 +551,7 @@ event = &"_onColmeia"
 position = Vector2(3456, 1440)
 script = ExtResource("30_spawn")
 mobClass = 1337
-delay1 = 60000
+delay2 = 60000
 npc = NodePath("../Mob007")
 event = &"_onColmeia"
 
@@ -559,7 +559,7 @@ event = &"_onColmeia"
 position = Vector2(5280, 2464)
 script = ExtResource("30_spawn")
 mobClass = 1337
-delay1 = 60000
+delay2 = 60000
 npc = NodePath("../Mob007")
 event = &"_onColmeia"
 
