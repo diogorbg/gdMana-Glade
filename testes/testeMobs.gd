@@ -47,6 +47,7 @@ func _ready() -> void:
 	await _furia()
 	await _revanche()
 	await _copiasDoMapa()
+	await _instancias()
 	print()
 	if falhas.is_empty():
 		print_rich('[color=green]%d verificação(ões) ok[/color]' % verificacoes)
@@ -1110,15 +1111,79 @@ func _copiasDoMapa() -> void:
 	p2.saveMap = ''
 	dados = p2.toData()
 	checa(dados.map == 'vila' and dados.cell == p2.cell, 'sem ele, no mapa público, no mesmo tile: %s %s' % [dados.map, dados.cell])
-	# a cópia deixa de ser da instância (o p2 continua nela)
-	vilaDela.name = 'velha'
-	checa(p2.warp('vila', 5, 5) and p2.get_parent() == vila and p2.warp('007', 58, 77) and p2.get_parent() == map,
-		'sem a instância, os warps são os públicos')
+	checa(p2.warp('vila#', 5, 5) and p2.get_parent() == vila and vista.instanceId == '', "o 'vila#' é o público")
+	checa(p2.warp('007', 58, 77) and p2.get_parent() == map, 'e, de fora dela, o 007 também')
 	p2.world = mundoAntes
 	outro.queue_free()
 	vila.queue_free()
 	vilaDela.queue_free()
 	await get_tree().process_frame
+
+func _instancias() -> void:
+	print('== Instância com dono ==')
+	var vista := WorldView.new()
+	var mundoAntes := p2.world
+	p2.world = vista
+	p2.savePoint('007', 60, 70)
+	var inst := map.createInstance('Praia', ['007'], p2)
+	var copia := map.getMap(inst.mapName('007')) if inst else null
+	checa(copia and copia.instance == inst and copia.instanceId == inst.id and inst.ownerName == 'p2' and copia.get_parent() == map.get_parent(),
+		'createInstance faz a cópia, irmã do público')
+	checa(copia.getNpc('Mob007') != map.getNpc('Mob007') and copia.getNpc('Mob007').map == copia and not copia.mobs.is_empty(),
+		'com os NPCs e os monstros dela')
+	checa(map.findInstance('Praia', p2) == inst and not map.findInstance('Praia', p1) and not map.findInstance('Praia'), 'o findInstance, pelo nome e pelo dono')
+	checa(map.createInstance('Praia', ['007'], p2) == null, 'o dono não tem duas com o mesmo nome')
+	var outra := map.createInstance('Praia', ['007'], p1)
+	checa(outra and outra.id != inst.id, 'outro dono, outra instância (%s e %s)' % [inst.id, outra.id if outra else '?'])
+	outra.destroy()
+	var erros := PackedStringArray()
+	ManaLog.handler = func(msg: String, _aviso: bool) -> void: erros.append(msg)
+	checa(map.createInstance('Nada', ['nada']) == null and map.createInstance('Nada', [inst.mapName('007')]) == null and erros.size() == 2,
+		'só de mapa público carregado %s' % erros)
+	ManaLog.handler = Callable()
+	await get_tree().process_frame
+	checa(outra.isDestroyed and outra.maps().is_empty(), 'a destruída sai')
+
+	checa(p2.warp(inst.mapName('007'), 58, 77) and p2.get_parent() == copia and vista.instanceId == inst.id, 'o dono entra pelo mapName')
+	checa(inst.players() == [p2], 'e está nela')
+	inst.setTimeout(0, 0.2)
+	p2.warp('007#', 58, 77)
+	await get_tree().create_timer(0.1).timeout
+	p2.warp(inst.mapName('007'), 58, 77)
+	await get_tree().create_timer(0.2).timeout
+	checa(not inst.isDestroyed, 'quem volta antes do tempo segura a instância vazia')
+	p2.warp('007#', 58, 77)
+	await get_tree().create_timer(0.3).timeout
+	checa(inst.isDestroyed and not is_instance_valid(copia) and not map.findInstance('Praia', p2), 'vazia pelo tempo, ela acaba')
+
+	print('== O fim da instância ==')
+	inst = map.createInstance('Praia', ['007'], p2)
+	copia = map.getMap(inst.mapName('007'))
+	inst.setTimeout(0.1, 0)
+	p2.warp(inst.mapName('007'), 84, 54) # ao lado da Verônica dela
+	p2.setQuest(Q.mpQuest, 1)
+	p2.setQuest(Q.tvis, 1)
+	p2.setQuest(Q.mobPt, 60)
+	var conversa: Array[SimulatedChannel] = []
+	var conversar := func() -> void: conversa.append(await p2.simulate('veronica', [9], 0.5)) # a resposta ao menu espera
+	conversar.call()
+	await get_tree().process_frame
+	checa(p2.currentNpc and p2.currentNpc.map == copia, 'conversando com um NPC dela')
+	await get_tree().create_timer(0.2).timeout
+	checa(inst.isDestroyed and p2.get_parent() == map and p2.cell == Vector2i(60, 70) and vista.instanceId == '',
+		'no fim do tempo, quem está dentro vai ao ponto de retorno (%s %s)' % [p2.get_parent().name, p2.cell])
+	checa(not p2.currentNpc and not is_instance_valid(copia), 'a conversa acaba e a cópia sai')
+	inst = map.createInstance('Praia', ['007'], p2)
+	p2.warp(inst.mapName('007'), 58, 77)
+	p2.saveMap = ''
+	inst.warpAll('007', 59, 77)
+	checa(p2.get_parent().instance == inst and p2.cell == Vector2i(59, 77), 'o warpAll fica nela')
+	inst.destroy()
+	checa(p2.get_parent() == map and p2.cell == Vector2i(59, 77), 'sem ponto de retorno, vai ao público, no mesmo tile')
+	await get_tree().create_timer(0.5).timeout
+	checa(conversa.size() == 1 and conversa[0].transcript[-1] == '[cancelado]' and not p2.currentNpc,
+		'e a resposta atrasada do menu não volta a ela %s' % [conversa[0].transcript if conversa else []])
+	p2.world = mundoAntes
 
 func _emFuria() -> Mob:
 	for mob: Mob in map.mobs.values():

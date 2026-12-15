@@ -81,6 +81,8 @@ var mapId: String:
 ## A instância desta cópia ('' = o mapa público).
 var instanceId: String:
 	get: return String(name).substr(mapId.length() + 1)
+## A instância desta cópia, se foi o createInstance que a fez (null = o mapa público).
+var instance: MapInstance
 
 var npcs: Dictionary[String, ScriptRes]
 ## NPCs que já rodaram o _onInit, pelo npcId.
@@ -418,6 +420,7 @@ func _onChildEntered(node: Node) -> void:
 	if not p: return
 	_players.append(p)
 	_watchPlayer(p, true)
+	if instance: instance._checkIdle()
 	# quem acaba de entrar no jogo ainda não tem o tile certo (o _ready dele)
 	if p.is_node_ready(): playerEntered.emit(p)
 	else: p.ready.connect(_onPlayerReady.bind(p), CONNECT_ONE_SHOT)
@@ -434,6 +437,7 @@ func _onChildExiting(node: Node) -> void:
 	_watchPlayer(p, false)
 	area.remove(p)
 	playerLeft.emit(p)
+	if instance: instance._checkIdle()
 
 ## Liga (ou desliga) o que os outros do mapa veem do jogador aos sinais dele.
 func _watchPlayer(p: PlayerServer, on: bool) -> void:
@@ -548,15 +552,51 @@ func landingCell(cell: Vector2i) -> Vector2i:
 
 ## O mapa carregado [param id] (um irmão deste com esse nome), ou null. Numa
 ## instância, o id sem '#' é o da cópia dela, se houver (o pc_setpos do Hercules);
-## senão, o público. Com '#', a cópia dita.
+## senão, o público. Com '#', a cópia dita, e só com o '#' no fim, o público.
 func getMap(id: String) -> Map:
-	if id == name or id == mapId: return self
+	var public := id.ends_with(INSTANCE_MARK)
+	if public: id = id.trim_suffix(INSTANCE_MARK)
+	if id == name or (id == mapId and not public): return self
 	# um id com '/' ou '..' não é nome de nó: não sai procurando pela árvore
 	if not id or id.validate_node_name() != id or not get_parent(): return null
-	if instanceId and not id.contains(INSTANCE_MARK):
+	if instanceId and not public and not id.contains(INSTANCE_MARK):
 		var own := get_parent().get_node_or_null(id + INSTANCE_MARK + instanceId) as Map
 		if own: return own
 	return get_parent().get_node_or_null(id) as Map
+
+## instance_create, instance_attachmap e instance_init do Hercules: cria a
+## instância [param instanceName], com uma cópia de cada mapa público de
+## [param mapIds], irmã deste e feita da mesma cena. Nas cópias, os NPCs rodam o
+## _onInit e os spawns criam os monstros, como num mapa novo. Com [param owner],
+## ela é dele: se ele já tem uma com esse nome, devolve null (ver findInstance).
+##   var inst := map.createInstance('Pousada', ['003-9'], player)
+func createInstance(instanceName: String, mapIds: Array[String], owner: PlayerServer = null) -> MapInstance:
+	if owner and findInstance(instanceName, owner): return null
+	var scenes: Array[PackedScene] = []
+	for id in mapIds:
+		var public := getMap(id + INSTANCE_MARK)
+		if not public or public.instanceId or not public.scene_file_path:
+			_scriptError("createInstance: '%s' não é um mapa público carregado de uma cena" % id)
+			return null
+		scenes.append(load(public.scene_file_path))
+	if scenes.is_empty():
+		_scriptError('createInstance: a instância precisa de um mapa')
+		return null
+	var inst := MapInstance.new(instanceName, owner.playerName if owner else '', get_parent())
+	for i in scenes.size():
+		var copy := scenes[i].instantiate() as Map
+		copy.name = inst.mapName(mapIds[i])
+		copy.instance = inst
+		get_parent().add_child(copy)
+	return inst
+
+## A instância [param instanceName] de [param owner] (sem ele, a sem dono), ou null.
+func findInstance(instanceName: String, owner: PlayerServer = null) -> MapInstance:
+	var ownerName := owner.playerName if owner else ''
+	for node in get_parent().get_children() if get_parent() else [self]:
+		var inst := (node as Map).instance if node is Map else null
+		if inst and not inst.isDestroyed and inst.name == instanceName and inst.ownerName == ownerName: return inst
+	return null
 
 ## Área de `size` tiles em volta do tile `cell`, como no eAthena: 1 = só o
 ## tile, 5 = dois para cada lado; num tamanho par, sobra um a mais para a

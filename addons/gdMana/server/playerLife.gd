@@ -15,8 +15,8 @@ var point := MapGrid.centerOf(Vector2i.ZERO)
 var velocity := Vector2.ZERO
 var angle := 90
 ## O ponto de retorno (o save_point do eAthena): o mapa (o nome do nó Map) e
-## o tile para onde o jogador volta no respawn() e no warp('SavePoint'). Muda
-## pelo savePoint(). Vazio = o respawn deixa o jogador onde está.
+## o tile para onde o jogador volta no respawn() e no warp('SavePoint'), sempre
+## no mapa público. Muda pelo savePoint(). Vazio = o respawn deixa o jogador onde está.
 @export var saveMap := ''
 @export var saveCell := Vector2i.ZERO
 ## O mapa (o nome do nó Map) em que o jogador estava quando foi salvo: quem
@@ -121,7 +121,7 @@ func respawn() -> bool:
 	hp = maxi(maxHp / 2, 1)
 	debugVar('%s reviveu (hp %d/%d).' % [playerName, hp, maxHp])
 	respawned.emit()
-	if saveMap and warp(saveMap, saveCell.x, saveCell.y):
+	if saveMap and warp('SavePoint', 0, 0):
 		return true
 	_setInvincible()
 	return not saveMap
@@ -300,8 +300,8 @@ func stand() -> void:
 ## Como no eAthena, o script continua depois do warp, e a conversa também:
 ## a próxima fala aparece no mapa novo. Trocando de mapa, as cópias dos outros
 ## NPCs são esquecidas (a próxima conversa com eles roda _onStart de novo).
-## O mapa "SavePoint" (ou "Save") leva ao ponto de retorno (saveMap, saveCell;
-## o x e o y são ignorados), e o "Random", a um tile livre sorteado do mapa
+## O mapa "SavePoint" (ou "Save") leva ao ponto de retorno (saveMap, saveCell,
+## no mapa público; o x e o y são ignorados), e o "Random", a um tile livre sorteado do mapa
 ## atual (o pc_randomwarp; sem o Map.grid, não sai do lugar e devolve false).
 ## Como o pc_setpos, o destino em parede, fora do mapa ou o (0, 0) vira um tile
 ## livre sorteado do mapa de destino (Map.landingCell).
@@ -312,7 +312,7 @@ func warp(mapId: String, x: int, y: int) -> bool:
 		if not saveMap:
 			_error('warp: %s não tem ponto de retorno (saveMap).' % playerName)
 			return false
-		return warp(saveMap, saveCell.x, saveCell.y)
+		return warp(saveMap + Map.INSTANCE_MARK, saveCell.x, saveCell.y)
 	var from := get_parent() as Map
 	if mapId == 'Random':
 		var free := from.randomFreeCell() if from else MapGrid.NO_CELL

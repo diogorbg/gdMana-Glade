@@ -301,13 +301,14 @@ OnTouch:                         // jogador pisou na área 2x2
 
 | Comando | O que faz | gdMana |
 |---|---|---|
-| `instance_create("nome", dono)` | cria uma instância | ⭐ |
-| `instance_attachmap("mapa", id)` | copia um mapa para a instância (com NPCs) | ⭐ instanciar a cena do mapa |
-| `instance_init`, `instance_destroy`, `instance_set_timeout` | ciclo de vida | ⭐ |
-| `instance_mapname`, `instance_npcname`, `instance_id`, `has_instance` | nomes e consulta | ⭐ |
-| `isinstance`, `instanceowner` (Evol) | idem | ⭐ |
+| `instance_create("nome", dono)` | cria uma instância | ✅ (`map.createInstance`, dono jogador) |
+| `instance_attachmap("mapa", id)` | copia um mapa para a instância (com NPCs) | ✅ (os `mapIds` do `createInstance`) |
+| `instance_init`, `instance_destroy`, `instance_set_timeout` | ciclo de vida | ✅ (`createInstance`, `inst.destroy`, `inst.setTimeout`) |
+| `instance_mapname`, `instance_id`, `instance_warpall` | nomes e consulta | ✅ (`inst.mapName`, `map.instanceId`, `inst.warpAll`) |
+| `instance_npcname`, `has_instance` | idem | ⭐ |
+| `isinstance`, `instanceowner` (Evol) | idem | `instanceowner`: ✅ (`inst.ownerName`) |
 
-Na Godot, cada instância seria uma cópia da subárvore do mapa (só existe uma `SceneTree` por processo).
+Na Godot, cada instância é uma cópia da cena do mapa, irmã do público (`docs/gdmana.md`, "Mapa, warp e toque", Instâncias).
 
 ## Utilidades
 

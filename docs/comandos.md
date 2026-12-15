@@ -74,7 +74,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `map.disableNpc(id)` / `map.enableNpc(id)` | Desliga / liga o NPC (o `visible` do `ScriptNode`). Desligado, não começa conversa; ligar pela primeira vez roda o `_onInit()`. | `disablenpc` / `enablenpc` |
 | `npcTalk('texto')` / `npcTalk('texto', 'miraj')` | O NPC (este ou outro do mapa) fala sobre a cabeça, para quem está perto, sem abrir a caixa (`docs/gdmana.md`, "API de diálogo"). | `npctalk` |
 | `map.players()` | Jogadores no mapa (`players().size()` conta). | `getmapusers` |
-| `player.warp('007-4', x, y)` | Leva o jogador ao tile (x, y) do mapa (o id do `Map`, que pode ser o atual; numa instância, a cópia dela, se houver). O script e a conversa continuam. Devolve `false` se o mapa não está carregado. `'SavePoint'` (ou `'Save'`) leva ao ponto de retorno, e `'Random'`, a um tile livre sorteado do mapa atual. Destino em parede, fora do mapa ou o (0, 0) vira um tile livre sorteado (precisa do `grid` do `Map`). Quem chega fica 5 s invencível. | `warp` |
+| `player.warp('007-4', x, y)` | Leva o jogador ao tile (x, y) do mapa (o id do `Map`, que pode ser o atual; numa instância, a cópia dela, se houver). `'007-4#'` é o público, mesmo de dentro da cópia. O script e a conversa continuam. Devolve `false` se o mapa não está carregado. `'SavePoint'` (ou `'Save'`) leva ao ponto de retorno, no mapa público, e `'Random'`, a um tile livre sorteado do mapa atual. Destino em parede, fora do mapa ou o (0, 0) vira um tile livre sorteado (precisa do `grid` do `Map`). Quem chega fica 5 s invencível. | `warp` |
 | Nó `MobSpawnNode` no mapa (`mobClass`, `amount`, `size`, `delay1`, `delay2`) | Spawn de monstros (`docs/combate.md`). | `monster` dos `_mobs.txt` |
 | `npc` + `event` no `MobSpawnNode`: `func _onColmeia(mob: Mob)` | Evento de morte: a função do NPC roda na cópia de quem matou e recebe o `Mob` (`docs/combate.md`, "Monstros nos scripts"). | `Mob007::On1337_1` |
 | `map.monster(x, y, classe, n, _onKill)` / `map.areaMonster(x0, y0, x1, y1, classe, n, _onKill)` | Monstros que não renascem; o evento (opcional) é uma função do script, com ou sem `.bind`. | `monster` / `areamonster` |
@@ -83,6 +83,11 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `map.mobCount(_onKill)` | Os vivos com o evento. Sem o -1 do eAthena: o morto não conta, nem no evento dele. | `mobcount` |
 | `player.message('texto')` | Aviso só para o jogador (sinal `messaged`). | `message strcharinfo(0), ...` |
 | Nó `WarpNode` no mapa (`destMap`, `destCell`, `size`) | Warp de tile: quem entra na área andando vai para o destino. `size` é o `xs,ys` + 2 (`-1,-1` = 1x1). | `warp` dos `_warps.txt` |
+| `map.createInstance('Nome', ['007-4'], player)` | Cria a instância (`MapInstance`) com uma cópia de cada mapa, que já roda os `_onInit` e os spawns. Com o dono, `null` se ele já tem uma com esse nome (`docs/gdmana.md`, "Mapa, warp e toque", Instâncias). | `instance_create` + `instance_attachmap` + `instance_init` |
+| `inst.destroy()` | Acaba com ela: quem está dentro vai ao ponto de retorno (sem ele, ao público, no mesmo tile), e a conversa com um NPC dela acaba. | `instance_destroy` |
+| `inst.setTimeout(vida, vazia)` | Ela acaba `vida` segundos depois, ou depois de `vazia` segundos sem ninguém dentro (0 = sem limite). | `instance_set_timeout` |
+| `inst.mapName('007-4')` / `inst.id` / `inst.ownerName` | O id da cópia (`'007-4#12'`), para o warp de quem está fora / o da instância / o `playerName` do dono. | `instance_mapname` / `instance_id` / `instanceowner` (Evol) |
+| `inst.warpAll('007-4', x, y)` | Leva todos de dentro ao tile (na cópia dela, se houver). | `instance_warpall` |
 | `error(msg)` | Erro com arquivo e linha do script do NPC (pelo `ManaLog`, `docs/gdmana.md`, "Erros"). | `consolemes`, `debugmes` |
 
 ## Exclusivos do gdMana
@@ -133,6 +138,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `player.chat(canal, 'texto')`; sinais `chatted`/`chatFailed`; `Registry.chatChannels`; `map.allPlayers()` | O jogador fala a quem está perto (`''`), a todos (`'#world'`) ou a um só (`'@Nome'`) (`docs/gdmana.md`, "Chat") / os jogadores de todos os mapas. |
 | `player.equipChanged(item, pos, equipado)` / `player.equipment` | Sinal do equipamento (equipar, tirar, ou o `delItem` do último item equipado), para o cliente trocar o sprite / o item de cada posição (um bit de `ItemRes.Loc` por chave). |
 | `map.mapId` / `map.instanceId` | O id do mapa, o mesmo em todas as cópias / o da instância (`''` = o mapa público). |
+| `map.instance` / `map.findInstance('Nome', player)` / `inst.maps()`, `inst.players()`, `inst.isDestroyed` | A instância da cópia (`null` = o mapa público) / a de nome dito e daquele dono (sem ele, a sem dono) / as cópias e os jogadores dentro delas, e se ela acabou. |
 | `map.getMap(id)` / `map.touchAt(cell)` | O mapa carregado `id` (um irmão do `Map`; numa instância, a cópia dela, se houver) / o warp ou NPC de área que cobre o tile (se as áreas se sobrepõem, vale o primeiro filho). |
 | `map.grid` (`MapGrid`) / `map.isWall(cell)` / `map.findPath(de, para)` | As paredes do mapa (o `.gat` do eAthena; no TMW-BR, salvas pelo `bakeTmx.gd` em `server-data/maps/`) / se o tile é parede ou fora do mapa / o caminho tile a tile desviando delas (o mesmo do cliente). |
 | `map.randomFreeCell()` / `map.landingCell(cell)` | Um tile livre sorteado (o `pc_randomwarp`) / onde quem chega ao tile fica de fato (o `pc_setpos`: parede, fora do mapa ou (0, 0) = sorteado). |
