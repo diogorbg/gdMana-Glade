@@ -365,7 +365,7 @@
 		weight="1"/>
 	<item id="530"
 		image="weapon-bow-shortbow.png"
-		name="Arco de curto alcançe"
+		name="Arco de Curto Alcance"
 		description="Um arco para pequenas distâncias."
 		level="20"
 		attack="50"
@@ -500,7 +500,7 @@
 	</item>
 	<item id="575"
 		image="weapon-bow-desertbow.png"
-		name="Arco do deserto"
+		name="Arco do Deserto"
 		description="Um arco curto, típico do lendário povo do deserto."
 		level="45"
 		attack="100"
@@ -557,7 +557,7 @@
 	</item>
 	<item id="611"
 		image="generic-whitefur.png"
-		name="Pêlo Branco"
+		name="Pelo Branco"
 		description="Um tufo de Pêlo Branco de Tufo."
 		type="generic"
 		weight="8"/>
@@ -585,7 +585,7 @@
 	</item>
 	<item id="632"
 		image="armor-legs-skirt.png|W:#A4B2B2,FFFFFF"
-		name="Saia de Algodão ♀"
+		name="Saia de Algodão"
 		description="Uma saia feita de algodão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -778,7 +778,7 @@
 		weight="5"/>
 	<item id="701"
 		image="generic-powder.png"
-		name="Pilha de cinzas"
+		name="Pilha de Cinzas"
 		description="Um monte de cinzas."
 		type="generic"
 		weight="5"/>
@@ -891,7 +891,7 @@
 		weight="10"/>
 	<item id="1198"
 		image="generic-spectral-orb.png|R:#FF6600,FF9933,FFFF33"
-		name="Alma de Jack O"
+		name="Alma de JackO"
 		description="A alma de um Jack O."
 		type="generic"
 		weight="1"/>
@@ -1455,7 +1455,7 @@
 	</item>
 	<item id="2100"
 		image="armor-legs-skirt.png|W:#580000,A40000,C02020,ff6060"
-		name="Saia Vermelha de Algodão ♀"
+		name="Saia Vermelha de Algodão"
 		description="Uma saia feita de algodão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -1465,7 +1465,7 @@
 	</item>
 	<item id="2101"
 		image="armor-legs-skirt.png|W:#115511,22aa22,99dd99"
-		name="Saia Verde de Algodão ♀"
+		name="Saia Verde de Algodão"
 		description="Uma saia feita de algodão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -1475,7 +1475,7 @@
 	</item>
 	<item id="2102"
 		image="armor-legs-skirt.png|W:#222255,6666ff"
-		name="Saia Azul Escura de Algodão ♀"
+		name="Saia Azul Escura de Algodão"
 		description="Uma saia feita de algodão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -1485,7 +1485,7 @@
 	</item>
 	<item id="2103"
 		image="armor-legs-skirt.png|W:#846211,dab333,fffb93,ffffff"
-		name="Saia Amarela de Algodão ♀"
+		name="Saia Amarela de Algodão"
 		description="Uma saia feita de algodão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -1495,7 +1495,7 @@
 	</item>
 	<item id="2104"
 		image="armor-legs-skirt.png|W:#16486e,498ec5,e4f2fc"
-		name="Saia Azul Clara de Algodão ♀"
+		name="Saia Azul Clara de Algodão"
 		description="Uma saia feita de algodão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -1505,7 +1505,7 @@
 	</item>
 	<item id="2105"
 		image="armor-legs-skirt.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
-		name="Saia Rosa de Algodão ♀"
+		name="Saia Rosa de Algodão"
 		description="Uma saia feita de algodão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -1515,7 +1515,7 @@
 	</item>
 	<item id="2106"
 		image="armor-legs-skirt.png|W:#111111,222222,333333,444444,555555,aaaaaa"
-		name="Saia Preta de Algodão ♀"
+		name="Saia Preta de Algodão"
 		description="Uma saia feita de algodão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -1525,7 +1525,7 @@
 	</item>
 	<item id="2107"
 		image="armor-legs-skirt.png|W:#80280f,b04810,ef681f,ffb830"
-		name="Saia Laranja de Algodão ♀"
+		name="Saia Laranja de Algodão"
 		description="Uma saia feita de algodão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -1535,7 +1535,7 @@
 	</item>
 	<item id="2108"
 		image="armor-legs-skirt.png|W:#4f0a76,8010c0,d699f7"
-		name="Saia Roxa de Algodão ♀"
+		name="Saia Roxa de Algodão"
 		description="Uma saia feita de algodão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -1545,7 +1545,7 @@
 	</item>
 	<item id="2109"
 		image="armor-legs-skirt.png|W:#104010,208020,30c030"
-		name="Saia Verde Escura de Algodão ♀"
+		name="Saia Verde Escura de Algodão"
 		description="Uma saia feita de algodão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -2145,7 +2145,7 @@
 	</item>
 	<item id="2170"
 		image="armor-legs-skirt-mini.png|W:#580000,a40000,c02020,ff6060"
-		name="Mini Saia Vermelha de Algodão ♀"
+		name="Minisaia Vermelha"
 		description="Uma saia curta para dias quentes de verão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -2156,7 +2156,7 @@
 	</item>
 	<item id="2171"
 		image="armor-legs-skirt-mini.png|W:#115511,22aa22,99dd99"
-		name="Mini Saia Verde de Algodão ♀"
+		name="Minisaia Verde"
 		description="Uma saia curta para dias quentes de verão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -2167,7 +2167,7 @@
 	</item>
 	<item id="2172"
 		image="armor-legs-skirt-mini.png|W:#222255,6666ff"
-		name="Mini Saia Azul Escura de Algodão ♀"
+		name="Minisaia Azul Escura"
 		description="Uma saia curta para dias quentes de verão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -2178,7 +2178,7 @@
 	</item>
 	<item id="2173"
 		image="armor-legs-skirt-mini.png|W:#846211,dab333,fffb93,ffffff"
-		name="Mini Saia Amarela de Algodão ♀"
+		name="Minisaia Amarela"
 		description="Uma saia curta para dias quentes de verão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -2189,7 +2189,7 @@
 	</item>
 	<item id="2174"
 		image="armor-legs-skirt-mini.png|W:#16486e,498ec5,e4f2fc"
-		name="Mini Saia Azul Clara de Algodão ♀"
+		name="Minisaia Azul Clara"
 		description="Uma saia curta para dias quentes de verão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -2200,7 +2200,7 @@
 	</item>
 	<item id="2175"
 		image="armor-legs-skirt-mini.png|W:#56002f,930050,fe70bd,feb7de,ffffff"
-	   name="Mini Saia Rosa de Algodão ♀"
+	   name="Minisaia Rosa"
 		description="Uma saia curta para dias quentes de verão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -2211,7 +2211,7 @@
 	</item>
 	<item id="2176"
 		image="armor-legs-skirt-mini.png|W:#111111,222222,333333,444444,555555,aaaaaa"
-		name="Mini Saia Preta de Algodão ♀"
+		name="Minisaia Preta"
 		description="Uma saia curta para dias quentes de verão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -2222,7 +2222,7 @@
 	</item>
 	<item id="2177"
 		image="armor-legs-skirt-mini.png|W:#80280f,b04810,ef681f,ffb830"
-		name="Mini Saia Laranja de Algodão ♀"
+		name="Minisaia Laranja"
 		description="Uma saia curta para dias quentes de verão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -2233,7 +2233,7 @@
 	</item>
 	<item id="2178"
 		image="armor-legs-skirt-mini.png|W:#4f0a76,8010c0,d699f7"
-		name="Mini Saia Roxa de Algodão ♀"
+		name="Minisaia Roxa"
 		description="Uma saia curta para dias quentes de verão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -2244,7 +2244,7 @@
 	</item>
 	<item id="2179"
 		image="armor-legs-skirt-mini.png|W:#104010,208020,30c030"
-		name="Mini Saia Verde Escura de Algodão ♀"
+		name="Minisaia Verde Escura"
 		description="Uma saia curta para dias quentes de verão."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -2471,7 +2471,7 @@
 		weight="0"/>
 	<item id="3023"
 		image="generic-frasco-vazio.png"
-		name="Frasco de Poção Vazio"
+		name="Frasco Vazio"
 		description="Frasco vazio usado para guardar poções."
 		type="generic"
 		weight="10"/>
@@ -2541,7 +2541,7 @@
 	</item>
 	<item id="3048"
 		image="armor-legs-skirt-mini.png|W:#A4B2B2,FFFFFF"
-		name="Mini Saia de Algodão ♀"
+		name="Minisaia"
 		description="Uma mini saia feita de linhas de algodao."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -2551,7 +2551,7 @@
 	</item>
 	<item id="3051"
 		image="espada-aprendiz.png"
-		name="Espada de Aprendizes"
+		name="Espada Aprendiz"
 		description="Espada de madeira usada para treinos."
 		level="5"
 		attack="20"
@@ -2596,7 +2596,7 @@
 		weight="1"/>
 	<item id="3090"
 		image="generic-pedra.png"
-		name="Lasca de rocha"
+		name="Lasca de Rocha"
 		description="Um pequeno pedaço de rocha que emana uma estranha energia."
 		type="quest"
 		weight="0"/>
@@ -2614,7 +2614,7 @@
 	</item>
 	<item id="3101"
 		image="armor-chest-valentine-dress.png|R:#888888,aaaaaa,dddddd"
-		name="Vestido Branco ♀"
+		name="Vestido Branco"
 		description="Vestido Branco muito usado em Casamentos."
 		defense="2"
 		effect="Só para personagens femininas."
@@ -2667,7 +2667,7 @@
 	/>
 	<item id="3168"
 		image="generic-mouse-tooth.png"
-		name="Dente de Rato"
+		name="Dentes de Rato"
 		description="O dente arrancado de um rato."
 		type="generic"
 		weight="2"
@@ -2731,7 +2731,7 @@
 	/>
 	<item id="3222"
 		image="armor-head-veu-noiva.png"
-		name="Véu de Noiva ♀"
+		name="Veu de Noiva"
 		description="Véu composto de um tecido muito leve e delicado, e uma coroa de belas rosas. Muito usado por noivas no dia do casamento."
 		defense="5"
 		mattack="5"

@@ -370,13 +370,13 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 3029	roloMacarrao	Rolo de Macarrão	4	50	25	300		10	30		1		2	2	1	1	1		
 3030	facao	Facão	4	100	50	350			28		1		2	2	1	15	1		
 3032	cuteloAfiado	Cutelo Afiado	4	150	75	500			46		1		2	2	1	25	1		
-3035	cartolaCetim	cartolaCetim	5	2500	1250	10				1		2	2	256		0	0		
+3035	cartolaCetim	Cartola de Cetim	5	2500	1250	10				1		2	2	256		0	0		
 3048	miniSaiaAlgodao	Minisaia	5	1200	600	20				2			0	1		1	0		
 3051	espadaAprendiz	Espada Aprendiz	4	4000	2000	150			20		1		2	2	1	5	1		
 3052	espadaCavaleiroLider	Espada Cavaleiro Lider	4	7000	3500	350			55		1		2	2	1	30	1		
-3075	castanhaPara	castanhaPara	0	60	30	1							2			0		itemHeal(15, 0)	
-3076	amendoim	amendoim	0	60	30	1							2			0		itemHeal(15, 0)	
-3077	castanhaCaju	castanhaCaju	0	60	30	1							2			0		itemHeal(15, 0)	
+3075	castanhaPara	Castanha do Pará	0	60	30	1							2			0		itemHeal(15, 0)	
+3076	amendoim	Amendoim	0	60	30	1							2			0		itemHeal(15, 0)	
+3077	castanhaCaju	Castanha de Caju	0	60	30	1							2			0		itemHeal(15, 0)	
 3090	lascaRocha	Lasca de Rocha	21	1	1	0							2			0			
 3091	bastaoMadeira	Bastão de Madeira	4	6000	3000	100			37	0	1	0	2	34	0	20	10		
 3101	vestidoBranco	Vestido Branco	5	8000	4000	10			0	2	0	0	0	512	0	0	0		
@@ -396,7 +396,7 @@ id	key	name	type	price	sell	weight	stack	trade	atk	def	range	mbonus	gender	loc	w
 3212	grimoriumBranco	Grimorium Branco	0	50000	10	1							2			0			
 3217	corda	Corda	21	500	250	0													
 3222	veuNoiva	Veu de Noiva	5	50000	20000	200				5		5	0	256		0	0		
-3223	gorroSono	gorroSono	5	500	250	20				1		2	2	256		0	0		
+3223	gorroSono	Gorro do Sono	5	500	250	20				1		2	2	256		0	0		
 3267	calcaAlgodao	Calça de Algodão	5	1000	500	15				2			2	1		1	0		
 3418	flechaEnvenenada	Flecha (Envenenada)	10	10	3	1			75	0	0		2	32768					
 3419	flechaFerroEnvenenada	Flecha de Ferro (Envenenada)	10	15	5	1			100	0	0		2	32768					
