@@ -127,25 +127,29 @@ func respawn() -> bool:
 	return not saveMap
 
 ## savepoint do eAthena: guarda o ponto de retorno (saveMap, saveCell), o
-## tile (x, y) do mapa `mapId` (o nome do nó Map). Como lá, não confere se o
-## mapa existe: quem confere é o warp, na hora de voltar.
+## tile (x, y) do mapa `mapId` (o id do Map, sem a instância: o ponto numa
+## instância é o do mapa dela). Como lá, não confere se o mapa existe: quem
+## confere é o warp, na hora de voltar.
 func savePoint(mapId: String, x: int, y: int) -> void:
-	saveMap = mapId
+	saveMap = mapId.get_slice(Map.INSTANCE_MARK, 0)
 	saveCell = Vector2i(x, y)
 	debugVar('%s: ponto de retorno %s (%d, %d)' % [playerName, mapId, x, y])
 
-## O mapa, o tile e o ponto de retorno (ver PlayerBase.toData). Como o
-## pc_makesavestatus, o morto é salvo já revivido (a vida do respawn), no
-## ponto de retorno: ele volta vivo, sem o aviso de morte.
+## O mapa (o id, sem a instância), o tile e o ponto de retorno (ver
+## PlayerBase.toData). Como o pc_makesavestatus, o morto é salvo já revivido (a
+## vida do respawn), no ponto de retorno: ele volta vivo, sem o aviso de morte.
+## Quem está numa instância também é salvo no ponto de retorno: ela não dura
+## até ele voltar.
 func toData() -> Dictionary:
 	var data := super()
 	var map := get_parent() as Map
-	data.merge({map = String(map.name) if map else loadedMap, cell = cell,
+	data.merge({map = map.mapId if map else loadedMap, cell = cell,
 		saveMap = saveMap, saveCell = saveCell})
 	if isDead():
 		@warning_ignore("integer_division")
 		data.hp = maxi(maxHp / 2, 1)
-		if saveMap: data.merge({map = saveMap, cell = saveCell}, true)
+	if saveMap and (isDead() or (map and map.instanceId)):
+		data.merge({map = saveMap, cell = saveCell}, true)
 	return data
 
 func fromData(data: Dictionary) -> bool:
@@ -288,10 +292,10 @@ func stand() -> void:
 
 # --- Warp -----------------------------------------------------------------
 
-## warp do eAthena: leva o jogador ao tile (x, y) do mapa `mapId` (o nome do
-## nó Map, ex.: '007-4'), que pode ser o atual. Os mapas carregados são os
-## irmãos do mapa do jogador (Map.getMap). Devolve false se o mapa não está
-## carregado (o jogador fica onde está).
+## warp do eAthena: leva o jogador ao tile (x, y) do mapa `mapId` (ex.: '007-4'),
+## que pode ser o atual. Os mapas carregados são os irmãos do mapa do jogador
+## (Map.getMap): numa instância, vale a cópia dela, se houver. Devolve false se
+## o mapa não está carregado (o jogador fica onde está).
 ##
 ## Como no eAthena, o script continua depois do warp, e a conversa também:
 ## a próxima fala aparece no mapa novo. Trocando de mapa, as cópias dos outros

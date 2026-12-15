@@ -43,6 +43,8 @@ signal playerRespawned(playerName: String)
 signal playerTransformChanged(playerName: String, mobClass: int)
 
 var mapId := ''
+## A cópia do mapa ('' = a pública; WorldChannel.showMap).
+var instanceId := ''
 ## Os NPCs com aparência, pelo id: {id, name, sprite, cell, enabled}.
 var npcs: Dictionary[String, Dictionary] = {}
 # Dos monstros, dos itens e dos jogadores, só os que estão perto.
@@ -61,8 +63,9 @@ var floorItems: Dictionary[int, Dictionary] = {}
 var players: Dictionary[String, Dictionary] = {}
 
 func showMap(newMapId: String, cell: Vector2i, npcList: Array[Dictionary], mobList: Array[Dictionary],
-		floorItemList: Array[Dictionary], playerList: Array[Dictionary]) -> void:
+		floorItemList: Array[Dictionary], playerList: Array[Dictionary], newInstanceId := '') -> void:
 	mapId = newMapId
+	instanceId = newInstanceId
 	npcs.clear()
 	for info in npcList: npcs[info.id] = info.duplicate()
 	mobs.clear()

@@ -62,15 +62,16 @@ class SessaoFalsa extends PlayerSession:
 		entered.emit()
 		ir('007', INICIO)
 
-	func ir(paraMapa: String, paraTile: Vector2i) -> void:
+	## Numa [param instancia], o mapa tem um monstro só dela (o id 2).
+	func ir(paraMapa: String, paraTile: Vector2i, instancia := '') -> void:
 		mapa = paraMapa
 		tile = paraTile
 		var npcs: Array[Dictionary] = [{'id': 'npc', 'name': 'NPC falso', 'sprite': 102, 'cell': tile + Vector2i(-5, 0), 'enabled': true}]
 		var mobs: Array[Dictionary] = []
-		if mapa == '007':
-			mobs.append({'id': 1, 'mobClass': VERME, 'cell': tile + Vector2i(4, 0), 'speed': 400,
+		if mapa == '007' or instancia:
+			mobs.append({'id': 2 if instancia else 1, 'mobClass': VERME, 'cell': tile + Vector2i(4, 0), 'speed': 400,
 					'path': [] as Array[Vector2i], 'aggressive': false})
-		mundo.showMap(mapa, tile, npcs, mobs, [] as Array[Dictionary], [] as Array[Dictionary])
+		mundo.showMap(mapa, tile, npcs, mobs, [] as Array[Dictionary], [] as Array[Dictionary], instancia)
 
 	func moveTo(cell: Vector2i) -> void: tile = cell
 
@@ -379,6 +380,19 @@ func _ready() -> void:
 	var destino := sessao.tile + Vector2i(0, 2)
 	c.walkTo(destino)
 	checa(await ate(func() -> bool: return sessao.tile == destino), 'onde ele anda')
+	var trocas := [0]
+	var contar := func() -> void: trocas[0] += 1
+	cliente.mapLoaded.connect(contar)
+	sessao.ir('007-4', sessao.tile, '1')
+	checa(await ate(func() -> bool: return cliente.world.instanceId == '1' and c.isFree()) and cliente.world.mobs.keys() == [2] and trocas[0] == 1,
+		'o mesmo mapa em outra cópia troca a tela, com os seres de lá: %s' % [cliente.world.mobs.keys()])
+	sessao.ir('007-4', sessao.tile, '1')
+	await quadros(5)
+	checa(trocas[0] == 1 and cliente.world.mobs.keys() == [2], 'e o warp dentro da cópia não troca')
+	sessao.ir('007-4', sessao.tile)
+	checa(await ate(func() -> bool: return cliente.world.instanceId == '' and c.isFree()) and cliente.world.mobs.is_empty() and trocas[0] == 2,
+		'a volta ao mapa público também troca')
+	cliente.mapLoaded.disconnect(contar)
 
 	await _janelasSalvas()
 

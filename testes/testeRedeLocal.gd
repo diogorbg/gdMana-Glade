@@ -433,7 +433,7 @@ func _pedidos(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 ## O que a vista `b` tem de diferente da `a` (os jogadores, à parte: cada um não vê a si mesmo).
 func _diferencasDoMapa(a: WorldView, b: WorldView) -> PackedStringArray:
 	var out := PackedStringArray()
-	for campo: String in ['mapId', 'npcs', 'mobs', 'floorItems']:
+	for campo: String in ['mapId', 'instanceId', 'npcs', 'mobs', 'floorItems']:
 		if a.get(campo) != b.get(campo): out.append('%s: %s e %s' % [campo, a.get(campo), b.get(campo)])
 	return out
 
@@ -600,6 +600,14 @@ func _mundo(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	cliente.mundo.world = vista
 	jogador.warp('mapa', 3, 3)
 	checa(await ate(func() -> bool: return vista.mapId == 'mapa'), 'de volta')
+	var copia := Map.new()
+	copia.name = 'vila#7'
+	servidor.add_child(copia)
+	jogador.warp('vila#7', 2, 2)
+	checa(await ate(func() -> bool: return vista.mapId == 'vila' and vista.instanceId == '7'), 'a cópia do mapa chega com o id do mapa e o da instância')
+	jogador.warp('mapa', 3, 3)
+	checa(await ate(func() -> bool: return vista.mapId == 'mapa' and vista.instanceId == ''), 'e a volta, sem instância')
+	copia.queue_free()
 
 
 ## O chat: a Bia, no servidor e sem rede, conversa com o cliente.

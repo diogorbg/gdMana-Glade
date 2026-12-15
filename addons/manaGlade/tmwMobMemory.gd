@@ -216,7 +216,7 @@ func _onMobHitPlayer(mobId: int, playerName: String, damage: int, _hit: WorldCha
 	if temper > estimate.temper:
 		estimate.temper = temper
 		_dirty = true
-	var mob: TmwMob = _world.mobs.get(mobId) if _world.mapId == _view.mapId else null
+	var mob: TmwMob = _world.mobs.get(mobId) if _world.isCurrent() else null
 	# andando, o monstro da tela ainda não chegou ao tile dele no servidor
 	if mob and not mob.isWalking():
 		var distance := MapGrid.distance(_world.cellOf(mob), _world.map.cellAt(_world.player.position))

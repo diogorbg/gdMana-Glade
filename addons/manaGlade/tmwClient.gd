@@ -164,9 +164,9 @@ func enter(newSession: PlayerSession) -> void:
 # --- O mapa -----------------------------------------------------------------
 
 ## O jogador chegou a um mapa: o primeiro, ou um warp. No mesmo mapa, só o põe no
-## tile; em outro, troca o mapa com a tela escura. Enquanto escurece, ele continua
+## tile; em outro (ou em outra cópia do mesmo), troca o mapa com a tela escura. Enquanto escurece, ele continua
 ## andando no antigo (sem parar no warp); enquanto clareia, já anda no novo.
-func _onMapEntered(mapId: String, cell: Vector2i) -> void:
+func _onMapEntered(_mapId: String, cell: Vector2i) -> void:
 	_arrival = cell
 	if control.changingMap:
 		return  # a troca em andamento leva ao destino novo
@@ -174,7 +174,7 @@ func _onMapEntered(mapId: String, cell: Vector2i) -> void:
 		_loadMap()
 		return
 	control.cancel()
-	if mapId == world.mapId:
+	if world.isCurrent():
 		player.stop()
 		_placePlayer()
 		return

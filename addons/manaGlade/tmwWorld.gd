@@ -40,6 +40,7 @@ var isSilenced := func(_playerName: String) -> bool: return false
 ## O mapa que está na tela. Na troca, o WorldView já é o do mapa novo, e os
 ## avisos dele são ignorados até o [method build], que o lê inteiro.
 var mapId := ''
+var instanceId := ''
 ## Os seres do mapa da tela, pelo id do servidor (só os que têm sprite).
 var npcs: Dictionary[String, TmwNpc] = {}
 var mobs: Dictionary[int, TmwMob] = {}
@@ -120,6 +121,7 @@ func _process(_delta: float) -> void:
 ## Tira os seres do mapa da tela. Chame antes de carregar outro.
 func clear() -> void:
 	mapId = ''
+	instanceId = ''
 	for list: Dictionary in [npcs, mobs, floorItems, players]:
 		for being: TmwBeing in list.values():
 			being.queue_free()
@@ -137,6 +139,7 @@ func clear() -> void:
 ## [member map]. Daí em diante, eles seguem os avisos do servidor.
 func build() -> void:
 	mapId = _view.mapId
+	instanceId = _view.instanceId
 	_addMapEffects()
 	for info: Dictionary in _view.npcs.values():
 		_addNpc(info)
@@ -160,8 +163,9 @@ func _addMapEffects() -> void:
 			effects.append(effect)
 
 
-func _onScreen() -> bool:
-	return _view.mapId == mapId
+## Se a tela mostra o mapa do WorldView: o mesmo mapa, na mesma cópia.
+func isCurrent() -> bool:
+	return _view.mapId == mapId and _view.instanceId == instanceId
 
 
 # --- Consultas --------------------------------------------------------------
@@ -236,7 +240,7 @@ func _addNpc(info: Dictionary) -> void:
 
 
 func _onNpcChanged(npcId: String, enabled: bool) -> void:
-	if not _onScreen() or not npcs.has(npcId):
+	if not isCurrent() or not npcs.has(npcId):
 		return
 	if enabled:
 		npcs[npcId].appear()
@@ -245,12 +249,12 @@ func _onNpcChanged(npcId: String, enabled: bool) -> void:
 
 
 func _onNpcTalked(npcId: String, text: String) -> void:
-	if _onScreen() and npcs.has(npcId):
+	if isCurrent() and npcs.has(npcId):
 		npcs[npcId].say(text)
 
 
 func _onFloorItemAdded(info: Dictionary) -> void:
-	if not _onScreen():
+	if not isCurrent():
 		return
 	var item := TmwFloorItem.new()
 	item.floorId = info.id
@@ -263,7 +267,7 @@ func _onFloorItemAdded(info: Dictionary) -> void:
 
 
 func _onFloorItemRemoved(floorId: int) -> void:
-	if not _onScreen() or not floorItems.has(floorId):
+	if not isCurrent() or not floorItems.has(floorId):
 		return
 	var item := floorItems[floorId]
 	floorItems.erase(floorId)
@@ -276,12 +280,12 @@ func _onFloorItemRemoved(floorId: int) -> void:
 
 ## O monstro do id no mapa da tela, ou null.
 func _mobOf(mobId: int) -> TmwMob:
-	return mobs.get(mobId) if _onScreen() else null
+	return mobs.get(mobId) if isCurrent() else null
 
 
 ## Nasceu ou renasceu. O nó do que renasce antes de cair é reaproveitado.
 func _onMobSpawned(info: Dictionary) -> void:
-	if not _onScreen():
+	if not isCurrent():
 		return
 	var mob := _mobOf(info.id)
 	if not mob:
@@ -439,12 +443,12 @@ func _splash(splash: TmwSplashText, origin: Vector2) -> void:
 
 ## O outro jogador no mapa da tela, ou null.
 func _otherOf(playerName: String) -> TmwOtherPlayer:
-	return players.get(playerName) if _onScreen() else null
+	return players.get(playerName) if isCurrent() else null
 
 
 ## Entrou no mapa, ou o warp o levou a outro tile dele.
 func _onPlayerAppeared(info: Dictionary) -> void:
-	if not _onScreen():
+	if not isCurrent():
 		return
 	var other := _otherOf(info.name)
 	if not other:

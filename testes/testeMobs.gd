@@ -1051,7 +1051,7 @@ func _copiasDoMapa() -> void:
 	print('== Duas cópias do mapa ==')
 	var cena: PackedScene = load('res://server-data/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn')
 	var outro: Map = cena.instantiate()
-	outro.name = '007b'
+	outro.name = '007#1'
 	add_child(outro)
 	var trocados := PackedStringArray()
 	for m: Map in [map, outro]:
@@ -1078,6 +1078,47 @@ func _copiasDoMapa() -> void:
 	outro.queue_free()
 	await get_tree().process_frame
 	checa(map.getNpc('Mob007').map == map, 'e continua, depois que a outra cópia do mapa sai')
+
+	print('== Os ids da cópia ==')
+	outro = cena.instantiate()
+	outro.name = '007#1'
+	add_child(outro)
+	checa(outro.mapId == '007' and outro.instanceId == '1' and map.mapId == '007' and map.instanceId == '', 'o id do mapa e o da instância')
+	checa(map.getMap('007#1') == outro and map.getMap('007') == map and outro.getMap('007') == outro, 'o 007 da instância é a cópia dela')
+	var vila := Map.new()
+	vila.name = 'vila'
+	add_child(vila)
+	checa(outro.getMap('vila') == vila, 'o mapa que ela não tem é o público')
+	var vilaDela := Map.new()
+	vilaDela.name = 'vila#1'
+	add_child(vilaDela)
+	checa(outro.getMap('vila') == vilaDela and map.getMap('vila') == vila, 'e o que ela tem é o dela')
+	var vista := WorldView.new()
+	var mundoAntes := p2.world
+	p2.world = vista
+	p2.savePoint('007', 60, 70)
+	checa(p2.warp('007#1', 58, 77) and p2.get_parent() == outro, 'o warp com o id da cópia')
+	checa(vista.mapId == '007' and vista.instanceId == '1', 'o cliente recebe o id do mapa e o da instância')
+	checa(p2.warp('vila', 5, 5) and p2.get_parent() == vilaDela, 'de dentro dela, o warp vai à cópia dela')
+	p2.savePoint(vilaDela.name, 5, 5)
+	checa(p2.saveMap == 'vila', 'o ponto de retorno é o do mapa, sem a instância')
+	var dados := p2.toData()
+	checa(dados.map == 'vila' and dados.cell == Vector2i(5, 5), 'na instância, salva no ponto de retorno: %s %s' % [dados.map, dados.cell])
+	p2.savePoint('007', 60, 70)
+	dados = p2.toData()
+	checa(dados.map == '007' and dados.cell == Vector2i(60, 70), 'mesmo noutro mapa: %s %s' % [dados.map, dados.cell])
+	p2.saveMap = ''
+	dados = p2.toData()
+	checa(dados.map == 'vila' and dados.cell == p2.cell, 'sem ele, no mapa público, no mesmo tile: %s %s' % [dados.map, dados.cell])
+	# a cópia deixa de ser da instância (o p2 continua nela)
+	vilaDela.name = 'velha'
+	checa(p2.warp('vila', 5, 5) and p2.get_parent() == vila and p2.warp('007', 58, 77) and p2.get_parent() == map,
+		'sem a instância, os warps são os públicos')
+	p2.world = mundoAntes
+	outro.queue_free()
+	vila.queue_free()
+	vilaDela.queue_free()
+	await get_tree().process_frame
 
 func _emFuria() -> Mob:
 	for mob: Mob in map.mobs.values():

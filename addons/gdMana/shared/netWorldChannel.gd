@@ -18,10 +18,10 @@ func _init(net: NetWorld, peerId: int) -> void:
 	self.peerId = peerId
 
 func showMap(mapId: String, cell: Vector2i, npcs: Array[Dictionary], mobs: Array[Dictionary],
-		floorItems: Array[Dictionary], players: Array[Dictionary]) -> void:
+		floorItems: Array[Dictionary], players: Array[Dictionary], instanceId := '') -> void:
 	if net.isLinked(peerId): arriving += 1
 	net.post(peerId, _To.MAP, mapId, cell, _packAll(npcs, NetWorld.NPC), _packAll(mobs, NetWorld.MOB),
-		_packAll(floorItems, NetWorld.FLOOR_ITEM), _packAll(players, NetWorld.PLAYER))
+		_packAll(floorItems, NetWorld.FLOOR_ITEM), _packAll(players, NetWorld.PLAYER), instanceId)
 
 static func _packAll(list: Array[Dictionary], fields: Dictionary) -> Array:
 	return list.map(NetWorld.pack.bind(fields))

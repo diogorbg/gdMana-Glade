@@ -6,7 +6,8 @@
 ##   → nó "sairHospital" em (3200, 1024), destMap = '007', destCell = (63, 29)
 class_name WarpNode extends Node2D
 
-## Mapa de destino: o nome do nó Map (ex.: '007-4'), irmão do mapa do warp.
+## Mapa de destino: o id do Map (ex.: '007-4'), irmão do mapa do warp. Numa
+## instância, a cópia dela, se houver (Map.getMap).
 @export var destMap := ''
 ## Tile de destino no mapa `destMap`.
 @export var destCell := Vector2i.ZERO

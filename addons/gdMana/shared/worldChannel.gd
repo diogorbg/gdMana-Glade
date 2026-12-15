@@ -23,8 +23,10 @@ enum Hit {
 ## O jogador chegou ao tile [param cell] do mapa [param mapId] (ao trocar o
 ## canal, ou no warp, também no mesmo mapa): os NPCs do mapa e o que há perto dele
 ## agora. Esquece o mapa anterior. O que ele passa a ver andando vem nos show...
+## [param instanceId] é a cópia do mapa ('' = a pública; Map.instanceId): o
+## mesmo mapa em outra cópia tem outros seres.
 func showMap(_mapId: String, _cell: Vector2i, _npcs: Array[Dictionary], _mobs: Array[Dictionary],
-		_floorItems: Array[Dictionary], _players: Array[Dictionary]) -> void: pass
+		_floorItems: Array[Dictionary], _players: Array[Dictionary], _instanceId := '') -> void: pass
 ## O servidor recusou o passo do jogador (PlayerServer.moveTo): ele volta ao tile
 ## [param cell] deste mapa (o clif_fixpos do eAthena).
 func showFixPos(_cell: Vector2i) -> void: pass

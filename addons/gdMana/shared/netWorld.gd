@@ -24,8 +24,9 @@ enum ToClient {
 }
 
 const _TO_CLIENT: Dictionary[int, Array] = {
-	# mapa, tile de chegada, NPCs, monstros, itens no chão, jogadores (cada um, um pack)
-	ToClient.MAP: [TYPE_STRING, TYPE_VECTOR2I, TYPE_ARRAY, TYPE_ARRAY, TYPE_ARRAY, TYPE_ARRAY],
+	# mapa, tile de chegada, NPCs, monstros, itens no chão, jogadores (cada um, um
+	# pack), instância
+	ToClient.MAP: [TYPE_STRING, TYPE_VECTOR2I, TYPE_ARRAY, TYPE_ARRAY, TYPE_ARRAY, TYPE_ARRAY, TYPE_STRING],
 	ToClient.NPC: [TYPE_STRING, TYPE_BOOL], # npcId, ligado
 	ToClient.NPC_TALK: [TYPE_STRING, TYPE_STRING], # npcId, texto
 	ToClient.FLOOR_ITEM: [TYPE_ARRAY], # pack
@@ -103,7 +104,7 @@ static func _sameType(value: Variant, sample: Variant) -> bool:
 func _apply(m: Array) -> void:
 	match m[0]:
 		ToClient.MAP:
-			world.showMap(m[1], m[2], unpackAll(m[3], NPC), unpackAll(m[4], MOB), unpackAll(m[5], FLOOR_ITEM), unpackAll(m[6], PLAYER))
+			world.showMap(m[1], m[2], unpackAll(m[3], NPC), unpackAll(m[4], MOB), unpackAll(m[5], FLOOR_ITEM), unpackAll(m[6], PLAYER), m[7])
 			placed.emit()
 		ToClient.FIX_POS:
 			world.showFixPos(m[1])

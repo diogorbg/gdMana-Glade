@@ -1,11 +1,15 @@
 extends Node
 class_name Map
-## Um mapa do servidor. O nome do nó é o id do mapa (o do eAthena, ex.: '007-4'),
-## e os mapas carregados são os irmãos dele (ver getMap e PlayerServer.warp).
+## Um mapa do servidor. O nome do nó é o id do mapa (o do eAthena, ex.: '007-4')
+## ou, numa instância, o id e o da instância ('007-4#12'; ver mapId e
+## instanceId). Os mapas carregados são os irmãos dele (ver getMap e
+## PlayerServer.warp).
 ## Os filhos são os NPCs (ScriptNode), os warps (WarpNode), os spawns
 ## (MobSpawnNode), os monstros (Mob, criados no _ready) e os jogadores
 ## (PlayerServer). Os itens no chão são dados do mapa (floorItems), e não nós.
 
+## Separa, no nome do nó, o id do mapa do da instância (o '@' não vale em nome de nó).
+const INSTANCE_MARK := '#'
 ## Tamanho do tile, em pixels: a posição dos ScriptNode e WarpNode é o canto
 ## do tile (x * TILE_SIZE, y * TILE_SIZE).
 const TILE_SIZE := MapGrid.TILE_SIZE
@@ -69,6 +73,14 @@ signal playerLeft(player: PlayerServer)
 ## addons/manaGlade/bakeTmx.gd). Sem ela, nada é parede: o warp vai aonde o
 ## script mandar, e o moveTo aceita qualquer tile vizinho.
 @export var grid: MapGrid
+
+## O id do mapa: o que o cliente recebe para achar os arquivos, o mesmo em todas
+## as cópias. O nome do nó é o id desta cópia.
+var mapId: String:
+	get: return String(name).get_slice(INSTANCE_MARK, 0)
+## A instância desta cópia ('' = o mapa público).
+var instanceId: String:
+	get: return String(name).substr(mapId.length() + 1)
 
 var npcs: Dictionary[String, ScriptRes]
 ## NPCs que já rodaram o _onInit, pelo npcId.
@@ -534,13 +546,17 @@ func landingCell(cell: Vector2i) -> Vector2i:
 	var free := grid.randomFreeCell()
 	return cell if free == MapGrid.NO_CELL else free
 
-## O mapa carregado `mapId` (um irmão deste com esse nome; ele mesmo, se for o
-## nome dele). null = não está carregado.
-func getMap(mapId: String) -> Map:
-	if mapId == name: return self
+## O mapa carregado [param id] (um irmão deste com esse nome), ou null. Numa
+## instância, o id sem '#' é o da cópia dela, se houver (o pc_setpos do Hercules);
+## senão, o público. Com '#', a cópia dita.
+func getMap(id: String) -> Map:
+	if id == name or id == mapId: return self
 	# um id com '/' ou '..' não é nome de nó: não sai procurando pela árvore
-	if not mapId or mapId.validate_node_name() != mapId or not get_parent(): return null
-	return get_parent().get_node_or_null(mapId) as Map
+	if not id or id.validate_node_name() != id or not get_parent(): return null
+	if instanceId and not id.contains(INSTANCE_MARK):
+		var own := get_parent().get_node_or_null(id + INSTANCE_MARK + instanceId) as Map
+		if own: return own
+	return get_parent().get_node_or_null(id) as Map
 
 ## Área de `size` tiles em volta do tile `cell`, como no eAthena: 1 = só o
 ## tile, 5 = dois para cada lado; num tamanho par, sobra um a mais para a
@@ -632,7 +648,7 @@ func floorItemList(viewer: PlayerServer = null) -> Array[Dictionary]:
 ## Manda ao jogador [param p] tudo o que ele vê do mapa (WorldChannel.showMap): o
 ## warp chama, e entrar no jogo e trocar o PlayerServer.world também.
 func sendMap(p: PlayerServer) -> void:
-	p.world.showMap(name, p.cell, npcList(), mobList(p), floorItemList(p), playerList(p))
+	p.world.showMap(mapId, p.cell, npcList(), mobList(p), floorItemList(p), playerList(p), instanceId)
 
 ## Os que veem o monstro. Uma cópia, aqui e abaixo: o cliente no mesmo processo
 ## responde na hora, e a lista pode mudar no meio.
