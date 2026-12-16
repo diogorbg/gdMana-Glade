@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnr2iwi4r3bh1"
-path="res://.godot/imported/gloworb-small.png-4c402da2c539b17371b0b6819c45a359.ctex"
+uid="uid://bh0m862rwlbpq"
+path="res://.godot/imported/orbe-magico.png-19a8d7508a6c59f31abd10dcf7783865.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://client-data/graphics/particles/gloworb-small.png"
-dest_files=["res://.godot/imported/gloworb-small.png-4c402da2c539b17371b0b6819c45a359.ctex"]
+source_file="res://client-data/graphics/particles/orbe-magico.png"
+dest_files=["res://.godot/imported/orbe-magico.png-19a8d7508a6c59f31abd10dcf7783865.ctex"]
 
 [params]
 

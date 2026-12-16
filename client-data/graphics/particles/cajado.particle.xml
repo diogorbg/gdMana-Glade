@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 
-<!-- O projétil dos cajados: um orbe azul, igual em todas as direções. -->
+<!-- O projétil dos cajados: um orbe azul com contorno escuro (para aparecer na grama), igual em todas as direções. -->
 <effect>
 	<particle
 		position-x = "0"
@@ -8,7 +8,7 @@
 		position-z = "32"
 		lifetime = "128"
 		>
-		<rotation imageset="graphics/particles/gloworb-small.png|W:#3868ff" width="24" height="24">
+		<rotation imageset="graphics/particles/orbe-magico.png" width="20" height="20">
 			<sequence start="0" end="0" />
 		</rotation>
 	</particle>
