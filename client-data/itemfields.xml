@@ -3,7 +3,8 @@
 	Os atributos do items.xml que aparecem na dica do item, nesta ordem, como no
 	ManaVerse: o %s é o valor (com signed, leva o + na frente) e o %% é um %.
 	Primeiro o que o item pede (required), depois o que ele dá (add). Os do player
-	não estão no items.xml: o servidor os manda, por jogador (PlayerSession.itemFields).
+	não estão no items.xml: o servidor os manda, por jogador (PlayerSession.itemFields),
+	e o {nome} na descrição é outro deles, que então não tem linha própria.
 -->
 <itemfields>
 	<required>
@@ -18,8 +19,7 @@
 		<field name="mp" description="Mana: %s" signed="true"/>
 	</add>
 	<player>
-		<field name="companionLevel" description="Nível do companheiro: %s" signed="false"/>
+		<field name="companionLevel" description="Nível do companheiro: %s / {companionMaxLevel}" signed="false"/>
 		<field name="companionProgress" description="Próximo nível: %s%%" signed="false"/>
-		<field name="companionMaxLevel" description="Nível máximo: %s" signed="false"/>
 	</player>
 </itemfields>

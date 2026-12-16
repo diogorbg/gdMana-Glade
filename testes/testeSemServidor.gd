@@ -528,7 +528,7 @@ func _abasDoInventario() -> void:
 	sessao.setItemFields(OVO, {outro = 1234, companionMaxLevel = 35, companionLevel = 12, companionProgress = 40})
 	var dica := GladeItemTip.create(OVO, '', inventario._list.fieldsOf.call(OVO))
 	var linhas := dica.find_children('*', 'Label', true, false).map(func(l: Label) -> String: return l.text)
-	checa('Nível do companheiro: 12\nPróximo nível: 40%\nNível máximo: 35\noutro: 1.234' in linhas, 'a dica do ovo tem os números do servidor %s' % [linhas])
+	checa('Nível do companheiro: 12 / 35\nPróximo nível: 40%\noutro: 1.234' in linhas, 'a dica do ovo tem os números do servidor %s' % [linhas])
 	dica.free()
 	sessao.setItemFields(OVO, {})
 	checa(inventario._list.fieldsOf.call(OVO).is_empty(), 'e, sem eles, nada')
@@ -949,6 +949,7 @@ func _opcoes() -> void:
 ## A conversa com muitas opções e a página, no [param tamanho].
 func _opcoesDaConversa(tela: Rect2, tamanho: float) -> void:
 	var caixa := cliente.dialogBox
+	ErrosEsperados.inicio() # o aviso da fala que não coube
 	caixa.begin()
 	caixa.addLines([{'name': 'NPC', 'text': 'Uma fala comprida, para a caixa ter de cortar. '.repeat(12)}] as Array[Dictionary])
 	var opcoes := PackedStringArray()
@@ -976,6 +977,7 @@ func _opcoesDaConversa(tela: Rect2, tamanho: float) -> void:
 	await quadros(4)
 	checa(caixa.options.visible and tela.encloses(caixa.get_global_rect()), 'nem voltar')
 	caixa.finish(true)
+	checaQuieto(ErrosEsperados.fimSo('A fala não coube'), 'só o aviso da fala comprida')
 	cliente.pageBox.open('# Página\n![](item:%d) texto' % FLECHA)
 	await quadros(2)
 	checa(tela.encloses(cliente.pageBox.get_global_rect()) and cliente.pageBox.textLabel.get_theme_font_size('normal_font_size') == roundi(22 * tamanho),

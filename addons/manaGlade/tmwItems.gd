@@ -93,6 +93,7 @@ func effectLines(id: int) -> PackedStringArray:
 
 
 ## Os números que o servidor manda, na ordem e com os textos do itemfields.xml.
+## O {nome} na descrição é outro número do item, que não tem linha própria.
 ## O que ele não descreve sai como no [GladeItems].
 func fieldLines(fields: Dictionary) -> PackedStringArray:
 	if _db.is_empty():
@@ -101,7 +102,13 @@ func fieldLines(fields: Dictionary) -> PackedStringArray:
 	var rest := fields.duplicate()
 	for field in _fields:
 		if rest.has(field[0]):
-			lines.append(_fieldText(field[1], _signedText(GladeNumber.text(rest[field[0]]), field[2])))
+			var text := _fieldText(field[1], _signedText(GladeNumber.text(rest[field[0]]), field[2]))
+			for other: String in fields:
+				var tag := '{%s}' % other
+				if tag in text:
+					text = text.replace(tag, GladeNumber.text(fields[other]))
+					rest.erase(other)
+			lines.append(text)
 			rest.erase(field[0])
 	lines.append_array(super(rest))
 	return lines
