@@ -80,6 +80,14 @@ var speedScale := 1.0
 ## ("W:#ffffff,000000"). Compartilhado: não mude.
 var _dyeSlots: Array[PackedStringArray] = []
 var _ghost: TmwGhost
+## O material da tinta (null = sem tinta).
+var _dyeMaterial: ShaderMaterial
+## O ser aparecendo ou sumindo ([method TmwBeing.fadeIn]): a parte dos pixels
+## pintados, no padrão do fantasma (1 = todos). A sombra só desbota.
+var fade := 1.0:
+	set(value):
+		fade = value
+		_applyFade()
 
 
 func _ready() -> void:
@@ -257,11 +265,17 @@ func _updateDye() -> void:
 				palette = slot.substr(2)
 			if channel >= 0 and palette and not byChannel.has(channel):
 				byChannel[channel] = readPalette(palette)
-	if byChannel.is_empty():
-		material = null
-		if _ghost:
-			_ghost.setDye(null)
-		return
+	_dyeMaterial = null
+	material = null
+	if not byChannel.is_empty():
+		_dyeMaterial = _newDyeMaterial(byChannel)
+		material = _dyeMaterial
+	if _ghost:
+		_ghost.setDye(_dyeMaterial)
+	_applyFade()
+
+
+func _newDyeMaterial(byChannel: Dictionary[int, PackedColorArray]) -> ShaderMaterial:
 	var image := Image.create_empty(256, DYE_CHANNELS.length(), false, Image.FORMAT_RGB8)
 	var mask := 0
 	for channel in byChannel:
@@ -272,9 +286,21 @@ func _updateDye() -> void:
 	shader.shader = DYE_SHADER
 	shader.set_shader_parameter('palettes', ImageTexture.create_from_image(image))
 	shader.set_shader_parameter('channels', mask)
-	material = shader
+	return shader
+
+
+## Sem tinta, o sprite só ganha um material enquanto aparece ou some.
+func _applyFade() -> void:
+	if fade < 1.0 and not material:
+		var faded := ShaderMaterial.new()
+		faded.shader = DYE_SHADER
+		material = faded
+	elif fade >= 1.0 and material != _dyeMaterial:
+		material = _dyeMaterial
+	if material:
+		(material as ShaderMaterial).set_shader_parameter('density', fade)
 	if _ghost:
-		_ghost.setDye(shader)
+		_ghost.setFade(fade)
 
 
 ## Aplica a tinta numa cópia de [param image], com a mesma regra do

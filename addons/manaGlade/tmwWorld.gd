@@ -146,9 +146,9 @@ func build() -> void:
 	for info: Dictionary in _view.floorItems.values():
 		_onFloorItemAdded(info)
 	for info: Dictionary in _view.mobs.values():
-		_onMobSpawned(info)
+		_onMobSpawned(info, false)
 	for info: Dictionary in _view.players.values():
-		_onPlayerAppeared(info)
+		_onPlayerAppeared(info, false)
 
 
 func _addMapEffects() -> void:
@@ -173,7 +173,7 @@ func isCurrent() -> bool:
 ## Se o [param being] está no jogo: visível e, se é monstro, vivo (o morto
 ## continua na tela até a flecha que o matou chegar).
 func isPresent(being: TmwBeing) -> bool:
-	return is_instance_valid(being) and being.is_visible_in_tree() \
+	return is_instance_valid(being) and being.is_visible_in_tree() and not being.leaving \
 			and not (being is TmwMob and _dying.has(being as TmwMob))
 
 
@@ -293,11 +293,13 @@ func _mobOf(mobId: int) -> TmwMob:
 	return mobs.get(mobId) if isCurrent() else null
 
 
-## Nasceu ou renasceu. O nó do que renasce antes de cair é reaproveitado.
-func _onMobSpawned(info: Dictionary) -> void:
+## Nasceu ou renasceu. O nó do que renasce antes de cair é reaproveitado. Com
+## [param appear], aparece aos poucos (o mapa que acabou de carregar, não).
+func _onMobSpawned(info: Dictionary, appear := true) -> void:
 	if not isCurrent():
 		return
 	var mob := _mobOf(info.id)
+	appear = appear and (not mob or _dying.has(mob))
 	if not mob:
 		if _noSprite.has(info.mobClass):
 			return
@@ -322,6 +324,8 @@ func _onMobSpawned(info: Dictionary) -> void:
 	mob.speed = map.tileSize.x * 1000.0 / maxi(info.speed, 1)
 	mob.position = map.cellCenter(info.cell)
 	_onMobWalked(info.id, info.path)
+	if appear:
+		mob.fadeIn()
 
 
 func _onMobWalked(mobId: int, path: Array[Vector2i]) -> void:
@@ -351,19 +355,19 @@ func _onMobDied(mobId: int) -> void:
 		_showDeath(mob)
 
 
-## O monstro saiu de perto: some sem cair.
+## O monstro saiu de perto, ou foi guardado: some aos poucos, sem cair.
 func _onMobLeft(mobId: int) -> void:
 	var mob := _mobOf(mobId)
 	if not mob:
 		return
 	mobs.erase(mobId)
+	_dying.erase(mob)
 	_pendingHits.erase(mob)
 	_hitPlayerAt.erase(mobId)
-	mob.visible = false
 	beingGone.emit(mob)
 	for other: TmwOtherPlayer in players.values():
 		other.avatar.stopAttack(mob)
-	mob.queue_free()
+	mob.fadeOut()
 
 
 ## O monstro morto vira o corpo no chão (ao renascer, é outro nó, como no
@@ -456,11 +460,13 @@ func _otherOf(playerName: String) -> TmwOtherPlayer:
 	return players.get(playerName) if isCurrent() else null
 
 
-## Entrou no mapa, ou o warp o levou a outro tile dele.
-func _onPlayerAppeared(info: Dictionary) -> void:
+## Entrou no mapa, ou o warp o levou a outro tile dele. Com [param appear],
+## aparece aos poucos (o mapa que acabou de carregar, não).
+func _onPlayerAppeared(info: Dictionary, appear := true) -> void:
 	if not isCurrent():
 		return
 	var other := _otherOf(info.name)
+	appear = appear and not other
 	if not other:
 		other = TmwOtherPlayer.new()
 		other.playerName = info.name
@@ -478,17 +484,19 @@ func _onPlayerAppeared(info: Dictionary) -> void:
 		other.die()
 	elif other.avatar.dead:
 		other.avatar.revive()
+	if appear:
+		other.fadeIn()
 
 
+## Saiu do mapa ou de perto: some aos poucos.
 func _onPlayerLeft(playerName: String) -> void:
 	var other := _otherOf(playerName)
 	if not other:
 		return
 	players.erase(playerName)
 	other.avatar.endAttack()  # antes de sumir: o dano do golpe que já saiu ainda aparece
-	other.visible = false
 	beingGone.emit(other)
-	other.queue_free()
+	other.fadeOut()
 
 
 func _onPlayerMoved(playerName: String, cell: Vector2i) -> void:

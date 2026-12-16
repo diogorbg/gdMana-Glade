@@ -11,6 +11,8 @@ const MATERIAL := preload('res://addons/manaGlade/ghost.tres')
 const Z := 1
 
 var _paint: Callable
+var _dyed: ShaderMaterial
+var _fade := 1.0
 
 
 ## [param paint] desenha no CanvasItem que recebe.
@@ -26,10 +28,24 @@ func _draw() -> void:
 
 ## Usa a mesma tinta do [param dyed] (o material do dye.gdshader; null = sem tinta).
 func setDye(dyed: ShaderMaterial) -> void:
-	if dyed == null:
+	_dyed = dyed
+	_updateMaterial()
+
+
+## O ser aparecendo ou sumindo ([member TmwSprite.fade]): o fantasma não pinta
+## mais pixels que ele.
+func setFade(value: float) -> void:
+	_fade = value
+	_updateMaterial()
+
+
+func _updateMaterial() -> void:
+	if not _dyed and _fade >= 1.0:
 		material = MATERIAL
 		return
-	var mixed := MATERIAL.duplicate() as ShaderMaterial
+	if material == MATERIAL:
+		material = MATERIAL.duplicate()
+	var own := material as ShaderMaterial
 	for parameter: String in ['palettes', 'channels']:
-		mixed.set_shader_parameter(parameter, dyed.get_shader_parameter(parameter))
-	material = mixed
+		own.set_shader_parameter(parameter, (_dyed if _dyed else MATERIAL).get_shader_parameter(parameter))
+	own.set_shader_parameter('density', minf(MATERIAL.get_shader_parameter('density'), _fade))

@@ -441,7 +441,7 @@ func _diferencasDoMapa(a: WorldView, b: WorldView) -> PackedStringArray:
 ## O que a vista avisa, na ordem.
 func _anotarMapa(v: WorldView) -> Array:
 	var lista := []
-	for nome: String in ['floorItemAdded', 'floorItemRemoved', 'mobSpawned', 'mobDied']:
+	for nome: String in ['floorItemAdded', 'floorItemRemoved', 'mobSpawned', 'mobDied', 'mobLeft']:
 		v.connect(nome, func(a: Variant) -> void: lista.append([nome, a]))
 	for nome: String in ['npcChanged', 'npcTalked', 'mobWalked']:
 		v.connect(nome, func(a: Variant, b: Variant) -> void: lista.append([nome, a, b]))

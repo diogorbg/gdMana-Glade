@@ -5,17 +5,10 @@ shader_type canvas_item;
 // cores. Com paletas, leva também a tinta.
 
 #include "res://addons/manaGlade/dye.gdshaderinc"
+#include "res://addons/manaGlade/dither.gdshaderinc"
 
 // A parte dos pixels pintados: 0.5 é o xadrez, 0.25 um pixel a cada quatro.
 uniform float density : hint_range(0.0, 1.0, 0.0625) = 0.5;
-
-// A ordem em que os pixels acendem (a matriz de Bayer 4 x 4).
-const float ORDER[16] = {
-	0.0, 8.0, 2.0, 10.0,
-	12.0, 4.0, 14.0, 6.0,
-	3.0, 11.0, 1.0, 9.0,
-	15.0, 7.0, 13.0, 5.0
-};
 
 varying vec2 mapPos;
 varying vec4 vertexColor;
@@ -26,9 +19,8 @@ void vertex() {
 }
 
 void fragment() {
-	ivec2 p = ivec2(floor(mapPos)) & ivec2(3);
 	// o pixel translúcido (sombra, borda) fica de fora: pintado duas vezes, escureceria
-	if (COLOR.a < 0.8 || ORDER[p.y * 4 + p.x] >= density * 16.0) {
+	if (COLOR.a < 0.8 || !dithered(mapPos, density)) {
 		discard;
 	}
 	applyDye(texture(TEXTURE, UV), vertexColor.rgb, COLOR.rgb);

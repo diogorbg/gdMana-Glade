@@ -547,9 +547,12 @@ func _die(killer: PlayerServer) -> void:
 	_vanish()
 	if event: killer.runEvent(event[0], event[1], [self] + event[2])
 
-## O mob_delete (o Map.killMonster): some sem exp, drops nem evento.
+## O mob_delete (o Map.killMonster, o servo guardado ou que acabou): some sem
+## exp, drops nem evento. Quem o vê recebe o hideMob, e não a morte.
 func remove() -> void:
-	if not isDead(): _vanish()
+	if isDead(): return
+	map().area.remove(self)
+	_vanish()
 
 ## Quem o atacava para. O de spawn renasce depois; o de script sai do mapa no
 ## fim do quadro.

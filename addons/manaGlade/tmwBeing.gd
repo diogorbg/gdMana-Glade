@@ -18,6 +18,8 @@ const PICK_LAYER := 1 << 31
 const HOVER := Color(1.25, 1.25, 1.25)
 ## Tamanho da marca de seleção (uma elipse em volta do pé), em pixels.
 const MARK_SIZE := Vector2(15, 7)
+## Quanto o ser leva para aparecer ou sumir, em segundos (ver [method fadeIn]).
+const FADE_TIME := 0.4
 
 ## O ser como a lógica o vê.
 var model: GladeBeing
@@ -38,6 +40,15 @@ var _area: Area2D
 var _effects: Array[TmwParticles] = []
 ## O retângulo dos sprites (ver _setupBeing).
 var _rect := Rect2()
+## De 0 (sumido) a 1 (inteiro): os sprites no padrão do fantasma, e o resto
+## (nome, fala, efeitos) desbotado. Ver [method fadeIn].
+var fade := 1.0:
+	set(value):
+		fade = value
+		_applyFade()
+## Está sumindo ([method fadeOut]): já não é do jogo, nem recebe o mouse.
+var leaving := false
+var _fadeTween: Tween
 ## Nunca usada: sem ela, a Godot vaza os scripts ao sair (docs/cenas-de-teste.md,
 ## "Vazamento na saída").
 @warning_ignore("unused_private_class_variable")
@@ -132,6 +143,38 @@ func emote(id: int) -> void:
 	_emote.showEmote(id)
 
 
+## Aparece aos poucos, no padrão de pixels do fantasma (docs/cliente-tmwBr.md,
+## "Aparecer e sumir"). Chame depois de pô-lo no mapa.
+func fadeIn() -> void:
+	fade = 0.0
+	_fadeTo(1.0)
+
+
+## Some aos poucos, como o [method fadeIn] ao contrário, e sai da árvore no fim.
+func fadeOut() -> void:
+	leaving = true
+	_updatePickable()
+	_fadeTo(0.0).finished.connect(queue_free)
+
+
+func _fadeTo(value: float) -> Tween:
+	if _fadeTween:
+		_fadeTween.kill()
+	_fadeTween = create_tween()
+	_fadeTween.tween_property(self, ^'fade', value, FADE_TIME * absf(value - fade))
+	return _fadeTween
+
+
+## Os sprites (o emote também é um) são procurados a cada passo: a roupa do
+## outro jogador pode chegar no meio.
+func _applyFade() -> void:
+	for sprite: TmwSprite in find_children('', 'TmwSprite', true, false):
+		sprite.fade = fade
+	for node: CanvasItem in [_label, _speech] + _effects:
+		if node:
+			node.modulate.a = fade
+
+
 ## A marca de seleção, atrás dos sprites (o _draw do nó vem antes dos filhos).
 func _draw() -> void:
 	if not model.selected:
@@ -150,7 +193,7 @@ func _notification(what: int) -> void:
 ## Escondido, não recebe o mouse (a Area2D não olha a visibilidade).
 func _updatePickable() -> void:
 	if _area:
-		_area.input_pickable = is_visible_in_tree()
+		_area.input_pickable = is_visible_in_tree() and not leaving
 		if not _area.input_pickable:
 			_hover(false)
 

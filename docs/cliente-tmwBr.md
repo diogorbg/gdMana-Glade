@@ -108,6 +108,14 @@ No formato TMW, as peças são o `TmwItems` e o `TmwSkills`, que o `TmwClient.se
 - Quem não deve ser visto precisa estar escondido de verdade (o `visible`): ficar atrás do cenário não esconde mais ninguém.
 - O espelho 3D não copia os fantasmas.
 
+### Aparecer e sumir (`TmwBeing.fadeIn`/`fadeOut`)
+
+- O monstro e o outro jogador aparecem e somem aos poucos, em `FADE_TIME` (0,4 s), no padrão de pixels do fantasma: o `fade` do ser (0 a 1) vai para cada `TmwSprite` dele (o `density` do `dye.gdshader`), e o fantasma não pinta mais pixels que o sprite. Os pixels translúcidos (a sombra) só desbotam, e o nome, a fala e os efeitos de partículas, também.
+- **O padrão** é o do `dither.gdshaderinc`, o mesmo do fantasma, preso ao mapa e encaixado: o pixel aceso numa parte menor continua aceso nas maiores.
+- **Aparece:** o monstro que nasce, renasce ou chega perto, e o outro jogador que entra no mapa ou chega perto. O que já estava lá quando o mapa carrega (o `build()`), não: a troca de mapa já tem o fade da tela.
+- **Some:** o `mobLeft` e o `playerLeft`. O ser sai do jogo na hora (o `beingGone`, o `leaving`, sem mouse) e do mapa no fim. A morte continua com o corpo ("Morte do monstro").
+- Sem tinta, o sprite só ganha um material enquanto aparece ou some. O espelho 3D não aparece aos poucos.
+
 ## O mundo na tela (`TmwWorld`, `tmwWorld.gd`)
 
 Um nó da cena do cliente que mostra o que o servidor mandou: liga o `WorldView` e a `PlayerSession` (`docs/gdmana.md`, "O que o cliente vê" e "A sessão do jogador") aos seres do `map` e ao `player`. Não decide nada: o que o clique faz é do `TmwControl`, e a troca de mapa, do `TmwClient`.
@@ -119,7 +127,7 @@ Um nó da cena do cliente que mostra o que o servidor mandou: liga o `WorldView`
 - **Morte do monstro:** ele sai do jogo na hora (o sinal `beingGone`; o `isPresent` já é falso), mas só cai quando o dano que o matou aparece: com a flecha de um jogador voando, quando ela chega (no máximo `DEATH_WAIT`, 2 s). Cair é tirar o nó e pôr o `TmwMob.corpse()` no chão pelo `corpseTime`, como o ManaVerse. O `mobSpawned` do mesmo id cria outro nó.
 - **Em batalha** (`isInBattle()`): até `BATTLE_TIME` (5 s) depois do último golpe que o jogador deu ou levou (até o que errou), e enquanto está vivo. Só então aparecem as barras de vida e de mana no pé dele (`TmwPlayer.hpBar`, um `TmwHpBar`), nas cores do ManaVerse, que as mostra sempre. A troca de mapa e o reviver acabam a batalha.
 - **`noticed(texto, quieto)`**: todo aviso em cima do jogador; o `TmwClient` o guarda na aba Depurador do chat. O quieto (a exp ganha) não passa na linha do chat fechado.
-- **Quem sai de perto** (`docs/gdmana.md`, "A área de interesse") some sem cair, e volta num nó novo.
+- **Quem sai de perto** (`docs/gdmana.md`, "A área de interesse"), o monstro que o servidor tira sem matar (o servo guardado ou que acabou, o `killMonster`) e o outro jogador que sai do mapa somem sem cair, aos poucos ("Aparecer e sumir"), e voltam num nó novo.
 - **`beingGone(ser)`** sai também quando um item deixa o chão, outro jogador deixa o mapa ou um ser sai de perto: quem o tinha como alvo o esquece.
 - **O jogador:** o gênero e o equipamento, a morte e a volta, e os avisos de cima da cabeça dele: o nível novo, o item pego e o item que é de outro sobem, um de cada vez (uma fila com 0,3 s entre eles e até 20 esperando, como a do ManaVerse); o `message` do servidor fica parado, em branco (o novo substitui o anterior; no ManaVerse, iria para o chat). Do mesmo jeito, e no mesmo lugar, aparece por que a magia não saiu (o `spellFailed`: "Selecione um monstro.", "Longe demais.", "Mana insuficiente.", "Falta: Grimorium Verde"...; dos itens, todos os que faltam, com a quantidade).
 
