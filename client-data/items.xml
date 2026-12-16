@@ -524,6 +524,19 @@
 		weight="3000">
 		<sprite>equipment/weapon/weapon-dagger-attack.xml</sprite>
 	</item>
+	<item id="580"
+		image="weapon-staff-staffoflife.png"
+		name="Cajado da Vida"
+		description="Um cajado que pulsa com a energia da vida."
+		level="30"
+		attack="100"
+		attack-range="5"
+		mana-cost="2"
+		type="equip-2hand"
+		weapon-type="staff"
+		weight="1500">
+		<sprite>weapon-staff.xml</sprite>
+	</item>
 	<item id="586"
 		image="armor-legs-shorts.png|W:#A4B2B2,FFFFFF"
 		name="Short de Algodão"
@@ -868,6 +881,20 @@
 		type="equip-head"
 		weight="10">
 		<sprite>equipment/head/head-fluffyhat.xml</sprite>
+	</item>
+	<item id="758"
+		image="weapon-staff-woodstaff.png"
+		name="Cajado de Madeira"
+		description="Um cajado de madeira básico."
+		attack="50"
+		attack-range="4"
+		defense="3"
+		mattack="10"
+		mana-cost="1"
+		type="equip-2hand"
+		weapon-type="staff"
+		weight="800">
+		<sprite>weapon-staff.xml</sprite>
 	</item>
 	<item id="762"
 		image="weapon-arrow-arrow.png|W:#8B4513"
@@ -2606,7 +2633,8 @@
 		description="Bastão usado por ninjas."
 		level="20"
 		attack="37"
-		attack-range="1"
+		attack-range="3"
+		mana-cost="1"
 		type="equip-2hand"
 		weapon-type="staff"
 		weight="100">

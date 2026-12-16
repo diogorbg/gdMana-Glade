@@ -37,6 +37,11 @@
 #   como os das outras cores. No item_db têm 5 e 8, que parecem erro.
 # - view: o Bastão de Madeira (3091) tem 10 (cajado). No item_db tem 0, que
 #   faria o servidor usar o id como tipo da arma.
+# - O Cajado de Madeira (758) e o Cajado da Vida (580) têm o nome do TMW-BR e os
+#   números do item_db do TMW (tmw-serverdata; no TMW-BR, quase não tinham
+#   ataque), mas são cajados do jogo (docs/combate.md, "Ataque do jogador"):
+#   duas mãos, view 10, alcance de longe (4 e 5) e a mana. O da Vida, que o TMW
+#   não lançou, ficou com o nível 30.
 # - stack: não existe no item_db (é do gdMana, como o Stack do Hercules). Vem
 #   depois do weight.
 # - mana: também é do gdMana (o custo do golpe do cajado). Vem depois do
@@ -163,6 +168,7 @@ id	key	name	type	price	sell	weight	stack	locks	atk	def	range	mbonus	mana	gender	
 571	setzer	Setzer	2	20000	8000	900		1	110		1			2	64	1	50	3		
 575	arcoDeserto	Arco do Deserto	2	8000	4000	1150		1	100		7			2	192	1	45	11		
 579	rockKnife	Rock Knife	2	15000	7500	3000		1	300		1			2	192	1	90	1		
+580	cajadoVida	Cajado da Vida	2	8000	4000	1500		1	100		5		2	2	192	1	30	10		
 586	shortAlgodao	Short de Algodão	3	1000	500	15		1		2				2	4		1	0		
 601	escudoAco	Escudo de Aço	3	40000	3000	2500		1		20				2	128		50	0		
 603	escudoCouro	Escudo de Couro	3	2000	1000	1300		1		7				2	128		30	0		
@@ -209,6 +215,7 @@ id	key	name	type	price	sell	weight	stack	locks	atk	def	range	mbonus	mana	gender	
 741	luvasAlgodao	Luvas de Algodão	3	2000	500	10		1		1				2	16		0	0		
 751	hasteRosa	Haste Rosa	3	5000	1000	5		1		1		1		2	1		0	0		
 752	chapeuFofinho	Chapéu Fofinho	3	7000	2000	10		1		2				2	1		0	0		
+758	cajadoMadeira	Cajado de Madeira	2	4000	2000	800		1	50	3	4	10	1	2	192	1	1	10		
 762	flechaTerranite	Flecha de Terranite	4	3	1	1			25	0	0			2	1024					
 771	elixirSabedoria	Elixir da Sabedoria	1	3000		10								2			0			
 775	osso	Osso	0	140	70	10														
@@ -384,7 +391,7 @@ id	key	name	type	price	sell	weight	stack	locks	atk	def	range	mbonus	mana	gender	
 3076	amendoim	Amendoim	1	60	30	1								2			0		itemHeal(15, 0)	
 3077	castanhaCaju	Castanha de Caju	1	60	30	1								2			0		itemHeal(15, 0)	
 3090	lascaRocha	Lasca de Rocha	7	1	1	0								2			0			
-3091	bastaoMadeira	Bastão de Madeira	2	6000	3000	100		1	37	0	1	0	1	2	192	0	20	10		
+3091	bastaoMadeira	Bastão de Madeira	2	6000	3000	100		1	37	0	3	0	1	2	192	0	20	10		
 3101	vestidoBranco	Vestido Branco	3	8000	4000	10		1	0	2	0	0		0	2	0	0	0		
 3143	bilheteMagico	Bilhete Mágico	0	500	10	1														
 3149	favoMel	Favo de Mel	1	100	50	1								2			0		itemHeal(75, 0)	

@@ -345,6 +345,7 @@ func _numerosDoCliente() -> void:
 			'weight': res.weight, 'attack': res.atk, 'defense': res.def, 'mattack': res.mbonus,
 			'level': res.lvl if res.lvl > 1 else 0, # o nível 1 é de todos
 			'attack-range': res.range if res.type == ItemRes.Type.WEAPON else 0,
+			'mana-cost': res.mana,
 			'hp': int(curas.get_string(1)) if curas else 0, 'mp': int(curas.get_string(2)) if curas else 0,
 		}
 		for campo: String in certos:

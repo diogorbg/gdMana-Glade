@@ -13,6 +13,7 @@
 	<add>
 		<field name="attack" description="Ataque: %s" signed="true"/>
 		<field name="attack-range" description="Alcance: %s" signed="false"/>
+		<field name="mana-cost" description="Mana por golpe: %s" signed="false"/>
 		<field name="defense" description="Defesa: %s" signed="true"/>
 		<field name="mattack" description="Magia: %s" signed="true"/>
 		<field name="hp" description="Vida: %s" signed="true"/>
