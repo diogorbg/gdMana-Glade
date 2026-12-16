@@ -1,7 +1,7 @@
-class_name TmwOptions
+class_name GladeOptions
 extends PanelContainer
 ## A janela de opções (o F9, a Setup do ManaVerse): hoje, o tamanho do conteúdo
-## de cada parte da interface. Só guarda e avisa: quem aplica é o TmwClient. As
+## de cada parte da interface. Só guarda e avisa: quem aplica é o cliente. As
 ## opções valem para todos os personagens.
 ##   options.scaleChanged.connect(_onScaleChanged)
 ##   options.savePath = 'user://options.cfg'
@@ -102,7 +102,7 @@ func restore() -> void:
 	var file := ConfigFile.new()
 	var err := file.load(savePath)
 	if err:
-		push_warning('TmwOptions: não consegui ler %s (%s).' % [savePath, error_string(err)])
+		push_warning('GladeOptions: não consegui ler %s (%s).' % [savePath, error_string(err)])
 		return
 	for part in _sliders:
 		var saved: Variant = file.get_value(SECTION, KEYS[part], 1.0)
@@ -120,4 +120,4 @@ func _save() -> void:
 		file.set_value(SECTION, KEYS[part], _scales[part])
 	var err := file.save(savePath)
 	if err:
-		push_warning('TmwOptions: não consegui salvar %s (%s).' % [savePath, error_string(err)])
+		push_warning('GladeOptions: não consegui salvar %s (%s).' % [savePath, error_string(err)])

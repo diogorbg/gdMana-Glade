@@ -34,7 +34,7 @@ const BATTLE_TIME := 5000
 ## O jogador (tmwPlayer.tscn).
 @export var player: TmwPlayer
 
-## De quem a fala não aparece (o TmwClient troca: o TmwPlayerMemory.isSilenced).
+## De quem a fala não aparece (o TmwClient troca: o GladePlayerMemory.isSilenced).
 var isSilenced := func(_playerName: String) -> bool: return false
 
 ## O mapa que está na tela. Na troca, o WorldView já é o do mapa novo, e os
@@ -530,7 +530,7 @@ func _onPlayerTransformChanged(playerName: String, mobClass: int) -> void:
 		other.avatar.setForm(mobClass)
 
 
-## Quem fala perto fala também sobre a cabeça (os outros canais, só no TmwChat).
+## Quem fala perto fala também sobre a cabeça (os outros canais, só no GladeChat).
 func _onChatReceived(channel: String, sender: String, text: String) -> void:
 	if channel != '':
 		return
@@ -594,7 +594,7 @@ func _onMessaged(text: String) -> void:
 
 
 func _onExpGained(amount: int) -> void:
-	_notice(tr('+%s exp') % TmwNumber.text(amount), TmwSplashText.COLOR_EXP, true)
+	_notice(tr('+%s exp') % GladeNumber.text(amount), TmwSplashText.COLOR_EXP, true)
 
 
 func _onLeveledUp(level: int) -> void:
@@ -602,7 +602,7 @@ func _onLeveledUp(level: int) -> void:
 
 
 func _onPickedUp(item: int, amount: int) -> void:
-	_notice(TmwItems.displayNameOf(item) + (' x' + TmwNumber.text(amount) if amount > 1 else ''), TmwSplashText.COLOR_PICKUP)
+	_notice(TmwItems.displayNameOf(item) + (' x' + GladeNumber.text(amount) if amount > 1 else ''), TmwSplashText.COLOR_PICKUP)
 
 
 func _onPickupFailed(_floorId: int, reason: PlayerSession.PickupFail) -> void:

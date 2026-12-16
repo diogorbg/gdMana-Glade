@@ -1,6 +1,6 @@
 # tmw-mcp: o protocolo do TMW num cliente curto
 
-Um cliente do The Mana World sem tela, em Python, feito pelo Thorbjørn Lindeijer para um agente de IA jogar pelo MCP. Para nós, é a **referência mais curta do protocolo do tmwAthena visto pelo cliente**: serve para o Mana GlaDe conectar nos servidores atuais (a `PlayerSession` do TMW) e, no "Cliente oficial do TMW" do `docs/planejamento.md`, para testar o gdMana falando esse protocolo.
+Um cliente do The Mana World sem tela, em Python, feito pelo Thorbjørn Lindeijer para um agente de IA jogar pelo MCP. Para nós, é a **referência mais curta do protocolo do tmwAthena visto pelo cliente**: serve para o Mana Glade conectar nos servidores atuais (a `PlayerSession` do TMW) e, no "Cliente oficial do TMW" do `docs/planejamento.md`, para testar o gdMana falando esse protocolo.
 
 **Onde está:** `~/.local/src/tmw-mcp/` (só leitura), commit `af0ce0e` (30/11/2026), versão 0.1.4, licença MIT, de [github.com/bjorn/tmw-mcp](https://github.com/bjorn/tmw-mcp). Os caminhos abaixo são relativos a `tmw_mcp/`. Nada dele foi portado ainda.
 
@@ -63,7 +63,7 @@ O `0x0063` traz um endereço HTTP. O `ResourceManager` (`resources.py:71`) faz o
 
 Guarda numa pasta por servidor (o sha1 do endereço), para dois servidores não se misturarem. O download não segura o login: até terminar, os nomes aparecem como `item#NNN`.
 
-No Mana GlaDe, isso daria um `TmwData.root` por servidor. O `TmwData` hoje lê de uma pasta, e não de ZIPs: é preciso extrair ou ensiná-lo a ler o `ZIPReader` da Godot. O `items.xml` e o `monsters.xml` do TMW atual são uma cadeia de `<include name="..."/>`: siga todos (`items.py:51`).
+No Mana Glade, isso daria um `TmwData.root` por servidor. O `TmwData` hoje lê de uma pasta, e não de ZIPs: é preciso extrair ou ensiná-lo a ler o `ZIPReader` da Godot. O `items.xml` e o `monsters.xml` do TMW atual são uma cadeia de `<include name="..."/>`: siga todos (`items.py:51`).
 
 ## Do protocolo para as nossas interfaces
 

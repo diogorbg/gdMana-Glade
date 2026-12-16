@@ -1,4 +1,4 @@
-class_name TmwChat
+class_name GladeChat
 extends Control
 ## O chat, quase sempre fechado: cada mensagem nova passa numa linha embaixo e
 ## some, e a aba de quem falou deixa um botão no canto, que abre o chat nela (o
@@ -31,10 +31,10 @@ const DRAG := 4.0
 const COLORS := {'': Color.WHITE, DEBUG: Color('#b0b0b0'), '#': Color('#ffc46b'), WHISPER: Color('#ff9ede')}
 const TIME_COLOR := Color(1, 1, 1, 0.45)
 
-## Se o chat pode abrir agora (o TmwClient troca: sem conversa com NPC).
+## Se o chat pode abrir agora (o cliente troca: sem conversa com NPC).
 var canOpen := func() -> bool: return true
 ## A altura da barra de atalhos, e onde ela começa: as linhas passam acima dela, e
-## os botões do canto, ao lado ou, sem espaço, acima (o TmwClient as diz).
+## os botões do canto, ao lado ou, sem espaço, acima (o cliente as diz).
 var barHeight := 0.0:
 	set(value):
 		barHeight = value
@@ -50,9 +50,9 @@ var contentScale := 1.0:
 		ContentScale.apply(self, value)
 		_fit()
 		if isOpen(): _rewrite()  # volta ao fim do texto
-## De quem as mensagens não aparecem (o TmwClient troca: o TmwPlayerMemory.isSilenced).
+## De quem as mensagens não aparecem (o cliente troca: o GladePlayerMemory.isSilenced).
 var isSilenced := func(_playerName: String) -> bool: return false
-## Lança a magia da palavra (o TmwClient troca: o control.castSpell, que sabe o alvo).
+## Lança a magia da palavra (o cliente troca: o control.castSpell, que sabe o alvo).
 var castSpell := func(word: String) -> void: _session.castSpell(word)
 
 @onready var _lines: VBoxContainer = %lines

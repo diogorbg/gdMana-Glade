@@ -1,6 +1,6 @@
 class_name NPC_Cacador extends NpcBase
 
-# Mana GlaDe, sem original.
+# Mana Glade, sem original.
 # Description:
 #    Breno, an old hunter who rests on the beach. He tells the player which
 #    monsters hold the experience and gold taken at each death (Revanche). He

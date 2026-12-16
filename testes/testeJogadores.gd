@@ -164,7 +164,7 @@ func _conversar() -> void:
 	checa(memoria.isIgnored('Bia') and painel._state.text == 'Ignorado' and opcoes.call()[2] == 'Deixar de ignorar' and menu.is_item_disabled(1), 'Ignorar: a janela diz (%s)' % [opcoes.call()])
 	bia.chat('', 'ignorada')
 	checa(not dela._speech.visible and 'ignorada' not in ditas.call(''), 'e a fala não aparece')
-	var outra := TmwPlayerMemory.new() # como ao abrir o cliente de novo
+	var outra := GladePlayerMemory.new() # como ao abrir o cliente de novo
 	outra.savePath = IGNORADOS
 	outra._session = cliente.session
 	outra._load()

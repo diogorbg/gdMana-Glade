@@ -1,7 +1,7 @@
 class_name TmwPlayerPanel
 extends PanelContainer
 ## O outro jogador selecionado, no lugar da [TmwMobPanel]: o nome, se ele está
-## ignorado ou calado (o [TmwPlayerMemory]) e o botão "..." com o que dá para
+## ignorado ou calado (o [GladePlayerMemory]) e o botão "..." com o que dá para
 ## fazer com ele.
 
 ## Conversar em particular com o [param playerName].
@@ -14,7 +14,7 @@ enum Choice { WHISPER, MUTE, IGNORE }
 @onready var _state: Label = %state
 
 var _control: TmwControl
-var _memory: TmwPlayerMemory
+var _memory: GladePlayerMemory
 
 
 func _ready() -> void:
@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 ## Uma vez, antes do [method PlayerSession.enter].
-func setup(control: TmwControl, memory: TmwPlayerMemory) -> void:
+func setup(control: TmwControl, memory: GladePlayerMemory) -> void:
 	_control = control
 	_memory = memory
 	control.selectionChanged.connect(_refresh)

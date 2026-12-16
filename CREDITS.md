@@ -8,7 +8,7 @@ De onde vem cada parte deste repositório, quem a fez e sob qual licença. A lic
 |---|---|---|---|
 | [tmwAthena](https://github.com/themanaworld/tmwa) | Caminho, combate e monstros do gdMana | Athena Dev Teams, The Mana World Development Team, Ben Longbons, Vincent Petithory, Freeyorp, Stefan Dombrowski | GPL 3 ou posterior |
 | eAthena do TMW-BR | Combate, monstros, status, itens e mapa do gdMana | Athena Dev Teams, The Mana World Development Team, equipe do TMW-BR | GPL (distribuído com o texto da versão 2) |
-| [ManaVerse](https://git.themanaworld.org/mana/verse) | Regras do cliente no Mana GlaDe: mapas, sprites, tinta, seres e controles | The Mana World Development Team, The Mana Developers, The ManaPlus Developers, The ManaVerse Developers | GPL 2 ou posterior |
+| [ManaVerse](https://git.themanaworld.org/mana/verse) | Regras do cliente no Mana Glade: mapas, sprites, tinta, seres e controles | The Mana World Development Team, The Mana Developers, The ManaPlus Developers, The ManaVerse Developers | GPL 2 ou posterior |
 
 O que veio de cada função está em [docs/ref-eathena-tmwbr.md](docs/ref-eathena-tmwbr.md) e [docs/ref-manaverse.md](docs/ref-manaverse.md).
 

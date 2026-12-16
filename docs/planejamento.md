@@ -8,7 +8,7 @@ Hoje várias pessoas já jogam juntas pela rede (`docs/rede.md`; `testes/testeRe
 
 1. [ ] **Um servidor de verdade.** O `Server` (`addons/gdMana/server/server.gd`) está vazio. Em três etapas:
    - [ ] **Entrar e salvar:** carregar os mapas, pôr o jogador no mapa salvo (`player.loadedMap`), a queda e o logout (`cancelTalk`), salvar no `SqlitePlayerStore` no login, no logout e de tempos em tempos, AFK e servidor headless. O personagem ainda é escolhido só pelo nome.
-   - [ ] **Conta e senha:** cadastro e login, com PBKDF2 no formato do ML (`docs/SEGURANCA.local.md`).
+   - [ ] **Contas:** no próprio servidor, pela entrada do `NetSystem` (sem servidor de login à parte), com provedores: a conta é `(provedor, id)`. Primeiro a senha (cadastro e login, PBKDF2 no formato do ML, `docs/SEGURANCA.local.md`), com a conexão cifrada pelo DTLS do ENet (`ENetConnection.dtls_server_setup`); depois a Steam (o servidor valida o ticket e recebe o SteamID). O login do tmwa só entra pelo `TmwaChannel`, nunca no nosso cliente: a senha vai aberta.
    - [ ] **Personagens:** as telas de criar e de escolher.
 2. [ ] **Andar no servidor do TMW:** o `0x0085` pede aonde ir, e o `moveTo` diz o tile em que o jogador já entrou. A sessão do TMW pode tirar o destino do `reportMotion` (o ponto e a velocidade), no máximo um por tile.
 3. [ ] **Troca entre jogadores**, salvando os dois lados juntos (`saveMany`), como toda passagem de item entre jogadores (o item largado por um e pego por outro também): com cada um salvo numa hora, uma queda entre os dois saves duplica.
@@ -74,6 +74,16 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 - [ ] Contador de missão na tela, **com ressalvas**: só quando o script pede, com motivo na história (a caderneta do NPC), só contando o que o jogador já fez (sem seta nem caminho automático), e antes ver se uma fala resolve.
 - [ ] Marca de **"sem novidades"** sobre o NPC, ao contrário da `!` de quest do ML (`quests.xml`, efeitos 12 a 14 do `effects.xml`): avisa que voltar a falar com ele não adianta agora, para o jogador não precisar procurar falando com todos, mas sem apontar aonde ir. Quem decide é o script, por jogador, porque o cliente não recebe as quests: uma função opcional na cópia do NPC, reavaliada quando a quest muda e ao entrar no mapa, mandada num campo do `map.npcList()`.
 - [ ] Ferramentas: testes comparando o `sim.transcript`, botão "Testar conversa" no inspetor do `ScriptNode`, contagem de objetos antes e depois dos cenários.
+
+## Mana Glade genérico
+
+Um jogo novo, em outro repositório (sem fork deste), vai usar o Mana Glade como addon: em 3D, com a pixel art projetada alinhada à câmera, para não distorcer. Ele pode sair na Steam antes de o Mana Glade ser um cliente completo do TMW. A divisão: `docs/cliente-tmwBr.md`, "Genérico e TMW".
+
+- [ ] Interface de conteúdo: o que o `core/` pede ao jogo (o mapa e as paredes, o visual de cada ser, o nome e o ícone de item e skill, os efeitos), com o formato TMW como a primeira implementação (`TmwData`, `TmxMap`, `TmwSprite`, `TmwItems`, `TmwSkills`).
+- [ ] As janelas de itens e skills (`TmwItemTip`, `TmwItemList`, `TmwShortcutSlot`, `TmwShortcuts`, `TmwInventory`, `TmwShop`, `TmwSkillWindow`, `TmwCategoryTabs`) pela interface de conteúdo.
+- [ ] Seres e seleção: separar a lógica (`TmwWorld`, `TmwControl`, `TmwBeing` e filhos, `TmwMobMemory`, `TmwMobPanel`, `TmwPlayerPanel`, `TmwAutoNotice`) do desenho em 2D, para o 3D trocar só o visual.
+- [ ] O que fica sobre os seres (`TmwSpeech`, `TmwSplashText`, `TmwHpBar`, `TmwFade`): hoje em 2D e presos ao `TmwSprite.FOOT_Y`.
+- [ ] Quando a raiz do `addons/manaGlade/` tiver só o formato TMW, movê-lo para `tmw/` (com a sessão do protocolo tmwa, quando houver).
 
 ## Cliente oficial do TMW (protocolo tmwAthena)
 

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwStatusBars.gd" id="1_bars"]
+[ext_resource type="Script" path="res://addons/manaGlade/core/ui/gladeStatusBars.gd" id="1_bars"]
 
 [sub_resource type="StyleBoxFlat" id="background"]
 bg_color = Color(0, 0, 0, 0.6)

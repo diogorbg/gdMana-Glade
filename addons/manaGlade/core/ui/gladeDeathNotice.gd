@@ -1,4 +1,4 @@
-class_name TmwDeathNotice
+class_name GladeDeathNotice
 extends PanelContainer
 ## O aviso de morte, no meio da tela (o OkDialog do ManaVerse): uma frase
 ## sorteada e o botão Reviver, que fica com o foco (o Enter e o A do controle

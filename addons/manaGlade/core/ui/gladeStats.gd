@@ -1,4 +1,4 @@
-class_name TmwStats
+class_name GladeStats
 extends PanelContainer
 ## Os atributos e os pontos para gastar (a janela de status do ManaVerse): cada
 ## atributo com o valor, o botão + e quantos pontos ele custa ("máx." no

@@ -1,4 +1,4 @@
-class_name TmwPlayerMemory
+class_name GladePlayerMemory
 extends Node
 ## Os jogadores que este não quer ouvir: os ignorados, salvos por personagem, e
 ## os calados, só até sair do jogo. É só deste cliente: o servidor não sabe, e
@@ -70,7 +70,7 @@ func _load() -> void:
 	var file := ConfigFile.new()
 	var err := file.load(savePath)
 	if err:
-		push_warning('TmwPlayerMemory: não consegui ler %s (%s).' % [savePath, error_string(err)])
+		push_warning('GladePlayerMemory: não consegui ler %s (%s).' % [savePath, error_string(err)])
 		return
 	var ignored: Variant = file.get_value(IGNORED, _session.playerName, [])
 	if ignored is Array:
@@ -89,4 +89,4 @@ func _save() -> void:
 	file.set_value(IGNORED, _session.playerName, _ignored)
 	var err := file.save(savePath)
 	if err:
-		push_warning('TmwPlayerMemory: não consegui salvar %s (%s).' % [savePath, error_string(err)])
+		push_warning('GladePlayerMemory: não consegui salvar %s (%s).' % [savePath, error_string(err)])

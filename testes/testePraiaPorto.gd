@@ -1,5 +1,5 @@
 extends Node2D
-## O cliente do Mana GlaDe (o nó Cliente, um TmwClient) com o servidor no mesmo
+## O cliente do Mana Glade (o nó Cliente, um TmwClient) com o servidor no mesmo
 ## processo, nos mapas 007 (Praia do Porto) e 007-4 (Vila dos Pescadores) do
 ## TMW-BR. Os controles: docs/cliente-tmwBr.md, "O controle". O resto da cena:
 ## docs/cenas-de-teste.md.

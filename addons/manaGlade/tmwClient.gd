@@ -55,23 +55,23 @@ const SKILLS_LEFT := 214.0
 @onready var camera: Camera2D = $Player/Camera2D
 @onready var world: TmwWorld = $World
 @onready var mobMemory: TmwMobMemory = $MobMemory
-@onready var playerMemory: TmwPlayerMemory = $PlayerMemory
-@onready var windowMemory: TmwWindowMemory = $WindowMemory
+@onready var playerMemory: GladePlayerMemory = $PlayerMemory
+@onready var windowMemory: GladeWindowMemory = $WindowMemory
 @onready var control: TmwControl = $Control
 @onready var fade: TmwFade = $Fade
 @onready var dialogBox: DialogBox = $Interface/DialogBox
 @onready var pageBox: PageBox = $Interface/PageBox
 @onready var inventory: TmwInventory = $Interface/Inventory
-@onready var stats: TmwStats = $Interface/Stats
+@onready var stats: GladeStats = $Interface/Stats
 @onready var skills: TmwSkillWindow = $Interface/Skills
 @onready var shop: TmwShop = $Interface/Shop
 @onready var shortcuts: TmwShortcuts = $Interface/Shortcuts
-@onready var chat: TmwChat = $Interface/Chat
+@onready var chat: GladeChat = $Interface/Chat
 @onready var minimap: TmwMinimap = $Interface/Minimap
 @onready var wholeMap: TmwWholeMap = $Interface/WholeMap
-@onready var options: TmwOptions = $Interface/Options
+@onready var options: GladeOptions = $Interface/Options
 @onready var buttons: HFlowContainer = $Interface/Buttons
-@onready var statusBars: TmwStatusBars = $Interface/StatusBars
+@onready var statusBars: GladeStatusBars = $Interface/StatusBars
 @onready var mobPanel: TmwMobPanel = $Interface/MobPanel
 @onready var playerPanel: TmwPlayerPanel = $Interface/PlayerPanel
 @onready var fullscreenButton: CheckButton = $Interface/Buttons/Fullscreen
@@ -108,7 +108,7 @@ func _ready() -> void:
 	chat.isSilenced = playerMemory.isSilenced
 	world.isSilenced = playerMemory.isSilenced
 	chat.toggled.connect(_onChatToggled)
-	playerPanel.whisperAsked.connect(func(playerName: String) -> void: chat.open(TmwChat.WHISPER + playerName))
+	playerPanel.whisperAsked.connect(func(playerName: String) -> void: chat.open(GladeChat.WHISPER + playerName))
 	shortcuts.item_rect_changed.connect(_onBarMoved)
 	_onBarMoved()
 	dialogBox.visibility_changed.connect(_closeChatFor.bind(dialogBox))
@@ -157,7 +157,7 @@ func enter(newSession: PlayerSession) -> void:
 	playerPanel.setup(control, playerMemory)
 	($Interface/AutoNotice as TmwAutoNotice).setup(control, mobPanel)
 	statusBars.setup(session)
-	($Interface/DeathNotice as TmwDeathNotice).setup(session)
+	($Interface/DeathNotice as GladeDeathNotice).setup(session)
 	session.enter(view, UiChannel.new(dialogBox, pageBox), TranslationServer.get_locale())
 
 
@@ -310,22 +310,22 @@ func _closeChatFor(box: Control) -> void:
 # --- O tamanho e o lugar das janelas ------------------------------------------
 
 ## O jogador mudou o tamanho de uma parte da interface (a janela de opções).
-func _onScaleChanged(part: TmwOptions.Part, factor: float) -> void:
+func _onScaleChanged(part: GladeOptions.Part, factor: float) -> void:
 	match part:
-		TmwOptions.Part.INTERFACE:
+		GladeOptions.Part.INTERFACE:
 			for panel: Control in [buttons, statusBars, mobPanel, playerPanel, $Interface/AutoNotice]:
 				ContentScale.apply(panel, factor)
 			_layout()
-		TmwOptions.Part.WINDOWS:
+		GladeOptions.Part.WINDOWS:
 			for window: Control in [inventory, stats, skills, shop, options, $Interface/DeathNotice]:
 				ContentScale.apply(window, factor)
 			TmwItemTip.contentScale = factor
 			_layout()
-		TmwOptions.Part.SHORTCUTS:
+		GladeOptions.Part.SHORTCUTS:
 			shortcuts.contentScale = factor
-		TmwOptions.Part.CHAT:
+		GladeOptions.Part.CHAT:
 			chat.contentScale = factor
-		TmwOptions.Part.DIALOG:
+		GladeOptions.Part.DIALOG:
 			dialogBox.contentScale = factor
 			pageBox.contentScale = factor
 
@@ -340,8 +340,8 @@ func _layout() -> void:
 	var top := maxf(TOP, buttonsEnd + PANEL_GAP)
 	minimap.offset_bottom += top - minimap.offset_top
 	minimap.offset_top = top
-	inventory.setTop(minimap.offset_bottom + PANEL_GAP if minimap.visible else top, options.scaleOf(TmwOptions.Part.WINDOWS))
-	shop.setTop(top, options.scaleOf(TmwOptions.Part.WINDOWS))
+	inventory.setTop(minimap.offset_bottom + PANEL_GAP if minimap.visible else top, options.scaleOf(GladeOptions.Part.WINDOWS))
+	shop.setTop(top, options.scaleOf(GladeOptions.Part.WINDOWS))
 	for panel: Control in [mobPanel, playerPanel]:
 		panel.offset_top = maxf(MOB_TOP, buttonsEnd + 2 * PANEL_GAP)
 		panel.offset_bottom = panel.offset_top
@@ -381,7 +381,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_F9:
 				options.visible = not options.visible
 			KEY_F12:
-				chat.toggle(TmwChat.DEBUG)
+				chat.toggle(GladeChat.DEBUG)
 			KEY_F11:
 				setFullscreen(not isFullscreen())
 			KEY_ESCAPE when options.visible:

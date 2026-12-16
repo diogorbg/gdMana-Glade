@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwOptions.gd" id="1_options"]
+[ext_resource type="Script" path="res://addons/manaGlade/core/ui/gladeOptions.gd" id="1_options"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 12.0

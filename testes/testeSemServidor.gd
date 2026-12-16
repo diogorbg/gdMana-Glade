@@ -1,5 +1,5 @@
 extends Node
-## O cliente do Mana GlaDe (TmwClient) com uma sessão de mentira, sem nada do
+## O cliente do Mana Glade (TmwClient) com uma sessão de mentira, sem nada do
 ## servidor do gdMana: anda, conversa, ataca, pega um item, morre, revive e troca
 ## de mapa. Termina com "N verificação(ões) ok" ou as falhas, e sai sozinha.
 ## Roda também num projeto só com o cliente: ver docs/cenas-de-teste.md.
@@ -526,13 +526,13 @@ func _abasDoInventario() -> void:
 		sessao.setItem(item, antes.get(item, 0))
 
 
-## A separação de milhar: o TmwNumber nos dois idiomas, e o preço e o dinheiro da loja.
+## A separação de milhar: o GladeNumber nos dois idiomas, e o preço e o dinheiro da loja.
 func _milhar() -> void:
 	var numeros := [0, 999, 1000, 123456, 1000000, -999, -123456]
-	var textos := numeros.map(TmwNumber.text)
+	var textos := numeros.map(GladeNumber.text)
 	checa(textos == ['0', '999', '1.000', '123.456', '1.000.000', '-999', '-123.456'], 'os números grandes têm o ponto de milhar %s' % [textos])
 	TranslationServer.set_locale('en_US')
-	checa(TmwNumber.text(1000000) == '1,000,000', 'e a vírgula, em inglês')
+	checa(GladeNumber.text(1000000) == '1,000,000', 'e a vírgula, em inglês')
 	TranslationServer.set_locale('pt_BR')
 	var loja := cliente.shop
 	var antes: int = sessao.items.get(OURO, 0)
@@ -708,7 +708,7 @@ func _chat() -> void:
 	var barra := cliente.shortcuts.get_global_rect()
 	var tela := get_viewport().get_visible_rect()
 	var longa := chat._lines.get_child(1) as Label
-	checa(longa.get_line_count() == 1 and longa.size.x <= TmwChat.WIDTH_MAX and tela.encloses(longa.get_global_rect()), 'a comprida é cortada %s' % longa.get_global_rect())
+	checa(longa.get_line_count() == 1 and longa.size.x <= GladeChat.WIDTH_MAX and tela.encloses(longa.get_global_rect()), 'a comprida é cortada %s' % longa.get_global_rect())
 	checa(chat._lines.get_global_rect().end.y <= barra.position.y, 'acima da barra de atalhos')
 	checa(botoes.call() == ['Geral (1)', '#world (1)', 'Caio (2)'], 'e quem falou deixa um botão (o aviso, não) %s' % [botoes.call()])
 	var canto := chat._pending.get_global_rect()
@@ -770,7 +770,7 @@ func _chat() -> void:
 	await quadros(4)
 	var rolagem := chat._log.get_v_scroll_bar()
 	var fim := rolagem.max_value - rolagem.page
-	checa(absf(rolagem.value - fim) < 2 and fim > 1000 and 'linha 229' in chat._log.get_parsed_text() and not 'linha 29\n' in chat._log.get_parsed_text(), 'abre no fim, só com as últimas %d' % TmwChat.LOG_MAX)
+	checa(absf(rolagem.value - fim) < 2 and fim > 1000 and 'linha 229' in chat._log.get_parsed_text() and not 'linha 29\n' in chat._log.get_parsed_text(), 'abre no fim, só com as últimas %d' % GladeChat.LOG_MAX)
 	var meio := chat._log.get_global_rect().get_center()
 	await arrastar(meio, Vector2(0, 60))
 	checa(absf(rolagem.value - (fim - 60)) < 2, 'arrastar rola o texto (%d de %d)' % [rolagem.value, fim])
@@ -812,9 +812,9 @@ func _teclas() -> void:
 	var chat := cliente.chat
 	var linhas := chat._lines.get_child_count()
 	sessao.expGained.emit(34)
-	checa(chat._lines.get_child_count() == linhas and chat._logs[TmwChat.DEBUG][-1].text.begins_with('+34'), 'a exp ganha vai só para o Depurador')
+	checa(chat._lines.get_child_count() == linhas and chat._logs[GladeChat.DEBUG][-1].text.begins_with('+34'), 'a exp ganha vai só para o Depurador')
 	apertar(KEY_F12)
-	checa(chat.isOpen() and chat._channel == TmwChat.DEBUG, 'o F12 abre o chat no Depurador')
+	checa(chat.isOpen() and chat._channel == GladeChat.DEBUG, 'o F12 abre o chat no Depurador')
 	apertar(KEY_F8)
 	checa(not cliente.shortcuts.visible, 'com ele aberto, o F8 não traz a barra de atalhos')
 	apertar(KEY_F12)
@@ -830,7 +830,7 @@ func _teclas() -> void:
 
 ## A janela de opções: cada parte da interface com o seu tamanho.
 func _opcoes() -> void:
-	const Part = TmwOptions.Part
+	const Part = GladeOptions.Part
 	var opcoes := cliente.options
 	checa(not opcoes.visible, 'as opções começam fechadas')
 	apertar(KEY_F9)
@@ -958,10 +958,10 @@ func _opcoesDaConversa(tela: Rect2, tamanho: float) -> void:
 	(caixa.options.get_child(19) as Button).grab_focus()
 	await quadros(3)
 	checa(caixa.optionsScroll.get_global_rect().grow(1).encloses((caixa.options.get_child(19) as Button).get_global_rect()), 'e a última aparece com o foco')
-	cliente.options.setScale(TmwOptions.Part.DIALOG, 1.0)
+	cliente.options.setScale(GladeOptions.Part.DIALOG, 1.0)
 	await quadros(4)
 	checa(caixa.options.visible, 'mudar o tamanho não tira as opções')
-	cliente.options.setScale(TmwOptions.Part.DIALOG, tamanho)
+	cliente.options.setScale(GladeOptions.Part.DIALOG, tamanho)
 	await quadros(4)
 	checa(caixa.options.visible and tela.encloses(caixa.get_global_rect()), 'nem voltar')
 	caixa.finish(true)
@@ -999,7 +999,7 @@ func _janelasSalvas() -> void:
 	apertar(KEY_F8)
 	var arquivo := ConfigFile.new()
 	checa(arquivo.load(JANELAS) != OK or arquivo.get_value('open', 'shortcuts', true), 'a janela que mudou não é salva na hora (o F8 do editor)')
-	await get_tree().create_timer(TmwWindowMemory.SAVE_DELAY + 0.2).timeout
+	await get_tree().create_timer(GladeWindowMemory.SAVE_DELAY + 0.2).timeout
 	checa(arquivo.load(JANELAS) == OK and arquivo.get_value('open', 'shortcuts', true) == false, 'mas logo depois')
 	cliente.stats.show()
 	cliente.queue_free()
@@ -1018,7 +1018,7 @@ func _janelasSalvas() -> void:
 	checa(cliente.skills.visible and cliente.stats.visible and not cliente.inventory.visible and not cliente.minimap.visible
 			and not cliente.shortcuts.visible, 'o cliente novo abre com as janelas como ficaram')
 	checa(cliente.inventory._sort == TmwInventory.Sort.WEIGHT, 'e o inventário na ordem escolhida')
-	checa(cliente.options.scaleOf(TmwOptions.Part.CHAT) == 1.5 and cliente.chat.contentScale == 1.5 and cliente.shortcuts.contentScale == 1.0, 'e com os tamanhos das opções')
+	checa(cliente.options.scaleOf(GladeOptions.Part.CHAT) == 1.5 and cliente.chat.contentScale == 1.5 and cliente.shortcuts.contentScale == 1.0, 'e com os tamanhos das opções')
 	var botoes := cliente.get_node('Interface/Buttons')
 	checa((botoes.get_node('SkillsButton') as Button).button_pressed and not (botoes.get_node('InventoryButton') as Button).button_pressed, 'e os botões acompanham')
 

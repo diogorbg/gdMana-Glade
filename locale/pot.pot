@@ -1,4 +1,4 @@
-# LANGUAGE translation for gdMana - Mana GlaDe for the following files:
+# LANGUAGE translation for gdMana - Mana Glade for the following files:
 # res://server-data/db/items.tsv
 # res://server-data/db/skills.tsv
 # res://addons/gdMana/client/dialogBox.tscn
@@ -6,12 +6,12 @@
 # res://addons/manaGlade/tmwClient.tscn
 # res://addons/manaGlade/tmwSplashText.gd
 # res://addons/manaGlade/tmwWorld.gd
-# res://addons/manaGlade/ui/tmwDeathNotice.gd
-# res://addons/manaGlade/ui/tmwDeathNotice.tscn
+# res://addons/manaGlade/core/ui/gladeDeathNotice.gd
+# res://addons/manaGlade/core/ui/gladeDeathNotice.tscn
 # res://addons/manaGlade/ui/tmwInventory.tscn
-# res://addons/manaGlade/ui/tmwStats.gd
-# res://addons/manaGlade/ui/tmwStats.tscn
-# res://addons/manaGlade/ui/tmwStatusBars.gd
+# res://addons/manaGlade/core/ui/gladeStats.gd
+# res://addons/manaGlade/core/ui/gladeStats.tscn
+# res://addons/manaGlade/core/ui/gladeStatusBars.gd
 # res://addons/manaGlade/ui/tmwShortcuts.gd
 #
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
@@ -19,7 +19,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: gdMana - Mana GlaDe\n"
+"Project-Id-Version: gdMana - Mana Glade\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8-bit\n"
@@ -1590,7 +1590,7 @@ msgstr ""
 
 #: addons/gdMana/client/dialogBox.tscn
 #: addons/gdMana/client/pageBox.tscn
-#: addons/manaGlade/ui/tmwOptions.tscn
+#: addons/manaGlade/core/ui/gladeOptions.tscn
 msgid "Close"
 msgstr ""
 
@@ -1714,31 +1714,31 @@ msgstr ""
 msgid "You can't cast this now."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwDeathNotice.gd:21
+#: addons/manaGlade/core/ui/gladeDeathNotice.gd:21
 msgid "You are dead."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwDeathNotice.gd:22
+#: addons/manaGlade/core/ui/gladeDeathNotice.gd:22
 msgid "We regret to inform you that your character was killed in battle."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwDeathNotice.gd:23
+#: addons/manaGlade/core/ui/gladeDeathNotice.gd:23
 msgid "You are not that alive anymore."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwDeathNotice.gd:24
+#: addons/manaGlade/core/ui/gladeDeathNotice.gd:24
 msgid "Game Over!"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwDeathNotice.gd:25
+#: addons/manaGlade/core/ui/gladeDeathNotice.gd:25
 msgid "Insert coin to continue."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwDeathNotice.gd:26
+#: addons/manaGlade/core/ui/gladeDeathNotice.gd:26
 msgid "You're not dead yet. You're just resting."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwDeathNotice.tscn
+#: addons/manaGlade/core/ui/gladeDeathNotice.tscn
 msgid "Revive"
 msgstr ""
 
@@ -1806,39 +1806,39 @@ msgstr ""
 msgid "Slots: %d/%d"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd:55
+#: addons/manaGlade/core/ui/gladeStats.gd:55
 msgid "%d points to spend"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd:57
+#: addons/manaGlade/core/ui/gladeStats.gd:57
 msgid "Strength"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd:57
+#: addons/manaGlade/core/ui/gladeStats.gd:57
 msgid "Agility"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd:57
+#: addons/manaGlade/core/ui/gladeStats.gd:57
 msgid "Vitality"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd:57
+#: addons/manaGlade/core/ui/gladeStats.gd:57
 msgid "Intelligence"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd:57
+#: addons/manaGlade/core/ui/gladeStats.gd:57
 msgid "Dexterity"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd:57
+#: addons/manaGlade/core/ui/gladeStats.gd:57
 msgid "Luck"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd:63
+#: addons/manaGlade/core/ui/gladeStats.gd:63
 msgid "%d pts"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStats.gd:63
+#: addons/manaGlade/core/ui/gladeStats.gd:63
 msgid "max."
 msgstr ""
 
@@ -1879,60 +1879,60 @@ msgid "The shop refused."
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
-#: addons/manaGlade/ui/tmwStats.tscn
+#: addons/manaGlade/core/ui/gladeStats.tscn
 msgid "Attributes (F2)"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStatusBars.gd:34
+#: addons/manaGlade/core/ui/gladeStatusBars.gd:34
 msgid "Level %d · %d status points (F2)"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStatusBars.gd:36
+#: addons/manaGlade/core/ui/gladeStatusBars.gd:36
 msgid "invincible"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStatusBars.gd:38
+#: addons/manaGlade/core/ui/gladeStatusBars.gd:38
 msgid "HP %s/%s"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStatusBars.gd:40
+#: addons/manaGlade/core/ui/gladeStatusBars.gd:40
 msgid "MP %s/%s"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStatusBars.gd:44
+#: addons/manaGlade/core/ui/gladeStatusBars.gd:44
 msgid "Exp %s/%s (%.1f%%)"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwStatusBars.gd:46
+#: addons/manaGlade/core/ui/gladeStatusBars.gd:46
 msgid "Exp %s (maximum level)"
 msgstr ""
 
 #: addons/manaGlade/tmwClient.tscn
-#: addons/manaGlade/ui/tmwOptions.tscn
+#: addons/manaGlade/core/ui/gladeOptions.tscn
 msgid "Options (F9)"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwOptions.tscn
+#: addons/manaGlade/core/ui/gladeOptions.tscn
 msgid "Size of texts and icons"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwOptions.tscn
+#: addons/manaGlade/core/ui/gladeOptions.tscn
 msgid "Interface"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwOptions.tscn
+#: addons/manaGlade/core/ui/gladeOptions.tscn
 msgid "Windows"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwOptions.tscn
+#: addons/manaGlade/core/ui/gladeOptions.tscn
 msgid "Shortcut bar"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwOptions.tscn
+#: addons/manaGlade/core/ui/gladeOptions.tscn
 msgid "NPC dialog"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwOptions.tscn
+#: addons/manaGlade/core/ui/gladeOptions.tscn
 msgid "Reset sizes"
 msgstr ""
 
@@ -1993,7 +1993,7 @@ msgstr ""
 msgid "Right-click or drag out: remove"
 msgstr ""
 
-msgid "gdMana - Mana GlaDe"
+msgid "gdMana - Mana Glade"
 msgstr ""
 
 #: addons/manaGlade/ui/tmwMobPanel.gd
@@ -2066,52 +2066,52 @@ msgstr ""
 msgid "Esc turns it off"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwChat.tscn
-#: addons/manaGlade/ui/tmwOptions.tscn
+#: addons/manaGlade/core/ui/gladeChat.tscn
+#: addons/manaGlade/core/ui/gladeOptions.tscn
 msgid "Chat"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwChat.tscn
+#: addons/manaGlade/core/ui/gladeChat.tscn
 msgid "Enter"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwChat.gd
+#: addons/manaGlade/core/ui/gladeChat.gd
 msgid "General"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwChat.gd
+#: addons/manaGlade/core/ui/gladeChat.gd
 msgid "Debug"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwChat.gd
+#: addons/manaGlade/core/ui/gladeChat.gd
 msgid "Click to whisper"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwChat.gd
+#: addons/manaGlade/core/ui/gladeChat.gd
 msgid "Right-click: close"
 msgstr ""
 
-#: addons/manaGlade/ui/tmwChat.gd
+#: addons/manaGlade/core/ui/gladeChat.gd
 msgid "The message is too long."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwChat.gd
+#: addons/manaGlade/core/ui/gladeChat.gd
 msgid "Too many messages. Wait a little."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwChat.gd
+#: addons/manaGlade/core/ui/gladeChat.gd
 msgid "%s is not online."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwChat.gd
+#: addons/manaGlade/core/ui/gladeChat.gd
 msgid "You can't whisper to yourself."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwChat.gd
+#: addons/manaGlade/core/ui/gladeChat.gd
 msgid "Your message could not be sent."
 msgstr ""
 
-#: addons/manaGlade/ui/tmwChat.tscn
+#: addons/manaGlade/core/ui/gladeChat.tscn
 msgid "Close (Esc)"
 msgstr ""
 

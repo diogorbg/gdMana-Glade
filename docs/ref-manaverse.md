@@ -52,7 +52,7 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | a ação `pickup` (`TmwControl._takeNear`) | `being/localplayer.cpp:1612` `LocalPlayer::pickUpItems`; a tecla em `input/inputactionmap.h:277` (`keyPickup`) | o item do tile do jogador; sem ele, um em volta. A tecla Z (o botão 1 do controle de lá vira o A daqui) |
 | a vida estimada do `TmwMobMemory` | `being/being.cpp:823` (no `Being::takeDamage`) | o dano levado, e a vida máxima da classe por ele. Lá, vale o maior já visto; aqui, o menor até a morte. O resto das estimativas é nosso |
 | ignorar o monstro (`TmwMobMemory.setIgnored`) | `actormanager.cpp:1953` `addIgnoreAttackMob`; pulado em `:1213`; salvo em `:2066` | a lista salva, que a mira pula. Lá, pelo nome, por servidor e por comando; aqui, pela classe, por personagem, e o botão direito também a pula |
-| ignorar e calar o jogador (`TmwPlayerMemory`) | `being/playerrelations.cpp:355` `setRelation` e `:329` `hasPermission`; conferido no chat em `net/tmwa/chatrecv.cpp:188` e `:401` | a lista salva, só do cliente, e as falas descartadas ao chegar. Lá, há outras relações (amigo, inimigo, o `DISREGARDED`, que só fala sobre a cabeça) e a troca também é recusada; o calar até sair do jogo é nosso |
+| ignorar e calar o jogador (`GladePlayerMemory`) | `being/playerrelations.cpp:355` `setRelation` e `:329` `hasPermission`; conferido no chat em `net/tmwa/chatrecv.cpp:188` e `:401` | a lista salva, só do cliente, e as falas descartadas ao chegar. Lá, há outras relações (amigo, inimigo, o `DISREGARDED`, que só fala sobre a cabeça) e a troca também é recusada; o calar até sair do jogo é nosso |
 | a ação `attack` (`TmwControl._aimAround`) | `actions/actions.cpp:915` `targetAttack` (`progs/manaverse/`); a tecla em `input/inputactionmap.h:119` (`keyTargetAttack`, o LCtrl) | o alvo marcado, senão o monstro vivo mais perto (lá, até 90 tiles; aqui, `AUTO_RADIUS`, e pela `_priority`). O X do controle é nosso |
 | `TmwWorld._onPickedUp` e `_onPickupFailed` | `being/localplayer.cpp:972` e `:1011` (`addMessageToQueue` com o `PICKUP_INFO`), `gui/userpalette.cpp:245` (`0x28dc28`); as recusas em `:918` (o `Pickup` em `enums/being/pickup.h:31`) | o nome do item pego e as recusas traduzidas: "Item belongs to someone else.", "Inventory is full.", "Stack is too big." e "Item is too heavy." |
 
@@ -123,11 +123,11 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 |---|---|---|
 | `TmwControl.toggleSit` | `being/localplayer.cpp:766` `LocalPlayer::toggleSit` | senta parado e levanta. Lá a tecla é o S (nosso `move_down`), quem anda não senta, e quem está sentado não anda (`canMove`, `:2907`). Segurar a tecla para virar é nosso |
 
-## Atributos (`addons/manaGlade/ui/tmwStats.gd`)
+## Atributos (`addons/manaGlade/core/ui/gladeStats.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| a linha de cada atributo no `TmwStats` | `gui/widgets/attrs/changedisplay.cpp:40` `ChangeDisplay::ChangeDisplay` e `:61` `ChangeDisplay::update` | nome, valor, botão + e o custo ("Max" com custo 0); o + só com pontos que bastem. Falta o `quickStats` (vários cliques de uma vez, `:86`) e o desconto antes da resposta (de propósito) |
+| a linha de cada atributo no `GladeStats` | `gui/widgets/attrs/changedisplay.cpp:40` `ChangeDisplay::ChangeDisplay` e `:61` `ChangeDisplay::update` | nome, valor, botão + e o custo ("Max" com custo 0); o + só com pontos que bastem. Falta o `quickStats` (vários cliques de uma vez, `:86`) e o desconto antes da resposta (de propósito) |
 
 ## Mini mapa (`addons/manaGlade/ui/tmwMinimap.gd`)
 
@@ -136,30 +136,30 @@ Tabela de consulta rápida: para cada regra do cliente que copiamos, onde ela es
 | `TmwMinimap._textureOf` | `gui/windows/minimap.cpp:118` `Minimap::setMap` | a propriedade `minimap` e, sem ela, `graphics/minimaps/<id>.png`. Sem imagem, o ManaVerse esconde a janela; nós a montamos (`TmxMap.renderMinimap`). Falta o mapa das paredes (`showExtMinimaps`) |
 | `TmwMinimap._origin`, `_pixelsPerTile` | `gui/windows/minimap.cpp:269` `Minimap::draw2` e `:219` | a rolagem com o jogador, presa às beiradas, e a escala da imagem. Faltam os pontos dos outros seres e do grupo |
 
-## Chat (`addons/manaGlade/ui/tmwChat.gd`)
+## Chat (`addons/manaGlade/core/ui/gladeChat.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
 | as abas Geral e Depurador | `game.cpp:295` e `:300` (`localChatTab`, `debugChatTab`) | os nomes e o que vai em cada uma. Fechado, com as linhas e os botões, é nosso |
 | a aba da conversa particular | `gui/windows/chatwindow.cpp:1117` `ChatWindow::addWhisper` | abre com a primeira mensagem |
 
-## Janelas (`addons/manaGlade/tmwClient.gd`, `tmwWindowMemory.gd`)
+## Janelas (`addons/manaGlade/tmwClient.gd`, `core/gladeWindowMemory.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
 | as teclas F do `TmwClient._unhandled_input` | `input/inputactionmap.h:597` a `:727` (`keyWindowHelp` a `keyWindowEmoteBar`) | F2, F3, F5, F6, F7, F8 e F9. A janela de debug (F10) é a nossa aba Depurador, no F12. Faltam F1, F4 e os emoticons (F12); o F11 (social) é a nossa tela cheia |
-| `TmwWindowMemory` | `gui/widgets/window.cpp:1088` `Window::loadWindowState` e `saveWindowState` | a janela aberta ou fechada (`<nome>Visible`), para todos os personagens. Falta a posição (as nossas janelas são fixas) |
+| `GladeWindowMemory` | `gui/widgets/window.cpp:1088` `Window::loadWindowState` e `saveWindowState` | a janela aberta ou fechada (`<nome>Visible`), para todos os personagens. Falta a posição (as nossas janelas são fixas) |
 
-## Opções (`addons/manaGlade/ui/tmwOptions.gd`)
-
-| Nosso código | ManaVerse | O que copiamos |
-|---|---|---|
-| `TmwOptions` | `gui/windows/setupwindow.cpp:68` (a janela) e `gui/widgets/tabs/setup_theme.cpp:119` e `:125` (`Font size` e `Npc font size`) | o tamanho das letras, com o dos NPCs à parte; a interface, a barra de atalhos e o chat separados são nossos. Faltam as outras abas |
-
-## Morte do jogador (`addons/manaGlade/ui/tmwDeathNotice.gd`)
+## Opções (`addons/manaGlade/core/ui/gladeOptions.gd`)
 
 | Nosso código | ManaVerse | O que copiamos |
 |---|---|---|
-| o `TmwDeathNotice` com o Reviver | `gui/dialogsmanager.cpp:143` `DialogsManager::playerDeath` (um `OkDialog` com `_("Revive")`) | a frase sorteada e o botão |
+| `GladeOptions` | `gui/windows/setupwindow.cpp:68` (a janela) e `gui/widgets/tabs/setup_theme.cpp:119` e `:125` (`Font size` e `Npc font size`) | o tamanho das letras, com o dos NPCs à parte; a interface, a barra de atalhos e o chat separados são nossos. Faltam as outras abas |
+
+## Morte do jogador (`addons/manaGlade/core/ui/gladeDeathNotice.gd`)
+
+| Nosso código | ManaVerse | O que copiamos |
+|---|---|---|
+| o `GladeDeathNotice` com o Reviver | `gui/dialogsmanager.cpp:143` `DialogsManager::playerDeath` (um `OkDialog` com `_("Revive")`) | a frase sorteada e o botão |
 | as frases | `data/perserver/default/deadmessages.xml` (o `DeadDB`) | algumas |
 | `TmwMob.attack` | `resources/sprite/animatedsprite.cpp:217`, como no jogador | o golpe no tempo do XML (apertado se não cabe no `adelay`) |

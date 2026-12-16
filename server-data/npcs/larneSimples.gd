@@ -1,6 +1,6 @@
 class_name NPC_LarneSimples extends NpcBase
 
-# Mana GlaDe, a partir do Larne do TMW-BR (eAthena),
+# Mana Glade, a partir do Larne do TMW-BR (eAthena),
 # "eathena-data/npc/009-3_ReinoLilit/MestreDosDruidas.conf" (quest de Sky).
 # Description:
 #    Larne, the Master of the Druids, in a simple version: he gives the Green

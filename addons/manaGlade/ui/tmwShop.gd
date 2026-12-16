@@ -156,21 +156,21 @@ func _refresh() -> void:
 			continue
 		var text := TmwItems.displayNameOf(item)
 		if _selling:
-			text += ' x' + TmwNumber.text(_sellable(item))
+			text += ' x' + GladeNumber.text(_sellable(item))
 		var icon := TmwItems.iconOf(item)
-		var i := _list.add_item('%s — %s' % [text, TmwNumber.text(rows[item])], icon if icon else _noIcon)
+		var i := _list.add_item('%s — %s' % [text, GladeNumber.text(rows[item])], icon if icon else _noIcon)
 		_list.set_item_metadata(i, item)
 		_list.set_item_tooltip(i, TmwItems.summaryOf(item))
 		if item == _item:
 			_list.select(i)
 	var most := _maxAmount()
 	_amount = clampi(_amount, 1, maxi(most, 1))
-	_amountLabel.text = TmwNumber.text(_amount)
+	_amountLabel.text = GladeNumber.text(_amount)
 	_less.disabled = _amount <= 1
 	_more.disabled = _amount >= most
 	_max.disabled = _amount >= most
-	_total.text = tr('Total: %s') % TmwNumber.text(rows[_item] * _amount) if _item else ''
-	_money.text = '%s: %s' % [TmwItems.displayNameOf(_session.shopMoney), TmwNumber.text(_session.shopMoneyAmount())]
+	_total.text = tr('Total: %s') % GladeNumber.text(rows[_item] * _amount) if _item else ''
+	_money.text = '%s: %s' % [TmwItems.displayNameOf(_session.shopMoney), GladeNumber.text(_session.shopMoneyAmount())]
 	_action.text = tr('Sell') if _selling else tr('Buy')
 	_action.disabled = most < 1
 

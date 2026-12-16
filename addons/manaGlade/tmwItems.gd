@@ -91,7 +91,7 @@ static func displayNameOf(id: int) -> String:
 static func listText(items: Dictionary[int, int]) -> String:
 	var names := PackedStringArray()
 	for id in items:
-		names.append(displayNameOf(id) + (' x' + TmwNumber.text(items[id]) if items[id] > 1 else ''))
+		names.append(displayNameOf(id) + (' x' + GladeNumber.text(items[id]) if items[id] > 1 else ''))
 	return ', '.join(names)
 
 

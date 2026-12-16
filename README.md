@@ -1,11 +1,11 @@
-# gdMana - Mana GlaDe
+# gdMana - Mana Glade
 
 **Português** · [English](README.en.md)
 
 Duas bibliotecas para **The Mana World (TMW)** na **Godot 4.7**, ainda experimentais, e um jogo de exemplo:
 
 - **gdMana** (`addons/gdMana/`): o servidor e os scripts de NPC em GDScript, portados do eAthena/Hercules (TMW-BR, Evol Online, Moubootaur Legends), com diálogos, quests, itens, monstros, combate e tradução.
-- **Mana GlaDe** (`addons/manaGlade/`, no começo): o cliente do jogador, com mapas, sprites e seres do TMW. Vai conectar nos servidores atuais do TMW e no servidor gdMana.
+- **Mana Glade** (`addons/manaGlade/`, no começo): o cliente do jogador, com mapas, sprites e seres do TMW. Vai conectar nos servidores atuais do TMW e no servidor gdMana.
 - **O jogo**, só dados, hoje com mapas e NPCs do TMW-BR: o `server-data/` (o mundo: NPCs, itens, monstros) e o `client-data/` (o que o jogador baixa: imagens, mapas e XML, como no TMW).
 
 ![A Praia do Porto rodando pelo editor da Godot: o jogador luta com um verme perto de alguns NPCs](docs/screen1.png)
@@ -36,7 +36,7 @@ As pastas de dados são separadas pelo destino: o `server-data/` vai só para o 
 
 ```
 addons/gdMana/         módulo gdMana, independente do jogo (shared/, server/, client/)
-addons/manaGlade/      biblioteca Mana GlaDe, independente do jogo, com um cliente pronto (tmwClient.tscn)
+addons/manaGlade/      biblioteca Mana Glade, independente do jogo, com um cliente pronto (tmwClient.tscn)
 addons/tsvEditor/      plugin de editor: edita .tsv como tabela
 addons/gdManaTools/    plugin de editor: importa a tabela de itens e gera os POT
 server-data/db/        as tabelas do jogo (itens, skills, magias, monstros, lojas, níveis) e o autoload db
@@ -89,7 +89,7 @@ Para quem vem do eAthena ou do Hercules:
 | Todos os comandos, com o equivalente no eAthena | [docs/comandos.md](docs/comandos.md) |
 | Como o gdMana funciona (NPCs, diálogo, páginas, personagem, itens, magias, tradução) | [docs/gdmana.md](docs/gdmana.md) |
 | Monstros e combate | [docs/combate.md](docs/combate.md) |
-| O cliente Mana GlaDe | [docs/cliente-tmwBr.md](docs/cliente-tmwBr.md) |
+| O cliente Mana Glade | [docs/cliente-tmwBr.md](docs/cliente-tmwBr.md) |
 | As tabelas (`items.tsv`, `mobs.tsv`...) | [docs/dados.md](docs/dados.md) |
 | O que falta fazer | [docs/planejamento.md](docs/planejamento.md) |
 

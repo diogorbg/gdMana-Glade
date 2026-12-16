@@ -1,11 +1,11 @@
-# gdMana - Mana GlaDe
+# gdMana - Mana Glade
 
 [Português](README.md) · **English**
 
 Two libraries for **The Mana World (TMW)** on **Godot 4.7**, still experimental, and a sample game:
 
 - **gdMana** (`addons/gdMana/`): the server and the NPC scripts in GDScript, ported from eAthena/Hercules (TMW-BR, Evol Online, Moubootaur Legends), with dialogs, quests, items, monsters, combat and translation.
-- **Mana GlaDe** (`addons/manaGlade/`, at an early stage): the player's client, with TMW maps, sprites and beings. It will connect to the current TMW servers and to the gdMana server.
+- **Mana Glade** (`addons/manaGlade/`, at an early stage): the player's client, with TMW maps, sprites and beings. It will connect to the current TMW servers and to the gdMana server.
 - **The game**, data only, currently with maps and NPCs from TMW-BR, the Brazilian TMW server: `server-data/` (the world: NPCs, items, monsters) and `client-data/` (what the player downloads: images, maps and XML, as in TMW).
 
 ![The Port Beach map running from the Godot editor: the player fights a maggot near some NPCs](docs/screen1.png)
@@ -54,7 +54,7 @@ The data folders are split by destination: `server-data/` goes only to the serve
 
 ```
 addons/gdMana/         the gdMana module, independent of the game (shared/, server/, client/)
-addons/manaGlade/      the Mana GlaDe library, independent of the game, with a ready-made client (tmwClient.tscn)
+addons/manaGlade/      the Mana Glade library, independent of the game, with a ready-made client (tmwClient.tscn)
 addons/tsvEditor/      editor plugin: edits .tsv files as tables (its importer can generate an enum, like Skill)
 addons/gdManaTools/    editor plugin: imports the item table and generates the translation templates
 server-data/db/        the game tables and their loader (autoload db, quests): items (items.tsv, in the format of the TMW-BR item_db), skills, spells, monsters (mobs.tsv), NPC shops (shops.tsv) and level tables

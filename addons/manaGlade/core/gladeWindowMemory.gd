@@ -1,4 +1,4 @@
-class_name TmwWindowMemory
+class_name GladeWindowMemory
 extends Node
 ## Lembra quais janelas o jogador deixou abertas e o que escolheu nelas (ex.: a
 ## ordem do inventário), num ConfigFile. Vale para todos
@@ -42,7 +42,7 @@ func restore() -> void:
 	var file := ConfigFile.new()
 	var err := file.load(savePath)
 	if err:
-		push_warning('TmwWindowMemory: não consegui ler %s (%s).' % [savePath, error_string(err)])
+		push_warning('GladeWindowMemory: não consegui ler %s (%s).' % [savePath, error_string(err)])
 		return
 	if file.has_section(SECTION):
 		for key in file.get_section_keys(SECTION):
@@ -102,4 +102,4 @@ func _save() -> void:
 		file.set_value(CHOICES, key, _choices[key])
 	var err := file.save(savePath)
 	if err:
-		push_warning('TmwWindowMemory: não consegui salvar %s (%s).' % [savePath, error_string(err)])
+		push_warning('GladeWindowMemory: não consegui salvar %s (%s).' % [savePath, error_string(err)])

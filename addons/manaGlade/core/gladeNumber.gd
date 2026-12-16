@@ -1,4 +1,4 @@
-class_name TmwNumber
+class_name GladeNumber
 extends RefCounted
 ## Os números que o jogador lê, com a separação de milhar do idioma dele.
 

@@ -10,7 +10,7 @@
 	confused with 'weapon-type'.
 
 	O 'type' é a categoria do item, para o jogador (a aba do inventário): usable,
-	equip-* (a posição), coin (moeda, só do Mana GlaDe) e generic (o resto). Não
+	equip-* (a posição), coin (moeda, só do Mana Glade) e generic (o resto). Não
 	é o type do items.tsv, que é a função do item no servidor.
 -->
 <items>
