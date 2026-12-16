@@ -21,6 +21,8 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	female = player.isFemale()
 	stats = player.statList()
 	items = player.items.duplicate()
+	player.refreshItemFields() # os do save
+	itemFields = player.itemFields.duplicate(true)
 	money = Shop.money()
 	equipment = player.equipment.duplicate()
 	skills = player.skills.duplicate()
@@ -44,6 +46,7 @@ func enter(world: WorldChannel, dialog: DialogChannel, lang: String) -> void:
 	player.effectStarted.connect(setEffect)
 	player.effectEnded.connect(_onEffectEnded)
 	player.itemChanged.connect(_onItemChanged)
+	player.itemFieldsChanged.connect(setItemFields)
 	player.equipChanged.connect(setEquip)
 	player.transformChanged.connect(setTransform)
 	player.invincibleChanged.connect(setInvincible)

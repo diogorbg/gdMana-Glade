@@ -29,7 +29,7 @@ var _noIcon := ImageTexture.create_from_image(Image.create_empty(1, 1, false, Im
 @onready var _title: Label = %title
 @onready var _tabs: TabBar = %tabs
 @onready var _categories: GladeCategoryTabs = %categories
-@onready var _list: ItemList = %list
+@onready var _list: GladeItemList = %list
 @onready var _less: Button = %less
 @onready var _amountLabel: Label = %amount
 @onready var _more: Button = %more
@@ -54,6 +54,7 @@ func _ready() -> void:
 	_tabs.tab_changed.connect(_onTab)
 	_categories.tab_changed.connect(_refresh.unbind(1))
 	_list.item_selected.connect(_onSelected)
+	_list.fieldsOf = func(item: int) -> Dictionary: return _session.getItemFields(item) if _session else {}
 	_less.pressed.connect(_step.bind(-1))
 	_more.pressed.connect(_step.bind(1))
 	_max.pressed.connect(_toMax)

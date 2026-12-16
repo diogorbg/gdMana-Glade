@@ -79,6 +79,35 @@ func _hasItems(take: Dictionary, give: Dictionary, caller: String) -> bool:
 		if has < amount: ok = false
 	return ok
 
+# --- Os números do item que mudam com o jogador ----------------------------
+# Como as item options do Hercules na dica do ManaVerse, mas do jogador e não
+# de cada item: docs/gdmana.md, "Números do item na dica".
+
+## Os números de cada item que o jogador tem, pelo id: {nome: valor}. Não são
+## salvos: saem do setupItemFields, no refreshItemFields.
+var itemFields: Dictionary[int, Dictionary] = {}
+
+static var _itemFieldsOf := Callable()
+
+## O jogo: [param fieldsOf](player, item) devolve os números do item que mudam
+## com o jogador ({nome: int}, {} = nenhum), e o cliente os mostra na dica.
+## Sem ele (ou com Callable()), nenhum.
+##   PlayerServer.setupItemFields(func(p, item): return {level = 5} if item == Item.ovo else {})
+static func setupItemFields(fieldsOf: Callable) -> void:
+	_itemFieldsOf = fieldsOf
+
+## Pede de novo os números do [param item] (0 = todos os do inventário) e avisa
+## (itemFieldsChanged) os que mudaram. O item que chega ou sai já passa por aqui; o
+## jogo chama quando muda o que os números dizem.
+func refreshItemFields(item := 0) -> void:
+	for id: int in [item] if item else items.keys():
+		var fields: Dictionary = {}
+		if items.has(id) and _itemFieldsOf.is_valid(): fields = _itemFieldsOf.call(self, id)
+		if fields == itemFields.get(id, {}): continue
+		if fields: itemFields[id] = fields
+		else: itemFields.erase(id)
+		itemFieldsChanged.emit(id, fields)
+
 # --- Limite do inventário -------------------------------------------------
 # Como o pc_checkadditem do eAthena, com o maxStack por item (o Stack do
 # Hercules). O inventário tem inventorySlots() espaços: cada item empilhável
@@ -201,6 +230,7 @@ func _changeItem(item: int, delta: int) -> void:
 		if isEquipped(item): _unequip(item)
 	debugVar('%s %s= %d -> %d' % [_itemKey(item), '+' if delta > 0 else '-', absi(delta), after])
 	itemChanged.emit(item, before, after)
+	if (before > 0) != (after > 0): refreshItemFields(item)
 	var res := Registry.getItem(item)
 	if not res: return
 	if res.weight: statusChanged.emit(Stat.WEIGHT, weight())

@@ -19,6 +19,9 @@ signal entered
 signal statusChanged(type: Stat, value: int)
 ## O inventário mudou: agora há [param amount] do [param item] (0 = acabou).
 signal itemChanged(item: int, amount: int)
+## Os números do item que mudam com o jogador mudaram ({} = não tem mais; ver
+## itemFields).
+signal itemFieldsChanged(item: int, fields: Dictionary)
 ## [param pos] são as posições do item (a soma dos bits de ItemRes.Loc).
 signal equipChanged(item: int, pos: int, equipped: bool)
 signal died
@@ -127,6 +130,9 @@ var sitting := false
 var stats: Dictionary[int, int] = {}
 ## O inventário: a quantidade de cada item, pelo id (só > 0).
 var items: Dictionary[int, int] = {}
+## Os números dos itens que mudam com o jogador (ex.: o nível do companheiro no
+## ovo), pelo id: {nome: int}. O texto de cada nome é do cliente (getItemFields).
+var itemFields: Dictionary[int, Dictionary] = {}
 ## O item que é o dinheiro padrão (0 = nenhum; o da loja aberta é o shopMoney).
 var money := 0
 ## O item de cada posição, por um bit de ItemRes.Loc (a arma de duas mãos
@@ -175,6 +181,8 @@ func effectTimeLeft(effect: int) -> int:
 func castTimeLeft() -> int: return maxi(castEnd - Time.get_ticks_msec(), 0)
 func isDead() -> bool: return getStat(Stat.HP) <= 0
 func isEquipped(item: int) -> bool: return item in equipment.values()
+## Os números do item que mudam com o jogador ({} = nenhum).
+func getItemFields(item: int) -> Dictionary: return itemFields.get(item, {})
 ## Os pontos que o próximo +1 no atributo [param stat] (um dos PARAMS) custa
 ## (0 = no máximo, ou o servidor não mandou).
 func statusUpCost(stat: Stat) -> int: return getStat(costOf(stat))
@@ -248,6 +256,11 @@ func setItem(item: int, amount: int) -> void:
 	if amount > 0: items[item] = amount
 	else: items.erase(item)
 	itemChanged.emit(item, amount)
+
+func setItemFields(item: int, fields: Dictionary) -> void:
+	if fields: itemFields[item] = fields
+	else: itemFields.erase(item)
+	itemFieldsChanged.emit(item, fields)
 
 func setEquip(item: int, pos: int, equipped: bool) -> void:
 	changeEquipment(equipment, item, pos, equipped)

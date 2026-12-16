@@ -79,6 +79,7 @@ func _ready() -> void:
 			slot.pressed.connect(use.bind(index))
 			slot.dropped.connect(_onDropped.bind(index))
 			slot.removed.connect(clearSlot.bind(index))
+			slot.fieldsOf = func(item: int) -> Dictionary: return _session.getItemFields(item) if _session else {}
 			group.add_child(slot)
 			_slots.append(slot)
 	_place()

@@ -239,7 +239,7 @@ func _conversas(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 
 const Item := Enums.Item
 const Stat := PlayerSession.Stat
-const CAMPOS: Array[String] = ['playerName', 'female', 'stats', 'items', 'money', 'equipment', 'skills', 'vars', 'effects',
+const CAMPOS: Array[String] = ['playerName', 'female', 'stats', 'items', 'itemFields', 'money', 'equipment', 'skills', 'vars', 'effects',
 	'transformMob', 'sitting', 'castDelay', 'shopNpc', 'shopName', 'shopMoney', 'shopBuy', 'shopSell', 'chatChannels']
 const VERME := 1002
 
@@ -311,9 +311,11 @@ func _estado(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	jogador.sit()
 	jogador.getExp(500)
 	jogador.message('Olá')
-	await _iguais(sl, sc, 'status, skills, magias, variáveis, efeitos, equipamento, forma e sentar')
+	jogador.addItem(Item.ovoAbelha, 1)
+	await _iguais(sl, sc, 'status, skills, magias, variáveis, efeitos, equipamento, forma, sentar e os números do ovo')
 	checa(sc.spells.has('#lum') and sc.effects.size() == 2 and sc.transformMob == VERME and sc.sitting
-			and sc.isEquipped(Item.knife) and sc.getLook(PlayerSession.Look.HAIR) == 5, 'com os valores certos')
+			and sc.isEquipped(Item.knife) and sc.getLook(PlayerSession.Look.HAIR) == 5
+			and sc.getItemFields(Item.ovoAbelha).get('companionLevel') == 5, 'com os valores certos')
 	jogador.scEnd(Enums.Effect.poison)
 	await _iguais(sl, sc, 'o efeito acaba')
 
@@ -336,6 +338,7 @@ func _estado(servidor: Node, cliente: Node, jogador: PlayerServer) -> void:
 	await _iguais(sl, nova, 'e quem entrasse agora receberia tudo isso')
 	checa(nova.isInvincible(), 'com a invencibilidade')
 	cliente.estado.session = sc
+	jogador.delItem(Item.ovoAbelha, 1)
 
 	# a morte e a volta no mesmo quadro: a vida de cada aviso é a da hora (pela
 	# cena: com `sc` no lambda, a sessão seguraria a si mesma)

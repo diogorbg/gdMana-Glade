@@ -11,6 +11,7 @@ const OURO := 1
 const MACA := 535
 const OSSO := 775
 const CESTA := 3027 # de quest
+const OVO := 9049
 const INICIO := Vector2i(117, 84)
 const MEMORIA := 'user://teste-monstros.cfg'
 const JANELAS := 'user://teste-janelas.cfg'
@@ -522,6 +523,16 @@ func _abasDoInventario() -> void:
 	checa(inventario._weight.value == 1.0 and cor.call().is_equal_approx(inventario.WEIGHT_COLORS[2]), 'cheia (ou além), vermelha')
 	checa(inventario.size.x <= 360, 'e tudo cabe na largura da janela (%d)' % inventario.size.x)
 	_ordemDoInventario()
+	# os números do item que mudam com o jogador, na ordem do itemfields.xml
+	sessao.setItem(OVO, 1)
+	sessao.setItemFields(OVO, {outro = 1234, companionMaxLevel = 35, companionLevel = 12, companionProgress = 40})
+	var dica := GladeItemTip.create(OVO, '', inventario._list.fieldsOf.call(OVO))
+	var linhas := dica.find_children('*', 'Label', true, false).map(func(l: Label) -> String: return l.text)
+	checa('Nível do companheiro: 12\nPróximo nível: 40%\nNível máximo: 35\noutro: 1.234' in linhas, 'a dica do ovo tem os números do servidor %s' % [linhas])
+	dica.free()
+	sessao.setItemFields(OVO, {})
+	checa(inventario._list.fieldsOf.call(OVO).is_empty(), 'e, sem eles, nada')
+	sessao.setItem(OVO, 0)
 	for item: int in [OURO, MACA, OSSO, FLECHA]:
 		sessao.setItem(item, antes.get(item, 0))
 

@@ -1,7 +1,8 @@
 class_name GladeItemTip
 extends VBoxContainer
 ## A dica flutuante de um item, como o ItemPopup do ManaVerse: o ícone, o nome
-## na cor do tipo, o tipo, a descrição, o que ele pede e dá, e o peso. Tudo vem
+## na cor do tipo, o tipo, a descrição, o que ele pede e dá, os números dele que
+## mudam com o jogador, e o peso. Tudo vem
 ## do [member GladeContent.items]. É o que o _make_custom_tooltip de quem mostra o item devolve
 ## (ver [GladeItemList] e [GladeShortcutSlot]).
 
@@ -25,11 +26,12 @@ var _beside := Rect2()
 var _top := 0.0
 
 
-## A dica do [param item], com a [param note] embaixo ('' = nenhuma).
-static func create(item: int, note := '') -> GladeItemTip:
+## A dica do [param item], com a [param note] embaixo ('' = nenhuma) e os
+## números dele que mudam com o jogador ([method PlayerSession.getItemFields]).
+static func create(item: int, note := '', fields := {}) -> GladeItemTip:
 	var tip := GladeItemTip.new()
 	ContentScale.apply(tip, contentScale)  # antes: as linhas são medidas ao entrar
-	tip._build(item, note)
+	tip._build(item, note, fields)
 	return tip
 
 
@@ -68,7 +70,7 @@ func _screenOf(popup: Popup) -> Rect2:
 	return view.get_visible_rect()
 
 
-func _build(item: int, note: String) -> void:
+func _build(item: int, note: String, fields: Dictionary) -> void:
 	var items := GladeContent.items
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override('separation', 8)
@@ -89,6 +91,7 @@ func _build(item: int, note: String) -> void:
 	_addLine(titles, items.kindOf(item), COLOR_DIM)
 	_addLine(self, items.descriptionOf(item))
 	_addLine(self, '\n'.join(items.effectLines(item)), COLOR_EFFECT)
+	_addLine(self, '\n'.join(items.fieldLines(fields)), COLOR_EFFECT)
 	var weight := items.weightOf(item)
 	if weight > 0:
 		_addLine(self, tr('Weight: %s') % items.weightText(weight), COLOR_DIM)

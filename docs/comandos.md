@@ -156,6 +156,7 @@ Os comandos dos scripts (`ScriptRes`, `PlayerServer`, `Map`...), lado a lado com
 | `player.isFemale()` / `player.isMale()` | Atalhos para `player.sex == PlayerServer.Sex.FEMALE` / `MALE` (no eAthena, `Sex == 0` / `Sex == 1`). |
 | `player.takeDamage(dano, mob := null)` / `player.died` | O golpe recebido (o `pc_damage` do eAthena), com o monstro que o deu: tira da vida e, sem ela, mata (sinal `died`). |
 | `PlayerServer.setupDeathPenalty(func(player, mob))` | O que o jogador perde ao morrer (padrão: nada; `docs/combate.md`, "A revanche"). |
+| `PlayerServer.setupItemFields(func(player, item))` / `player.refreshItemFields(item := 0)`, `itemFields`, `itemFieldsChanged` | Os números do item que mudam com o jogador, na dica (o nível do companheiro no ovo) / pedir de novo quando mudam (`docs/gdmana.md`, "Números do item na dica"). |
 | `player.respawn()` / `player.respawned` | O "reviver" do cliente: o morto volta com metade da vida, no ponto de retorno (sinal `respawned` antes do warp). |
 | `player.leveledUp(nivel)` | Sinal da subida de nível, para o efeito do cliente. |
 | `player.expGained(quantidade)` | Sinal da exp do nível que o `getExp` deu, para o aviso do cliente. |

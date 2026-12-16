@@ -154,6 +154,17 @@ static func expMax(classe: int) -> int:
 		total += tabela[lv - 1]
 	return total
 
+## Os números do ovo na dica (PlayerServer.setupItemFields, pelo GameDb): o
+## nível do companheiro, a % do próximo e o máximo. O texto é do itemfields.xml.
+static func campos(dono: PlayerServer, item: int) -> Dictionary[String, int]:
+	var classe := classeDo(item)
+	if classe < 0: return {}
+	var xp := expDe(dono, classe)
+	var lv := nivel(classe, xp)
+	var out: Dictionary[String, int] = {'companionLevel': lv, 'companionMaxLevel': nivelMax(classe)}
+	if lv < nivelMax(classe): out.companionProgress = progresso(classe, xp)
+	return out
+
 ## O ajuste de cada servo ao nascer (Mob.setupServant): o companheiro anda no
 ## passo do dono e tem o status do nível dele.
 static func preparar(mob: Mob) -> void:
@@ -181,6 +192,7 @@ func _onExp(classe: int, xp: int):
 	var antes: int = player.getVar(v)
 	var lvAntes := nivel(classe, antes)
 	player.setVar(v, mini(antes + xp, expMax(classe)))
+	player.refreshItemFields(ovoDa(classe))
 	var lv := nivel(classe, player.getVar(v))
 	if lv == lvAntes: return
 	for m in companheiros(player):

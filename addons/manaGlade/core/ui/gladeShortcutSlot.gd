@@ -16,6 +16,8 @@ const DRAG_FROM := 'shortcutFrom'
 
 ## O que este espaço entrega ao ser arrastado ({} = nada).
 var dragData: Dictionary = {}
+## Os números do item que mudam com o jogador, para a dica (a barra troca).
+var fieldsOf := func(_item: int) -> Dictionary: return {}
 
 @onready var _key: Label = %key
 @onready var _amount: Label = %amount
@@ -86,7 +88,7 @@ func _gui_input(event: InputEvent) -> void:
 ## No espaço com um item, a dica dele.
 func _make_custom_tooltip(_text: String) -> Object:
 	var item: int = dragData.get(DRAG, {}).get('item', 0)
-	return GladeItemTip.create(item, tr('Right-click or drag out: remove')) if item else null
+	return GladeItemTip.create(item, tr('Right-click or drag out: remove'), fieldsOf.call(item)) if item else null
 
 
 func _get_drag_data(_at: Vector2) -> Variant:

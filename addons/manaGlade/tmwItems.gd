@@ -52,6 +52,8 @@ class Info:
 static var _db: Dictionary[int, Info] = {}
 ## id → ícone já com a tinta (null = sem ícone)
 static var _icons: Dictionary[int, Texture2D] = {}
+## Os campos do itemfields.xml, na ordem: [[nome, descrição, signed], ...].
+static var _fields: Array[Array] = []
 
 
 ## O item [param id] (null se o items.xml não tem).
@@ -84,10 +86,34 @@ func effectLines(id: int) -> PackedStringArray:
 	var info := infoOf(id)
 	if info:
 		for stat in info.stats:
-			lines.append(TranslationServer.translate(stat[0]).replace('%s', stat[1]).replace('%%', '%'))
+			lines.append(_fieldText(stat[0], stat[1]))
 		if info.effect:
 			lines.append(TranslationServer.translate(info.effect))
 	return lines
+
+
+## Os números que o servidor manda, na ordem e com os textos do itemfields.xml.
+## O que ele não descreve sai como no [GladeItems].
+func fieldLines(fields: Dictionary) -> PackedStringArray:
+	if _db.is_empty():
+		_loadDb()
+	var lines := PackedStringArray()
+	var rest := fields.duplicate()
+	for field in _fields:
+		if rest.has(field[0]):
+			lines.append(_fieldText(field[1], _signedText(GladeNumber.text(rest[field[0]]), field[2])))
+			rest.erase(field[0])
+	lines.append_array(super(rest))
+	return lines
+
+
+## A descrição do itemfields.xml com o valor no %s.
+static func _fieldText(description: String, value: String) -> String:
+	return TranslationServer.translate(description).replace('%s', value).replace('%%', '%')
+
+
+static func _signedText(value: String, signed: bool) -> String:
+	return '+' + value if signed and not value.begins_with('-') else value
 
 
 ## Pelo type do items.xml (GENERIC, se ele não tem o item).
@@ -159,7 +185,7 @@ static func _loadDb() -> void:
 		push_error('TmwItems: items.xml não encontrado: %s' % TmwData.path(ITEMS_XML))
 		return
 	var graphics := TmwData.path('graphics')
-	var fields := _loadFields()
+	_fields = _loadFields()
 	for node in root.children:
 		if node.name != 'item':
 			continue
@@ -167,7 +193,7 @@ static func _loadDb() -> void:
 		info.id = node.attrInt('id')
 		info.name = node.attr('name')
 		info.description = node.attr('description')
-		info.stats = _statsOf(node, fields)
+		info.stats = _statsOf(node, _fields)
 		info.effect = node.attr('effect').strip_edges()
 		info.type = node.attr('type')
 		info.weight = node.attrInt('weight')
@@ -196,7 +222,6 @@ static func _loadDb() -> void:
 		_db[info.id] = info
 
 
-## Os campos do itemfields.xml, na ordem: [[nome, descrição, signed], ...].
 static func _loadFields() -> Array[Array]:
 	var fields: Array[Array] = []
 	var path := TmwData.path(FIELDS_XML)
@@ -218,5 +243,5 @@ static func _statsOf(item: TmxMap.XmlNode, fields: Array[Array]) -> Array[Packed
 		for node: TmxMap.XmlNode in nodes:
 			var value := node.attr(field[0])
 			if value:
-				stats.append(PackedStringArray([field[1], '+' + value if field[2] and not value.begins_with('-') else value]))
+				stats.append(PackedStringArray([field[1], _signedText(value, field[2])]))
 	return stats

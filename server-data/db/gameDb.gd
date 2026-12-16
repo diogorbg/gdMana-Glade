@@ -62,6 +62,7 @@ func _init() -> void:
 	PlayerServer.setupDeathPenalty(Revanche.perder)
 	Mob.setupReward(_recompensa)
 	Mob.setupServant(ITEM_OvoMonstro.preparar)
+	PlayerServer.setupItemFields(ITEM_OvoMonstro.campos)
 	Mob.setupServantReward(_recompensaServo)
 	Mob.setupFurious(_prepararFuria)
 	# a exp de cada nível e os pontos de atributo, os do TMW-BR (db/ do eAthena)

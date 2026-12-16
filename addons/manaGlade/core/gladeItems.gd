@@ -25,6 +25,15 @@ func effectLines(_id: int) -> PackedStringArray:
 	return PackedStringArray()
 
 
+## Os números do item que mudam com o jogador ([method PlayerSession.getItemFields]),
+## uma linha por número. Aqui, sem os textos do jogo, 'nome: valor'.
+func fieldLines(fields: Dictionary) -> PackedStringArray:
+	var lines := PackedStringArray()
+	for field: String in fields:
+		lines.append('%s: %s' % [field, GladeNumber.text(fields[field])])
+	return lines
+
+
 func categoryOf(_id: int) -> Category:
 	return Category.GENERIC
 

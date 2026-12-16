@@ -17,7 +17,7 @@ enum ToClient {
 	ENTERED = 1, STAT = 2, ITEM = 3, EQUIP = 4, DIED = 5, RESPAWNED = 6, LEVELED_UP = 7, EXP_GAINED = 8,
 	SITTING = 9, PICKED_UP = 10, PICKUP_FAILED = 11, MESSAGE = 12, VAR = 13, EFFECT = 14, TRANSFORM = 15,
 	SKILL = 16, SPELLS = 17, SPELL_CAST = 18, SPELL_FAILED = 19, SHOP_OPENED = 20, SHOP_CLOSED = 21, SHOP_DONE = 22,
-	INVINCIBLE = 23,
+	INVINCIBLE = 23, ITEM_FIELDS = 24,
 }
 enum ToServer {
 	ENTER = 1, MOVE = 2, TALK = 3, ATTACK = 4, STOP_ATTACK = 5, SIT = 6, STAND = 7, TAKE_ITEM = 8, DROP_ITEM = 9,
@@ -28,9 +28,9 @@ enum ToServer {
 const _TO_CLIENT: Dictionary[int, Array] = {
 	# nome, mulher, status, itens, equipamento, skills, magias (SpellInfo.toData), variáveis,
 	# efeitos {id: [valor, ms]}, forma de monstro, sentado, recarga das magias (o que falta e a duração),
-	# canais do chat, invencibilidade que falta (ms), item que é o dinheiro
+	# canais do chat, invencibilidade que falta (ms), item que é o dinheiro, números dos itens {item: {nome: valor}}
 	ToClient.ENTERED: [TYPE_STRING, TYPE_BOOL, TYPE_DICTIONARY, TYPE_DICTIONARY, TYPE_DICTIONARY, TYPE_DICTIONARY,
-		TYPE_ARRAY, TYPE_DICTIONARY, TYPE_DICTIONARY, TYPE_INT, TYPE_BOOL, TYPE_INT, TYPE_INT, TYPE_PACKED_STRING_ARRAY, TYPE_INT, TYPE_INT],
+		TYPE_ARRAY, TYPE_DICTIONARY, TYPE_DICTIONARY, TYPE_INT, TYPE_BOOL, TYPE_INT, TYPE_INT, TYPE_PACKED_STRING_ARRAY, TYPE_INT, TYPE_INT, TYPE_DICTIONARY],
 	ToClient.STAT: [TYPE_INT, TYPE_INT], # Stat, valor
 	ToClient.ITEM: [TYPE_INT, TYPE_INT], # item, quantidade
 	ToClient.EQUIP: [TYPE_INT, TYPE_INT, TYPE_BOOL], # item, posições, equipado
@@ -53,6 +53,7 @@ const _TO_CLIENT: Dictionary[int, Array] = {
 	ToClient.SHOP_CLOSED: [],
 	ToClient.SHOP_DONE: [TYPE_BOOL, TYPE_INT], # vendendo, ShopFail
 	ToClient.INVINCIBLE: [TYPE_INT], # ms (0 = acabou)
+	ToClient.ITEM_FIELDS: [TYPE_INT, TYPE_DICTIONARY], # item, {nome: valor} ({} = nenhum)
 }
 const _TO_SERVER: Dictionary[int, Array] = {
 	ToServer.ENTER: [TYPE_STRING], # locale
@@ -117,6 +118,7 @@ func _forward(peer: int, s: PlayerSession) -> void:
 	s.entered.connect(_sendEntered.bind(peer))
 	s.statusChanged.connect(func(type: int, value: int) -> void: postState(peer, ToClient.STAT, 1, type, value))
 	s.itemChanged.connect(func(item: int, amount: int) -> void: postState(peer, ToClient.ITEM, 1, item, amount))
+	s.itemFieldsChanged.connect(func(item: int, fields: Dictionary) -> void: postState(peer, ToClient.ITEM_FIELDS, 1, item, fields))
 	s.equipChanged.connect(func(item: int, pos: int, equipped: bool) -> void: post(peer, ToClient.EQUIP, item, pos, equipped))
 	s.died.connect(func() -> void: post(peer, ToClient.DIED))
 	s.respawned.connect(func() -> void: post(peer, ToClient.RESPAWNED))
@@ -146,7 +148,7 @@ func _sendEntered(peer: int) -> void:
 	post(peer, ToClient.ENTERED, s.playerName, s.female, s.stats.duplicate(), s.items.duplicate(),
 		s.equipment.duplicate(), s.skills.duplicate(), _spellsData(s), s.vars.duplicate(), effects,
 		s.transformMob, s.sitting, s.castTimeLeft(), s.castDelay,
-		PackedStringArray(s.chatChannels), s.invincibleTimeLeft(), s.money)
+		PackedStringArray(s.chatChannels), s.invincibleTimeLeft(), s.money, s.itemFields.duplicate(true))
 
 func _sendSpells(peer: int) -> void:
 	postState(peer, ToClient.SPELLS, 0, _spellsData(_players[peer].session))
@@ -219,6 +221,7 @@ func _apply(s: PlayerSession, m: Array) -> void:
 		ToClient.SHOP_CLOSED: s.clearShop()
 		ToClient.SHOP_DONE: s.shopDone.emit(m[1], m[2])
 		ToClient.INVINCIBLE: s.setInvincible(m[1])
+		ToClient.ITEM_FIELDS: s.setItemFields(m[1], _fieldsDict(m[2]))
 
 ## Na ordem dos campos do _sendEntered.
 func _applyEntered(s: PlayerSession, m: Array) -> void:
@@ -241,6 +244,8 @@ func _applyEntered(s: PlayerSession, m: Array) -> void:
 	s.chatChannels.assign(m[14])
 	s.invincibleEnds = now + m[15]
 	s.money = m[16]
+	for item: Variant in m[17]:
+		if item is int and m[17][item] is Dictionary: s.itemFields[item] = _fieldsDict(m[17][item])
 	s.entered.emit()
 
 static func _spellsFrom(list: Array) -> Dictionary[String, SpellInfo]:
@@ -255,6 +260,13 @@ static func _intDict(source: Dictionary) -> Dictionary[int, int]:
 	var out: Dictionary[int, int] = {}
 	for key: Variant in source:
 		if key is int and source[key] is int: out[key] = source[key]
+	return out
+
+## Só os pares de nome e número.
+static func _fieldsDict(source: Dictionary) -> Dictionary[String, int]:
+	var out: Dictionary[String, int] = {}
+	for key: Variant in source:
+		if key is String and source[key] is int: out[key] = source[key]
 	return out
 
 # --- RPCs -----------------------------------------------------------------

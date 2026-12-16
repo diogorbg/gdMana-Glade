@@ -36,7 +36,7 @@ var _sort := Sort.DEFAULT
 
 @onready var _tabs: GladeCategoryTabs = %tabs
 @onready var _menu: MenuButton = %menu
-@onready var _list: ItemList = %list
+@onready var _list: GladeItemList = %list
 @onready var _money: Label = %money
 @onready var _slots: Label = %slots
 @onready var _weight: ProgressBar = %weight
@@ -57,6 +57,7 @@ func _ready() -> void:
 	_menu.about_to_popup.connect(_fillMenu)
 	_menu.get_popup().id_pressed.connect(setSort)
 	_list.item_clicked.connect(_onItemClicked)
+	_list.fieldsOf = func(item: int) -> Dictionary: return _session.getItemFields(item) if _session else {}
 	_list.gui_input.connect(_onListInput)
 	_list.set_drag_forwarding(_dragItem, Callable(), Callable())
 

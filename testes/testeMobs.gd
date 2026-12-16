@@ -630,6 +630,8 @@ func _ovos() -> void:
 
 	# o status pelo nível: em linha reta do da classe até o do mobsDruida.tsv
 	p1.addItem(OVO, 1)
+	checa(p1.itemFields.get(OVO) == {'companionLevel': 5, 'companionProgress': 0, 'companionMaxLevel': 35},
+		'o ovo que chega traz os números da dica: %s' % p1.itemFields.get(OVO))
 	p1.setSkill(VINCULUM, 1)
 	await p1.useItem(OVO)
 	var abelha5 := _companheiro(ABELHA)
@@ -657,6 +659,10 @@ func _ovos() -> void:
 	checa(abelha.status.level == 8 and abelha.status.maxHp == 57 and abelha.status.hp == 57,
 		'ela sobe para o nível 8 e cresce ali mesmo')
 	checa(Array(mensagens['p1']).any(func(m: String) -> bool: return 'Abelha' in m and '8' in m), 'e o dono é avisado')
+	var xp: int = p1.getVar(varExp)
+	checa(p1.itemFields.get(OVO, {}).get('companionLevel') == 8
+		and p1.itemFields[OVO].get('companionProgress') == ITEM_OvoMonstro.progresso(ABELHA, xp),
+		'e a dica do ovo também: %s' % p1.itemFields.get(OVO))
 
 	# o golpe do dono dá 10% da exp dele
 	expAntes = p1.getVar(varExp)
@@ -676,10 +682,16 @@ func _ovos() -> void:
 	checa(p1.getVar(varExp) == ITEM_OvoMonstro.expMax(ABELHA) and abelha.status.level == 35
 		and abelha.status.maxHp == 125 and abelha.status.atk1 == 20 and abelha.status.atk2 == 40 and abelha.status.dexterity == 35
 		and abelha.status.hit == 70 and abelha.status.def == 0, 'no nível 35 (os da tabela, e a defesa vazia não muda), a exp para')
+	checa(p1.itemFields.get(OVO) == {'companionLevel': 35, 'companionMaxLevel': 35}, 'no máximo, a dica não tem o próximo nível')
 	await _larne()
 	for m in map.servantsOf(p1): m.remove()
 	p1.setVar(varExp, 0)
+	var avisos := []
+	var anotar := func(item: int, fields: Dictionary) -> void: avisos.append([item, fields])
+	p1.itemFieldsChanged.connect(anotar)
 	p1.delItem(OVO, 1)
+	p1.itemFieldsChanged.disconnect(anotar)
+	checa(not p1.itemFields.has(OVO) and avisos == [[OVO, {}]], 'o ovo que sai leva os números e avisa: %s' % [avisos])
 	p1.setSkill(VINCULUM, 0)
 	ITEM_OvoMonstro.setup(TsvTable.rowsOf('res://server-data/db/mobsDruida.tsv'))
 	await get_tree().process_frame

@@ -15,6 +15,9 @@ signal questChanged(questName: String, before: Variant, after: Variant)
 signal skillChanged(skill: int, before: int, after: int)
 ## Item alterado por addItem/delItem/delItemAll/changeItems (0 = não tinha / acabou).
 signal itemChanged(item: int, before: int, after: int)
+## Os números do item que mudam com o jogador mudaram ({} = não tem mais; ver
+## PlayerItems.setupItemFields).
+signal itemFieldsChanged(item: int, fields: Dictionary)
 ## Item equipado ou desequipado (equip, unequip, nude, ou o delItem que tirou o
 ## último): `pos` são as posições que ele ocupa (ou ocupava), a soma dos bits
 ## de ItemRes.Loc. É a deixa do cliente para trocar o sprite.
