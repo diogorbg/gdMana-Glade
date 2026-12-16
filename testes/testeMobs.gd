@@ -5,7 +5,7 @@ extends Node
 ## do db (os Pontos de Monstro, o mobsQuest.tsv e o Elixir da Sabedoria), a
 ## Verônica (que
 ## troca os pontos dos monstros), as cartolas do Miraj (o npcTalk) e a forma
-## de monstro (monTransform), os servos (summon), os ovos de monstro, a fúria e a revanche. Termina com "N verificação(ões) ok" ou as falhas, e
+## de monstro (monTransform), os servos (summon), os ovos de monstro, a fúria, a revanche e o cajado. Termina com "N verificação(ões) ok" ou as falhas, e
 ## sai sozinha. Ver docs/cenas-de-teste.md.
 ##   godot --headless --path . res://testes/testeMobs.tscn
 
@@ -46,6 +46,7 @@ func _ready() -> void:
 	await _servos()
 	await _furia()
 	await _revanche()
+	await _cajado()
 	await _copiasDoMapa()
 	await _instancias()
 	print()
@@ -1056,6 +1057,60 @@ func _revanche() -> void:
 	p1.baseLevel = nivelAntes
 	p1.baseExp = 0
 	map.killMonster()
+	await get_tree().process_frame
+
+# --- O cajado ------------------------------------------------------------------
+
+func _cajado() -> void:
+	print('\n== O cajado ==')
+	const BASTAO := Enums.Item.bastaoMadeira
+	if p1.isDead(): p1.respawn()
+	p1.stopAttack()
+	var nivel := p1.baseLevel
+	p1.baseLevel = maxi(nivel, 20)
+	p1.addItem(BASTAO)
+	checa(p1.equip(BASTAO) and p1.weaponType == Battle.STAFF, 'o Bastão de Madeira é um cajado')
+	var antes := p1.baseAtk
+	p1.strength += 30
+	var comForca := p1.baseAtk
+	p1.strength -= 30
+	p1.intelligence += 30
+	checa(comForca == antes and p1.baseAtk > antes, 'o ataque vem da inteligência (%d → %d), e não da força' % [antes, p1.baseAtk])
+
+	var verme: Mob = map.monster(p1.cell.x, p1.cell.y, VERME)[0]
+	var st := verme.status
+	st.hp = 100000
+	@warning_ignore("integer_division")
+	var maximo := (p1.baseAtk + p1.watk) * (100 - st.mdef) / 100 - st.mdef2
+	var foraDoLimite := 0
+	var tipos := {}
+	for i in 300:
+		var r := Battle.playerAttack(p1, st, 6)
+		tipos[r.hit] = true
+		if r.damage < 1 or r.damage > maximo: foraDoLimite += 1
+	checa(tipos.keys() == [Battle.Hit.NORMAL], 'não erra nem tem crítico, nem a 6 tiles')
+	checa(foraDoLimite == 0, 'o dano passa pelo mdef (%d%%) e pelo mdef2 (%d): de 1 a %d' % [st.mdef, st.mdef2, maximo])
+
+	var mana := Registry.getItem(BASTAO).mana
+	var golpes := [0]
+	var contar := func(p: PlayerServer, _id: int, _d: int, _h: Battle.Hit, _ms: int) -> void:
+		if p == p1: golpes[0] += 1
+	map.playerHitMob.connect(contar)
+	p1.sp = 2 * mana
+	p1._canAttackAt = 0
+	p1.attack(verme.id)
+	checa(mana > 0 and golpes[0] == 1 and p1.sp == mana, 'cada golpe gasta %d de mana' % mana)
+	for i in 2:
+		p1._attackAt = 0
+		await get_tree().process_frame
+	checa(golpes[0] == 2 and p1.sp == 0 and p1.attackTarget() == null, 'sem mana, o ataque para')
+	map.playerHitMob.disconnect(contar)
+
+	verme.remove()
+	p1.unequip(BASTAO)
+	p1.delItem(BASTAO, 1)
+	p1.intelligence -= 30
+	p1.baseLevel = nivel
 	await get_tree().process_frame
 
 # --- Duas cópias do mapa -----------------------------------------------------

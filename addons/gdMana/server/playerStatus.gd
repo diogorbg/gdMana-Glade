@@ -373,7 +373,8 @@ func calcStatus() -> void:
 	var weapon := Registry.getItem(equipment.get(ItemRes.Loc.WEAPON, 0))
 	weaponType = weapon.view if weapon else 0
 
-	# com arco (11), instrumento (13) e chicote (14), a força e a destreza trocam
+	# com arco (11), instrumento (13) e chicote (14), a força e a destreza trocam;
+	# com cajado (Battle.STAFF, regra do jogo), a inteligência faz o papel da força
 	var str_ := strength
 	var dex_ := dexterity
 	critical = 0
@@ -381,6 +382,7 @@ func calcStatus() -> void:
 		str_ = dexterity
 		dex_ = strength
 	else:
+		if weaponType == Battle.STAFF: str_ = intelligence
 		critical += (dex_ * 3) >> 1
 	var dstr := str_ / 10
 	baseAtk = maxi(str_ + dstr * dstr + dex_ / 5 + luck / 5, 1)

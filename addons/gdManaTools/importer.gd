@@ -32,7 +32,7 @@ func _get_import_order() -> int:
 	return 0
 
 func _get_format_version() -> int:
-	return 5 # 5: o trade
+	return 6 # 6: a mana da arma
 
 func _can_import_threaded() -> bool:
 	return false # grava o script do enum

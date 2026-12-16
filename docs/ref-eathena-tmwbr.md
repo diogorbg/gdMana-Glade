@@ -19,6 +19,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | Nosso código | Original | Portado | Falta ou difere |
 |---|---|---|---|
 | `Battle.playerAttack` (`addons/gdMana/server/battle.gd`) | `map/battle.c:2670` `battle_calc_pc_weapon_attack` | ataque normal: acerto, crítico, defesa, planta leva 1 | habilidades, cartas, refino |
+| `Battle._staffAttack` (o golpe do cajado, regra do jogo) | `map/battle.c:4179` `battle_calc_magic_attack` | a defesa mágica do `magic_defense_type: 0` (`mdef` em % e `mdef2`, `:4395`), o mínimo de 1, o `attrFix` (`:4450`) e a planta leva 1 (`:4470`); sem esquiva nem crítico | as cartas (`cardfix`), o `ignore_mdef` |
 | `Battle.mobAttack` | `map/battle.c:2013` `battle_calc_mob_weapon_attack` | ataque normal: força, crítico, defesa, acerto de 5% a 95%, esquiva perfeita do jogador (`:2605`) | habilidades, estados, cartas do jogador |
 | `Battle.mobAttackMob` (o golpe do servo) | `map/battle.c:2013` `battle_calc_mob_weapon_attack`, com o alvo monstro | o mesmo golpe, com o `attrFix` do alvo (`:2601`), sem a esquiva perfeita (`enemy_perfect_flee: no`, `:2613`) e a planta leva 1 (`:2625`) | — |
 | `Battle.penalty` (3 ou mais atacantes) | `map/battle.c:2097` (esquiva) e `:2438` (defesa) `agi_penaly_type`/`vit_penaly_type`; na conta do jogador, `:2766` e `:3561` | os dois do tipo 1 | — |

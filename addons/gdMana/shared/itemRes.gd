@@ -67,6 +67,8 @@ enum Lock {
 @export var range: int
 ## Bônus de magia, equipado.
 @export var mbonus: int
+## Na arma, a mana que cada golpe gasta (o cajado; 0 = nenhuma).
+@export var mana: int
 ## Quem pode equipar: os valores do PlayerServer.Sex (0 = feminino, 1 =
 ## masculino) e 2 = os dois.
 @export var gender: int

@@ -68,7 +68,7 @@ func _hit() -> void:
 	_attackAt = _canAttackAt
 	# parede no meio: tenta de novo no próximo golpe
 	if distance >= 2 and not (get_parent() as Map).isPathClear(cell, mob.cell): return
-	if weaponType == Battle.BOW and not _useArrow():
+	if (weaponType == Battle.BOW and not _useArrow()) or not _useWeaponMana():
 		stopAttack()
 		return
 	var r := Battle.playerAttack(self, mob.status, distance, _othersOnMob(mob))
@@ -83,6 +83,17 @@ func _useArrow() -> bool:
 		debugVar('%s: sem flechas.' % playerName)
 		return false
 	delItem(arrow, 1)
+	return true
+
+## A arma com custo de mana (o ItemRes.mana; o cajado) o gasta a cada golpe.
+func _useWeaponMana() -> bool:
+	var weapon := Registry.getItem(equipment.get(ItemRes.Loc.WEAPON, 0))
+	var cost := weapon.mana if weapon else 0
+	if cost <= 0: return true
+	if sp < cost:
+		debugVar('%s: sem mana.' % playerName)
+		return false
+	heal(0, -cost)
 	return true
 
 ## Os outros que atacam [param mob] (o mob_counttargeted; Map.attackersOf).

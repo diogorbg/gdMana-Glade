@@ -17,7 +17,8 @@ const COUNTS_FOR_DEF: Array[Hit] = [Hit.NORMAL, Hit.CRITICAL]
 
 ## O ataque neutro contra o elemento Fantasma (8), por nível (o attr_fix.txt).
 const NEUTRAL_VS_GHOST: Array[int] = [25, 25, 0, 0]
-## O ItemRes.view do arco e do katar.
+## O ItemRes.view do cajado, do arco e do katar.
+const STAFF := 10
 const BOW := 11
 const KATAR := 16
 ## O bônus do ataque de longe: até 80/256 a mais, pela distância.
@@ -30,6 +31,7 @@ const DISTANCE_BONUS := 80
 ## que contam para a esquiva, os que contam para a defesa]. Devolve
 ## {damage, hit (Hit)}.
 static func playerAttack(p: PlayerServer, target: MobStatus, distance: int, others: Array[int] = [0, 0]) -> Dictionary:
+	if p.weaponType == STAFF: return _staffAttack(p, target)
 	var hitRate := p.hit - penalty(target.flee, others[0], PENALTY_FLEE, 1) + 80
 	hitRate -= distance * (distance + 1)
 	var damage := p.baseAtk
@@ -63,6 +65,22 @@ static func playerAttack(p: PlayerServer, target: MobStatus, distance: int, othe
 	damage = attrFix(damage, 0, target.element)
 	if target.mode & MobRes.Mode.PLANT and damage > 0: damage = 1
 	return {'damage': damage, 'hit': hit}
+
+## O golpe do cajado (regra do jogo, e não do TMW-BR): dano mágico, como o
+## battle_calc_magic_attack. Não erra, não tem crítico nem o bônus da distância,
+## e passa pelo mdef (em %) e pelo mdef2 do alvo no lugar da defesa. A
+## inteligência faz o papel da destreza no dano mínimo.
+static func _staffAttack(p: PlayerServer, target: MobStatus) -> Dictionary:
+	var atkMin := p.intelligence
+	var weapon := Registry.getItem(p.equipment.get(ItemRes.Loc.WEAPON, 0))
+	if weapon: atkMin = atkMin * (80 + weapon.wlv * 20) / 100
+	var atkMax := p.watk
+	atkMin = mini(atkMin, atkMax)
+	var damage := p.baseAtk + (atkMin + randi() % (atkMax - atkMin + 1) if atkMax > atkMin else atkMin)
+	damage = maxi(damage * (100 - target.mdef) / 100 - target.mdef2, 1)
+	damage = attrFix(damage, 0, target.element)
+	if target.mode & MobRes.Mode.PLANT and damage > 0: damage = 1
+	return {'damage': damage, 'hit': Hit.NORMAL}
 
 ## O battle_calc_mob_weapon_attack com o battle_athena.conf do TMW-BR: a força
 ## conta, há crítico, e o jogador tem a esquiva perfeita (até do crítico).
