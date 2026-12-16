@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwMobPanel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://addons/manaGlade/core/ui/gladeMobPanel.gd" id="1_panel"]
 
 [sub_resource type="StyleBoxFlat" id="background"]
 bg_color = Color(0, 0, 0, 0.6)

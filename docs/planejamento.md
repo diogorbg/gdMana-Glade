@@ -79,7 +79,12 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 
 Um jogo novo, em outro repositório (sem fork deste), vai usar o Mana Glade como addon: em 3D, com a pixel art projetada alinhada à câmera, para não distorcer. Ele pode sair na Steam antes de o Mana Glade ser um cliente completo do TMW. A divisão: `docs/cliente-tmwBr.md`, "Genérico e TMW".
 
-- [ ] Seres e seleção: separar a lógica (`TmwWorld`, `TmwControl`, `TmwBeing` e filhos, `TmwMobMemory`, `TmwMobPanel`, `TmwPlayerPanel`, `TmwAutoNotice`) do desenho em 2D, para o 3D trocar só o visual. O `GladeContent` ganha então o resto do que o jogo dá: o mapa e as paredes, o visual de cada ser e os efeitos (hoje `TmwData`, `TmxMap`, `TmwSprite`, `TmwParticles`).
+- [ ] Seres: separar a lógica do desenho em 2D, para o 3D trocar só o visual. O modelo (`GladeBeing`) já tem quem é o ser e a seleção, e o `GladeControl`, a seleção e o automático. Falta, nesta ordem:
+  - a posição no chão e o movimento no modelo (o caminho do `TmwMob`, o movimento previsto do `TmwOtherPlayer`), e o desenho só segue;
+  - o `TmwWorld` virar `GladeWorld`, com os seres pelo modelo e o desenho criado por quem o jogo dá;
+  - o resto do `TmwControl` no `GladeControl`: o mapa pelo `MapGrid`, e o mouse e o ser embaixo dele pelo desenho.
+
+  O `GladeContent` ganha então o resto do que o jogo dá: o mapa e as paredes, o visual de cada ser e os efeitos (hoje `TmwData`, `TmxMap`, `TmwSprite`, `TmwParticles`).
 - [ ] O que fica sobre os seres (`TmwSpeech`, `TmwSplashText`, `TmwHpBar`, `TmwFade`): hoje em 2D e presos ao `TmwSprite.FOOT_Y`.
 - [ ] Quando a raiz do `addons/manaGlade/` tiver só o formato TMW, movê-lo para `tmw/` (com a sessão do protocolo tmwa, quando houver).
 

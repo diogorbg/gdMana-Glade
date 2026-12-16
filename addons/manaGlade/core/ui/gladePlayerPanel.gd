@@ -1,6 +1,6 @@
-class_name TmwPlayerPanel
+class_name GladePlayerPanel
 extends PanelContainer
-## O outro jogador selecionado, no lugar da [TmwMobPanel]: o nome, se ele está
+## O outro jogador selecionado, no lugar da [GladeMobPanel]: o nome, se ele está
 ## ignorado ou calado (o [GladePlayerMemory]) e o botão "..." com o que dá para
 ## fazer com ele.
 
@@ -13,7 +13,7 @@ enum Choice { WHISPER, MUTE, IGNORE }
 @onready var _menu: MenuButton = %menu
 @onready var _state: Label = %state
 
-var _control: TmwControl
+var _control: GladeControl
 var _memory: GladePlayerMemory
 
 
@@ -23,7 +23,7 @@ func _ready() -> void:
 
 
 ## Uma vez, antes do [method PlayerSession.enter].
-func setup(control: TmwControl, memory: GladePlayerMemory) -> void:
+func setup(control: GladeControl, memory: GladePlayerMemory) -> void:
 	_control = control
 	_memory = memory
 	control.selectionChanged.connect(_refresh)
@@ -32,7 +32,7 @@ func setup(control: TmwControl, memory: GladePlayerMemory) -> void:
 
 ## O nome do jogador selecionado, ou ''.
 func _selectedName() -> String:
-	var other := _control.selected as TmwOtherPlayer if is_instance_valid(_control.selected) else null
+	var other := _control.selected as GladeOtherPlayer
 	return other.playerName if other else ''
 
 

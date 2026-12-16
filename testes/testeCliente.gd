@@ -203,7 +203,7 @@ func itemDe(floorId: int) -> TmwFloorItem:
 func selecionado() -> TmwBeing:
 	for classe: String in ['TmwMob', 'TmwNpc', 'TmwFloorItem']:
 		for s: TmwBeing in seres(classe):
-			if s.selected: return s
+			if s.model.selected: return s
 	return null
 
 
@@ -341,7 +341,7 @@ func _conversa() -> void:
 	await quadros(2)
 	var naFrente := cliente.world.players['Intrometido']
 	await mouse(naTela(fred.bodyCenter()))
-	checa(naFrente.position == fred.position and fred.hovered and not naFrente.hovered, 'com outro jogador no mesmo tile, o mouse pega o NPC')
+	checa(naFrente.position == fred.position and fred.model.hovered and not naFrente.model.hovered, 'com outro jogador no mesmo tile, o mouse pega o NPC')
 	await cliqueNo(fred)
 	checa(await ate(func() -> bool: return p1.currentNpc != null), 'o clique no NPC vai até ele e conversa')
 	intrometido.queue_free()
@@ -357,7 +357,7 @@ func _conversa() -> void:
 
 	# longe do Jaime, o vizinho dele
 	await levar(Vector2i(58, 36))
-	checa(await ate(func() -> bool: return fred.highlighted), 'o NPC perto fica destacado')
+	checa(await ate(func() -> bool: return fred.model.highlighted), 'o NPC perto fica destacado')
 	conversas.clear()
 	await acao('interact')
 	checa(box.visible, 'a ação interact fala com o destacado')
@@ -886,7 +886,7 @@ func _magia() -> void:
 	await tecla(KEY_R)
 	checa(p1.transformMob == 0 and 'Selecione um monstro.' in textos, 'o #versi no R sem monstro selecionado pede um %s' % [textos])
 	var longe := await criarMob(VERME, CAMPO + Vector2i(5, 0))
-	cliente.control.select(mobDe(longe.id))
+	cliente.control.select(mobDe(longe.id).model)
 	await tecla(KEY_R)
 	checa(p1.transformMob == 0 and 'Longe demais.' in textos, 'no de longe, avisa, mesmo com outro perto %s' % [textos])
 	await cliqueNo(mobDe(mob.id), MOUSE_BUTTON_LEFT, true)
@@ -969,7 +969,7 @@ func _versi(lista: ItemList) -> void:
 	checa(p1.transformMob == 0 and p1.sp == p1.maxSp, 'o clique no #versi sem monstro selecionado: nada')
 	var tile := p1.cell
 	var alvo := await criarMob(VERME, tile + Vector2i(0, 1))
-	cliente.control.select(mobDe(alvo.id))
+	cliente.control.select(mobDe(alvo.id).model)
 	await clique(lugar)
 	await quadros(2)
 	checa(p1.transformMob == VERME, 'com o Verme selecionado: a forma dele')

@@ -182,7 +182,7 @@ func isPresent(being: TmwBeing) -> bool:
 func beingUnderMouse() -> TmwBeing:
 	for list: Dictionary in [npcs, mobs, floorItems, players]:
 		for being: TmwBeing in list.values():
-			if being.hovered and isPresent(being):
+			if being.model.hovered and isPresent(being):
 				return being
 	return null
 
@@ -205,6 +205,16 @@ func cellOf(being: TmwBeing) -> Vector2i:
 ## sabe quem o ataca: o servidor não conta quem cada monstro persegue.
 func hasHitPlayer(mob: TmwMob, ms: int) -> bool:
 	return _hitPlayerAt.has(mob.mobId) and Time.get_ticks_msec() - _hitPlayerAt[mob.mobId] < ms
+
+
+## A distância, em tiles, do monstro [param mobId] ao jogador (-1 = fora da
+## tela, ou andando: aí ele ainda não chegou ao tile dele no servidor). É o
+## [member GladeMobMemory.mobDistance].
+func mobDistance(mobId: int) -> int:
+	var mob := _mobOf(mobId)
+	if not mob or mob.isWalking():
+		return -1
+	return MapGrid.distance(cellOf(mob), map.cellAt(player.position))
 
 
 ## Se o [param mob] ataca quem chega perto (só o servidor do gdMana diz).

@@ -593,73 +593,73 @@ msgstr "Paladino"
 msgid "Necromancer"
 msgstr "Necromante"
 
-#: addons/manaGlade/ui/tmwMobPanel.gd
-#: addons/manaGlade/ui/tmwPlayerPanel.gd
+#: addons/manaGlade/core/ui/gladeMobPanel.gd
+#: addons/manaGlade/core/ui/gladePlayerPanel.gd
 msgid "Stop ignoring"
 msgstr "Deixar de ignorar"
 
-#: addons/manaGlade/ui/tmwMobPanel.gd
-#: addons/manaGlade/ui/tmwPlayerPanel.gd
+#: addons/manaGlade/core/ui/gladeMobPanel.gd
+#: addons/manaGlade/core/ui/gladePlayerPanel.gd
 msgid "Ignore"
 msgstr "Ignorar"
 
-#: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/core/ui/gladeMobPanel.gd
 msgid "HP ~%s/~%s"
 msgstr "Vida ~%s/~%s"
 
-#: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/core/ui/gladeMobPanel.gd
 msgid "HP ? (damage taken: %s)"
 msgstr "Vida ? (dano levado: %s)"
 
-#: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/core/ui/gladeMobPanel.gd
 msgid "HP ?"
 msgstr "Vida ?"
 
-#: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/core/ui/gladeMobPanel.gd
 msgid "Servant of %s"
 msgstr "Servo de %s"
 
-#: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/core/ui/gladeMobPanel.gd
 msgid "Aggressive"
 msgstr "Agressivo"
 
-#: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/core/ui/gladeMobPanel.gd
 msgid "Passive"
 msgstr "Passivo"
 
-#: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/core/ui/gladeMobPanel.gd
 msgid "%.1f tiles/s"
 msgstr "%.1f tiles/s"
 
-#: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/core/ui/gladeMobPanel.gd
 msgid "Speed: %s"
 msgstr "Velocidade: %s"
 
-#: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/core/ui/gladeMobPanel.gd
 msgid "Damage to you: %s"
 msgstr "Dano em você: %s"
 
-#: addons/manaGlade/ui/tmwMobPanel.gd
+#: addons/manaGlade/core/ui/gladeMobPanel.gd
 msgid "Range: %s"
 msgstr "Alcance: %s"
 
-#: addons/manaGlade/ui/tmwMobPanel.tscn
+#: addons/manaGlade/core/ui/gladeMobPanel.tscn
 msgid "~: estimated from what you have seen\n?: not seen yet"
 msgstr "~: estimado pelo que você já viu\n?: ainda não visto"
 
-#: addons/manaGlade/ui/tmwMobPanel.tscn
+#: addons/manaGlade/core/ui/gladeMobPanel.tscn
 msgid "Never attack this kind of monster. To undo it, select one with Shift + click"
 msgstr "Nunca atacar este tipo de monstro. Para desfazer, selecione um com Shift + clique"
 
-#: addons/manaGlade/ui/tmwAutoNotice.gd
+#: addons/manaGlade/core/ui/gladeAutoNotice.gd
 msgid "Auto: picking up items"
 msgstr "Automático: pegando os itens"
 
-#: addons/manaGlade/ui/tmwAutoNotice.gd
+#: addons/manaGlade/core/ui/gladeAutoNotice.gd
 msgid "Auto: attack and loot"
 msgstr "Automático: ataque e coleta"
 
-#: addons/manaGlade/ui/tmwAutoNotice.tscn
+#: addons/manaGlade/core/ui/gladeAutoNotice.tscn
 msgid "Esc turns it off"
 msgstr "O Esc desliga"
 
@@ -776,34 +776,34 @@ msgstr "Amuleto"
 msgid "Can be cut in half with a blade."
 msgstr "Dá para cortar ao meio com uma lâmina."
 
-#: addons/manaGlade/ui/tmwPlayerPanel.gd
+#: addons/manaGlade/core/ui/gladePlayerPanel.gd
 msgid "Ignored"
 msgstr "Ignorado"
 
-#: addons/manaGlade/ui/tmwPlayerPanel.gd
+#: addons/manaGlade/core/ui/gladePlayerPanel.gd
 msgid "Muted until you leave the game"
 msgstr "Calado até você sair do jogo"
 
-#: addons/manaGlade/ui/tmwPlayerPanel.gd
+#: addons/manaGlade/core/ui/gladePlayerPanel.gd
 msgid "Whisper"
 msgstr "Conversar"
 
-#: addons/manaGlade/ui/tmwPlayerPanel.gd
+#: addons/manaGlade/core/ui/gladePlayerPanel.gd
 msgid "Mute"
 msgstr "Calar"
 
-#: addons/manaGlade/ui/tmwPlayerPanel.gd
+#: addons/manaGlade/core/ui/gladePlayerPanel.gd
 msgid "Unmute"
 msgstr "Voltar a ouvir"
 
-#: addons/manaGlade/ui/tmwPlayerPanel.gd
+#: addons/manaGlade/core/ui/gladePlayerPanel.gd
 msgid "Hide what this player says until you leave the game"
 msgstr "Esconder o que este jogador fala até você sair do jogo"
 
-#: addons/manaGlade/ui/tmwPlayerPanel.gd
+#: addons/manaGlade/core/ui/gladePlayerPanel.gd
 msgid "Always hide what this player says. To undo it, select the player with Shift + click"
 msgstr "Esconder sempre o que este jogador fala. Para desfazer, selecione-o com Shift + clique"
 
-#: addons/manaGlade/ui/tmwPlayerPanel.tscn
+#: addons/manaGlade/core/ui/gladePlayerPanel.tscn
 msgid "Options for this player"
 msgstr "Opções para este jogador"

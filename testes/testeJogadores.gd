@@ -95,14 +95,14 @@ func _entrada() -> void:
 	checa(visual.gender == 'female' and visual.hairStyle == 5 and visual.hairColor == 3 and Item.saiaAlgodao in visual._items.values(),
 			'com o gênero, o cabelo e a roupa')
 	checa(vistaBia.players.keys() == ['Ivo'] and vistaBia.players.Ivo.cell == CAMPO and not vistaBia.players.Ivo.female, 'e ela vê o Ivo')
-	cliente.control.select(dela)
-	checa(dela.selected and not (cliente.get_node('Interface/MobPanel') as Control).visible, 'dá para selecioná-la')
+	cliente.control.select(dela.model)
+	checa(dela.model.selected and not (cliente.get_node('Interface/MobPanel') as Control).visible, 'dá para selecioná-la')
 
 
 ## A janela do jogador selecionado, o menu dela e a fala sobre a cabeça.
 func _conversar() -> void:
 	print('== Conversar ==')
-	const Choice := TmwPlayerPanel.Choice
+	const Choice := GladePlayerPanel.Choice
 	var dela := naTela()
 	var painel := cliente.playerPanel
 	var memoria := cliente.playerMemory
@@ -174,7 +174,7 @@ func _conversar() -> void:
 	checa(not memoria.isSilenced('Bia') and not painel._state.visible, 'e dá para desfazer')
 	cliente.control.select(null)
 	checa(not painel.visible, 'sem seleção, a janela some')
-	cliente.control.select(dela)
+	cliente.control.select(dela.model)
 	ivo._chatResetAt = 0
 	bia._chatResetAt = 0
 
@@ -203,7 +203,7 @@ func _andar() -> void:
 			'atrasada, anda mais rápido (%d ms para 6 tiles)' % (Time.get_ticks_msec() - inicio))
 	bia.warp('007', CAMPO.x + 3, CAMPO.y)
 	checa(tileDe(dela) == bia.cell and naTela() == dela, 'o warp no mesmo mapa a põe no tile, sem andar')
-	checa(dela.selected, 'e ela continua selecionada')
+	checa(dela.model.selected, 'e ela continua selecionada')
 	ivo.moveTo(CAMPO + Vector2i.UP)
 	checa(vistaBia.players.Ivo.cell == ivo.cell, 'o Ivo também anda para ela')
 

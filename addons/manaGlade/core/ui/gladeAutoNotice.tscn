@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwAutoNotice.gd" id="1_auto"]
+[ext_resource type="Script" path="res://addons/manaGlade/core/ui/gladeAutoNotice.gd" id="1_auto"]
 
 [node name="autoNotice" type="PanelContainer"]
 visible = false

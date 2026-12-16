@@ -3,7 +3,7 @@ extends Node3D
 ## números de dano...), para o testePraiaPorto3d: a cada quadro, cada
 ## TmwSprite, Sprite2D, ColorRect, Label e partícula vira um Sprite3D ou Label3D de pé no
 ## lugar do pé do ser (_peDe), com o mesmo quadro, a mesma tinta e o
-## mesmo modulate. A marca de seleção (TmwBeing.selected) vira uma elipse no
+## mesmo modulate. A marca de seleção (GladeBeing.selected) vira uma elipse no
 ## chão. O 2D continua mandando em tudo: aqui só se copia.
 ##
 ## Fica com a mesma escala do TmxMap3D (ponha o transform dele aqui): as
@@ -307,7 +307,7 @@ func _texto(label: Label, item: Node2D, base: Vector3, desloc: Vector2, visivel:
 func _marcar(ser: TmwBeing, base: Vector3, visivel: bool, vistos: Dictionary[int, bool]) -> void:
 	var id := ser.get_instance_id()
 	var marca: MeshInstance3D = _marcas.get(id)
-	if not ser.selected or not visivel:
+	if not ser.model.selected or not visivel:
 		if marca:
 			marca.visible = false
 		return
@@ -325,7 +325,7 @@ func _marcar(ser: TmwBeing, base: Vector3, visivel: bool, vistos: Dictionary[int
 	vistos[id] = true
 	marca.visible = true
 	marca.position = base + Vector3(0, ALTURA_MARCA, 0)
-	(marca.material_override as StandardMaterial3D).albedo_color = ser.markColor
+	(marca.material_override as StandardMaterial3D).albedo_color = ser.model.markColor
 
 
 ## A elipse da marca, como o TmwBeing._draw: um arco de raio MARK_SIZE.x e 2

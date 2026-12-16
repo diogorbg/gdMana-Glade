@@ -54,7 +54,7 @@ const SKILLS_LEFT := 214.0
 @onready var player: TmwPlayer = $Player
 @onready var camera: Camera2D = $Player/Camera2D
 @onready var world: TmwWorld = $World
-@onready var mobMemory: TmwMobMemory = $MobMemory
+@onready var mobMemory: GladeMobMemory = $MobMemory
 @onready var playerMemory: GladePlayerMemory = $PlayerMemory
 @onready var windowMemory: GladeWindowMemory = $WindowMemory
 @onready var control: TmwControl = $Control
@@ -72,8 +72,8 @@ const SKILLS_LEFT := 214.0
 @onready var options: GladeOptions = $Interface/Options
 @onready var buttons: HFlowContainer = $Interface/Buttons
 @onready var statusBars: GladeStatusBars = $Interface/StatusBars
-@onready var mobPanel: TmwMobPanel = $Interface/MobPanel
-@onready var playerPanel: TmwPlayerPanel = $Interface/PlayerPanel
+@onready var mobPanel: GladeMobPanel = $Interface/MobPanel
+@onready var playerPanel: GladePlayerPanel = $Interface/PlayerPanel
 @onready var fullscreenButton: CheckButton = $Interface/Buttons/Fullscreen
 
 ## O jogador como o cliente o vê (null = ainda não entrou).
@@ -144,7 +144,8 @@ func enter(newSession: PlayerSession) -> void:
 	options.restore()
 	world.setup(session, view)
 	mobMemory.savePath = mobsFile
-	mobMemory.setup(session, view, world)
+	mobMemory.setup(session, view)
+	mobMemory.mobDistance = world.mobDistance
 	playerMemory.savePath = ignoredFile
 	playerMemory.setup(session)
 	control.setup(session)
@@ -159,7 +160,7 @@ func enter(newSession: PlayerSession) -> void:
 	chat.setup(session)
 	mobPanel.setup(control, mobMemory)
 	playerPanel.setup(control, playerMemory)
-	($Interface/AutoNotice as TmwAutoNotice).setup(control, mobPanel)
+	($Interface/AutoNotice as GladeAutoNotice).setup(control, mobPanel)
 	statusBars.setup(session)
 	($Interface/DeathNotice as GladeDeathNotice).setup(session)
 	session.enter(view, UiChannel.new(dialogBox, pageBox), TranslationServer.get_locale())

@@ -8,13 +8,28 @@ extends TmwBeing
 ## no mapa com [method TmxMap.addBeing] e chame [method place]: na ordem por
 ## Y, o item fica atrás dos seres do mesmo tile, como lá.
 
-## O id do item e a quantidade.
-@export var item := 0
-@export var amount := 1
-## O id do item no chão no servidor (o que o pedido de pegar leva).
-var floorId := 0
-## O tile em que ele está (ver [method place]).
-var cell := Vector2i.ZERO
+## O id do item no chão no servidor, o id do item, a quantidade e o tile (ver
+## [method place]): os do [GladeFloorItem].
+var floorId: int:
+	get:
+		return (model as GladeFloorItem).floorId
+	set(value):
+		(model as GladeFloorItem).floorId = value
+var item: int:
+	get:
+		return (model as GladeFloorItem).item
+	set(value):
+		(model as GladeFloorItem).item = value
+var amount: int:
+	get:
+		return (model as GladeFloorItem).amount
+	set(value):
+		(model as GladeFloorItem).amount = value
+var cell: Vector2i:
+	get:
+		return (model as GladeFloorItem).cell
+	set(value):
+		(model as GladeFloorItem).cell = value
 
 ## O ícone fica abaixo da origem, que é o alto do tile (para a ordem por Y),
 ## com o centro neste tanto de pixels. Lá, o item é ordenado pelo alto do tile
@@ -24,6 +39,10 @@ const ICON_Y := 15
 ## O quadrado do item sem ícone: a cor e o lado, em pixels.
 const NO_ICON := Color(0.9, 0.8, 0.3, 0.9)
 const NO_ICON_SIZE := 10
+
+
+func _init() -> void:
+	model = GladeFloorItem.new()
 
 
 ## Põe o item no [param tile] do [param map], deslocado pelo [param sub] que

@@ -15,16 +15,16 @@
 [ext_resource type="PackedScene" path="res://addons/manaGlade/core/ui/gladeShop.tscn" id="13_shop"]
 [ext_resource type="Script" path="res://addons/manaGlade/core/ui/gladeShortcuts.gd" id="14_shortcuts"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/core/ui/gladeSkillWindow.tscn" id="15_skills"]
-[ext_resource type="Script" path="res://addons/manaGlade/tmwMobMemory.gd" id="16_memory"]
-[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwMobPanel.tscn" id="17_mob"]
-[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwAutoNotice.tscn" id="18_auto"]
+[ext_resource type="Script" path="res://addons/manaGlade/core/gladeMobMemory.gd" id="16_memory"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/core/ui/gladeMobPanel.tscn" id="17_mob"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/core/ui/gladeAutoNotice.tscn" id="18_auto"]
 [ext_resource type="Script" path="res://addons/manaGlade/ui/tmwMinimap.gd" id="19_minimap"]
 [ext_resource type="Script" path="res://addons/manaGlade/ui/tmwWholeMap.gd" id="20_wholemap"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/core/ui/gladeChat.tscn" id="21_chat"]
 [ext_resource type="Script" path="res://addons/manaGlade/core/gladeWindowMemory.gd" id="22_windows"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/core/ui/gladeOptions.tscn" id="23_options"]
 [ext_resource type="Script" path="res://addons/manaGlade/core/gladePlayerMemory.gd" id="24_players"]
-[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwPlayerPanel.tscn" id="25_player"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/core/ui/gladePlayerPanel.tscn" id="25_player"]
 
 [node name="TmwClient" type="Node2D"]
 script = ExtResource("1_client")
@@ -48,7 +48,7 @@ script = ExtResource("24_players")
 [node name="WindowMemory" type="Node" parent="."]
 script = ExtResource("22_windows")
 
-[node name="Control" type="Node2D" parent="." node_paths=PackedStringArray("map", "player", "world", "memory", "dialogBox")]
+[node name="Control" type="Node" parent="." node_paths=PackedStringArray("map", "player", "world", "memory", "dialogBox")]
 script = ExtResource("5_control")
 map = NodePath("../Map")
 player = NodePath("../Player")

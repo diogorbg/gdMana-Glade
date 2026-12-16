@@ -27,10 +27,11 @@ const SNAP := 96.0
 ## Se ele passou do ponto da parada por até isto, em pixels, fica onde está.
 const OVERSHOOT := 16.0
 
-var playerName := '':
+var playerName: String:
+	get:
+		return (model as GladeOtherPlayer).playerName
 	set(value):
-		playerName = value
-		displayName = value
+		(model as GladeOtherPlayer).playerName = value
 var avatar := TmwAvatar.new()
 ## As paredes do mapa, que o movimento adiantado não atravessa (null = nenhuma).
 var grid: MapGrid
@@ -52,6 +53,7 @@ var _pendingWay := Vector2.ZERO
 
 
 func _init() -> void:
+	model = GladeOtherPlayer.new()
 	avatar.name = 'Avatar'
 	add_child(avatar)
 

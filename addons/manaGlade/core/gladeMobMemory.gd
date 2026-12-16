@@ -1,11 +1,11 @@
-class_name TmwMobMemory
+class_name GladeMobMemory
 extends Node
 ## O que o cliente sabe de cada monstro: o que o servidor mandou e, no que ele
 ## não manda, a estimativa pelo que já se viu (por classe). Guarda também as
 ## classes que o jogador ignora. Ver docs/cliente-tmwBr.md, "A memória dos
 ## monstros".
 ##   memory.savePath = 'user://mobs.cfg'
-##   memory.setup(session, view, world)     # uma vez, antes do session.enter(...)
+##   memory.setup(session, view)     # uma vez, antes do session.enter(...)
 ##   memory.infoOf(mobId).maxHp
 
 ## Mudou o que se sabe de um monstro da classe [param mobClass].
@@ -56,10 +56,12 @@ class Estimate:
 
 ## Onde a memória fica salva ('' = não salva).
 var savePath := ''
+## A distância, em tiles, do monstro (o id) ao jogador, como a tela mostra: dá
+## o alcance dele. -1 = não se sabe (o padrão). Quem desenha troca.
+var mobDistance := func(_mobId: int) -> int: return -1
 
 var _session: PlayerSession
 var _view: WorldView
-var _world: TmwWorld
 var _mapId := ''
 var _ignored: Array[int] = []
 ## Pelo _keyOf.
@@ -72,10 +74,9 @@ var _hurt: Dictionary[int, Dictionary] = {}
 var _dirty := false
 
 
-func setup(session: PlayerSession, view: WorldView, world: TmwWorld) -> void:
+func setup(session: PlayerSession, view: WorldView) -> void:
 	_session = session
 	_view = view
-	_world = world
 	session.entered.connect(_load)
 	view.mapEntered.connect(_onMapEntered.unbind(1))
 	view.mobSpawned.connect(_onMobSpawned)
@@ -216,13 +217,10 @@ func _onMobHitPlayer(mobId: int, playerName: String, damage: int, _hit: WorldCha
 	if temper > estimate.temper:
 		estimate.temper = temper
 		_dirty = true
-	var mob: TmwMob = _world.mobs.get(mobId) if _world.isCurrent() else null
-	# andando, o monstro da tela ainda não chegou ao tile dele no servidor
-	if mob and not mob.isWalking():
-		var distance := MapGrid.distance(_world.cellOf(mob), _world.map.cellAt(_world.player.position))
-		if distance > estimate.attackRange:
-			estimate.attackRange = distance
-			_dirty = true
+	var distance: int = mobDistance.call(mobId)
+	if distance > estimate.attackRange:
+		estimate.attackRange = distance
+		_dirty = true
 	changed.emit(sent.mobClass)
 
 
@@ -237,7 +235,7 @@ func _load() -> void:
 	var file := ConfigFile.new()
 	var err := file.load(savePath)
 	if err:
-		push_warning('TmwMobMemory: não consegui ler %s (%s).' % [savePath, error_string(err)])
+		push_warning('GladeMobMemory: não consegui ler %s (%s).' % [savePath, error_string(err)])
 		return
 	var ignored: Variant = file.get_value(IGNORED, _session.playerName, [])
 	if ignored is Array:
@@ -274,4 +272,4 @@ func _save() -> void:
 		file.set_value(ESTIMATES, str(key), saved if saved else null)
 	var err := file.save(savePath)
 	if err:
-		push_warning('TmwMobMemory: não consegui salvar %s (%s).' % [savePath, error_string(err)])
+		push_warning('GladeMobMemory: não consegui salvar %s (%s).' % [savePath, error_string(err)])

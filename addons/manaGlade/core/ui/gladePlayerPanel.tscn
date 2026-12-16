@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwPlayerPanel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://addons/manaGlade/core/ui/gladePlayerPanel.gd" id="1_panel"]
 
 [node name="playerPanel" type="PanelContainer"]
 visible = false

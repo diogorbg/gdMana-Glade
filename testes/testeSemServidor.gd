@@ -254,8 +254,8 @@ func _ready() -> void:
 	checa(await ate(c.isFree), 'a conversa acaba')
 
 	var mob := cliente.world.mobs[1]
-	checa(c.aimAt(mob.bodyCenter(), TmwControl.AIM_RADIUS) and c.selected == mob, 'a mira marca o monstro')
-	var painel := cliente.get_node('Interface/MobPanel') as TmwMobPanel
+	checa(c.aimAt(mob.bodyCenter(), TmwControl.AIM_RADIUS) and c.selected == mob.model, 'a mira marca o monstro')
+	var painel := cliente.get_node('Interface/MobPanel') as GladeMobPanel
 	var mundo := sessao.mundo
 	var memoria := cliente.mobMemory
 	await quadros(2)
@@ -272,10 +272,10 @@ func _ready() -> void:
 	checa('Dano em você: ~4–6' in painel._details.text and 'Alcance: ~%d' % alcance in painel._details.text, 'os golpes dele dão o dano e o alcance (%s)' % painel._details.text)
 
 	clicar(painel._ignore)
-	checa(memoria.isIgnored(VERME) and c.target == null and c.selected == mob and painel._ignore.text == 'Deixar de ignorar',
+	checa(memoria.isIgnored(VERME) and c.target == null and c.selected == mob.model and painel._ignore.text == 'Deixar de ignorar',
 			'ignorado, deixa de ser o alvo e continua selecionado')
 	checa(not c.aimAt(mob.bodyCenter(), TmwControl.AIM_RADIUS), 'e a mira o pula')
-	var outra := TmwMobMemory.new() # como ao abrir o cliente de novo
+	var outra := GladeMobMemory.new() # como ao abrir o cliente de novo
 	outra.savePath = MEMORIA
 	outra._session = sessao
 	outra._load()
@@ -283,12 +283,12 @@ func _ready() -> void:
 	outra.free()
 	clicar(painel._ignore)
 	checa(not memoria.isIgnored(VERME) and c.aimAt(mob.bodyCenter(), TmwControl.AIM_RADIUS), 'o botão de novo desfaz')
-	var avisoAuto := cliente.get_node('Interface/AutoNotice') as TmwAutoNotice
+	var avisoAuto := cliente.get_node('Interface/AutoNotice') as GladeAutoNotice
 	checa(not avisoAuto.visible, 'sem o automático, o aviso dele não aparece')
 	c.startAuto(TmwControl.Auto.ATTACK, mob.bodyCenter())
 	await quadros(1)
 	area = painel.get_global_rect()
-	checa(avisoAuto.visible and avisoAuto._mode.text == 'Automático: ataque e coleta' and avisoAuto.position == Vector2(area.end.x + TmwAutoNotice.GAP, area.position.y),
+	checa(avisoAuto.visible and avisoAuto._mode.text == 'Automático: ataque e coleta' and avisoAuto.position == Vector2(area.end.x + GladeAutoNotice.GAP, area.position.y),
 			'com ele, aparece ao lado da janela do monstro %s' % avisoAuto.get_global_rect())
 	c.cancel()
 	c.select(null)
@@ -1062,9 +1062,9 @@ func _estimativas() -> void:
 		mundo.showMob(info)
 	var golpe := func(id: int, dano: int) -> void: mundo.showPlayerHit('Outro', id, dano, WorldChannel.Hit.NORMAL, 1000)
 	nasce.call(50)
-	memoria._estimateOf(VERME).temper = TmwMobMemory.Temper.UNKNOWN # o dos golpes do roteiro
+	memoria._estimateOf(VERME).temper = GladeMobMemory.Temper.UNKNOWN # o dos golpes do roteiro
 	var info := memoria.infoOf(50)
-	checa(info.maxHp == 21 and not info.hpSent and info.temper == TmwMobMemory.Temper.UNKNOWN, 'a morte do anterior (3 golpes de 7) dá a vida da classe: %d' % info.maxHp)
+	checa(info.maxHp == 21 and not info.hpSent and info.temper == GladeMobMemory.Temper.UNKNOWN, 'a morte do anterior (3 golpes de 7) dá a vida da classe: %d' % info.maxHp)
 	golpe.call(50, 5)
 	checa(memoria.infoOf(50).hp == 16, 'e o golpe desconta dela')
 	golpe.call(50, 20)
@@ -1076,17 +1076,17 @@ func _estimativas() -> void:
 	checa(memoria.infoOf(51).maxHp == 26, 'que a morte dele refaz')
 	golpe.call(51, 0)
 	mundo.showMobHit(51, sessao.playerName, 1, WorldChannel.Hit.NORMAL, 1000)
-	checa(memoria.infoOf(51).temper == TmwMobMemory.Temper.PASSIVE, 'quem só revida parece passivo')
+	checa(memoria.infoOf(51).temper == GladeMobMemory.Temper.PASSIVE, 'quem só revida parece passivo')
 	nasce.call(52)
 	mundo.showMobHit(52, sessao.playerName, 1, WorldChannel.Hit.NORMAL, 1000)
-	checa(memoria.infoOf(51).temper == TmwMobMemory.Temper.AGGRESSIVE, 'e quem golpeia primeiro é agressivo')
+	checa(memoria.infoOf(51).temper == GladeMobMemory.Temper.AGGRESSIVE, 'e quem golpeia primeiro é agressivo')
 	nasce.call(53, {'hp': 80, 'maxHp': 100, 'attackRange': 2, 'aggressive': false})
 	golpe.call(53, 30)
 	info = memoria.infoOf(53)
 	checa(info.hpSent and info.hp == 50 and info.maxHp == 100 and info.rangeSent and info.attackRange == 2
-			and info.temperSent and info.temper == TmwMobMemory.Temper.PASSIVE, 'o que o servidor manda vale mais que a estimativa')
-	cliente.control.select(cliente.world.mobs[53])
-	var painel := cliente.get_node('Interface/MobPanel') as TmwMobPanel
+			and info.temperSent and info.temper == GladeMobMemory.Temper.PASSIVE, 'o que o servidor manda vale mais que a estimativa')
+	cliente.control.select(cliente.world.mobs[53].model)
+	var painel := cliente.get_node('Interface/MobPanel') as GladeMobPanel
 	checa(painel._hpText.text == 'Vida 50/100' and 'Alcance: 2' in painel._details.text, 'e aparece sem o ~')
 	# o que sai de perto some sem cair, e a morte dele, depois, não ensina a vida
 	mundo.hideMob(53)

@@ -7,8 +7,12 @@ extends TmwBeing
 
 ## Aparência: o id do npcs.xml (a classe do eAthena).
 @export var sprite := -1
-## Identificador livre para a cena (ex.: o npcId do servidor).
-var npcId := ''
+## O id do NPC no servidor.
+var npcId: String:
+	get:
+		return (model as GladeNpc).npcId
+	set(value):
+		(model as GladeNpc).npcId = value
 
 var _sprites: Array[TmwSprite] = []
 
@@ -18,6 +22,10 @@ const NPCS_XML := 'npcs.xml'
 static var _db: Dictionary[int, Array] = {}
 ## id da aparência → os XML dos efeitos dela
 static var _effectsDb: Dictionary[int, Array] = {}
+
+
+func _init() -> void:
+	model = GladeNpc.new()
 
 
 ## Sprites de uma aparência: [[xml, variante], ...] (vazio = sem sprite, como

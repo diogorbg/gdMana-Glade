@@ -1,17 +1,16 @@
 class_name TmwControl
-extends Node2D
+extends GladeControl
 ## O que o jogador manda fazer: clique, mira, ataque, automático, conversa,
 ## pegar do chão e o alvo das magias, pelo mouse, pelo teclado e pelo controle. Pede tudo à
-## PlayerSession e pergunta ao TmwWorld quem está onde. Os comandos, um por um,
-## em docs/cliente-tmwBr.md, "O controle".
+## PlayerSession e pergunta ao TmwWorld quem está onde. A seleção e o automático
+## vêm do [GladeControl]. Os comandos, um por um, em docs/cliente-tmwBr.md, "O
+## controle".
 ##   control.setup(session)     # uma vez, antes do session.enter(...)
 ##
 ## Usa as ações move_*, interact, attack, pickup e sit do projeto. Na cena, fica antes
 ## da interface, que assim recebe as teclas e os cliques primeiro (a
 ## GladeShortcuts fica com os botões do controle quando o LT está apertado).
 
-## Mudou o [member selected] ou o [member auto].
-signal selectionChanged
 ## Não há caminho até o [param being]: o jogador desistiu dele.
 signal unreachable(being: TmwBeing)
 
@@ -55,22 +54,16 @@ const MOTION_REFRESH := 250
 ## A velocidade só conta como outra se muda mais que isso (pixels por segundo).
 const MOTION_CHANGE := 16.0
 const NO_CELL := MapGrid.NO_CELL
-const SELECT_COLOR := Color(1, 1, 1, 0.8)
-const ATTACK_COLOR := Color(1, 0.3, 0.2, 0.9)
 
 ## O que fazer ao chegar perto do [member target].
 enum Action { TALK, ATTACK, TAKE }
-## O automático (o comando "preso" pelo Shift, ver _followAuto): sem alvo, vai
-## sozinho ao próximo e, quando não há nenhum, espera aparecer. O ATTACK também
-## pega os itens do chão; o TAKE, só eles.
-enum Auto { NONE, ATTACK, TAKE }
 
 @export var map: TmxMap
 ## O jogador (tmwPlayer.tscn).
 @export var player: TmwPlayer
 @export var world: TmwWorld
 ## Quem a mira pula (null = ninguém).
-@export var memory: TmwMobMemory
+@export var memory: GladeMobMemory
 ## Aberta, o jogador não anda nem clica.
 @export var dialogBox: DialogBox
 
@@ -83,14 +76,11 @@ var typing := false:
 	set(value):
 		typing = value
 		player.readKeys = not value
-## O ser selecionado (Shift + clique, ou o alvo do ataque).
-var selected: TmwBeing
 ## O NPC destacado, com quem a ação interact fala (null = ninguém perto).
 var highlighted: TmwNpc
 ## O ser até onde o jogador está indo, ou que está golpeando (null = nenhum).
 var target: TmwBeing
 var action := Action.TALK
-var auto := Auto.NONE
 
 var _session: PlayerSession
 ## O tile do alvo quando o caminho foi feito (se ele andar, o caminho é refeito).
@@ -107,9 +97,6 @@ var _pressedAt := Vector2.ZERO
 var _mouseCell := Vector2i.ZERO
 ## Botão direito segurado desde um clique no mapa (ver _repeatAim).
 var _holdingAim := false
-## O centro do raio do automático (o ponto do clique, em coordenadas globais):
-## fixo, para o jogador não ir vagando pelo mapa.
-var _autoCenter := Vector2.ZERO
 ## Voltando ao centro do automático (ver _returnToCenter), e o tile onde a última
 ## volta acabou: se o centro não se alcança, é o mais perto dele.
 var _returning := false
@@ -128,12 +115,18 @@ var _skipped: Array[TmwBeing] = []
 var _sentVelocity := Vector2.ZERO
 var _sentAngle := 90
 var _sentMotionAt := -MOTION_INTERVAL
-## O centro do círculo da mira, para depurar (INF = escondido).
+## O centro do círculo da mira, para depurar (INF = escondido; coordenadas globais).
 var _circle := Vector2.INF
+## Desenha os círculos da mira e do automático, por cima do mapa e dos seres.
+var _circles := Node2D.new()
 
 
 func _init() -> void:
-	z_index = 100  # os círculos da mira e do automático, por cima do mapa e dos seres
+	_circles.name = 'Circles'
+	_circles.z_index = 100
+	_circles.draw.connect(_drawCircles)
+	add_child(_circles)
+	selectionChanged.connect(_circles.queue_redraw)
 	# antes do jogador: ele anda já com o canWalk e o caminho deste quadro
 	process_physics_priority = -1
 
@@ -256,7 +249,7 @@ func aimAt(center: Vector2, radius: float, from := Vector2.INF) -> bool:
 
 
 func _attackMob(mob: TmwMob) -> void:
-	select(mob, ATTACK_COLOR)
+	select(mob.model, ATTACK_COLOR)
 	goTo(mob, Action.ATTACK)
 
 
@@ -265,33 +258,11 @@ func _canAim(mob: TmwMob) -> bool:
 	return world.isPresent(mob) and not world.isServant(mob) and not (memory and memory.isIgnored(mob.monster))
 
 
-## Liga o automático [param mode] em volta do [param center] (coordenadas globais).
 func startAuto(mode: Auto, center: Vector2) -> void:
-	auto = mode
-	_autoCenter = center
 	_skipped.clear()
 	_returning = false
 	_returnedTo = NO_CELL
-	queue_redraw()
-	selectionChanged.emit()
-
-
-func stopAuto() -> void:
-	if auto != Auto.NONE:
-		auto = Auto.NONE
-		queue_redraw()
-		selectionChanged.emit()
-
-
-## Marca o [param being] na [param color] (null = tira a seleção).
-func select(being: TmwBeing, color := SELECT_COLOR) -> void:
-	if is_instance_valid(selected):
-		selected.selected = false
-	selected = being
-	if being:
-		being.markColor = color
-		being.selected = true
-	selectionChanged.emit()
+	super(mode, center)
 
 
 ## Lança a magia [param word]: a que aceita monstro, no selecionado; as outras (e
@@ -299,9 +270,8 @@ func select(being: TmwBeing, color := SELECT_COLOR) -> void:
 func castSpell(word: String) -> void:
 	var spell: SpellInfo = _session.spells.get(word)
 	var mobId := 0
-	if spell and spell.target in [SpellInfo.Target.MOB, SpellInfo.Target.BEING] \
-			and is_instance_valid(selected) and selected is TmwMob:
-		mobId = (selected as TmwMob).mobId
+	if spell and spell.target in [SpellInfo.Target.MOB, SpellInfo.Target.BEING] and selected is GladeMob:
+		mobId = (selected as GladeMob).mobId
 	_session.castSpell(word, '', mobId)
 
 
@@ -438,7 +408,7 @@ func _take(item: TmwFloorItem) -> void:
 ## automático já passa ao próximo).
 func _onBeingGone(being: TmwBeing) -> void:
 	_skipped.erase(being)
-	if being == selected:
+	if being.model == selected:
 		select(null)
 	if being == target:
 		if action == Action.ATTACK:
@@ -455,7 +425,7 @@ func _onIgnoredChanged(mobClass: int) -> void:
 		_forgetTarget()
 		if player.isFollowingPath():
 			player.walk(PackedVector2Array([map.cellCenter(map.cellAt(player.position))]))
-	if is_instance_valid(selected) and selected is TmwMob and (selected as TmwMob).monster == mobClass:
+	if selected is GladeMob and (selected as GladeMob).mobClass == mobClass:
 		select(selected)
 
 
@@ -505,7 +475,7 @@ func _holdForAuto() -> void:
 		_autoHoldAt = 0
 	elif Time.get_ticks_msec() - _autoHoldAt >= AUTO_HOLD:
 		_autoHoldAt = 0
-		startAuto(Auto.ATTACK, player.global_position)
+		startAuto(Auto.ATTACK, player.position)
 
 
 ## Com o LT (a camada da GladeShortcuts), os botões são atalhos.
@@ -522,7 +492,7 @@ func _repeatPickup() -> void:
 
 ## Sem alvo, vai ao próximo, o mais perto do jogador: quem o está golpeando (até
 ## de fora da zona), senão um item, senão outro monstro (pela _priority), os dois
-## a até AUTO_RADIUS tiles do _autoCenter. Sem nenhum, espera na zona.
+## a até AUTO_RADIUS tiles do autoCenter. Sem nenhum, espera na zona.
 func _followAuto() -> void:
 	if auto == Auto.NONE or target:
 		return
@@ -540,7 +510,7 @@ func _followAuto() -> void:
 	if item:
 		goTo(item, Action.TAKE)
 	elif auto == Auto.ATTACK and Time.get_ticks_msec() >= _lootUntil \
-			and not aimAt(_autoCenter, AUTO_RADIUS, player.global_position) \
+			and not aimAt(map.to_global(autoCenter), AUTO_RADIUS, player.global_position) \
 			and (_isOutsideZone() or _isHitByUnreachable()):
 		_returnToCenter()
 
@@ -563,7 +533,7 @@ func _nearestHitter() -> TmwMob:
 
 
 func _isOutsideZone() -> bool:
-	return player.global_position.distance_to(_autoCenter) > AUTO_RADIUS * map.tileSize.x
+	return player.position.distance_to(autoCenter) > AUTO_RADIUS * map.tileSize.x
 
 
 func _isHitByUnreachable() -> bool:
@@ -575,7 +545,7 @@ func _isHitByUnreachable() -> bool:
 ## está golpeando.
 func _returnToCenter() -> void:
 	var cell := map.cellAt(player.position)
-	var center := map.cellAt(map.to_local(_autoCenter))
+	var center := map.cellAt(autoCenter)
 	if cell in [center, _returnedTo]:
 		return
 	_walkPath(center)
@@ -587,7 +557,7 @@ func _returnToCenter() -> void:
 ## A preferência da mira (menor = melhor): 0 é o já marcado, 1 quem golpeou o
 ## jogador há pouco, 2 o agressivo e 3 os outros.
 func _priority(mob: TmwMob) -> int:
-	if mob == selected:
+	if mob.model == selected:
 		return 0
 	if world.hasHitPlayer(mob, RECENT_HIT):
 		return 1
@@ -597,10 +567,10 @@ func _priority(mob: TmwMob) -> int:
 ## A mira do botão direito. Com Depurar > Formas de Colisão Visíveis, mostra o
 ## círculo até soltar o botão.
 func _aimAtMouse() -> bool:
-	var center := get_global_mouse_position()
+	var center := map.get_global_mouse_position()
 	if get_tree().debug_collisions_hint:
-		_circle = to_local(center)
-		queue_redraw()
+		_circle = center
+		_circles.queue_redraw()
 	return aimAt(center, AIM_RADIUS)
 
 
@@ -612,21 +582,22 @@ func _stopAim() -> void:
 	_holdingAim = false
 	if _circle != Vector2.INF:
 		_circle = Vector2.INF
-		queue_redraw()
+		_circles.queue_redraw()
 
 
-func _draw() -> void:
+func _drawCircles() -> void:
 	if auto == Auto.ATTACK:
-		draw_arc(to_local(_autoCenter), AUTO_RADIUS * map.tileSize.x, 0.0, TAU, 96, ATTACK_COLOR, 1.0)
+		_circles.draw_arc(_circles.to_local(map.to_global(autoCenter)), AUTO_RADIUS * map.tileSize.x, 0.0, TAU, 96, ATTACK_COLOR, 1.0)
 	if _circle != Vector2.INF:
-		draw_arc(_circle, AIM_RADIUS * map.tileSize.x, 0.0, TAU, 48, ATTACK_COLOR, 1.0)
-		draw_circle(_circle, 1.5, ATTACK_COLOR)
+		var center := _circles.to_local(_circle)
+		_circles.draw_arc(center, AIM_RADIUS * map.tileSize.x, 0.0, TAU, 48, ATTACK_COLOR, 1.0)
+		_circles.draw_circle(center, 1.5, ATTACK_COLOR)
 
 
 ## O item no chão mais perto do jogador, dentro do raio do automático.
 func _nearestItem() -> TmwFloorItem:
 	var cell := map.cellAt(player.position)
-	var center := map.cellAt(map.to_local(_autoCenter))
+	var center := map.cellAt(autoCenter)
 	var radius := AUTO_RADIUS + (LOOT_MARGIN if auto == Auto.ATTACK else 0.0)
 	var best: TmwFloorItem = null
 	var bestDist := INF
@@ -676,10 +647,10 @@ func _highlight(npc: TmwNpc) -> void:
 	if npc == highlighted:
 		return
 	if highlighted:
-		highlighted.highlighted = false
+		highlighted.model.highlighted = false
 	highlighted = npc
 	if highlighted:
-		highlighted.highlighted = true
+		highlighted.model.highlighted = true
 
 
 func _cellUnderMouse() -> Vector2i:
@@ -709,7 +680,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggleSit()
 	elif event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		# consumido: o picking de física (que vem depois) não recebe o clique. Os
-		# seres só dizem se o mouse está em cima (TmwBeing.hovered).
+		# seres só dizem se o mouse está em cima (GladeBeing.hovered).
 		get_viewport().set_input_as_handled()
 		if event.pressed:
 			_click(event)
@@ -726,14 +697,14 @@ func _click(event: InputEventMouseButton) -> void:
 	var being := world.beingUnderMouse()
 	if event.shift_pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		# o monstro do mouse; sem ele, o _followAuto escolhe em volta do clique
-		startAuto(Auto.ATTACK, get_global_mouse_position())
+		startAuto(Auto.ATTACK, map.get_local_mouse_position())
 		if not _aimAtMouse():
 			_forgetTarget()
 	elif event.shift_pressed and being is TmwFloorItem:
-		startAuto(Auto.TAKE, get_global_mouse_position())
+		startAuto(Auto.TAKE, map.get_local_mouse_position())
 		goTo(being, Action.TAKE)
 	elif event.shift_pressed:
-		select(being)
+		select(being.model if being else null)
 	elif event.button_index == MOUSE_BUTTON_RIGHT:
 		stopAuto()
 		_holdingAim = true

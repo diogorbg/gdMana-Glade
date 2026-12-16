@@ -12,9 +12,17 @@ signal arrived(mob: TmwMob)
 
 ## Classe do monstro: o id do mob_db (ex.: 1002 = Verme). O monsters.xml soma
 ## o offset dele aos ids.
-@export var monster := -1
-## O id do monstro no servidor (o que o pedido de ataque leva).
-var mobId := 0
+var monster: int:
+	get:
+		return (model as GladeMob).mobClass
+	set(value):
+		(model as GladeMob).mobClass = value
+## O id do monstro no servidor.
+var mobId: int:
+	get:
+		return (model as GladeMob).mobId
+	set(value):
+		(model as GladeMob).mobId = value
 ## Velocidade em pixels por segundo (no mob_db, a velocidade é em ms por tile).
 @export var speed := 32.0 / 0.15
 
@@ -63,6 +71,10 @@ static func _loadDb() -> void:
 						text.get_slice('|', 1) if text.contains('|') else '', s.attrInt('variant')])
 		_db[node.attrInt('id') + offset] = {'name': node.attr('name'), 'sprites': sprites,
 				'effects': _readEffects(node)}
+
+
+func _init() -> void:
+	model = GladeMob.new()
 
 
 ## Se a classe tem sprite no monsters.xml.

@@ -1,14 +1,16 @@
 @abstract
 class_name TmwBeing
 extends Node2D
-## O que os seres do mapa no cliente (TmwNpc, TmwMob, TmwOtherPlayer e TmwFloorItem) têm em comum: o nome,
-## que aparece com o mouse em cima, o destaque, a marca de seleção embaixo do
-## pé e a área do mouse. A origem é o centro do tile (onde o ser anda), e o pé
-## fica um pouco abaixo ([method foot]).
+## O desenho de um ser do mapa (TmwNpc, TmwMob, TmwOtherPlayer e TmwFloorItem):
+## o que eles têm em comum é o nome, que aparece com o mouse em cima, o
+## destaque, a marca de seleção embaixo do pé e a área do mouse. O estado
+## (quem ele é, a seleção) fica no [member model], que cada um cria no _init. A
+## origem é o centro do tile (onde o ser anda), e o pé fica um pouco abaixo
+## ([method foot]).
 ##
 ## A área usa o picking de física da Godot (o ser liga o
 ## [member Viewport.physics_object_picking] da viewport dele): ela só diz se o
-## mouse está em cima ([member hovered]). Quem decide o que o clique faz é a
+## mouse está em cima ([member GladeBeing.hovered]). Quem decide o que o clique faz é a
 ## cena, que pergunta isso ao ser.
 
 ## Camada de física da área do mouse (a 32).
@@ -17,33 +19,14 @@ const HOVER := Color(1.25, 1.25, 1.25)
 ## Tamanho da marca de seleção (uma elipse em volta do pé), em pixels.
 const MARK_SIZE := Vector2(15, 7)
 
-## Nome mostrado (o que vem depois de # no nome do eAthena é escondido).
-@export var displayName := '':
-	set(value):
-		displayName = value.get_slice('#', 0)
-		if _label:
-			_label.text = displayName
-## Destaque igual ao do mouse em cima (mais claro e com o nome), ligado pela
-## cena: ex.: o NPC com quem o controle vai falar.
-var highlighted := false:
-	set(value):
-		highlighted = value
-		_refreshLook()
-## Selecionado pelo jogador: mostra o nome e a marca embaixo do pé, na cor
-## [member markColor].
-var selected := false:
-	set(value):
-		selected = value
-		_refreshLook()
-		queue_redraw()
-var markColor := Color(1, 1, 1, 0.8):
-	set(value):
-		markColor = value
-		queue_redraw()
-## O mouse está em cima (pelo picking de física).
-var hovered := false:
+## O ser como a lógica o vê.
+var model: GladeBeing
+## O nome mostrado (o do [member model]).
+var displayName: String:
 	get:
-		return _hovered
+		return model.displayName
+	set(value):
+		model.displayName = value
 
 var _label: Label
 ## A fala sobre a cabeça (ver [method say]).
@@ -51,7 +34,6 @@ var _speech: TmwSpeech
 ## O emote sobre a cabeça (ver [method emote]).
 var _emote: TmwEmote
 var _area: Area2D
-var _hovered := false
 ## Os efeitos de partículas do ser (o particlefx dos XML; ver _addEffects).
 var _effects: Array[TmwParticles] = []
 ## O retângulo dos sprites (ver _setupBeing).
@@ -79,8 +61,8 @@ func foot() -> Vector2:
 ## sprites, em volta da origem). Chame no _ready, depois de criar os sprites.
 func _setupBeing(rect: Rect2) -> void:
 	_rect = rect
+	model.lookChanged.connect(_refreshLook)
 	_label = Label.new()
-	_label.text = displayName
 	_label.visible = false
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.add_theme_font_size_override('font_size', 11)
@@ -152,10 +134,10 @@ func emote(id: int) -> void:
 
 ## A marca de seleção, atrás dos sprites (o _draw do nó vem antes dos filhos).
 func _draw() -> void:
-	if not selected:
+	if not model.selected:
 		return
 	draw_set_transform(foot(), 0.0, MARK_SIZE / MARK_SIZE.x)
-	draw_arc(Vector2.ZERO, MARK_SIZE.x, 0.0, TAU, 32, markColor, 2.0)
+	draw_arc(Vector2.ZERO, MARK_SIZE.x, 0.0, TAU, 32, model.markColor, 2.0)
 
 
 func _notification(what: int) -> void:
@@ -174,14 +156,15 @@ func _updatePickable() -> void:
 
 
 func _hover(on: bool) -> void:
-	if on == _hovered:
+	if on == model.hovered:
 		return
-	_hovered = on
 	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if on else Input.CURSOR_ARROW)
-	_refreshLook()
+	model.hovered = on
 
 
 func _refreshLook() -> void:
-	modulate = HOVER if _hovered or highlighted else Color.WHITE
+	modulate = HOVER if model.hovered or model.highlighted else Color.WHITE
 	if _label:
-		_label.visible = _hovered or highlighted or selected
+		_label.text = model.displayName
+		_label.visible = model.hovered or model.highlighted or model.selected
+	queue_redraw()
