@@ -534,6 +534,7 @@
 		mana-cost="2"
 		type="equip-2hand"
 		weapon-type="staff"
+		missile-particle="graphics/particles/cajado.particle.xml"
 		weight="1500">
 		<sprite>weapon-staff.xml</sprite>
 	</item>
@@ -893,6 +894,7 @@
 		mana-cost="1"
 		type="equip-2hand"
 		weapon-type="staff"
+		missile-particle="graphics/particles/cajado.particle.xml"
 		weight="800">
 		<sprite>weapon-staff.xml</sprite>
 	</item>
@@ -2637,6 +2639,7 @@
 		mana-cost="1"
 		type="equip-2hand"
 		weapon-type="staff"
+		missile-particle="graphics/particles/cajado.particle.xml"
 		weight="100">
 		<sprite>weapon-staff.xml</sprite>
 	</item>

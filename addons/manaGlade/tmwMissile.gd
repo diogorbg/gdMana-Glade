@@ -178,10 +178,13 @@ static func _readEffect(path: String) -> Effect:
 		if rot == null:
 			continue
 		var effect := Effect.new()
-		effect.texture = TmwData.texture(dataRoot + rot.attr('imageset').get_slice('|', 0))
+		var src := rot.attr('imageset')
+		effect.texture = TmwData.texture(dataRoot + src.get_slice('|', 0))
 		if effect.texture == null:
-			push_warning('TmwMissile: imagem não encontrada: %s' % (dataRoot + rot.attr('imageset')))
+			push_warning('TmwMissile: imagem não encontrada: %s' % (dataRoot + src))
 			return null
+		if src.contains('|'):
+			effect.texture = ImageTexture.create_from_image(TmwSprite.dyeImage(effect.texture.get_image(), src.get_slice('|', 1)))
 		effect.size = Vector2i(rot.attrInt('width'), rot.attrInt('height'))
 		effect.columns = maxi(1, effect.texture.get_width() / maxi(1, effect.size.x))
 		for sequence in rot.children:
