@@ -382,9 +382,22 @@ func _showDeath(mob) -> void:
 	_dying.erase(m)
 	var corpse := m.corpse()
 	map.addBeing(corpse)
-	get_tree().create_timer(m.corpseTime(roundi(map.tileSize.x * 1000.0 / m.speed))).timeout.connect(corpse.queue_free)
+	var time := m.corpseTime(roundi(map.tileSize.x * 1000.0 / m.speed))
+	get_tree().create_timer(maxf(time - TmwBeing.FADE_TIME, 0.0)).timeout.connect(_fadeCorpse.bind(corpse))
 	mobs.erase(m.mobId)
 	m.queue_free()
+
+
+## O corpo some aos poucos, como o ser ("Aparecer e sumir"), no fim do corpseTime.
+# Sem tipo: o mapa pode ter trocado, e o corpo, saído com ele.
+func _fadeCorpse(corpse) -> void:
+	if not is_instance_valid(corpse):
+		return
+	var node := corpse as Node2D
+	var tween := node.create_tween().set_parallel()
+	for sprite in node.get_children():
+		tween.tween_property(sprite, ^'fade', 0.0, TmwBeing.FADE_TIME)
+	tween.chain().tween_callback(node.queue_free)
 
 
 # --- Golpes -----------------------------------------------------------------
