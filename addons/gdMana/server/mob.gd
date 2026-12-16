@@ -165,8 +165,11 @@ func _process(_delta: float) -> void:
 		else: _think(now)
 
 # --- Dormir --------------------------------------------------------------------
-# Quem ninguém vê para de pensar e de andar (o papel do mob_ai_lazy do eAthena).
-# Dorme pelo process_mode, e não pelo set_process, que é de quem o usa.
+# Quem está longe de todos para de pensar e de andar (o papel do mob_ai_lazy do
+# eAthena). Dorme pelo process_mode, e não pelo set_process, que é de quem o usa.
+
+## Tentativas de achar, ao dormir, um tile do spawn que ninguém vê.
+const SLEEP_TRIES := 10
 
 func isAsleep() -> bool: return _asleep
 
@@ -175,9 +178,19 @@ func isAsleep() -> bool: return _asleep
 ## (ou o alvo) saiu.
 func _canSleep() -> bool:
 	return viewers.is_empty() and not master and not furious and not target and not isWalking() \
-		and not (attackedBy and status.mode)
+		and not (attackedBy and status.mode) and not map().area.isAwakeZone(cell)
 
+## Quem anda volta para um tile do spawn que ninguém vê, senão a borda da zona
+## acordada juntaria os monstros; se esse tile é da zona, continua acordado.
 func _sleep() -> void:
+	if status.mode & MobRes.Mode.CAN_MOVE:
+		for i in SLEEP_TRIES:
+			var to := _randomSpawnCell()
+			if map().isWall(to) or map().area.isAwakeZone(to, MapArea.KEEP): continue
+			cell = to
+			map().area.moved(self)
+			break
+		if map().area.isAwakeZone(cell): return
 	_asleep = true
 	process_mode = PROCESS_MODE_DISABLED
 

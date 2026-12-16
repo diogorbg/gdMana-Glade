@@ -30,12 +30,14 @@ O `mob_ai_sub_hard`, sem habilidades, lacaios, saque nem a ligação (o bit 8). 
 
 ## O sono
 
-O monstro que nenhum jogador vê (`docs/gdmana.md`, "A área de interesse") não pensa nem anda: num mapa vazio, todos; num mapa grande, os que estão longe de todo mundo.
+O monstro longe de todos os jogadores não pensa nem anda: num mapa vazio, todos; num mapa grande, os que estão fora da **zona acordada** de todo mundo, que vai `MapArea.AWAKE` (3) blocos além do que o jogador vê (`docs/gdmana.md`, "A área de interesse"; `map.area.isAwakeZone(tile)`).
 
+- **A zona é maior que a vista** para quem passeia fora da tela continuar entrando nela. Se ele dormisse ao sair da vista, a borda dela seria uma porta de mão única: com o jogador parado, a tela esvaziava e os monstros se juntavam logo ali fora.
 - **Antes de dormir**, ele acaba o que começou: o caminho, a perseguição, o revide e o renascimento (`Mob._canSleep`). O morto não dorme, então renasce na hora certa mesmo num mapa vazio. O servo também não: é ele quem vê que o dono saiu.
-- **Acorda** (`Mob.wake()`) quando um jogador chega perto, e com um golpe. O passeio que já passou da hora é sorteado nos próximos 6 s, para não saírem todos juntos.
+- **Ao dormir**, quem anda volta para um tile sorteado do spawn (o do nascimento, no de script) fora da vista de todos e da borda dela (`KEEP`), senão a borda da zona juntaria os monstros. Se o tile cai dentro da zona, ele continua acordado; sem tile livre em `Mob.SLEEP_TRIES` (10) sorteios, dorme onde está.
+- **Acorda** (`Mob.wake()`) quando a zona acordada de um jogador chega a ele (o jogador entrou ou trocou de bloco), e com um golpe. O passeio que já passou da hora é sorteado nos próximos 6 s, para não saírem todos juntos.
 - **No código**, `mob.isAsleep()`. O sono é o `process_mode` do nó, e não o `set_process`, que fica livre para quem quiser parar um monstro (os testes).
-- **Difere do eAthena:** lá, a IA completa vale para quem está a até 28 tiles de um jogador, e os outros andam raramente (o `mob_ai_lazy`: 5% de chance, a cada 5 a 10 s).
+- **Difere do eAthena:** lá, a IA completa vale para quem está a até 28 tiles de um jogador, e os outros andam raramente (o `mob_ai_lazy`: 5% de chance, a cada 5 a 10 s). Aqui quem dorme não anda, e a volta ao spawn faz o papel desse passeio.
 
 ## Parede no meio
 

@@ -12,6 +12,9 @@ const REACH := Vector2i(3, 2)
 ## Quem já é visto só some a tantos blocos a mais: andar em cima da borda de um
 ## bloco não o faz sumir e aparecer a cada passo.
 const KEEP := 1
+## O monstro fica acordado a até tantos blocos além do REACH de um jogador: quem
+## passeia fora da tela continua entrando nela (docs/combate.md, "O sono").
+const AWAKE := 3
 
 ## Os seres de cada bloco, e o bloco de cada ser.
 var _blocks: Dictionary[Vector2i, Dictionary] = {}
@@ -31,6 +34,21 @@ func playersNear(cell: Vector2i) -> Array[PlayerServer]:
 	var block := blockOf(cell)
 	return _players.filter(func(p: PlayerServer) -> bool: return _isNear(_placed[p], block))
 
+## Algum jogador vê o tile [param cell], ou está a até AWAKE blocos disso.
+func isAwakeZone(cell: Vector2i, slack := AWAKE) -> bool:
+	var block := blockOf(cell)
+	for p in _players:
+		if _isNear(_placed[p], block, slack): return true
+	return false
+
+## Acorda os monstros na zona acordada do jogador [param p].
+func _wakeAround(p: PlayerServer) -> void:
+	var block := _placed[p]
+	for y in range(block.y - REACH.y - AWAKE, block.y + REACH.y + AWAKE + 1):
+		for x in range(block.x - REACH.x - AWAKE, block.x + REACH.x + AWAKE + 1):
+			for being: Object in _blocks.get(Vector2i(x, y), {}).keys():
+				if being is Mob: (being as Mob).wake()
+
 ## O ser nasceu, chegou ou reapareceu noutro tile: todos os que estão perto o
 ## recebem, até quem já o via. O que o próprio jogador passa a ver não é avisado:
 ## quem chega recebe tudo no Map.sendMap.
@@ -43,6 +61,7 @@ func place(being: Object) -> void:
 	if being is PlayerServer:
 		if being not in _players: _players.append(being)
 		_updateSeen(being, false)
+		_wakeAround(being)
 
 ## O ser andou. Ignora quem não está na área (o monstro morto).
 func moved(being: Object) -> void:
@@ -51,7 +70,9 @@ func moved(being: Object) -> void:
 	if block == _placed[being]: return
 	_setBlock(being, block)
 	_updateViewers(being)
-	if being is PlayerServer: _updateSeen(being, true)
+	if being is PlayerServer:
+		_updateSeen(being, true)
+		_wakeAround(being)
 
 ## O ser saiu do mapa. Com [param tell] false, quem o via já soube de outro jeito
 ## (a morte do monstro).
@@ -92,7 +113,6 @@ func _updateSeen(p: PlayerServer, tell: bool) -> void:
 func _see(p: PlayerServer, being: Object, tell: bool) -> void:
 	p.seen[being] = true
 	being.viewers.append(p)
-	if being is Mob: (being as Mob).wake()
 	if tell: _show(p, being)
 
 func _unsee(p: PlayerServer, being: Object, tell: bool) -> void:

@@ -102,7 +102,7 @@ O mesmo molde do canal de diálogo, para o mapa: o cliente não lê o `Map`, os 
 
 ### A área de interesse
 
-Cada jogador só recebe os avisos do que está perto dele (o `AREA` do `clif_send` do eAthena), e o monstro que ninguém vê dorme (`docs/combate.md`, "O sono"). Assim, o custo cresce com os jogadores, e não com o tamanho do mundo. Quem cuida é a `MapArea` (`map.area`, `addons/gdMana/server/mapArea.gd`).
+Cada jogador só recebe os avisos do que está perto dele (o `AREA` do `clif_send` do eAthena), e o monstro longe de todos dorme (`docs/combate.md`, "O sono"). Assim, o custo cresce com os jogadores, e não com o tamanho do mundo. Quem cuida é a `MapArea` (`map.area`, `addons/gdMana/server/mapArea.gd`).
 
 - **Blocos:** o mapa é dividido em blocos de `BLOCK` (8) tiles. O jogador vê os blocos a até `REACH` (3 para os lados, 2 para cima e para baixo) do dele: no mínimo 24 x 16 tiles para cada lado, o que cabe na janela padrão no zoom 1x. Numa tela maior em 1x, ou perto da borda do mapa (a câmera para e mostra mais do outro lado), dá para ver seres aparecendo. Para mudar, é o `REACH`, que não pode ficar abaixo do `AREA_SIZE` (o chat de perto).
 - **Quem vê quem:** cada ser (jogador, monstro vivo, item no chão) guarda quem o vê (`viewers`), e o jogador, o que ele vê (`seen`). Um aviso vai só aos `viewers`. As listas só são refeitas quando alguém troca de bloco: quem entra na área chega inteiro, como está agora (`showMob`, `showPlayer`, `showFloorItem`), e quem sai vira `hideMob`, `hidePlayer` ou `hideFloorItem`.

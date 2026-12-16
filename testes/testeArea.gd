@@ -228,6 +228,25 @@ func _sono() -> void:
 	checa(mob.isDead() and await ate(func() -> bool: return not mob.isDead(), 8.0), 'quem morre dormindo renasce na hora dele')
 	checa(await ate(func() -> bool: return mob.isAsleep()), 'e dorme de novo')
 
+	# com o jogador parado, ninguém dorme na borda da tela (a borda juntava os monstros)
+	var largo := Map.new()
+	largo.name = 'largo'
+	largo.grid = MapGrid.create(Vector2i(LADO, LADO))
+	var todos := MobSpawnNode.new()
+	todos.name = 'todos'
+	todos.mobClass = VERME
+	todos.amount = 60
+	largo.add_child(todos)
+	mapas.add_child(largo)
+	var lia := _jogador(largo, 'Lia', Vector2i(60, 60))
+	var soltos: Array = largo.mobs.values()
+	for m: Mob in soltos: m.status.stats[MobStatus.Stat.SPEED] = 100
+	await segundos(8.0)
+	var dormem := soltos.filter(func(m: Mob) -> bool: return m.isAsleep())
+	checa(not dormem.is_empty() and dormem.all(func(m: Mob) -> bool: return not largo.area.isAwakeZone(m.cell)),
+			'parado, quem dorme está longe da tela (%d de %d dormem)' % [dormem.size(), soltos.size()])
+	lia.queue_free()
+
 
 # --- Ajudas -----------------------------------------------------------------
 

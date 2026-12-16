@@ -63,7 +63,7 @@ As linhas são as do começo da função. Os comandos de script (`mes`, `getitem
 | `MobRes.Mode.CAN_MOVE` | `map/mob.c:674` `mob_can_move` | bit do `mode` | — |
 | `Mob.takeDamage` | `map/mob.c:2583` `mob_damage` | `dmglog` (`:2665`), `attacked_id` (`:2686`), o `canmove_tick` do `dmotion` (`mob_stop_walking` tipo 2, `:1392`) | — |
 | `Mob._think` (a cada 100 ms) | `map/mob.c:1940` `mob_ai_sub_hard` (`MIN_MOBTHINKTIME` em `:34`) | revide (`:1999`), agressivo (`:2034`), perseguição (`:2090`), ataque (`:2167`), passeio | habilidades, lacaios, saque, ligação (bit 8) |
-| `Mob._canSleep`, `wake` | `map/mob.c:2327` `mob_ai_sub_lazy` | quem ninguém vê não pensa | aqui ele para de todo; lá, anda de vez em quando (`MOB_LAZYMOVEPERC`) e some e aparece noutro lugar (`MOB_LAZYWARPPERC`) |
+| `Mob._canSleep`, `wake` | `map/mob.c:2327` `mob_ai_sub_lazy` | quem está longe dos jogadores não pensa (lá, a até `AREA_SIZE * 2` pensa: `mob_ai_sub_foreachclient`, `:2297`) | aqui ele para de todo e, ao dormir, volta ao spawn; lá, anda de vez em quando (`MOB_LAZYMOVEPERC`) e some e aparece noutro lugar (`MOB_LAZYWARPPERC`) |
 | `MapArea` | `map/mob.c:766` e `:782` (`clif_moboutsight`, `clif_mobinsight`), o `AREA` do `clif_send` | quem entra e quem sai da área de cada um | por blocos de 8 tiles, e não a cada passo; os NPCs vão todos |
 | `Mob._search` | `map/mob.c:1560` `mob_ai_sub_hard_activesearch` | a menos de 9 tiles, chance igual entre os vistos | — |
 | `Mob._chase`, `_walkTo` | `map/mob.c:2115` (dentro do `mob_ai_sub_hard`), `mob_walktoxy` | o vizinho do alvo, 4 sorteios, recuo de 2 | o caminho é o `Map.findPath` (o `path_search` de verdade) |

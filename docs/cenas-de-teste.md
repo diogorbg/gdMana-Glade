@@ -69,7 +69,7 @@ Carrega o 007 (`praiaPorto.tscn`) com dois jogadores sem cliente e confere, sem 
 
 ## `testes/testeArea.tscn`: a área de interesse e o sono
 
-Num mapa vazio de 120 x 120, confere quem aparece e quem some para cada jogador (andar, o warp no mesmo mapa, a borda do bloco, a saída; `docs/gdmana.md`, "A área de interesse"), um passeio ao acaso de 12 jogadores e 60 monstros em que a vista de cada um é comparada com o servidor a cada quadro, e o sono dos monstros (`docs/combate.md`, "O sono"). Rode com `godot --headless --path . res://testes/testeArea.tscn`: leva uns 15 s e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1).
+Num mapa vazio de 120 x 120, confere quem aparece e quem some para cada jogador (andar, o warp no mesmo mapa, a borda do bloco, a saída; `docs/gdmana.md`, "A área de interesse"), um passeio ao acaso de 12 jogadores e 60 monstros em que a vista de cada um é comparada com o servidor a cada quadro, e o sono dos monstros, também com o jogador parado (`docs/combate.md`, "O sono"). Rode com `godot --headless --path . res://testes/testeArea.tscn`: leva uns 25 s e sai sozinha, com `N verificação(ões) ok` (saída 0) ou as falhas (saída 1).
 
 ## `testes/testeCliente.tscn`: o cliente jogado por um roteiro
 
