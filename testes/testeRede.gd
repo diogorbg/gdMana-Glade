@@ -29,7 +29,7 @@ const Item = Enums.Item
 @onready var box: DialogBox = %dialogBox
 @onready var pagina: PageBox = %pageBox
 @onready var barras: GladeStatusBars = %barras
-@onready var inventario: TmwInventory = %inventario
+@onready var inventario: GladeInventory = %inventario
 @onready var status: Label = %status
 @onready var latencia: Label = %latencia
 @onready var botoes: VBoxContainer = %botoes
@@ -46,6 +46,7 @@ var sessao: NetSession
 var vista := WorldView.new()
 
 func _ready() -> void:
+	TmwClient.setupContent()
 	var args := OS.get_cmdline_user_args() + OS.get_cmdline_args()
 	for arg in args:
 		if arg.begins_with('--porta='): porta = arg.get_slice('=', 1).to_int()
@@ -159,7 +160,7 @@ func _cliente() -> void:
 	sistema.refused.connect(_onRecusado)
 	sistema.noticed.connect(func(texto: String) -> void: _status('Aviso: ' + texto))
 	sistema.latencyMeasured.connect(func(msec: int) -> void: latencia.text = '%d ms' % msec)
-	pagina.markdown.imageOf = TmwItems.pageImage
+	pagina.markdown.imageOf = GladeContent.pageImage
 	_status('Cliente: conectando em %s:%d...' % [ENDERECO, porta])
 
 func _onConectou() -> void:

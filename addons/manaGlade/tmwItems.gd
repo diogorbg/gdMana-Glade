@@ -1,19 +1,14 @@
 class_name TmwItems
-extends RefCounted
+extends GladeItems
 ## Os itens do TMW no cliente, lidos do items.xml (uma vez, na primeira
 ## consulta): o nome que o jogador vê, a descrição, o efeito, o ícone e os
 ## sprites de equipamento. É a parte do item que não vem do servidor (o
-## items.tsv, que é o item_db). Os textos vêm como estão no XML:
-## quem mostra passa pelo tr().
+## items.tsv, que é o item_db). O [Info] traz os textos como estão no XML.
 
 const ITEMS_XML := 'items.xml'
 ## Os atributos do items.xml que viram texto na dica (o itemfields.xml do
 ## ManaVerse). Sem ele, só o effect aparece.
 const FIELDS_XML := 'itemfields.xml'
-
-## As categorias em que o jogador vê os itens, pelo type do XML. O type do
-## [ItemRes] é outra coisa: a função do item no servidor.
-enum Category { GENERIC, USABLE, EQUIPMENT, COIN, QUEST }
 
 ## Um item do items.xml.
 class Info:
@@ -23,12 +18,12 @@ class Info:
 	var description := ''
 	## Os números do item (o ataque, a vida que cura...), na ordem do
 	## itemfields.xml: [[descrição com o %s, valor], ...]. Prontos para mostrar:
-	## [method TmwItems.effectLines].
+	## [method effectLines].
 	var stats: Array[PackedStringArray] = []
 	## O efeito que não é um número do itemfields.xml ('' = nenhum).
 	var effect := ''
 	## O type do XML: generic, usable, coin, quest, equip-1hand, equip-head, hairsprite...
-	## Ver [method TmwItems.categoryOf].
+	## Ver [method categoryOf].
 	var type := ''
 	var weight := 0
 	## O weapon-type das armas (knife, sword, bow...; '' = não é arma).
@@ -66,44 +61,25 @@ static func infoOf(id: int) -> Info:
 	return _db.get(id)
 
 
-## Se o items.xml tem o item.
-static func has(id: int) -> bool:
-	return infoOf(id) != null
-
-
-## O nome do item ('' se o items.xml não tem).
+## O nome do item ('' se o items.xml não tem), sem traduzir.
 static func nameOf(id: int) -> String:
 	var info := infoOf(id)
 	return info.name if info else ''
 
 
-## O nome do item já traduzido (o tr()): o do items.xml ou, sem ele, o do
-## servidor (o [Registry]; '' se nenhum dos dois o conhece).
-static func displayNameOf(id: int) -> String:
+## O do items.xml ou, sem ele, o do servidor.
+func displayNameOf(id: int) -> String:
 	var text := nameOf(id)
-	if not text:
-		var res := Registry.getItem(id)
-		text = res.name if res else ''
-	return TranslationServer.translate(text)
+	return TranslationServer.translate(text) if text else super(id)
 
 
-## Os itens (id → quantidade) num texto: 'Adaga, Flecha x12'.
-static func listText(items: Dictionary[int, int]) -> String:
-	var names := PackedStringArray()
-	for id in items:
-		names.append(displayNameOf(id) + (' x' + GladeNumber.text(items[id]) if items[id] > 1 else ''))
-	return ', '.join(names)
-
-
-## A descrição do item ('' se o items.xml não tem).
-static func descriptionOf(id: int) -> String:
+func descriptionOf(id: int) -> String:
 	var info := infoOf(id)
-	return info.description if info else ''
+	return TranslationServer.translate(info.description) if info and info.description else ''
 
 
-## O que o item pede e dá, uma linha por efeito, já traduzido: os números do
-## itemfields.xml ('Ataque: +15') e o effect.
-static func effectLines(id: int) -> PackedStringArray:
+## Os números do itemfields.xml ('Ataque: +15') e o effect.
+func effectLines(id: int) -> PackedStringArray:
 	var lines := PackedStringArray()
 	var info := infoOf(id)
 	if info:
@@ -114,23 +90,8 @@ static func effectLines(id: int) -> PackedStringArray:
 	return lines
 
 
-## A descrição e os efeitos num texto só (o tooltip_text de quem mostra a
-## [TmwItemTip]).
-static func summaryOf(id: int) -> String:
-	var lines := effectLines(id)
-	var description := descriptionOf(id)
-	if description:
-		lines.insert(0, TranslationServer.translate(description))
-	return '\n'.join(lines)
-
-
-## O peso como no units.xml do TMW: '150 g', '1.2 kg'.
-static func weightText(weight: int) -> String:
-	return '%d g' % weight if weight < 1000 else '%s kg' % String.num(weight / 1000.0, 2)
-
-
-## A categoria do item (GENERIC, se o items.xml não o tem).
-static func categoryOf(id: int) -> Category:
+## Pelo type do items.xml (GENERIC, se ele não tem o item).
+func categoryOf(id: int) -> Category:
 	var info := infoOf(id)
 	if not info:
 		return Category.GENERIC
@@ -143,14 +104,41 @@ static func categoryOf(id: int) -> Category:
 	return Category.GENERIC
 
 
-## Se o item se equipa (o type equip-* do items.xml).
-static func isEquipment(id: int) -> bool:
-	return categoryOf(id) == Category.EQUIPMENT
+## O nome do type do items.xml.
+func kindOf(id: int) -> String:
+	var info := infoOf(id)
+	match info.type if info else '':
+		'usable': return tr('Usable')
+		'coin': return tr('Coin')
+		'equip-1hand': return tr('One-handed weapon')
+		'equip-2hand': return tr('Two-handed weapon')
+		'equip-ammo': return tr('Ammunition')
+		'equip-shield': return tr('Shield')
+		'equip-head': return tr('Head')
+		'equip-torso': return tr('Torso')
+		'equip-arms': return tr('Hands')
+		'equip-legs': return tr('Legs')
+		'equip-feet': return tr('Feet')
+		'equip-ring': return tr('Ring')
+		'equip-necklace': return tr('Necklace')
+		'equip-charm': return tr('Charm')
+	return ''
 
 
-## O ícone do item, já com a tinta (null se ele não tem ícone ou a imagem não
-## está no projeto). Fica guardado depois da primeira vez.
-static func iconOf(id: int) -> Texture2D:
+## Em gramas, como no items.xml.
+func weightOf(id: int) -> int:
+	var info := infoOf(id)
+	return info.weight if info else 0
+
+
+## Como no units.xml do TMW: '150 g', '1.2 kg'.
+func weightText(weight: int) -> String:
+	return '%d g' % weight if weight < 1000 else '%s kg' % String.num(weight / 1000.0, 2)
+
+
+## Já com a tinta (null também se a imagem não está no projeto). Fica guardado
+## depois da primeira vez.
+func iconOf(id: int) -> Texture2D:
 	if _icons.has(id):
 		return _icons[id]
 	var info := infoOf(id)
@@ -163,13 +151,6 @@ static func iconOf(id: int) -> Texture2D:
 			push_warning('TmwItems: ícone do item %d não encontrado: %s' % [id, info.image])
 	_icons[id] = icon
 	return icon
-
-
-## A imagem do alvo "item:<id>" de uma página: o ícone do item. É o imageOf do
-## [Markdown] (null com outro alvo).
-static func pageImage(target: String) -> Texture2D:
-	if not target.begins_with(DialogChannel.ITEM_IMAGE): return null
-	return iconOf(int(target.trim_prefix(DialogChannel.ITEM_IMAGE)))
 
 
 static func _loadDb() -> void:

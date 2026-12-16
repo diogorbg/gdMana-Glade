@@ -1,11 +1,11 @@
-class_name TmwInventory
+class_name GladeInventory
 extends PanelContainer
-## O inventário: um item por linha, com o ícone e o nome do [TmwItems] (o
-## resto na dica, a [TmwItemTip]), e os equipados marcados. Segue a sessão dada
+## O inventário: um item por linha, com o ícone e o nome do [member GladeContent.items] (o
+## resto na dica, a [GladeItemTip]), e os equipados marcados. Segue a sessão dada
 ## no [method setup] e faz os pedidos a ela: o clique equipa, tira ou usa (ao
-## soltar, porque arrastar leva o item à [TmwShortcuts]), e o botão direito
+## soltar, porque arrastar leva o item à [GladeShortcuts]), e o botão direito
 ## larga um no chão (com o Shift, todos). O servidor recusa o que não pode.
-## As abas filtram pela categoria do item (a [TmwCategoryTabs]), e o botão "..."
+## As abas filtram pela categoria do item (a [GladeCategoryTabs]), e o botão "..."
 ## abre o menu com a ordem da lista. Embaixo, o dinheiro, os espaços
 ## ocupados e a barra do peso, que são os do servidor.
 ##
@@ -34,7 +34,7 @@ var _noIcon := ImageTexture.create_from_image(Image.create_empty(1, 1, false, Im
 var _pressed := 0
 var _sort := Sort.DEFAULT
 
-@onready var _tabs: TmwCategoryTabs = %tabs
+@onready var _tabs: GladeCategoryTabs = %tabs
 @onready var _menu: MenuButton = %menu
 @onready var _list: ItemList = %list
 @onready var _money: Label = %money
@@ -67,7 +67,7 @@ func setTop(top: float, factor := 1.0) -> void:
 	offset_top = top
 	offset_bottom = top
 	_tabs.setContentScale(factor)
-	_list.custom_maximum_size.y = TmwItemList.roomOf(_list, self)
+	_list.custom_maximum_size.y = GladeItemList.roomOf(_list, self)
 
 
 func _fillMenu() -> void:
@@ -106,13 +106,12 @@ func _sortedIds() -> Array[int]:
 
 
 func _sortKey(id: int) -> Array:
-	var info := TmwItems.infoOf(id)
-	var weight := info.weight if info else 0
+	var weight := GladeContent.items.weightOf(id)
 	var amount := _session.items[id]
 	# sem os acentos, que iriam para depois do Z
-	var itemName := TextServerManager.get_primary_interface().strip_diacritics(TmwItems.displayNameOf(id)).to_lower()
+	var itemName := TextServerManager.get_primary_interface().strip_diacritics(GladeContent.items.displayNameOf(id)).to_lower()
 	match _sort:
-		Sort.TYPE: return [TmwCategoryTabs.CATEGORIES.find(TmwItems.categoryOf(id)), info.type if info else '', itemName, id]
+		Sort.TYPE: return [GladeCategoryTabs.CATEGORIES.find(GladeContent.items.categoryOf(id)), GladeContent.items.kindOf(id), itemName, id]
 		Sort.AMOUNT: return [-amount, itemName, id]
 		Sort.WEIGHT: return [-weight, itemName, id]
 		Sort.TOTAL_WEIGHT: return [-weight * amount, itemName, id]
@@ -127,17 +126,17 @@ func _refresh() -> void:
 	for id in _sortedIds():
 		var amount := _session.items[id]
 		var equipped := _session.isEquipped(id)
-		var text := TmwItems.displayNameOf(id)
+		var text := GladeContent.items.displayNameOf(id)
 		if amount > 1:
 			text += ' x' + GladeNumber.text(amount)
 		if equipped:
 			text = '[E] ' + text
-		var icon := TmwItems.iconOf(id)
+		var icon := GladeContent.items.iconOf(id)
 		var i := _list.add_item(text, icon if icon else _noIcon)
 		_list.set_item_metadata(i, id)
 		if equipped:
 			_list.set_item_custom_fg_color(i, EQUIPPED_COLOR)
-		_list.set_item_tooltip(i, TmwItems.summaryOf(id))
+		_list.set_item_tooltip(i, GladeContent.items.summaryOf(id))
 
 
 func _onStatusChanged(type: PlayerSession.Stat, _value: int) -> void:
@@ -148,7 +147,7 @@ func _onStatusChanged(type: PlayerSession.Stat, _value: int) -> void:
 
 func _refreshFooter() -> void:
 	var money := _session.money
-	_money.text = '%s: %s' % [TmwItems.displayNameOf(money), GladeNumber.text(_session.items.get(money, 0))] if money else ''
+	_money.text = '%s: %s' % [GladeContent.items.displayNameOf(money), GladeNumber.text(_session.items.get(money, 0))] if money else ''
 	_slots.text = tr('Slots: %d/%d') % [_session.getStat(PlayerSession.Stat.USED_SLOTS), _session.getStat(PlayerSession.Stat.MAX_SLOTS)]
 	_refreshWeight(_session.getStat(PlayerSession.Stat.WEIGHT), _session.getStat(PlayerSession.Stat.MAX_WEIGHT))
 
@@ -160,9 +159,9 @@ func _refreshWeight(weight: int, maximum: int) -> void:
 	var fill: StyleBoxFlat = _weight.get_theme_stylebox('fill')
 	fill.bg_color = WEIGHT_COLORS[0].lerp(WEIGHT_COLORS[1], rate * 2) if rate < 0.5 \
 			else WEIGHT_COLORS[1].lerp(WEIGHT_COLORS[2], rate * 2 - 1)
-	var text := TmwItems.weightText(weight)
+	var text := GladeContent.items.weightText(weight)
 	if maximum > 0:
-		text += ' / ' + TmwItems.weightText(maximum)
+		text += ' / ' + GladeContent.items.weightText(maximum)
 	_weightText.text = tr('Weight: %s') % text
 
 
@@ -187,8 +186,8 @@ func _dragItem(at: Vector2) -> Variant:
 		return null
 	var id: int = _list.get_item_metadata(index)
 	_pressed = 0
-	_list.set_drag_preview(TmwShortcutSlot.dragPreview(TmwItems.iconOf(id), TmwItems.displayNameOf(id)))
-	return TmwShortcutSlot.itemDrag(id)
+	_list.set_drag_preview(GladeShortcutSlot.dragPreview(GladeContent.items.iconOf(id), GladeContent.items.displayNameOf(id)))
+	return GladeShortcutSlot.itemDrag(id)
 
 
 ## Equipa, tira ou usa o [param id], como o clique.
@@ -197,7 +196,7 @@ func activate(id: int) -> void:
 		return
 	if _session.isEquipped(id):
 		_session.unequip(id)
-	elif TmwItems.isEquipment(id):
+	elif GladeContent.items.isEquipment(id):
 		_session.equip(id)
 	elif canUse.call():
 		_session.useItem(id)

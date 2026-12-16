@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ep2h66ip0f8i"
-path="res://.godot/imported/tokens.png-ccbb9ea3d0623ac1fc1fecfd7a85d27e.ctex"
+uid="uid://bio4rs6kpinvv"
+path="res://.godot/imported/notepad.png-68e34aff62ab61946200014210907bf1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://addons/manaGlade/ui/icons/tokens.png"
-dest_files=["res://.godot/imported/tokens.png-ccbb9ea3d0623ac1fc1fecfd7a85d27e.ctex"]
+source_file="res://addons/manaGlade/core/ui/icons/notepad.png"
+dest_files=["res://.godot/imported/notepad.png-68e34aff62ab61946200014210907bf1.ctex"]
 
 [params]
 

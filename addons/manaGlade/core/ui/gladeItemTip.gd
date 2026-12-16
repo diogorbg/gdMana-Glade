@@ -1,9 +1,9 @@
-class_name TmwItemTip
+class_name GladeItemTip
 extends VBoxContainer
 ## A dica flutuante de um item, como o ItemPopup do ManaVerse: o ícone, o nome
 ## na cor do tipo, o tipo, a descrição, o que ele pede e dá, e o peso. Tudo vem
-## do [TmwItems]. É o que o _make_custom_tooltip de quem mostra o item devolve
-## (ver [TmwItemList] e [TmwShortcutSlot]).
+## do [member GladeContent.items]. É o que o _make_custom_tooltip de quem mostra o item devolve
+## (ver [GladeItemList] e [GladeShortcutSlot]).
 
 ## A largura em que o texto quebra, em pixels (no ManaVerse, 196).
 const WIDTH := 260.0
@@ -26,8 +26,8 @@ var _top := 0.0
 
 
 ## A dica do [param item], com a [param note] embaixo ('' = nenhuma).
-static func create(item: int, note := '') -> TmwItemTip:
-	var tip := TmwItemTip.new()
+static func create(item: int, note := '') -> GladeItemTip:
+	var tip := GladeItemTip.new()
 	ContentScale.apply(tip, contentScale)  # antes: as linhas são medidas ao entrar
 	tip._build(item, note)
 	return tip
@@ -69,11 +69,11 @@ func _screenOf(popup: Popup) -> Rect2:
 
 
 func _build(item: int, note: String) -> void:
-	var info := TmwItems.infoOf(item)
+	var items := GladeContent.items
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override('separation', 8)
 	add_child(header)
-	var icon := TmwItems.iconOf(item)
+	var icon := GladeContent.items.iconOf(item)
 	if icon:
 		var picture := TextureRect.new()
 		picture.texture = icon
@@ -85,14 +85,13 @@ func _build(item: int, note: String) -> void:
 	titles.add_theme_constant_override('separation', 0)
 	titles.alignment = BoxContainer.ALIGNMENT_CENTER
 	header.add_child(titles)
-	_addLine(titles, TmwItems.displayNameOf(item), _colorOf(info.type if info else ''))
-	if info:
-		_addLine(titles, _kindOf(info.type), COLOR_DIM)
-		if info.description:
-			_addLine(self, tr(info.description))
-		_addLine(self, '\n'.join(TmwItems.effectLines(item)), COLOR_EFFECT)
-		if info.weight > 0:
-			_addLine(self, tr('Weight: %s') % TmwItems.weightText(info.weight), COLOR_DIM)
+	_addLine(titles, items.displayNameOf(item), _colorOf(items.categoryOf(item)))
+	_addLine(titles, items.kindOf(item), COLOR_DIM)
+	_addLine(self, items.descriptionOf(item))
+	_addLine(self, '\n'.join(items.effectLines(item)), COLOR_EFFECT)
+	var weight := items.weightOf(item)
+	if weight > 0:
+		_addLine(self, tr('Weight: %s') % items.weightText(weight), COLOR_DIM)
 	_addLine(self, note, COLOR_DIM)
 
 
@@ -112,27 +111,8 @@ func _addLine(box: Control, text: String, color := Color.WHITE) -> void:
 		label.size.x = width
 
 
-func _colorOf(type: String) -> Color:
-	if type.begins_with('equip-'):
-		return COLOR_EQUIP
-	return COLOR_USABLE if type == 'usable' else COLOR_GENERIC
-
-
-## O nome do type do items.xml ('' = nada a dizer).
-func _kindOf(type: String) -> String:
-	match type:
-		'usable': return tr('Usable')
-		'coin': return tr('Coin')
-		'equip-1hand': return tr('One-handed weapon')
-		'equip-2hand': return tr('Two-handed weapon')
-		'equip-ammo': return tr('Ammunition')
-		'equip-shield': return tr('Shield')
-		'equip-head': return tr('Head')
-		'equip-torso': return tr('Torso')
-		'equip-arms': return tr('Hands')
-		'equip-legs': return tr('Legs')
-		'equip-feet': return tr('Feet')
-		'equip-ring': return tr('Ring')
-		'equip-necklace': return tr('Necklace')
-		'equip-charm': return tr('Charm')
-	return ''
+func _colorOf(category: GladeItems.Category) -> Color:
+	match category:
+		GladeItems.Category.EQUIPMENT: return COLOR_EQUIP
+		GladeItems.Category.USABLE: return COLOR_USABLE
+	return COLOR_GENERIC

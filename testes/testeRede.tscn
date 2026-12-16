@@ -9,7 +9,7 @@
 [ext_resource type="Script" path="res://addons/gdMana/shared/netWorld.gd" id="9_mundo"]
 [ext_resource type="Script" path="res://addons/gdMana/shared/netChat.gd" id="10_chat"]
 [ext_resource type="PackedScene" path="res://addons/manaGlade/core/ui/gladeStatusBars.tscn" id="7_barras"]
-[ext_resource type="PackedScene" path="res://addons/manaGlade/ui/tmwInventory.tscn" id="8_inventario"]
+[ext_resource type="PackedScene" path="res://addons/manaGlade/core/ui/gladeInventory.tscn" id="8_inventario"]
 
 [node name="testeRede" type="Node" unique_id=648343638]
 script = ExtResource("1_rede")

@@ -22,6 +22,7 @@ var respostas: Array[Fail] = []
 var fechou := 0
 
 func _ready() -> void:
+	TmwClient.setupContent()
 	map = load('res://server-data/npcsTmwBr/007_PraiaPorto/praiaPorto.tscn').instantiate()
 	map.name = '007'
 	p1 = PlayerServer.new()
@@ -352,23 +353,23 @@ func _numerosDoCliente() -> void:
 	checa(erros.is_empty(), 'são os do items.tsv, em todos os itens %s' % [erros])
 	var moedas := Registry.items.values().filter(func(id: int) -> bool:
 		var res := Registry.getItem(id)
-		return res and (res.type == ItemRes.Type.COIN) != (TmwItems.categoryOf(id) == TmwItems.Category.COIN))
+		return res and (res.type == ItemRes.Type.COIN) != (GladeContent.items.categoryOf(id) == GladeItems.Category.COIN))
 	checa(moedas.is_empty(), 'a moeda é moeda nos dois %s' % [moedas])
 	var deQuest := Registry.items.values().filter(func(id: int) -> bool:
 		var res := Registry.getItem(id)
-		return res and (res.type == ItemRes.Type.QUEST) != (TmwItems.categoryOf(id) == TmwItems.Category.QUEST))
+		return res and (res.type == ItemRes.Type.QUEST) != (GladeContent.items.categoryOf(id) == GladeItems.Category.QUEST))
 	checa(deQuest.is_empty(), 'e o item de quest é de quest nos dois %s' % [deQuest])
-	checa('\n'.join(TmwItems.effectLines(I.arcoFloresta)) == 'Nível mínimo: 30\nAtaque: +70\nAlcance: 5', 'o itemfields.xml dá o texto de cada um')
+	checa('\n'.join(GladeContent.items.effectLines(I.arcoFloresta)) == 'Nível mínimo: 30\nAtaque: +70\nAlcance: 5', 'o itemfields.xml dá o texto de cada um')
 
 ## O que o cliente precisa para mostrar o item: a entrada no items.xml, o ícone e,
 ## no equipamento, os sprites (o .xml e as imagens dele).
 func _confereCliente(item: int) -> void:
 	var nome := Registry.itemName(item)
 	var info := TmwItems.infoOf(item)
-	if not info or not TmwItems.iconOf(item):
+	if not info or not GladeContent.items.iconOf(item):
 		checa(false, '%s está no items.xml, com ícone' % nome)
 		return
-	if not TmwItems.isEquipment(item): return
+	if not GladeContent.items.isEquipment(item): return
 	var ok := not info.sprites.is_empty()
 	for sprite: Array in info.sprites:
 		var xml: String = sprite[0]

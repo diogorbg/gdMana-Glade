@@ -79,9 +79,7 @@ Do eAthena, portar as fórmulas, e não o lugar onde elas moram: lá, cada efeit
 
 Um jogo novo, em outro repositório (sem fork deste), vai usar o Mana Glade como addon: em 3D, com a pixel art projetada alinhada à câmera, para não distorcer. Ele pode sair na Steam antes de o Mana Glade ser um cliente completo do TMW. A divisão: `docs/cliente-tmwBr.md`, "Genérico e TMW".
 
-- [ ] Interface de conteúdo: o que o `core/` pede ao jogo (o mapa e as paredes, o visual de cada ser, o nome e o ícone de item e skill, os efeitos), com o formato TMW como a primeira implementação (`TmwData`, `TmxMap`, `TmwSprite`, `TmwItems`, `TmwSkills`).
-- [ ] As janelas de itens e skills (`TmwItemTip`, `TmwItemList`, `TmwShortcutSlot`, `TmwShortcuts`, `TmwInventory`, `TmwShop`, `TmwSkillWindow`, `TmwCategoryTabs`) pela interface de conteúdo.
-- [ ] Seres e seleção: separar a lógica (`TmwWorld`, `TmwControl`, `TmwBeing` e filhos, `TmwMobMemory`, `TmwMobPanel`, `TmwPlayerPanel`, `TmwAutoNotice`) do desenho em 2D, para o 3D trocar só o visual.
+- [ ] Seres e seleção: separar a lógica (`TmwWorld`, `TmwControl`, `TmwBeing` e filhos, `TmwMobMemory`, `TmwMobPanel`, `TmwPlayerPanel`, `TmwAutoNotice`) do desenho em 2D, para o 3D trocar só o visual. O `GladeContent` ganha então o resto do que o jogo dá: o mapa e as paredes, o visual de cada ser e os efeitos (hoje `TmwData`, `TmxMap`, `TmwSprite`, `TmwParticles`).
 - [ ] O que fica sobre os seres (`TmwSpeech`, `TmwSplashText`, `TmwHpBar`, `TmwFade`): hoje em 2D e presos ao `TmwSprite.FOOT_Y`.
 - [ ] Quando a raiz do `addons/manaGlade/` tiver só o formato TMW, movê-lo para `tmw/` (com a sessão do protocolo tmwa, quando houver).
 

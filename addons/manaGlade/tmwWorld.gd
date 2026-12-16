@@ -602,7 +602,7 @@ func _onLeveledUp(level: int) -> void:
 
 
 func _onPickedUp(item: int, amount: int) -> void:
-	_notice(TmwItems.displayNameOf(item) + (' x' + GladeNumber.text(amount) if amount > 1 else ''), TmwSplashText.COLOR_PICKUP)
+	_notice(GladeContent.items.displayNameOf(item) + (' x' + GladeNumber.text(amount) if amount > 1 else ''), TmwSplashText.COLOR_PICKUP)
 
 
 func _onPickupFailed(_floorId: int, reason: PlayerSession.PickupFail) -> void:
@@ -634,5 +634,5 @@ func _onSpellFailed(word: String, reason: SpellInfo.Fail) -> void:
 
 ## O que falta no inventário para a magia (null = o cliente não a conhece).
 func _missingText(spell: SpellInfo) -> String:
-	var missing := TmwItems.listText(spell.missingItems(_session.items)) if spell else ''
+	var missing := GladeContent.items.listText(spell.missingItems(_session.items)) if spell else ''
 	return tr('Missing: %s') % missing if missing else tr('Missing an item for this spell.')

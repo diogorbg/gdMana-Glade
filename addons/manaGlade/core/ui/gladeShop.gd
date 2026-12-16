@@ -1,9 +1,9 @@
-class_name TmwShop
+class_name GladeShop
 extends PanelContainer
 ## A loja de NPC (as janelas de compra e venda do ManaVerse, numa só). Abre no
 ## shopOpened da sessão dada no [method setup], com duas abas: comprar (o que o
 ## NPC vende) e vender (o que o jogador tem e o NPC compra), e as da
-## [TmwCategoryTabs], que filtram a lista. O clique escolhe o item, o - e o +
+## [GladeCategoryTabs], que filtram a lista. O clique escolhe o item, o - e o +
 ## mudam a quantidade (com o Shift, de 10 em 10), o Máx. vai ao máximo, e o botão
 ## faz o pedido. A resposta (shopDone) aparece embaixo. Fecha no shopClosed: o
 ## Fechar e o Esc (no TmwClient) pedem.
@@ -28,7 +28,7 @@ var _noIcon := ImageTexture.create_from_image(Image.create_empty(1, 1, false, Im
 
 @onready var _title: Label = %title
 @onready var _tabs: TabBar = %tabs
-@onready var _categories: TmwCategoryTabs = %categories
+@onready var _categories: GladeCategoryTabs = %categories
 @onready var _list: ItemList = %list
 @onready var _less: Button = %less
 @onready var _amountLabel: Label = %amount
@@ -67,7 +67,7 @@ func setTop(top: float, factor: float) -> void:
 	offset_top = top
 	offset_bottom = top
 	_categories.setContentScale(factor)
-	_list.custom_minimum_size.y = minf(LIST_HEIGHT * factor, TmwItemList.roomOf(_list, self))
+	_list.custom_minimum_size.y = minf(LIST_HEIGHT * factor, GladeItemList.roomOf(_list, self))
 
 
 ## Pede para fechar (e esconde sem esperar a resposta).
@@ -154,13 +154,13 @@ func _refresh() -> void:
 	for item in rows:
 		if not _categories.shows(item):
 			continue
-		var text := TmwItems.displayNameOf(item)
+		var text := GladeContent.items.displayNameOf(item)
 		if _selling:
 			text += ' x' + GladeNumber.text(_sellable(item))
-		var icon := TmwItems.iconOf(item)
+		var icon := GladeContent.items.iconOf(item)
 		var i := _list.add_item('%s — %s' % [text, GladeNumber.text(rows[item])], icon if icon else _noIcon)
 		_list.set_item_metadata(i, item)
-		_list.set_item_tooltip(i, TmwItems.summaryOf(item))
+		_list.set_item_tooltip(i, GladeContent.items.summaryOf(item))
 		if item == _item:
 			_list.select(i)
 	var most := _maxAmount()
@@ -170,7 +170,7 @@ func _refresh() -> void:
 	_more.disabled = _amount >= most
 	_max.disabled = _amount >= most
 	_total.text = tr('Total: %s') % GladeNumber.text(rows[_item] * _amount) if _item else ''
-	_money.text = '%s: %s' % [TmwItems.displayNameOf(_session.shopMoney), GladeNumber.text(_session.shopMoneyAmount())]
+	_money.text = '%s: %s' % [GladeContent.items.displayNameOf(_session.shopMoney), GladeNumber.text(_session.shopMoneyAmount())]
 	_action.text = tr('Sell') if _selling else tr('Buy')
 	_action.disabled = most < 1
 

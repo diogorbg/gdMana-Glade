@@ -168,7 +168,7 @@ São do TMW-BR ou versões alteradas de arquivos do TMW, sem autor identificado.
 
 | Arquivos | Origem | Autor | Licença |
 |---|---|---|---|
-| `addons/manaGlade/ui/icons/` | [Board Game Icons 1.1](https://kenney.nl/assets/board-game-icons) | [Kenney](https://kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `addons/manaGlade/core/ui/icons/` | [Board Game Icons 1.1](https://kenney.nl/assets/board-game-icons) | [Kenney](https://kenney.nl) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 Só os ícones usados, sem mudanças.
 

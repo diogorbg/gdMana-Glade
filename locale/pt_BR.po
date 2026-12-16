@@ -4,7 +4,7 @@
 # res://addons/manaGlade/tmwSplashText.gd
 # res://addons/manaGlade/core/ui/gladeDeathNotice.gd
 # res://addons/manaGlade/core/ui/gladeDeathNotice.tscn
-# res://addons/manaGlade/ui/tmwInventory.tscn
+# res://addons/manaGlade/core/ui/gladeInventory.tscn
 # res://addons/manaGlade/core/ui/gladeStatusBars.gd
 #
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
@@ -289,67 +289,67 @@ msgstr "Você não morreu. Só está descansando."
 msgid "Revive"
 msgstr "Reviver"
 
-#: addons/manaGlade/ui/tmwInventory.tscn
+#: addons/manaGlade/core/ui/gladeInventory.tscn
 msgid "Inventory (right-click: drop 1, Shift: all)"
 msgstr "Inventário (direito: largar 1, Shift: todos)"
 
-#: addons/manaGlade/ui/tmwCategoryTabs.tscn
+#: addons/manaGlade/core/ui/gladeCategoryTabs.tscn
 msgid "All"
 msgstr "Todos"
 
-#: addons/manaGlade/ui/tmwCategoryTabs.tscn
+#: addons/manaGlade/core/ui/gladeCategoryTabs.tscn
 msgid "Use"
 msgstr "Uso"
 
-#: addons/manaGlade/ui/tmwCategoryTabs.tscn
+#: addons/manaGlade/core/ui/gladeCategoryTabs.tscn
 msgid "Equip"
 msgstr "Equipar"
 
-#: addons/manaGlade/ui/tmwCategoryTabs.tscn
+#: addons/manaGlade/core/ui/gladeCategoryTabs.tscn
 msgid "Misc"
 msgstr "Diversos"
 
-#: addons/manaGlade/ui/tmwCategoryTabs.tscn
+#: addons/manaGlade/core/ui/gladeCategoryTabs.tscn
 msgid "Quest"
 msgstr "Quest"
 
-#: addons/manaGlade/ui/tmwCategoryTabs.tscn
+#: addons/manaGlade/core/ui/gladeCategoryTabs.tscn
 msgid "Coins"
 msgstr "Moedas"
 
-#: addons/manaGlade/ui/tmwInventory.tscn
+#: addons/manaGlade/core/ui/gladeInventory.tscn
 msgid "Inventory options"
 msgstr "Opções do inventário"
 
-#: addons/manaGlade/ui/tmwInventory.gd
+#: addons/manaGlade/core/ui/gladeInventory.gd
 msgid "Sort by"
 msgstr "Ordenar por"
 
-#: addons/manaGlade/ui/tmwInventory.gd
+#: addons/manaGlade/core/ui/gladeInventory.gd
 msgid "Default order"
 msgstr "Ordem padrão"
 
-#: addons/manaGlade/ui/tmwInventory.gd
+#: addons/manaGlade/core/ui/gladeInventory.gd
 msgid "Name"
 msgstr "Nome"
 
-#: addons/manaGlade/ui/tmwInventory.gd
+#: addons/manaGlade/core/ui/gladeInventory.gd
 msgid "Type"
 msgstr "Tipo"
 
-#: addons/manaGlade/ui/tmwInventory.gd
+#: addons/manaGlade/core/ui/gladeInventory.gd
 msgid "Amount"
 msgstr "Quantidade"
 
-#: addons/manaGlade/ui/tmwInventory.gd
+#: addons/manaGlade/core/ui/gladeInventory.gd
 msgid "Weight"
 msgstr "Peso"
 
-#: addons/manaGlade/ui/tmwInventory.gd
+#: addons/manaGlade/core/ui/gladeInventory.gd
 msgid "Total weight"
 msgstr "Peso total"
 
-#: addons/manaGlade/ui/tmwInventory.gd
+#: addons/manaGlade/core/ui/gladeInventory.gd
 msgid "Slots: %d/%d"
 msgstr "Espaços: %d/%d"
 
@@ -407,59 +407,59 @@ msgid "Reset sizes"
 msgstr "Restaurar tamanhos"
 
 #: addons/manaGlade/tmwClient.tscn
-#: addons/manaGlade/ui/tmwSkillWindow.tscn
+#: addons/manaGlade/core/ui/gladeSkillWindow.tscn
 msgid "Skills (F5)"
 msgstr "Skills (F5)"
 
-#: addons/manaGlade/ui/tmwSkillWindow.gd
+#: addons/manaGlade/core/ui/gladeSkillWindow.gd
 msgid "%s (level %d)"
 msgstr "%s (nível %d)"
 
-#: addons/manaGlade/ui/tmwSkillWindow.gd
+#: addons/manaGlade/core/ui/gladeSkillWindow.gd
 msgid "Mana: %d"
 msgstr "Mana: %d"
 
-#: addons/manaGlade/ui/tmwSkillWindow.gd
+#: addons/manaGlade/core/ui/gladeSkillWindow.gd
 msgid "Recharge: %s s"
 msgstr "Recarga: %s s"
 
-#: addons/manaGlade/ui/tmwSkillWindow.gd
+#: addons/manaGlade/core/ui/gladeSkillWindow.gd
 msgid "Range: %d"
 msgstr "Alcance: %d"
 
-#: addons/manaGlade/ui/tmwSkillWindow.gd
+#: addons/manaGlade/core/ui/gladeSkillWindow.gd
 msgid "Target: a player"
 msgstr "Alvo: um jogador"
 
-#: addons/manaGlade/ui/tmwSkillWindow.gd
+#: addons/manaGlade/core/ui/gladeSkillWindow.gd
 msgid "Target: another player"
 msgstr "Alvo: outro jogador"
 
-#: addons/manaGlade/ui/tmwSkillWindow.gd
+#: addons/manaGlade/core/ui/gladeSkillWindow.gd
 msgid "Target: the selected monster"
 msgstr "Alvo: o monstro selecionado"
 
-#: addons/manaGlade/ui/tmwSkillWindow.gd
+#: addons/manaGlade/core/ui/gladeSkillWindow.gd
 msgid "Target: the selected monster, or yourself"
 msgstr "Alvo: o monstro selecionado, ou você"
 
-#: addons/manaGlade/ui/tmwSkillWindow.gd
+#: addons/manaGlade/core/ui/gladeSkillWindow.gd
 msgid "Requires: %s"
 msgstr "Precisa ter: %s"
 
-#: addons/manaGlade/ui/tmwSkillWindow.gd
+#: addons/manaGlade/core/ui/gladeSkillWindow.gd
 msgid "Uses up: %s"
 msgstr "Gasta: %s"
 
-#: addons/manaGlade/ui/tmwSkillWindow.gd
+#: addons/manaGlade/core/ui/gladeSkillWindow.gd
 msgid "Click: cast. Drag: put in the shortcuts"
 msgstr "Clique: lançar. Arrastar: pôr nos atalhos"
 
-#: addons/manaGlade/ui/tmwShortcuts.gd
+#: addons/manaGlade/core/ui/gladeShortcuts.gd
 msgid "Drag an item or a spell here"
 msgstr "Arraste um item ou uma magia para cá"
 
-#: addons/manaGlade/ui/tmwShortcuts.gd
+#: addons/manaGlade/core/ui/gladeShortcuts.gd
 msgid "Right-click or drag out: remove"
 msgstr "Direito ou arrastar para fora: tirar"
 
@@ -507,39 +507,39 @@ msgstr "%d pts"
 msgid "max."
 msgstr "máx."
 
-#: addons/manaGlade/ui/tmwShop.tscn
+#: addons/manaGlade/core/ui/gladeShop.tscn
 msgid "Buy"
 msgstr "Comprar"
 
-#: addons/manaGlade/ui/tmwShop.tscn
+#: addons/manaGlade/core/ui/gladeShop.tscn
 msgid "Sell"
 msgstr "Vender"
 
-#: addons/manaGlade/ui/tmwShop.tscn
+#: addons/manaGlade/core/ui/gladeShop.tscn
 msgid "Max"
 msgstr "Máx."
 
-#: addons/manaGlade/ui/tmwShop.gd
+#: addons/manaGlade/core/ui/gladeShop.gd
 msgid "Total: %s"
 msgstr "Total: %s"
 
-#: addons/manaGlade/ui/tmwShop.gd
+#: addons/manaGlade/core/ui/gladeShop.gd
 msgid "Sold."
 msgstr "Vendido."
 
-#: addons/manaGlade/ui/tmwShop.gd
+#: addons/manaGlade/core/ui/gladeShop.gd
 msgid "Bought."
 msgstr "Comprado."
 
-#: addons/manaGlade/ui/tmwShop.gd
+#: addons/manaGlade/core/ui/gladeShop.gd
 msgid "Not enough money."
 msgstr "Dinheiro insuficiente."
 
-#: addons/manaGlade/ui/tmwShop.gd
+#: addons/manaGlade/core/ui/gladeShop.gd
 msgid "Too heavy."
 msgstr "Pesado demais."
 
-#: addons/manaGlade/ui/tmwShop.gd
+#: addons/manaGlade/core/ui/gladeShop.gd
 msgid "The shop refused."
 msgstr "A loja recusou."
 
@@ -711,63 +711,63 @@ msgstr "A mensagem não pôde ser enviada."
 msgid "Close (Esc)"
 msgstr "Fechar (Esc)"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Weight: %s"
 msgstr "Peso: %s"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Usable"
 msgstr "Usável"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Coin"
 msgstr "Moeda"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "One-handed weapon"
 msgstr "Arma de uma mão"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Two-handed weapon"
 msgstr "Arma de duas mãos"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Ammunition"
 msgstr "Munição"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Shield"
 msgstr "Escudo"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Head"
 msgstr "Cabeça"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Torso"
 msgstr "Torso"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Hands"
 msgstr "Mãos"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Legs"
 msgstr "Pernas"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Feet"
 msgstr "Pés"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Ring"
 msgstr "Anel"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Necklace"
 msgstr "Colar"
 
-#: addons/manaGlade/ui/tmwItemTip.gd
+#: addons/manaGlade/core/ui/gladeItemTip.gd
 msgid "Charm"
 msgstr "Amuleto"
 

@@ -1,9 +1,9 @@
-class_name TmwSkillWindow
+class_name GladeSkillWindow
 extends PanelContainer
 ## As skills do jogador: uma linha por skill, com o ícone, o nome (do
-## [TmwSkills]) e o nível. A que dá magias tem uma linha por magia, com a
+## [member GladeContent.skills]) e o nível. A que dá magias tem uma linha por magia, com a
 ## palavra (os números na dica): o clique a lança, e arrastar a leva à
-## [TmwShortcuts]. Segue a sessão dada no [method setup].
+## [GladeShortcuts]. Segue a sessão dada no [method setup].
 ##
 ## A lista não pega o foco: as teclas continuam com o jogo.
 
@@ -45,7 +45,7 @@ func place(at: Vector2) -> void:
 	offset_right = at.x
 	offset_top = at.y
 	offset_bottom = at.y
-	_list.custom_maximum_size.y = TmwItemList.roomOf(_list, self)
+	_list.custom_maximum_size.y = GladeItemList.roomOf(_list, self)
 
 
 func _refresh() -> void:
@@ -53,7 +53,7 @@ func _refresh() -> void:
 	var ids := _session.skills.keys()
 	ids.sort()
 	for id: int in ids:
-		var text := tr('%s (level %d)') % [TmwSkills.displayNameOf(id), _session.skills[id]]
+		var text := tr('%s (level %d)') % [GladeContent.skills.displayNameOf(id), _session.skills[id]]
 		var spells := _session.spells.values().filter(func(s: SpellInfo) -> bool: return s.skill == id)
 		if spells.is_empty():
 			_addRow(id, text)
@@ -66,7 +66,7 @@ func _refresh() -> void:
 
 ## A linha sem magia fica com a palavra '' no metadata.
 func _addRow(id: int, text: String) -> int:
-	var icon := TmwSkills.iconOf(id)
+	var icon := GladeContent.skills.iconOf(id)
 	var i := _list.add_item(text, icon if icon else _noIcon, false)
 	_list.set_item_metadata(i, '')
 	_list.set_item_tooltip_enabled(i, false)
@@ -87,9 +87,9 @@ func _tooltipOf(spell: SpellInfo) -> String:
 		SpellInfo.Target.MOB: lines.append(tr('Target: the selected monster'))
 		SpellInfo.Target.BEING: lines.append(tr('Target: the selected monster, or yourself'))
 	if spell.catalysts:
-		lines.append(tr('Requires: %s') % TmwItems.listText(spell.catalysts))
+		lines.append(tr('Requires: %s') % GladeContent.items.listText(spell.catalysts))
 	if spell.components:
-		lines.append(tr('Uses up: %s') % TmwItems.listText(spell.components))
+		lines.append(tr('Uses up: %s') % GladeContent.items.listText(spell.components))
 	lines.append(tr('Click: cast. Drag: put in the shortcuts'))
 	return '\n'.join(lines)
 
@@ -127,8 +127,8 @@ func _dragSpell(at: Vector2) -> Variant:
 	var spell: SpellInfo = _session.spells.get(_list.get_item_metadata(index)) if index >= 0 else null
 	if not spell:
 		return null
-	_list.set_drag_preview(TmwShortcutSlot.dragPreview(TmwSkills.iconOf(spell.skill), spell.word))
-	return TmwShortcutSlot.spellDrag(spell.word)
+	_list.set_drag_preview(GladeShortcutSlot.dragPreview(GladeContent.skills.iconOf(spell.skill), spell.word))
+	return GladeShortcutSlot.spellDrag(spell.word)
 
 
 ## Lança a magia [param word], como o clique.

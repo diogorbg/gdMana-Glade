@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://addons/manaGlade/ui/tmwSkillWindow.gd" id="1_skills"]
+[ext_resource type="Script" path="res://addons/manaGlade/core/ui/gladeSkillWindow.gd" id="1_skills"]
 
 [node name="skills" type="PanelContainer"]
 offset_left = 214.0

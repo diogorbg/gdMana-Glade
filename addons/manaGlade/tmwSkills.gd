@@ -1,5 +1,5 @@
 class_name TmwSkills
-extends RefCounted
+extends GladeSkills
 ## As skills do TMW no cliente, lidas do skills.xml (uma vez, na primeira
 ## consulta), no formato do ManaVerse: <set name="..."> com <skill id name
 ## icon>. Por enquanto, só o nome e o ícone.
@@ -28,14 +28,13 @@ static func infoOf(id: int) -> Info:
 	return _db.get(id)
 
 
-## O nome da skill já traduzido (sem ela no skills.xml, o número).
-static func displayNameOf(id: int) -> String:
+## Sem ela no skills.xml, o número.
+func displayNameOf(id: int) -> String:
 	var info := infoOf(id)
-	return TranslationServer.translate(info.name) if info else '#%d' % id
+	return TranslationServer.translate(info.name) if info else super(id)
 
 
-## O ícone da skill (null sem ícone).
-static func iconOf(id: int) -> Texture2D:
+func iconOf(id: int) -> Texture2D:
 	if _icons.has(id):
 		return _icons[id]
 	var info := infoOf(id)
@@ -46,13 +45,6 @@ static func iconOf(id: int) -> Texture2D:
 			push_warning('TmwSkills: ícone da skill %d não encontrado: %s' % [id, info.icon])
 	_icons[id] = icon
 	return icon
-
-
-## A imagem do alvo "skill:<id>" de uma página: o ícone da skill (null com
-## outro alvo).
-static func pageImage(target: String) -> Texture2D:
-	if not target.begins_with(DialogChannel.SKILL_IMAGE): return null
-	return iconOf(int(target.trim_prefix(DialogChannel.SKILL_IMAGE)))
 
 
 static func _loadDb() -> void:

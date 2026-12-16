@@ -15,7 +15,8 @@ var falhas := PackedStringArray()
 var verificacoes := 0
 
 func _ready() -> void:
-	pagina.markdown.imageOf = TmwItems.pageImage
+	TmwClient.setupContent()
+	pagina.markdown.imageOf = GladeContent.pageImage
 	pagina.pageRequested.connect(_seguirLink)
 	for id in _ids():
 		var b := Button.new()

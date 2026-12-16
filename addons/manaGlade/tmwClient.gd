@@ -11,7 +11,7 @@ extends Node2D
 ## F9 opções, F12 depurador), e o Tab segurado também mostra o mapa inteiro. + e -
 ## dão zoom, 0 volta ao zoom padrão, Enter abre o chat, F11 liga e desliga a tela
 ## cheia e o Esc fecha as opções ou a loja, ou tira a seleção e desliga o
-## automático. Os atalhos são da TmwShortcuts, e o resto, do TmwControl.
+## automático. Os atalhos são da GladeShortcuts, e o resto, do TmwControl.
 ## Os botões no alto, à direita (Interface/Buttons), fazem o mesmo que as teclas.
 
 ## O mapa em que o jogador está foi carregado, com os seres.
@@ -61,11 +61,11 @@ const SKILLS_LEFT := 214.0
 @onready var fade: TmwFade = $Fade
 @onready var dialogBox: DialogBox = $Interface/DialogBox
 @onready var pageBox: PageBox = $Interface/PageBox
-@onready var inventory: TmwInventory = $Interface/Inventory
+@onready var inventory: GladeInventory = $Interface/Inventory
 @onready var stats: GladeStats = $Interface/Stats
-@onready var skills: TmwSkillWindow = $Interface/Skills
-@onready var shop: TmwShop = $Interface/Shop
-@onready var shortcuts: TmwShortcuts = $Interface/Shortcuts
+@onready var skills: GladeSkillWindow = $Interface/Skills
+@onready var shop: GladeShop = $Interface/Shop
+@onready var shortcuts: GladeShortcuts = $Interface/Shortcuts
 @onready var chat: GladeChat = $Interface/Chat
 @onready var minimap: TmwMinimap = $Interface/Minimap
 @onready var wholeMap: TmwWholeMap = $Interface/WholeMap
@@ -94,6 +94,10 @@ var _windowZoom := Vector2.ONE * ZOOM_DEFAULT
 var _barOn := true
 
 
+func _init() -> void:
+	setupContent()
+
+
 func _ready() -> void:
 	camera.zoom = Vector2.ONE * ZOOM_DEFAULT
 	view.mapEntered.connect(_onMapEntered)
@@ -114,7 +118,7 @@ func _ready() -> void:
 	dialogBox.visibility_changed.connect(_closeChatFor.bind(dialogBox))
 	pageBox.visibility_changed.connect(_closeChatFor.bind(pageBox))
 	world.noticed.connect(chat.addNotice)
-	pageBox.markdown.imageOf = pageImage
+	pageBox.markdown.imageOf = GladeContent.pageImage
 	_setupButtons()
 	wholeMap.tapped.connect(func() -> void: minimap.visible = not minimap.visible)
 	options.scaleChanged.connect(_onScaleChanged)
@@ -125,11 +129,11 @@ func _ready() -> void:
 	_layout()
 
 
-## As imagens das páginas: o ícone do item ("item:<id>") ou da skill
-## ("skill:<id>"). É o imageOf do [Markdown].
-static func pageImage(target: String) -> Texture2D:
-	if target.begins_with(DialogChannel.SKILL_IMAGE): return TmwSkills.pageImage(target)
-	return TmwItems.pageImage(target)
+## Põe os dados do TMW no [GladeContent]: os itens do items.xml e as skills do
+## skills.xml. O cliente chama ao nascer; sem ele (ex.: uma cena de teste), chame antes.
+static func setupContent() -> void:
+	GladeContent.items = TmwItems.new()
+	GladeContent.skills = TmwSkills.new()
 
 
 ## Entra no jogo. Uma vez, com o cliente já na árvore.
@@ -275,7 +279,7 @@ func _restoreWindows() -> void:
 	windowMemory.restore()
 	windowMemory.track('inventory', inventory)
 	inventory.setSort(windowMemory.choiceOf('inventorySort'))
-	inventory.sortChanged.connect(func(sort: TmwInventory.Sort) -> void: windowMemory.setChoice('inventorySort', sort))
+	inventory.sortChanged.connect(func(sort: GladeInventory.Sort) -> void: windowMemory.setChoice('inventorySort', sort))
 	windowMemory.track('stats', stats)
 	windowMemory.track('skills', skills)
 	windowMemory.track('minimap', minimap)
@@ -319,7 +323,7 @@ func _onScaleChanged(part: GladeOptions.Part, factor: float) -> void:
 		GladeOptions.Part.WINDOWS:
 			for window: Control in [inventory, stats, skills, shop, options, $Interface/DeathNotice]:
 				ContentScale.apply(window, factor)
-			TmwItemTip.contentScale = factor
+			GladeItemTip.contentScale = factor
 			_layout()
 		GladeOptions.Part.SHORTCUTS:
 			shortcuts.contentScale = factor

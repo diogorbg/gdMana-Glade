@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bio4rs6kpinvv"
-path="res://.godot/imported/notepad.png-574c21e36b0398a92c0251776a005ba3.ctex"
+uid="uid://bvtf8l2ilikth"
+path="res://.godot/imported/flask_full.png-bac71a157a856c53b2ed0ccab88a5f1c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://addons/manaGlade/ui/icons/notepad.png"
-dest_files=["res://.godot/imported/notepad.png-574c21e36b0398a92c0251776a005ba3.ctex"]
+source_file="res://addons/manaGlade/core/ui/icons/flask_full.png"
+dest_files=["res://.godot/imported/flask_full.png-bac71a157a856c53b2ed0ccab88a5f1c.ctex"]
 
 [params]
 

@@ -718,7 +718,7 @@ func _inventario() -> void:
 
 ## A dica flutuante do item embaixo do mouse.
 func _dica(lista: ItemList) -> void:
-	var achar := func() -> Array[Node]: return lista.find_children('*', 'TmwItemTip', true, false)
+	var achar := func() -> Array[Node]: return lista.find_children('*', 'GladeItemTip', true, false)
 	var meioDaAdaga := lista.get_item_rect(_linha(lista, Item.adaga)).get_center()
 	var rolagem := lista.get_v_scroll_bar()
 	# a linha pode estar abaixo do que a lista mostra
@@ -727,7 +727,7 @@ func _dica(lista: ItemList) -> void:
 	checa(await ate(func() -> bool: return not achar.call().is_empty(), 2.0), 'o mouse na adaga abre a dica dela')
 	if achar.call().is_empty(): return
 	var textos: Array = achar.call()[0].find_children('*', 'Label', true, false).map(func(l: Label) -> String: return l.text)
-	checa(textos[0] == TmwItems.displayNameOf(Item.adaga) and 'Arma de uma mão' in textos
+	checa(textos[0] == GladeContent.items.displayNameOf(Item.adaga) and 'Arma de uma mão' in textos
 		and 'Ataque: +15\nAlcance: 1' in textos and 'Peso: 100 g' in textos, 'com o nome, o tipo, os efeitos e o peso: %s' % [textos])
 	_aoLado(lista, Item.adaga, achar.call()[0], 'à esquerda do inventário')
 	await mouse(Vector2.ZERO)
@@ -746,7 +746,7 @@ func _dica(lista: ItemList) -> void:
 
 
 ## A [param dica] fica à esquerda da janela da lista, na altura da linha do item.
-func _aoLado(lista: ItemList, item: int, dica: TmwItemTip, onde: String) -> void:
+func _aoLado(lista: ItemList, item: int, dica: GladeItemTip, onde: String) -> void:
 	var popup := Rect2(dica.get_window().position, dica.get_window().size)
 	var janela := (lista.owner as Control).get_global_rect()
 	var linha := lista.global_position.y + lista.get_item_rect(_linha(lista, item)).position.y - lista.get_v_scroll_bar().value
@@ -767,7 +767,7 @@ func _loja() -> void:
 	p1.addItem(Item.gold, 100)
 	var ouro: int = p1.items[Item.gold]
 	var bebidas: int = p1.items.get(Item.bebidaCactus, 0)
-	var dicas := func() -> Array[Node]: return lista.find_children('*', 'TmwItemTip', true, false)
+	var dicas := func() -> Array[Node]: return lista.find_children('*', 'GladeItemTip', true, false)
 	await quadros(2)
 	await mouse(lista.get_global_transform() * lista.get_item_rect(_linha(lista, Item.bebidaCactus)).get_center())
 	if await ate(func() -> bool: return not dicas.call().is_empty(), 2.0):
@@ -869,7 +869,7 @@ func _magia() -> void:
 
 	p1.delItem(Item.grimoriumVerde)
 	await tecla(KEY_E)
-	checa(textos[-1] == 'Falta: ' + TmwItems.displayNameOf(Item.grimoriumVerde), 'sem o grimório, diz qual item falta: %s' % textos[-1])
+	checa(textos[-1] == 'Falta: ' + GladeContent.items.displayNameOf(Item.grimoriumVerde), 'sem o grimório, diz qual item falta: %s' % textos[-1])
 	p1.addItem(Item.grimoriumVerde)
 
 	# o #versi no monstro selecionado, e o jogador se vê como ele
@@ -909,7 +909,7 @@ func _magia() -> void:
 
 func _skills() -> void:
 	print('== Skills ==')
-	var painel := da('Skills') as TmwSkillWindow
+	var painel := da('Skills') as GladeSkillWindow
 	var lista := painel.find_child('list') as ItemList
 	var linhas := func() -> Array: return range(lista.item_count).map(func(i: int) -> String: return lista.get_item_text(i))
 	p1.setSkill(Enums.Skill.versipellis, 0) # a do _magia
@@ -933,10 +933,10 @@ func _skills() -> void:
 	checa(p1.hp == p1.maxHp, 'o clique no Lum lança o #lum')
 	p1.sp = 0
 	await quadros(1)
-	checa(lista.get_item_icon_modulate(lum) == TmwSkillWindow.NO_MANA_COLOR and lista.get_item_icon_modulate(0) == Color.WHITE,
+	checa(lista.get_item_icon_modulate(lum) == GladeSkillWindow.NO_MANA_COLOR and lista.get_item_icon_modulate(0) == Color.WHITE,
 		'sem mana, a magia apaga, e as outras skills não')
 	p1.sp = p1.maxSp
-	var espaco := cliente.shortcuts.find_children('*', 'TmwShortcutSlot', true, false)[9] as Control
+	var espaco := cliente.shortcuts.find_children('*', 'GladeShortcutSlot', true, false)[9] as Control
 	var mana := p1.sp
 	p1.castUntil = 0
 	await arrastar(lista.get_global_transform() * lista.get_item_rect(0).get_center(), espaco.get_global_rect().get_center())
@@ -987,16 +987,16 @@ func _versi(lista: ItemList) -> void:
 func _atalhos() -> void:
 	print('== Atalhos ==')
 	var barra := cliente.shortcuts
-	var espacos := barra.find_children('*', 'TmwShortcutSlot', true, false)
+	var espacos := barra.find_children('*', 'GladeShortcutSlot', true, false)
 	var tecla1 := espacos[0].find_child('key') as Label
 	var teclaE := espacos[8].find_child('key') as Label
 	checa(espacos.size() == 12 and tecla1.text == '1' and teclaE.text == 'E', 'a barra tem 12 espaços, do 1 ao 8 e do E ao Y')
 	checa(barra.shortcuts[0].get('item') == Item.croconut and barra.shortcuts[8].get('spell') == '#lum', 'quem não tinha atalhos começa com o croconut e o #lum')
 	await mouse((espacos[0] as Control).get_global_rect().get_center())
-	checa(await ate(func() -> bool: return not espacos[0].find_children('*', 'TmwItemTip', true, false).is_empty(), 2.0), 'o mouse no croconut abre a dica do item')
+	checa(await ate(func() -> bool: return not espacos[0].find_children('*', 'GladeItemTip', true, false).is_empty(), 2.0), 'o mouse no croconut abre a dica do item')
 	await mouse(Vector2.ZERO)
 
-	checa(espacos[8].icon == TmwSkills.iconOf(Enums.Skill.lum) and espacos[8].text == '', 'o #lum aparece com o ícone da skill')
+	checa(espacos[8].icon == GladeContent.skills.iconOf(Enums.Skill.lum) and espacos[8].text == '', 'o #lum aparece com o ícone da skill')
 	p1.sp = 0
 	await quadros(1)
 	var apagado: Color = espacos[8].get_theme_color('icon_normal_color')
@@ -1032,7 +1032,7 @@ func _atalhos() -> void:
 	await quadros(2)
 	checa(lugares.call(4) == emFila and barra.size == Vector2(570, 44) and linhas.get_global_rect().end.y == barra.global_position.y - 8, 'e o teclado volta para a fila %s' % barra.get_global_rect())
 
-	espacos[4]._drop_data(Vector2.ZERO, TmwShortcutSlot.itemDrag(Item.flecha))
+	espacos[4]._drop_data(Vector2.ZERO, GladeShortcutSlot.itemDrag(Item.flecha))
 	checa(barra.shortcuts[4].get('item') == Item.flecha, 'o item arrastado do inventário fica no espaço')
 	Input.action_press('shortcut_layer')
 	await botaoControle(JOY_BUTTON_DPAD_LEFT)

@@ -1,6 +1,6 @@
-class_name TmwShortcutSlot
+class_name GladeShortcutSlot
 extends Button
-## Um espaço da barra de atalhos ([TmwShortcuts]): o ícone (ou, sem ele, a
+## Um espaço da barra de atalhos ([GladeShortcuts]): o ícone (ou, sem ele, a
 ## palavra da magia), a tecla, a quantidade, a recarga (a sombra, que encolhe de baixo
 ## para cima) e a barra do efeito. O que mostrar é a barra que decide; daqui
 ## saem o clique, o arrastar e o soltar.
@@ -86,7 +86,7 @@ func _gui_input(event: InputEvent) -> void:
 ## No espaço com um item, a dica dele.
 func _make_custom_tooltip(_text: String) -> Object:
 	var item: int = dragData.get(DRAG, {}).get('item', 0)
-	return TmwItemTip.create(item, tr('Right-click or drag out: remove')) if item else null
+	return GladeItemTip.create(item, tr('Right-click or drag out: remove')) if item else null
 
 
 func _get_drag_data(_at: Vector2) -> Variant:

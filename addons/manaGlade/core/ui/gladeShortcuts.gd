@@ -1,4 +1,4 @@
-class_name TmwShortcuts
+class_name GladeShortcuts
 extends HBoxContainer
 ## A barra de atalhos: SIZE espaços em grupos de GROUP, cada um com um item (o
 ## uso equipa, tira ou usa, como o clique no inventário) ou uma magia (a palavra).
@@ -25,9 +25,9 @@ const LAYER_ACTION := 'shortcut_layer'
 const EFFECT_WAIT := 1000
 ## Os grupos que a camada do controle não alcança agora ficam assim.
 const DIM := Color(1, 1, 1, 0.5)
-const SLOT_SCENE := preload('tmwShortcutSlot.tscn')
-const DRAG := TmwShortcutSlot.DRAG
-const DRAG_FROM := TmwShortcutSlot.DRAG_FROM
+const SLOT_SCENE := preload('gladeShortcutSlot.tscn')
+const DRAG := GladeShortcutSlot.DRAG
+const DRAG_FROM := GladeShortcutSlot.DRAG_FROM
 const JOY_NAMES := {
 	JOY_BUTTON_A: 'A', JOY_BUTTON_B: 'B', JOY_BUTTON_X: 'X', JOY_BUTTON_Y: 'Y',
 	JOY_BUTTON_DPAD_LEFT: '←', JOY_BUTTON_DPAD_UP: '↑',
@@ -51,7 +51,7 @@ var savePath := ''
 var shortcuts: Array[Dictionary] = []
 
 var _session: PlayerSession
-var _slots: Array[TmwShortcutSlot] = []
+var _slots: Array[GladeShortcutSlot] = []
 ## O último aperto veio do controle (os nomes das teclas e o desenho são os dele).
 var _joypad := false
 var _layer := false
@@ -74,7 +74,7 @@ func _ready() -> void:
 		group.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(group)
 		for i in GROUP:
-			var slot: TmwShortcutSlot = SLOT_SCENE.instantiate()
+			var slot: GladeShortcutSlot = SLOT_SCENE.instantiate()
 			var index := g * GROUP + i
 			slot.pressed.connect(use.bind(index))
 			slot.dropped.connect(_onDropped.bind(index))
@@ -130,7 +130,7 @@ func use(index: int) -> void:
 		return
 	if _session.isEquipped(item):
 		_session.unequip(item)
-	elif TmwItems.isEquipment(item):
+	elif GladeContent.items.isEquipment(item):
 		_session.equip(item)
 	else:
 		_session.useItem(item)
@@ -249,18 +249,18 @@ func _refresh() -> void:
 			# a que o jogador não tem (mais) fica com a palavra, apagada
 			var spell: SpellInfo = _session.spells.get(s.spell) if _session else null
 			var available := spell != null and spell.mana <= _session.getStat(PlayerSession.Stat.SP)
-			slot.display(TmwSkills.iconOf(spell.skill) if spell else null, s.spell, '', available)
-			slot.tooltip_text = '%s  %s' % [TmwSkills.displayNameOf(spell.skill), s.spell] if spell else s.spell
+			slot.display(GladeContent.skills.iconOf(spell.skill) if spell else null, s.spell, '', available)
+			slot.tooltip_text = '%s  %s' % [GladeContent.skills.displayNameOf(spell.skill), s.spell] if spell else s.spell
 		else:
 			var item: int = s.item
 			var amount: int = _session.items.get(item, 0) if _session else 0
 			var corner := ''
 			if _session and _session.isEquipped(item):
 				corner = 'E'
-			elif amount > 1 or not TmwItems.isEquipment(item):
+			elif amount > 1 or not GladeContent.items.isEquipment(item):
 				corner = str(amount)
-			slot.display(TmwItems.iconOf(item), TmwItems.displayNameOf(item), corner, amount > 0)
-			slot.tooltip_text = TmwItems.displayNameOf(item)
+			slot.display(GladeContent.items.iconOf(item), GladeContent.items.displayNameOf(item), corner, amount > 0)
+			slot.tooltip_text = GladeContent.items.displayNameOf(item)
 		if not s.is_empty():
 			slot.tooltip_text += '\n' + tr('Right-click or drag out: remove')
 
@@ -339,7 +339,7 @@ func _load() -> void:
 	var file := ConfigFile.new()
 	var err := file.load(savePath)
 	if err:
-		push_warning('TmwShortcuts: não consegui ler %s (%s).' % [savePath, error_string(err)])
+		push_warning('GladeShortcuts: não consegui ler %s (%s).' % [savePath, error_string(err)])
 		return
 	var saved: Variant = file.get_value(_session.playerName, 'shortcuts', [])
 	if saved is not Array:
@@ -365,4 +365,4 @@ func _save() -> void:
 	file.set_value(_session.playerName, 'shortcuts', shortcuts)
 	var err := file.save(savePath)
 	if err:
-		push_warning('TmwShortcuts: não consegui salvar %s (%s).' % [savePath, error_string(err)])
+		push_warning('GladeShortcuts: não consegui salvar %s (%s).' % [savePath, error_string(err)])

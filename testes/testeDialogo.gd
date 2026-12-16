@@ -10,12 +10,13 @@ extends Map
 @onready var menu: VBoxContainer = %menu
 
 func _ready() -> void:
+	TmwClient.setupContent()
 	super._ready()
 	p1.channel = UiChannel.new(box, pagina)
 	# Tudo junto: o jogador entra no idioma deste cliente (os NPCs traduzem
 	# pelo player.lang, e não pelo idioma do processo).
 	p1.lang = TranslationServer.get_locale()
-	pagina.markdown.imageOf = TmwItems.pageImage
+	pagina.markdown.imageOf = GladeContent.pageImage
 	for npcId in npcs:
 		if not npcId.begins_with('npc'): continue
 		_botao('Falar: %s' % npcs[npcId].name, _falar.bind(npcId))

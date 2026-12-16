@@ -17,6 +17,7 @@ const Quest = Enums.Quest
 @onready var estado: RichTextLabel = %estado
 
 func _ready() -> void:
+	TmwClient.setupContent()
 	p1.channel = UiChannel.new(box)
 	p1.lang = TranslationServer.get_locale()
 	p1.questChanged.connect(_atualizarEstado.unbind(3))
@@ -102,15 +103,14 @@ func _atualizarEstado() -> void:
 ## Um item como o cliente mostra: o ícone e o nome do items.xml (sem ele, o
 ## name do servidor), com a descrição na dica.
 func _linhaItem(id: int, qtd: int) -> void:
-	var nome := TmwItems.nameOf(id)
-	if not nome: nome = Registry.getItem(id).name
+	var nome := GladeContent.items.displayNameOf(id)
 	estado.add_text('  ')
 	# sem ícone, um vazio do mesmo tamanho (os nomes ficam alinhados)
-	var icone := TmwItems.iconOf(id)
+	var icone := GladeContent.items.iconOf(id)
 	if not icone: icone = ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8))
 	estado.add_image(icone, 32, 32)
-	var descricao := TmwItems.descriptionOf(id)
-	if descricao: estado.push_hint(tr(descricao))
-	estado.add_text(' %s x%d' % [tr(nome), qtd])
+	var descricao := GladeContent.items.descriptionOf(id)
+	if descricao: estado.push_hint(descricao)
+	estado.add_text(' %s x%d' % [nome, qtd])
 	if descricao: estado.pop()
 	estado.add_text('\n')

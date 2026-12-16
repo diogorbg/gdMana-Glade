@@ -42,8 +42,8 @@ func foot() -> Vector2:
 
 func _ready() -> void:
 	if not displayName:
-		displayName = TmwItems.displayNameOf(item) + (' x' + GladeNumber.text(amount) if amount > 1 else '')
-	var icon := TmwItems.iconOf(item)
+		displayName = GladeContent.items.displayNameOf(item) + (' x' + GladeNumber.text(amount) if amount > 1 else '')
+	var icon := GladeContent.items.iconOf(item)
 	var rect := Rect2()
 	if icon:
 		var sprite := Sprite2D.new()

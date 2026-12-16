@@ -1,13 +1,13 @@
-class_name TmwCategoryTabs
+class_name GladeCategoryTabs
 extends TabBar
 ## As abas que filtram uma lista de itens pela categoria ([method
-## TmwItems.categoryOf]): a primeira, com a palavra, é a de todos; as outras têm
+## GladeContent.items.categoryOf]): a primeira, com a palavra, é a de todos; as outras têm
 ## um ícone, com o nome na dica. Quem mostra a lista usa o [method shows] e a
 ## refaz no tab_changed.
 
 ## A categoria de cada aba, depois da primeira.
-const CATEGORIES: Array[TmwItems.Category] = [TmwItems.Category.USABLE, TmwItems.Category.EQUIPMENT,
-		TmwItems.Category.GENERIC, TmwItems.Category.QUEST, TmwItems.Category.COIN]
+const CATEGORIES: Array[GladeItems.Category] = [GladeItems.Category.USABLE, GladeItems.Category.EQUIPMENT,
+		GladeItems.Category.GENERIC, GladeItems.Category.QUEST, GladeItems.Category.COIN]
 ## A largura dos ícones no tamanho 1.
 const ICON_WIDTH := 24
 
@@ -28,18 +28,18 @@ func setContentScale(factor: float) -> void:
 
 ## Se a aba escolhida mostra o item [param id].
 func shows(id: int) -> bool:
-	return current_tab <= 0 or TmwItems.categoryOf(id) == CATEGORIES[current_tab - 1]
+	return current_tab <= 0 or GladeContent.items.categoryOf(id) == CATEGORIES[current_tab - 1]
 
 
 ## Desliga as abas das categorias que nenhum dos [param ids] tem. Se a escolhida
 ## for uma delas, volta para a de todos. A dos itens de quest some: as lojas não
 ## os compram.
 func disableEmpty(ids: Array[int]) -> void:
-	var present := ids.map(TmwItems.categoryOf)
+	var present := ids.map(GladeContent.items.categoryOf)
 	for i in CATEGORIES.size():
 		var empty := CATEGORIES[i] not in present
 		if empty and current_tab == i + 1:
 			current_tab = 0
 		set_tab_disabled(i + 1, empty)
-		if CATEGORIES[i] == TmwItems.Category.QUEST:
+		if CATEGORIES[i] == GladeItems.Category.QUEST:
 			set_tab_hidden(i + 1, empty)
