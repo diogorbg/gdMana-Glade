@@ -239,13 +239,16 @@ func _chao() -> void:
 	checa(not p1.dropItem(I.gold, 5), 'a moeda não se larga')
 	checa(p1.countItem(I.gold) == 10, 'e fica no inventário')
 	p1.addItem(I.moedasCassino)
-	checa(not p1.dropItem(I.moedasCassino), 'nem as moedas de cassino (tipo 20)')
+	checa(not p1.dropItem(I.moedasCassino), 'nem as moedas de cassino (moeda)')
 	var bebida := Registry.getItem(I.bebidaCactus)
-	bebida.trade = ItemRes.Trade.NO_DROP
-	checa(not p1.dropItem(I.bebidaCactus) and p1.countItem(I.bebidaCactus) == 1, 'o item com o NO_DROP (trade) não se larga')
-	bebida.trade = 0
+	bebida.locks = ItemRes.Lock.DROP
+	checa(not p1.dropItem(I.bebidaCactus) and p1.countItem(I.bebidaCactus) == 1, 'o item com a trava DROP (locks) não se larga')
+	bebida.locks = 0
+	p1.delItem(I.bebidaCactus)
+	p1.addItem(I.knife)
+	checa(not p1.dropItem(I.knife) and p1.countItem(I.knife) == 1, 'nem a arma (a trava DROP vem da tabela)')
 
-## O item de quest (tipo 21): não ocupa espaço, entra sempre e só um script o tira.
+## O item de quest (ItemRes.Type.QUEST): não ocupa espaço, entra sempre e só um script o tira.
 func _quest() -> void:
 	print('--- o item de quest')
 	var cesta := Registry.getItem(I.cestaMacas)
@@ -262,8 +265,7 @@ func _quest() -> void:
 	loja.coin = I.gold
 	loja.sells[I.cestaMacas] = 10
 	checa(loja.sellPriceOf(I.cestaMacas) == 0, 'não se vende, nem com o sell na tabela da loja')
-	checa(cesta.hasTrade(ItemRes.Trade.NO_TRADE) and cesta.hasTrade(ItemRes.Trade.NO_STORAGE) and not cesta.hasTrade(ItemRes.Trade.PARTNER_OVERRIDE),
-		'tem todas as restrições, e nem o cônjuge o recebe')
+	checa(ItemRes.Lock.values().all(cesta.isLocked), 'tem todas as travas')
 	cesta.stack = 2
 	var antes := map.floorItems.keys()
 	p1.addItem(I.cestaMacas)
@@ -278,10 +280,10 @@ func _importacao() -> void:
 	var itemTsv: RefCounted = load('res://addons/gdManaTools/itemTsv.gd').new()
 	var importa := func(peso: String, loc: String, uso: String) -> PackedStringArray:
 		var dados: RefCounted = load('res://addons/tsvEditor/tsvData.gd').new()
-		dados.fromText('id\tkey\tname\ttype\tweight\tloc\tuseScript\n1\tcarta\tCarta\t21\t%s\t%s\t%s\n' % [peso, loc, uso])
+		dados.fromText('id\tkey\tname\ttype\tweight\tloc\tuseScript\n1\tcarta\tCarta\tquest\t%s\t%s\t%s\n' % [peso, loc, uso])
 		itemTsv.convert(dados, 'teste.tsv')
 		return itemTsv.errors
-	checa(importa.call('', '', '').is_empty(), 'a importação aceita o tipo 21 %s' % [importa.call('', '', '')])
+	checa(importa.call('', '', '').is_empty(), 'a importação aceita o tipo quest %s' % [importa.call('', '', '')])
 	var erros: PackedStringArray = importa.call('5', '2', 'itemHeal(1, 0)')
 	checa(erros.size() == 3, 'e recusa peso, loc e useScript nele %s' % [erros])
 	checa(Registry.items == itens, 'sem mexer no Registry')

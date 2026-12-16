@@ -20,15 +20,15 @@ const BODY := -100
 ## tmwa (os slots do net/tmwa/sprite.h): [posição, nome do nó]. A posição 0 é
 ## o cabelo, que fica entre os acessórios e a cabeça. A munição não aparece.
 const LAYERS := [
-	[Loc.SHOES, 'Shoes'], [Loc.LEGS, 'Legs'], [Loc.TORSO, 'Torso'],
-	[Loc.MISC1, 'Misc1'], [Loc.MISC2, 'Misc2'], [0, 'Hair'],
-	[Loc.HEAD, 'Head'], [Loc.CAPE, 'Cape'], [Loc.GLOVES, 'Gloves'],
+	[Loc.FEET, 'Shoes'], [Loc.LEGS, 'Legs'], [Loc.TORSO, 'Torso'],
+	[Loc.ACCESSORY_1, 'Misc1'], [Loc.ACCESSORY_2, 'Misc2'], [0, 'Hair'],
+	[Loc.HEAD, 'Head'], [Loc.BACK, 'Cape'], [Loc.HANDS, 'Gloves'],
 	[Loc.WEAPON, 'Weapon'], [Loc.SHIELD, 'Shield'],
 ]
 ## A camada de um item de várias posições: a primeira desta lista que ele
 ## ocupa (a arma de duas mãos, WEAPON | SHIELD, fica na da arma).
 const LAYER_PRIORITY := [Loc.WEAPON, Loc.SHIELD, Loc.TORSO, Loc.LEGS, Loc.HEAD,
-	Loc.SHOES, Loc.GLOVES, Loc.CAPE, Loc.MISC1, Loc.MISC2]
+	Loc.FEET, Loc.HANDS, Loc.BACK, Loc.ACCESSORY_1, Loc.ACCESSORY_2]
 
 ## O corpo e os sprites de equipamento: "male" ou "female" (o gender do
 ## items.xml). Vem do PlayerSession.female.

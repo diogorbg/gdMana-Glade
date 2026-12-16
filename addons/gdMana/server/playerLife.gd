@@ -395,11 +395,10 @@ func takeItem(floorId: int) -> bool:
 
 ## O largar do cliente (o clif_parse_DropItem e o pc_dropitem do eAthena): tira
 ## [param amount] do [param item] do inventário e solta no chão, em volta do tile
-## do jogador e sem dono (Map.addFloorItem). Como no TMW-BR, o equipamento
-## (ItemRes.type acima de ETC, menos a flecha), a moeda (COIN, como o Zeny) e o
-## NO_DROP (ItemRes.hasTrade: o trade ou o item de quest) não se largam, e o item largado sai do corpo (a
-## flecha equipada). Devolve se largou. Item inexistente é erro;
-## o resto (não ter o bastante, quantidade <= 0) só é ignorado.
+## do jogador e sem dono (Map.addFloorItem). A moeda e o item com a trava
+## Lock.DROP (ItemRes.isLocked: o locks ou o item de quest) não se largam, e o
+## item largado sai do corpo (a flecha equipada). Devolve se largou. Item
+## inexistente é erro; o resto (não ter o bastante, quantidade <= 0) só é ignorado.
 func dropItem(item: int, amount := 1) -> bool:
 	if not _validItem(item, 'dropItem'): return false
 	var map := get_parent() as Map
@@ -408,15 +407,11 @@ func dropItem(item: int, amount := 1) -> bool:
 		debugVar('dropItem: %s não tem %d de %s.' % [playerName, amount, _itemKey(item)])
 		return false
 	var res := Registry.getItem(item)
-	var type := res.type
-	if res.hasTrade(ItemRes.Trade.NO_DROP):
-		debugVar('dropItem: %s não se larga (trade ou item de quest).' % _itemKey(item))
+	if res.isLocked(ItemRes.Lock.DROP):
+		debugVar('dropItem: %s não se larga (locks ou item de quest).' % _itemKey(item))
 		return false
-	if type == ItemRes.Type.COIN:
-		debugVar('dropItem: %s é moeda e não se larga (como o Zeny).' % _itemKey(item))
-		return false
-	if type > ItemRes.Type.ETC and type != ItemRes.Type.ARROW:
-		debugVar('dropItem: %s é equipamento e não se larga (regra do TMW-BR).' % _itemKey(item))
+	if res.type == ItemRes.Type.COIN:
+		debugVar('dropItem: %s é moeda e não se larga.' % _itemKey(item))
 		return false
 	# o pc_unequipinvyitem: o item largado sai do corpo, mesmo sobrando
 	if isEquipped(item): _unequip(item)

@@ -359,7 +359,7 @@ func calcStatus() -> void:
 	for item in _equippedItems():
 		var res := Registry.getItem(item)
 		if not res: continue
-		if res.loc & ItemRes.Loc.ARROW:
+		if res.loc & ItemRes.Loc.AMMO:
 			arrowAtk += res.atk
 			continue
 		def += res.def

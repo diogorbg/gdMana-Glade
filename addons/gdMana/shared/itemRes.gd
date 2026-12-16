@@ -2,105 +2,90 @@
 extends Resource
 class_name ItemRes
 
-# Os itens vêm de uma tabela (.tsv) importada como ItemTableRes: cada coluna é
-# uma propriedade exportada daqui, pelo nome. Campo novo aqui = coluna nova lá.
-# Os campos e os valores são os do item_db.txt do eAthena (a descrição de cada
-# um está no topo do items.tsv). Célula vazia vale 0, como o atoi do eAthena.
-# A descrição do item não é do servidor: fica no items.xml do cliente.
-# O stack, o trade e os tipos COIN e QUEST não são do item_db: são do gdMana (o
-# stack e o trade, do Hercules). O resto que o combate ainda não usa fica guardado.
+# Um item do jogo. A tabela de itens (.tsv) é importada como ItemTableRes, e
+# cada coluna dela é uma propriedade exportada daqui, pelo nome: campo novo
+# aqui = coluna nova lá. Célula vazia = 0. A descrição e o ícone são do cliente.
 
-## Os tipos do item_db (Type), com os mesmos números.
+## Para que o item serve.
 enum Type {
-	HEALING = 0, ## cura: o único tipo que o servidor deixa usar
-	USABLE = 2,
-	ETC = 3,
-	WEAPON = 4,
-	ARMOR = 5,
-	CARD = 6,
-	PET_EGG = 7,
-	PET_EQUIP = 8,
-	ARROW = 10,
-	DELAYED_USE = 11, ## uso demorado
-	COIN = 20, ## moeda (do gdMana, fora dos números do eAthena e do Hercules): não ocupa espaço no inventário nem se larga
-	QUEST = 21, ## item de quest (do gdMana): não ocupa espaço nem sai da posse do jogador; só os scripts o tiram
+	ETC, ## só se carrega: material, troféu, coisa para vender
+	USABLE, ## se usa e se gasta: comida, poção
+	WEAPON,
+	ARMOR, ## o resto do que se equipa: roupa, chapéu, anel
+	AMMO, ## se equipa e se empilha
+	COMPANION, ## traz um companheiro (um ovo): uma unidade por espaço
+	COIN, ## moeda: não ocupa espaço no inventário e não se larga
+	QUEST, ## de quest: não ocupa espaço, e só os scripts o tiram do jogador
 }
 
-## As posições de equipamento (os bits do Loc do item_db), com os nomes do
-## tmwa. Um item ocupa a soma das posições dele (a arma de duas mãos é
-## WEAPON | SHIELD = 34). Ver PlayerServer.equip().
+## As partes do corpo, em bits. O loc de um item é a soma das que ele ocupa: a
+## arma de duas mãos é WEAPON | SHIELD. Ver PlayerServer.equip().
 enum Loc {
-	LEGS = 1,
-	WEAPON = 2,
-	GLOVES = 4,
-	CAPE = 8,
-	MISC1 = 16,
-	SHIELD = 32,
-	SHOES = 64,
-	MISC2 = 128,
-	HEAD = 256,
-	TORSO = 512,
-	ARROW = 32768, ## munição
+	HEAD = 1,
+	TORSO = 2,
+	LEGS = 4,
+	FEET = 8,
+	HANDS = 16,
+	BACK = 32,
+	WEAPON = 64,
+	SHIELD = 128,
+	ACCESSORY_1 = 256,
+	ACCESSORY_2 = 512,
+	AMMO = 1024,
 }
 
-## As restrições do item (o Trade do item_db do Hercules, os bits do ITR_*).
-## Hoje valem o NO_DROP (dropItem) e o NO_SELL (Shop): os outros esperam a
-## troca, o armazém e o correio.
-enum Trade {
-	NO_DROP = 1,
-	NO_TRADE = 2, ## nem troca entre jogadores, nem a banca
-	PARTNER_OVERRIDE = 4, ## o cônjuge recebe, mesmo com o NO_TRADE
-	NO_SELL = 8, ## a NPC
-	NO_CART = 16,
-	NO_STORAGE = 32,
-	NO_GUILD_STORAGE = 64,
-	NO_MAIL = 128,
-	NO_AUCTION = 256,
+## O que o dono não pode fazer com o item, em bits (o locks é a soma). Ver
+## isLocked().
+enum Lock {
+	DROP = 1, ## largar no chão
+	SELL = 2, ## vender a um NPC
+	TRADE = 4, ## dar ou trocar com outro jogador
+	STORAGE = 8, ## guardar no armazém
 }
 
 ## Id do item (o valor no enum do jogo).
 @export var id: int
 ## Nome no enum do jogo (Item.croconut).
 @export var key: String
-## O Label do item_db.
+## O nome do item, que também é a chave da tradução.
 @export var name: String
 @export var type: Type
-## Preço de compra (na loja).
+## Quanto custa na loja.
 @export var price: int
-## Preço de venda (0 = metade do price, como no eAthena). Ver sellPrice().
+## Quanto a loja paga por ele (0 = metade do price). Ver sellPrice().
 @export var sell: int
 @export var weight: int
-## Quanto o jogador pode ter do item (o Stack do Hercules; o item_db do TMW não
-## tem). 0 = o padrão, a configuração SETTING_MAX_STACK. Ver maxStack().
+## Quanto o jogador pode ter dele (0 = a configuração SETTING_MAX_STACK). Ver
+## maxStack().
 @export var stack: int
-## As restrições (a soma dos bits de Trade). 0 = nenhuma. Ver hasTrade().
-@export_flags("Não se larga:1", "Não se troca:2", "Cônjuge troca:4", "Não se vende:8", "Sem carrinho:16", "Sem armazém:32", "Sem armazém da guilda:64", "Sem correio:128", "Sem leilão:256") var trade: int
+## As travas: a soma dos bits de Lock (0 = nenhuma).
+@export_flags("Não se larga:1", "Não se vende:2", "Não se troca:4", "Não se guarda:8") var locks: int
+## Ataque e defesa que ele soma ao jogador, equipado.
 @export var atk: int
 @export var def: int
 ## Alcance do ataque da arma, em tiles.
 @export var range: int
-## Bônus de magia (o Mbonus do item_db).
+## Bônus de magia, equipado.
 @export var mbonus: int
-## Quem pode usar: os valores do PlayerServer.Sex (0 = feminino, 1 = masculino)
-## e 2 = os dois.
+## Quem pode equipar: os valores do PlayerServer.Sex (0 = feminino, 1 =
+## masculino) e 2 = os dois.
 @export var gender: int
-## Onde se equipa (o Loc do item_db): a soma dos bits de Loc. 0 = não se equipa.
-@export_flags("Pernas:1", "Arma:2", "Luvas:4", "Capa:8", "Acessório 1:16", "Escudo:32", "Pés:64", "Acessório 2:128", "Cabeça:256", "Torso:512", "Munição:32768") var loc: int
-## Nível da arma (o wLV do item_db).
+## As partes do corpo que ele ocupa: a soma dos bits de Loc (0 = não se equipa).
+@export_flags("Cabeça:1", "Torso:2", "Pernas:4", "Pés:8", "Mãos:16", "Costas:32", "Arma:64", "Escudo:128", "Acessório 1:256", "Acessório 2:512", "Munição:1024") var loc: int
+## Nível da arma.
 @export var wlv: int
-## Nível mínimo do personagem para usar ou equipar (0 = qualquer um).
+## Nível mínimo do personagem para equipar (0 = qualquer um).
 @export var lvl: int
-## Tipo da arma, ou a aparência do equipamento (o View do item_db; 0 = o id).
+## Na arma, o tipo dela (adaga, arco...); nos outros equipamentos, a aparência.
 @export var view: int
-## O que o item faz ao ser usado, como o UseScript do item_db: comandos no
-## formato da GDScript, separados por ";" (ex.: "itemHeal(15, 0)"). Ver ItemUse.
-## '' = o item não se usa, ou se usa por um script (ItemUse.setup).
+## O que o item faz ao ser usado: comandos no formato da GDScript, separados
+## por ";" (ex.: "itemHeal(15, 0)"). Ver ItemUse. '' = o item não se usa, ou se
+## usa por um script (ItemUse.setup).
 @export var useScript: String
-## Como o useScript, para quando o item é equipado (o EquipScript do item_db).
-## '' = nenhum. Ainda não roda: o PlayerServer equipa, mas não tem atributos.
+## Como o useScript, ao equipar. Ainda não roda.
 @export var equipScript: String
 
-## O padrão do stack (o MAX_AMOUNT do TMW).
+## O padrão do stack.
 const SETTING_MAX_STACK := 'gdmana/items/max_stack'
 const DEFAULT_MAX_STACK := 30000
 
@@ -108,16 +93,14 @@ const DEFAULT_MAX_STACK := 30000
 func maxStack() -> int:
 	return stack if stack > 0 else int(ProjectSettings.get_setting(SETTING_MAX_STACK, DEFAULT_MAX_STACK))
 
-## Se o item tem a restrição [param flag] (um bit de Trade). O de quest tem
-## todas, sem precisar do trade (e nem o cônjuge o recebe).
-func hasTrade(flag: Trade) -> bool:
-	if type == Type.QUEST: return flag != Trade.PARTNER_OVERRIDE
-	return trade & flag != 0
+## Se o item tem a trava [param lock]. O de quest tem todas.
+func isLocked(lock: Lock) -> bool:
+	return type == Type.QUEST or locks & lock != 0
 
-## Se o item se empilha (o contrário do itemdb_isequip2 do tmwa): o equipamento
-## não, e cada um ocupa um espaço.
+## Se as unidades dividem um espaço do inventário. A arma, a armadura e o
+## companheiro, não: cada uma ocupa o seu.
 func isStackable() -> bool:
-	return type in [Type.HEALING, Type.USABLE, Type.ETC, Type.CARD, Type.ARROW, Type.COIN, Type.QUEST]
+	return type not in [Type.WEAPON, Type.ARMOR, Type.COMPANION]
 
 ## Quantos espaços do inventário [param amount] do item ocupam (a moeda e o item
 ## de quest, nenhum).

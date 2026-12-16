@@ -78,7 +78,7 @@ func _hit() -> void:
 
 ## O arco gasta uma flecha equipada por tiro, antes do dano (o arrow_decrement).
 func _useArrow() -> bool:
-	var arrow: int = equipment.get(ItemRes.Loc.ARROW, 0)
+	var arrow: int = equipment.get(ItemRes.Loc.AMMO, 0)
 	if not arrow:
 		debugVar('%s: sem flechas.' % playerName)
 		return false
