@@ -27,7 +27,7 @@ Os `.gd` portados seguem a licença do script original.
 
 ## Gráficos, mapas e XML do cliente
 
-Tudo em `client-data/` vem do `tmwdata` do **TMW-BR**, que o distribui sob a GPL 2 ([client-data/COPYING](client-data/COPYING)). Boa parte nasceu no **The Mana World**.
+Tudo em `client-data/` vem do `tmwdata` do **TMW-BR**, que o distribui sob a GPL 2 ([client-data/COPYING](client-data/COPYING)), fora o que está em "Montados aqui". Boa parte nasceu no **The Mana World**.
 
 **O que mudamos:** as imagens são as originais, mas só as usadas aqui, em pastas reorganizadas. Quase todos os XML foram adaptados, e as cenas de `client-data/maps/` foram geradas a partir dos mapas `.tmx` do TMW-BR.
 
@@ -163,6 +163,12 @@ São do TMW-BR ou versões alteradas de arquivos do TMW, sem autor identificado.
 - `sprites/monsters/`: `monster-flower.png`, `monster-pinkie.png`, `monster-scorpion.png`, `monster-slime.png`, `monstro-coelho.png`, `monstro-colmeia.png`, `rato.png`
 - `sprites/npcs/`: `npc-cartola.png`, `npcs-br.png`, `npcs.png`
 - `tiles/`: `Tulimshar_Docks.png`, `Woodland_ground.png`, `Woodland_village.png`, `Woodland_x3.png`, `blockWalls.png`, `blockWalls_x2.png`, `cabana_in.png`, `cabana_in_x3.png`, `collision.png`, `desert3.png`, `desert_x3.png`, `navio-br-mastro1.png`, `navio-br-mastro2.png`, `navio-br.png`, `navio-br2.png`, `outdoor_x6_donate.png`, `placas_x2.png`, `praia_vila.png`, `trans_woodland-desert.png`, `water-anime.png`, `woodland_indoor.png`, `woodland_indoor_x3.png`
+
+### Montados aqui (1)
+
+| Arquivo | Como foi feito | Artistas | Licença |
+|---|---|---|---|
+| `sprites/weapon-staff-wizard.png` | O `sprites/weapon-staff.png` do TMW-BR com a cabeça do `staff-wizard.png` do [Moubootaur Legends](https://git.themanaworld.org/ml/clientdata) (`graphics/sprites/equipment/weapons/`, © Evol Online) colada na ponta de cada quadro, na paleta da vara | equipe do TMW-BR (a vara), Micksha (a cabeça) | GPL 3 (a cabeça é CC BY-SA 4.0 ou GPL 3) |
 
 ## Ícones da interface
 

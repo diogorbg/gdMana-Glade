@@ -536,7 +536,7 @@
 		weapon-type="staff"
 		missile-particle="graphics/particles/cajado.particle.xml"
 		weight="1500">
-		<sprite>weapon-staff.xml</sprite>
+		<sprite>weapon-staff-wizard.xml</sprite>
 	</item>
 	<item id="586"
 		image="armor-legs-shorts.png|W:#A4B2B2,FFFFFF"
@@ -896,7 +896,7 @@
 		weapon-type="staff"
 		missile-particle="graphics/particles/cajado.particle.xml"
 		weight="800">
-		<sprite>weapon-staff.xml</sprite>
+		<sprite>weapon-staff-wizard.xml</sprite>
 	</item>
 	<item id="762"
 		image="weapon-arrow-arrow.png|W:#8B4513"
