@@ -1069,7 +1069,13 @@ func _cajado() -> void:
 	var nivel := p1.baseLevel
 	p1.baseLevel = maxi(nivel, 20)
 	p1.addItem(BASTAO)
+	var aspdSem := p1.aspd
 	checa(p1.equip(BASTAO) and p1.weaponType == Battle.STAFF, 'o Bastão de Madeira é um cajado')
+	@warning_ignore("integer_division")
+	var aspdBase: int = PlayerStatus.JOB_ASPD_BASE[Battle.STAFF] * Battle.STAFF_DELAY_RATE / 100
+	@warning_ignore("integer_division")
+	var aspdEsperado := maxi(aspdBase - (p1.agility * 4 + p1.dexterity) * aspdBase / 1000, PlayerStatus.MIN_ASPD)
+	checa(p1.aspd == aspdEsperado and p1.adelay == aspdEsperado * 2, 'o cajado é mais lento (aspd %d → %d)' % [aspdSem, p1.aspd])
 	var antes := p1.baseAtk
 	p1.strength += 30
 	var comForca := p1.baseAtk
@@ -1081,7 +1087,7 @@ func _cajado() -> void:
 	var st := verme.status
 	st.hp = 100000
 	@warning_ignore("integer_division")
-	var maximo := (p1.baseAtk + p1.watk) * (100 - st.mdef) / 100 - st.mdef2
+	var maximo := (p1.baseAtk + p1.watk) * Battle.STAFF_ATK_RATE / 100 * (100 - st.mdef) / 100 - st.mdef2
 	var foraDoLimite := 0
 	var tipos := {}
 	for i in 300:

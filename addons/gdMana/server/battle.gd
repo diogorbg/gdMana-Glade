@@ -21,6 +21,10 @@ const NEUTRAL_VS_GHOST: Array[int] = [25, 25, 0, 0]
 const STAFF := 10
 const BOW := 11
 const KATAR := 16
+## O cajado (regra do jogo) é lento e forte: o aspd, e o ataque antes da
+## defesa, em %.
+const STAFF_DELAY_RATE := 150
+const STAFF_ATK_RATE := 130
 ## O bônus do ataque de longe: até 80/256 a mais, pela distância.
 const DISTANCE_BONUS := 80
 
@@ -77,6 +81,7 @@ static func _staffAttack(p: PlayerServer, target: MobStatus) -> Dictionary:
 	var atkMax := p.watk
 	atkMin = mini(atkMin, atkMax)
 	var damage := p.baseAtk + (atkMin + randi() % (atkMax - atkMin + 1) if atkMax > atkMin else atkMin)
+	damage = damage * STAFF_ATK_RATE / 100
 	damage = maxi(damage * (100 - target.mdef) / 100 - target.mdef2, 1)
 	damage = attrFix(damage, 0, target.element)
 	if target.mode & MobRes.Mode.PLANT and damage > 0: damage = 1

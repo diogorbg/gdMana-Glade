@@ -394,6 +394,7 @@ func calcStatus() -> void:
 
 	# o tipo de arma acima de 16 é de duas armas, uma em cada mão: o TMW-BR não tem
 	var aspdBase: int = JOB_ASPD_BASE[weaponType] if weaponType < JOB_ASPD_BASE.size() else JOB_ASPD_BASE[0]
+	if weaponType == Battle.STAFF: aspdBase = aspdBase * Battle.STAFF_DELAY_RATE / 100
 	aspd = maxi(aspdBase - (agility * 4 + dexterity) * aspdBase / 1000, MIN_ASPD)
 	amotion = aspd
 	adelay = aspd * 2
