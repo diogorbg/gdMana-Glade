@@ -23,8 +23,8 @@ const BOW := 11
 const KATAR := 16
 ## O cajado (regra do jogo) é lento e forte: o aspd, e o ataque antes da
 ## defesa, em %.
-const STAFF_DELAY_RATE := 150
-const STAFF_ATK_RATE := 130
+const STAFF_DELAY_RATE := 200
+const STAFF_ATK_RATE := 150
 ## O bônus do ataque de longe: até 80/256 a mais, pela distância.
 const DISTANCE_BONUS := 80
 
